@@ -1,0 +1,23 @@
+{
+  "formatVersion": 0,
+  "slug": "sample",
+  "title": "Sample Course",
+  "school": { "slug": "sample-school", "title": "Sample School" },
+  "seasons": [
+    {
+      "slug": "season-1",
+      "title": "Season 1",
+      "episodes": [
+        { "slug": "episode-1", "title": "Episode 1" },
+        { "slug": "episode-2", "title": "Episode 2" }
+      ]
+    },
+    {
+      "slug": "season-2",
+      "title": "Season 2",
+      "episodes": [
+        { "slug": "episode-3", "title": "Episode 3" }
+      ]
+    }
+  ]
+}

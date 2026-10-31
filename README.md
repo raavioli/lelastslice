@@ -1,3 +1,46 @@
 # Le Last Slice platform
 
 The university: one app for web, desktop and phones, hosting many courses.
+The plan is [docs/architecture.md](docs/architecture.md).
+
+## Run it
+
+Needs Podman with a running machine and a compose provider (Docker Compose).
+From the repo root:
+
+```sh
+podman compose -f deploy/compose.yaml up -d --build
+```
+
+Then open <http://localhost:8081> for the campus map. The server answers on
+<http://localhost:8080/api/catalogue> and <http://localhost:8080/healthz>.
+
+Stop it with:
+
+```sh
+podman compose -f deploy/compose.yaml down
+```
+
+## Test it
+
+Web, from the repo root:
+
+```sh
+pnpm install
+pnpm --filter @lelastslice/web test
+```
+
+Server, against a throwaway Postgres:
+
+```sh
+podman run -d --name lelastslice-test-pg -p 5432:5432 \
+  -e POSTGRES_PASSWORD=postgres postgres:18
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres cargo test
+podman rm -f lelastslice-test-pg
+```
+
+## Courses
+
+The server loads every `courses/*/course.json` at startup. The format is a
+stand in (`formatVersion` 0) until the course format package defines it;
+`courses/sample` is placeholder data for the skeleton.
