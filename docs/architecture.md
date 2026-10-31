@@ -1,0 +1,142 @@
+# Architecture
+
+Status: proposal for founder review (2026-10-31). No code until approved.
+
+## What it is
+
+Le Last Slice is a university on one app that runs on the web, desktop and
+phones. It hosts many courses; each course lives in its own content repo.
+
+| University | In the app |
+| --- | --- |
+| Campus | the home: a zoomable map of every school |
+| School | a group of courses, such as AI Engineering or Mathematics |
+| Course | one course repo, such as `last-slice-ai-engineering` |
+| Lecture | one episode: the story, notes, worked example, practice check |
+| Handout | the episode's cheat sheet page; prints to one page |
+| Study deck | the episode's flash cards: flip, mark known, review again |
+| Practice test | a test per season and a final per course: timed or untimed, scored, every wrong answer linked to the lecture that teaches it |
+| Classroom | the learner's own canvas for a course: notes, sketches, pinned lectures, handouts and cards |
+
+## Repos
+
+| Repo | Holds | How many |
+| --- | --- | --- |
+| `lelastslice` (this one) | the app, the server, the course format, the studio | one |
+| course repos | content only: course plan, story guide, tickets, finished episodes | many; `last-slice-ai-engineering` is the first |
+
+## Layout of this repo
+
+```text
+apps/web                  the one front end (TypeScript)
+apps/shell                Tauri 2 project that wraps apps/web for macOS,
+                          Windows, Linux, iOS and Android
+server/                   Rust: axum API, yrs sync, sqlx with Postgres
+packages/course-format    the course contract: JSON schemas, validator, tests
+packages/studio           the drafting pipeline, ported from cheatsheets/engine
+deploy/                   Dockerfiles, local compose; Kubernetes later
+docs/
+```
+
+TypeScript packages share one pnpm workspace; Rust crates share one cargo
+workspace.
+
+## The course format
+
+A course repo publishes a course package; the app loads only packages that
+pass the validator in `packages/course-format`.
+
+- `course.json`: seasons and episodes in order, each with its sources.
+- Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
+  notes, practice check), the handout, the deck, and their assets.
+- Per season and per course: a practice test bank. Every question carries
+  its answer, the episode it comes from and the ticket fact it rests on.
+  Question kinds: multiple choice, a number within a tolerance, put the
+  steps in order, spot the mistake, and predict the output of a short code
+  snippet.
+- A `formatVersion` field, so old courses keep loading as the format grows.
+
+The studio is the only writer of course packages: it drafts from the ticket
+on Opus, runs the fact checks and the comprehension gate, and renders the
+formats. A practice test question fails the check if its answer is not
+backed by a ticket fact, or if a fresh model given only the lectures cannot
+answer it.
+
+## Front end
+
+- Campus map: one zoomable canvas, from campus to school to course to
+  lecture.
+- Lecture, handout and deck pages: plain web pages that work on a phone and
+  a laptop, in the Le Last Slice hand drawn look.
+- Practice tests: pick a season or the final, answer, see the score, then
+  review each miss with a link to its lecture. Scores and history stay on
+  the device, beside the classroom.
+- Classroom: a canvas per course where the learner pins lectures, handouts
+  and cards beside their own notes and sketches.
+- Offline first: every classroom is a Yjs document saved on the device with
+  y-indexeddb, so it works without a network and syncs when one returns.
+
+## Canvas and editor: open decision
+
+BlockSuite (AFFiNE's editor) was the pick, but its standalone repo stopped on
+2025-07-07 and its npm packages are frozen at 0.22.4 (2025-07-01). Its live
+code now sits inside AFFiNE's repo (`blocksuite/`, last changed 2026-10-22),
+under AFFiNE's MIT terms.
+
+| Option | What we get | What it costs |
+| --- | --- | --- |
+| A. BlockSuite copied from AFFiNE | AFFiNE's edgeless canvas and docs in one, natively on Yjs | we vendor and update a large, fast moving editor ourselves |
+| B. BlockSuite 0.22.4 from npm | the same editors, simple install | frozen since 2025-07; no fixes |
+| C. Excalidraw plus Tiptap | Excalidraw canvas (MIT, 0.18.1, 2026-10-27) and Tiptap docs (MIT, 3.32.2, 2026-10-30), both on Yjs through bindings | two editors to join; the Excalidraw Yjs binding (y-excalidraw 2.0.12) last moved 2024-12 |
+
+## Server
+
+- axum for the HTTP API: the course catalogue, files, and later accounts.
+- yrs, the official Rust port of Yjs, for live sync of classroom documents
+  over websockets; it only matters once sync between devices is switched on.
+- sqlx with Postgres for catalogue data and stored Yjs updates.
+- Files on local disk in development and on S3 compatible storage in
+  production.
+- Not used: AFFiNE's server (Enterprise licence) and OctoBase (AGPL-3.0).
+
+## Shipping
+
+- Every service is a Docker image built in CI (GitHub Actions); the same
+  image runs on a laptop, in staging and in production.
+- Local: one compose file starts the server and Postgres.
+- Launch: one managed container host. Kubernetes comes when there are
+  several services, more than one region, or traffic that needs autoscaling;
+  because everything is already an image, that is a deploy change.
+- Apps: CI builds the Tauri bundles for each platform; app store
+  submission comes later.
+
+## Licences
+
+| Piece | Licence |
+| --- | --- |
+| Tauri 2 | Apache-2.0 |
+| Yjs, y-indexeddb, y-websocket, yrs, y-octo | MIT |
+| axum | MIT |
+| sqlx | Apache-2.0 |
+| BlockSuite (standalone) | MPL-2.0 |
+| AFFiNE outside `packages/backend` and `packages/common/native` | MIT |
+| Excalidraw, Tiptap | MIT |
+
+## Slices
+
+1. Skeleton: the web app shows the campus map from a sample course package;
+   the server serves the catalogue; compose starts it all; CI builds the
+   images.
+2. The course format and its validator; the studio ported from
+   cheatsheets/engine.
+3. Lecture, handout and deck pages.
+4. Practice tests: the question bank in the format, the studio checks, the
+   test page.
+5. The classroom canvas, offline first.
+6. Tauri shells for desktop and phones.
+7. The pilot: three episodes of the AI Engineering course, for the founder
+   to judge.
+
+## Later
+
+Accounts, live sync between devices, shared classes, payments, video.
