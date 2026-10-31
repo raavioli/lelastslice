@@ -1,0 +1,53 @@
+# Le Last Slice
+
+A university on one app for the web, desktop and phones, hosting many
+courses, each in its own folder under `courses/`. The approved plan is
+[docs/architecture.md](docs/architecture.md): layout, stack, course format
+and the order of slices. Read it before changing the structure.
+
+## Layout
+
+```text
+apps/web                  the one front end (TypeScript)
+apps/shell                Tauri 2 project that wraps apps/web for macOS,
+                          Windows, Linux, iOS and Android
+server/                   Rust: axum API, yrs sync, sqlx with Postgres
+packages/course-format    the course contract: JSON schemas, validator, tests
+packages/studio           the drafting pipeline
+courses/<slug>            one course: plan, story guide, rules, episodes
+brand/                    the Le Last Slice kit (to be reworked)
+deploy/                   Dockerfiles, local compose; Kubernetes later
+docs/
+```
+
+TypeScript packages share one pnpm workspace; Rust crates share one cargo
+workspace.
+
+## How work lands
+
+- Every change goes on a branch and lands by pull request; never commit to
+  `main`.
+- The founder never runs git. Branching, committing, pushing, opening the
+  PR and merging it after approval are Claude's job.
+- Stage explicit paths only; never `git add -A` or `git add .`.
+
+## Quality first
+
+- Opus drafts and reviews all course content.
+- Never trade clarity or correctness for cost.
+
+## Courses
+
+- A course folder holds content only: its plan, story guide, rules, tickets
+  and finished episodes. It can carry its own `CLAUDE.md` for rules that
+  apply to that course alone.
+- Facts come from the course's cited sources plus primary sources, written
+  in our own words.
+
+## Writing
+
+- Prose is ASCII with no dash glyphs: no em dash, no en dash, and no hyphen
+  joining two words in a sentence.
+- Markdown passes `markdownlint-cli2` with the root `.markdownlint.jsonc`.
+  The commit gate `.claude/hooks/md-commit-gate.sh` blocks a commit that
+  adds lint errors; test it with `bash .claude/hooks/md-commit-gate.test.sh`.

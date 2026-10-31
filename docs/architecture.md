@@ -1,6 +1,7 @@
 # Architecture
 
-Status: proposal for founder review (2026-10-31). No code until approved.
+Status: approved by the founder (2026-10-31). Everything is built from
+scratch; nothing is ported from earlier repos.
 
 ## What it is
 
@@ -33,7 +34,7 @@ apps/shell                Tauri 2 project that wraps apps/web for macOS,
                           Windows, Linux, iOS and Android
 server/                   Rust: axum API, yrs sync, sqlx with Postgres
 packages/course-format    the course contract: JSON schemas, validator, tests
-packages/studio           the drafting pipeline, ported from cheatsheets/engine
+packages/studio           the drafting pipeline
 courses/<slug>            one course: plan, story guide, rules, episodes
 brand/                    the Le Last Slice kit (to be reworked)
 deploy/                   Dockerfiles, local compose; Kubernetes later
@@ -129,8 +130,7 @@ under AFFiNE's MIT terms.
 1. Skeleton: the web app shows the campus map from a sample course package;
    the server serves the catalogue; compose starts it all; CI builds the
    images.
-2. The course format and its validator; the studio ported from
-   cheatsheets/engine.
+2. The course format and its validator; the studio.
 3. Lecture, handout and deck pages.
 4. Practice tests: the question bank in the format, the studio checks, the
    test page.
