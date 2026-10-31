@@ -5,27 +5,27 @@ Status: proposal for founder review (2026-10-31). No code until approved.
 ## What it is
 
 Le Last Slice is a university on one app that runs on the web, desktop and
-phones. It hosts many courses; each course lives in its own content repo.
+phones. It hosts many courses, each in its own folder under `courses/`.
 
 | University | In the app |
 | --- | --- |
 | Campus | the home: a zoomable map of every school |
 | School | a group of courses, such as AI Engineering or Mathematics |
-| Course | one course repo, such as `last-slice-ai-engineering` |
+| Course | one folder under `courses/`, such as `courses/ai-engineering` |
 | Lecture | one episode: the story, notes, worked example, practice check |
 | Handout | the episode's cheat sheet page; prints to one page |
 | Study deck | the episode's flash cards: flip, mark known, review again |
 | Practice test | a test per season and a final per course: timed or untimed, scored, every wrong answer linked to the lecture that teaches it |
 | Classroom | the learner's own canvas for a course: notes, sketches, pinned lectures, handouts and cards |
 
-## Repos
+## One repo
 
-| Repo | Holds | How many |
-| --- | --- | --- |
-| `lelastslice` (this one) | the app, the server, the course format, the studio | one |
-| course repos | content only: course plan, story guide, tickets, finished episodes | many; `last-slice-ai-engineering` is the first |
+Everything lives here: the app, the server, the course format, the studio
+and every course. A course folder holds content only: its plan, story
+guide, rules, tickets and finished episodes. A course can move to its own
+repo later if outside authors or large media make that worthwhile.
 
-## Layout of this repo
+## Layout
 
 ```text
 apps/web                  the one front end (TypeScript)
@@ -34,6 +34,8 @@ apps/shell                Tauri 2 project that wraps apps/web for macOS,
 server/                   Rust: axum API, yrs sync, sqlx with Postgres
 packages/course-format    the course contract: JSON schemas, validator, tests
 packages/studio           the drafting pipeline, ported from cheatsheets/engine
+courses/<slug>            one course: plan, story guide, rules, episodes
+brand/                    the Le Last Slice kit (to be reworked)
 deploy/                   Dockerfiles, local compose; Kubernetes later
 docs/
 ```
@@ -43,7 +45,7 @@ workspace.
 
 ## The course format
 
-A course repo publishes a course package; the app loads only packages that
+A course folder publishes a course package; the app loads only packages that
 pass the validator in `packages/course-format`.
 
 - `course.json`: seasons and episodes in order, each with its sources.
