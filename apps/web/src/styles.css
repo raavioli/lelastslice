@@ -1,0 +1,15 @@
+:root {
+  --cream: #faf6ef;
+  --charcoal: #2b2b2b;
+  --sauce: #c4472f;
+}
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--cream); color: var(--charcoal); font-family: 'Patrick Hand', 'Comic Sans MS', 'Marker Felt', cursive; }
+.map { display: flex; flex-direction: column; height: 100%; }
+.toolbar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; }
+.toolbar button { font: inherit; border: 2px solid var(--charcoal); border-radius: 10px; background: #e8c07d; padding: 4px 12px; cursor: pointer; }
+.toolbar button:disabled { opacity: 0.4; cursor: default; }
+svg { flex: 1; width: 100%; touch-action: none; cursor: grab; }
+.label { font-family: inherit; pointer-events: none; }
+.status { padding: 24px; font-size: 1.25rem; }
+.error { color: var(--sauce); }
