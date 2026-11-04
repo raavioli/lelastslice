@@ -1,0 +1,95 @@
+/*
+ * Sketch primitives. The wobbly border is an SVG filter (#ls-wobble, see
+ * SketchDefs.tsx) applied to a ::before layer that carries the border,
+ * fill and shadow. The filter never touches the text, which stays crisp.
+ * An irregular border radius cannot wobble a straight edge; a displacement
+ * filter can.
+ */
+.paper,
+.sketch-button {
+  position: relative;
+  isolation: isolate;
+}
+
+.paper::before,
+.sketch-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-md);
+  filter: url(#ls-wobble);
+  pointer-events: none;
+}
+
+.paper { padding: var(--space-4); }
+.paper::before { background: var(--paper-light); box-shadow: var(--shadow-paper); }
+.paper-dough::before { background: var(--dough-tint); }
+
+/* Washi tape */
+.tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  margin-left: -42px;
+  transform: rotate(-4deg);
+  background: var(--tape);
+  background-image: repeating-linear-gradient(
+    45deg, transparent 0 6px, rgb(255 255 255 / 0.35) 6px 12px);
+  box-shadow: 0 1px 0 rgb(43 43 43 / 0.15);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 50%, 100% 100%, 8% 100%, 4% 90%, 0 100%, 3% 50%);
+  pointer-events: none;
+}
+.tape-corner { top: -8px; left: -22px; margin-left: 0; transform: rotate(-38deg); }
+
+/* Marker highlight */
+.highlight {
+  padding: 0 0.25em;
+  margin: 0 -0.1em;
+  background-image: linear-gradient(
+    103deg, transparent 0, var(--cheese) 3%, var(--cheese) 97%, transparent 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 0.55em;
+  background-position: 0 85%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: highlight-swipe 450ms ease-out both;
+}
+@keyframes highlight-swipe {
+  from { background-size: 0 0.55em; }
+  to { background-size: 100% 0.55em; }
+}
+
+/* Sketch button */
+.sketch-button {
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 120ms ease-out;
+}
+.sketch-button::before { background: var(--dough); box-shadow: var(--shadow-paper); transition: box-shadow 120ms ease-out; }
+.sketch-button-primary { color: var(--paper-light); }
+.sketch-button-primary::before { background: var(--tomato); }
+.sketch-button:hover:not(:disabled) { transform: translate(-1px, -2px) rotate(-0.6deg); }
+.sketch-button:hover:not(:disabled)::before { box-shadow: var(--shadow-lift); }
+.sketch-button:active:not(:disabled) { transform: translate(1px, 2px); }
+.sketch-button:active:not(:disabled)::before { box-shadow: none; }
+.sketch-button:focus-visible { outline: var(--focus-ring); outline-offset: 4px; border-radius: var(--radius-md); }
+.sketch-button:disabled { opacity: 0.45; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight { animation: none; }
+  .sketch-button, .sketch-button::before { transition: none; }
+  .sketch-button:hover:not(:disabled),
+  .sketch-button:active:not(:disabled) { transform: none; }
+}

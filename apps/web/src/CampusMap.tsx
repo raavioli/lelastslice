@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button } from './design'
 import { fetchCatalogue, type Catalogue } from './catalogue'
 import { frameBox, layoutCatalogue, trailTo, viewBoxString, type Box, type LayoutNode } from './layout'
 
@@ -9,10 +10,10 @@ type Load =
 
 const FONT: Record<string, number> = { school: 26, course: 20, season: 15, episode: 14 }
 const FILL: Record<string, string> = {
-  school: '#E8C07D',
-  course: '#FAF6EF',
-  season: '#FFFFFF',
-  episode: '#FAF6EF',
+  school: 'var(--dough)',
+  course: 'var(--paper-light)',
+  season: 'var(--basil-tint)',
+  episode: 'var(--dough-tint)',
 }
 const CLICKABLE = new Set(['school', 'course', 'episode'])
 const MIN_ZOOM = 0.02
@@ -107,16 +108,17 @@ function MapView({ catalogue }: { catalogue: Catalogue }) {
   return (
     <div className="map">
       <div className="toolbar">
-        <button type="button" onClick={() => goTo(trail.slice(0, -1))} disabled={trail.length === 0}>
+        <Button onClick={() => goTo(trail.slice(0, -1))} disabled={trail.length === 0}>
           Back out
-        </button>
-        <button type="button" aria-label="Whole campus" onClick={() => goTo([])}>
+        </Button>
+        <Button aria-label="Whole campus" onClick={() => goTo([])}>
           Campus
-        </button>
+        </Button>
         <nav aria-label="Breadcrumb">{crumbs.join(' / ')}</nav>
       </div>
       <svg
         ref={svgRef}
+        className="campus"
         role="img"
         aria-label="Campus map"
         viewBox={viewBoxString(view)}
@@ -161,12 +163,12 @@ function Node({ node, onPick }: { node: LayoutNode; onPick: (id: string) => void
         width={box.w}
         height={box.h}
         rx={12}
-        fill={FILL[kind]}
-        stroke="#2B2B2B"
+        filter="url(#ls-wobble)"
+        style={{ fill: FILL[kind], stroke: 'var(--ink)' }}
         strokeWidth={kind === 'school' ? 3 : 2}
         strokeLinejoin="round"
       />
-      <text x={box.x + 12} y={box.y + size + 8} fontSize={size} fill="#2B2B2B" className="label">
+      <text x={box.x + 12} y={box.y + size + 8} fontSize={size} style={{ fill: 'var(--ink)' }} className="label">
         {node.title}
       </text>
       {node.children.map((c) => (
