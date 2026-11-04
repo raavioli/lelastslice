@@ -1,0 +1,42 @@
+{
+  "summary": "Sample summary line for episode 2.",
+  "story": {
+    "coldOpen": [{ "text": "Sample scene: the incident.", "facts": [] }],
+    "theTrick": [{ "text": "Sample scene: the kitchen move.", "facts": ["fact-1"] }],
+    "whatThisReallyIs": [{ "text": "Sample scene: the one step.", "facts": ["fact-1"] }],
+    "formulaBesideCode": [
+      { "text": "Sample scene: the formula on the board.", "facts": ["fact-2"] }
+    ],
+    "theCatch": [{ "text": "Sample scene: the catch.", "facts": ["fact-2"] }],
+    "next": [{ "text": "Sample scene: the next episode's line.", "facts": [] }]
+  },
+  "notes": {
+    "coldOpen": { "text": "Sample note: the incident.", "facts": ["fact-1"] },
+    "theTrick": { "text": "Sample note: the kitchen move.", "facts": ["fact-1"] },
+    "whatThisReallyIs": {
+      "steps": [{ "text": "Sample note: the one step.", "facts": ["fact-1"] }],
+      "workedExample": {
+        "problem": "Sample problem with placeholder numbers 3 and 4.",
+        "steps": [{ "text": "Sample worked step 1.", "facts": ["fact-2"] }],
+        "answer": "Sample answer 7."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": { "tex": "\\text{placeholder formula}" },
+      "code": { "language": "text", "source": "placeholder code" },
+      "facts": ["fact-2"]
+    },
+    "theCatch": { "text": "Sample note: the catch.", "facts": ["fact-2"] },
+    "next": { "text": "Sample note: the next episode's line." }
+  },
+  "needs": [{ "course": "sample", "episode": "episode-1" }],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "order",
+      "prompt": "Put the example steps in order.",
+      "answer": ["Sample step A", "Sample step B", "Sample step C"],
+      "fact": "fact-1"
+    }
+  ]
+}

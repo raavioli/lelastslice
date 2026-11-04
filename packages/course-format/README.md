@@ -13,9 +13,9 @@ course folder can keep its plan and story guide beside the package.
 
 ```text
 <campus>/
-  campus.json                     schools, their place, course order
+  campus.json                     schools, their tile place, course order
   <course>/                       folder name is the course slug
-    course.json                   seasons and episodes in order, sources
+    course.json                   prerequisites, seasons and episodes in order, sources
     test.json                     the course's final test
     seasons/<season>/test.json    that season's test, one per season
     episodes/<episode>/
@@ -40,8 +40,8 @@ Each schema lives in `schemas/` under the same name as the file it checks;
 
 | File | Purpose |
 | --- | --- |
-| `campus.json` | Every school: slug, title, its optional `place` on the campus plane, and its course slugs in the order the school shows them. Carries `formatVersion`. |
-| `course.json` | Slug, title, school slug, `formatVersion`, seasons in order, and each season's episodes in order. Each episode lists its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
+| `campus.json` | Every school: slug, title, its optional `place` on the campus grid, and its course slugs in the order the school shows them. Carries `formatVersion`. |
+| `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), seasons in order, and each season's episodes in order. Each episode lists its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
 | `ticket.json` | The episode's verified facts. Each has a stable id, the statement, and the ids of the sources that back it. Every other episode file cites facts by these ids. |
 | `lecture.json` | The episode page: a one line summary; the story as scenes and the notes, each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; and a practice check. |
 | `handout.json` | The cheat sheet: `kitchenPicture`, `mechanism`, `formulaAndCode` and `theCatch`, each citing facts. |
@@ -64,16 +64,27 @@ facts it states and may list none when it states none; every note,
 handout block and card cites at least one; the `next` note cites none,
 because it only points at the next episode.
 
-## Campus geometry
+## Campus grid
 
-A school's `place` is a rectangle `{ x, y, w, h }` in campus units. One
-campus unit is one user unit of the campus map's SVG view box; `x` and `y`
-are the top left corner and `y` grows downwards. `w` and `h` are above 0.
+A school's `place` is a block of tiles on the campus grid:
+`{ column, row, columns, rows }`. `column` and `row` are integers giving the
+top left tile (`column` grows rightwards, `row` downwards, and either may be
+negative); `columns` and `rows` are the footprint in tiles, whole numbers of
+1 or more. The grid has no unit in pixels or SVG; the app decides how big a
+tile is drawn. Two schools may not share a tile (rule `place-overlap`);
+blocks that only touch along an edge are fine.
 
-Geometry is optional, all or nothing: either every school has a `place` or
-none does. With no places the app falls back to the computed layout it uses
-today, schools in one row in `campus.json` order. Courses inside a school
-are always laid out by the app, in the school's `courses` order.
+Places are optional, all or nothing: either every school has a `place` or
+none does. A client that ignores places lays the campus out itself, schools
+in `campus.json` order. Courses inside a school are always laid out by the
+app, in the school's `courses` order.
+
+## Prerequisites
+
+`prerequisites` in `course.json` lists the slugs of the courses a learner
+should take first, with no repeats; `[]` means none. Each names another
+course of the campus. The courses together form a graph with no loop:
+course A needing B while B needs A, directly or through others, is an error.
 
 ## Cross file rules
 
@@ -116,6 +127,14 @@ Each error names its rule.
     slug cannot leave files the app never loads.
 17. `missing-test`: every season in `course.json` has its
     `seasons/<season>/test.json`, and the course has its final `test.json`.
+18. `place-overlap`: no two schools' tile places share a tile. Reported on
+    the later school's `place`.
+19. `unknown-prerequisite`: every prerequisite names a course of the campus.
+    A single course package cannot see the campus and skips this check.
+20. `self-prerequisite`: no course lists itself as a prerequisite.
+21. `prerequisite-cycle`: the prerequisites of all courses never loop. The
+    message names the loop, such as `a -> b -> a`, and the error sits on the
+    prerequisite that closes it.
 
 Parse failures are reported under `json` and schema failures under `schema`.
 

@@ -50,6 +50,7 @@ jobs:
       - run: pnpm --filter @lelastslice/course-format test
       - run: pnpm --filter @lelastslice/course-format typecheck
       - run: pnpm --filter @lelastslice/course-format validate examples/minimal
+      - run: node packages/course-format/src/cli.ts validate courses
 
   e2e:
     runs-on: ubuntu-latest

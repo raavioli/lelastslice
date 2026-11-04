@@ -2,7 +2,8 @@
 // source of truth; these types mirror them for code that reads a package
 // after validatePackage has passed it.
 
-export type Place = { x: number; y: number; w: number; h: number }
+// A block of tiles on the campus grid: top left tile and footprint.
+export type Place = { column: number; row: number; columns: number; rows: number }
 export type School = { slug: string; title: string; place?: Place; courses: string[] }
 export type Campus = { formatVersion: number; schools: School[] }
 
@@ -20,6 +21,7 @@ export type Course = {
   slug: string
   title: string
   school: string
+  prerequisites: string[]
   seasons: Season[]
 }
 

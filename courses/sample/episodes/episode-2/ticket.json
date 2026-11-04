@@ -1,0 +1,6 @@
+{
+  "facts": [
+    { "id": "fact-1", "statement": "Placeholder fact 1", "sources": ["source-1"] },
+    { "id": "fact-2", "statement": "Placeholder fact 2", "sources": ["source-1"] }
+  ]
+}

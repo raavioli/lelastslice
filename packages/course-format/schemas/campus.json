@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:lelastslice:course-format:1:campus",
-  "title": "campus.json: the schools, their place on the campus map and the order of their courses",
+  "title": "campus.json: the schools, their tile place on the campus grid and the order of their courses",
   "type": "object",
   "properties": {
     "formatVersion": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/formatVersion" },
@@ -30,15 +30,15 @@
       "additionalProperties": false
     },
     "place": {
-      "description": "The school's rectangle on the campus plane, in campus units: one unit is one user unit of the campus map's SVG view box. x and y are the top left corner; y grows downwards.",
+      "description": "The school's block of tiles on the campus grid. column and row are the grid position of its top left tile (column grows rightwards, row downwards, either may be negative); columns and rows are its footprint in tiles. Two schools' blocks must not share a tile.",
       "type": "object",
       "properties": {
-        "x": { "type": "number" },
-        "y": { "type": "number" },
-        "w": { "type": "number", "exclusiveMinimum": 0 },
-        "h": { "type": "number", "exclusiveMinimum": 0 }
+        "column": { "type": "integer" },
+        "row": { "type": "integer" },
+        "columns": { "type": "integer", "minimum": 1 },
+        "rows": { "type": "integer", "minimum": 1 }
       },
-      "required": ["x", "y", "w", "h"],
+      "required": ["column", "row", "columns", "rows"],
       "additionalProperties": false
     }
   }

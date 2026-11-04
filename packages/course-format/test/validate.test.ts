@@ -43,6 +43,14 @@ function writeSeason2Test(root: string): void {
   )
 }
 
+// A second course in the same school as the example's course, a copy of it
+// under another folder and slug, with no prerequisites of its own.
+function addSecondCourse(root: string, slug = 'second-course'): void {
+  cpSync(join(root, COURSE), join(root, slug), { recursive: true })
+  editJson(root, `${slug}/course.json`, (d) => (d.slug = slug))
+  editJson(root, 'campus.json', (d) => d.schools[0].courses.push(slug))
+}
+
 describe('the minimal example', () => {
   test('validates with zero errors as a campus folder', () => {
     expect(validatePackage(EXAMPLE)).toEqual([])
@@ -50,6 +58,40 @@ describe('the minimal example', () => {
 
   test('validates with zero errors as a single course package', () => {
     expect(validatePackage(join(EXAMPLE, COURSE))).toEqual([])
+  })
+})
+
+describe('tile places and prerequisites that are fine', () => {
+  test('schools whose tile places only touch do not overlap', () => {
+    const root = copyExample()
+    editJson(root, 'campus.json', (d) => {
+      d.schools[0].place = { column: 0, row: 0, columns: 4, rows: 3 }
+      d.schools.push({ slug: 'east-school', title: 'East School', place: { column: 4, row: 0, columns: 2, rows: 3 }, courses: [] })
+      d.schools.push({ slug: 'south-school', title: 'South School', place: { column: 0, row: 3, columns: 4, rows: 1 }, courses: [] })
+      d.schools.push({ slug: 'west-school', title: 'West School', place: { column: -2, row: -1, columns: 2, rows: 5 }, courses: [] })
+    })
+    expect(validatePackage(root)).toEqual([])
+  })
+
+  test('a course may have a prerequisite that has none, and two courses may share one', () => {
+    const root = copyExample()
+    addSecondCourse(root)
+    addSecondCourse(root, 'third-course')
+    editJson(root, 'second-course/course.json', (d) => (d.prerequisites = ['example-course']))
+    editJson(root, 'third-course/course.json', (d) => (d.prerequisites = ['example-course', 'second-course']))
+    expect(validatePackage(root)).toEqual([])
+  })
+
+  test('a single course package checks no prerequisite against a campus it cannot see', () => {
+    const root = copyExample()
+    editJson(root, `${COURSE}/course.json`, (d) => (d.prerequisites = ['elsewhere']))
+    expect(validatePackage(join(root, COURSE))).toEqual([])
+  })
+
+  test('a single course package still rejects a self prerequisite', () => {
+    const root = copyExample()
+    editJson(root, `${COURSE}/course.json`, (d) => (d.prerequisites = ['example-course']))
+    expect(validatePackage(join(root, COURSE))).toMatchObject([{ rule: 'self-prerequisite' }])
   })
 })
 
@@ -170,7 +212,7 @@ const crossFileCases: Case[] = [
     name: 'two schools share a slug',
     edit: (r) =>
       editJson(r, 'campus.json', (d) =>
-        d.schools.push({ slug: 'example-school', title: 'Example School 2', place: { x: 700, y: 0, w: 10, h: 10 }, courses: [] }),
+        d.schools.push({ slug: 'example-school', title: 'Example School 2', place: { column: 10, row: 0, columns: 1, rows: 1 }, courses: [] }),
       ),
     rule: 'duplicate-slug',
     file: 'campus.json',
@@ -181,7 +223,7 @@ const crossFileCases: Case[] = [
     name: 'a course is listed by two schools',
     edit: (r) =>
       editJson(r, 'campus.json', (d) =>
-        d.schools.push({ slug: 'other-school', title: 'Other School', place: { x: 700, y: 0, w: 10, h: 10 }, courses: ['example-course'] }),
+        d.schools.push({ slug: 'other-school', title: 'Other School', place: { column: 10, row: 0, columns: 1, rows: 1 }, courses: ['example-course'] }),
       ),
     rule: 'duplicate-slug',
     file: 'campus.json',
@@ -286,7 +328,7 @@ const crossFileCases: Case[] = [
     edit: (r) =>
       editJson(r, 'campus.json', (d) => {
         d.schools[0].courses = []
-        d.schools.push({ slug: 'other-school', title: 'Other School', place: { x: 700, y: 0, w: 10, h: 10 }, courses: ['example-course'] })
+        d.schools.push({ slug: 'other-school', title: 'Other School', place: { column: 10, row: 0, columns: 1, rows: 1 }, courses: ['example-course'] })
       }),
     rule: 'school-mismatch',
     file: `${COURSE}/course.json`,
@@ -309,6 +351,76 @@ const crossFileCases: Case[] = [
     file: 'campus.json',
     pointer: '/schools/1',
     message: 'every school or none',
+  },
+
+  // tile places do not overlap
+  {
+    name: 'two schools whose tile places overlap',
+    edit: (r) =>
+      editJson(r, 'campus.json', (d) => {
+        d.schools[0].place = { column: 0, row: 0, columns: 4, rows: 3 }
+        d.schools.push({ slug: 'other-school', title: 'Other School', place: { column: 3, row: 2, columns: 2, rows: 2 }, courses: [] })
+      }),
+    rule: 'place-overlap',
+    file: 'campus.json',
+    pointer: '/schools/1/place',
+    message: 'example-school',
+  },
+  {
+    name: 'a school whose tile place sits inside another',
+    edit: (r) =>
+      editJson(r, 'campus.json', (d) => {
+        d.schools[0].place = { column: 0, row: 0, columns: 4, rows: 3 }
+        d.schools.push({ slug: 'other-school', title: 'Other School', place: { column: 1, row: 1, columns: 1, rows: 1 }, courses: [] })
+      }),
+    rule: 'place-overlap',
+    file: 'campus.json',
+    pointer: '/schools/1/place',
+    message: 'other-school',
+  },
+
+  // prerequisites resolve and do not loop
+  {
+    name: 'a prerequisite names a course the campus does not have',
+    edit: (r) => editJson(r, `${COURSE}/course.json`, (d) => (d.prerequisites = ['no-such-course'])),
+    rule: 'unknown-prerequisite',
+    file: `${COURSE}/course.json`,
+    pointer: '/prerequisites/0',
+    message: 'no-such-course',
+  },
+  {
+    name: 'a course is its own prerequisite',
+    edit: (r) => editJson(r, `${COURSE}/course.json`, (d) => (d.prerequisites = ['example-course'])),
+    rule: 'self-prerequisite',
+    file: `${COURSE}/course.json`,
+    pointer: '/prerequisites/0',
+    message: 'example-course',
+  },
+  {
+    name: 'two courses are each other prerequisites',
+    edit: (r) => {
+      addSecondCourse(r)
+      editJson(r, `${COURSE}/course.json`, (d) => (d.prerequisites = ['second-course']))
+      editJson(r, 'second-course/course.json', (d) => (d.prerequisites = ['example-course']))
+    },
+    rule: 'prerequisite-cycle',
+    file: 'second-course/course.json',
+    pointer: '/prerequisites/0',
+    message: 'example-course -> second-course -> example-course',
+  },
+  {
+    name: 'three courses prerequisite each other in a ring',
+    edit: (r) => {
+      addSecondCourse(r)
+      addSecondCourse(r, 'third-course')
+      editJson(r, `${COURSE}/course.json`, (d) => (d.prerequisites = ['second-course']))
+      editJson(r, 'second-course/course.json', (d) => (d.prerequisites = ['third-course']))
+      editJson(r, 'third-course/course.json', (d) => (d.prerequisites = ['example-course']))
+    },
+    rule: 'prerequisite-cycle',
+    file: 'third-course/course.json',
+    pointer: '/prerequisites/0',
+    message: 'example-course -> second-course -> third-course -> example-course',
   },
 
   // needs links resolve
@@ -548,7 +660,13 @@ type ConstraintCase = { name: string; file: string; edit: (d: any) => void; poin
 
 // One constraint broken per row; each must be the only error reported.
 const constraintCases: ConstraintCase[] = [
-  { name: 'a place with no width', file: 'campus.json', edit: (d) => (d.schools[0].place.w = 0), pointer: '/schools/0/place/w', message: 'must be > 0' },
+  { name: 'a place with no columns', file: 'campus.json', edit: (d) => (d.schools[0].place.columns = 0), pointer: '/schools/0/place/columns', message: 'must be >= 1' },
+  { name: 'a place with a fractional column', file: 'campus.json', edit: (d) => (d.schools[0].place.column = 1.5), pointer: '/schools/0/place/column', message: 'must be integer' },
+  { name: 'a place with a fractional row', file: 'campus.json', edit: (d) => (d.schools[0].place.row = 0.5), pointer: '/schools/0/place/row', message: 'must be integer' },
+  { name: 'a place with a fractional footprint', file: 'campus.json', edit: (d) => (d.schools[0].place.columns = 2.5), pointer: '/schools/0/place/columns', message: 'must be integer' },
+  { name: 'a place with the old view box width', file: 'campus.json', edit: (d) => (d.schools[0].place.w = 640), pointer: '/schools/0/place', message: 'must NOT have additional properties: w' },
+  { name: 'a course listing a prerequisite twice', file: `${COURSE}/course.json`, edit: (d) => (d.prerequisites = ['other-course', 'other-course']), pointer: '/prerequisites', message: 'must NOT have duplicate items' },
+  { name: 'a prerequisite that is not a slug', file: `${COURSE}/course.json`, edit: (d) => (d.prerequisites = ['Not A Slug']), pointer: '/prerequisites/0', message: 'must match pattern' },
   { name: 'a campus with no schools', file: 'campus.json', edit: (d) => (d.schools = []), pointer: '/schools', message: 'must NOT have fewer than 1 items' },
   { name: 'a course with no seasons', file: `${COURSE}/course.json`, edit: (d) => (d.seasons = []), pointer: '/seasons', message: 'must NOT have fewer than 1 items' },
   { name: 'a season with no episodes', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes = []), pointer: '/seasons/0/episodes', message: 'must NOT have fewer than 1 items' },
@@ -569,7 +687,7 @@ const constraintCases: ConstraintCase[] = [
   { name: 'a handout mechanism with no steps', file: `${EP1}/handout.json`, edit: (d) => (d.mechanism.steps = []), pointer: '/mechanism/steps', message: 'must NOT have fewer than 1 items' },
   { name: 'a deck with no cards', file: `${EP1}/deck.json`, edit: (d) => (d.cards = []), pointer: '/cards', message: 'must NOT have fewer than 1 items' },
   { name: 'an order card of one step', file: `${EP1}/deck.json`, edit: (d) => (d.cards[2].steps = ['Example step A']), pointer: '/cards/2/steps', message: 'must NOT have fewer than 2 items' },
-  { name: 'a place with no height', file: 'campus.json', edit: (d) => (d.schools[0].place.h = 0), pointer: '/schools/0/place/h', message: 'must be > 0' },
+  { name: 'a place with no rows', file: 'campus.json', edit: (d) => (d.schools[0].place.rows = 0), pointer: '/schools/0/place/rows', message: 'must be >= 1' },
   { name: 'a multiple choice with one choice', file: `${EP1}/lecture.json`, edit: (d) => { d.practiceCheck[0].choices = ['Example choice A']; d.practiceCheck[0].answer = 0 }, pointer: '/practiceCheck/0/choices', message: 'must NOT have fewer than 2 items' },
   { name: 'a negative choice index', file: `${EP1}/lecture.json`, edit: (d) => (d.practiceCheck[0].answer = -1), pointer: '/practiceCheck/0/answer', message: 'must be >= 0' },
   { name: 'a negative line index', file: SEASON_TEST, edit: (d) => (d.questions[1].answer = -1), pointer: '/questions/1/answer', message: 'must be >= 0' },

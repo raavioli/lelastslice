@@ -1,11 +1,9 @@
 {
-  "formatVersion": 0,
+  "formatVersion": 1,
   "slug": "middle-course",
   "title": "Middle Course",
-  "school": {
-    "slug": "sch-a",
-    "title": "Zeta School"
-  },
+  "school": "sch-a",
+  "prerequisites": [],
   "seasons": [
     {
       "slug": "solo",

@@ -49,6 +49,51 @@ describe('LiveCampus', () => {
   })
 })
 
+// The exact shape GET /api/catalogue serves for format version 1: schools in
+// campus order, `place` on a school when campus.json gives one, and
+// `prerequisites` on every course.
+const apiCatalogue = {
+  schools: [
+    {
+      slug: 'base-school',
+      title: 'Base School',
+      place: { column: -3, row: -4, columns: 4, rows: 3 },
+      courses: [
+        { slug: 'base', title: 'Base', prerequisites: [], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1' }] }] },
+      ],
+    },
+    {
+      slug: 'upper-school',
+      title: 'Upper School',
+      courses: [
+        { slug: 'mid', title: 'Mid', prerequisites: ['base'], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1' }] }] },
+        { slug: 'top', title: 'Top', prerequisites: ['base', 'mid'], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1' }] }] },
+      ],
+    },
+  ],
+}
+
+describe('LiveCampus with the API shape', () => {
+  it('draws a prerequisite road for every prerequisite the API serves', async () => {
+    vi.stubGlobal('fetch', okFetch(apiCatalogue))
+    render(<LiveCampus />)
+    await map()
+    for (const name of ['Base to Mid', 'Base to Top', 'Mid to Top']) {
+      expect(screen.getByRole('button', { name: `Prerequisite road: ${name}` })).toBeInTheDocument()
+    }
+    expect(screen.getAllByRole('button', { name: /^Prerequisite road:/ })).toHaveLength(3)
+  })
+
+  it('draws no road for courses whose prerequisites are empty', async () => {
+    const bare = structuredClone(apiCatalogue)
+    for (const s of bare.schools) for (const c of s.courses) c.prerequisites = []
+    vi.stubGlobal('fetch', okFetch(bare))
+    render(<LiveCampus />)
+    await map()
+    expect(screen.queryAllByRole('button', { name: /^Prerequisite road:/ })).toHaveLength(0)
+  })
+})
+
 describe('DemoCampus', () => {
   it('draws the sample campus without fetching', async () => {
     const f = vi.fn()

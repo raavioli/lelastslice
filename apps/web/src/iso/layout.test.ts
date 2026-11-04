@@ -28,6 +28,13 @@ const course = (slug: string, eps: number, prerequisites?: string[]): Course => 
 describe('campus layout', () => {
   const lay = buildCampusLayout(campusCatalogue)
 
+  it('ignores a school place: the API may serve one, the layout still places districts by school order', () => {
+    const placed = {
+      schools: campusCatalogue.schools.map((s, i) => ({ ...s, place: { column: 40 - i * 7, row: -i, columns: 3, rows: 2 } })),
+    }
+    expect(buildCampusLayout(placed)).toEqual(lay)
+  })
+
   it('gives every school a district and every course a building', () => {
     expect(lay.districts.map((d) => d.id)).toEqual(campusCatalogue.schools.map((s) => s.slug))
     const courses = campusCatalogue.schools.flatMap((s) => s.courses.map((c) => `${s.slug}/${c.slug}`))

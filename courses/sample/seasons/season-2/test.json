@@ -1,0 +1,13 @@
+{
+  "questions": [
+    {
+      "id": "question-1",
+      "kind": "number",
+      "prompt": "Sample number question?",
+      "answer": 1,
+      "tolerance": 0,
+      "episode": "episode-3",
+      "fact": "fact-1"
+    }
+  ]
+}

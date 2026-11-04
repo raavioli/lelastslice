@@ -11,13 +11,19 @@
       "description": "Slug of the school in campus.json that lists this course.",
       "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug"
     },
+    "prerequisites": {
+      "description": "Slugs of the courses a learner should take first; empty for none. Each names another course of the campus, and the courses together must not loop.",
+      "type": "array",
+      "items": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug" },
+      "uniqueItems": true
+    },
     "seasons": {
       "type": "array",
       "items": { "$ref": "#/$defs/season" },
       "minItems": 1
     }
   },
-  "required": ["formatVersion", "slug", "title", "school", "seasons"],
+  "required": ["formatVersion", "slug", "title", "school", "prerequisites", "seasons"],
   "additionalProperties": false,
   "$defs": {
     "season": {

@@ -1,0 +1,11 @@
+{
+  "cards": [
+    {
+      "id": "card-1",
+      "kind": "what",
+      "front": "Sample what card front",
+      "back": "Sample what card back",
+      "facts": ["fact-1"]
+    }
+  ]
+}

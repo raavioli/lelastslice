@@ -1,0 +1,32 @@
+{
+  "cards": [
+    {
+      "id": "card-1",
+      "kind": "what",
+      "front": "Sample what card front",
+      "back": "Sample what card back",
+      "facts": ["fact-1"]
+    },
+    {
+      "id": "card-2",
+      "kind": "why",
+      "front": "Sample why card front",
+      "back": "Sample why card back",
+      "facts": ["fact-2"]
+    },
+    {
+      "id": "card-3",
+      "kind": "order",
+      "front": "Sample order card front",
+      "steps": ["Sample step A", "Sample step B"],
+      "facts": ["fact-2", "fact-3"]
+    },
+    {
+      "id": "card-4",
+      "kind": "spot-the-mistake",
+      "front": "Sample card with a planted mistake",
+      "back": "Sample correction",
+      "facts": ["fact-3"]
+    }
+  ]
+}
