@@ -2,6 +2,8 @@ import type { RouteObject } from 'react-router'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { Layout } from './AppLayout'
 import { ErrorPage, NotFound, RootError } from './pages'
+import { ConfirmPage } from './ConfirmPage'
+import { RegistrarPage } from './RegistrarPage'
 
 /**
  * Data mode routes. A pathless child route carries the errorElement so a
@@ -20,6 +22,8 @@ export function makeRoutes(extra: RouteObject[] = []): RouteObject[] {
           children: [
             { index: true, Component: LiveCampus },
             { path: 'demo', Component: DemoCampus },
+            { path: 'registrar', Component: RegistrarPage },
+            { path: 'registrar/confirm', Component: ConfirmPage },
             ...extra,
             { path: '*', Component: NotFound },
           ],

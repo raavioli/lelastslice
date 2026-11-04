@@ -36,6 +36,8 @@ test('clicking the same pixel picks the same target under both renderers', async
   test.setTimeout(180_000)
   const open = async (r: string) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+    // Nobody is signed in; the real API is never asked.
+    await ctx.route('**/api/me', (route) => route.fulfill({ status: 401, json: { error: 'unauthorized' } }))
     const page = await ctx.newPage()
     await page.goto(`${baseURL}/demo?renderer=${r}`)
     await expect(map(page)).toBeVisible()
@@ -62,6 +64,13 @@ test('clicking the same pixel picks the same target under both renderers', async
         await s.page.getByRole('button', { name: 'Whole campus' }).click()
         await setup(s.page)
         await s.page.mouse.click(box.x + x, box.y + y)
+        // The Registrar's Office opens its desk, a page of its own: note it and come back.
+        if (s.page.url().includes('/registrar')) {
+          out.push('registrar')
+          await s.page.goBack()
+          await expect(map(s.page)).toBeVisible()
+          continue
+        }
         out.push((await map(s.page).getAttribute('data-focus')) ?? '')
       }
       results.push(out)

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Outlet } from 'react-router'
+import { AuthProvider } from './auth/AuthContext'
+import { AuthSlot } from './AuthSlot'
 import { SketchDefs } from './design'
 import { Wordmark } from './Wordmark'
 
@@ -10,6 +12,7 @@ export function Frame({ children }: { children: ReactNode }) {
       <SketchDefs />
       <header className="site-header">
         <Wordmark />
+        <AuthSlot />
       </header>
       <main className="site-main">{children}</main>
       <footer className="site-footer">
@@ -21,8 +24,10 @@ export function Frame({ children }: { children: ReactNode }) {
 
 export function Layout() {
   return (
-    <Frame>
-      <Outlet />
-    </Frame>
+    <AuthProvider>
+      <Frame>
+        <Outlet />
+      </Frame>
+    </AuthProvider>
   )
 }
