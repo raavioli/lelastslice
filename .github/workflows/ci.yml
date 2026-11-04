@@ -22,8 +22,15 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.33.0
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_URL: postgres://lelastslice:lelastslice@localhost:5432/lelastslice
+      MAILPIT_SMTP: localhost:1025
+      MAILPIT_API: http://localhost:8025
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable

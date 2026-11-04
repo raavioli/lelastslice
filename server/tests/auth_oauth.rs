@@ -1,0 +1,652 @@
+//! Sign in with Google and Apple against a mock OpenID provider on
+//! 127.0.0.1: discovery, JWKS, and a token endpoint that enforces PKCE and
+//! single use codes and signs RS256 ID tokens.
+
+mod common;
+
+use std::collections::HashMap;
+use std::net::SocketAddr;
+use std::sync::{Arc, Mutex, OnceLock};
+
+use axum::body::Body;
+use axum::extract::State;
+use axum::http::{Method, Request, StatusCode};
+use axum::routing::{get, post};
+use axum::{Form, Json, Router};
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use common::{Client, Harness, ORIGIN, test_config};
+use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation};
+use lelastslice_server::auth::{AppleConfig, AuthConfig, OidcConfig};
+use lelastslice_server::entities::{app_user, auth_identity};
+use rsa::pkcs1::EncodeRsaPrivateKey;
+use rsa::traits::PublicKeyParts;
+use sea_orm::{EntityTrait, PaginatorTrait};
+use serde_json::{Value, json};
+
+const GOOGLE_CLIENT: &str = "google-client-id";
+const APPLE_CLIENT: &str = "com.lelastslice.web";
+
+struct Keys {
+    rsa_pem: String,
+    n: String,
+    e: String,
+    apple_private_pem: String,
+    apple_public_pem: String,
+}
+
+/// One RSA key for the provider and one P-256 key for "Apple", per test
+/// binary.
+fn keys() -> &'static Keys {
+    static KEYS: OnceLock<Keys> = OnceLock::new();
+    KEYS.get_or_init(|| {
+        use p256::pkcs8::{EncodePrivateKey, EncodePublicKey, LineEnding};
+        let mut rng = rsa::rand_core::OsRng;
+        let rsa = rsa::RsaPrivateKey::new(&mut rng, 2048).unwrap();
+        let ec = p256::SecretKey::random(&mut rng);
+        Keys {
+            rsa_pem: rsa.to_pkcs1_pem(LineEnding::LF).unwrap().to_string(),
+            n: URL_SAFE_NO_PAD.encode(rsa.n().to_bytes_be()),
+            e: URL_SAFE_NO_PAD.encode(rsa.e().to_bytes_be()),
+            apple_private_pem: ec.to_pkcs8_pem(LineEnding::LF).unwrap().to_string(),
+            apple_public_pem: ec.public_key().to_public_key_pem(LineEnding::LF).unwrap(),
+        }
+    })
+}
+
+/// What the provider will put in the ID token for the next approval.
+#[derive(Clone)]
+struct Person {
+    sub: String,
+    email: Option<String>,
+    email_verified: Value,
+    /// Overrides the nonce from the authorization request.
+    nonce: Option<String>,
+    /// Overrides the audience (the client id).
+    aud: Option<String>,
+}
+
+fn person(sub: &str, email: &str) -> Person {
+    Person {
+        sub: sub.into(),
+        email: Some(email.into()),
+        email_verified: json!(true),
+        nonce: None,
+        aud: None,
+    }
+}
+
+struct Grant {
+    client_id: String,
+    redirect_uri: String,
+    challenge: String,
+    nonce: String,
+    person: Person,
+}
+
+#[derive(Default)]
+struct IdpState {
+    issuer: String,
+    grants: Mutex<HashMap<String, Grant>>,
+    token_requests: Mutex<Vec<HashMap<String, String>>>,
+}
+
+#[derive(Clone)]
+struct Idp(Arc<IdpState>);
+
+async fn discovery(State(idp): State<Idp>) -> Json<Value> {
+    let i = &idp.0.issuer;
+    Json(json!({
+        "issuer": i,
+        "authorization_endpoint": format!("{i}/authorize"),
+        "token_endpoint": format!("{i}/token"),
+        "jwks_uri": format!("{i}/jwks"),
+        "response_types_supported": ["code"],
+        "subject_types_supported": ["public"],
+        "id_token_signing_alg_values_supported": ["RS256"],
+    }))
+}
+
+async fn jwks() -> Json<Value> {
+    let k = keys();
+    Json(
+        json!({"keys": [{"kty": "RSA", "use": "sig", "alg": "RS256", "kid": "k1", "n": k.n, "e": k.e}]}),
+    )
+}
+
+async fn token(
+    State(idp): State<Idp>,
+    Form(f): Form<HashMap<String, String>>,
+) -> (StatusCode, Json<Value>) {
+    idp.0.token_requests.lock().unwrap().push(f.clone());
+    let bad = |what: &str| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "invalid_grant", "error_description": what})),
+        )
+    };
+    let Some(grant) = f
+        .get("code")
+        .and_then(|c| idp.0.grants.lock().unwrap().remove(c))
+    else {
+        return bad("unknown or used code");
+    };
+    if f.get("grant_type").map(String::as_str) != Some("authorization_code") {
+        return bad("grant_type");
+    }
+    if f.get("client_id") != Some(&grant.client_id)
+        || f.get("redirect_uri") != Some(&grant.redirect_uri)
+    {
+        return bad("client or redirect");
+    }
+    let verifier = f.get("code_verifier").cloned().unwrap_or_default();
+    let computed = URL_SAFE_NO_PAD.encode(common::sha256(verifier.as_bytes()));
+    if computed != grant.challenge {
+        return bad("PKCE verifier does not match the challenge");
+    }
+    let now = chrono::Utc::now().timestamp();
+    let p = grant.person;
+    let mut claims = json!({
+        "iss": idp.0.issuer,
+        "aud": p.aud.unwrap_or(grant.client_id),
+        "sub": p.sub,
+        "iat": now,
+        "exp": now + 300,
+        "nonce": p.nonce.unwrap_or(grant.nonce),
+        "email_verified": p.email_verified,
+    });
+    if let Some(e) = p.email {
+        claims["email"] = json!(e);
+    }
+    let mut header = Header::new(Algorithm::RS256);
+    header.kid = Some("k1".into());
+    let id_token = jsonwebtoken::encode(
+        &header,
+        &claims,
+        &EncodingKey::from_rsa_pem(keys().rsa_pem.as_bytes()).unwrap(),
+    )
+    .unwrap();
+    (
+        StatusCode::OK,
+        Json(
+            json!({"access_token": "at", "token_type": "Bearer", "expires_in": 300, "id_token": id_token}),
+        ),
+    )
+}
+
+async fn start_idp() -> Idp {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr: SocketAddr = listener.local_addr().unwrap();
+    let idp = Idp(Arc::new(IdpState {
+        issuer: format!("http://{addr}"),
+        ..Default::default()
+    }));
+    let router = Router::new()
+        .route("/.well-known/openid-configuration", get(discovery))
+        .route("/jwks", get(jwks))
+        .route("/token", post(token))
+        .with_state(idp.clone());
+    tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    idp
+}
+
+fn config_for(idp: &Idp) -> AuthConfig {
+    let mut c = test_config();
+    c.google = Some(OidcConfig {
+        issuer: idp.0.issuer.clone(),
+        client_id: GOOGLE_CLIENT.into(),
+        client_secret: "google-secret".into(),
+    });
+    c.apple = Some(AppleConfig {
+        issuer: idp.0.issuer.clone(),
+        client_id: APPLE_CLIENT.into(),
+        team_id: "TEAM123456".into(),
+        key_id: "KEY1234567".into(),
+        private_key_pem: keys().apple_private_pem.clone(),
+    });
+    c
+}
+
+async fn setup() -> (Harness, Idp) {
+    let idp = start_idp().await;
+    let h = Harness::with_config(config_for(&idp)).await;
+    (h, idp)
+}
+
+/// GET /start and return the authorization request's parameters.
+async fn begin(c: &mut Client, idp: &Idp, provider: &str) -> HashMap<String, String> {
+    let r = c.get(&format!("/api/auth/oauth/{provider}/start")).await;
+    assert_eq!(
+        r.status,
+        StatusCode::SEE_OTHER,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    assert!(
+        r.location()
+            .starts_with(&format!("{}/authorize?", idp.0.issuer)),
+        "{}",
+        r.location()
+    );
+    let url = url::Url::parse(r.location()).unwrap();
+    url.query_pairs().into_owned().collect()
+}
+
+/// The provider approves the request for `p` and returns the code.
+fn approve(idp: &Idp, req: &HashMap<String, String>, p: Person) -> String {
+    let code = format!("code-{}", uuid::Uuid::new_v4());
+    idp.0.grants.lock().unwrap().insert(
+        code.clone(),
+        Grant {
+            client_id: req["client_id"].clone(),
+            redirect_uri: req["redirect_uri"].clone(),
+            challenge: req["code_challenge"].clone(),
+            nonce: req["nonce"].clone(),
+            person: p,
+        },
+    );
+    code
+}
+
+async fn google_callback(c: &mut Client, code: &str, state: &str) -> common::Resp {
+    c.get(&format!(
+        "/api/auth/oauth/google/callback?code={code}&state={state}"
+    ))
+    .await
+}
+
+/// Apple's callback: a cross site form POST, with Apple's Origin and no
+/// CSRF header.
+async fn apple_callback(c: &mut Client, code: &str, state: &str) -> common::Resp {
+    c.send(
+        Request::builder()
+            .method(Method::POST)
+            .uri("/api/auth/oauth/apple/callback")
+            .header("content-type", "application/x-www-form-urlencoded")
+            .header("origin", "https://appleid.apple.com")
+            .body(Body::from(format!("code={code}&state={state}")))
+            .unwrap(),
+    )
+    .await
+}
+
+fn refused(r: &common::Resp) {
+    assert_eq!(
+        r.status,
+        StatusCode::SEE_OTHER,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    assert_eq!(r.location(), "/registrar?error=oauth");
+}
+
+#[tokio::test]
+async fn unconfigured_providers_are_404() {
+    let h = Harness::new().await;
+    let mut c = h.client();
+    for p in ["google", "apple", "github"] {
+        assert_eq!(
+            c.get(&format!("/api/auth/oauth/{p}/start")).await.status,
+            StatusCode::NOT_FOUND,
+            "{p}"
+        );
+        assert_eq!(
+            c.get(&format!("/api/auth/oauth/{p}/callback?code=x&state=y"))
+                .await
+                .status,
+            StatusCode::NOT_FOUND,
+            "{p}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn configured_providers_are_listed_as_enabled() {
+    let (h, _idp) = setup().await;
+    let r = h.client().get("/api/auth/providers").await;
+    assert_eq!(
+        r.json(),
+        json!([
+            {"id": "email", "enabled": true},
+            {"id": "passkey", "enabled": true},
+            {"id": "google", "enabled": true},
+            {"id": "apple", "enabled": true}
+        ])
+    );
+}
+
+#[tokio::test]
+async fn google_start_sends_state_nonce_and_an_s256_pkce_challenge() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    assert_eq!(req["client_id"], GOOGLE_CLIENT);
+    assert_eq!(req["response_type"], "code");
+    assert_eq!(
+        req["redirect_uri"],
+        format!("{ORIGIN}/api/auth/oauth/google/callback")
+    );
+    assert_eq!(req["code_challenge_method"], "S256");
+    assert!(
+        URL_SAFE_NO_PAD
+            .decode(&req["code_challenge"])
+            .unwrap()
+            .len()
+            == 32
+    );
+    assert!(req["state"].len() >= 16 && req["nonce"].len() >= 16);
+    let scopes: Vec<&str> = req["scope"].split(' ').collect();
+    assert!(
+        scopes.contains(&"openid") && scopes.contains(&"email"),
+        "{scopes:?}"
+    );
+    // The state, nonce and verifier stay on the server; the browser gets
+    // an opaque HttpOnly cookie.
+    let cookie = c.cookies.get("lls_oauth").unwrap().clone();
+    for v in [&req["state"], &req["nonce"]] {
+        assert!(!cookie.contains(v.as_str()));
+    }
+    let r = c.get("/api/auth/oauth/google/start").await;
+    let set = r.set_cookie("lls_oauth").unwrap();
+    for attr in ["HttpOnly", "Secure", "SameSite=Lax", "Path=/api/auth/oauth"] {
+        assert!(set.contains(attr), "{set}");
+    }
+}
+
+/// Only Apple's callback is a cross site POST, so only its flow cookie is
+/// SameSite=None; Google's GET callback is a top level navigation.
+#[tokio::test]
+async fn only_the_apple_flow_cookie_is_sent_cross_site() {
+    let (h, _idp) = setup().await;
+    let mut c = h.client();
+    let set = c
+        .get("/api/auth/oauth/apple/start")
+        .await
+        .set_cookie("lls_oauth")
+        .unwrap();
+    for attr in [
+        "HttpOnly",
+        "Secure",
+        "SameSite=None",
+        "Path=/api/auth/oauth",
+    ] {
+        assert!(set.contains(attr), "{set}");
+    }
+}
+
+#[tokio::test]
+async fn google_sign_in_creates_the_user_and_the_session() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-123", "Grace@Example.com"));
+    let r = google_callback(&mut c, &code, &req["state"]).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert_eq!(r.location(), "/registrar");
+    let me = c.get("/api/me").await.json();
+    assert_eq!(me["email"], "grace@example.com");
+    assert_eq!(me["identities"], json!([{"kind": "google"}]));
+    assert!(
+        c.cookie("lls_oauth").is_none(),
+        "the flow cookie was not cleared"
+    );
+    // The token request authenticated the client in the body.
+    let t = idp
+        .0
+        .token_requests
+        .lock()
+        .unwrap()
+        .last()
+        .cloned()
+        .unwrap();
+    assert_eq!(t["client_secret"], "google-secret");
+}
+
+#[tokio::test]
+async fn google_joins_the_account_with_the_same_verified_email() {
+    let (h, idp) = setup().await;
+    let mut a = h.signed_in("grace@example.com").await;
+    let id = a.get("/api/me").await.json()["id"].clone();
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-123", "grace@example.com"));
+    assert_eq!(
+        google_callback(&mut c, &code, &req["state"])
+            .await
+            .location(),
+        "/registrar"
+    );
+    let me = c.get("/api/me").await.json();
+    assert_eq!(me["id"], id);
+    assert_eq!(
+        me["identities"],
+        json!([{"kind": "email"}, {"kind": "google"}])
+    );
+
+    // Next time the subject alone finds the user, whatever the email says.
+    let mut d = h.client();
+    let req = begin(&mut d, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-123", "new-address@example.com"));
+    assert_eq!(
+        google_callback(&mut d, &code, &req["state"])
+            .await
+            .location(),
+        "/registrar"
+    );
+    assert_eq!(d.get("/api/me").await.json()["id"], id);
+    assert_eq!(app_user::Entity::find().count(&h.db.conn).await.unwrap(), 1);
+}
+
+#[tokio::test]
+async fn an_unverified_email_creates_and_joins_nothing() {
+    let (h, idp) = setup().await;
+    h.signed_in("grace@example.com").await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let mut p = person("g-evil", "grace@example.com");
+    p.email_verified = json!(false);
+    let code = approve(&idp, &req, p);
+    refused(&google_callback(&mut c, &code, &req["state"]).await);
+    assert!(c.cookie("lls_session").is_none());
+    assert_eq!(
+        auth_identity::Entity::find()
+            .count(&h.db.conn)
+            .await
+            .unwrap(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn a_wrong_state_is_refused_before_the_code_is_spent() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-123", "grace@example.com"));
+    refused(&google_callback(&mut c, &code, "forged-state-value").await);
+    assert!(c.cookie("lls_session").is_none());
+    assert!(
+        idp.0.token_requests.lock().unwrap().is_empty(),
+        "the code was exchanged"
+    );
+    // The flow is spent too: the right state no longer works.
+    refused(&google_callback(&mut c, &code, &req["state"]).await);
+    // And no state at all.
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-123", "grace@example.com"));
+    refused(
+        &c.get(&format!("/api/auth/oauth/google/callback?code={code}"))
+            .await,
+    );
+}
+
+#[tokio::test]
+async fn a_callback_in_another_browser_is_refused() {
+    let (h, idp) = setup().await;
+    // An attacker starts a flow, gets a code for their own account, and
+    // sends the callback link to a victim.
+    let mut attacker = h.client();
+    let req = begin(&mut attacker, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-attacker", "attacker@example.com"));
+    let mut victim = h.client();
+    refused(&google_callback(&mut victim, &code, &req["state"]).await);
+    assert!(victim.cookie("lls_session").is_none());
+}
+
+#[tokio::test]
+async fn a_wrong_nonce_is_refused() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let mut p = person("g-123", "grace@example.com");
+    p.nonce = Some("replayed-nonce".into());
+    let code = approve(&idp, &req, p);
+    refused(&google_callback(&mut c, &code, &req["state"]).await);
+    assert!(c.cookie("lls_session").is_none());
+    assert_eq!(app_user::Entity::find().count(&h.db.conn).await.unwrap(), 0);
+}
+
+#[tokio::test]
+async fn an_id_token_for_another_client_is_refused() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let mut p = person("g-123", "grace@example.com");
+    p.aud = Some("someone-elses-client".into());
+    let code = approve(&idp, &req, p);
+    refused(&google_callback(&mut c, &code, &req["state"]).await);
+    assert!(c.cookie("lls_session").is_none());
+}
+
+#[tokio::test]
+async fn the_code_exchange_carries_the_pkce_verifier() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-123", "grace@example.com"));
+    assert_eq!(
+        google_callback(&mut c, &code, &req["state"])
+            .await
+            .location(),
+        "/registrar"
+    );
+    let t = idp
+        .0
+        .token_requests
+        .lock()
+        .unwrap()
+        .last()
+        .cloned()
+        .unwrap();
+    let verifier = &t["code_verifier"];
+    assert!(verifier.len() >= 43, "{verifier}");
+    assert_eq!(
+        URL_SAFE_NO_PAD.encode(common::sha256(verifier.as_bytes())),
+        req["code_challenge"]
+    );
+}
+
+#[tokio::test]
+async fn a_flow_works_once() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let flow_cookie = c.cookie("lls_oauth").unwrap();
+    let code = approve(&idp, &req, person("g-123", "grace@example.com"));
+    assert_eq!(
+        google_callback(&mut c, &code, &req["state"])
+            .await
+            .location(),
+        "/registrar"
+    );
+    let mut replay = h.client();
+    replay.cookies.insert("lls_oauth".into(), flow_cookie);
+    refused(&google_callback(&mut replay, &code, &req["state"]).await);
+    assert!(replay.cookie("lls_session").is_none());
+}
+
+#[tokio::test]
+async fn apple_signs_in_by_form_post_with_a_signed_client_secret() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    assert_eq!(req["response_mode"], "form_post");
+    assert_eq!(req["client_id"], APPLE_CLIENT);
+    let scopes: Vec<&str> = req["scope"].split(' ').collect();
+    assert!(
+        scopes.contains(&"name") && scopes.contains(&"email"),
+        "{scopes:?}"
+    );
+    // Apple sends email_verified as a string.
+    let mut p = person("001234.abcd", "x7@privaterelay.appleid.com");
+    p.email_verified = json!("true");
+    let code = approve(&idp, &req, p);
+    let r = apple_callback(&mut c, &code, &req["state"]).await;
+    assert_eq!(
+        r.status,
+        StatusCode::SEE_OTHER,
+        "{}",
+        String::from_utf8_lossy(&r.body)
+    );
+    assert_eq!(r.location(), "/registrar");
+    let me = c.get("/api/me").await.json();
+    assert_eq!(me["identities"], json!([{"kind": "apple"}]));
+
+    let t = idp
+        .0
+        .token_requests
+        .lock()
+        .unwrap()
+        .last()
+        .cloned()
+        .unwrap();
+    let mut v = Validation::new(Algorithm::ES256);
+    v.set_audience(&[idp.0.issuer.as_str()]);
+    v.set_issuer(&["TEAM123456"]);
+    let secret = jsonwebtoken::decode::<Value>(
+        &t["client_secret"],
+        &DecodingKey::from_ec_pem(keys().apple_public_pem.as_bytes()).unwrap(),
+        &v,
+    )
+    .unwrap();
+    assert_eq!(secret.header.kid.as_deref(), Some("KEY1234567"));
+    assert_eq!(secret.claims["sub"], APPLE_CLIENT);
+    let life = secret.claims["exp"].as_i64().unwrap() - secret.claims["iat"].as_i64().unwrap();
+    assert_eq!(life, 300);
+}
+
+#[tokio::test]
+async fn apple_with_a_wrong_state_is_refused() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "a@example.com"));
+    refused(&apple_callback(&mut c, &code, "forged-state-value").await);
+    assert!(c.cookie("lls_session").is_none());
+}
+
+#[tokio::test]
+async fn each_provider_answers_only_its_own_way() {
+    let (h, _idp) = setup().await;
+    let mut c = h.client();
+    // Apple never answers with a GET.
+    assert_eq!(
+        c.get("/api/auth/oauth/apple/callback?code=x&state=y")
+            .await
+            .status,
+        StatusCode::METHOD_NOT_ALLOWED
+    );
+    // A cross site POST to Google's callback meets the CSRF guard.
+    let r = c
+        .send(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/auth/oauth/google/callback")
+                .header("content-type", "application/x-www-form-urlencoded")
+                .header("origin", "https://evil.example")
+                .body(Body::from("code=x&state=y"))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(r.status, StatusCode::FORBIDDEN);
+}

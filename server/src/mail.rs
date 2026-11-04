@@ -1,0 +1,151 @@
+//! Outgoing email: the sign in links. An SMTP sender configured by env; in
+//! local development that is the Mailpit service in deploy/compose.yaml.
+
+use std::future::Future;
+use std::pin::Pin;
+
+use lettre::message::Mailbox;
+use lettre::message::header::ContentType;
+use lettre::transport::smtp::authentication::Credentials;
+use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
+
+#[derive(Clone, Debug)]
+pub struct Email {
+    pub to: String,
+    pub subject: String,
+    pub body: String,
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("mail not sent: {0}")]
+pub struct MailError(pub String);
+
+pub trait Mailer: Send + Sync {
+    fn send(
+        &self,
+        email: Email,
+    ) -> Pin<Box<dyn Future<Output = Result<(), MailError>> + Send + '_>>;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SmtpTls {
+    /// Plain text; only for a local relay such as Mailpit.
+    None,
+    /// STARTTLS required (port 587 by default).
+    StartTls,
+    /// TLS from the first byte (port 465 by default).
+    Tls,
+}
+
+/// No `Debug`: it holds the SMTP password.
+pub struct SmtpConfig {
+    pub host: String,
+    pub port: Option<u16>,
+    pub tls: SmtpTls,
+    pub username: Option<String>,
+    pub password: Option<String>,
+    pub from: String,
+}
+
+impl SmtpConfig {
+    /// `SMTP_HOST` switches email on; then `SMTP_PORT`, `SMTP_TLS` (none,
+    /// starttls or tls; default starttls), `SMTP_USERNAME` with
+    /// `SMTP_PASSWORD`, and `MAIL_FROM` (required).
+    pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Option<Self>, MailError> {
+        let get = |k: &str| get(k).filter(|v| !v.trim().is_empty());
+        let Some(host) = get("SMTP_HOST") else {
+            return Ok(None);
+        };
+        let port = get("SMTP_PORT")
+            .map(|p| {
+                p.parse::<u16>()
+                    .map_err(|_| MailError(format!("SMTP_PORT {p:?}")))
+            })
+            .transpose()?;
+        let tls = match get("SMTP_TLS").as_deref() {
+            None | Some("starttls") => SmtpTls::StartTls,
+            Some("tls") => SmtpTls::Tls,
+            Some("none") => SmtpTls::None,
+            Some(v) => {
+                return Err(MailError(format!(
+                    "SMTP_TLS must be none, starttls or tls, not {v:?}"
+                )));
+            }
+        };
+        let username = get("SMTP_USERNAME");
+        let password = get("SMTP_PASSWORD");
+        if username.is_some() != password.is_some() {
+            return Err(MailError(
+                "set both SMTP_USERNAME and SMTP_PASSWORD, or neither".into(),
+            ));
+        }
+        let from = get("MAIL_FROM")
+            .ok_or_else(|| MailError("MAIL_FROM is required with SMTP_HOST".into()))?;
+        Ok(Some(SmtpConfig {
+            host,
+            port,
+            tls,
+            username,
+            password,
+            from,
+        }))
+    }
+}
+
+pub struct SmtpMailer {
+    transport: AsyncSmtpTransport<Tokio1Executor>,
+    from: Mailbox,
+}
+
+impl SmtpMailer {
+    pub fn new(c: SmtpConfig) -> Result<Self, MailError> {
+        let err = |e: lettre::transport::smtp::Error| MailError(e.to_string());
+        let mut builder = match c.tls {
+            SmtpTls::None => AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&c.host),
+            SmtpTls::StartTls => {
+                AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&c.host).map_err(err)?
+            }
+            SmtpTls::Tls => AsyncSmtpTransport::<Tokio1Executor>::relay(&c.host).map_err(err)?,
+        };
+        if let Some(port) = c.port {
+            builder = builder.port(port);
+        }
+        if let (Some(u), Some(p)) = (c.username, c.password) {
+            builder = builder.credentials(Credentials::new(u, p));
+        }
+        let from = c
+            .from
+            .parse::<Mailbox>()
+            .map_err(|e| MailError(format!("MAIL_FROM: {e}")))?;
+        Ok(SmtpMailer {
+            transport: builder.build(),
+            from,
+        })
+    }
+}
+
+impl Mailer for SmtpMailer {
+    fn send(
+        &self,
+        email: Email,
+    ) -> Pin<Box<dyn Future<Output = Result<(), MailError>> + Send + '_>> {
+        Box::pin(async move {
+            let to = email
+                .to
+                .parse::<Mailbox>()
+                .map_err(|e| MailError(format!("recipient: {e}")))?;
+            let message = Message::builder()
+                .from(self.from.clone())
+                .to(to)
+                .subject(email.subject)
+                .header(ContentType::TEXT_PLAIN)
+                .body(email.body)
+                .map_err(|e| MailError(e.to_string()))?;
+            self.transport
+                .send(message)
+                .await
+                .map(|_| ())
+                .map_err(|e| MailError(e.to_string()))
+        })
+    }
+}

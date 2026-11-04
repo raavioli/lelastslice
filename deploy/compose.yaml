@@ -23,11 +23,33 @@ services:
       dockerfile: deploy/server.Dockerfile
     environment:
       DATABASE_URL: postgres://lelastslice:lelastslice@db:5432/lelastslice
+      # The origin the browser uses: the web app, which proxies /api here.
+      SITE_ORIGIN: http://localhost:8081
+      # Plain http on a laptop; never false in production.
+      COOKIE_SECURE: "false"
+      # Sign in links go to Mailpit; read them at http://localhost:8025.
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+      SMTP_TLS: none
+      MAIL_FROM: Le Last Slice <registrar@lelastslice.local>
+      # Google and Apple stay off until their credentials are set:
+      # GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, APPLE_CLIENT_ID,
+      # APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY.
     depends_on:
       db:
         condition: service_healthy
+      mail:
+        condition: service_started
     ports:
       - "8080:8080"
+
+  mail:
+    # Mailpit (MIT): catches every email the server sends. SMTP on 1025,
+    # web UI and API on 8025.
+    image: docker.io/axllent/mailpit:v1.33.0
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 
   web:
     build:
