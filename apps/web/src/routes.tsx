@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { Layout } from './AppLayout'
+import { PLACES } from './iso/placeSpecs'
 import { ErrorPage, NotFound, RootError } from './pages'
 
 // The campus component draws everything for these addresses; the child routes only claim the paths.
@@ -25,7 +26,7 @@ export function makeRoutes(extra: RouteObject[] = []): RouteObject[] {
             // that opens a window, so the campus stays mounted between them.
             {
               Component: LiveCampus,
-              children: ['', 'registrar', 'registrar/confirm', 'notes', 'course/:school/:course'].map((path) => (path === '' ? { index: true, Component: NoPage } : { path, Component: NoPage })),
+              children: ['', 'registrar', 'registrar/confirm', 'notes', 'course/:school/:course', ...PLACES.map((p) => `place/${p.id}`)].map((path) => (path === '' ? { index: true, Component: NoPage } : { path, Component: NoPage })),
             },
             { path: 'demo', Component: DemoCampus },
             ...extra,

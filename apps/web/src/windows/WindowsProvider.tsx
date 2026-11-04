@@ -61,7 +61,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   if (initial.current === null) {
     let s = loadState(localStorage)
     const w = windowAt(pathname)
-    if (w) s = reduce(s, { type: 'open', id: w.id, bounds: boundsRef.current, ...(w.course ? { course: w.course } : {}) })
+    if (w) s = reduce(s, { type: 'open', id: w.id, bounds: boundsRef.current, ...(w.course ? { course: w.course } : {}), ...(w.place ? { place: w.place } : {}) })
     initial.current = s
   }
   const [state, setState] = useState<WindowsState>(initial.current)
@@ -71,7 +71,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     const f = frontmost(next)
     if (!f) return path === '/'
     const w = windowAt(path)
-    return w?.id === f && (f !== 'course' || w.course === next.course)
+    return w?.id === f && (f !== 'course' || w.course === next.course) && (f !== 'place' || w.place === next.place)
   }
 
   // Every user action goes through here: new state, then the address follows the frontmost window.
@@ -103,7 +103,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     const cur = ref.current
     const w = windowAt(pathname)
     if (w) {
-      if (frontmost(cur) !== w.id || (w.id === 'course' && cur.course !== w.course)) act({ type: 'open', id: w.id, bounds: boundsRef.current, ...(w.course ? { course: w.course } : {}) }, false)
+      if (frontmost(cur) !== w.id || (w.id === 'course' && cur.course !== w.course) || (w.id === 'place' && cur.place !== w.place)) act({ type: 'open', id: w.id, bounds: boundsRef.current, ...(w.course ? { course: w.course } : {}), ...(w.place ? { place: w.place } : {}) }, false)
     } else if (pathname === '/' && prev !== pathname) {
       const p = windowAt(prev)
       if (p && frontmost(cur) === p.id) act({ type: 'close', id: p.id }, false)

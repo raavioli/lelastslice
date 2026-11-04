@@ -22,7 +22,7 @@ export function visibleLabels(w: World, cam: Cam, vw: number, vh: number, open: 
     const o = l.building >= 0 ? (open[l.building] ?? 0) : 0
     let show = false
     if (l.level === 'school') show = width > 60 && width < 0.7 * vw
-    else if (l.level === 'course') show = o < 0.3 && width > 50 && width < 0.8 * vw
+    else if (l.level === 'course') show = o < 0.3 && width > (l.minPx ?? 50) && (l.civic === true || width < 0.8 * vw)
     else if (l.level === 'room') show = o > 0.5 && width > (l.minPx ?? 90) && width < 1.3 * vw
     else {
       // Only the room the breadcrumb is in, once it is big on screen.
@@ -42,18 +42,19 @@ export function visibleLabels(w: World, cam: Cam, vw: number, vh: number, open: 
 
 // Font sizes match iso.css; a hand lettered character is about half an em wide.
 const FONT: Record<string, number> = { school: 22, course: 19, room: 17, item: 13 }
+const EDGE_MARGIN = 10 // a school or course name keeps this far from the viewport edge
 const RANK: Record<string, number> = { school: 0, course: 1, room: 2, item: 3 }
 
-// School and course names are never dropped: when the anchor is taken they
-// move aside, a line up or down first, then sideways.
+// A school or course name that finds its anchor taken moves aside, but never
+// further than a line up or down or half its width sideways: past that it would
+// float away from its building and name the wrong one. If none of these spots
+// is free it is dropped at this zoom, and shows when the camera comes closer.
 const MOVES: [number, number][] = [
   [0, 0],
   [0, -1],
   [0, 1],
   [-0.5, 0],
   [0.5, 0],
-  [0, -2],
-  [0, 2],
   [-0.5, -1],
   [0.5, -1],
   [-0.5, 1],
@@ -74,7 +75,7 @@ function declutter(list: ShownLabel[], vw: number): ShownLabel[] {
     for (const [mx, my] of moves) {
       // A school or course name stays inside the viewport, never cut off at its edge.
       const edge = l.level === 'school' || l.level === 'course'
-      const x = edge ? Math.max(w / 2, Math.min(vw - w / 2, l.x + mx * w)) : l.x + mx * w
+      const x = edge ? Math.max(w / 2 + EDGE_MARGIN, Math.min(vw - w / 2 - EDGE_MARGIN, l.x + mx * w)) : l.x + mx * w
       const y = l.y + my * (f + 4)
       const r = { x0: x - w / 2, x1: x + w / 2, y0: y - f - 2, y1: y + 2 }
       if (placed.some((p) => r.x0 < p.x1 && p.x0 < r.x1 && r.y0 < p.y1 && p.y0 < r.y1)) continue

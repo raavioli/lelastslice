@@ -8,6 +8,7 @@ import { AREAS, classroomFurniture, DESK_H, DESK_ZONE, deskLayout, seasonProps, 
 import { project, type Box3, type Vec3 } from './iso'
 import { jitterShapes } from './jitter'
 import { BD, BW, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type CivicLayout, type Decor, type DistrictLayout, type Park } from './layout'
+import { CIVIC_LABEL_PX, placePart } from './places'
 import { block, C, disc, faceRect, faces, faceText, flatRect, floorText, line, poly, shade } from './shapes'
 
 export type Level = 'campus' | 'school' | 'course' | 'room' | 'item' | 'road' | 'civic'
@@ -34,7 +35,8 @@ export type Label = {
   at: Vec3
   ref: string // target whose on screen size decides visibility
   building: number // -1 when not inside a building
-  minPx?: number // a room label shows from this screen width of its ref (default 90)
+  civic?: boolean // a civic building has no rooms to hand over to, so its name stays however close the camera comes
+  minPx?: number // a room label shows from this screen width of its ref (default 90); a course label (default 50)
 }
 
 export type Seasons = Record<string, number> // course id to 0 based season
@@ -107,7 +109,7 @@ function campusPart(cat: Catalogue, layout: CampusLayout): Part {
   const labels: Label[] = []
   const g = layout.ground
   const ground: Box3 = { x: g.x0, y: g.y0, z: -1.6, w: g.x1 - g.x0, d: g.y1 - g.y0, h: 1.6 - 0.001 }
-  const reach = [...layout.districts.map((d) => d.rect), ...layout.parks.map((p) => p.rect), boxRectOf(layout.registrar.box)].reduce(
+  const reach = [...layout.districts.map((d) => d.rect), ...layout.parks.map((p) => p.rect), ...layout.civics.map((c) => boxRectOf(c.box))].reduce(
     (r, d) => ({ x0: Math.min(r.x0, d.x0), y0: Math.min(r.y0, d.y0), x1: Math.max(r.x1, d.x1), y1: Math.max(r.y1, d.y1) }),
     layout.plaza,
   )
@@ -1086,8 +1088,18 @@ export function registrarPart(c: CivicLayout): Part {
 
   const targets = new Map<string, Target>()
   targets.set(id, { id, level: 'civic', name: c.title, title: c.title, frame: c.box, parent: 'campus', visit: '/registrar' })
-  const labels: Label[] = [{ id: `${id}/label`, level: 'course', text: c.title, at: { x: cx, y: roof.y + (roof.d * 3) / 4, z: WALL_H + rh / 2 }, ref: id, building: -1 }]
+  const labels: Label[] = [{ id: `${id}/label`, level: 'course', text: c.title, at: { x: cx, y: roof.y + (roof.d * 3) / 4, z: WALL_H + rh / 2 }, ref: id, building: -1, minPx: CIVIC_LABEL_PX, civic: true }]
   return { items, targets, labels }
+}
+
+// Every civic building: the Registrar's Office and the amenities (places.ts).
+export function civicPart(layout: CampusLayout): Part {
+  const parts = [registrarPart(layout.registrar), ...layout.places.map(placePart)]
+  return {
+    items: parts.flatMap((p) => p.items),
+    targets: new Map(parts.flatMap((p) => [...p.targets])),
+    labels: parts.flatMap((p) => p.labels),
+  }
 }
 
 // ---------------------------------------------------------------- assemble
@@ -1119,7 +1131,7 @@ export function buildWorld(cat: Catalogue, layout: CampusLayout, seasons: Season
   const parts: Parts = {
     campus: campusPart(cat, layout),
     roads: roadsPart(layout),
-    civic: registrarPart(layout.registrar),
+    civic: civicPart(layout),
     buildings: layout.buildings.map((b, i) => buildingPart(b, i)),
     channels: layout.buildings.map((b, i) => channelPart(b, i, courses[i]!, seasons[b.id] ?? 0, done)),
   }

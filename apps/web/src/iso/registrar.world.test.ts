@@ -55,15 +55,14 @@ describe('the Registrar in the world', () => {
     expect(within(l.at.x, roof.x, roof.x + roof.w) && within(l.at.y, roof.y, roof.y + roof.d) && within(l.at.z, roof.z, roof.z + roof.h)).toBe(true)
   })
 
-  it('shows its label on the campus frame at desktop and phone size', () => {
-    for (const [vw, vh] of [[1280, 700], [390, 700]] as const) {
-      const cam = frameCam(world.targets.get('campus')!.frame, vw, vh, 1)
-      const shown = visibleLabels(world, cam, vw, vh, world.buildings.map(() => 0), 'campus')
-      expect(shown.map((s) => s.id), `${vw}x${vh}`).toContain('registrar/label')
-    }
+  it('shows its label on the campus frame at desktop size, and on a phone once the camera has flown to it', () => {
+    const desk = frameCam(world.targets.get('campus')!.frame, 1280, 700, 1)
+    expect(visibleLabels(world, desk, 1280, 700, world.buildings.map(() => 0), 'campus').map((s) => s.id)).toContain('registrar/label')
+    const cam = targetCam(world.targets.get('registrar')!, 390, 700)
+    expect(visibleLabels(world, cam, 390, 700, world.buildings.map(() => 0), 'registrar').map((s) => s.id)).toContain('registrar/label')
   })
 
-  it('keeps every school and course name fully inside the viewport, so none is cut off at the edge', () => {
+  it('keeps every school and course name inside the viewport with a 10 px margin, so none touches or is cut off at the edge', () => {
     const FONT: Record<string, number> = { school: 22, course: 19 }
     for (const [vw, vh] of [[1280, 700], [390, 700], [320, 600]] as const) {
       const cam = frameCam(world.targets.get('campus')!.frame, vw, vh, 1)
@@ -71,8 +70,8 @@ describe('the Registrar in the world', () => {
       expect(shown.length).toBeGreaterThan(0)
       for (const l of shown) {
         const w = l.text.length * FONT[l.level]! * 0.5 + 6
-        expect(l.x - w / 2, `${l.text} at ${vw}`).toBeGreaterThanOrEqual(-0.5)
-        expect(l.x + w / 2, `${l.text} at ${vw}`).toBeLessThanOrEqual(vw + 0.5)
+        expect(l.x - w / 2, `${l.text} at ${vw}`).toBeGreaterThanOrEqual(9.5)
+        expect(l.x + w / 2, `${l.text} at ${vw}`).toBeLessThanOrEqual(vw - 9.5)
       }
     }
   })

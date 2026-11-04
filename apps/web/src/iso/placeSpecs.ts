@@ -1,0 +1,21 @@
+// The campus amenities: landmarks that belong to no school. Pure data; the
+// layout gives each a spot, places.ts draws it, and the place window reads its
+// blurb. They open a small window and do nothing more yet.
+export type PlaceSpec = {
+  id: string
+  title: string
+  w: number // footprint along x, world units
+  d: number // footprint along y
+  blurb: string // what the place will become (ASCII, brand voice)
+}
+
+export const PLACES: PlaceSpec[] = [
+  { id: 'library', title: 'Library', w: 20, d: 14, blurb: 'Where every lecture, cheat sheet and flash card will sit on shelves you can browse. The doors open soon.' },
+  { id: 'stadium', title: 'Stadium', w: 26, d: 18, blurb: 'Where the whole campus will gather for big matches and bigger cheers. The turf is still being rolled.' },
+  { id: 'pool', title: 'Swimming Pool', w: 18, d: 12, blurb: 'Where you will swim laps between lectures. The tiles are down and the water is still filling.' },
+  { id: 'hangout', title: 'Hang Out', w: 16, d: 12, blurb: 'Where you will sit about, swap notes and share the last slice. The benches are on order.' },
+  { id: 'pizza', title: 'Pizza Center', w: 12, d: 10, blurb: 'Where the pies will come out hot, by the slice. The oven is still warming up.' },
+  { id: 'coffee', title: 'Coffee Shop', w: 10, d: 8, blurb: 'Where you will fuel a late study session with a hot cup. The kettle is still on.' },
+]
+
+export const placeById = (id: string | null | undefined): PlaceSpec | undefined => PLACES.find((p) => p.id === id)

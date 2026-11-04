@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue } from '../iso/campusFixture'
+import { PLACES } from '../iso/placeSpecs'
 import { routes } from '../routes'
 import { stubMapLayout } from '../test-helpers'
 import { STORAGE_KEY } from './store'
@@ -282,5 +283,76 @@ describe('on a phone', () => {
     boot('/', 390)
     await screen.findByRole('group', { name: 'Campus map' })
     expect(screen.queryByRole('navigation', { name: 'Open windows' })).toBeNull()
+  })
+})
+
+describe('the campus amenities', () => {
+  for (const p of PLACES) {
+    it(`/place/${p.id} opens the ${p.title} window with what it will become`, async () => {
+      boot(`/place/${p.id}`)
+      const w = await dialog(p.title)
+      expect(within(w).getByRole('heading', { name: 'Coming soon' })).toBeInTheDocument()
+      expect(within(w).getByText(p.blurb)).toBeInTheDocument()
+      expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
+    })
+  }
+
+  it('an unknown place is the not found page, with no window', async () => {
+    boot('/place/nowhere')
+    expect(await screen.findByRole('heading', { name: /not on the menu/i })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('a bad percent escape in the address leaves the page standing (the header stays), never a blank screen', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    for (const path of ['/place/%E0', '/course/%E0/algebra']) {
+      const view = boot(path)
+      expect(await screen.findByRole('banner'), path).toBeInTheDocument()
+      expect(screen.queryByRole('dialog'), path).toBeNull()
+      view.unmount()
+    }
+    quiet.mockRestore()
+  })
+
+  it('clicking a place on the campus flies there and opens its window; Escape closes it and the address returns to /', async () => {
+    const user = userEvent.setup()
+    boot('/')
+    await user.click(await screen.findByRole('button', { name: 'Library' }))
+    await dialog('Library')
+    expect(where()).toBe('/place/library')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(where()).toBe('/')
+    expect(screen.getByRole('button', { name: 'Library' })).toHaveFocus() // focus goes back to the building that opened it
+  })
+
+  it('Enter on a focused place opens its window', async () => {
+    const user = userEvent.setup()
+    boot('/')
+    const b = await screen.findByRole('button', { name: 'Pizza Center' })
+    b.focus()
+    await user.keyboard('{Enter}')
+    await dialog('Pizza Center')
+    expect(where()).toBe('/place/pizza')
+  })
+
+  it('opens a different place in the same window when another is clicked', async () => {
+    const user = userEvent.setup()
+    boot('/place/library')
+    await dialog('Library')
+    await user.click(await screen.findByRole('button', { name: 'Stadium' }))
+    await dialog('Stadium')
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(where()).toBe('/place/stadium')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Stadium' })).toHaveFocus() // the building that opened this place, not the first one
+  })
+
+  it('becomes a full width sheet on a phone', async () => {
+    boot('/place/coffee', 390)
+    const w = await dialog('Coffee Shop')
+    expect(w.style.width).toBe('390px')
+    expect(w.style.height).toBe(`${760 - TAB_H}px`)
   })
 })

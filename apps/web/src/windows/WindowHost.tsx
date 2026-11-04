@@ -3,9 +3,11 @@
 // across windows (Escape closes the front one, F6 switches).
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../design'
+import { placeById } from '../iso/placeSpecs'
 import { CourseWindow } from './CourseWindow'
 import { findCourse } from './courses'
 import { NotesWindow } from './NotesWindow'
+import { PlaceWindow } from './PlaceWindow'
 import { RegistrationWindow } from './RegistrationWindow'
 import { TITLES, WIN_IDS, type WinId } from './store'
 import { Window, TAB_H } from './Window'
@@ -51,6 +53,7 @@ export function WindowHost() {
   const open = WIN_IDS.filter((id) => w.state.wins[id].open)
   const minimised = open.filter((id) => w.state.wins[id].minimised)
   const title = (id: WinId) => {
+    if (id === 'place') return placeById(w.state.place)?.title ?? TITLES.place
     if (id !== 'course') return TITLES[id]
     const c = findCourse(w.catalogue, w.state.course)
     return c ? `Course: ${c.course.title}` : TITLES.course
@@ -58,8 +61,9 @@ export function WindowHost() {
   return (
     <div ref={layer} className="win-layer">
       {open.map((id) => (
-        <Window key={id} id={id} title={title(id)}>
-          {id === 'registration' ? <RegistrationWindow /> : id === 'notes' ? <NotesWindow /> : <CourseWindow />}
+        // A new place gets a fresh window, so Escape returns focus to the building that opened this place, not the first one.
+        <Window key={id === 'place' ? `place:${w.state.place}` : id} id={id} title={title(id)}>
+          {id === 'registration' ? <RegistrationWindow /> : id === 'notes' ? <NotesWindow /> : id === 'place' ? <PlaceWindow /> : <CourseWindow />}
         </Window>
       ))}
       {w.sheet && open.length > 0 && (
