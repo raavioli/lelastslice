@@ -36,6 +36,16 @@ workspace.
 - Opus drafts and reviews all course content.
 - Never trade clarity or correctness for cost.
 
+## Testing
+
+- TDD, always: every change starts with a failing test, run and seen to
+  fail for the right reason, then the code that makes it pass.
+- A bug fix starts with a test that reproduces the bug.
+- Every new rule gets a negative control: break it, see its test fail,
+  restore it, see it pass.
+- Nothing is done until the unit tests, typecheck, build and the browser
+  suite (Playwright, where one exists) all pass.
+
 ## Courses
 
 - A course folder holds content only: its plan, story guide, rules, tickets
