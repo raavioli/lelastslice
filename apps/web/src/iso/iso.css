@@ -48,3 +48,18 @@
 @media (prefers-reduced-motion: reduce) {
   .iso svg [data-ch] { animation: none !important; }
 }
+
+/* Sky advertising: a plane tows a banner over the map now and then. Pure
+   decoration: it ignores the pointer, never takes focus and is moved by a CSS
+   transform only (see SkyPlane.tsx). */
+.iso .sky-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; z-index: 2; }
+.iso .sky-plane { position: absolute; top: 5%; left: 0; width: clamp(330px, 40cqw, 480px); pointer-events: none; animation: sky-fly 12s linear both; will-change: transform; }
+.iso .sky-art { display: block; overflow: visible; animation: sky-bob 1.6s ease-in-out infinite alternate; }
+.iso .sky-text { font-family: var(--font-display); pointer-events: none; }
+.iso .sky-layer[data-paused='true'] .sky-plane,
+.iso .sky-layer[data-paused='true'] .sky-art { animation-play-state: paused; }
+@keyframes sky-fly { from { transform: translateX(-100%); } to { transform: translateX(100cqw); } }
+@keyframes sky-bob { from { transform: translateY(-4px) rotate(-1deg); } to { transform: translateY(6px) rotate(1.2deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .iso .sky-layer { display: none; }
+}

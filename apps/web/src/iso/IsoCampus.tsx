@@ -8,6 +8,7 @@ import { buildCampusLayout } from './layout'
 import { targetCam, targetView } from './overlay'
 import { visibleLabels } from './labels'
 import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
+import { SkyPlane } from './SkyPlane'
 import { SvgDefs, SvgScene } from './svg/SvgScene'
 import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, roadsPart, type Part } from './world'
 
@@ -301,6 +302,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
             </svg>
           </Profiler>
         )}
+        <SkyPlane />
         <div role="status" aria-label="Announcements" className="sr-only">
           {announce}
         </div>
