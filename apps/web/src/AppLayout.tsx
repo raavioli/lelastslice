@@ -1,12 +1,15 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Outlet } from 'react-router'
 import { AuthProvider } from './auth/AuthContext'
 import { AuthSlot } from './AuthSlot'
 import { SketchDefs } from './design'
+import { pickTagline } from './tagline'
 import { Wordmark } from './Wordmark'
 
 /** Header, main and footer around any content. */
 export function Frame({ children }: { children: ReactNode }) {
+  // One line per visit: picked once, kept while the page stays open.
+  const [tagline] = useState(() => pickTagline())
   return (
     <div className="app">
       <SketchDefs />
@@ -16,7 +19,7 @@ export function Frame({ children }: { children: ReactNode }) {
       </header>
       <main className="site-main">{children}</main>
       <footer className="site-footer">
-        <p>Le Last Slice. Hard ideas, served as pizza.</p>
+        <p>{tagline}</p>
       </footer>
     </div>
   )
