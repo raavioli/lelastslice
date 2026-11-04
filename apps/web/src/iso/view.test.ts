@@ -152,12 +152,12 @@ describe('label placement', () => {
     ['4 schools', { schools: [...campusCatalogue.schools, arts] }],
   ]
   for (const [name, cat] of labelCases) {
-    it(`shows every school and every course name at the campus frame, none overlapping (${name})`, () => {
+    it(`shows the Registrar, every school and every course name at the campus frame, none overlapping (${name})`, () => {
       const w = buildWorld(cat, buildCampusLayout(cat), {}, campusDone)
       const cam = frameCam(w.targets.get('campus')!.frame, VW, VH, 1)
       const open = w.buildings.map((b) => openness(b.box, cam, VW, VH))
       const l = visibleLabels(w, cam, VW, VH, open, 'campus')
-      const want = cat.schools.flatMap((s) => [s.title, ...s.courses.map((c) => c.title)])
+      const want = ["Registrar's Office", ...cat.schools.flatMap((s) => [s.title, ...s.courses.map((c) => c.title)])]
       expect(l.map((x) => x.text).sort()).toEqual([...want].sort())
       for (let i = 0; i < l.length; i++) {
         for (let j = i + 1; j < l.length; j++) {

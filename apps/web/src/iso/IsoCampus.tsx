@@ -11,7 +11,7 @@ import { CanvasScene } from './canvas/CanvasScene'
 import { Remote } from './Remote'
 import { remoteReducer, type RemoteAction } from './remoteState'
 import { SvgDefs, SvgScene } from './svg/SvgScene'
-import { assemble, buildingPart, campusPart, channelPart, coursesOf, roadsPart, type Part } from './world'
+import { assemble, buildingPart, campusPart, channelPart, coursesOf, registrarPart, roadsPart, type Part } from './world'
 
 // Timings the screenshot script reads back.
 type Perf = { buildMs: number[]; commits: { phase: string; ms: number }[]; frames: number[] }
@@ -24,7 +24,11 @@ declare global {
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 const n3 = (v: number) => Math.round(v * 1000) / 1000
 
-export function IsoCampus({ catalogue, done }: { catalogue: Catalogue; done: Set<string> }) {
+// onVisit: a target with a route (the Registrar's Office) opens it once the
+// camera has flown there.
+export function IsoCampus({ catalogue, done, onVisit }: { catalogue: Catalogue; done: Set<string>; onVisit?: (path: string) => void }) {
+  const visitRef = useRef(onVisit)
+  visitRef.current = onVisit
   // ?renderer=svg|canvas picks the renderer; only SVG exists so far.
   const renderer = useMemo(() => {
     const r = new URLSearchParams(window.location.search).get('renderer')
@@ -35,7 +39,7 @@ export function IsoCampus({ catalogue, done }: { catalogue: Catalogue; done: Set
   const layout = useMemo(() => buildCampusLayout(catalogue), [catalogue])
   const courses = useMemo(() => coursesOf(catalogue, layout), [catalogue, layout])
   const fixed = useMemo(
-    () => ({ campus: campusPart(catalogue, layout), roads: roadsPart(layout), buildings: layout.buildings.map((b, i) => buildingPart(b, i)) }),
+    () => ({ campus: campusPart(catalogue, layout), roads: roadsPart(layout), civic: registrarPart(layout.registrar), buildings: layout.buildings.map((b, i) => buildingPart(b, i)) }),
     [catalogue, layout],
   )
   const [seasons, setSeasons] = useState<Record<string, number>>({})
@@ -115,8 +119,12 @@ export function IsoCampus({ catalogue, done }: { catalogue: Catalogue; done: Set
       setPanel(t.panel ? id : null)
       const goal = targetCam(t, size.vw, size.vh)
       if (anim.current !== null) cancelAnimationFrame(anim.current)
+      const arrive = () => {
+        if (t.visit) visitRef.current?.(t.visit)
+      }
       if (reducedMotion()) {
         setCam(goal)
+        arrive()
         return
       }
       const path = flight(camRef.current, goal, size.vw)
@@ -134,6 +142,7 @@ export function IsoCampus({ catalogue, done }: { catalogue: Catalogue; done: Set
           anim.current = null
           setCam(goal)
           setMoving(false)
+          arrive()
         }
       }
       anim.current = requestAnimationFrame(tick)

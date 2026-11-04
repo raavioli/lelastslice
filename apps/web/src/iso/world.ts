@@ -7,10 +7,10 @@ import { ink, type DrawItem, type Paint, type Shape, type Stroke } from './drawl
 import { AREAS, classroomFurniture, DESK_H, DESK_ZONE, deskLayout, seasonProps, type AreaKind, type Furniture, type Prop } from './interior'
 import { project, type Box3, type Vec3 } from './iso'
 import { jitterShapes } from './jitter'
-import { BD, BW, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type Decor, type DistrictLayout, type Park } from './layout'
+import { BD, BW, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type CivicLayout, type Decor, type DistrictLayout, type Park } from './layout'
 import { block, C, disc, faceRect, faces, faceText, flatRect, floorText, line, poly, shade } from './shapes'
 
-export type Level = 'campus' | 'school' | 'course' | 'room' | 'item' | 'road'
+export type Level = 'campus' | 'school' | 'course' | 'room' | 'item' | 'road' | 'civic'
 
 export type Target = {
   id: string
@@ -23,6 +23,7 @@ export type Target = {
   comingSoon?: boolean
   announce?: string // said when a coming soon target is picked
   panel?: 'whiteboard' // flying here opens this HTML panel
+  visit?: string // once the camera arrives, the app opens this route
 }
 
 export type Label = {
@@ -70,6 +71,8 @@ const item = (id: string, box: Box3, shapes: Shape[], amp: number, extra: Partia
   ...extra,
 })
 
+const boxRectOf = (b: Box3) => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })
+
 const pad = (b: Box3, m: number): Box3 => ({ x: b.x - m, y: b.y - m, z: b.z, w: b.w + 2 * m, d: b.d + 2 * m, h: b.h })
 
 // Arrows painted on a road, pointing from the prerequisite to the course that needs it.
@@ -103,7 +106,7 @@ function campusPart(cat: Catalogue, layout: CampusLayout): Part {
   const labels: Label[] = []
   const g = layout.ground
   const ground: Box3 = { x: g.x0, y: g.y0, z: -1.6, w: g.x1 - g.x0, d: g.y1 - g.y0, h: 1.6 - 0.001 }
-  const reach = [...layout.districts.map((d) => d.rect), ...layout.parks.map((p) => p.rect)].reduce(
+  const reach = [...layout.districts.map((d) => d.rect), ...layout.parks.map((p) => p.rect), boxRectOf(layout.registrar.box)].reduce(
     (r, d) => ({ x0: Math.min(r.x0, d.x0), y0: Math.min(r.y0, d.y0), x1: Math.max(r.x1, d.x1), y1: Math.max(r.y1, d.y1) }),
     layout.plaza,
   )
@@ -982,12 +985,119 @@ function propShapes(p: Prop, b: Box3): Shape[] {
   }
 }
 
+// ---------------------------------------------------------------- registrar
+
+const PORCH = 2.6 // depth of the columned porch, inside the footprint
+const COLUMNS = 6
+
+// A clock face lying on a vertical face of the tower, with its hands.
+function clockFace(face: 'x' | 'y', at: number, u: number, z: number, rad: number): Shape[] {
+  const pt = (a: number, r: number): [number, number, number] => (face === 'y' ? [u + r * Math.cos(a), at, z + r * Math.sin(a)] : [at, u - r * Math.cos(a), z + r * Math.sin(a)])
+  const ring: [number, number, number][] = Array.from({ length: 20 }, (_, i) => pt((2 * Math.PI * i) / 20, rad))
+  return [
+    poly(ring, C.paperLight, ink(1)),
+    line([pt(Math.PI / 2, 0), pt(Math.PI / 2, rad * 0.75)], ink(1.4)),
+    line([pt(0, 0), pt(0, rad * 0.55)], ink(1.4)),
+  ]
+}
+
+// The Registrar's Office: the fixed building footprint, a columned porch on
+// the face that looks toward the plaza, a clock tower on the ridge and a
+// Registrar sign over the door. Clicking it flies there and opens the
+// registration desk (target.visit). It has no classroom, so nothing fades.
+export function registrarPart(c: CivicLayout): Part {
+  const { x: bx, y: by } = c.box
+  const id = c.id
+  const onY = c.door === 'y'
+  const items: DrawItem[] = []
+  const hit = { hit: id }
+  const slab: Box3 = { x: bx, y: by, z: STAND, w: BW, d: BD, h: SLAB_TOP - STAND }
+  items.push(item(`${id}/slab`, slab, block(slab, { top: C.paperLight, left: shade(C.dough, 0.05), right: shade(C.dough, 0.25) }), AMP.building, hit))
+
+  // The body keeps back from the door face by the porch.
+  const body: Box3 = { x: bx, y: by, z: SLAB_TOP, w: onY ? BW : BW - PORCH, d: onY ? BD - PORCH : BD, h: WALL_H - SLAB_TOP }
+  const shapes = block(body, { top: C.paperLight, left: C.doughTint, right: shade(C.doughTint, 0.15) })
+  // Door face (toward the plaza) and the other visible face.
+  const faceAt = onY ? body.y + body.d : body.x + body.w
+  const span: [number, number] = onY ? [bx, bx + BW] : [by, by + BD]
+  const mid = (span[0] + span[1]) / 2
+  const door = c.door
+  shapes.push(faceRect(door, faceAt, mid - 0.9, mid + 0.9, SLAB_TOP, SLAB_TOP + 2.1, shade(C.dough, 0.25), ink(0.8)))
+  for (const k of [-2, -1, 1, 2]) {
+    const u = mid + k * 3.4
+    shapes.push(faceRect(door, faceAt, u - 0.6, u + 0.6, SLAB_TOP + 0.8, SLAB_TOP + 2.0, C.basilTint, ink(0.8)))
+  }
+  // The sign over the door: a long board with the office's name.
+  const word = 'Registrar'
+  const size = 0.62
+  shapes.push(faceRect(door, faceAt, mid - 3.6, mid + 3.6, SLAB_TOP + 2.35, SLAB_TOP + 3.0, C.paperLight, ink(0.8)))
+  shapes.push(onY ? faceText('y', mid - 3.4, faceAt, SLAB_TOP + 2.5, word, size, C.ink, 'display') : faceText('x', faceAt, mid + 3.4, SLAB_TOP + 2.5, word, size, C.ink, 'display'))
+  // The side face: three windows.
+  const other: 'x' | 'y' = onY ? 'x' : 'y'
+  const otherAt = onY ? bx + BW : by + BD
+  const o0 = onY ? by : bx
+  const olen = onY ? body.d : body.w
+  for (let k = 0; k < 3; k++) {
+    const u = o0 + ((k + 0.5) * olen) / 3
+    shapes.push(other === 'x' ? faceRect('x', otherAt, u - 0.6, u + 0.6, SLAB_TOP + 0.8, SLAB_TOP + 2.0, C.basilTint, ink(0.8)) : faceRect('y', otherAt, u - 0.6, u + 0.6, SLAB_TOP + 0.8, SLAB_TOP + 2.0, C.basilTint, ink(0.8)))
+  }
+  items.push(item(`${id}/body`, body, shapes, AMP.building, hit))
+
+  // Columns across the front of the porch.
+  const lo = (onY ? bx : by) + 1.5
+  const hi = (onY ? bx + BW : by + BD) - 1.5
+  const cw = 0.9
+  for (let k = 0; k < COLUMNS; k++) {
+    const u = lo + ((hi - lo - cw) * k) / (COLUMNS - 1)
+    const col: Box3 = onY
+      ? { x: u, y: by + BD - 1.4, z: SLAB_TOP, w: cw, d: cw, h: WALL_H - SLAB_TOP }
+      : { x: bx + BW - 1.4, y: u, z: SLAB_TOP, w: cw, d: cw, h: WALL_H - SLAB_TOP }
+    items.push(item(`${id}/column-${k}`, col, block(col, faces(C.paperLight), { hatch: false }), AMP.building, hit))
+  }
+
+  // Roof, the building's named button at campus zoom.
+  const o = 0.7
+  const rh = Math.min(8, BD * 0.32)
+  const roof: Box3 = { x: bx - o, y: by - o, z: WALL_H, w: BW + 2 * o, d: BD + 2 * o, h: rh }
+  items.push(item(`${id}/roof`, roof, roofShapes(roof), AMP.building, { ...hit, primary: true }))
+
+  // The clock tower stands on the ridge; its foot is drawn down to the slope.
+  const tw = 3.2
+  const cx = bx + BW / 2
+  const cy = roof.y + roof.d / 2
+  const base = WALL_H + rh
+  const th = 3.4
+  const tower: Box3 = { x: cx - tw / 2, y: cy - tw / 2, z: base, w: tw, d: tw, h: th }
+  const foot: Box3 = { ...tower, z: base - 1.6, h: th + 1.6 }
+  const cap: Box3 = { x: tower.x - 0.35, y: tower.y - 0.35, z: base + th, w: tw + 0.7, d: tw + 0.7, h: 0.5 }
+  const zc = base + th / 2 + 0.3
+  items.push(
+    item(
+      `${id}/clock`,
+      tower,
+      [
+        ...block(foot, { top: C.paperLight, left: C.doughTint, right: shade(C.doughTint, 0.15) }),
+        ...clockFace('y', tower.y + tw, cx, zc, 1.1),
+        ...clockFace('x', tower.x + tw, cy, zc, 1.1),
+        ...block(cap, faces(C.tomato)),
+      ],
+      AMP.building,
+      hit,
+    ),
+  )
+
+  const targets = new Map<string, Target>()
+  targets.set(id, { id, level: 'civic', name: c.title, title: c.title, frame: c.box, parent: 'campus', visit: '/registrar' })
+  const labels: Label[] = [{ id: `${id}/label`, level: 'course', text: c.title, at: { x: cx, y: roof.y + (roof.d * 3) / 4, z: WALL_H + rh / 2 }, ref: id, building: -1 }]
+  return { items, targets, labels }
+}
+
 // ---------------------------------------------------------------- assemble
 
-export type Parts = { campus: Part; roads: Part; buildings: Part[]; channels: Part[] }
+export type Parts = { campus: Part; roads: Part; civic: Part; buildings: Part[]; channels: Part[] }
 
 export function assemble(parts: Parts, buildings: { id: string; box: Box3 }[], t0 = performance.now()): World {
-  const all = [parts.campus, parts.roads, ...parts.buildings, ...parts.channels]
+  const all = [parts.campus, parts.roads, parts.civic, ...parts.buildings, ...parts.channels]
   const items = all.flatMap((p) => p.items)
   const order = depthSort(items.map((i) => i.box))
   const targets = new Map<string, Target>()
@@ -1011,6 +1121,7 @@ export function buildWorld(cat: Catalogue, layout: CampusLayout, seasons: Season
   const parts: Parts = {
     campus: campusPart(cat, layout),
     roads: roadsPart(layout),
+    civic: registrarPart(layout.registrar),
     buildings: layout.buildings.map((b, i) => buildingPart(b, i)),
     channels: layout.buildings.map((b, i) => channelPart(b, i, courses[i]!, seasons[b.id] ?? 0, done)),
   }

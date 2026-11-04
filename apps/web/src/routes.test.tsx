@@ -30,7 +30,8 @@ describe('root layout', () => {
     expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
-    expect(vi.mocked(fetch)).not.toHaveBeenCalled()
+    // The sample campus needs no catalogue; only the header asks who is signed in.
+    expect(vi.mocked(fetch).mock.calls.map((c) => String(c[0]))).not.toContain('/api/catalogue')
   })
 
   it('renders the 404 page for an unknown path, with a link home', () => {
