@@ -58,6 +58,7 @@ workspace.
 
 - Prose is ASCII with no dash glyphs: no em dash, no en dash, and no hyphen
   joining two words in a sentence.
-- Markdown passes `markdownlint-cli2` with the root `.markdownlint.jsonc`.
+- Markdown passes `markdownlint-cli2` with the root `.markdownlint.jsonc`,
+  plus a folder's own config where one exists.
   The commit gate `.claude/hooks/md-commit-gate.sh` blocks a commit that
   adds lint errors; test it with `bash .claude/hooks/md-commit-gate.test.sh`.

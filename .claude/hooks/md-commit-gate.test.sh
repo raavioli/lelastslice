@@ -49,5 +49,35 @@ check deny 'cd <repo> && git commit from another directory' "cd $R && git commit
 printf '# Doc\n\n%s\n\n%s\n' "$long" "$long" > "$R/doc.md"; git -C "$R" add doc.md
 check allow 'the words git commit inside an echo are not a commit' 'echo "run git commit later"'; reset
 
+# A folder's own config applies to that folder only, as markdownlint-cli2 reads it.
+mkdir -p "$R/wide/deep" "$R/narrow"
+printf '{ "MD013": false }\n' > "$R/wide/.markdownlint.jsonc"
+git -C "$R" add wide/.markdownlint.jsonc && git -C "$R" commit -qm 'wide folder config'
+printf '# New\n\n%s\n' "$long" > "$R/wide/deep/new.md"; git -C "$R" add wide/deep/new.md
+check allow 'a folder config that turns a rule off covers files below it' 'git commit -m x'; reset
+
+mkdir -p "$R/wide/deep" "$R/narrow"; printf '# New\n\n%s\n' "$long" > "$R/narrow/new.md"; git -C "$R" add narrow/new.md
+check deny 'a folder config does not reach a sibling folder' 'git commit -m x'; reset
+
+mkdir -p "$R/wide/deep" "$R/narrow"; printf '# New\n\n%s\n' "$long" > "$R/wide/deep/new.md"
+check allow 'git add then commit in one command honours the folder config' 'git add wide/deep/new.md && git commit -m x'; reset
+
+mkdir -p "$R/wide/deep" "$R/narrow"; printf '{ "MD013": false }\n' > "$R/narrow/.markdownlint.jsonc"; printf '# New\n\n%s\n' "$long" > "$R/narrow/new.md"
+git -C "$R" add narrow/.markdownlint.jsonc narrow/new.md
+check allow 'a folder config staged in the same commit applies (it shows in the diff)' 'git commit -m x'; reset
+
+mkdir -p "$R/wide/deep" "$R/narrow"; printf '{ "MD013": false }\n' > "$R/narrow/.markdownlint.jsonc"; printf '# New\n\n%s\n' "$long" > "$R/narrow/new.md"
+git -C "$R" add narrow/new.md
+check deny 'an unstaged folder config is not part of the commit, so it does not apply' 'git commit -m x'; reset
+
+mkdir -p "$R/narrow"; printf '{ "MD013": false }\n' > "$R/narrow/.markdownlint.jsonc"; printf '# New\n\n%s\n' "$long" > "$R/narrow/new.md"
+check allow 'a folder config added in the same command applies' 'git add narrow/.markdownlint.jsonc narrow/new.md && git commit -m x'; reset
+
+mid='This line is about sixty characters long, under eighty.'
+printf '# Doc\n\n%s\n\n%s\n' "$long" "$mid" > "$R/doc.md"; git -C "$R" add doc.md && git -C "$R" commit -qm 'a sixty character line'
+printf '{ "MD013": { "line_length": 40 } }\n' > "$R/.markdownlint.jsonc"
+printf '# Doc\n\n%s\n\n%s\n\nShort.\n' "$long" "$mid" > "$R/doc.md"; git -C "$R" add .markdownlint.jsonc doc.md
+check allow 'tightening a rule while editing a doc compares both sides under the new rule' 'git commit -m x'; reset
+
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit "$fails"
