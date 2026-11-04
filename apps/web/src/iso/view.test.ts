@@ -206,11 +206,11 @@ describe('label placement', () => {
     for (const x of l) expect(Math.hypot(x.x - sx, x.y - sy), x.text).toBeLessThan(120)
   })
 
-  it('keeps the classroom names off the test papers, the whiteboard and the TA door', () => {
+  it('keeps the classroom names off the test papers, the whiteboard and the TA cubicle', () => {
     const cam = camOn(LARGE)
     const l = visibleLabels(world, cam, VW, VH, openAll(cam), 'campus').filter((x) => x.level === 'room')
     const things = world.items.filter((i) => i.primary && (i.id.startsWith(`${LARGE}/teacher/`) || i.hit === `${LARGE}/room/whiteboard` || i.hit === `${LARGE}/room/ta`))
-    expect(things).toHaveLength(5) // the desk, its two tests, the whiteboard, the door
+    expect(things).toHaveLength(5) // the desk, its two tests, the whiteboard, the TA desk
     expect(l.length).toBe(7)
     for (const x of l) {
       const ix = (x.x - VW / 2) / cam.s + cam.cx

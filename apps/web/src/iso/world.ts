@@ -4,7 +4,7 @@
 import type { Catalogue, Course } from '../catalogue'
 import { depthSort } from './depth'
 import { ink, type DrawItem, type Paint, type Shape, type Stroke } from './drawlist'
-import { AREAS, classroomFurniture, DESK_H, DESK_ZONE, deskLayout, seasonProps, TA_SIGN, type AreaKind, type Furniture, type Prop } from './interior'
+import { AREAS, classroomFurniture, DESK_H, DESK_ZONE, deskLayout, seasonProps, type AreaKind, type Furniture, type Prop } from './interior'
 import { project, type Box3, type Vec3 } from './iso'
 import { jitterShapes } from './jitter'
 import { BD, BW, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type Decor, type DistrictLayout, type Park } from './layout'
@@ -21,6 +21,7 @@ export type Target = {
   parent: string | null
   course?: string // the course this target belongs to
   comingSoon?: boolean
+  announce?: string // said when a coming soon target is picked
   panel?: 'whiteboard' // flying here opens this HTML panel
 }
 
@@ -545,7 +546,7 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
     desks: `Desks, ${b.title}`,
     teacher: `Teacher's desk: tests, ${b.title}`,
     whiteboard: `Whiteboard: your notes, bookmarks and reminders, ${b.title}`,
-    ta: `TA room, ${b.title}: coming soon`,
+    ta: `TA: opening soon, ${b.title}`,
   }
   for (const a of AREAS) {
     const rid = `${id}/room/${a.kind}`
@@ -558,7 +559,7 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
         frame: world(a.frame),
         parent: id,
         course: id,
-        ...(a.kind === 'ta' ? { comingSoon: true } : {}),
+        ...(a.kind === 'ta' ? { comingSoon: true, announce: `TA room, ${b.title}: coming soon` } : {}),
         ...(a.kind === 'whiteboard' ? { panel: 'whiteboard' as const } : {}),
       })
     }
@@ -568,7 +569,7 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
     labels.push({ id: `${rid}/label`, level: 'room', text: tests ? 'Tests' : a.title, at: { x: ix + lx, y: iy + ly, z: FZ + lz }, ref: rid, building: index, ...(tests ? { minPx: 40 } : {}) })
   }
   // The one item of each part that carries its name.
-  const PRIMARY = new Set(['screen', 'teacherdesk', 'whiteboard', 'tadoor'])
+  const PRIMARY = new Set(['screen', 'teacherdesk', 'whiteboard', 'tadesk'])
   for (const f of classroomFurniture()) {
     const wb = world(f.box)
     items.push(item(`${id}/${f.id}`, wb, furnitureShapes(f, wb), AMP.furniture, { hit: `${id}/room/${f.area}`, ...(PRIMARY.has(f.kind) ? { primary: true } : {}) }))
@@ -653,8 +654,20 @@ function furnitureShapes(f: Furniture, b: Box3): Shape[] {
       return pizzaShapes(b)
     case 'whiteboard':
       return whiteboardShapes(b)
-    case 'tadoor':
-      return taDoorShapes(b)
+    case 'tapartx':
+      return taPartitionShapes(b, true)
+    case 'taparty':
+      return taPartitionShapes(b, false)
+    case 'tadesk':
+      return taDeskShapes(b)
+    case 'tachair':
+      return taChairShapes(b)
+    case 'talaptop':
+      return taLaptopShapes(b)
+    case 'talamp':
+      return taLampShapes(b)
+    case 'taplate':
+      return taPlateShapes(b)
   }
   return block(b, faces(C.dough))
 }
@@ -768,21 +781,73 @@ function whiteboardShapes(b: Box3): Shape[] {
   return out
 }
 
-// The TA's door in the x = 0 wall, shut, with its sign over it (TA_SIGN).
-function taDoorShapes(b: Box3): Shape[] {
+// A low cubicle partition: a painted panel with a cap along its top. The one on
+// the +x side carries the pinned "opening soon" card, face on to the viewer.
+function taPartitionShapes(b: Box3, card: boolean): Shape[] {
+  const out = block(b, { top: shade(C.dough, -0.2), left: C.basilTint, right: shade(C.basilTint, 0.18) }, { hatch: false })
+  const cap = 0.1
+  if (!card) {
+    out.push(faceRect('y', b.y + b.d, b.x + 0.1, b.x + b.w - 0.1, b.z + b.h - cap - 0.03, b.z + b.h - 0.03, C.dough, ink(0.6)))
+    return out
+  }
   const at = b.x + b.w
-  const oy = b.y - TA_SIGN.u0 // interior to world, along the face
-  const u0 = oy + TA_SIGN.u0
-  const u1 = oy + TA_SIGN.u1
-  const mid = (u0 + u1) / 2
+  const u0 = b.y + 0.2
+  const u1 = b.y + b.d - 0.2
+  out.push(faceRect('x', at, b.y + 0.05, b.y + b.d - 0.05, b.z + b.h - cap - 0.03, b.z + b.h - 0.03, C.dough, ink(0.6)))
+  out.push(faceRect('x', at, u0, u1, b.z + 0.2, b.z + 0.92, C.paperLight, { color: C.tomato, width: 2, unit: 'px' }))
+  out.push(faceRect('x', at, (u0 + u1) / 2 - 0.05, (u0 + u1) / 2 + 0.05, b.z + 0.9, b.z + 1.0, C.tomato, ink(0.6))) // the pin
+  out.push(faceText('x', at, u1 - 0.1, b.z + 0.58, 'opening', 0.29, C.tomato, 'display'))
+  out.push(faceText('x', at, u1 - 0.1, b.z + 0.3, 'soon', 0.29, C.tomato, 'display'))
+  return out
+}
+
+function taDeskShapes(b: Box3): Shape[] {
+  const at = b.x + b.w
   return [
-    faceRect('x', at, mid - 0.75, mid + 0.75, b.z, b.z + 2.05, shade(C.dough, 0.25), ink(0.8)),
-    faceRect('x', at, mid - 0.6, mid + 0.6, b.z + 1.15, b.z + 1.85, shade(C.dough, 0.12), ink(0.6)),
-    faceRect('x', at, mid - 0.6, mid + 0.6, b.z + 0.2, b.z + 1.0, shade(C.dough, 0.12), ink(0.6)),
-    faceRect('x', at, mid - 0.62, mid - 0.5, b.z + 0.95, b.z + 1.07, C.cheese, ink(0.6)),
-    faceRect('x', at, u0, u1, b.z + TA_SIGN.z0, b.z + TA_SIGN.z1, C.paperLight, { color: C.tomato, width: 2, unit: 'px' }),
-    faceText('x', at, u1 - 0.17, b.z + TA_SIGN.z0 + 0.27, 'TA: opening soon', 0.3, C.tomato, 'display'),
+    ...block(b, { top: shade(C.dough, -0.2), left: C.dough, right: shade(C.dough, 0.25) }),
+    faceRect('x', at, b.y + 0.25, b.y + b.d - 0.25, b.z + 0.45, b.z + 0.65, shade(C.dough, 0.12), ink(0.7)),
+    faceRect('x', at, b.y + b.d / 2 - 0.15, b.y + b.d / 2 + 0.15, b.z + 0.52, b.z + 0.58, C.cheese, ink(0.6)),
+    faceRect('x', at, b.y + 0.25, b.y + b.d - 0.25, b.z + 0.1, b.z + 0.38, shade(C.dough, 0.12), ink(0.7)),
   ]
+}
+
+// The TA's chair faces the wall (-x): seat, a short post and a backrest toward the viewer.
+function taChairShapes(b: Box3): Shape[] {
+  const seatZ = b.z + 0.45
+  const seat: Box3 = { ...b, z: seatZ, h: 0.07 }
+  const back: Box3 = { ...b, x: b.x + b.w - 0.1, w: 0.1, z: seatZ + 0.07, h: b.z + b.h - seatZ - 0.07 }
+  const post: Box3 = { x: b.x + b.w / 2 - 0.05, y: b.y + b.d / 2 - 0.05, z: b.z, w: 0.1, d: 0.1, h: 0.45 }
+  const foot: Box3 = { x: b.x + 0.05, y: b.y + 0.05, z: b.z, w: b.w - 0.1, d: b.d - 0.1, h: 0.04 }
+  return [...block(foot, faces(C.inkSoft), { hatch: false, stroke: null }), ...block(post, faces(C.inkSoft), { hatch: false, stroke: null }), ...block(seat, faces(C.tomato), { hatch: false }), ...block(back, faces(C.tomato))]
+}
+
+// A laptop: a flat base and a screen standing at its back (the wall side), facing the viewer.
+function taLaptopShapes(b: Box3): Shape[] {
+  const base: Box3 = { ...b, h: 0.04 }
+  const lid: Box3 = { x: b.x, y: b.y, z: b.z + 0.04, w: 0.06, d: b.d, h: b.h - 0.04 }
+  const at = lid.x + lid.w
+  return [
+    ...block(base, faces(C.inkSoft), { hatch: false }),
+    ...block(lid, faces(C.inkSoft), { hatch: false }),
+    faceRect('x', at, b.y + 0.06, b.y + b.d - 0.06, lid.z + 0.05, lid.z + lid.h - 0.05, C.water, ink(0.6)),
+    faceText('x', at, b.y + b.d - 0.12, lid.z + 0.2, 'Hi!', 0.2, C.basil, 'display'),
+  ]
+}
+
+// A desk lamp: weighted foot, upright arm and a cone shade.
+function taLampShapes(b: Box3): Shape[] {
+  const cx = b.x + b.w / 2
+  const cy = b.y + b.d / 2
+  const foot: Box3 = { ...b, h: 0.05 }
+  const pole: Box3 = { x: cx - 0.025, y: cy - 0.025, z: b.z + 0.05, w: 0.05, d: 0.05, h: b.h - 0.25 }
+  const shade_: Box3 = { x: b.x + 0.02, y: b.y + 0.02, z: b.z + b.h - 0.22, w: b.w - 0.04, d: b.d - 0.04, h: 0.22 }
+  return [...block(foot, faces(C.inkSoft), { hatch: false }), ...block(pole, faces(C.inkSoft), { hatch: false, stroke: null }), ...block(shade_, faces(C.cheese), { hatch: false })]
+}
+
+// A little name plate on the desk's front edge: "TA" on a stand.
+function taPlateShapes(b: Box3): Shape[] {
+  const at = b.x + b.w
+  return [...block(b, faces(C.paperLight), { hatch: false }), faceText('x', at, b.y + b.d - 0.08, b.z + 0.05, 'TA', 0.2, C.tomato, 'display')]
 }
 
 // ---------------------------------------------------------------- channels

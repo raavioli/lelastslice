@@ -5,8 +5,8 @@ import type { Box3 } from './iso'
 // the back wall along x (y = 0, the one the viewer faces): the lecture screen
 // hangs there over a low platform, with the teacher's desk beside it. The
 // students' desks stand in rows down the middle, facing the front, their
-// chairs on the side toward the viewer. The whiteboard and the TA's door are
-// on the other back wall (x = 0).
+// chairs on the side toward the viewer. The whiteboard is on the other back
+// wall (x = 0); the TA's cubicle fills the back corner where the two meet.
 
 // Interior size: the fixed building (layout.ts BW x BD) less its walls.
 export const IW = 19.2
@@ -56,9 +56,19 @@ const SEASON_TEST = box(14.8, 1.15, TEACHER_DESK.h, 1.25, 0.95, 0.3)
 const FINAL_EXAM = box(17.0, 1.15, TEACHER_DESK.h, 1.25, 0.95, 0.3)
 // On the x = 0 wall, facing +x.
 export const WHITEBOARD = box(0, 3.4, 0.75, 0.3, 6.0, 1.95)
-export const TA_DOOR = box(0, 10.1, 0, 0.08, 2.6, 2.95)
-// The TA door's sign, over the door: u runs along y on the +x face, z from the floor.
-export const TA_SIGN = { face: 'x' as const, at: TA_DOOR.x + TA_DOOR.w, u0: 10.1, u1: 12.7, z0: 2.15, z1: 2.95 }
+
+// The TA's cubicle in the back corner (x = 0, y = 0): low partitions (about
+// chest height) on its two open sides, with a way in between them, and a small
+// desk against the x = 0 wall with the chair pulled up to it.
+export const PART_H = 1.1
+const PART_T = 0.12
+export const TA_DESK = box(0.05, 0.3, 0, 1.0, 1.7, 0.75)
+export const TA_PART_X = box(3.08, 0, 0, PART_T, 1.5, PART_H) // the +x side; the pinned card hangs on it
+export const TA_PART_Y = box(0, 2.78, 0, 3.2, PART_T, PART_H) // the +y side
+const TA_CHAIR = box(1.25, 0.85, 0, 0.6, 0.6, 0.95)
+const TA_LAPTOP = box(0.1, 0.8, TA_DESK.h, 0.75, 0.65, 0.45)
+const TA_LAMP = box(0.15, 0.4, TA_DESK.h, 0.3, 0.3, 0.7)
+const TA_PLATE = box(0.72, 1.5, TA_DESK.h, 0.2, 0.45, 0.2)
 
 // Where the desks go; also the desk area's frame (its rug).
 export const DESK_ZONE = box(3.2, 3.9, 0, 13.2, 8.8, 1.2)
@@ -68,7 +78,7 @@ export const AREAS: Area[] = [
   { kind: 'desks', title: 'Desks', frame: DESK_ZONE, label: [9.8, 12.85, 0] },
   { kind: 'teacher', title: "Teacher's desk", frame: box(14.3, 0.1, 0, 4.8, 2.5, 1.4), label: [16.75, 2.9, 0] },
   { kind: 'whiteboard', title: 'Whiteboard', frame: box(0, 3.0, 0, 2.2, 6.8, 3.0), label: [0.3, 6.4, 0.45] },
-  { kind: 'ta', title: 'TA room', frame: box(0, 9.9, 0, 2.2, 3.0, 3.0), label: [1.2, 11.4, 0] },
+  { kind: 'ta', title: 'TA room', frame: box(0, 0, 0, 3.5, 3.0, 3.0), label: [1.6, 3.3, 0] },
 ]
 
 export function classroomFurniture(): Furniture[] {
@@ -80,7 +90,13 @@ export function classroomFurniture(): Furniture[] {
   add('teacher', 'teacherdesk', TEACHER_DESK)
   add('teacher', 'pizza', PIZZA)
   add('whiteboard', 'whiteboard', WHITEBOARD)
-  add('ta', 'tadoor', TA_DOOR)
+  add('ta', 'tapartx', TA_PART_X)
+  add('ta', 'taparty', TA_PART_Y)
+  add('ta', 'tadesk', TA_DESK)
+  add('ta', 'tachair', TA_CHAIR)
+  add('ta', 'talaptop', TA_LAPTOP)
+  add('ta', 'talamp', TA_LAMP)
+  add('ta', 'taplate', TA_PLATE)
   return f
 }
 

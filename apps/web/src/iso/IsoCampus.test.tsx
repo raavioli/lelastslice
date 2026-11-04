@@ -164,9 +164,9 @@ describe('IsoCampus', () => {
     expect(channel()).toBe('CH 1: Season 1')
   })
 
-  it('says the TA room is coming soon', async () => {
+  it('says the TA cubicle is coming soon', async () => {
     const user = await openLarge()
-    await user.click(btn('TA room, Large Course: coming soon'))
+    await user.click(btn('TA: opening soon, Large Course'))
     expect(screen.getByRole('status', { name: 'Announcements' }).textContent).toContain('coming soon')
   })
 
