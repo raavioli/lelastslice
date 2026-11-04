@@ -4,12 +4,27 @@ import { expect, test as base, type Page } from '@playwright/test'
 // console error or uncaught page error.
 export type Renderer = 'svg' | 'canvas'
 
+export const PROVIDERS = [
+  { id: 'email', enabled: true },
+  { id: 'passkey', enabled: true },
+  { id: 'google', enabled: false },
+  { id: 'apple', enabled: false },
+]
+
 // The suite runs once per renderer (playwright.config.ts projects set `renderer`).
 export const test = base.extend<{ errors: string[]; renderer: Renderer }>({
   renderer: ['svg', { option: true }] as never,
   page: async ({ page, renderer }, use) => {
     const go = page.goto.bind(page)
-    page.goto = (url, options) => go(`${url}${url.includes('?') ? '&' : '?'}renderer=${renderer}`, options)
+    // The query goes before any #fragment, which must stay last (the confirm link carries its token there).
+    page.goto = (url, options) => {
+      const [path = '', hash] = url.split('#')
+      return go(`${path}${path.includes('?') ? '&' : '?'}renderer=${renderer}${hash === undefined ? '' : `#${hash}`}`, options)
+    }
+    // The header asks who is signed in on every page; unless a test says otherwise nobody is,
+    // and the real API never gets asked.
+    await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: { error: 'signed_out' } }))
+    await page.route('**/api/auth/providers', (route) => route.fulfill({ json: PROVIDERS }))
     await use(page)
   },
   baseURL: async ({}, use) => {
@@ -20,7 +35,10 @@ export const test = base.extend<{ errors: string[]; renderer: Renderer }>({
   errors: async ({ page }, use) => {
     const errors: string[] = []
     page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text())
+      if (m.type() !== 'error') return
+      // A signed out visitor gets 401 from /api/me by design; the browser logs every 4xx.
+      if (m.text().includes('status of 401') && m.location().url.endsWith('/api/me')) return
+      errors.push(m.text())
     })
     page.on('pageerror', (e) => errors.push(String(e)))
     await use(errors)

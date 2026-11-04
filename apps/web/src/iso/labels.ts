@@ -37,7 +37,7 @@ export function visibleLabels(w: World, cam: Cam, vw: number, vh: number, open: 
     if (x < -80 || y < -40 || x > vw + 80 || y > vh + 40) continue
     out.push({ id: l.id, text: l.text, x, y, level: l.level, focus: l.ref === focus })
   }
-  return declutter(out)
+  return declutter(out, vw)
 }
 
 // Font sizes match iso.css; a hand lettered character is about half an em wide.
@@ -63,7 +63,7 @@ const MOVES: [number, number][] = [
 // Greedy map labelling: place the focused label, then by level. A school or
 // course name that would overlap one already placed moves to the nearest free
 // spot; a room or item name there is dropped.
-function declutter(list: ShownLabel[]): ShownLabel[] {
+function declutter(list: ShownLabel[], vw: number): ShownLabel[] {
   const order = [...list].sort((a, b) => Number(b.focus) - Number(a.focus) || RANK[a.level]! - RANK[b.level]!)
   const placed: { x0: number; x1: number; y0: number; y1: number }[] = []
   const keep = new Map<ShownLabel, ShownLabel>()
@@ -72,7 +72,9 @@ function declutter(list: ShownLabel[]): ShownLabel[] {
     const w = l.text.length * f * 0.5 + 6
     const moves = l.level === 'school' || l.level === 'course' ? MOVES : MOVES.slice(0, 1)
     for (const [mx, my] of moves) {
-      const x = l.x + mx * w
+      // A school or course name stays inside the viewport, never cut off at its edge.
+      const edge = l.level === 'school' || l.level === 'course'
+      const x = edge ? Math.max(w / 2, Math.min(vw - w / 2, l.x + mx * w)) : l.x + mx * w
       const y = l.y + my * (f + 4)
       const r = { x0: x - w / 2, x1: x + w / 2, y0: y - f - 2, y1: y + 2 }
       if (placed.some((p) => r.x0 < p.x1 && p.x0 < r.x1 && r.y0 < p.y1 && p.y0 < r.y1)) continue

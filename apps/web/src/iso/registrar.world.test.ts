@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import { campusCatalogue, campusDone } from './campusFixture'
+import { frameCam } from './camera'
+import { compareBoxes } from './depth'
+import { trailTo } from './focus'
+import { screenBounds, type Box3 } from './iso'
+import { visibleLabels } from './labels'
+import { BD, BW, buildCampusLayout, WALL_H } from './layout'
+import { targetCam } from './overlay'
+import { buildWorld } from './world'
+
+const layout = buildCampusLayout(campusCatalogue)
+const world = buildWorld(campusCatalogue, layout, {}, campusDone)
+const within = (v: number, lo: number, hi: number) => v >= lo - 1e-6 && v <= hi + 1e-6
+const mine = world.items.filter((i) => i.id === 'registrar' || i.id.startsWith('registrar/'))
+
+describe('the Registrar in the world', () => {
+  it('is a target on the campus named "Registrar\'s Office" that opens the registration desk', () => {
+    const t = world.targets.get('registrar')
+    expect(t).toBeDefined()
+    expect([t!.level, t!.name, t!.title, t!.parent, t!.visit]).toEqual(['civic', "Registrar's Office", "Registrar's Office", 'campus', '/registrar'])
+    expect(t!.frame).toEqual(layout.registrar.box)
+    expect(trailTo(world.targets, 'registrar')).toEqual(['campus', 'registrar'])
+  })
+
+  it('has exactly one item carrying its accessible name, and every item is a hit for it', () => {
+    expect(mine.length).toBeGreaterThan(4)
+    expect(mine.filter((i) => i.primary).map((i) => i.hit)).toEqual(['registrar'])
+    for (const i of mine) expect(i.hit, i.id).toBe('registrar')
+  })
+
+  it('is in the draw list for both renderers, and nothing fades it like a classroom', () => {
+    expect(world.items.filter((i) => i.fade && i.hit === 'registrar')).toEqual([])
+    expect(world.buildings.map((b) => b.id)).not.toContain('registrar')
+  })
+
+  it('stands on the fixed building footprint with columns, a clock and a Registrar sign', () => {
+    const b = layout.registrar.box
+    expect([b.w, b.d, b.h]).toEqual([BW, BD, WALL_H])
+    const ids = mine.map((i) => i.id)
+    expect(ids.filter((id) => id.startsWith('registrar/column-')).length).toBeGreaterThanOrEqual(4)
+    expect(ids).toContain('registrar/clock')
+    const texts = mine.flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' ? [s.text] : [])))
+    expect(texts.join(' ')).toMatch(/Registrar/)
+    // The body, porch and slab stay inside the footprint; only the roof overhangs it.
+    for (const i of mine) {
+      if (/\/(slab|body|column-\d+)$/.test(i.id)) expect(within(i.box.x, b.x, b.x + BW) && within(i.box.x + i.box.w, b.x, b.x + BW) && within(i.box.y, b.y, b.y + BD) && within(i.box.y + i.box.d, b.y, b.y + BD), i.id).toBe(true)
+    }
+  })
+
+  it('labels the roof with its name by the course label rules', () => {
+    const l = world.labels.find((x) => x.id === 'registrar/label')!
+    expect([l.text, l.level, l.ref, l.building]).toEqual(["Registrar's Office", 'course', 'registrar', -1])
+    const roof = world.items.find((i) => i.id === 'registrar/roof')!.box
+    expect(within(l.at.x, roof.x, roof.x + roof.w) && within(l.at.y, roof.y, roof.y + roof.d) && within(l.at.z, roof.z, roof.z + roof.h)).toBe(true)
+  })
+
+  it('shows its label on the campus frame at desktop and phone size', () => {
+    for (const [vw, vh] of [[1280, 700], [390, 700]] as const) {
+      const cam = frameCam(world.targets.get('campus')!.frame, vw, vh, 1)
+      const shown = visibleLabels(world, cam, vw, vh, world.buildings.map(() => 0), 'campus')
+      expect(shown.map((s) => s.id), `${vw}x${vh}`).toContain('registrar/label')
+    }
+  })
+
+  it('keeps every school and course name fully inside the viewport, so none is cut off at the edge', () => {
+    const FONT: Record<string, number> = { school: 22, course: 19 }
+    for (const [vw, vh] of [[1280, 700], [390, 700], [320, 600]] as const) {
+      const cam = frameCam(world.targets.get('campus')!.frame, vw, vh, 1)
+      const shown = visibleLabels(world, cam, vw, vh, world.buildings.map(() => 0), 'campus')
+      expect(shown.length).toBeGreaterThan(0)
+      for (const l of shown) {
+        const w = l.text.length * FONT[l.level]! * 0.5 + 6
+        expect(l.x - w / 2, `${l.text} at ${vw}`).toBeGreaterThanOrEqual(-0.5)
+        expect(l.x + w / 2, `${l.text} at ${vw}`).toBeLessThanOrEqual(vw + 0.5)
+      }
+    }
+  })
+
+  it('is inside the campus frame, so the whole-campus view shows it', () => {
+    const f = world.targets.get('campus')!.frame
+    const b = layout.registrar.box
+    expect(f.x <= b.x && f.y <= b.y && f.x + f.w >= b.x + b.w && f.y + f.d >= b.y + b.d).toBe(true)
+  })
+
+  it('is painted in depth order against everything it overlaps on screen', () => {
+    const wrong: string[] = []
+    for (const m of mine) {
+      const rm = screenBounds(m.box)
+      const mi = world.items.indexOf(m)
+      world.items.forEach((o, oi) => {
+        if (o === m) return
+        const ro = screenBounds(o.box)
+        if (rm.x >= ro.x + ro.w || ro.x >= rm.x + rm.w || rm.y >= ro.y + ro.h || ro.y >= rm.y + rm.h) return
+        const c = compareBoxes(m.box, o.box)
+        if ((c < 0 && mi > oi) || (c > 0 && mi < oi)) wrong.push(`${m.id} vs ${o.id}`)
+      })
+    }
+    expect(wrong.slice(0, 10)).toEqual([])
+  })
+
+  it('does not interpenetrate any other box', () => {
+    const sep = (a: Box3, b: Box3) =>
+      a.x + a.w <= b.x + 1e-6 || b.x + b.w <= a.x + 1e-6 || a.y + a.d <= b.y + 1e-6 || b.y + b.d <= a.y + 1e-6 || a.z + a.h <= b.z + 1e-6 || b.z + b.h <= a.z + 1e-6
+    const bad: string[] = []
+    for (const m of mine) for (const o of world.items) if (o !== m && !sep(m.box, o.box)) bad.push(`${m.id} x ${o.id}`)
+    expect(bad.slice(0, 10)).toEqual([])
+  })
+
+  it('flies to a frame clear of the remote footprint, whichever size the screen', () => {
+    for (const [vw, vh] of [[1280, 700], [390, 700]] as const) {
+      const cam = targetCam(world.targets.get('registrar')!, vw, vh)
+      const b = screenBounds(layout.registrar.box)
+      const x = (b.x + b.w / 2 - cam.cx) * cam.s + vw / 2
+      const y = (b.y + b.h / 2 - cam.cy) * cam.s + vh / 2
+      expect(x > 0 && x < vw && y > 0 && y < vh).toBe(true)
+    }
+  })
+})

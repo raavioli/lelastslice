@@ -111,6 +111,57 @@ under AFFiNE's MIT terms.
   production.
 - Not used: AFFiNE's server (Enterprise licence) and OctoBase (AGPL-3.0).
 
+### The Registrar's Office: accounts and sign in
+
+- Sign in by email magic link, passkey (WebAuthn), Google or Apple
+  (OpenID Connect). Each way is a row in `auth_identity`; one user can have
+  many. A Google or Apple identity joins an existing account only when the
+  provider says the email is verified.
+- Tables (migration `m20261104_000003_identity`): `app_user`,
+  `auth_identity`, `passkey_credential`, `session`, `magic_link_token`,
+  `auth_challenge`, `role` (seeded) and `user_role`. None has a foreign key
+  to a content table, so a content load never touches them.
+- Sessions live on the server: the HttpOnly `lls_session` cookie holds a
+  random 32 byte token and the database holds its SHA-256. A session lasts
+  30 days, every sign in replaces the browser's old one, and logout deletes
+  it.
+- CSRF: every POST, PUT, PATCH and DELETE needs an `Origin` equal to
+  `SITE_ORIGIN` and an `X-CSRF-Token` header equal to the readable
+  `lls_csrf` cookie, which any response sets when the browser lacks it. The
+  only exception is Apple's callback, a cross site form POST, which the
+  OpenID Connect state, nonce and PKCE checks protect instead.
+- Magic links: a random 32 byte token, stored as a hash, valid for 15
+  minutes and once. The email links to the web app's confirm page with the
+  token in the URL fragment (`/registrar/confirm#token=...`), so it never
+  reaches a server log or a Referer header; the page sends it in
+  `POST /api/auth/magic-link/verify`, which the CSRF guard covers like any
+  POST. There is no GET verify, so a mail scanner that opens the link
+  spends nothing. Requests are limited to 5 an hour per address and 30 an
+  hour per client IP (an IPv6 client counts by its /64); the answer is the
+  same whether or not the account exists, and the user is created by the
+  first verified use. The limits live in the server's memory, so they reset
+  on a restart and count per server instance.
+- Passkeys use discoverable credentials, so login needs no username.
+  Challenges are kept on the server, named by an HttpOnly cookie, single
+  use, and a registration is bound to the session that began it.
+- Roles: everyone signed in is a learner. `user_role` is its own audit log
+  (`granted_by`, `granted_at`, `revoked_by`, `revoked_at`); the first admin
+  is made once by `lelastslice-server admin create --email`, the only grant
+  with no `granted_by`, which a unique index enforces.
+- Email goes out by SMTP (lettre); locally that is Mailpit in the compose
+  file. No production provider is chosen yet.
+
+| Crate | Use | Licence |
+| --- | --- | --- |
+| webauthn-rs 0.6.2 | passkeys | MPL-2.0 |
+| openidconnect 4.1.0 | Google and Apple | MIT |
+| jsonwebtoken 11.1.0 | Apple's client secret | MIT |
+| lettre 0.11.23 | SMTP | MIT |
+| governor 0.10.4 | rate limits | MIT |
+| axum-extra 0.12.6, cookie 0.18.2 | cookies | MIT; MIT OR Apache-2.0 |
+| getrandom, sha2, base64, uuid, chrono, url | tokens, hashes, ids, times | MIT OR Apache-2.0 |
+| Mailpit 1.33.0 (local only) | catches email | MIT |
+
 ## Shipping
 
 - Every service is a Docker image built in CI (GitHub Actions); the same
