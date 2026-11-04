@@ -2,11 +2,11 @@ import type { Page } from '@playwright/test'
 import { expect, map, test, visit } from './fixtures'
 
 // The campus fills the space between the header and the footer, and nothing
-// of it (toolbar, remote) slides under either.
+// of it (toolbar, windows) slides under either.
 const boxOf = async (page: Page, sel: string) => (await page.locator(sel).boundingBox())!
 
 for (const [w, h] of [[1280, 800], [390, 844]] as const) {
-  test(`${w}x${h}: the map fills main; toolbar and remote stay clear of header and footer`, async ({ page, errors }) => {
+  test(`${w}x${h}: the map fills main; the toolbar stays clear of header and footer`, async ({ page, errors }) => {
     void errors
     await page.setViewportSize({ width: w, height: h })
     await page.goto('/demo')
@@ -32,9 +32,5 @@ for (const [w, h] of [[1280, 800], [390, 844]] as const) {
       expect(b.height, name).toBeLessThan(48)
       expect(b.y).toBeGreaterThanOrEqual(main.y)
     }
-    // Open on a desktop, folded to one button on a phone.
-    const remote = (await page.locator('.iso .remote, .iso .remote-unfold').boundingBox())!
-    expect(remote.y).toBeGreaterThanOrEqual(main.y)
-    expect(remote.y + remote.height).toBeLessThanOrEqual(footer.y + 1)
   })
 }

@@ -75,16 +75,9 @@ async function run(browser, renderer, throttle) {
   await page.keyboard.press('Enter')
   await page.locator('[data-moving="false"]').waitFor({ timeout: 20000 })
   await page.waitForTimeout(800)
-  const sw = await page.evaluate(async () => {
-    const frames = (n) => new Promise((res) => { const f = () => (--n <= 0 ? res() : requestAnimationFrame(f)); requestAnimationFrame(f) })
-    const btn = [...document.querySelectorAll('.remote button')].find((b) => b.getAttribute('aria-label') === 'Channel up' || b.textContent.trim() === 'Channel up' || b.textContent.includes('Channel up'))
-    const t0 = performance.now()
-    btn.click()
-    while (!document.querySelector('[aria-label="Cheat sheet: S2 E4, Large Course"]')) await frames(1)
-    const committed = performance.now() - t0
-    await frames(3)
-    return { committed, painted: performance.now() - t0 }
-  })
+  // The seasons remote is gone: a season is now picked in the Course window, which /demo does not have,
+  // so there is no channel switch to time here.
+  const sw = { committed: Number.NaN, painted: Number.NaN }
   await ctx.close()
   return { firstRender, flight, wheel, sw }
 }

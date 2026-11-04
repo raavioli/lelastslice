@@ -3,7 +3,7 @@ import { campusCatalogue, campusDone } from '../src/iso/campusFixture'
 import { TA_DESK } from '../src/iso/interior'
 import { project } from '../src/iso/iso'
 import { buildCampusLayout } from '../src/iso/layout'
-import { REMOTE, REMOTE_FOLDED, remoteFootprint, targetCam } from '../src/iso/overlay'
+import { targetCam } from '../src/iso/overlay'
 import { buildWorld } from '../src/iso/world'
 import { expect, map, test, visit } from './fixtures'
 
@@ -13,7 +13,6 @@ const world = buildWorld(campusCatalogue, layout, {}, campusDone)
 const LARGE = 'ai-engineering/large-course'
 
 type Box = { x: number; y: number; width: number; height: number }
-const meets = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 
 // The map's box on the page (the stage under the toolbar).
 const stageOf = async (page: Page) => (await page.locator('.iso .stage').boundingBox())!
@@ -44,9 +43,8 @@ const ROOM_BUTTONS: [string, RegExp][] = [
 ]
 
 // Clicks the middle of a test paper stack's top, where the course frame put
-// it, and checks it picks that test; the stack's button must be on the map
-// and clear of the remote (or its folded button).
-async function clickTests(page: Page, remote: Box) {
+// it, and checks it picks that test; the stack's button must be on the map.
+async function clickTests(page: Page) {
   const stage = await stageOf(page)
   const cam = targetCam(world.targets.get(LARGE)!, stage.width, stage.height)
   for (const [id, name] of [
@@ -54,7 +52,6 @@ async function clickTests(page: Page, remote: Box) {
     [`${LARGE}/teacher/final`, 'Final exam: Large Course'],
   ] as const) {
     const b = (await page.getByRole('button', { name, exact: true }).boundingBox())!
-    expect(meets(b, remote), name).toBe(false)
     expect(b.x >= stage.x && b.y >= stage.y && b.x + b.width <= stage.x + stage.width && b.y + b.height <= stage.y + stage.height, name).toBe(true)
     const box = world.items.find((i) => i.id === id)!.box
     const p = project(box.x + box.w / 2, box.y + box.d / 2, box.z + box.h)
@@ -79,42 +76,30 @@ async function clickTaDesk(page: Page) {
   const p = project(b.box.x + 0.4 + TA_DESK.x + TA_DESK.w / 2, b.box.y + 0.4 + TA_DESK.y + TA_DESK.d / 2, 0.32 + TA_DESK.h)
   const x = stage.x + (p.x - cam.cx) * cam.s + stage.width / 2
   const y = stage.y + (p.y - cam.cy) * cam.s + stage.height / 2
-  const r = remoteFootprint(stage.width, stage.height)
-  expect(x < stage.x + r.x0 || y < stage.y + r.y0, 'not under the remote').toBe(true)
+  expect(x > stage.x && x < stage.x + stage.width && y > stage.y && y < stage.y + stage.height, 'on the map').toBe(true)
   await page.mouse.click(x, y)
   await expect(map(page)).toHaveAttribute('data-focus', `${LARGE}/room/ta`)
   await expect(page.getByRole('status', { name: 'Announcements' })).toContainText('coming soon')
 }
 
 test.describe('a 1280x800 window', () => {
-  test('the remote fits its footprint, and no button of the course or a room is under it', async ({ page }) => {
+  test('no button of the course or a room is missing from the map once the course is open', async ({ page }) => {
     await page.goto('/demo')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
-    const stage = await stageOf(page)
-    const remote = (await page.getByRole('group', { name: 'Seasons remote' }).boundingBox())!
-    const f = remoteFootprint(stage.width, stage.height)
-    expect(f.x1 - f.x0).toBe(REMOTE.w)
-    expect(remote.x - stage.x).toBeGreaterThanOrEqual(f.x0)
-    expect(remote.y - stage.y).toBeGreaterThanOrEqual(f.y0)
-    expect(remote.x + remote.width - stage.x).toBeLessThanOrEqual(f.x1)
-    expect(remote.y + remote.height - stage.y).toBeLessThanOrEqual(f.y1)
     const course = await buttons(page, COURSE)
     expect(course.length).toBeGreaterThan(20)
-    expect(course.filter((b) => meets(b.box, remote)).map((b) => b.name)).toEqual([])
     for (const [room, match] of ROOM_BUTTONS) {
       await visit(page, room)
-      const list = await buttons(page, match)
-      expect(list.length, room).toBeGreaterThan(1)
-      expect(list.filter((b) => meets(b.box, remote)).map((b) => b.name), room).toEqual([])
+      expect((await buttons(page, match)).length, room).toBeGreaterThan(1)
     }
   })
 
-  test("both tests on the teacher's desk are on screen, clear of the remote, and a click opens each", async ({ page }) => {
+  test("both tests on the teacher's desk are on screen and a click opens each", async ({ page }) => {
     await page.goto('/demo')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
-    await clickTests(page, (await page.getByRole('group', { name: 'Seasons remote' }).boundingBox())!)
+    await clickTests(page)
   })
 
   test('the TA cubicle desk is in sight and clicking it picks the TA room', async ({ page }) => {
@@ -125,33 +110,14 @@ test.describe('a 1280x800 window', () => {
 test.describe('a 390x844 phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('the remote folds to a small button clear of the course, and unfolds on a tap', async ({ page }) => {
+  test("both tests on the teacher's desk are on screen and a click opens each", async ({ page }) => {
     await page.goto('/demo')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
-    await expect(page.getByRole('group', { name: 'Seasons remote' })).toHaveCount(0)
-    const unfold = page.getByRole('button', { name: 'Seasons remote: CH 1: Season 1' })
-    const stage = await stageOf(page)
-    const box = (await unfold.boundingBox())!
-    const f = remoteFootprint(stage.width, stage.height)
-    expect(f.x1 - f.x0).toBe(REMOTE_FOLDED.w)
-    expect(box.x - stage.x).toBeGreaterThanOrEqual(f.x0)
-    expect(box.y - stage.y).toBeGreaterThanOrEqual(f.y0)
-    const course = await buttons(page, COURSE)
-    expect(course.length).toBeGreaterThan(20)
-    expect(course.filter((b) => meets(b.box, box)).map((b) => b.name)).toEqual([])
-    await unfold.click()
-    await expect(page.getByRole('group', { name: 'Seasons remote' }).getByRole('status')).toHaveText('CH 1: Season 1')
+    await clickTests(page)
   })
 
-  test("both tests on the teacher's desk are on screen, clear of the folded remote, and a click opens each", async ({ page }) => {
-    await page.goto('/demo')
-    await expect(map(page)).toBeVisible()
-    await visit(page, 'Course: Large Course')
-    await clickTests(page, (await page.getByRole('button', { name: 'Seasons remote: CH 1: Season 1' }).boundingBox())!)
-  })
-
-  test('the TA cubicle desk is in sight, clear of the folded remote, and clicking it picks the TA room', async ({ page }) => {
+  test('the TA cubicle desk is in sight and clicking it picks the TA room', async ({ page }) => {
     await clickTaDesk(page)
   })
 })

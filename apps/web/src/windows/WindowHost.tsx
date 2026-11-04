@@ -1,0 +1,85 @@
+// The layer the windows float in, over the campus: the windows themselves,
+// the tray of minimised ones, the phone tab bar, and the keys that work
+// across windows (Escape closes the front one, F6 switches).
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Button } from '../design'
+import { CourseWindow } from './CourseWindow'
+import { findCourse } from './courses'
+import { NotesWindow } from './NotesWindow'
+import { RegistrationWindow } from './RegistrationWindow'
+import { TITLES, WIN_IDS, type WinId } from './store'
+import { Window, TAB_H } from './Window'
+import { useWindows } from './WindowsProvider'
+import './windows.css'
+
+export function WindowHost() {
+  const w = useWindows()
+  const layer = useRef<HTMLDivElement>(null)
+  const { setBounds } = w
+
+  useLayoutEffect(() => {
+    const el = layer.current
+    if (!el) return
+    const measure = () => {
+      const b = el.getBoundingClientRect()
+      if (b.width > 0 && b.height > 0) setBounds({ w: Math.round(b.width), h: Math.round(b.height) })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [setBounds])
+
+  const wRef = useRef(w)
+  wRef.current = w
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const cur = wRef.current
+      const front = cur.frontNow()
+      if (e.key === 'Escape' && !e.defaultPrevented && front) {
+        e.preventDefault()
+        cur.close(front)
+      } else if (e.key === 'F6' && cur.openCount() > 1) {
+        e.preventDefault()
+        cur.cycle(e.shiftKey ? -1 : 1)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
+
+  const open = WIN_IDS.filter((id) => w.state.wins[id].open)
+  const minimised = open.filter((id) => w.state.wins[id].minimised)
+  const title = (id: WinId) => {
+    if (id !== 'course') return TITLES[id]
+    const c = findCourse(w.catalogue, w.state.course)
+    return c ? `Course: ${c.course.title}` : TITLES.course
+  }
+  return (
+    <div ref={layer} className="win-layer">
+      {open.map((id) => (
+        <Window key={id} id={id} title={title(id)}>
+          {id === 'registration' ? <RegistrationWindow /> : id === 'notes' ? <NotesWindow /> : <CourseWindow />}
+        </Window>
+      ))}
+      {w.sheet && open.length > 0 && (
+        <nav className="win-tabs" aria-label="Open windows" style={{ height: TAB_H }}>
+          {open.map((id) => (
+            <Button key={id} className="win-tab" aria-current={w.front === id ? 'true' : undefined} onClick={() => w.focus(id)}>
+              {title(id)}
+            </Button>
+          ))}
+        </nav>
+      )}
+      {!w.sheet && minimised.length > 0 && (
+        <div className="win-tray" role="toolbar" aria-label="Minimised windows">
+          {minimised.map((id) => (
+            <Button key={id} className="win-tab" onClick={() => w.focus(id)}>
+              {title(id)}
+            </Button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

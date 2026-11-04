@@ -1,0 +1,286 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { campusCatalogue } from '../iso/campusFixture'
+import { routes } from '../routes'
+import { stubMapLayout } from '../test-helpers'
+import { STORAGE_KEY } from './store'
+import { TAB_H } from './Window'
+
+// The whole app on a memory router: the campus with its floating windows.
+let router: ReturnType<typeof createMemoryRouter>
+let posts: string[]
+let reduce = true
+
+function boot(path: string, width = 1280) {
+  posts = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+      const url = String(input)
+      if (init.method === 'POST') posts.push(url)
+      if (url === '/api/catalogue') return new Response(JSON.stringify(campusCatalogue), { status: 200 })
+      if (url === '/api/auth/providers') return new Response(JSON.stringify([{ id: 'email', enabled: true }]), { status: 200 })
+      return new Response(JSON.stringify({ error: 'signed_out' }), { status: 401 })
+    }),
+  )
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: width, bottom: 760, width, height: 760, toJSON() {} } as DOMRect)
+  router = createMemoryRouter(routes, { initialEntries: [path] })
+  return render(<RouterProvider router={router} />)
+}
+const where = () => router.state.location.pathname
+const dialog = (name: string | RegExp) => screen.findByRole('dialog', { name })
+const posOf = (el: HTMLElement) => /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(el.style.transform)!.slice(1, 3).map(Number) as [number, number]
+
+beforeEach(() => {
+  localStorage.clear()
+  reduce = true
+  stubMapLayout()
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce') ? reduce : false, media: q, addEventListener() {}, removeEventListener() {} }))
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('addresses', () => {
+  it('/registrar opens the campus with the Registration window up', async () => {
+    boot('/registrar')
+    const w = await dialog('Registration')
+    expect(within(w).getByRole('heading', { name: /sign in or create an account/i })).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
+  })
+
+  it('/registrar/confirm shows Confirm in the window, clears the token, and posts only on the click', async () => {
+    window.history.replaceState(null, '', '/registrar/confirm#token=tok-9')
+    boot('/registrar/confirm')
+    const w = await dialog('Registration')
+    expect(within(w).getByRole('heading', { name: 'Confirm sign in' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('')
+    await new Promise((r) => setTimeout(r, 50))
+    expect(posts).toEqual([])
+    await userEvent.setup().click(within(w).getByRole('button', { name: 'Confirm sign in' }))
+    await waitFor(() => expect(posts).toContain('/api/auth/magic-link/verify'))
+  })
+
+  it('/notes opens the Notes window', async () => {
+    boot('/notes')
+    expect(await dialog('Notes with the TA')).toBeInTheDocument()
+  })
+
+  it('/course/:school/:course opens that course in the Course window', async () => {
+    boot('/course/ai-engineering/large-course')
+    const w = await dialog('Course: Large Course')
+    expect(within(w).getByRole('heading', { name: 'Large Course' })).toBeInTheDocument()
+  })
+
+  it('closing a window returns the address to /', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    await userEvent.setup().click(within(w).getByRole('button', { name: 'Close Notes with the TA' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(where()).toBe('/')
+  })
+
+  it('the address follows the frontmost window, and Back closes it', async () => {
+    boot('/notes')
+    await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    await dialog('Registration')
+    expect(screen.getAllByRole('dialog')).toHaveLength(2)
+    const user = userEvent.setup()
+    await user.click(within(screen.getByRole('dialog', { name: 'Notes with the TA' })).getByText('Notes with the TA'))
+    expect(where()).toBe('/notes')
+    await act(() => router.navigate('/'))
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+  })
+
+  it('unknown courses say so instead of crashing', async () => {
+    boot('/course/nope/nothing')
+    const w = await dialog('Course')
+    expect(await within(w).findByText(/not on the menu/i)).toBeInTheDocument()
+  })
+})
+
+describe('a window', () => {
+  it('is a non modal dialog with an accessible name, and focus moves into it when it opens', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    expect(w).toHaveAttribute('aria-modal', 'false')
+    expect(w.contains(document.activeElement)).toBe(true)
+  })
+
+  it('does not take focus from the page for a window that is not opening (negative control)', async () => {
+    boot('/')
+    await screen.findByRole('group', { name: 'Campus map' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement === document.body || !document.activeElement?.closest('[role="dialog"]')).toBe(true)
+  })
+
+  it('Escape closes the frontmost window only', async () => {
+    boot('/notes')
+    await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    await dialog('Registration')
+    const user = userEvent.setup()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
+    expect(where()).toBe('/notes')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('is dragged by its title bar and cannot leave the viewport (negative control: far drag)', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const bar = within(w).getByTestId('titlebar')
+    const [x0, y0] = posOf(w)
+    fireEvent.pointerDown(bar, { pointerId: 1, clientX: 300, clientY: 300, button: 0, buttons: 1 })
+    fireEvent.pointerMove(bar, { pointerId: 1, clientX: 340, clientY: 330, buttons: 1 })
+    fireEvent.pointerUp(bar, { pointerId: 1, clientX: 340, clientY: 330 })
+    expect(posOf(w)).toEqual([x0 + 40, y0 + 30])
+    fireEvent.pointerDown(bar, { pointerId: 1, clientX: 300, clientY: 300, button: 0, buttons: 1 })
+    fireEvent.pointerMove(bar, { pointerId: 1, clientX: 90000, clientY: 90000, buttons: 1 })
+    fireEvent.pointerUp(bar, { pointerId: 1, clientX: 90000, clientY: 90000 })
+    const [x, y] = posOf(w)
+    expect(x + w.offsetWidth).toBeLessThanOrEqual(1280)
+    expect(y + w.offsetHeight).toBeLessThanOrEqual(760)
+    expect(x).toBeGreaterThan(x0)
+  })
+
+  it('is resized from its corner and never below the minimum size', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const grip = within(w).getByTestId('resize-se')
+    const w0 = parseFloat(w.style.width)
+    fireEvent.pointerDown(grip, { pointerId: 1, clientX: 500, clientY: 500, button: 0, buttons: 1 })
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 540, clientY: 520, buttons: 1 })
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: 540, clientY: 520 })
+    expect(parseFloat(w.style.width)).toBe(w0 + 40)
+    fireEvent.pointerDown(grip, { pointerId: 1, clientX: 500, clientY: 500, button: 0, buttons: 1 })
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: -9000, clientY: -9000, buttons: 1 })
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: -9000, clientY: -9000 })
+    expect(parseFloat(w.style.width)).toBe(280)
+    expect(parseFloat(w.style.height)).toBe(160)
+  })
+
+  it('moves with Alt+arrows and resizes with Alt+Shift+arrows', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const [x0, y0] = posOf(w)
+    const w0 = parseFloat(w.style.width)
+    const user = userEvent.setup()
+    await user.keyboard('{Alt>}{ArrowRight}{ArrowDown}{/Alt}')
+    expect(posOf(w)).toEqual([x0 + 16, y0 + 16])
+    await user.keyboard('{Alt>}{Shift>}{ArrowRight}{/Shift}{/Alt}')
+    expect(parseFloat(w.style.width)).toBe(w0 + 16)
+    await user.keyboard('{ArrowRight}') // without Alt: nothing moves
+    expect(posOf(w)).toEqual([x0 + 16, y0 + 16])
+  })
+
+  it('cycles windows with F6', async () => {
+    boot('/notes')
+    await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    await dialog('Registration')
+    const user = userEvent.setup()
+    await user.keyboard('{F6}')
+    expect(where()).toBe('/notes')
+    await user.keyboard('{F6}')
+    expect(where()).toBe('/registrar')
+  })
+
+  it('comes to the front when clicked', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    const reg = await dialog('Registration')
+    expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
+    fireEvent.pointerDown(notes, { pointerId: 1, clientX: 5, clientY: 5, button: 0 })
+    expect(Number(notes.style.zIndex)).toBeGreaterThan(Number(reg.style.zIndex))
+  })
+
+  it('minimises to a tray tab and restores from it', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const user = userEvent.setup()
+    await user.click(within(w).getByRole('button', { name: 'Minimise Notes with the TA' }))
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    const tab = within(screen.getByRole('toolbar', { name: 'Minimised windows' })).getByRole('button', { name: 'Notes with the TA' })
+    await user.click(tab)
+    expect(await dialog('Notes with the TA')).toBeVisible()
+    expect(screen.queryByRole('toolbar', { name: 'Minimised windows' })).toBeNull()
+  })
+
+  it('maximises to fill the viewport and restores', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const user = userEvent.setup()
+    await user.click(within(w).getByRole('button', { name: 'Maximise Notes with the TA' }))
+    expect(w.style.width).toBe('1280px')
+    expect(w.style.height).toBe('760px')
+    await user.click(within(w).getByRole('button', { name: 'Restore Notes with the TA' }))
+    expect(parseFloat(w.style.width)).toBeLessThan(1280)
+  })
+
+  it('remembers its place and size after a reload, under a versioned key (negative control: other key is ignored)', async () => {
+    const first = boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const grip = within(w).getByTestId('resize-se')
+    fireEvent.pointerDown(grip, { pointerId: 1, clientX: 500, clientY: 500, button: 0, buttons: 1 })
+    fireEvent.pointerMove(grip, { pointerId: 1, clientX: 530, clientY: 540, buttons: 1 })
+    fireEvent.pointerUp(grip, { pointerId: 1, clientX: 530, clientY: 540 })
+    const placed = { pos: posOf(w), width: w.style.width, height: w.style.height }
+    expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull()
+    first.unmount()
+    const second = boot('/notes')
+    const again = await dialog('Notes with the TA')
+    expect({ pos: posOf(again), width: again.style.width, height: again.style.height }).toEqual(placed)
+    second.unmount()
+    localStorage.setItem('other', localStorage.getItem(STORAGE_KEY)!)
+    localStorage.removeItem(STORAGE_KEY)
+    boot('/notes')
+    const fresh = await dialog('Notes with the TA')
+    expect(fresh.style.width).not.toBe(placed.width)
+  })
+
+  it('restores windows that were open, minimised or not, at /', async () => {
+    const first = boot('/notes')
+    await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    const reg = await dialog('Registration')
+    await userEvent.setup().click(within(reg).getByRole('button', { name: 'Minimise Registration' }))
+    first.unmount()
+    boot('/')
+    expect(await dialog('Notes with the TA')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Registration' })).toBeInTheDocument()
+  })
+})
+
+describe('on a phone', () => {
+  it('shows one full height sheet at a time and switches with tabs', async () => {
+    boot('/notes', 390)
+    await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    await dialog('Registration')
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    const tabs = screen.getByRole('navigation', { name: 'Open windows' })
+    expect(within(tabs).getAllByRole('button')).toHaveLength(2)
+    expect(within(screen.getByRole('dialog', { name: 'Registration' })).queryByRole('button', { name: /^Minimise/ })).toBeNull()
+    await userEvent.setup().click(within(tabs).getByRole('button', { name: 'Notes with the TA' }))
+    const back = await dialog('Notes with the TA')
+    expect(back.style.width).toBe('390px')
+    expect(back.style.height).toBe(`${760 - TAB_H}px`)
+    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+  })
+
+  it('has no tab bar when nothing is open', async () => {
+    boot('/', 390)
+    await screen.findByRole('group', { name: 'Campus map' })
+    expect(screen.queryByRole('navigation', { name: 'Open windows' })).toBeNull()
+  })
+})

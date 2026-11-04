@@ -4,7 +4,8 @@ import { campusCatalogue, campusDone } from './campusFixture'
 import { trailAt, trailTo } from './focus'
 import { screenBounds } from './iso'
 import { buildCampusLayout } from './layout'
-import { remoteFootprint, targetCam, targetView, type ViewRect } from './overlay'
+import * as overlay from './overlay'
+import { targetCam, targetView, type ViewRect } from './overlay'
 import { buildWorld, type Target } from './world'
 
 const layout = buildCampusLayout(campusCatalogue)
@@ -26,11 +27,14 @@ const toPx = (t: Target, cam: Cam, vw: number, vh: number): ViewRect => {
     y1: (b.y + b.h - cam.cy) * cam.s + vh / 2,
   }
 }
-const meets = (a: ViewRect, b: ViewRect) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
 // A target and everything under it: what you flew there to click.
 const family = (id: string) => [...world.targets.values()].filter((t) => trailTo(world.targets, t.id).includes(id))
 
-describe('framing clear of the seasons remote', () => {
+describe('framing a target on the whole map (no remote, windows float and move)', () => {
+  it('has no remote footprint any more', () => {
+    for (const k of ['remoteFootprint', 'REMOTE', 'REMOTE_FOLDED', 'NARROW']) expect(overlay, k).not.toHaveProperty(k)
+  })
+
   const frames = [LARGE, ...[...world.targets.values()].filter((t) => t.level === 'room' && t.parent === LARGE).map((t) => t.id)]
 
   it('frames the course and each of the five parts of its classroom', () => {
@@ -38,8 +42,7 @@ describe('framing clear of the seasons remote', () => {
   })
 
   for (const [name, vw, vh] of SIZES) {
-    it(`keeps every clickable target of the course or room off the remote and on screen (${name})`, () => {
-      const remote = remoteFootprint(vw, vh)
+    it(`keeps every clickable target of the course or room on screen (${name})`, () => {
       const clash: string[] = []
       for (const id of frames) {
         const cam = targetCam(world.targets.get(id)!, vw, vh)
@@ -47,7 +50,6 @@ describe('framing clear of the seasons remote', () => {
         expect(kids.map((k) => k.id), id).toContain(id)
         for (const t of kids) {
           const r = toPx(t, cam, vw, vh)
-          if (meets(r, remote)) clash.push(`${id}: ${t.id} under the remote`)
           if (r.x0 < 0 || r.y0 < 0 || r.x1 > vw || r.y1 > vh) clash.push(`${id}: ${t.id} off screen`)
         }
       }
@@ -65,14 +67,11 @@ describe('framing clear of the seasons remote', () => {
     })
   }
 
-  it('shrinks the remote to a small button on a narrow screen', () => {
-    const r = remoteFootprint(390, 776)
-    expect((r.x1 - r.x0) * (r.y1 - r.y0)).toBeLessThan(0.05 * 390 * 776)
-    const wide = remoteFootprint(1280, 753)
-    expect(wide.x1 - wide.x0).toBeGreaterThan(200)
+  it('frames the course and its rooms on the whole map', () => {
+    for (const id of frames) expect(targetView(world.targets.get(id)!, 1280, 753), id).toEqual({ x0: 0, y0: 0, x1: 1280, y1: 753 })
   })
 
-  it('frames the campus and a school on the whole map, where there is no remote', () => {
+  it('frames the campus and a school centred on the whole map', () => {
     for (const id of ['campus', 'maths']) {
       const t = world.targets.get(id)!
       const cam = targetCam(t, 1280, 753)

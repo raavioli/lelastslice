@@ -1,6 +1,6 @@
 // The renderer independent world: targets (things you can fly to), the draw
 // list (items in painter's order) and labels, built from the catalogue, the
-// campus layout and the season each course's remote is tuned to.
+// campus layout and the season each course shows.
 import type { Catalogue, Course } from '../catalogue'
 import { depthSort } from './depth'
 import { ink, type DrawItem, type Paint, type Shape, type Stroke } from './drawlist'
@@ -22,7 +22,8 @@ export type Target = {
   course?: string // the course this target belongs to
   comingSoon?: boolean
   announce?: string // said when a coming soon target is picked
-  panel?: 'whiteboard' // flying here opens this HTML panel
+  // Clicking this opens a floating window: the Notes (with the TA panel focused for the cubicle) or the Course window (scrolled to an episode).
+  opens?: { window: 'notes' | 'course'; ta?: boolean; episode?: string }
   visit?: string // once the camera arrives, the app opens this route
 }
 
@@ -513,7 +514,7 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
   const labels: Label[] = []
   const { x: bx, y: by } = b.box
   const id = b.id
-  targets.set(id, { id, level: 'course', name: `Course: ${b.title}`, title: b.title, frame: b.box, parent: id.split('/')[0]!, course: id })
+  targets.set(id, { id, level: 'course', name: `Course: ${b.title}`, title: b.title, frame: b.box, parent: id.split('/')[0]!, course: id, opens: { window: 'course' } })
 
   items.push(item(`${id}/slab`, { x: bx, y: by, z: STAND, w: BW, d: BD, h: SLAB_TOP - STAND }, block({ x: bx, y: by, z: STAND, w: BW, d: BD, h: SLAB_TOP - STAND }, { top: C.paperLight, left: shade(C.dough, 0.05), right: shade(C.dough, 0.25) }), AMP.building, { hit: id }))
   // Back walls: the dollhouse backdrop.
@@ -545,7 +546,7 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
   const rug: Box3 = { ...world(DESK_ZONE), z: SLAB_TOP + 0.02, h: 0.002 }
   items.push(item(`${id}/desks/rug`, rug, [flatRect(rug.x, rug.y, rug.x + rug.w, rug.y + rug.d, rug.z + rug.h, { pattern: 'grid', a: C.basilTint, b: shade(C.basil, -0.3), cell: 1 }, ink(0.8))], AMP.floor, { hit: `${id}/room/desks`, primary: true }))
   const NAMES: Record<AreaKind, string> = {
-    lecture: '', // named by the season on the remote: channelPart
+    lecture: '', // named by the selected season: channelPart
     desks: `Desks, ${b.title}`,
     teacher: `Teacher's desk: tests, ${b.title}`,
     whiteboard: `Whiteboard: your notes, bookmarks and reminders, ${b.title}`,
@@ -562,8 +563,8 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
         frame: world(a.frame),
         parent: id,
         course: id,
-        ...(a.kind === 'ta' ? { comingSoon: true, announce: `TA room, ${b.title}: coming soon` } : {}),
-        ...(a.kind === 'whiteboard' ? { panel: 'whiteboard' as const } : {}),
+        ...(a.kind === 'ta' ? { comingSoon: true, announce: `TA room, ${b.title}: coming soon`, opens: { window: 'notes' as const, ta: true } } : {}),
+        ...(a.kind === 'whiteboard' ? { opens: { window: 'notes' as const } } : {}),
       })
     }
     const [lx, ly, lz] = a.label
@@ -879,7 +880,7 @@ export function channelPart(b: BuildingLayout, index: number, course: Course, se
   const props = seasonProps(b.id, course, season, done)
   for (const p of props) {
     const wb = world(p.box)
-    targets.set(p.id, { id: p.id, level: 'item', name: p.name, title: p.title, frame: pad(wb, p.area === 'lecture' ? 0.8 : 0.5), parent: `${b.id}/room/${p.area}`, course: b.id })
+    targets.set(p.id, { id: p.id, level: 'item', name: p.name, title: p.title, frame: pad(wb, p.area === 'lecture' ? 0.8 : 0.5), parent: `${b.id}/room/${p.area}`, course: b.id, ...(p.slug ? { opens: { window: 'course' as const, episode: p.slug } } : {}) })
     items.push(item(p.id, wb, propShapes(p, wb), AMP.prop, { hit: p.id, primary: true, channel: index }))
     if (p.kind === 'slide') labels.push({ id: `${p.id}/label`, level: 'item', text: p.title, at: { x: wb.x + wb.w / 2, y: wb.y + wb.d, z: wb.z - 0.12 }, ref: p.id, building: index })
     // The tests are named as soon as the classroom opens: room level labels.
@@ -950,21 +951,18 @@ function propShapes(p: Prop, b: Box3): Shape[] {
       if (p.done) out.push(tick('y', at, x1 - w * 0.3, z0 + h * 0.08))
       return out
     }
-    case 'sheet': {
-      // A cheat sheet lying on the desk: a red header and lines of notes.
-      const d = y1 - y0
-      const out: Shape[] = [flatRect(x0, y0, x1, y1, z1, C.paperLight, ink(1)), flatRect(x0, y0, x1, y0 + d * 0.24, z1, C.tomato, null)]
-      for (const t of [0.42, 0.58, 0.74]) out.push(line([[x0 + 0.08, y0 + d * t, z1], [x1 - 0.1 - t * 0.1, y0 + d * t, z1]], ink(0.7)))
-      out.push(flatRect(x0 + 0.08, y0 + d * 0.82, x0 + 0.26, y0 + d * 0.94, z1, C.basil, null))
-      return out
-    }
+    case 'sheet':
     case 'cards': {
-      // A recipe card box with cards standing in it.
-      const body: Box3 = { ...b, h: 0.2 }
-      const rim = z0 + body.h
-      const out: Shape[] = [...block(body, { top: C.ink, left: C.tomato, right: shade(C.tomato, 0.25) }, { hatch: false })]
-      for (const t of [0.3, 0.55, 0.8]) out.push(faceRect('y', y0 + (y1 - y0) * t, x0 + 0.06, x1 - 0.06, rim - 0.02, z1, C.paperLight, ink(0.7)))
-      out.push(faceRect('y', at, x0 + 0.08, x1 - 0.08, z0 + 0.05, z0 + 0.15, p.done ? C.basilTint : C.paperLight, ink(0.6)))
+      // A labelled folder lying on the desk: a tab, a paper sticker with the
+      // episode number big on it and what the folder holds beneath.
+      const cheat = p.kind === 'sheet'
+      const colour = cheat ? C.tomato : C.cheese
+      const out: Shape[] = [...block(b, { top: colour, left: shade(colour, 0.15), right: shade(colour, 0.3) }, { hatch: false })]
+      out.push(flatRect(x0 + 0.06, y0 - 0.0, x0 + 0.44, y0 + 0.17, z1, colour, ink(1)))
+      out.push(flatRect(x0 + 0.07, y0 + 0.2, x1 - 0.07, y1 - 0.05, z1, C.paperLight, ink(0.8)))
+      out.push(floorText(x0 + 0.13, y0 + 0.5, z1, p.label ?? '', (p.label ?? '').length > 4 ? 0.27 : 0.34, C.ink))
+      out.push(floorText(x0 + 0.13, y0 + 0.66, z1, cheat ? 'Cheat' : 'Cards', 0.17, C.inkSoft))
+      if (p.done) out.push(disc(x1 - 0.2, y0 + 0.36, z1, 0.09, C.basil, ink(0.8)))
       return out
     }
     case 'seasontest':

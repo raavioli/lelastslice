@@ -5,11 +5,10 @@ import { ease, flight, frameCam, MAX_S, MIN_S, type Cam } from './camera'
 import { fadeOf, openness } from './fade'
 import { trailAt, trailTo } from './focus'
 import { buildCampusLayout } from './layout'
-import { NARROW, targetCam, targetView } from './overlay'
+import { targetCam, targetView } from './overlay'
 import { visibleLabels } from './labels'
 import { CanvasScene } from './canvas/CanvasScene'
-import { Remote } from './Remote'
-import { remoteReducer, type RemoteAction } from './remoteState'
+import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
 import { SvgDefs, SvgScene } from './svg/SvgScene'
 import { assemble, buildingPart, campusPart, channelPart, coursesOf, registrarPart, roadsPart, type Part } from './world'
 
@@ -24,11 +23,21 @@ declare global {
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 const n3 = (v: number) => Math.round(v * 1000) / 1000
 
+// A click that opens a floating window: Notes (with the TA focused when the
+// cubicle was clicked) or the Course window (scrolled to an episode).
+export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: boolean; episode?: string }
+
 // onVisit: a target with a route (the Registrar's Office) opens it once the
-// camera has flown there.
-export function IsoCampus({ catalogue, done, onVisit }: { catalogue: Catalogue; done: Set<string>; onVisit?: (path: string) => void }) {
+// camera has flown there. onOpenWindow: a click on a target that opens a
+// window. seasonStore: which season each course's classroom shows (the Course
+// window picks); the campus keeps a private one when none is given.
+export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore }: { catalogue: Catalogue; done: Set<string>; onVisit?: (path: string) => void; onOpenWindow?: (r: WindowRequest) => void; seasonStore?: SeasonStore }) {
   const visitRef = useRef(onVisit)
   visitRef.current = onVisit
+  const openRef = useRef(onOpenWindow)
+  openRef.current = onOpenWindow
+  const ownStore = useSeasonStore()
+  const store = seasonStore ?? ownStore
   // ?renderer=svg|canvas picks the renderer; only SVG exists so far.
   const renderer = useMemo(() => {
     const r = new URLSearchParams(window.location.search).get('renderer')
@@ -42,7 +51,7 @@ export function IsoCampus({ catalogue, done, onVisit }: { catalogue: Catalogue; 
     () => ({ campus: campusPart(catalogue, layout), roads: roadsPart(layout), civic: registrarPart(layout.registrar), buildings: layout.buildings.map((b, i) => buildingPart(b, i)) }),
     [catalogue, layout],
   )
-  const [seasons, setSeasons] = useState<Record<string, number>>({})
+  const seasons = useSeasons(store)
   const channelCache = useRef(new Map<string, Part>())
   const perf = useRef<Perf>({ buildMs: [], commits: [], frames: [] })
   const world = useMemo(() => {
@@ -77,12 +86,8 @@ export function IsoCampus({ catalogue, done, onVisit }: { catalogue: Catalogue; 
   const focusRef = useRef(focus)
   focusRef.current = focus
   const [moving, setMoving] = useState(false)
-  const [ui, setUi] = useState({ buffer: '', guide: false })
   const [switching, setSwitching] = useState<string | null>(null)
   const [announce, setAnnounce] = useState('')
-  // The HTML panel a target opens (the whiteboard placeholder), by target id.
-  const [panel, setPanel] = useState<string | null>(null)
-  const panelClose = useRef<HTMLButtonElement>(null)
   const anim = useRef<number | null>(null)
 
   useLayoutEffect(() => {
@@ -116,7 +121,6 @@ export function IsoCampus({ catalogue, done, onVisit }: { catalogue: Catalogue; 
       if (!t || !size) return
       setFocus(id)
       if (t.comingSoon) setAnnounce(t.announce ?? t.name)
-      setPanel(t.panel ? id : null)
       const goal = targetCam(t, size.vw, size.vh)
       if (anim.current !== null) cancelAnimationFrame(anim.current)
       const arrive = () => {
@@ -225,66 +229,25 @@ export function IsoCampus({ catalogue, done, onVisit }: { catalogue: Catalogue; 
     (id: string) => {
       if (dragged.current) return
       flyTo(id)
+      const t = world.targets.get(id)
+      if (t?.opens && t.course) openRef.current?.({ window: t.opens.window, course: t.course, ...(t.opens.ta ? { ta: true } : {}), ...(t.opens.episode ? { episode: t.opens.episode } : {}) })
     },
-    [flyTo],
+    [flyTo, world],
   )
 
-  // The course the remote drives: the one in the breadcrumb, if any.
   const trail = trailTo(world.targets, focus)
-  const courseId = trail.find((id) => world.targets.get(id)?.level === 'course') ?? null
-  const course = courseId ? courses[layout.buildings.findIndex((b) => b.id === courseId)] : undefined
 
-  const onRemote = useCallback(
-    (a: RemoteAction) => {
-      if (!courseId || !course) return
-      const cur = seasons[courseId] ?? 0
-      const next = remoteReducer({ channel: cur + 1, count: course.seasons.length, buffer: ui.buffer, guide: ui.guide }, a)
-      setUi({ buffer: next.buffer, guide: next.guide })
-      if (next.channel - 1 !== cur) {
-        setSeasons((s) => ({ ...s, [courseId]: next.channel - 1 }))
-        if (!reducedMotion()) {
-          setSwitching(courseId)
-          window.setTimeout(() => setSwitching((c) => (c === courseId ? null : c)), 400)
-        }
-      }
-    },
-    [courseId, course, seasons, ui],
-  )
-
-  // The panel takes focus when it opens, and Escape closes it.
+  // A season picked elsewhere (the Course window) flickers that classroom like
+  // a channel change, unless the user prefers reduced motion.
+  const shown = useRef(seasons)
   useEffect(() => {
-    if (!panel) return
-    panelClose.current?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPanel(null)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [panel])
-
-  // Typed digits commit after a pause.
-  useEffect(() => {
-    if (!ui.buffer) return
-    const t = window.setTimeout(() => onRemote({ type: 'flush' }), 1200)
+    const changed = Object.keys(seasons).find((c) => (seasons[c] ?? 0) !== (shown.current[c] ?? 0))
+    shown.current = seasons
+    if (!changed || reducedMotion()) return
+    setSwitching(changed)
+    const t = window.setTimeout(() => setSwitching((c) => (c === changed ? null : c)), 400)
     return () => window.clearTimeout(t)
-  }, [ui.buffer, onRemote])
-
-  // Keyboard channel changes while a course is open.
-  useEffect(() => {
-    if (!courseId) return
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return
-      if (e.key === 'PageUp' || e.key === 'PageDown' || e.key === '[' || e.key === ']') {
-        e.preventDefault()
-        onRemote({ type: e.key === 'PageUp' || e.key === ']' ? 'up' : 'down' })
-      } else if (e.key === 'Escape' && ui.guide) {
-        onRemote({ type: 'guide', open: false })
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [courseId, onRemote, ui.guide])
+  }, [seasons])
 
   // Roof and wall fades, as CSS variables, so the scene itself never re-renders for the camera.
   // Opacity and pointer events only: a faded roof keeps its button in the accessibility tree.
@@ -366,28 +329,6 @@ export function IsoCampus({ catalogue, done, onVisit }: { catalogue: Catalogue; 
               </svg>
             )}
           </Profiler>
-        )}
-        {course && courseId && (
-          <Remote
-            course={course.title}
-            seasons={course.seasons}
-            channel={(seasons[courseId] ?? 0) + 1}
-            buffer={ui.buffer}
-            guide={ui.guide}
-            switching={switching === courseId}
-            folded={size !== null && size.vw < NARROW}
-            onAction={onRemote}
-          />
-        )}
-        {panel && (
-          <div role="dialog" aria-label="Whiteboard" className="board-panel">
-            <h2>Your whiteboard</h2>
-            <p>Put up bookmarks, reminders and notes for this course here.</p>
-            <p>It arrives with the classroom canvas, your own space for the course.</p>
-            <button ref={panelClose} type="button" onClick={() => setPanel(null)}>
-              Close
-            </button>
-          </div>
         )}
         <div role="status" aria-label="Announcements" className="sr-only">
           {announce}

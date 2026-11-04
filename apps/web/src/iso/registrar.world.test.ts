@@ -107,7 +107,7 @@ describe('the Registrar in the world', () => {
     expect(bad.slice(0, 10)).toEqual([])
   })
 
-  it('flies to a frame clear of the remote footprint, whichever size the screen', () => {
+  it('flies to a frame with the office on screen, whichever size the screen', () => {
     for (const [vw, vh] of [[1280, 700], [390, 700]] as const) {
       const cam = targetCam(world.targets.get('registrar')!, vw, vh)
       const b = screenBounds(layout.registrar.box)

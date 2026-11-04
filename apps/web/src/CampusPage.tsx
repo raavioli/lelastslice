@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { fetchCatalogue, type Catalogue } from './catalogue'
 import { IsoCampus } from './iso/IsoCampus'
 import { campusCatalogue, campusDone } from './iso/campusFixture'
+import { createSeasonStore, SeasonContext } from './seasonStore'
+import { WindowHost } from './windows/WindowHost'
+import { useWindows, WindowsProvider } from './windows/WindowsProvider'
 
 type Load =
   | { state: 'loading' }
@@ -13,10 +16,15 @@ type Load =
 // campus from rebuilding on every render.
 const NOTHING_DONE = new Set<string>()
 
-/** "/": the live catalogue from GET /api/catalogue. */
+/**
+ * The live campus and its floating windows. It serves "/" and every window
+ * address (/registrar, /notes, /course/...), so moving between them keeps
+ * the same campus, camera and windows. The windows work even while the
+ * catalogue loads or fails.
+ */
 export function LiveCampus() {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
-  const navigate = useNavigate()
+  const seasons = useMemo(createSeasonStore, [])
 
   useEffect(() => {
     let live = true
@@ -30,6 +38,19 @@ export function LiveCampus() {
     }
   }, [])
 
+  return (
+    <SeasonContext.Provider value={seasons}>
+      <WindowsProvider catalogue={load.state === 'ready' ? load.catalogue : null}>
+        <LiveBody load={load} />
+        <WindowHost />
+      </WindowsProvider>
+    </SeasonContext.Provider>
+  )
+}
+
+function LiveBody({ load }: { load: Load }) {
+  const navigate = useNavigate()
+  const windows = useWindows()
   if (load.state === 'loading') return <p className="status">Loading the campus...</p>
   if (load.state === 'error') {
     return <p role="alert" className="status error">Could not load the campus: {load.message}</p>
@@ -37,7 +58,7 @@ export function LiveCampus() {
   if (load.catalogue.schools.length === 0) {
     return <p className="status">No schools yet. Check back soon.</p>
   }
-  return <IsoCampus catalogue={load.catalogue} done={NOTHING_DONE} onVisit={(path) => void navigate(path)} />
+  return <IsoCampus catalogue={load.catalogue} done={NOTHING_DONE} seasonStore={windows.seasons} onOpenWindow={windows.openFromCampus} onVisit={(path) => void navigate(path)} />
 }
 
 /** "/demo": the sample campus with several schools, no server needed. */

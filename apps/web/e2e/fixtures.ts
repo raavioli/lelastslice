@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import { campusCatalogue } from '../src/iso/campusFixture'
 
 // Every test runs against the server the config started, and fails on any
 // console error or uncaught page error.
@@ -24,6 +25,8 @@ export const test = base.extend<{ errors: string[]; renderer: Renderer }>({
     // The header asks who is signed in on every page; unless a test says otherwise nobody is,
     // and the real API never gets asked.
     await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: { error: 'signed_out' } }))
+    // The live campus ('/' and every window address) asks for the catalogue; serve the sample campus unless a test says otherwise.
+    await page.route('**/api/catalogue', (route) => route.fulfill({ json: campusCatalogue }))
     await page.route('**/api/auth/providers', (route) => route.fulfill({ json: PROVIDERS }))
     await use(page)
   },
@@ -76,4 +79,14 @@ export async function fadeOpacity(page: Page, id: string): Promise<number> {
     const v = root ? getComputedStyle(root).getPropertyValue(`--${part === 'roof' ? 'roof' : 'wall'}-${building}`) : ''
     return v === '' ? Number.NaN : Number(v)
   }, id)
+}
+
+export const LARGE = 'ai-engineering/large-course'
+
+// A window by its accessible name.
+export const win = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name })
+
+// The window's box on the page.
+export async function boxOf(page: Page, name: string | RegExp) {
+  return (await win(page, name).boundingBox())!
 }
