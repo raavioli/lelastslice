@@ -1,0 +1,94 @@
+{
+  "kitchenPicture": {
+    "text": "The Head Chef scores a known 400 topping order: before each topping it guesses, and it multiplies the chances its guesses gave the real toppings, one in ten each. The tally shows 0.0. It writes down the log of each chance and adds them instead: about -921.03, an ordinary number that still ranks orders the same way.",
+    "facts": [
+      "point-one-to-the-400-is-zero",
+      "log-sum-is-minus-921",
+      "log-keeps-order"
+    ]
+  },
+  "mechanism": {
+    "steps": [
+      {
+        "text": "A function gives exactly one output for each allowed input. f(g(x)) means do g first, then f.",
+        "facts": [
+          "function",
+          "function-composition"
+        ]
+      },
+      {
+        "text": "The big Greek sigma means add the list; the big Greek pi means multiply it (this pi is not 3.14). In the formula, p_1 to p_n are the n chances and p_i is chance number i.",
+        "facts": [
+          "summation-notation",
+          "product-notation"
+        ]
+      },
+      {
+        "text": "A power is repeated multiplying: 10^3 = 1000. A power of 0 gives 1; a negative power divides: 10^-3 = 0.001. Powers between whole numbers fill the gaps: e^-2.303 is about 0.1, with e about 2.718.",
+        "facts": [
+          "powers",
+          "exponential-function"
+        ]
+      },
+      {
+        "text": "e^x (e to the power x, with e about 2.718) turns adding into multiplying: e^(a + b) = e^a times e^b.",
+        "facts": [
+          "exponential-function"
+        ]
+      },
+      {
+        "text": "ln, the log in base e (math.log in Python), undoes e^x: ln(y) is the power you raise e to in order to get y. Only positive y has a log. ln(1) = 0, so every chance between 0 and 1 has a negative log; closer to zero means likelier.",
+        "facts": [
+          "logarithm",
+          "log-needs-positive-input",
+          "log-of-chance-is-negative"
+        ]
+      },
+      {
+        "text": "So ln turns multiplying into adding: ln(a times b) = ln(a) + ln(b), and ln(a^n) = n times ln(a).",
+        "facts": [
+          "log-of-product",
+          "log-of-power"
+        ]
+      },
+      {
+        "text": "The base 10 log of y is the power you raise 10 to in order to get y. Logs in different bases differ only by a fixed multiplier (1 / ln 10 for base 10). Base 10: the log of 0.1 is -1, so 0.1^400 has base 10 log -400.",
+        "facts": [
+          "log-base-change"
+        ]
+      },
+      {
+        "text": "Why it matters: 0.1^400 is truly 1e-400 (10 to the power -400; this e is not the number e). That is far below the smallest positive 64 bit float, about 4.9e-324, so the product rounds to 0.0: underflow.",
+        "facts": [
+          "point-one-to-the-400-is-zero",
+          "float64-smallest-positive",
+          "underflow"
+        ]
+      }
+    ]
+  },
+  "formulaAndCode": {
+    "formula": {
+      "tex": "\\ln \\prod_{i=1}^{n} p_i = \\sum_{i=1}^{n} \\ln p_i"
+    },
+    "code": {
+      "language": "python",
+      "source": "import math\n\nchances = [0.1] * 400                               # a list of 400 copies of 0.1\nprint(math.prod(chances))                           # multiply them all: 0.0\nprint(round(sum(math.log(p) for p in chances), 2))  # add up the log of each, round to 2 places: -921.03\n"
+    },
+    "facts": [
+      "log-of-product",
+      "point-one-to-the-400-is-zero",
+      "log-sum-is-minus-921"
+    ]
+  },
+  "theCatch": {
+    "text": "Take the log of each chance before adding, never of the product after: a product that has already underflowed is 0.0, and math.log(0.0) raises a ValueError. Keep the total as a log: e^-921.03 underflows to 0.0 again. e to the average per call (about 0.1) is the typical chance of one call; e to a modest difference of two totals is how many times likelier one order is (-900.03 against -921.03: e^21, about 1.3 billion). Real calls lean on earlier toppings, but nothing in the tally changes: each chance was already a chance given the toppings before it, so by the chain rule the product is the chance of the whole order. The logs still add.",
+    "facts": [
+      "log-needs-positive-input",
+      "underflow",
+      "exp-back-underflows",
+      "log-differences-convert-back",
+      "chain-rule-factors"
+    ]
+  }
+}

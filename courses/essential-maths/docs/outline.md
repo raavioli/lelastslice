@@ -65,11 +65,17 @@ computer stores a number at all.
 - **Slug:** `logs-turn-products-into-sums`
 - **Idea:** a logarithm turns a long product into a sum, so the probability
   of a long sequence stays a number the kitchen can write down.
-- **Kitchen move:** the Pantry Ledger clerk multiplies the odds of each
-  topping on a 400 topping banquet order, at one in ten each, and the
-  calculator shows zero: `0.1^400` is `1e-400`, below the smallest positive
-  64 bit float. Writing down logs instead, he adds 400 copies of `ln(0.1)`
-  and gets about -921, easy to store and compare.
+- **Kitchen move:** the Head Chef scores a known 400 topping banquet
+  order: before reading each topping off the ticket it guesses what comes
+  next, and tallies the chance its guess gave the topping really there, one
+  in ten each. The tally reads 0.0: the true chance, `0.1^400`, is
+  `1e-400`, far below the smallest positive 64 bit float (about
+  `4.9e-324`), so it rounds to zero (underflow). Writing down logs
+  instead, the chef adds 400 copies of `ln(0.1)` and gets about -921.03,
+  easy to store and compare. Nothing in the tally changes when the calls
+  lean on each other:
+  each chance was already a chance given the toppings before it, and the
+  chain rule (4.5) makes their product the chance of the whole order.
 - **Concepts:** `function`, `function-composition`, `summation-notation`,
   `product-notation`, `exponential-function`, `logarithm`, `log-of-product`
 - **Prerequisites:** none.
@@ -82,8 +88,9 @@ computer stores a number at all.
     (sections 2 and 4).
   - Primary: Goodfellow, Bengio and Courville, Deep Learning (MIT Press,
     2016), chapter 4, "Numerical Computation" (overflow and underflow);
-    Blitzstein and Hwang, Introduction to Probability, 2nd edition (CRC,
-    2019), appendix A, "Math".
+    Blitzstein and Hwang, Introduction to Probability, 1st edition (CRC,
+    2015), appendix A, "Math" (the edition checked; the 2nd edition PDF
+    would not download).
 
 ### 1.2 The Scale That Rounded the Salt to Nothing
 
@@ -437,7 +444,7 @@ Head Chef picks the next topping.
 - **Kitchen move:** the Head Chef builds every pizza one topping at a time,
   each choice depending on the toppings already down. The chance of the
   finished pizza is the chance of the first topping, times the second given
-  the first, and so on. He never peeks at toppings not yet placed, which is
+  the first, and so on. It never peeks at toppings not yet placed, which is
   the causal mask.
 - **Concepts:** `joint-distribution`, `marginal-distribution`,
   `conditional-distribution`, `chain-rule-of-probability`,

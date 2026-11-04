@@ -1,0 +1,268 @@
+{
+  "summary": "A chance built from 400 small chances is too tiny for a 64 bit float to hold, but its log is an ordinary number, because the log of a product is the sum of the logs.",
+  "story": {
+    "coldOpen": [
+      {
+        "text": "Friday night. A banquet ticket comes in: 400 toppings, in order. Before reading each topping off the ticket, the Head Chef guesses what comes next, and notes in its order book how much chance it gave the topping that is really there. Each such guess is a call. The tally should end as one number: how likely did the Head Chef find this exact order?",
+        "facts": []
+      },
+      {
+        "text": "Every call gave the real topping a one in ten chance. Treating the calls as if none sways another, the Head Chef multiplies its tally: 0.1 times 0.1 times 0.1, four hundred times.",
+        "facts": [
+          "independent-chances-multiply"
+        ]
+      },
+      {
+        "text": "At topping 324 the tally reads 0.0, and it stays there to the end. By its own order book, this order could never happen. It just did; the ticket is right there on the rail.",
+        "facts": [
+          "point-one-to-the-400-is-zero"
+        ]
+      }
+    ],
+    "theTrick": [
+      {
+        "text": "The Head Chef turns to a clean page of the order book and writes down the log of each chance instead (the log is a rule that turns multiplying into adding; more in a moment). Every one in ten becomes about -2.303. Added up, the tally is about -921.03. The page holds it without trouble.",
+        "facts": [
+          "log-of-product",
+          "log-sum-is-minus-921"
+        ]
+      },
+      {
+        "text": "Multiplying chances and adding their logs tell the same story, and a bigger chance always has a bigger log, so the tally can still rank one order against another.",
+        "facts": [
+          "log-of-product",
+          "log-keeps-order"
+        ]
+      }
+    ],
+    "whatThisReallyIs": [
+      {
+        "text": "A function is a rule: one input in, exactly one output out. The exponential, e^x, is one such rule, where e is a fixed number about 2.718. The log is the rule that undoes it.",
+        "facts": [
+          "function",
+          "exponential-function",
+          "logarithm"
+        ]
+      },
+      {
+        "text": "The exponential turns adding into multiplying. The log runs that backwards: it turns multiplying into adding.",
+        "facts": [
+          "exponential-function",
+          "log-of-product"
+        ]
+      },
+      {
+        "text": "The true chance is 1e-400, computer shorthand for 1 times 10 to the power -400: a 1 in the 400th place after the decimal point. This e is not the number e. The smallest positive 64 bit float (the usual way a computer stores a number) is about 4.9e-324, so the true answer was never a number the tally could hold. That rounding to zero is called underflow.",
+        "facts": [
+          "point-one-to-the-400-is-zero",
+          "float64-smallest-positive",
+          "underflow"
+        ]
+      }
+    ],
+    "formulaBesideCode": [
+      {
+        "text": "On the board: the log of a product equals the sum of the logs. Beside it, a short Python listing that prints 0.0 for the product and -921.03 for the sum of the logs.",
+        "facts": [
+          "log-of-product",
+          "point-one-to-the-400-is-zero",
+          "log-sum-is-minus-921"
+        ]
+      }
+    ],
+    "theCatch": [
+      {
+        "text": "A new cook tries a shortcut: multiply first, take the log at the end. Python stops the cook with a ValueError, because by then the product is already 0.0 and zero has no log.",
+        "facts": [
+          "log-needs-positive-input",
+          "underflow",
+          "point-one-to-the-400-is-zero"
+        ]
+      },
+      {
+        "text": "And the Head Chef does not turn the whole -921.03 back into a plain chance: that would round to 0.0 all over again. Two things do turn back. Divide the tally by the 400 calls and turn that back: about 0.1, the typical chance of one call. And a modest difference of two tallies says how many times likelier one order is: -900.03 against -921.03 differ by 21, and e^21 is about 1.3 billion.",
+        "facts": [
+          "exp-back-underflows",
+          "log-differences-convert-back"
+        ]
+      },
+      {
+        "text": "One more thing about the Head Chef's calls: each guess at the next topping depends on the toppings so far, so the calls lean on each other. Nothing in the tally changes: each chance it wrote down was already a chance given the toppings before it, and the chain rule (episode 4.5) says the product of such chances is the chance of the whole order. The logs still add.",
+        "facts": [
+          "chain-rule-factors"
+        ]
+      }
+    ],
+    "next": [
+      {
+        "text": "Next door, the pantry scale reads a pinch of salt as nothing at all. How does a computer store a number, and where does it run out?",
+        "facts": []
+      }
+    ]
+  },
+  "notes": {
+    "coldOpen": {
+      "text": "The chance of a long sequence of mutually independent events, each unaffected by any mix of the others, is the product of their separate chances. With 400 events at 0.1 each, the true product is 1e-400 (computer shorthand; this e is not the number e met later), which is 10 to the power -400: a 1 in the 400th place after the decimal point. A 64 bit float, the usual way a computer stores a number like 0.1, holds no positive number below about 4.9e-324, and 1e-400 is far below that, so the computer rounds it to 0.0, a rounding called underflow, and the sequence looks impossible.",
+      "facts": [
+        "independent-chances-multiply",
+        "point-one-to-the-400-is-zero",
+        "float64-smallest-positive",
+        "underflow"
+      ]
+    },
+    "theTrick": {
+      "text": "Take the log of each chance (roughly, the power a fixed base number must be raised to in order to make that chance; the next section pins it down) and add the logs instead of multiplying the chances. The sum is about -921.03, an ordinary number, and it carries the same ranking as the product.",
+      "facts": [
+        "log-of-product",
+        "log-sum-is-minus-921",
+        "log-keeps-order"
+      ]
+    },
+    "whatThisReallyIs": {
+      "steps": [
+        {
+          "text": "A function is a rule that gives exactly one output for each allowed input. Two inputs may share an output; one input never gives two. Composing two functions feeds the output of one into the other: f(g(x)) works out g(x) first, then applies f.",
+          "facts": [
+            "function",
+            "function-composition"
+          ]
+        },
+        {
+          "text": "A power is repeated multiplying: 10^3 = 10 times 10 times 10 = 1000. A power of 0 gives 1. A negative power divides instead: 10^-1 = 0.1, 10^-3 = 0.001. Powers between whole numbers fill the gaps, so e^-2.303, with e the fixed number about 2.718 of the next step, is about 0.1.",
+          "facts": [
+            "powers",
+            "exponential-function"
+          ]
+        },
+        {
+          "text": "The exponential function is e^x, read e to the power x, with e a fixed number about 2.718. It turns a sum in the power into a product: e^(a + b) = e^a times e^b.",
+          "facts": [
+            "exponential-function"
+          ]
+        },
+        {
+          "text": "The natural log ln, the log in base e, undoes the exponential: ln(y) is the power you raise e to in order to get y. Python writes it math.log. Composed with the exponential it gives back the start, ln(e^x) = x. It is defined only for positive y. Since ln(1) = 0 and the log keeps order, any chance between 0 and 1 has a negative log.",
+          "facts": [
+            "logarithm",
+            "function-composition",
+            "log-needs-positive-input",
+            "log-of-chance-is-negative",
+            "log-keeps-order"
+          ]
+        },
+        {
+          "text": "Because the exponential turns sums into products, the log turns products into sums. To see why, write a = e^s and b = e^t. Then a times b = e^(s + t), so ln(a times b) = s + t = ln(a) + ln(b). For a power, ln(a^n) = n times ln(a).",
+          "facts": [
+            "log-of-product",
+            "log-of-power",
+            "exponential-function",
+            "logarithm"
+          ]
+        },
+        {
+          "text": "Shorthand for long lists: the big Greek letter sigma in front of a list means add it all up, and the big Greek letter pi means multiply it all together. Both appear in the formula below, where p_1 to p_n are the n chances and p_i is chance number i, with i running from 1 to n. This capital pi means multiply; it is not the circle number 3.14. In that shorthand, the log of the pi of the chances is the sigma of their logs.",
+          "facts": [
+            "summation-notation",
+            "product-notation",
+            "log-of-product"
+          ]
+        },
+        {
+          "text": "The base 10 log of y is the power you raise 10 to in order to get y. Logs in other bases differ only by a constant factor. In base 10 the log of 0.1 is exactly -1, so the base 10 log of the banquet chance is -400.",
+          "facts": [
+            "log-base-change"
+          ]
+        }
+      ],
+      "workedExample": {
+        "problem": "A short order of three toppings, called with chances 0.5, 0.2 and 0.1, each call independent of the others. Find the natural log of the chance of the whole order, two ways.",
+        "steps": [
+          {
+            "text": "Multiply first: 0.5 times 0.2 times 0.1 = 0.01. Then ln(0.01) is about -4.605.",
+            "facts": [
+              "independent-chances-multiply",
+              "logarithm"
+            ]
+          },
+          {
+            "text": "Log first: ln(0.5) is about -0.693, ln(0.2) about -1.609 and ln(0.1) about -2.303. Adding them gives about -4.605.",
+            "facts": [
+              "log-of-product"
+            ]
+          },
+          {
+            "text": "Both ways agree. With 3 toppings either way works; with 400 one in ten calls only the second does, because the product underflows to 0.0 before you can take its log.",
+            "facts": [
+              "log-of-product",
+              "point-one-to-the-400-is-zero"
+            ]
+          }
+        ],
+        "answer": "About -4.605 both ways, the log of a chance of 0.01."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": {
+        "tex": "\\ln \\prod_{i=1}^{n} p_i = \\sum_{i=1}^{n} \\ln p_i"
+      },
+      "code": {
+        "language": "python",
+        "source": "import math\n\nchances = [0.1] * 400                        # a list of 400 copies of 0.1\n\nproduct = math.prod(chances)                 # multiply them all\nlog_sum = sum(math.log(p) for p in chances)  # add up the log of each\n\nprint(product)            # 0.0, underflow\nprint(round(log_sum, 2))  # round to 2 places: -921.03\n"
+      },
+      "facts": [
+        "log-of-product",
+        "summation-notation",
+        "product-notation",
+        "point-one-to-the-400-is-zero",
+        "log-sum-is-minus-921"
+      ]
+    },
+    "theCatch": {
+      "text": "The log must go on each chance before the adding, not on the product after it: once the product has underflowed to 0.0 there is no log to take, and Python raises a ValueError, its error for an input a function cannot take. Do not turn the whole total back into a plain chance either: e^-921.03 underflows to 0.0 again. Two things do turn back. e to the average per call, e^(-921.03 / 400), is about 0.1: the typical chance of one call. And e to a modest difference of two totals says how many times likelier one order is: -900.03 and -921.03 differ by 21, and e^21 is about 1.3 billion. Last, real calls are not independent: the Head Chef's next guess leans on the toppings before it. Nothing in the tally changes: each chance it wrote down was already a chance given the toppings before it, and the chain rule (episode 4.5) says the product of such chances is the chance of the whole order. The logs still add.",
+      "facts": [
+        "log-needs-positive-input",
+        "underflow",
+        "exp-back-underflows",
+        "log-differences-convert-back",
+        "chain-rule-factors"
+      ]
+    },
+    "next": {
+      "text": "Next: The Scale That Rounded the Salt to Nothing, on how a computer stores a number at all."
+    }
+  },
+  "needs": [],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "number",
+      "prompt": "ln(0.5) + ln(0.2) is the natural log of which number?",
+      "answer": 0.1,
+      "tolerance": 0.001,
+      "fact": "log-of-product"
+    },
+    {
+      "id": "check-2",
+      "kind": "predict-output",
+      "prompt": "In Python, ** means to the power, so 0.1 ** 400 is 0.1^400. What does this print?",
+      "code": {
+        "language": "python",
+        "source": "print(0.1 ** 400)"
+      },
+      "answer": "0.0",
+      "fact": "point-one-to-the-400-is-zero"
+    },
+    {
+      "id": "check-3",
+      "kind": "multiple-choice",
+      "prompt": "The Head Chef needs the log of the chance of a 400 topping order, each topping at 0.1. Which way gives the right log of the chance in 64 bit floats?",
+      "choices": [
+        "Multiply the 400 chances, then take the log of the product",
+        "Take the log of each chance, then add the 400 logs",
+        "Add the 400 chances, then take the log of the sum"
+      ],
+      "answer": 1,
+      "fact": "log-of-product"
+    }
+  ]
+}

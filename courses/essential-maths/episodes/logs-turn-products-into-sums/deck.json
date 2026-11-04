@@ -1,0 +1,107 @@
+{
+  "cards": [
+    {
+      "id": "card-function",
+      "kind": "what",
+      "front": "What is a function?",
+      "back": "A rule that gives exactly one output for each allowed input. Two inputs may share an output; one input never gives two.",
+      "facts": [
+        "function"
+      ]
+    },
+    {
+      "id": "card-composition",
+      "kind": "what",
+      "front": "In f(g(x)), which function runs first?",
+      "back": "g. Its output is fed straight into f. Feeding one function into another is called composition.",
+      "facts": [
+        "function-composition"
+      ]
+    },
+    {
+      "id": "card-sigma-pi",
+      "kind": "what",
+      "front": "What do the big Greek letters sigma and pi mean in front of a list a_1, a_2, ..., a_n?",
+      "back": "Sigma: a_1 + a_2 + ... + a_n. Pi: a_1 times a_2 times ... times a_n.",
+      "facts": [
+        "summation-notation",
+        "product-notation"
+      ]
+    },
+    {
+      "id": "card-log",
+      "kind": "what",
+      "front": "What is ln(y)?",
+      "back": "The power x with e^x = y, for positive y. It undoes the exponential, so ln(e^x) = x and ln(1) = 0.",
+      "facts": [
+        "logarithm"
+      ]
+    },
+    {
+      "id": "card-log-of-product",
+      "kind": "what",
+      "front": "ln(a times b) = ?",
+      "back": "ln(a) + ln(b), for positive a and b. The log turns multiplying into adding.",
+      "facts": [
+        "log-of-product"
+      ]
+    },
+    {
+      "id": "card-why-zero",
+      "kind": "why",
+      "front": "In Python, ** means to the power. Why does 0.1 ** 400 print 0.0?",
+      "back": "The true value, 1e-400 (10 to the power -400; this e is not the number e), is far below the smallest positive 64 bit float, about 4.9e-324, so it rounds to zero: underflow.",
+      "facts": [
+        "point-one-to-the-400-is-zero",
+        "float64-smallest-positive",
+        "underflow"
+      ]
+    },
+    {
+      "id": "card-why-logs",
+      "kind": "why",
+      "front": "Why add logs instead of multiplying chances?",
+      "back": "The sum of 400 logs of 0.1 is about -921.03, which a float holds easily, and a bigger chance still has a bigger log, so rankings survive.",
+      "facts": [
+        "log-sum-is-minus-921",
+        "log-keeps-order"
+      ]
+    },
+    {
+      "id": "card-safe-order",
+      "kind": "order",
+      "front": "Put the safe way to score a long order in order.",
+      "steps": [
+        "List the chance of each call",
+        "Take the log of each chance",
+        "Add the logs",
+        "Compare orders by their log totals"
+      ],
+      "facts": [
+        "log-of-product",
+        "log-keeps-order"
+      ]
+    },
+    {
+      "id": "card-spot-late-log",
+      "kind": "spot-the-mistake",
+      "front": "A cook writes: math.log(math.prod([0.1] * 400)). What goes wrong?",
+      "back": "The product underflows to 0.0 first, and math.log(0.0) raises a ValueError. Take the log of each chance, then add: sum(math.log(p) for p in [0.1] * 400).",
+      "facts": [
+        "point-one-to-the-400-is-zero",
+        "log-needs-positive-input"
+      ]
+    },
+    {
+      "id": "card-spot-convert-back",
+      "kind": "spot-the-mistake",
+      "front": "The Head Chef adds the logs, gets -921.03, then reports math.exp(-921.03), Python's e^-921.03, as the chance. What goes wrong?",
+      "back": "e^-921.03 underflows to 0.0 again. Keep the total as a log. e to the average per call, e^(-921.03 / 400), is about 0.1, the typical chance of one call; e to a modest difference of two totals says how many times likelier one order is.",
+      "facts": [
+        "exp-back-underflows",
+        "log-differences-convert-back",
+        "exponential-function"
+      ]
+    }
+  ]
+}
