@@ -13,8 +13,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use common::TestDb;
+use common::app;
 use http_body_util::BodyExt;
-use lelastslice_server::{app, load_courses};
+use lelastslice_server::load_courses;
 use tower::ServiceExt;
 
 fn fixtures() -> std::path::PathBuf {

@@ -11,7 +11,9 @@ use sea_orm::prelude::*;
 use sea_orm::{DatabaseConnection, QueryOrder, Set, TransactionTrait};
 use serde::{Deserialize, Serialize};
 
+pub mod auth;
 pub mod entities;
+pub mod mail;
 pub mod migration;
 
 use entities::{course, course_prerequisite, episode, school, season};
@@ -441,10 +443,13 @@ async fn catalogue(State(db): State<DatabaseConnection>) -> Result<Json<Catalogu
     })
 }
 
-/// Build the HTTP router around a database connection (a pool inside).
-pub fn app(db: DatabaseConnection) -> Router {
-    Router::new()
+/// Build the HTTP router around a database connection (a pool inside) and
+/// the sign in configuration.
+pub fn app(db: DatabaseConnection, auth: auth::Auth) -> Router {
+    let router = Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/catalogue", get(catalogue))
-        .with_state(db)
+        .with_state(db.clone())
+        .merge(auth::routes(db, auth.clone()));
+    auth::protect(router, auth)
 }

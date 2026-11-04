@@ -4,6 +4,7 @@ pub use sea_orm_migration::prelude::*;
 
 mod m20261101_000001_catalogue;
 mod m20261104_000002_campus;
+mod m20261104_000003_identity;
 
 pub struct Migrator;
 
@@ -13,6 +14,7 @@ impl MigratorTrait for Migrator {
         vec![
             Box::new(m20261101_000001_catalogue::Migration),
             Box::new(m20261104_000002_campus::Migration),
+            Box::new(m20261104_000003_identity::Migration),
         ]
     }
 }
