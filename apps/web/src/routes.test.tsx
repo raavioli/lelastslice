@@ -1,13 +1,18 @@
 import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fixture } from './fixture'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { campusCatalogue } from './iso/campusFixture'
 import { makeRoutes, routes } from './routes'
+import { stubMapLayout } from './test-helpers'
 
-afterEach(() => vi.unstubAllGlobals())
+beforeEach(stubMapLayout)
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 function at(path: string, r = routes) {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(fixture), { status: 200 })))
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(campusCatalogue), { status: 200 })))
   render(<RouterProvider router={createMemoryRouter(r, { initialEntries: [path] })} />)
 }
 
@@ -17,7 +22,15 @@ describe('root layout', () => {
     const home = screen.getByRole('link', { name: /le last slice/i })
     expect(home).toHaveAttribute('href', '/')
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
-    expect(await screen.findByRole('img', { name: 'Campus map' })).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
+  })
+
+  it('renders the live campus on / and the sample campus on /demo, both inside the layout', async () => {
+    at('/demo')
+    expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled()
   })
 
   it('renders the 404 page for an unknown path, with a link home', () => {

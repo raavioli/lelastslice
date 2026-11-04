@@ -1,6 +1,8 @@
 export type Episode = { slug: string; title: string }
 export type Season = { slug: string; title: string; episodes: Episode[] }
-export type Course = { slug: string; title: string; seasons: Season[] }
+// prerequisites: slugs of the courses a learner should take first. Course
+// slugs are unique across the whole catalogue.
+export type Course = { slug: string; title: string; seasons: Season[]; prerequisites?: string[] }
 export type School = { slug: string; title: string; courses: Course[] }
 export type Catalogue = { schools: School[] }
 
