@@ -13,6 +13,19 @@
       "courses": [
         "sample"
       ]
+    },
+    {
+      "slug": "mathematics",
+      "title": "Mathematics",
+      "place": {
+        "column": 4,
+        "row": 0,
+        "columns": 4,
+        "rows": 3
+      },
+      "courses": [
+        "essential-maths"
+      ]
     }
   ]
 }

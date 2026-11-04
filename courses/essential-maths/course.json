@@ -1,0 +1,110 @@
+{
+  "formatVersion": 1,
+  "slug": "essential-maths",
+  "title": "Essential Maths and Stats",
+  "school": "mathematics",
+  "prerequisites": [],
+  "seasons": [
+    {
+      "slug": "season-1",
+      "title": "The Pantry Scales",
+      "episodes": [
+        {
+          "slug": "logs-turn-products-into-sums",
+          "title": "The Order Book That Ran Out of Zeros",
+          "sources": [
+            {
+              "id": "bh-appendix-a",
+              "title": "Introduction to Probability, first edition, appendix A, section A.2 Functions",
+              "kind": "primary-source",
+              "url": "https://law-and-algorithms.github.io/assets/files/Probability_Book_Excerpt_BlitzsteinHwang.pdf",
+              "citation": "Joseph K. Blitzstein and Jessica Hwang. Introduction to Probability, first edition. Chapman and Hall/CRC Press, copyright 2015. Appendix A, Math; section A.2, Functions, including A.2.5, Exponential and logarithmic functions. Read in the excerpt PDF of chapters 1 and 2 and appendix A at the URL given."
+            },
+            {
+              "id": "dl-notation",
+              "title": "Deep Learning, Notation",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/notation.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Notation, part Functions."
+            },
+            {
+              "id": "dl-ch3",
+              "title": "Deep Learning, chapter 3, sections 3.6 The Chain Rule of Conditional Probabilities and 3.7 Independence and Conditional Independence",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/prob.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 3, Probability and Information Theory; sections 3.6 and 3.7."
+            },
+            {
+              "id": "dl-ch4",
+              "title": "Deep Learning, chapter 4, section 4.1 Overflow and Underflow",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/numerical.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 4, Numerical Computation; section 4.1."
+            },
+            {
+              "id": "dl-ch5",
+              "title": "Deep Learning, chapter 5, section 5.5 Maximum Likelihood Estimation",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/ml.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 5, Machine Learning Basics; section 5.5."
+            },
+            {
+              "id": "dl-ch6",
+              "title": "Deep Learning, chapter 6, Deep Feedforward Networks",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/mlp.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 6, Deep Feedforward Networks, opening section: a chain of three functions f(x) = f^(3)(f^(2)(f^(1)(x))), with f^(1) the first layer and f^(2) the second."
+            },
+            {
+              "id": "dlmf-4-2",
+              "title": "NIST Digital Library of Mathematical Functions, section 4.2 Definitions",
+              "kind": "primary-source",
+              "url": "https://dlmf.nist.gov/4.2",
+              "citation": "NIST Digital Library of Mathematical Functions, chapter 4, section 4.2: equations 4.2.11 (the value of e), 4.2.21 (exp(-z) = 1 / exp(z)), 4.2.27 (a whole number power is repeated multiplying, and z^-n = 1 / z^n) and 4.2.28 (the principal power z^a = exp(a ln z))."
+            },
+            {
+              "id": "dlmf-4-8",
+              "title": "NIST Digital Library of Mathematical Functions, section 4.8 Identities",
+              "kind": "primary-source",
+              "url": "https://dlmf.nist.gov/4.8",
+              "citation": "NIST Digital Library of Mathematical Functions, chapter 4, section 4.8, equation 4.8.14 (a^z1 times a^z2 = a^(z1 + z2), for a not 0)."
+            },
+            {
+              "id": "dlmf-3-12",
+              "title": "NIST Digital Library of Mathematical Functions, section 3.12 Mathematical Constants",
+              "kind": "primary-source",
+              "url": "https://dlmf.nist.gov/3.12",
+              "citation": "NIST Digital Library of Mathematical Functions, chapter 3, section 3.12, equation 3.12.1 (the value of pi)."
+            },
+            {
+              "id": "iso-80000-2",
+              "title": "ISO 80000-2:2019, Quantities and units, Part 2: Mathematics",
+              "kind": "primary-source",
+              "citation": "International Organization for Standardization. ISO 80000-2:2019, Quantities and units, Part 2: Mathematics. Clause 10, Operations: the sum and product signs."
+            },
+            {
+              "id": "ieee-754",
+              "title": "IEEE Std 754-2019: \"IEEE Standard for Floating-Point Arithmetic\"",
+              "kind": "primary-source",
+              "citation": "IEEE Std 754-2019, \"IEEE Standard for Floating-Point Arithmetic\". The binary64 format: 53 bits of precision and a smallest normal exponent of -1022."
+            },
+            {
+              "id": "python-docs",
+              "title": "Python documentation: the math module",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/math.html",
+              "citation": "Python Software Foundation. The Python 3 documentation, library reference, math module: exp(x) returns e raised to the power x, log(0.0) raises ValueError and results that overflow raise OverflowError."
+            },
+            {
+              "id": "python-float-tutorial",
+              "title": "Python tutorial: \"Floating-Point Arithmetic: Issues and Limitations\"",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
+              "citation": "Python Software Foundation. The Python 3 tutorial, \"Floating-Point Arithmetic: Issues and Limitations\": Python floats are IEEE 754 binary64 on almost all platforms."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

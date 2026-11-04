@@ -83,7 +83,7 @@ async fn healthz_returns_ok() {
 }
 
 #[tokio::test]
-async fn real_sample_course_is_served_exactly() {
+async fn real_catalogue_is_served_exactly() {
     let db = TestDb::migrated().await;
     let pool = db.conn.clone();
     load_courses(&pool, &real_courses_dir()).await.unwrap();
@@ -102,6 +102,21 @@ async fn real_sample_course_is_served_exactly() {
                 ]},
                 {"slug": "season-2", "title": "Season 2", "episodes": [
                     {"slug": "episode-3", "title": "Episode 3"}
+                ]}
+            ]
+        }]
+    }, {
+        "slug": "mathematics",
+        "title": "Mathematics",
+        "place": {"column": 4, "row": 0, "columns": 4, "rows": 3},
+        "courses": [{
+            "slug": "essential-maths",
+            "title": "Essential Maths and Stats",
+            "prerequisites": [],
+            "seasons": [
+                {"slug": "season-1", "title": "The Pantry Scales", "episodes": [
+                    {"slug": "logs-turn-products-into-sums",
+                     "title": "The Order Book That Ran Out of Zeros"}
                 ]}
             ]
         }]
@@ -364,8 +379,14 @@ async fn loading_twice_replaces_not_appends() {
     let pool = db.conn.clone();
     load_courses(&pool, &real_courses_dir()).await.unwrap();
     let first = catalogue(&pool).await;
+    let episodes = episode::Entity::find().count(&pool).await.unwrap();
+    assert!(episodes > 0);
     load_courses(&pool, &real_courses_dir()).await.unwrap();
     assert_eq!(catalogue(&pool).await, first);
-    let episodes = episode::Entity::find().count(&pool).await.unwrap();
-    assert_eq!(episodes, 3);
+    // The real courses grow episode by episode; what must hold is that a
+    // second load leaves the same rows, not a fixed total.
+    assert_eq!(
+        episode::Entity::find().count(&pool).await.unwrap(),
+        episodes
+    );
 }

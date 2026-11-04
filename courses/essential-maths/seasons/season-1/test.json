@@ -1,0 +1,36 @@
+{
+  "questions": [
+    {
+      "id": "logs-sum-of-400",
+      "kind": "number",
+      "prompt": "ln(0.1) is about -2.303. To the nearest whole number, what is the sum of 400 copies of ln(0.1)?",
+      "answer": -921,
+      "tolerance": 0,
+      "episode": "logs-turn-products-into-sums",
+      "fact": "log-sum-is-minus-921"
+    },
+    {
+      "id": "logs-base-10",
+      "kind": "number",
+      "prompt": "What is the base 10 log of 0.1^400?",
+      "answer": -400,
+      "tolerance": 0,
+      "episode": "logs-turn-products-into-sums",
+      "fact": "log-base-change"
+    },
+    {
+      "id": "logs-spot-the-line",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook scores a 400 topping order where each topping has chance 0.1. Which line goes wrong?",
+      "lines": [
+        "import math",
+        "chances = [0.1] * 400",
+        "score = math.log(math.prod(chances))",
+        "print(score)"
+      ],
+      "answer": 2,
+      "episode": "logs-turn-products-into-sums",
+      "fact": "log-needs-positive-input"
+    }
+  ]
+}

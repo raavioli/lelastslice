@@ -1,0 +1,172 @@
+{
+  "facts": [
+    {
+      "id": "function",
+      "statement": "A function is a rule that takes an allowed input and gives back exactly one output. Two inputs may share an output, but one input never gives two.",
+      "sources": [
+        "bh-appendix-a"
+      ]
+    },
+    {
+      "id": "function-composition",
+      "statement": "Composing functions feeds the output of one into the next. Deep Learning writes a chain of three functions as f(x) = f^(3)(f^(2)(f^(1)(x))) and calls the innermost, f^(1), the first layer and f^(2) the second: the inner function acts first. So in f(g(x)), g works first and f is applied to its output. Deep Learning's notation page writes the composed function as f followed by a small circle and g.",
+      "sources": [
+        "dl-ch6",
+        "dl-notation"
+      ]
+    },
+    {
+      "id": "summation-notation",
+      "statement": "A capital Greek sigma is shorthand for adding a list: the sum over i from 1 to n of a_i means a_1 + a_2 + ... + a_n.",
+      "sources": [
+        "iso-80000-2"
+      ]
+    },
+    {
+      "id": "product-notation",
+      "statement": "A capital Greek pi is shorthand for multiplying a list: the product over i from 1 to n of a_i means a_1 times a_2 times ... times a_n. This capital pi is a sign for multiplying, unrelated to the circle number pi, about 3.14.",
+      "sources": [
+        "iso-80000-2",
+        "dlmf-3-12"
+      ]
+    },
+    {
+      "id": "independent-chances-multiply",
+      "statement": "When events are mutually independent (each unaffected by any mix of the others), the chance that all of them happen is the product of their separate chances. Deep Learning defines independence for two variables in section 3.7 and writes such a product for many independent examples in equation 5.57.",
+      "sources": [
+        "dl-ch3",
+        "dl-ch5"
+      ]
+    },
+    {
+      "id": "powers",
+      "statement": "A power with a whole number exponent is repeated multiplying: 10^3 = 10 times 10 times 10 = 1000. Because a^x times a^y = a^(x + y), a power of 0 gives 1 and a negative power divides: a^-x = 1 / a^x, so 10^-1 = 0.1 and 10^-3 = 0.001. For a positive base a, the power a^x is defined for every real x, not only whole numbers: it equals e^(x ln a). So e^-2.303 is about 0.1.",
+      "sources": [
+        "bh-appendix-a",
+        "dlmf-4-2"
+      ]
+    },
+    {
+      "id": "exponential-function",
+      "statement": "The number e is about 2.718. The exponential function exp(x) = e^x turns adding into multiplying: e^(a + b) = e^a times e^b. Python writes it math.exp.",
+      "sources": [
+        "dlmf-4-2",
+        "dlmf-4-8",
+        "bh-appendix-a",
+        "python-docs"
+      ]
+    },
+    {
+      "id": "logarithm",
+      "statement": "The natural logarithm ln, the log in base e, undoes the exponential: for a positive number y, ln(y) is the power x with e^x = y. So ln(e^x) = x, and ln(1) = 0. In Deep Learning, and in Python's math.log, a log with no base written is this natural log.",
+      "sources": [
+        "bh-appendix-a",
+        "dl-notation",
+        "python-docs"
+      ]
+    },
+    {
+      "id": "log-needs-positive-input",
+      "statement": "A log is defined only for positive inputs. Software usually treats the log of zero as minus infinity; CPython, the standard Python, raises a ValueError for math.log(0.0) instead.",
+      "sources": [
+        "bh-appendix-a",
+        "dl-ch4",
+        "python-docs"
+      ]
+    },
+    {
+      "id": "log-of-product",
+      "statement": "The log of a product is the sum of the logs: ln(a times b) = ln(a) + ln(b) for positive a and b. So the log of a long product is the sum of the logs of its factors.",
+      "sources": [
+        "bh-appendix-a",
+        "dl-ch5"
+      ]
+    },
+    {
+      "id": "log-of-power",
+      "statement": "The log of a power brings the power down in front: ln(a^n) = n times ln(a). So 400 copies of ln(0.1) add up to ln(0.1^400).",
+      "sources": [
+        "bh-appendix-a"
+      ]
+    },
+    {
+      "id": "log-base-change",
+      "statement": "The base 10 log of y is the power you raise 10 to in order to get y, and the same goes for any base. Logs in different bases differ only by a constant factor: for a base b that is positive and not 1, the log of x in base b equals ln(x) divided by ln(b). In base 10 the log of 0.1 is exactly -1, so the base 10 log of 0.1^400 is -400: written out in decimals, 0.1^400 has its 1 in the 400th place after the point.",
+      "sources": [
+        "bh-appendix-a"
+      ]
+    },
+    {
+      "id": "log-keeps-order",
+      "statement": "The log keeps order: of two positive numbers, the bigger one has the bigger log, because the exponential it undoes is strictly increasing: it never decreases, and it is one to one, since each positive number has exactly one log. Deep Learning relies on this when it notes that the log of a likelihood is largest for the same choice as the likelihood itself.",
+      "sources": [
+        "bh-appendix-a",
+        "dl-ch5"
+      ]
+    },
+    {
+      "id": "underflow",
+      "statement": "In Deep Learning's sense, underflow is the rounding error in which a number very close to zero is rounded to exactly zero. Deep Learning names a long product of probabilities as prone to it.",
+      "sources": [
+        "dl-ch4",
+        "dl-ch5"
+      ]
+    },
+    {
+      "id": "float64-smallest-positive",
+      "statement": "The 64 bit float of IEEE 754 (binary64, which Python's float is on almost all machines) holds no positive number below about 4.9e-324, which is 2^-1074. Full precision ends sooner: the smallest normal value is about 2.2e-308, which is 2^-1022. A value only a little below 4.9e-324, such as 3e-324, rounds up to it; only values at or below 2^-1075, about 2.47e-324, round to 0.0.",
+      "sources": [
+        "ieee-754",
+        "python-float-tutorial"
+      ]
+    },
+    {
+      "id": "point-one-to-the-400-is-zero",
+      "statement": "The true value of 0.1^400 is 1e-400 (computer shorthand for 10 to the power -400, a 1 in the 400th place after the decimal point). That is far below the smallest positive 64 bit float, so it rounds to zero: 0.1 ** 400 in Python gives 0.0. Multiplying by 0.1 one step at a time, the running product becomes exactly 0.0 at step 324 and stays 0.0 after that.",
+      "sources": [
+        "ieee-754",
+        "dl-ch4",
+        "python-float-tutorial"
+      ]
+    },
+    {
+      "id": "log-sum-is-minus-921",
+      "statement": "ln(0.1) is about -2.302585, so 400 copies of it add up to about -921.034, a number a 64 bit float holds easily.",
+      "sources": [
+        "bh-appendix-a",
+        "ieee-754"
+      ]
+    },
+    {
+      "id": "exp-back-underflows",
+      "statement": "Turning the log total of about -921.034 back into a plain chance underflows again: e^-921.034 evaluates to 0.0 in a 64 bit float. So the work stays in logs.",
+      "sources": [
+        "dl-ch4",
+        "ieee-754"
+      ]
+    },
+    {
+      "id": "chain-rule-factors",
+      "statement": "When each chance is a chance given all the steps before it, the product of those chances is the chance of the whole sequence, with or without independence. Deep Learning calls this the chain rule of probability. Its log is still the sum of the factors' logs.",
+      "sources": [
+        "dl-ch3"
+      ]
+    },
+    {
+      "id": "log-of-chance-is-negative",
+      "statement": "Since ln(1) = 0 and the log keeps order, any chance between 0 and 1 has a negative log, and a smaller chance has a log further below zero. Of two log totals, the one closer to zero is the likelier: -900.03 beats -921.03.",
+      "sources": [
+        "bh-appendix-a"
+      ]
+    },
+    {
+      "id": "log-differences-convert-back",
+      "statement": "Dividing a log total by the number of calls gives an average log per call, and e to that average is the typical chance of one call: e^(-921.034 / 400) is about 0.1. When each chance is a normal 64 bit float, this always turns back safely. A difference of two log totals is the log of the ratio of the two chances, so e to it says how many times likelier one order is: totals of -900.03 and -921.03 differ by 21, and e^21 is about 1.3 billion. A difference turns back safely only when it is within about 700 of zero: the largest 64 bit float is about 1.8e308, whose ln is about 709.78, so e^709.78 still fits but e^710 is too big and Python raises an OverflowError, while e^-821 gives 0.0.",
+      "sources": [
+        "bh-appendix-a",
+        "ieee-754",
+        "python-docs"
+      ]
+    }
+  ]
+}

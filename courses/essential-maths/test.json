@@ -1,0 +1,30 @@
+{
+  "questions": [
+    {
+      "id": "logs-product-to-sum",
+      "kind": "multiple-choice",
+      "prompt": "Which rule lets the Head Chef score a long order by adding logs instead of multiplying chances?",
+      "choices": [
+        "ln(a times b) = ln(a) times ln(b)",
+        "ln(a times b) = ln(a) + ln(b)",
+        "ln(a + b) = ln(a) + ln(b)"
+      ],
+      "answer": 1,
+      "episode": "logs-turn-products-into-sums",
+      "fact": "log-of-product"
+    },
+    {
+      "id": "logs-underflow-order",
+      "kind": "order",
+      "prompt": "A loop starts at 1.0 and multiplies by 0.1, 400 times, in 64 bit floats. Put the stages of the running product in order.",
+      "answer": [
+        "About 1e-10",
+        "About 1e-100",
+        "About 1e-300",
+        "Exactly 0.0"
+      ],
+      "episode": "logs-turn-products-into-sums",
+      "fact": "point-one-to-the-400-is-zero"
+    }
+  ]
+}
