@@ -227,4 +227,18 @@ describe('opening windows from the classroom', () => {
     await user.click(screen.getByRole('button', { name: 'Back out' }))
     expect(calls).toEqual([])
   })
+
+  it('keeps the sky plane layer inside the map area, not in the toolbar or the map itself', () => {
+    reduceMotion = false
+    mount()
+    const layer = screen.getByTestId('sky-layer')
+    expect(layer.parentElement).toHaveClass('stage')
+    expect(layer.closest('svg')).toBeNull()
+    expect(layer.closest('.toolbar')).toBeNull()
+  })
+
+  it('draws no sky plane when the visitor prefers reduced motion', () => {
+    mount()
+    expect(screen.queryByTestId('sky-layer')).toBeNull()
+  })
 })
