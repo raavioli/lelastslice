@@ -385,5 +385,8 @@ async fn loading_twice_replaces_not_appends() {
     assert_eq!(catalogue(&pool).await, first);
     // The real courses grow episode by episode; what must hold is that a
     // second load leaves the same rows, not a fixed total.
-    assert_eq!(episode::Entity::find().count(&pool).await.unwrap(), episodes);
+    assert_eq!(
+        episode::Entity::find().count(&pool).await.unwrap(),
+        episodes
+    );
 }
