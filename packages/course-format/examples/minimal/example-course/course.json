@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "slug": "example-course",
+  "title": "Example Course",
+  "school": "example-school",
+  "seasons": [
+    {
+      "slug": "season-1",
+      "title": "Example season 1",
+      "episodes": [
+        {
+          "slug": "episode-1",
+          "title": "Example episode 1",
+          "sources": [
+            {
+              "id": "source-1",
+              "title": "Example course article",
+              "kind": "course-article",
+              "url": "https://example.com/placeholder-article-1"
+            },
+            {
+              "id": "source-2",
+              "title": "Example primary source",
+              "kind": "primary-source",
+              "citation": "Placeholder Author. Placeholder Title. Placeholder Press, 2000."
+            }
+          ]
+        },
+        {
+          "slug": "episode-2",
+          "title": "Example episode 2",
+          "sources": [
+            {
+              "id": "source-1",
+              "title": "Example course article 2",
+              "kind": "course-article",
+              "url": "https://example.com/placeholder-article-2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:course",
+  "title": "course.json: one course, its seasons and episodes in order, and each episode's sources",
+  "type": "object",
+  "properties": {
+    "formatVersion": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/formatVersion" },
+    "slug": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug" },
+    "title": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" },
+    "school": {
+      "description": "Slug of the school in campus.json that lists this course.",
+      "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug"
+    },
+    "seasons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/season" },
+      "minItems": 1
+    }
+  },
+  "required": ["formatVersion", "slug", "title", "school", "seasons"],
+  "additionalProperties": false,
+  "$defs": {
+    "season": {
+      "type": "object",
+      "properties": {
+        "slug": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug" },
+        "title": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" },
+        "episodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/episode" },
+          "minItems": 1
+        }
+      },
+      "required": ["slug", "title", "episodes"],
+      "additionalProperties": false
+    },
+    "episode": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "description": "Unique within the course; names the folder episodes/<slug>/.",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug"
+        },
+        "title": {
+          "description": "The incident the episode is about.",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/source" },
+          "minItems": 1
+        }
+      },
+      "required": ["slug", "title", "sources"],
+      "additionalProperties": false
+    },
+    "source": {
+      "description": "A source the episode's facts come from: a url, a citation, or both.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/id" },
+        "title": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" },
+        "kind": { "enum": ["course-article", "primary-source"] },
+        "url": { "type": "string", "format": "uri" },
+        "citation": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" }
+      },
+      "required": ["id", "title", "kind"],
+      "anyOf": [{ "required": ["url"] }, { "required": ["citation"] }],
+      "additionalProperties": false
+    }
+  }
+}

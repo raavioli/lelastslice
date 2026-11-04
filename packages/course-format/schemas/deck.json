@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:deck",
+  "title": "deck.json: the episode's flash cards",
+  "type": "object",
+  "properties": {
+    "cards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/card"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "cards"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "card": {
+      "description": "An order card carries the steps in the right order instead of a back.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "what",
+            "why",
+            "order",
+            "spot-the-mistake"
+          ]
+        },
+        "front": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        },
+        "facts": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/factRefs"
+        },
+        "back": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "front",
+        "facts"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "order"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "back": false
+            },
+            "required": [
+              "steps"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "what",
+                  "why",
+                  "spot-the-mistake"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "steps": false
+            },
+            "required": [
+              "back"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:lecture",
+  "title": "lecture.json: the episode page: the story and the notes in the six beats, the needs links and a practice check",
+  "type": "object",
+  "properties": {
+    "summary": {
+      "description": "One line under the title.",
+      "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+    },
+    "story": {
+      "description": "Swipeable scenes, grouped by beat; the beats always play in this order.",
+      "type": "object",
+      "properties": {
+        "coldOpen": {
+          "$ref": "#/$defs/scenes"
+        },
+        "theTrick": {
+          "$ref": "#/$defs/scenes"
+        },
+        "whatThisReallyIs": {
+          "$ref": "#/$defs/scenes"
+        },
+        "formulaBesideCode": {
+          "$ref": "#/$defs/scenes"
+        },
+        "theCatch": {
+          "$ref": "#/$defs/scenes"
+        },
+        "next": {
+          "$ref": "#/$defs/scenes"
+        }
+      },
+      "required": [
+        "coldOpen",
+        "theTrick",
+        "whatThisReallyIs",
+        "formulaBesideCode",
+        "theCatch",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    "notes": {
+      "description": "The lesson notes, beat by beat, in the same order as the story.",
+      "type": "object",
+      "properties": {
+        "coldOpen": {
+          "description": "The incident, in plain words.",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/cited"
+        },
+        "theTrick": {
+          "description": "The concept as a kitchen move.",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/cited"
+        },
+        "whatThisReallyIs": {
+          "description": "The mechanism, one real step at a time, then a worked example.",
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:lelastslice:course-format:1:common#/$defs/cited"
+              },
+              "minItems": 1
+            },
+            "workedExample": {
+              "$ref": "#/$defs/workedExample"
+            }
+          },
+          "required": [
+            "steps",
+            "workedExample"
+          ],
+          "additionalProperties": false
+        },
+        "formulaBesideCode": {
+          "type": "object",
+          "properties": {
+            "formula": {
+              "$ref": "urn:lelastslice:course-format:1:common#/$defs/formula"
+            },
+            "code": {
+              "$ref": "urn:lelastslice:course-format:1:common#/$defs/code"
+            },
+            "facts": {
+              "$ref": "urn:lelastslice:course-format:1:common#/$defs/factRefs"
+            }
+          },
+          "required": [
+            "formula",
+            "code",
+            "facts"
+          ],
+          "additionalProperties": false
+        },
+        "theCatch": {
+          "description": "Where the trick fails or what it costs.",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/cited"
+        },
+        "next": {
+          "description": "The next episode's line. States no fact, so cites none.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "coldOpen",
+        "theTrick",
+        "whatThisReallyIs",
+        "formulaBesideCode",
+        "theCatch",
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    "needs": {
+      "description": "Episodes a learner may want first, such as Math Kitchen episodes.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/need"
+      }
+    },
+    "practiceCheck": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:lelastslice:course-format:1:common#/$defs/question",
+        "type": "object",
+        "properties": {
+          "episode": false
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "summary",
+    "story",
+    "notes",
+    "needs",
+    "practiceCheck"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "scenes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scene"
+      },
+      "minItems": 1
+    },
+    "scene": {
+      "description": "One scene. facts lists every ticket fact the scene states; it is empty only for a scene that states no fact.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:lelastslice:course-format:1:common#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "text",
+        "facts"
+      ],
+      "additionalProperties": false
+    },
+    "workedExample": {
+      "description": "A worked example with real numbers.",
+      "type": "object",
+      "properties": {
+        "problem": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:lelastslice:course-format:1:common#/$defs/cited"
+          },
+          "minItems": 1
+        },
+        "answer": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        }
+      },
+      "required": [
+        "problem",
+        "steps",
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "need": {
+      "type": "object",
+      "properties": {
+        "course": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug"
+        },
+        "episode": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug"
+        }
+      },
+      "required": [
+        "course",
+        "episode"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

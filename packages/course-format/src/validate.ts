@@ -1,0 +1,449 @@
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { checkSchema, type FileKind } from './schemas.ts'
+import type { Campus, Course, Deck, Handout, Lecture, Question, Test, Ticket } from './types.ts'
+
+export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [1]
+
+export type Rule =
+  | 'json'
+  | 'schema'
+  | 'format-version'
+  | 'missing-file'
+  | 'duplicate-slug'
+  | 'duplicate-id'
+  | 'unknown-fact'
+  | 'unknown-source'
+  | 'unknown-episode'
+  | 'unknown-school'
+  | 'unknown-course'
+  | 'unlisted-course'
+  | 'school-mismatch'
+  | 'folder-slug'
+  | 'campus-place'
+  | 'unknown-needs'
+  | 'answer-range'
+  | 'orphan-folder'
+  | 'missing-test'
+
+// file is relative to the folder given to validatePackage; pointer is a
+// JSON pointer into that file, empty for the whole file.
+export type ValidationError = { file: string; pointer: string; message: string; rule: Rule }
+
+type Report = (file: string, pointer: string, rule: Rule, message: string) => void
+
+// What later checks need to know about one course that passed its schema.
+type CourseInfo = {
+  course: Course
+  episodes: Map<string, { season: string; facts?: Set<string> }>
+  needs: { file: string; pointer: string; course: string; episode: string }[]
+}
+
+/**
+ * Validate a folder. A folder holding course.json is one course package; any
+ * other folder is a campus: campus.json plus one course package in each
+ * subfolder that holds a course.json.
+ */
+export function validatePackage(dir: string): ValidationError[] {
+  const errors: ValidationError[] = []
+  const report: Report = (file, pointer, rule, message) => errors.push({ file, pointer, message, rule })
+
+  if (existsSync(join(dir, 'course.json'))) {
+    const info = checkCourse(dir, '', report)
+    if (info) checkNeeds([info], new Map([[info.course.slug, info]]), report, false)
+    return errors
+  }
+
+  try {
+    readdirSync(dir)
+  } catch (e) {
+    report('', '', 'missing-file', `cannot read folder ${dir}: ${(e as Error).message}`)
+    return errors
+  }
+  const folders = subfolders(dir).filter((name) => existsSync(join(dir, name, 'course.json')))
+
+  const campus = checkCampus(dir, report)
+
+  // Needs links name a course by slug. A course answers to its folder name
+  // and its slug; when they differ, folder-slug reports it once. A course
+  // whose course.json is unusable is kept as undefined under both names, so
+  // links into it go unchecked rather than reported as missing.
+  const courses = new Map<string, CourseInfo | undefined>()
+  const slugFolder = new Map<string, string>()
+  const valid: { info: CourseInfo; folder: string }[] = []
+  for (const folder of folders) {
+    const info = checkCourse(join(dir, folder), `${folder}/`, report)
+    if (!info) {
+      for (const name of [folder, rawSlug(join(dir, folder, 'course.json'))]) {
+        if (name !== undefined && !courses.has(name)) courses.set(name, undefined)
+      }
+      continue
+    }
+    valid.push({ info, folder })
+    const file = `${folder}/course.json`
+    const slug = info.course.slug
+    const other = slugFolder.get(slug)
+    if (other !== undefined) {
+      report(file, '/slug', 'duplicate-slug', `course slug ${slug} is also used by folder ${other}`)
+    } else {
+      slugFolder.set(slug, folder)
+      courses.set(slug, info)
+    }
+    if (slug !== folder) {
+      if (!courses.has(folder)) courses.set(folder, info)
+      report(file, '/slug', 'folder-slug', `slug ${slug} differs from its folder name ${folder}`)
+    }
+  }
+
+  // campus.json lists courses by slug; a folder name is accepted too, so a
+  // slug that differs from its folder is reported once, by folder-slug.
+  if (campus) {
+    const listedBy = checkListings(campus, new Set(courses.keys()), report)
+    for (const { info, folder } of valid) checkSchoolOf(info.course, folder, campus, listedBy, report)
+  }
+  checkNeeds(
+    valid.map((v) => v.info),
+    courses,
+    report,
+    true,
+  )
+  return errors
+}
+
+// The slug of a course.json that failed its checks, if it has a string one.
+function rawSlug(path: string): string | undefined {
+  try {
+    const doc: unknown = JSON.parse(readFileSync(path, 'utf8'))
+    if (typeof doc === 'object' && doc !== null && 'slug' in doc && typeof doc.slug === 'string') return doc.slug
+  } catch {
+    // Unreadable or not JSON: already reported by the course check.
+  }
+  return undefined
+}
+
+// The folders directly inside dir, sorted. An entry that cannot be read,
+// such as a dangling link, is skipped; so is a dir that does not exist.
+function subfolders(dir: string): string[] {
+  let names: string[]
+  try {
+    names = readdirSync(dir)
+  } catch {
+    return []
+  }
+  return names
+    .filter((name) => {
+      try {
+        return statSync(join(dir, name)).isDirectory()
+      } catch {
+        return false
+      }
+    })
+    .sort()
+}
+
+// Read and parse a JSON file. Reports a parse error and returns undefined.
+function readJson(path: string, file: string, report: Report): { doc: unknown } | undefined {
+  let text: string
+  try {
+    text = readFileSync(path, 'utf8')
+  } catch (e) {
+    report(file, '', 'json', `cannot read the file: ${(e as Error).message}`)
+    return undefined
+  }
+  try {
+    return { doc: JSON.parse(text) as unknown }
+  } catch (e) {
+    report(file, '', 'json', `not valid JSON: ${(e as Error).message}`)
+    return undefined
+  }
+}
+
+// Parse a file and check it against its schema; undefined if either fails.
+function load<T>(path: string, file: string, kind: FileKind, report: Report, versioned = false): T | undefined {
+  const read = readJson(path, file, report)
+  if (!read) return undefined
+  if (versioned && !supportedVersion(read.doc, file, report)) return undefined
+  const problems = checkSchema(kind, read.doc)
+  for (const p of problems) report(file, p.pointer, 'schema', p.message)
+  return problems.length === 0 ? (read.doc as T) : undefined
+}
+
+// A missing formatVersion is left for the schema to report.
+function supportedVersion(doc: unknown, file: string, report: Report): boolean {
+  if (typeof doc !== 'object' || doc === null || !('formatVersion' in doc)) return true
+  const v = doc.formatVersion
+  if (typeof v === 'number' && SUPPORTED_FORMAT_VERSIONS.includes(v)) return true
+  report(
+    file,
+    '/formatVersion',
+    'format-version',
+    `unsupported formatVersion ${JSON.stringify(v)}; supported: ${SUPPORTED_FORMAT_VERSIONS.join(', ')}`,
+  )
+  return false
+}
+
+function checkCampus(dir: string, report: Report): Campus | undefined {
+  const file = 'campus.json'
+  const path = join(dir, file)
+  if (!existsSync(path)) {
+    report(file, '', 'missing-file', 'a campus folder needs campus.json')
+    return undefined
+  }
+  const campus = load<Campus>(path, file, 'campus', report, true)
+  if (!campus) return undefined
+  const seen = new Set<string>()
+  campus.schools.forEach((s, i) => {
+    if (seen.has(s.slug)) report(file, `/schools/${i}/slug`, 'duplicate-slug', `school slug ${s.slug} is used twice`)
+    seen.add(s.slug)
+  })
+  const placed = campus.schools.filter((s) => s.place !== undefined).length
+  if (placed > 0 && placed < campus.schools.length) {
+    campus.schools.forEach((s, i) => {
+      if (!s.place) {
+        report(file, `/schools/${i}`, 'campus-place', `school ${s.slug} has no place; give a place to every school or none`)
+      }
+    })
+  }
+  return campus
+}
+
+// Each listed course must exist and be listed once. Returns each listed
+// name to the slug of the school that lists it.
+function checkListings(campus: Campus, known: Set<string>, report: Report): Map<string, string> {
+  const listedBy = new Map<string, string>()
+  campus.schools.forEach((s, i) => {
+    s.courses.forEach((c, j) => {
+      const pointer = `/schools/${i}/courses/${j}`
+      const first = listedBy.get(c)
+      if (first !== undefined) {
+        report('campus.json', pointer, 'duplicate-slug', `course ${c} is already listed by school ${first}`)
+      } else if (!known.has(c)) {
+        report('campus.json', pointer, 'unknown-course', `no course has slug or folder ${c}`)
+      } else {
+        listedBy.set(c, s.slug)
+      }
+    })
+  })
+  return listedBy
+}
+
+function checkSchoolOf(course: Course, folder: string, campus: Campus, listedBy: Map<string, string>, report: Report): void {
+  const file = `${folder}/course.json`
+  if (!campus.schools.some((s) => s.slug === course.school)) {
+    report(file, '/school', 'unknown-school', `campus.json has no school ${course.school}`)
+    return
+  }
+  const lister = listedBy.get(course.slug) ?? listedBy.get(folder)
+  if (lister === undefined) {
+    report(file, '/school', 'unlisted-course', `school ${course.school} in campus.json does not list course ${folder}`)
+  } else if (lister !== course.school) {
+    report(
+      file,
+      '/school',
+      'school-mismatch',
+      `course.json names school ${course.school} but campus.json lists the course under ${lister}`,
+    )
+  }
+}
+
+// Validate one course package: course.json, every episode's files and the
+// tests. Returns undefined when course.json itself is unusable.
+function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | undefined {
+  const courseFile = `${prefix}course.json`
+  const course = load<Course>(join(dir, 'course.json'), courseFile, 'course', report, true)
+  if (!course) return undefined
+
+  const info: CourseInfo = { course, episodes: new Map(), needs: [] }
+  const seasonEpisodes = new Map<string, Set<string>>()
+  const sourcesOf = new Map<string, Set<string>>()
+
+  course.seasons.forEach((season, i) => {
+    if (seasonEpisodes.has(season.slug)) {
+      report(courseFile, `/seasons/${i}/slug`, 'duplicate-slug', `season slug ${season.slug} is used twice`)
+    }
+    const inSeason = seasonEpisodes.get(season.slug) ?? new Set<string>()
+    seasonEpisodes.set(season.slug, inSeason)
+    season.episodes.forEach((ep, j) => {
+      const at = `/seasons/${i}/episodes/${j}`
+      if (info.episodes.has(ep.slug)) {
+        report(courseFile, `${at}/slug`, 'duplicate-slug', `episode slug ${ep.slug} is used twice in the course`)
+        return
+      }
+      info.episodes.set(ep.slug, { season: season.slug })
+      inSeason.add(ep.slug)
+      const ids = new Set<string>()
+      ep.sources.forEach((src, k) => {
+        if (ids.has(src.id)) {
+          report(courseFile, `${at}/sources/${k}/id`, 'duplicate-id', `source id ${src.id} is used twice in episode ${ep.slug}`)
+        }
+        ids.add(src.id)
+      })
+      sourcesOf.set(ep.slug, ids)
+    })
+  })
+
+  for (const [slug, episode] of info.episodes) {
+    const epDir = join(dir, 'episodes', slug)
+    const at = `${prefix}episodes/${slug}/`
+    const fileOf = (name: string) => {
+      const path = join(epDir, `${name}.json`)
+      if (existsSync(path)) return path
+      report(`${at}${name}.json`, '', 'missing-file', `episode ${slug} has no ${name}.json`)
+      return undefined
+    }
+
+    const ticketPath = fileOf('ticket')
+    const ticket = ticketPath ? load<Ticket>(ticketPath, `${at}ticket.json`, 'ticket', report) : undefined
+    if (ticket) episode.facts = checkTicket(ticket, sourcesOf.get(slug) ?? new Set(), `${at}ticket.json`, report)
+    const facts = episode.facts
+
+    const lecturePath = fileOf('lecture')
+    const lecture = lecturePath ? load<Lecture>(lecturePath, `${at}lecture.json`, 'lecture', report) : undefined
+    if (lecture) {
+      const file = `${at}lecture.json`
+      if (facts) checkFactRefs(lecture, '', facts, file, report)
+      uniqueIds(lecture.practiceCheck, '/practiceCheck', file, report)
+      checkAnswers(lecture.practiceCheck, '/practiceCheck', file, report)
+      lecture.needs.forEach((n, i) => info.needs.push({ file, pointer: `/needs/${i}`, ...n }))
+    }
+
+    const handoutPath = fileOf('handout')
+    const handout = handoutPath ? load<Handout>(handoutPath, `${at}handout.json`, 'handout', report) : undefined
+    if (handout && facts) checkFactRefs(handout, '', facts, `${at}handout.json`, report)
+
+    const deckPath = fileOf('deck')
+    const deck = deckPath ? load<Deck>(deckPath, `${at}deck.json`, 'deck', report) : undefined
+    if (deck) {
+      if (facts) checkFactRefs(deck, '', facts, `${at}deck.json`, report)
+      uniqueIds(deck.cards, '/cards', `${at}deck.json`, report)
+    }
+  }
+
+  // A folder course.json does not name would never load; it is a typo or a
+  // leftover from a renamed slug.
+  for (const name of subfolders(join(dir, 'episodes'))) {
+    if (!info.episodes.has(name)) {
+      report(`${prefix}episodes/${name}`, '', 'orphan-folder', `episode ${name} is not in course.json`)
+    }
+  }
+  for (const name of subfolders(join(dir, 'seasons'))) {
+    if (!seasonEpisodes.has(name)) {
+      report(`${prefix}seasons/${name}`, '', 'orphan-folder', `season ${name} is not in course.json`)
+    }
+  }
+
+  // Every season has a test and the course has a final. A season test may
+  // only ask about its own season.
+  for (const [season, inSeason] of seasonEpisodes) {
+    const path = join(dir, 'seasons', season, 'test.json')
+    const file = `${prefix}seasons/${season}/test.json`
+    if (existsSync(path)) checkTest(path, file, info, inSeason, `season ${season}`, report)
+    else report(file, '', 'missing-test', `season ${season} has no test.json`)
+  }
+  const finalPath = join(dir, 'test.json')
+  if (existsSync(finalPath)) {
+    checkTest(finalPath, `${prefix}test.json`, info, new Set(info.episodes.keys()), 'the course', report)
+  } else {
+    report(`${prefix}test.json`, '', 'missing-test', 'the course has no final test.json')
+  }
+  return info
+}
+
+// Returns every fact id in the ticket.
+function checkTicket(ticket: Ticket, sources: Set<string>, file: string, report: Report): Set<string> {
+  const ids = new Set<string>()
+  ticket.facts.forEach((fact, i) => {
+    if (ids.has(fact.id)) report(file, `/facts/${i}/id`, 'duplicate-id', `fact id ${fact.id} is used twice`)
+    ids.add(fact.id)
+    fact.sources.forEach((s, j) => {
+      if (!sources.has(s)) {
+        report(file, `/facts/${i}/sources/${j}`, 'unknown-source', `source ${s} is not among this episode's sources in course.json`)
+      }
+    })
+  })
+  return ids
+}
+
+// Every "facts" array and "fact" string in these formats names a ticket fact.
+function checkFactRefs(node: unknown, pointer: string, facts: Set<string>, file: string, report: Report): void {
+  const unknown = (id: string, at: string) => {
+    if (!facts.has(id)) report(file, at, 'unknown-fact', `fact ${id} is not in this episode's ticket`)
+  }
+  if (Array.isArray(node)) {
+    node.forEach((child, i) => checkFactRefs(child, `${pointer}/${i}`, facts, file, report))
+    return
+  }
+  if (typeof node !== 'object' || node === null) return
+  for (const [key, value] of Object.entries(node)) {
+    const at = `${pointer}/${escapePointer(key)}`
+    if (key === 'facts' && Array.isArray(value)) {
+      value.forEach((id, i) => typeof id === 'string' && unknown(id, `${at}/${i}`))
+    } else if (key === 'fact' && typeof value === 'string') {
+      unknown(value, at)
+    } else {
+      checkFactRefs(value, at, facts, file, report)
+    }
+  }
+}
+
+function checkTest(path: string, file: string, info: CourseInfo, scope: Set<string>, scopeName: string, report: Report): void {
+  const test = load<Test>(path, file, 'test', report)
+  if (!test) return
+  uniqueIds(test.questions, '/questions', file, report)
+  checkAnswers(test.questions, '/questions', file, report)
+  test.questions.forEach((q, i) => {
+    const at = `/questions/${i}`
+    const episode = info.episodes.get(q.episode)
+    if (!episode) {
+      report(file, `${at}/episode`, 'unknown-episode', `the course has no episode ${q.episode}`)
+    } else if (!scope.has(q.episode)) {
+      report(file, `${at}/episode`, 'unknown-episode', `episode ${q.episode} is not in ${scopeName}`)
+    } else if (episode.facts && !episode.facts.has(q.fact)) {
+      report(file, `${at}/fact`, 'unknown-fact', `fact ${q.fact} is not in the ticket of episode ${q.episode}`)
+    }
+  })
+}
+
+function uniqueIds(items: { id: string }[], pointer: string, file: string, report: Report): void {
+  const seen = new Set<string>()
+  items.forEach((item, i) => {
+    if (seen.has(item.id)) report(file, `${pointer}/${i}/id`, 'duplicate-id', `id ${item.id} is used twice`)
+    seen.add(item.id)
+  })
+}
+
+// An answer that is an index must point at one of its question's options.
+function checkAnswers(questions: Question[], pointer: string, file: string, report: Report): void {
+  questions.forEach((q, i) => {
+    const out = (n: number, what: string) =>
+      report(file, `${pointer}/${i}/answer`, 'answer-range', `answer ${String(q.answer)} is past the last of ${n} ${what}`)
+    if (q.kind === 'multiple-choice' && q.answer >= q.choices.length) out(q.choices.length, 'choices')
+    if (q.kind === 'spot-the-mistake' && q.answer >= q.lines.length) out(q.lines.length, 'lines')
+  })
+}
+
+// A needs link must name a course and an episode in it. A single course
+// package can only check links into itself; a campus checks every link.
+function checkNeeds(
+  from: CourseInfo[],
+  courses: Map<string, CourseInfo | undefined>,
+  report: Report,
+  campusWide: boolean,
+): void {
+  for (const info of from) {
+    for (const n of info.needs) {
+      if (!courses.has(n.course)) {
+        if (campusWide) report(n.file, n.pointer, 'unknown-needs', `no course ${n.course} in this campus`)
+        continue
+      }
+      const target = courses.get(n.course)
+      if (target && !target.episodes.has(n.episode)) {
+        report(n.file, n.pointer, 'unknown-needs', `course ${n.course} has no episode ${n.episode}`)
+      }
+    }
+  }
+}
+
+function escapePointer(key: string): string {
+  return key.replaceAll('~', '~0').replaceAll('/', '~1')
+}

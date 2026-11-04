@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:handout",
+  "title": "handout.json: the episode's cheat sheet; four blocks that print to one page",
+  "type": "object",
+  "properties": {
+    "kitchenPicture": {
+      "description": "The concept as the kitchen sees it.",
+      "$ref": "urn:lelastslice:course-format:1:common#/$defs/cited"
+    },
+    "mechanism": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/cited" },
+          "minItems": 1
+        }
+      },
+      "required": ["steps"],
+      "additionalProperties": false
+    },
+    "formulaAndCode": {
+      "type": "object",
+      "properties": {
+        "formula": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/formula" },
+        "code": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/code" },
+        "facts": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/factRefs" }
+      },
+      "required": ["formula", "code", "facts"],
+      "additionalProperties": false
+    },
+    "theCatch": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/cited" }
+  },
+  "required": ["kitchenPicture", "mechanism", "formulaAndCode", "theCatch"],
+  "additionalProperties": false
+}

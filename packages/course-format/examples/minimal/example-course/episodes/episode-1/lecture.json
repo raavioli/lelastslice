@@ -1,0 +1,60 @@
+{
+  "summary": "Example summary line for episode 1.",
+  "story": {
+    "coldOpen": [{ "text": "Example scene: the incident.", "facts": [] }],
+    "theTrick": [{ "text": "Example scene: the kitchen move.", "facts": ["fact-1"] }],
+    "whatThisReallyIs": [
+      { "text": "Example scene: step one.", "facts": ["fact-1"] },
+      { "text": "Example scene: step two.", "facts": ["fact-2"] }
+    ],
+    "formulaBesideCode": [
+      { "text": "Example scene: the formula on the board.", "facts": ["fact-3"] }
+    ],
+    "theCatch": [{ "text": "Example scene: the catch.", "facts": ["fact-3"] }],
+    "next": [{ "text": "Example scene: the next episode's line.", "facts": [] }]
+  },
+  "notes": {
+    "coldOpen": { "text": "Example note: the incident.", "facts": ["fact-1"] },
+    "theTrick": { "text": "Example note: the kitchen move.", "facts": ["fact-1"] },
+    "whatThisReallyIs": {
+      "steps": [
+        { "text": "Example note: step one.", "facts": ["fact-1"] },
+        { "text": "Example note: step two.", "facts": ["fact-2"] }
+      ],
+      "workedExample": {
+        "problem": "Example problem with placeholder numbers 10 and 20.",
+        "steps": [
+          { "text": "Example worked step 1.", "facts": ["fact-2"] },
+          { "text": "Example worked step 2.", "facts": ["fact-3"] }
+        ],
+        "answer": "Example answer 30."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": { "tex": "\\text{placeholder formula}" },
+      "code": { "language": "text", "source": "placeholder code" },
+      "facts": ["fact-3"]
+    },
+    "theCatch": { "text": "Example note: the catch.", "facts": ["fact-3"] },
+    "next": { "text": "Example note: the next episode's line." }
+  },
+  "needs": [],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "multiple-choice",
+      "prompt": "Example multiple choice question?",
+      "choices": ["Example choice A", "Example choice B", "Example choice C"],
+      "answer": 1,
+      "fact": "fact-1"
+    },
+    {
+      "id": "check-2",
+      "kind": "number",
+      "prompt": "Example number question?",
+      "answer": 42,
+      "tolerance": 0.5,
+      "fact": "fact-2"
+    }
+  ]
+}

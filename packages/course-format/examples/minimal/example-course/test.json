@@ -1,0 +1,25 @@
+{
+  "timeLimitMinutes": 20,
+  "questions": [
+    {
+      "id": "question-1",
+      "kind": "number",
+      "prompt": "Example number question?",
+      "answer": 7,
+      "tolerance": 0,
+      "episode": "episode-2",
+      "fact": "fact-1"
+    },
+    {
+      "id": "question-2",
+      "kind": "order",
+      "prompt": "Put the example steps in order.",
+      "answer": [
+        "Example step A",
+        "Example step B"
+      ],
+      "episode": "episode-1",
+      "fact": "fact-2"
+    }
+  ]
+}
