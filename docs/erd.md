@@ -793,6 +793,18 @@ provider's pages.
 - 2026-11-04, sign in: email magic link, Google, Apple and passkeys, all
   in the first accounts build. Each method is a row in `auth_identity`
   (one user, many identities); passkeys also need a credential table.
+- 2026-11-04, prerequisites: advice only. The campus draws the road and
+  the registrar suggests the earlier course, but any learner may start any
+  course; `course_prerequisite` never gates enrolment or access.
+- 2026-11-04, retention: attempts and TA conversations are kept while the
+  account exists. Deleting an account erases all personal data (progress,
+  attempts, notes, bookmarks, reminders, TA conversations, sign in
+  identities, sessions, devices) within 30 days. Payment records are kept
+  as long as tax law requires, with personal details removed where the law
+  allows.
+- 2026-11-04, payment provider: decided when the payments slice starts,
+  after a researched comparison of fees, sales tax handling, payouts and
+  subscriptions; the model stays provider neutral until then.
 
 ## Open questions for the founder
 
@@ -807,10 +819,11 @@ provider's pages.
    Decisions).
 6. Answered 2026-11-04: email magic link, Google, Apple and passkeys (see
    Decisions).
-7. Is a prerequisite advice only, or does it block enrolment?
-8. How long do we keep attempts and TA conversations, and what does
-   deleting an account erase?
-9. Which payment provider?
+7. Answered 2026-11-04: prerequisites are advice only (see Decisions).
+8. Answered 2026-11-04: keep while the account is active, full erase
+   within 30 days of deletion (see Decisions).
+9. Answered 2026-11-04: decided at the payments slice, after a researched
+   comparison (see Decisions).
 
 ## What we build first
 
