@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
-import { pickAt } from './canvas/pick'
+import { pickAt } from './pick'
 import { compareBoxes } from './depth'
 import { openness } from './fade'
 import { project, screenBounds, type Box3 } from './iso'

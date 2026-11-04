@@ -20,7 +20,7 @@ describe('iso uses the design tokens', () => {
     expect(style).not.toContain('rgb(43 43 43')
   })
 
-  // Canvas and shade() need real hex values, so the palette stays in code;
+  // shade() needs real hex values, so the palette stays in code;
   // this keeps it from drifting from tokens.css.
   it('the drawing palette equals the tokens', () => {
     const pairs: [keyof typeof C, string][] = [

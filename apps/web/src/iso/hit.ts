@@ -13,7 +13,7 @@ function inside(pts: number[], x: number, y: number): boolean {
 }
 
 // The target under an iso screen point: the frontmost item with a hit id whose
-// filled polygon contains the point. For renderers without DOM hit testing.
+// filled polygon contains the point. For picking without DOM hit testing (the world tests).
 export function hitTest(items: DrawItem[], x: number, y: number, skip?: (item: DrawItem) => boolean): string | null {
   for (let k = items.length - 1; k >= 0; k--) {
     const it = items[k]!

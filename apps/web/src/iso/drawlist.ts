@@ -1,5 +1,5 @@
-// The draw list: plain data that any renderer (SVG today, canvas next) can
-// paint. Coordinates are iso screen units from iso.ts `project`; a renderer
+// The draw list: plain data that the SVG renderer
+// paints. Coordinates are iso screen units from iso.ts `project`; a renderer
 // maps them to pixels with the camera: px = (p - cam.c) * cam.s + viewport / 2.
 // Items are in painter's order, back to front; shapes inside an item are
 // painted in array order.

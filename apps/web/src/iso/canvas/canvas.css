@@ -1,9 +1,0 @@
-/* The canvas renderer: one canvas, and an invisible layer of real buttons over it. */
-.iso .cv-root { position: relative; overflow: hidden; touch-action: none; user-select: none; }
-.iso .cv-root canvas { display: block; cursor: grab; }
-.iso .cv-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
-.iso .cv-layer button {
-  position: absolute; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent;
-  box-shadow: none; opacity: 0; cursor: pointer; font-size: 0;
-}
-.iso .cv-layer button:focus, .iso .cv-layer button:focus-visible { outline: none; }

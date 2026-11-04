@@ -29,7 +29,7 @@ describe('the Registrar in the world', () => {
     for (const i of mine) expect(i.hit, i.id).toBe('registrar')
   })
 
-  it('is in the draw list for both renderers, and nothing fades it like a classroom', () => {
+  it('is in the draw list, and nothing fades it like a classroom', () => {
     expect(world.items.filter((i) => i.fade && i.hit === 'registrar')).toEqual([])
     expect(world.buildings.map((b) => b.id)).not.toContain('registrar')
   })

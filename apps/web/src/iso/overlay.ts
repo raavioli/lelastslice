@@ -1,5 +1,5 @@
-// The camera that frames a target. Shared by both renderers: the camera
-// decides what lands where, whichever renderer paints it. Floating windows
+// The camera that frames a target. The camera
+// decides what lands where. Floating windows
 // (src/windows) sit over the map and the learner moves them, so framing uses
 // the whole map.
 import { frameIn, type Cam } from './camera'

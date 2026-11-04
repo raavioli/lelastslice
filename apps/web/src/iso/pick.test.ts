@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { DrawItem } from '../drawlist'
-import { campusCatalogue, campusDone } from '../campusFixture'
-import { frameCam } from '../camera'
-import { openness } from '../fade'
-import { hitTest } from '../hit'
-import { buildCampusLayout } from '../layout'
-import { buildWorld } from '../world'
+import type { DrawItem } from './drawlist'
+import { campusCatalogue, campusDone } from './campusFixture'
+import { frameCam } from './camera'
+import { openness } from './fade'
+import { hitTest } from './hit'
+import { buildCampusLayout } from './layout'
+import { buildWorld } from './world'
 import { pickAt } from './pick'
 
 const layout = buildCampusLayout(campusCatalogue)

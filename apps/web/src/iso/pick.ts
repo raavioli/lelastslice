@@ -1,13 +1,14 @@
-// Picking for the canvas: a click in CSS pixels becomes an iso point, and the
-// frontmost painted shape there decides the target, as the browser's own hit
-// testing does for the SVG renderer. hitTest (hit.ts) is the model but two
-// things differ from the DOM: it skips items without a target (so a tree in
-// front of a building does not block the click) and it ignores strokes (so a
-// road, which is a wide line, cannot be picked). Faded parts that are no longer
-// clickable (a lifted roof) are skipped, as the SVG renderer's pointer-events do.
-import type { Cam } from '../camera'
-import { fadeOf } from '../fade'
-import type { DrawItem, Shape } from '../drawlist'
+// Picking by the draw list: a click in CSS pixels becomes an iso point, and the
+// frontmost painted shape there decides the target. Test support: the world
+// tests use it to prove a target is in plain sight and clickable. hitTest
+// (hit.ts) is the model but two things differ from the DOM: it skips items
+// without a target (so a tree in front of a building does not block the click)
+// and it ignores strokes (so a road, which is a wide line, cannot be picked).
+// Faded parts that are no longer clickable (a lifted roof) are skipped, as the
+// SVG pointer-events do.
+import type { Cam } from './camera'
+import { fadeOf } from './fade'
+import type { DrawItem, Shape } from './drawlist'
 
 export const clickable = (it: DrawItem, open: number[]): boolean =>
   !it.fade || fadeOf(it.fade.part, open[it.fade.building] ?? 0).interactive
