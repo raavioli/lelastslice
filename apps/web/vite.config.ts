@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react()],
@@ -17,5 +17,6 @@ export default defineConfig({
     setupFiles: ['./src/test-setup.ts'],
     // Let the token test read tokens.css as text (?raw); other CSS stays stubbed.
     css: { include: [/tokens\.css/] },
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 })

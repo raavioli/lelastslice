@@ -1,0 +1,117 @@
+/* Isometric campus. Tokens copied from the-look tokens.css. No CSS or SVG
+   filters: the hand drawn wobble is baked into the draw list (jitter.ts). */
+:root {
+  --paper: #f8f0df;
+  --paper-light: #faf6ef;
+  --ink: #2b2b2b;
+  --ink-soft: #5a5650;
+  --tomato: #c4472f;
+  --cheese: #f2cf5b;
+  --basil: #3e7c4f;
+  --dough: #e8c07d;
+  --dough-tint: #f4e2bd;
+  --font-body: 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+  --font-display: 'Gochi Hand', 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+  --wobbly: 14px 18px 12px 20px / 18px 12px 20px 14px;
+}
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); }
+.iso { display: flex; flex-direction: column; height: 100%; }
+.iso .toolbar { display: flex; gap: 10px; align-items: center; padding: 8px 14px; font-size: 1.1rem; }
+.iso button {
+  font: inherit; font-family: var(--font-display); color: var(--ink); border: 2px solid var(--ink);
+  border-radius: var(--wobbly); background: var(--dough); padding: 3px 14px; cursor: pointer;
+  box-shadow: 3px 4px 0 rgb(43 43 43 / 0.18);
+}
+.iso button:disabled { opacity: 0.45; cursor: default; }
+.iso button:focus-visible { outline: 3px solid var(--basil); outline-offset: 3px; }
+.iso .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.iso svg { display: block; touch-action: none; cursor: grab; user-select: none; }
+.iso .t-body { font-family: var(--font-body); }
+.iso .t-display { font-family: var(--font-display); }
+
+/* Things you can visit. The mouse selection and keyboard focus look the same. */
+.iso .hit { cursor: pointer; }
+.iso .hit:focus { outline: none; }
+.iso .hit.sel polygon[stroke='#2b2b2b'],
+.iso .hit:focus-visible polygon[stroke='#2b2b2b'] { stroke: var(--basil); stroke-width: 3px; }
+
+/* A channel switch: the course's props flicker in like a TV changing channel. */
+@keyframes ch-in {
+  0% { opacity: 0; }
+  40% { opacity: 0.8; }
+  60% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+
+.iso .lbl {
+  font-family: var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--paper-light);
+  stroke-width: 4px; stroke-linejoin: round; pointer-events: none;
+}
+.iso .lbl-school { font-family: var(--font-display); font-size: 22px; }
+.iso .lbl-course { font-family: var(--font-display); font-size: 19px; }
+.iso .lbl-room { font-family: var(--font-display); font-size: 17px; }
+.iso .lbl-item { font-size: 13px; stroke-width: 3px; }
+.iso .lbl-focus { stroke: var(--cheese); stroke-width: 9px; }
+
+/* The seasons remote. */
+.iso .remote {
+  position: absolute; right: 18px; bottom: 18px; width: 172px; padding: 14px 14px 16px;
+  background: var(--paper-light); border: 2.5px solid var(--ink); border-radius: 34px 30px 26px 32px / 28px 34px 30px 26px;
+  box-shadow: 5px 6px 0 rgb(43 43 43 / 0.25); display: grid; gap: 10px; transform: rotate(-1.5deg);
+}
+.iso .remote-course {
+  font-family: var(--font-display); text-align: center; font-size: 1.05rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; /* one line: the footprint is fixed (overlay.ts REMOTE) */
+}
+/* Folded on a narrow map (overlay.ts REMOTE_FOLDED holds this box). */
+.iso .remote-unfold {
+  position: absolute; right: 14px; bottom: 14px; width: 56px; height: 56px; padding: 0;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; background: var(--tomato); color: var(--paper-light); font-size: 0.95rem;
+}
+.iso .remote .remote-fold { position: absolute; top: 6px; right: 10px; padding: 0 8px; background: var(--paper-light); box-shadow: none; }
+.iso .remote-screen {
+  background: #34403a; color: var(--cheese); border: 2px solid var(--ink); border-radius: 10px 12px 9px 11px;
+  padding: 6px 8px; font-family: var(--font-display); font-size: 1rem; min-height: 1.4em; position: relative;
+}
+.iso .remote-screen.switching { animation: ch-in 380ms steps(5) both; }
+.iso .remote-typed { position: absolute; right: 8px; top: 6px; color: var(--paper-light); }
+.iso .remote-rocker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.iso .remote-rocker button { background: var(--tomato); color: var(--paper-light); padding: 4px 0; }
+.iso .remote-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.iso .remote-pad button { padding: 2px 0; background: var(--dough-tint); border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; }
+.iso .remote-pad button.ok { background: var(--basil); color: var(--paper-light); grid-column: span 2; border-radius: var(--wobbly); }
+.iso .remote-guide { background: var(--cheese); }
+
+.iso .guide {
+  position: absolute; right: 210px; bottom: 18px; width: 300px; max-height: 70%; overflow: auto;
+  background: var(--paper-light); border: 2.5px solid var(--ink); border-radius: var(--wobbly);
+  box-shadow: 5px 6px 0 rgb(43 43 43 / 0.25); padding: 10px 14px 14px;
+}
+.iso .guide h2 { font-family: var(--font-display); font-weight: normal; font-size: 1.25rem; margin: 4px 0 8px; }
+.iso .guide ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
+.iso .guide li button { width: 100%; text-align: left; background: var(--paper-light); box-shadow: none; border-width: 1.5px; }
+.iso .guide li button[aria-current='true'] { background: var(--cheese); }
+
+/* The whiteboard placeholder: top right, over the column the remote keeps
+   clear (overlay.ts frames inside a course left of it); bottom left on a phone. */
+.iso .board-panel {
+  position: absolute; right: 18px; top: 18px; width: 200px; max-height: calc(100% - 400px); overflow: auto;
+  background: var(--paper-light); border: 2.5px solid var(--ink); border-radius: var(--wobbly);
+  box-shadow: 5px 6px 0 rgb(43 43 43 / 0.25); padding: 8px 14px 12px; transform: rotate(1deg);
+  border-top: 10px solid var(--cheese);
+}
+.iso .board-panel h2 { font-family: var(--font-display); font-weight: normal; font-size: 1.25rem; margin: 2px 0 6px; }
+.iso .board-panel p { margin: 0 0 8px; line-height: 1.25; }
+@media (max-width: 639px) {
+  .iso .board-panel { top: auto; right: 104px; left: 14px; bottom: 14px; width: auto; max-height: 40%; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso svg [data-ch], .iso .remote-screen.switching { animation: none !important; }
+}
