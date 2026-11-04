@@ -15,5 +15,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    // Let the token test read tokens.css as text (?raw); other CSS stays stubbed.
+    css: { include: [/tokens\.css/] },
   },
 })

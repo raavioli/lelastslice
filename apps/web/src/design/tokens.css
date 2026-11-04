@@ -1,0 +1,54 @@
+/*
+ * Le Last Slice design tokens. Every screen reads these; nothing else
+ * should hard code a colour, a font or a stroke.
+ *
+ * Brand kit values (brand/README.md): tomato, basil, dough, charcoal, cream.
+ * Chosen to sit with them:
+ *   cheese #F2CF5B  a warmer, brighter yellow than dough, for marker swipes
+ *   olive  #7A7F3A  a yellow green that stays distinct from basil
+ */
+:root {
+  /* Colours */
+  --paper: #f8f0df;
+  --paper-light: #faf6ef;
+  --ink: #2b2b2b;
+  --ink-soft: #5a5650;
+  --tomato: #c4472f;
+  --cheese: #f2cf5b;
+  --basil: #3e7c4f;
+  --olive: #7a7f3a;
+  --dough: #e8c07d;
+
+  /* Tints */
+  --tomato-tint: #f3d3c9;
+  --basil-tint: #d3e4d6;
+  --dough-tint: #f4e2bd;
+  --tape: rgb(232 192 125 / 0.75);
+
+  /* Fonts */
+  --font-body: 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+  --font-display: 'Gochi Hand', 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 20px;
+  --space-5: 32px;
+
+  /* Radius (the wobble filter does the rest) */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* Stroke */
+  --stroke: 2px;
+  --stroke-thick: 3px;
+
+  /* Shadows are hard offset, like a pencil under shadow */
+  --shadow-paper: 3px 4px 0 rgb(43 43 43 / 0.18);
+  --shadow-lift: 5px 6px 0 rgb(43 43 43 / 0.25);
+
+  /* Focus */
+  --focus-ring: 3px solid var(--basil);
+}
