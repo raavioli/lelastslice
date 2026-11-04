@@ -1,30 +1,16 @@
-/* Isometric campus. Tokens copied from the-look tokens.css. No CSS or SVG
-   filters: the hand drawn wobble is baked into the draw list (jitter.ts). */
-:root {
-  --paper: #f8f0df;
-  --paper-light: #faf6ef;
-  --ink: #2b2b2b;
-  --ink-soft: #5a5650;
-  --tomato: #c4472f;
-  --cheese: #f2cf5b;
-  --basil: #3e7c4f;
-  --dough: #e8c07d;
-  --dough-tint: #f4e2bd;
-  --font-body: 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
-  --font-display: 'Gochi Hand', 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
-  --wobbly: 14px 18px 12px 20px / 18px 12px 20px 14px;
-}
-html, body, #root { height: 100%; margin: 0; }
-body { background: var(--paper); color: var(--ink); font-family: var(--font-body); }
-.iso { display: flex; flex-direction: column; height: 100%; }
-.iso .toolbar { display: flex; gap: 10px; align-items: center; padding: 8px 14px; font-size: 1.1rem; }
+/* Isometric campus. Colours, fonts, strokes, focus and shadows come from
+   design/tokens.css. No CSS or SVG filters: the hand drawn wobble is baked
+   into the draw list (jitter.ts). */
+.iso { --wobbly: 14px 18px 12px 20px / 18px 12px 20px 14px; display: flex; flex-direction: column; flex: 1; min-height: 0; font-size: 1rem; line-height: normal; }
+.iso .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 14px; font-size: 1.1rem; }
+.iso .toolbar button { white-space: nowrap; }
 .iso button {
-  font: inherit; font-family: var(--font-display); color: var(--ink); border: 2px solid var(--ink);
+  font: inherit; font-family: var(--font-display); color: var(--ink); border: var(--stroke) solid var(--ink);
   border-radius: var(--wobbly); background: var(--dough); padding: 3px 14px; cursor: pointer;
-  box-shadow: 3px 4px 0 rgb(43 43 43 / 0.18);
+  box-shadow: var(--shadow-paper);
 }
 .iso button:disabled { opacity: 0.45; cursor: default; }
-.iso button:focus-visible { outline: 3px solid var(--basil); outline-offset: 3px; }
+.iso button:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .iso .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 .iso svg { display: block; touch-action: none; cursor: grab; user-select: none; }
 .iso .t-body { font-family: var(--font-body); }
@@ -58,7 +44,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .iso .remote {
   position: absolute; right: 18px; bottom: 18px; width: 172px; padding: 14px 14px 16px;
   background: var(--paper-light); border: 2.5px solid var(--ink); border-radius: 34px 30px 26px 32px / 28px 34px 30px 26px;
-  box-shadow: 5px 6px 0 rgb(43 43 43 / 0.25); display: grid; gap: 10px; transform: rotate(-1.5deg);
+  box-shadow: var(--shadow-lift); display: grid; gap: 10px; transform: rotate(-1.5deg);
 }
 .iso .remote-course {
   font-family: var(--font-display); text-align: center; font-size: 1.05rem;
@@ -86,7 +72,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .iso .guide {
   position: absolute; right: 210px; bottom: 18px; width: 300px; max-height: 70%; overflow: auto;
   background: var(--paper-light); border: 2.5px solid var(--ink); border-radius: var(--wobbly);
-  box-shadow: 5px 6px 0 rgb(43 43 43 / 0.25); padding: 10px 14px 14px;
+  box-shadow: var(--shadow-lift); padding: 10px 14px 14px;
 }
 .iso .guide h2 { font-family: var(--font-display); font-weight: normal; font-size: 1.25rem; margin: 4px 0 8px; }
 .iso .guide ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
@@ -98,7 +84,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .iso .board-panel {
   position: absolute; right: 18px; top: 18px; width: 200px; max-height: calc(100% - 400px); overflow: auto;
   background: var(--paper-light); border: 2.5px solid var(--ink); border-radius: var(--wobbly);
-  box-shadow: 5px 6px 0 rgb(43 43 43 / 0.25); padding: 8px 14px 12px; transform: rotate(1deg);
+  box-shadow: var(--shadow-lift); padding: 8px 14px 12px; transform: rotate(1deg);
   border-top: 10px solid var(--cheese);
 }
 .iso .board-panel h2 { font-family: var(--font-display); font-weight: normal; font-size: 1.25rem; margin: 2px 0 6px; }

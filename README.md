@@ -12,8 +12,10 @@ From the repo root:
 podman compose -f deploy/compose.yaml up -d --build
 ```
 
-Then open <http://localhost:8081> for the campus map. The server answers on
-<http://localhost:8080/api/catalogue> and <http://localhost:8080/healthz>.
+Then open <http://localhost:8081> for the isometric campus, drawn from the live
+catalogue, and <http://localhost:8081/demo> for the sample campus with several
+schools. The server answers on <http://localhost:8080/api/catalogue> and
+<http://localhost:8080/healthz>.
 
 Stop it with:
 
@@ -28,6 +30,13 @@ Web, from the repo root:
 ```sh
 pnpm install
 pnpm --filter @lelastslice/web test
+```
+
+The browser suite (Playwright, both renderers) starts its own dev server:
+
+```sh
+pnpm --filter @lelastslice/web exec playwright install chromium
+pnpm --filter @lelastslice/web test:e2e
 ```
 
 Server, against a throwaway Postgres. Each test creates its own database

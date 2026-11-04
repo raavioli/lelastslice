@@ -1,5 +1,4 @@
-import type { Catalogue, Season } from '../catalogue'
-import { fixture } from '../fixture'
+import type { Catalogue, School, Season } from '../catalogue'
 
 // Local campus data until the catalogue API serves prerequisites and progress.
 // Placeholder titles only, no real course content.
@@ -14,7 +13,28 @@ const seasons = (n: number, eps: (s: number) => number): Season[] =>
     })),
   }))
 
-const sample = fixture.schools.find((s) => s.slug === 'sample')!
+const eps = (prefix: string, n: number) =>
+  Array.from({ length: n }, (_, i) => ({ slug: `${prefix}-e${i + 1}`, title: `${prefix} Episode ${i + 1}` }))
+
+const sample: School = {
+  slug: 'sample',
+  title: 'Sample School',
+  courses: [
+    {
+      slug: 'sample-course',
+      title: 'Sample Course',
+      seasons: [
+        { slug: 's1', title: 'Season 1', episodes: eps('SC1', 3) },
+        { slug: 's2', title: 'Season 2', episodes: eps('SC2', 2) },
+      ],
+    },
+    {
+      slug: 'second-course',
+      title: 'Second Course',
+      seasons: [{ slug: 's1', title: 'Season 1', episodes: eps('SE1', 2) }],
+    },
+  ],
+}
 
 export const campusCatalogue: Catalogue = {
   schools: [

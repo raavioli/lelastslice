@@ -1,0 +1,29 @@
+import { crumbs, expect, map, test } from './fixtures'
+
+// "/" draws the live catalogue; here /api/catalogue is mocked.
+const catalogue = {
+  schools: [
+    {
+      slug: 'mock',
+      title: 'Mock School',
+      courses: [
+        {
+          slug: 'mock-course',
+          title: 'Mock Course',
+          seasons: [{ slug: 's1', title: 'Season 1', episodes: [{ slug: 'e1', title: 'Episode 1' }] }],
+        },
+      ],
+    },
+  ],
+}
+
+test('/ draws the campus from GET /api/catalogue', async ({ page, errors }) => {
+  void errors
+  await page.route('**/api/catalogue', (route) => route.fulfill({ json: catalogue }))
+  await page.goto('/')
+  await expect(map(page)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'School: Mock School', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Course: Mock Course', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'School: Mathematics', exact: true })).toHaveCount(0)
+  await expect(crumbs(page)).toHaveText('Campus')
+})

@@ -3,7 +3,7 @@ import { crumbs, expect, fadeOpacity, map, settled, test, visit } from './fixtur
 
 test.beforeEach(async ({ page, errors }) => {
   void errors
-  await page.goto('/')
+  await page.goto('/demo')
   await expect(map(page)).toBeVisible()
 })
 

@@ -1,5 +1,6 @@
 import { Profiler, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Catalogue } from '../catalogue'
+import './iso.css'
 import { ease, flight, frameCam, MAX_S, MIN_S, type Cam } from './camera'
 import { fadeOf, openness } from './fade'
 import { trailAt, trailTo } from './focus'
@@ -342,7 +343,7 @@ export function IsoCampus({ catalogue, done }: { catalogue: Catalogue; done: Set
               >
                 {switchIndex >= 0 && <style>{`.iso svg [data-ch="${switchIndex}"] { animation: ch-in 380ms steps(5) both; }`}</style>}
                 <SvgDefs items={world.items} s={cam.s} />
-                <rect width={size.vw} height={size.vh} fill="#f8f0df" />
+                <rect width={size.vw} height={size.vh} style={{ fill: 'var(--paper)' }} />
                 <g transform={`translate(${n3(size.vw / 2 - cam.cx * cam.s)} ${n3(size.vh / 2 - cam.cy * cam.s)}) scale(${n3(cam.s)})`}>
                   <SvgScene items={world.items} names={names} selected={focus} onPick={onPick} />
                 </g>

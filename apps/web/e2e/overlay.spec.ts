@@ -69,7 +69,7 @@ async function clickTests(page: Page, remote: Box) {
 
 test.describe('a 1280x800 window', () => {
   test('the remote fits its footprint, and no button of the course or a room is under it', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/demo')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
     const stage = await stageOf(page)
@@ -92,14 +92,14 @@ test.describe('a 1280x800 window', () => {
   })
 
   test("both tests on the teacher's desk are on screen, clear of the remote, and a click opens each", async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/demo')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
     await clickTests(page, (await page.getByRole('group', { name: 'Seasons remote' }).boundingBox())!)
   })
 
   test('the TA door sign is in sight and clicking it picks the TA room', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/demo')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
     const stage = await stageOf(page)
@@ -116,7 +116,7 @@ test.describe('a 390x844 phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   test('the remote folds to a small button clear of the course, and unfolds on a tap', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/demo')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
     await expect(page.getByRole('group', { name: 'Seasons remote' })).toHaveCount(0)
@@ -135,7 +135,7 @@ test.describe('a 390x844 phone', () => {
   })
 
   test("both tests on the teacher's desk are on screen, clear of the folded remote, and a click opens each", async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/demo')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
     await clickTests(page, (await page.getByRole('button', { name: 'Seasons remote: CH 1: Season 1' }).boundingBox())!)

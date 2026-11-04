@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: false,
   workers: 1,
-  reporter: 'list',
+  // CI also writes the HTML report (playwright-report/) that the e2e job uploads on failure.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { viewport: { width: 1280, height: 800 } },
   // The same suite under each renderer; the fixture appends ?renderer=<name>.
   projects: (['svg', 'canvas'] as const).map((renderer) => ({

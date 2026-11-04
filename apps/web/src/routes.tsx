@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router'
-import { CampusMap } from './CampusMap'
+import { DemoCampus, LiveCampus } from './CampusPage'
 import { Layout } from './AppLayout'
 import { ErrorPage, NotFound, RootError } from './pages'
 
@@ -18,7 +18,8 @@ export function makeRoutes(extra: RouteObject[] = []): RouteObject[] {
         {
           errorElement: <ErrorPage />,
           children: [
-            { index: true, Component: CampusMap },
+            { index: true, Component: LiveCampus },
+            { path: 'demo', Component: DemoCampus },
             ...extra,
             { path: '*', Component: NotFound },
           ],

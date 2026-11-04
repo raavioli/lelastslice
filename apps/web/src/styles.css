@@ -31,11 +31,6 @@ a:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .page p { margin: 0 0 var(--space-4); }
 .error-detail { font-family: var(--font-body); color: var(--tomato); }
 
-/* Campus map */
-.map { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.toolbar { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-.toolbar .sketch-button { padding: var(--space-1) var(--space-3); font-size: 1rem; }
-svg.campus { flex: 1; width: 100%; min-height: 0; touch-action: none; cursor: grab; }
-.label { font-family: var(--font-body); pointer-events: none; }
+/* Status lines (loading, empty, error) */
 .status { padding: var(--space-5); font-size: 1.25rem; }
 .error { color: var(--tomato); }

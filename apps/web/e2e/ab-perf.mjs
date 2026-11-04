@@ -42,7 +42,7 @@ async function run(browser, renderer, throttle) {
   const cdp = await ctx.newCDPSession(page)
   if (throttle > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle })
   await page.addInitScript(sampler)
-  await page.goto(`${base}/?renderer=${renderer}`)
+  await page.goto(`${base}/demo?renderer=${renderer}`)
   await page.waitForFunction(() => window.__ready > 0, null, { timeout: 60000 })
   const firstRender = await page.evaluate(() => window.__ready)
   await page.waitForTimeout(600)
@@ -92,7 +92,7 @@ async function run(browser, renderer, throttle) {
 async function shots(browser, renderer) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
   const page = await ctx.newPage()
-  await page.goto(`${base}/?renderer=${renderer}`)
+  await page.goto(`${base}/demo?renderer=${renderer}`)
   await page.locator('[role=group][aria-label="Campus map"]').waitFor()
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(1200)
