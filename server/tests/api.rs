@@ -41,15 +41,35 @@ fn write_course(root: &Path, folder: &str, json: &str) -> PathBuf {
     file
 }
 
-fn simple_course(slug: &str, title: &str, school: &str, school_title: &str) -> String {
+fn write_campus(root: &Path, json: &Value) -> PathBuf {
+    let file = root.join("campus.json");
+    fs::write(&file, json.to_string()).unwrap();
+    file
+}
+
+/// A campus.json of format version 1 with the given schools, in order.
+fn campus(schools: Value) -> Value {
+    json!({"formatVersion": 1, "schools": schools})
+}
+
+fn school(slug: &str, title: &str, courses: &[&str]) -> Value {
+    json!({"slug": slug, "title": title, "courses": courses})
+}
+
+fn course_with(slug: &str, title: &str, school: &str, prerequisites: &[&str]) -> String {
     json!({
-        "formatVersion": 0,
+        "formatVersion": 1,
         "slug": slug,
         "title": title,
-        "school": {"slug": school, "title": school_title},
+        "school": school,
+        "prerequisites": prerequisites,
         "seasons": [{"slug": "s1", "title": "S1", "episodes": [{"slug": "e1", "title": "E1"}]}]
     })
     .to_string()
+}
+
+fn simple_course(slug: &str, title: &str, school: &str) -> String {
+    course_with(slug, title, school, &[])
 }
 
 #[tokio::test]
@@ -69,9 +89,11 @@ async fn real_sample_course_is_served_exactly() {
     let expected = json!({"schools": [{
         "slug": "sample-school",
         "title": "Sample School",
+        "place": {"column": 0, "row": 0, "columns": 4, "rows": 3},
         "courses": [{
             "slug": "sample",
             "title": "Sample Course",
+            "prerequisites": [],
             "seasons": [
                 {"slug": "season-1", "title": "Season 1", "episodes": [
                     {"slug": "episode-1", "title": "Episode 1"},
@@ -87,20 +109,16 @@ async fn real_sample_course_is_served_exactly() {
 }
 
 #[tokio::test]
-async fn two_courses_share_one_school_ordered_by_title() {
+async fn two_courses_share_one_school_in_campus_order_not_title_order() {
     let db = TestDb::migrated().await;
     let pool = db.conn.clone();
     let tmp = tempfile::tempdir().unwrap();
-    write_course(
+    write_campus(
         tmp.path(),
-        "a",
-        &simple_course("zeta", "Zeta", "sch", "School"),
+        &campus(json!([school("sch", "School", &["zeta", "alpha"])])),
     );
-    write_course(
-        tmp.path(),
-        "b",
-        &simple_course("alpha", "Alpha", "sch", "School"),
-    );
+    write_course(tmp.path(), "a", &simple_course("zeta", "Zeta", "sch"));
+    write_course(tmp.path(), "b", &simple_course("alpha", "Alpha", "sch"));
     load_courses(&pool, tmp.path()).await.unwrap();
     let cat = catalogue(&pool).await;
     let schools = cat["schools"].as_array().unwrap();
@@ -111,7 +129,90 @@ async fn two_courses_share_one_school_ordered_by_title() {
         .iter()
         .map(|c| c["title"].as_str().unwrap())
         .collect();
-    assert_eq!(titles, ["Alpha", "Zeta"]);
+    assert_eq!(titles, ["Zeta", "Alpha"]);
+}
+
+#[tokio::test]
+async fn schools_follow_campus_order_not_title_order() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let tmp = tempfile::tempdir().unwrap();
+    write_campus(
+        tmp.path(),
+        &campus(json!([
+            school("s-z", "Zulu School", &["c1"]),
+            school("s-a", "Alpha School", &["c2"]),
+            school("s-m", "Mike School", &[]),
+        ])),
+    );
+    write_course(tmp.path(), "x", &simple_course("c1", "C1", "s-z"));
+    write_course(tmp.path(), "y", &simple_course("c2", "C2", "s-a"));
+    load_courses(&pool, tmp.path()).await.unwrap();
+    let cat = catalogue(&pool).await;
+    let slugs: Vec<&str> = cat["schools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["slug"].as_str().unwrap())
+        .collect();
+    assert_eq!(slugs, ["s-z", "s-a", "s-m"]);
+    // A school that lists no course is still served, with an empty list.
+    assert_eq!(cat["schools"][2]["courses"], json!([]));
+}
+
+#[tokio::test]
+async fn school_place_is_served_when_given_and_absent_when_not() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let tmp = tempfile::tempdir().unwrap();
+    let mut placed = school("s1", "One", &["c1"]);
+    placed["place"] = json!({"column": -2, "row": 3, "columns": 4, "rows": 2});
+    write_campus(
+        tmp.path(),
+        &campus(json!([placed, school("s2", "Two", &["c2"])])),
+    );
+    write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
+    write_course(tmp.path(), "y", &simple_course("c2", "C2", "s2"));
+    load_courses(&pool, tmp.path()).await.unwrap();
+    let cat = catalogue(&pool).await;
+    assert_eq!(
+        cat["schools"][0]["place"],
+        json!({"column": -2, "row": 3, "columns": 4, "rows": 2})
+    );
+    assert!(cat["schools"][1].get("place").is_none(), "{cat}");
+}
+
+#[tokio::test]
+async fn prerequisites_are_served_per_course_sorted_by_slug() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let tmp = tempfile::tempdir().unwrap();
+    write_campus(
+        tmp.path(),
+        &campus(json!([
+            school("s1", "One", &["base", "mid"]),
+            school("s2", "Two", &["top"]),
+        ])),
+    );
+    write_course(tmp.path(), "a", &course_with("base", "Base", "s1", &[]));
+    write_course(tmp.path(), "b", &course_with("mid", "Mid", "s1", &["base"]));
+    // Across schools, and listed out of slug order.
+    write_course(
+        tmp.path(),
+        "c",
+        &course_with("top", "Top", "s2", &["mid", "base"]),
+    );
+    load_courses(&pool, tmp.path()).await.unwrap();
+    let cat = catalogue(&pool).await;
+    assert_eq!(cat["schools"][0]["courses"][0]["prerequisites"], json!([]));
+    assert_eq!(
+        cat["schools"][0]["courses"][1]["prerequisites"],
+        json!(["base"])
+    );
+    assert_eq!(
+        cat["schools"][1]["courses"][0]["prerequisites"],
+        json!(["base", "mid"])
+    );
 }
 
 #[tokio::test]
@@ -119,12 +220,12 @@ async fn folder_without_course_json_is_skipped() {
     let db = TestDb::migrated().await;
     let pool = db.conn.clone();
     let tmp = tempfile::tempdir().unwrap();
-    fs::create_dir_all(tmp.path().join("no-manifest")).unwrap();
-    write_course(
+    write_campus(
         tmp.path(),
-        "real",
-        &simple_course("c", "C", "sch", "School"),
+        &campus(json!([school("sch", "School", &["c"])])),
     );
+    fs::create_dir_all(tmp.path().join("no-manifest")).unwrap();
+    write_course(tmp.path(), "real", &simple_course("c", "C", "sch"));
     let n = load_courses(&pool, tmp.path()).await.unwrap();
     assert_eq!(n, 1);
     let cat = catalogue(&pool).await;
@@ -136,6 +237,7 @@ async fn malformed_course_json_names_the_file() {
     let db = TestDb::migrated().await;
     let pool = db.conn.clone();
     let tmp = tempfile::tempdir().unwrap();
+    write_campus(tmp.path(), &campus(json!([school("sch", "School", &[])])));
     let file = write_course(tmp.path(), "bad", "{ not json");
     let err = load_courses(&pool, tmp.path()).await.unwrap_err();
     assert!(
@@ -145,18 +247,114 @@ async fn malformed_course_json_names_the_file() {
 }
 
 #[tokio::test]
-async fn format_version_one_names_the_file() {
+async fn missing_campus_json_names_the_file() {
     let db = TestDb::migrated().await;
     let pool = db.conn.clone();
     let tmp = tempfile::tempdir().unwrap();
-    let body = simple_course("c", "C", "sch", "School")
-        .replace("\"formatVersion\":0", "\"formatVersion\":1");
-    let file = write_course(tmp.path(), "v1", &body);
+    write_course(tmp.path(), "a", &simple_course("c", "C", "sch"));
+    let err = load_courses(&pool, tmp.path()).await.unwrap_err();
+    let want = tmp.path().join("campus.json").display().to_string();
+    assert!(err.to_string().contains(&want), "{err}");
+}
+
+/// Every format version but 1 is refused, in either file, naming the file.
+#[tokio::test]
+async fn any_format_version_but_one_in_course_json_names_the_file() {
+    for version in [0, 2] {
+        let db = TestDb::migrated().await;
+        let pool = db.conn.clone();
+        let tmp = tempfile::tempdir().unwrap();
+        write_campus(
+            tmp.path(),
+            &campus(json!([school("sch", "School", &["c"])])),
+        );
+        let mut body: Value = serde_json::from_str(&simple_course("c", "C", "sch")).unwrap();
+        body["formatVersion"] = json!(version);
+        let file = write_course(tmp.path(), "v", &body.to_string());
+        let err = load_courses(&pool, tmp.path()).await.unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains(&file.display().to_string()), "{msg}");
+        assert!(msg.contains(&format!("formatVersion {version}")), "{msg}");
+    }
+}
+
+#[tokio::test]
+async fn any_format_version_but_one_in_campus_json_names_the_file() {
+    for version in [0, 2] {
+        let db = TestDb::migrated().await;
+        let pool = db.conn.clone();
+        let tmp = tempfile::tempdir().unwrap();
+        let mut c = campus(json!([school("sch", "School", &["c"])]));
+        c["formatVersion"] = json!(version);
+        let file = write_campus(tmp.path(), &c);
+        write_course(tmp.path(), "v", &simple_course("c", "C", "sch"));
+        let err = load_courses(&pool, tmp.path()).await.unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains(&file.display().to_string()), "{msg}");
+        assert!(msg.contains(&format!("formatVersion {version}")), "{msg}");
+    }
+}
+
+#[tokio::test]
+async fn unknown_prerequisite_names_the_file() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let tmp = tempfile::tempdir().unwrap();
+    write_campus(
+        tmp.path(),
+        &campus(json!([school("sch", "School", &["c"])])),
+    );
+    let file = write_course(
+        tmp.path(),
+        "c",
+        &course_with("c", "C", "sch", &["no-such-course"]),
+    );
+    let err = load_courses(&pool, tmp.path()).await.unwrap_err();
+    let msg = err.to_string();
+    assert!(msg.contains(&file.display().to_string()), "{msg}");
+    assert!(msg.contains("no-such-course"), "{msg}");
+}
+
+#[tokio::test]
+async fn course_naming_a_school_the_campus_lacks_names_the_file() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let tmp = tempfile::tempdir().unwrap();
+    write_campus(tmp.path(), &campus(json!([school("sch", "School", &[])])));
+    let file = write_course(tmp.path(), "c", &simple_course("c", "C", "elsewhere"));
+    let err = load_courses(&pool, tmp.path()).await.unwrap_err();
+    let msg = err.to_string();
+    assert!(msg.contains(&file.display().to_string()), "{msg}");
+    assert!(msg.contains("elsewhere"), "{msg}");
+}
+
+#[tokio::test]
+async fn course_its_school_does_not_list_names_the_file() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let tmp = tempfile::tempdir().unwrap();
+    write_campus(tmp.path(), &campus(json!([school("sch", "School", &[])])));
+    let file = write_course(tmp.path(), "c", &simple_course("c", "C", "sch"));
     let err = load_courses(&pool, tmp.path()).await.unwrap_err();
     assert!(
         err.to_string().contains(&file.display().to_string()),
         "{err}"
     );
+}
+
+#[tokio::test]
+async fn campus_listing_a_course_that_has_no_folder_names_the_campus_file() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let tmp = tempfile::tempdir().unwrap();
+    let file = write_campus(
+        tmp.path(),
+        &campus(json!([school("sch", "School", &["ghost"])])),
+    );
+    let err = load_courses(&pool, tmp.path()).await.unwrap_err();
+    let msg = err.to_string();
+    assert!(msg.contains(&file.display().to_string()), "{msg}");
+    assert!(msg.contains("ghost"), "{msg}");
 }
 
 #[tokio::test]

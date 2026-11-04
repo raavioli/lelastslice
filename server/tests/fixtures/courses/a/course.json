@@ -1,11 +1,12 @@
 {
-  "formatVersion": 0,
+  "formatVersion": 1,
   "slug": "zebra-course",
   "title": "Zebra Course",
-  "school": {
-    "slug": "sch-b",
-    "title": "Alpha School"
-  },
+  "school": "sch-b",
+  "prerequisites": [
+    "middle-course",
+    "apple-course"
+  ],
   "seasons": [
     {
       "slug": "z-first",

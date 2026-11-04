@@ -3,12 +3,16 @@
 pub use sea_orm_migration::prelude::*;
 
 mod m20261101_000001_catalogue;
+mod m20261104_000002_campus;
 
 pub struct Migrator;
 
 #[async_trait::async_trait]
 impl MigratorTrait for Migrator {
     fn migrations() -> Vec<Box<dyn MigrationTrait>> {
-        vec![Box::new(m20261101_000001_catalogue::Migration)]
+        vec![
+            Box::new(m20261101_000001_catalogue::Migration),
+            Box::new(m20261104_000002_campus::Migration),
+        ]
     }
 }

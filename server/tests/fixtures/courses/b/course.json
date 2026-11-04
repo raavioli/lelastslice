@@ -1,11 +1,11 @@
 {
-  "formatVersion": 0,
+  "formatVersion": 1,
   "slug": "apple-course",
   "title": "Apple Course",
-  "school": {
-    "slug": "sch-b",
-    "title": "Alpha School"
-  },
+  "school": "sch-b",
+  "prerequisites": [
+    "middle-course"
+  ],
   "seasons": [
     {
       "slug": "only",

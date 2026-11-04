@@ -1,5 +1,6 @@
-//! The migration must create the same four tables, keys and foreign keys the
-//! old sqlx migration did. Checked against information_schema.
+//! The migrations must create the catalogue tables, keys and foreign keys:
+//! the four the old sqlx migration made, plus school order and place, course
+//! order and the prerequisite table. Checked against information_schema.
 
 mod common;
 
@@ -24,10 +25,10 @@ fn strs(rows: &[&[&str]]) -> Vec<Vec<String>> {
         .collect()
 }
 
-const OUR_TABLES: &str = "('schools','courses','seasons','episodes')";
+const OUR_TABLES: &str = "('schools','courses','seasons','episodes','course_prerequisites')";
 
 #[tokio::test]
-async fn migration_creates_the_four_tables() {
+async fn migration_creates_the_five_tables() {
     let db = TestDb::migrated().await;
     let got = rows(
         &db.conn,
@@ -40,7 +41,13 @@ async fn migration_creates_the_four_tables() {
     .await;
     assert_eq!(
         got,
-        strs(&[&["courses"], &["episodes"], &["schools"], &["seasons"]])
+        strs(&[
+            &["course_prerequisites"],
+            &["courses"],
+            &["episodes"],
+            &["schools"],
+            &["seasons"]
+        ])
     );
 }
 
@@ -58,7 +65,10 @@ async fn migration_creates_the_columns() {
     )
     .await;
     let want = strs(&[
+        &["course_prerequisites", "course_slug", "text", "NO"],
+        &["course_prerequisites", "prerequisite_slug", "text", "NO"],
         &["courses", "format_version", "integer", "NO"],
+        &["courses", "position", "integer", "NO"],
         &["courses", "school_slug", "text", "NO"],
         &["courses", "slug", "text", "NO"],
         &["courses", "title", "text", "NO"],
@@ -67,6 +77,11 @@ async fn migration_creates_the_columns() {
         &["episodes", "season_slug", "text", "NO"],
         &["episodes", "slug", "text", "NO"],
         &["episodes", "title", "text", "NO"],
+        &["schools", "place_column", "integer", "YES"],
+        &["schools", "place_columns", "integer", "YES"],
+        &["schools", "place_row", "integer", "YES"],
+        &["schools", "place_rows", "integer", "YES"],
+        &["schools", "position", "integer", "NO"],
         &["schools", "slug", "text", "NO"],
         &["schools", "title", "text", "NO"],
         &["seasons", "course_slug", "text", "NO"],
@@ -100,6 +115,7 @@ async fn migration_creates_the_primary_keys() {
     assert_eq!(
         got,
         strs(&[
+            &["course_prerequisites", "course_slug,prerequisite_slug"],
             &["courses", "slug"],
             &["episodes", "course_slug,slug"],
             &["schools", "slug"],
@@ -136,6 +152,20 @@ async fn migration_creates_the_foreign_keys() {
     assert_eq!(
         got,
         strs(&[
+            &[
+                "course_prerequisites",
+                "course_slug",
+                "courses",
+                "slug",
+                "CASCADE"
+            ],
+            &[
+                "course_prerequisites",
+                "prerequisite_slug",
+                "courses",
+                "slug",
+                "CASCADE"
+            ],
             &["courses", "school_slug", "schools", "slug", "NO ACTION"],
             &[
                 "episodes",
@@ -147,4 +177,64 @@ async fn migration_creates_the_foreign_keys() {
             &["seasons", "course_slug", "courses", "slug", "CASCADE"],
         ])
     );
+}
+
+#[tokio::test]
+async fn deleting_a_course_cascades_to_its_prerequisite_rows_on_both_ends() {
+    let db = TestDb::migrated().await;
+    let run = |sql: &'static str| {
+        let conn = db.conn.clone();
+        async move { conn.execute_unprepared(sql).await.unwrap() }
+    };
+    run("INSERT INTO schools (slug, title, position) VALUES ('s', 'S', 0)").await;
+    run(
+        "INSERT INTO courses (slug, title, school_slug, format_version, position) \
+         VALUES ('a', 'A', 's', 1, 0), ('b', 'B', 's', 1, 1), ('c', 'C', 's', 1, 2)",
+    )
+    .await;
+    run(
+        "INSERT INTO course_prerequisites (course_slug, prerequisite_slug) \
+         VALUES ('b', 'a'), ('c', 'a'), ('c', 'b')",
+    )
+    .await;
+    // 'a' is the prerequisite end of two rows; 'c' is the course end of two.
+    run("DELETE FROM courses WHERE slug = 'a'").await;
+    let left = rows(
+        &db.conn,
+        "SELECT course_slug AS c, prerequisite_slug AS p FROM course_prerequisites ORDER BY 1, 2",
+        &["c", "p"],
+    )
+    .await;
+    assert_eq!(left, strs(&[&["c", "b"]]));
+    run("DELETE FROM courses WHERE slug = 'c'").await;
+    let left = rows(
+        &db.conn,
+        "SELECT course_slug AS c FROM course_prerequisites",
+        &["c"],
+    )
+    .await;
+    assert!(left.is_empty());
+}
+
+#[tokio::test]
+async fn a_prerequisite_row_cannot_name_a_missing_course() {
+    let db = TestDb::migrated().await;
+    db.conn
+        .execute_unprepared("INSERT INTO schools (slug, title, position) VALUES ('s', 'S', 0)")
+        .await
+        .unwrap();
+    db.conn
+        .execute_unprepared(
+            "INSERT INTO courses (slug, title, school_slug, format_version, position) \
+             VALUES ('a', 'A', 's', 1, 0)",
+        )
+        .await
+        .unwrap();
+    let err = db
+        .conn
+        .execute_unprepared(
+            "INSERT INTO course_prerequisites (course_slug, prerequisite_slug) VALUES ('a', 'ghost')",
+        )
+        .await;
+    assert!(err.is_err());
 }

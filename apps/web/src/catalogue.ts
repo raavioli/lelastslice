@@ -3,7 +3,11 @@ export type Season = { slug: string; title: string; episodes: Episode[] }
 // prerequisites: slugs of the courses a learner should take first. Course
 // slugs are unique across the whole catalogue.
 export type Course = { slug: string; title: string; seasons: Season[]; prerequisites?: string[] }
-export type School = { slug: string; title: string; courses: Course[] }
+// place: the school's tile block from campus.json, served when the campus
+// gives one. The campus layout does not use it yet: it places districts
+// around the plaza by school order (see layout.test.ts, "ignores place").
+export type Place = { column: number; row: number; columns: number; rows: number }
+export type School = { slug: string; title: string; place?: Place; courses: Course[] }
 export type Catalogue = { schools: School[] }
 
 // GET /api/catalogue; rejects on a network error or a non 200 answer.

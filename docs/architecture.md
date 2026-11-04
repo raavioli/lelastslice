@@ -49,7 +49,11 @@ workspace.
 A course folder publishes a course package; the app loads only packages that
 pass the validator in `packages/course-format`.
 
-- `course.json`: seasons and episodes in order, each with its sources.
+- `courses/campus.json`: the schools in order, each with its courses in
+  order and an optional place on the campus tile grid.
+- `course.json`: seasons and episodes in order, each with its sources, and
+  the course's prerequisites (other course slugs; the validator rejects
+  unknown slugs and cycles).
 - Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
   notes, practice check), the handout, the deck, and their assets.
 - Per season and per course: a practice test bank. Every question carries
@@ -58,6 +62,8 @@ pass the validator in `packages/course-format`.
   steps in order, spot the mistake, and predict the output of a short code
   snippet.
 - A `formatVersion` field, so old courses keep loading as the format grows.
+  Version 1 is the only one with courses today, so the server accepts only
+  1; when version 2 arrives, the server must keep loading version 1.
 
 The studio is the only writer of course packages: it drafts from the ticket
 on Opus, runs the fact checks and the comprehension gate, and renders the

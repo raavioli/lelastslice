@@ -1,22 +1,62 @@
 {
-  "formatVersion": 0,
+  "formatVersion": 1,
   "slug": "sample",
   "title": "Sample Course",
-  "school": { "slug": "sample-school", "title": "Sample School" },
+  "school": "sample-school",
+  "prerequisites": [],
   "seasons": [
     {
       "slug": "season-1",
       "title": "Season 1",
       "episodes": [
-        { "slug": "episode-1", "title": "Episode 1" },
-        { "slug": "episode-2", "title": "Episode 2" }
+        {
+          "slug": "episode-1",
+          "title": "Episode 1",
+          "sources": [
+            {
+              "id": "source-1",
+              "title": "Sample course article",
+              "kind": "course-article",
+              "url": "https://example.com/placeholder-article-1"
+            },
+            {
+              "id": "source-2",
+              "title": "Sample primary source",
+              "kind": "primary-source",
+              "citation": "Placeholder Author. Placeholder Title. Placeholder Press, 2000."
+            }
+          ]
+        },
+        {
+          "slug": "episode-2",
+          "title": "Episode 2",
+          "sources": [
+            {
+              "id": "source-1",
+              "title": "Sample course article 2",
+              "kind": "course-article",
+              "url": "https://example.com/placeholder-article-2"
+            }
+          ]
+        }
       ]
     },
     {
       "slug": "season-2",
       "title": "Season 2",
       "episodes": [
-        { "slug": "episode-3", "title": "Episode 3" }
+        {
+          "slug": "episode-3",
+          "title": "Episode 3",
+          "sources": [
+            {
+              "id": "source-1",
+              "title": "Sample course article 2",
+              "kind": "course-article",
+              "url": "https://example.com/placeholder-article-2"
+            }
+          ]
+        }
       ]
     }
   ]

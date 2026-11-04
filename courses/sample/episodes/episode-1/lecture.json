@@ -1,0 +1,60 @@
+{
+  "summary": "Sample summary line for episode 1.",
+  "story": {
+    "coldOpen": [{ "text": "Sample scene: the incident.", "facts": [] }],
+    "theTrick": [{ "text": "Sample scene: the kitchen move.", "facts": ["fact-1"] }],
+    "whatThisReallyIs": [
+      { "text": "Sample scene: step one.", "facts": ["fact-1"] },
+      { "text": "Sample scene: step two.", "facts": ["fact-2"] }
+    ],
+    "formulaBesideCode": [
+      { "text": "Sample scene: the formula on the board.", "facts": ["fact-3"] }
+    ],
+    "theCatch": [{ "text": "Sample scene: the catch.", "facts": ["fact-3"] }],
+    "next": [{ "text": "Sample scene: the next episode's line.", "facts": [] }]
+  },
+  "notes": {
+    "coldOpen": { "text": "Sample note: the incident.", "facts": ["fact-1"] },
+    "theTrick": { "text": "Sample note: the kitchen move.", "facts": ["fact-1"] },
+    "whatThisReallyIs": {
+      "steps": [
+        { "text": "Sample note: step one.", "facts": ["fact-1"] },
+        { "text": "Sample note: step two.", "facts": ["fact-2"] }
+      ],
+      "workedExample": {
+        "problem": "Sample problem with placeholder numbers 10 and 20.",
+        "steps": [
+          { "text": "Sample worked step 1.", "facts": ["fact-2"] },
+          { "text": "Sample worked step 2.", "facts": ["fact-3"] }
+        ],
+        "answer": "Sample answer 30."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": { "tex": "\\text{placeholder formula}" },
+      "code": { "language": "text", "source": "placeholder code" },
+      "facts": ["fact-3"]
+    },
+    "theCatch": { "text": "Sample note: the catch.", "facts": ["fact-3"] },
+    "next": { "text": "Sample note: the next episode's line." }
+  },
+  "needs": [],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "multiple-choice",
+      "prompt": "Sample multiple choice question?",
+      "choices": ["Sample choice A", "Sample choice B", "Sample choice C"],
+      "answer": 1,
+      "fact": "fact-1"
+    },
+    {
+      "id": "check-2",
+      "kind": "number",
+      "prompt": "Sample number question?",
+      "answer": 42,
+      "tolerance": 0.5,
+      "fact": "fact-2"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
-//! A fixture of 2 schools, 3 courses, 4 seasons and 10 episodes. The golden
-//! file was captured from the sqlx implementation before the SeaORM port;
-//! the response must stay byte for byte equal to it.
+//! A format version 1 fixture of 2 schools, 3 courses, 4 seasons and 10
+//! episodes. The golden file pins the exact response bytes. It was first
+//! captured from the sqlx implementation (format version 0), and regenerated
+//! for format version 1 only after the tests in api.rs pinned the new
+//! behaviour (campus order, places, prerequisites).
 
 mod common;
 
@@ -57,7 +59,7 @@ async fn catalogue_request_runs_a_bounded_number_of_queries() {
         c.fetch_add(1, Ordering::SeqCst);
     });
     catalogue_bytes(app(counted)).await;
-    // One query per level of the tree (schools with courses, seasons,
-    // episodes), however many rows there are: 10 episodes here.
-    assert_eq!(count.load(Ordering::SeqCst), 3);
+    // One query per level, however many rows there are (10 episodes here):
+    // schools, courses, prerequisites, seasons, episodes.
+    assert_eq!(count.load(Ordering::SeqCst), 5);
 }

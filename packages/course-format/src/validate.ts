@@ -21,6 +21,10 @@ export type Rule =
   | 'school-mismatch'
   | 'folder-slug'
   | 'campus-place'
+  | 'place-overlap'
+  | 'unknown-prerequisite'
+  | 'self-prerequisite'
+  | 'prerequisite-cycle'
   | 'unknown-needs'
   | 'answer-range'
   | 'orphan-folder'
@@ -50,7 +54,10 @@ export function validatePackage(dir: string): ValidationError[] {
 
   if (existsSync(join(dir, 'course.json'))) {
     const info = checkCourse(dir, '', report)
-    if (info) checkNeeds([info], new Map([[info.course.slug, info]]), report, false)
+    if (info) {
+      checkNeeds([info], new Map([[info.course.slug, info]]), report, false)
+      checkPrerequisites([{ info, folder: '' }], new Map([[info.course.slug, info]]), report, false)
+    }
     return errors
   }
 
@@ -107,6 +114,7 @@ export function validatePackage(dir: string): ValidationError[] {
     report,
     true,
   )
+  checkPrerequisites(valid, courses, report, true)
   return errors
 }
 
@@ -204,7 +212,26 @@ function checkCampus(dir: string, report: Report): Campus | undefined {
       }
     })
   }
+  checkPlaceOverlaps(campus, file, report)
   return campus
+}
+
+// Two schools' tile blocks must not share a tile; blocks that only touch
+// along an edge are fine. Each overlap is reported once, on the later school.
+function checkPlaceOverlaps(campus: Campus, file: string, report: Report): void {
+  campus.schools.forEach((s, i) => {
+    const p = s.place
+    if (!p) return
+    for (const o of campus.schools.slice(0, i)) {
+      const q = o.place
+      if (!q) continue
+      const shareColumns = p.column < q.column + q.columns && q.column < p.column + p.columns
+      const shareRows = p.row < q.row + q.rows && q.row < p.row + p.rows
+      if (shareColumns && shareRows) {
+        report(file, `/schools/${i}/place`, 'place-overlap', `school ${s.slug} shares tiles with school ${o.slug}`)
+      }
+    }
+  })
 }
 
 // Each listed course must exist and be listed once. Returns each listed
@@ -442,6 +469,55 @@ function checkNeeds(
       }
     }
   }
+}
+
+// Prerequisites name other courses of the campus by slug. A self reference
+// is its own error and is left out of the cycle search, as is a slug that
+// names no course. A course whose course.json is unusable is kept as
+// undefined in the map, so a prerequisite into it goes unchecked. A single
+// course package can only check for a self reference.
+function checkPrerequisites(
+  from: { info: CourseInfo; folder: string }[],
+  courses: Map<string, CourseInfo | undefined>,
+  report: Report,
+  campusWide: boolean,
+): void {
+  const edges = new Map<string, string[]>()
+  const fileOf = new Map<string, string>()
+  for (const { info, folder } of from) {
+    const slug = info.course.slug
+    fileOf.set(slug, folder === '' ? 'course.json' : `${folder}/course.json`)
+    const out: string[] = []
+    info.course.prerequisites.forEach((p, i) => {
+      const at = `/prerequisites/${i}`
+      if (p === slug) report(fileOf.get(slug)!, at, 'self-prerequisite', `course ${slug} lists itself as a prerequisite`)
+      else if (!courses.has(p)) {
+        if (campusWide) report(fileOf.get(slug)!, at, 'unknown-prerequisite', `no course ${p} in this campus`)
+      } else out.push(p)
+    })
+    edges.set(slug, out)
+  }
+
+  // Depth first search in slug order; reaching a course already on the
+  // current path closes a loop, reported on the edge that closed it.
+  const done = new Set<string>()
+  const path: string[] = []
+  const visit = (slug: string): void => {
+    path.push(slug)
+    for (const next of edges.get(slug) ?? []) {
+      const at = path.indexOf(next)
+      if (at >= 0) {
+        const ring = [...path.slice(at), next].join(' -> ')
+        const index = from.find((f) => f.info.course.slug === slug)!.info.course.prerequisites.indexOf(next)
+        report(fileOf.get(slug)!, `/prerequisites/${index}`, 'prerequisite-cycle', `prerequisites loop: ${ring}`)
+      } else if (!done.has(next) && edges.has(next)) {
+        visit(next)
+      }
+    }
+    path.pop()
+    done.add(slug)
+  }
+  for (const slug of [...edges.keys()].sort()) if (!done.has(slug)) visit(slug)
 }
 
 function escapePointer(key: string): string {

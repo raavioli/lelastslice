@@ -52,6 +52,14 @@ podman rm -f lelastslice-test-pg
 
 ## Courses
 
-The server loads every `courses/*/course.json` at startup. The format is a
-stand in (`formatVersion` 0) until the course format package defines it;
+The server loads `courses/campus.json` and every `courses/*/course.json` at
+startup, all of format version 1 (any other version is refused, naming the
+file). `campus.json` sets the order of schools and of the courses in each, and
+each school's optional tile place; a course lists its prerequisites. Check
+them with:
+
+```sh
+node packages/course-format/src/cli.ts validate courses
+```
+
 `courses/sample` is placeholder data for the skeleton.

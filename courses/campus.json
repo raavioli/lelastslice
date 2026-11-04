@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "schools": [
+    {
+      "slug": "sample-school",
+      "title": "Sample School",
+      "place": {
+        "column": 0,
+        "row": 0,
+        "columns": 4,
+        "rows": 3
+      },
+      "courses": [
+        "sample"
+      ]
+    }
+  ]
+}

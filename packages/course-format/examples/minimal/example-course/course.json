@@ -3,6 +3,7 @@
   "slug": "example-course",
   "title": "Example Course",
   "school": "example-school",
+  "prerequisites": [],
   "seasons": [
     {
       "slug": "season-1",

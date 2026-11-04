@@ -1,5 +1,6 @@
 //! Le Last Slice server: catalogue loader and HTTP API.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use axum::extract::State;
@@ -13,10 +14,11 @@ use serde::{Deserialize, Serialize};
 pub mod entities;
 pub mod migration;
 
-use entities::{course, episode, school, season};
+use entities::{course, course_prerequisite, episode, school, season};
 
-/// The only course.json format version this slice understands.
-const FORMAT_VERSION: i32 = 0;
+/// The only format version this server understands, for campus.json and
+/// every course.json.
+const FORMAT_VERSION: i64 = 1;
 
 #[derive(Debug, thiserror::Error)]
 pub enum LoadError {
@@ -31,9 +33,32 @@ pub enum LoadError {
         source: serde_json::Error,
     },
     #[error("{}: unsupported formatVersion {found}, expected {FORMAT_VERSION}", path.display())]
-    Version { path: PathBuf, found: i32 },
+    Version { path: PathBuf, found: String },
+    #[error("{}: {reason}", path.display())]
+    Invalid { path: PathBuf, reason: String },
     #[error("database error: {0}")]
     Db(#[from] sea_orm::DbErr),
+}
+
+#[derive(Deserialize)]
+struct CampusFile {
+    schools: Vec<SchoolFile>,
+}
+
+#[derive(Deserialize)]
+struct SchoolFile {
+    slug: String,
+    title: String,
+    place: Option<PlaceFile>,
+    courses: Vec<String>,
+}
+
+#[derive(Deserialize, Serialize, Clone, Copy)]
+struct PlaceFile {
+    column: i32,
+    row: i32,
+    columns: i32,
+    rows: i32,
 }
 
 #[derive(Deserialize)]
@@ -42,7 +67,8 @@ struct CourseFile {
     format_version: i32,
     slug: String,
     title: String,
-    school: Named,
+    school: String,
+    prerequisites: Vec<String>,
     seasons: Vec<SeasonFile>,
 }
 
@@ -59,12 +85,50 @@ struct SeasonFile {
     episodes: Vec<Named>,
 }
 
-/// Read every `<dir>/*/course.json`. Folders without one are skipped.
-fn read_courses(dir: &Path) -> Result<Vec<CourseFile>, LoadError> {
+/// Read a JSON file of format version 1. The version is checked before the
+/// shape, so a file of another version is refused as such rather than as a
+/// parse error. Every error names the file.
+fn read_versioned<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, LoadError> {
+    let text = std::fs::read_to_string(path).map_err(|source| LoadError::Io {
+        path: path.to_path_buf(),
+        source,
+    })?;
+    let parse = |source| LoadError::Parse {
+        path: path.to_path_buf(),
+        source,
+    };
+    let value: serde_json::Value = serde_json::from_str(&text).map_err(parse)?;
+    match value.get("formatVersion").and_then(|v| v.as_i64()) {
+        Some(FORMAT_VERSION) => {}
+        _ => {
+            return Err(LoadError::Version {
+                path: path.to_path_buf(),
+                found: value
+                    .get("formatVersion")
+                    .map_or("(missing)".to_owned(), |v| v.to_string()),
+            });
+        }
+    }
+    serde_json::from_value(value).map_err(parse)
+}
+
+/// campus.json and every `<dir>/*/course.json` (folders without one are
+/// skipped), checked against each other: a course names a school the campus
+/// has and that lists it, the campus lists only courses that exist, and
+/// every prerequisite is a course. The course-format validator does the full
+/// check (including loops); this keeps the rows consistent.
+struct Loaded {
+    campus: CampusFile,
+    courses: Vec<CourseFile>,
+}
+
+fn read_courses(dir: &Path) -> Result<Loaded, LoadError> {
     let io = |path: &Path| {
         let path = path.to_path_buf();
         move |source| LoadError::Io { path, source }
     };
+    let campus_path = dir.join("campus.json");
+    let campus: CampusFile = read_versioned(&campus_path)?;
     let mut folders = Vec::new();
     for entry in std::fs::read_dir(dir).map_err(io(dir))? {
         let path = entry.map_err(io(dir))?.path();
@@ -73,60 +137,123 @@ fn read_courses(dir: &Path) -> Result<Vec<CourseFile>, LoadError> {
         }
     }
     folders.sort();
-    let mut courses = Vec::new();
+    let mut courses: Vec<(PathBuf, CourseFile)> = Vec::new();
     for folder in folders {
         let file = folder.join("course.json");
         if !file.is_file() {
             continue;
         }
-        let text = std::fs::read_to_string(&file).map_err(io(&file))?;
-        let course: CourseFile =
-            serde_json::from_str(&text).map_err(|source| LoadError::Parse {
-                path: file.clone(),
-                source,
-            })?;
-        if course.format_version != FORMAT_VERSION {
-            return Err(LoadError::Version {
-                path: file,
-                found: course.format_version,
-            });
-        }
-        courses.push(course);
+        let course: CourseFile = read_versioned(&file)?;
+        courses.push((file, course));
     }
-    Ok(courses)
+
+    let invalid = |path: &Path, reason: String| LoadError::Invalid {
+        path: path.to_path_buf(),
+        reason,
+    };
+    for (file, c) in &courses {
+        let Some(school) = campus.schools.iter().find(|s| s.slug == c.school) else {
+            return Err(invalid(
+                file,
+                format!(
+                    "course {} names school {}, which campus.json lacks",
+                    c.slug, c.school
+                ),
+            ));
+        };
+        if !school.courses.contains(&c.slug) {
+            return Err(invalid(
+                file,
+                format!(
+                    "school {} does not list course {} in campus.json",
+                    c.school, c.slug
+                ),
+            ));
+        }
+        for p in &c.prerequisites {
+            if !courses.iter().any(|(_, o)| &o.slug == p) {
+                return Err(invalid(
+                    file,
+                    format!(
+                        "course {} has prerequisite {p}, which is not a course",
+                        c.slug
+                    ),
+                ));
+            }
+        }
+    }
+    for s in &campus.schools {
+        for listed in &s.courses {
+            if !courses.iter().any(|(_, c)| &c.slug == listed) {
+                return Err(invalid(
+                    &campus_path,
+                    format!(
+                        "school {} lists course {listed}, which has no course.json",
+                        s.slug
+                    ),
+                ));
+            }
+        }
+    }
+    Ok(Loaded {
+        campus,
+        courses: courses.into_iter().map(|(_, c)| c).collect(),
+    })
 }
 
 /// Rows per INSERT, to stay far below Postgres's bind parameter limit.
 const CHUNK: usize = 1000;
 
-/// Replace the whole catalogue with the courses found under `dir`, in one
-/// transaction. Returns the number of courses loaded.
+/// Replace the whole catalogue with campus.json and the courses found under
+/// `dir`, in one transaction. Returns the number of courses loaded.
 pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, LoadError> {
-    let courses = read_courses(dir)?;
+    let Loaded { campus, courses } = read_courses(dir)?;
     let tx = db.begin().await?;
     episode::Entity::delete_many().exec(&tx).await?;
     season::Entity::delete_many().exec(&tx).await?;
+    course_prerequisite::Entity::delete_many().exec(&tx).await?;
     course::Entity::delete_many().exec(&tx).await?;
     school::Entity::delete_many().exec(&tx).await?;
 
-    // One row per school slug; the first title seen wins.
-    let mut schools: Vec<school::ActiveModel> = Vec::new();
+    let school_rows: Vec<school::ActiveModel> = campus
+        .schools
+        .iter()
+        .enumerate()
+        .map(|(i, s)| school::ActiveModel {
+            slug: Set(s.slug.clone()),
+            title: Set(s.title.clone()),
+            position: Set(i as i32),
+            place_column: Set(s.place.map(|p| p.column)),
+            place_row: Set(s.place.map(|p| p.row)),
+            place_columns: Set(s.place.map(|p| p.columns)),
+            place_rows: Set(s.place.map(|p| p.rows)),
+        })
+        .collect();
     let mut course_rows = Vec::new();
+    let mut prerequisite_rows = Vec::new();
     let mut season_rows = Vec::new();
     let mut episode_rows = Vec::new();
     for c in &courses {
-        if !schools.iter().any(|s| s.slug == Set(c.school.slug.clone())) {
-            schools.push(school::ActiveModel {
-                slug: Set(c.school.slug.clone()),
-                title: Set(c.school.title.clone()),
-            });
-        }
+        // read_courses checked that the school lists the course.
+        let position = campus
+            .schools
+            .iter()
+            .find(|s| s.slug == c.school)
+            .and_then(|s| s.courses.iter().position(|x| x == &c.slug))
+            .unwrap_or(0);
         course_rows.push(course::ActiveModel {
             slug: Set(c.slug.clone()),
             title: Set(c.title.clone()),
-            school_slug: Set(c.school.slug.clone()),
+            school_slug: Set(c.school.clone()),
             format_version: Set(c.format_version),
+            position: Set(position as i32),
         });
+        for p in &c.prerequisites {
+            prerequisite_rows.push(course_prerequisite::ActiveModel {
+                course_slug: Set(c.slug.clone()),
+                prerequisite_slug: Set(p.clone()),
+            });
+        }
         for (si, s) in c.seasons.iter().enumerate() {
             season_rows.push(season::ActiveModel {
                 course_slug: Set(c.slug.clone()),
@@ -146,13 +273,18 @@ pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, 
         }
     }
     // Parents before children, so every foreign key is satisfied.
-    for chunk in schools.chunks(CHUNK) {
+    for chunk in school_rows.chunks(CHUNK) {
         school::Entity::insert_many(chunk.to_vec())
             .exec(&tx)
             .await?;
     }
     for chunk in course_rows.chunks(CHUNK) {
         course::Entity::insert_many(chunk.to_vec())
+            .exec(&tx)
+            .await?;
+    }
+    for chunk in prerequisite_rows.chunks(CHUNK) {
+        course_prerequisite::Entity::insert_many(chunk.to_vec())
             .exec(&tx)
             .await?;
     }
@@ -179,6 +311,8 @@ struct Catalogue {
 struct School {
     slug: String,
     title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    place: Option<PlaceFile>,
     courses: Vec<Course>,
 }
 
@@ -186,6 +320,7 @@ struct School {
 struct Course {
     slug: String,
     title: String,
+    prerequisites: Vec<String>,
     seasons: Vec<Season>,
 }
 
@@ -202,19 +337,43 @@ struct Episode {
     title: String,
 }
 
-/// Three queries, whatever the size of the catalogue: courses joined to
-/// their school (ordered in SQL), then every season of those courses, then
-/// every episode of those seasons.
+/// Five queries, whatever the size of the catalogue: schools in campus
+/// order, courses in their schools' order, every prerequisite edge, then
+/// every season of those courses, then every episode of those seasons.
 async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
-    let rows: Vec<(course::Model, Option<school::Model>)> = course::Entity::find()
-        .find_also_related(school::Entity)
-        .order_by_asc(school::Column::Title)
+    let schools = school::Entity::find()
+        .order_by_asc(school::Column::Position)
         .order_by_asc(school::Column::Slug)
-        .order_by_asc(course::Column::Title)
+        .all(db)
+        .await?;
+    let all_courses = course::Entity::find()
+        .order_by_asc(course::Column::Position)
         .order_by_asc(course::Column::Slug)
         .all(db)
         .await?;
-    let (courses, schools): (Vec<_>, Vec<_>) = rows.into_iter().unzip();
+    let edges = course_prerequisite::Entity::find()
+        .order_by_asc(course_prerequisite::Column::CourseSlug)
+        .order_by_asc(course_prerequisite::Column::PrerequisiteSlug)
+        .all(db)
+        .await?;
+    let mut prerequisites: HashMap<String, Vec<String>> = HashMap::new();
+    for e in edges {
+        prerequisites
+            .entry(e.course_slug)
+            .or_default()
+            .push(e.prerequisite_slug);
+    }
+
+    // Courses grouped under their school, in school order.
+    let mut by_school: HashMap<String, Vec<course::Model>> = HashMap::new();
+    for c in all_courses {
+        by_school.entry(c.school_slug.clone()).or_default().push(c);
+    }
+    let grouped: Vec<Vec<course::Model>> = schools
+        .iter()
+        .map(|s| by_school.remove(&s.slug).unwrap_or_default())
+        .collect();
+    let courses: Vec<course::Model> = grouped.iter().flatten().cloned().collect();
 
     let mut seasons = courses.load_many(season::Entity, db).await?;
     for list in &mut seasons {
@@ -226,39 +385,51 @@ async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
         list.sort_by_key(|e| e.position);
     }
     let mut episodes = episodes.into_iter();
+    let mut seasons = seasons.into_iter();
 
     let mut out = Catalogue::default();
-    for ((c, school), season_list) in courses.into_iter().zip(schools).zip(seasons) {
-        let school = school.expect("courses.school_slug is a non null foreign key");
-        let seasons_out = season_list
-            .into_iter()
-            .map(|s| Season {
-                slug: s.slug,
-                title: s.title,
-                episodes: episodes
-                    .next()
-                    .unwrap_or_default()
-                    .into_iter()
-                    .map(|e| Episode {
-                        slug: e.slug,
-                        title: e.title,
-                    })
-                    .collect(),
-            })
-            .collect();
-        let course_out = Course {
-            slug: c.slug,
-            title: c.title,
-            seasons: seasons_out,
-        };
-        match out.schools.last_mut() {
-            Some(last) if last.slug == school.slug => last.courses.push(course_out),
-            _ => out.schools.push(School {
-                slug: school.slug,
-                title: school.title,
-                courses: vec![course_out],
+    for (s, school_courses) in schools.into_iter().zip(grouped) {
+        let place = match (s.place_column, s.place_row, s.place_columns, s.place_rows) {
+            (Some(column), Some(row), Some(columns), Some(rows)) => Some(PlaceFile {
+                column,
+                row,
+                columns,
+                rows,
             }),
+            _ => None,
+        };
+        let mut courses_out = Vec::new();
+        for c in school_courses {
+            let season_list = seasons.next().unwrap_or_default();
+            let seasons_out = season_list
+                .into_iter()
+                .map(|se| Season {
+                    slug: se.slug,
+                    title: se.title,
+                    episodes: episodes
+                        .next()
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|e| Episode {
+                            slug: e.slug,
+                            title: e.title,
+                        })
+                        .collect(),
+                })
+                .collect();
+            courses_out.push(Course {
+                prerequisites: prerequisites.remove(&c.slug).unwrap_or_default(),
+                slug: c.slug,
+                title: c.title,
+                seasons: seasons_out,
+            });
         }
+        out.schools.push(School {
+            slug: s.slug,
+            title: s.title,
+            place,
+            courses: courses_out,
+        });
     }
     Ok(out)
 }

@@ -9,6 +9,8 @@ pub struct Model {
     pub title: String,
     pub school_slug: String,
     pub format_version: i32,
+    /// Position in its school's course list in campus.json, from 0.
+    pub position: i32,
     #[sea_orm(belongs_to, from = "school_slug", to = "slug")]
     pub school: HasOne<super::school::Entity>,
     #[sea_orm(has_many)]
