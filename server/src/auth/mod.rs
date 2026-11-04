@@ -13,7 +13,7 @@ mod csrf;
 mod email;
 mod oauth;
 mod passkey;
-mod session;
+pub(crate) mod session;
 mod users;
 
 use std::net::IpAddr;

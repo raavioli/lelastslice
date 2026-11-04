@@ -5,7 +5,8 @@ use std::time::Duration;
 use lelastslice_server::auth::{AdminError, Auth, AuthConfig, create_first_admin, purge_expired};
 use lelastslice_server::mail::{Mailer, SmtpConfig, SmtpMailer};
 use lelastslice_server::migration::{Migrator, MigratorTrait};
-use lelastslice_server::{app, load_courses};
+use lelastslice_server::payments::Payments;
+use lelastslice_server::{app_with_payments, load_courses};
 use sea_orm::{ConnectOptions, Database, DatabaseConnection};
 
 const USAGE: &str = "usage: lelastslice-server                        serve the API
@@ -81,6 +82,7 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
     let auth = Auth::new(config, mailer)?;
+    let payments = Payments::from_lookup(|k| std::env::var(k).ok())?;
 
     let db = connect().await?;
     let n = load_courses(&db, &courses_dir).await?;
@@ -104,7 +106,8 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
     tracing::info!(addr = %bind_addr, "listening");
     axum::serve(
         listener,
-        app(db, auth).into_make_service_with_connect_info::<std::net::SocketAddr>(),
+        app_with_payments(db, auth, payments)
+            .into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
     .await?;
     Ok(())

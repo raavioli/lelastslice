@@ -2253,6 +2253,7 @@ dependencies = [
  "cookie",
  "getrandom 0.4.3",
  "governor",
+ "hmac 0.13.0",
  "http-body-util",
  "jsonwebtoken",
  "lettre",

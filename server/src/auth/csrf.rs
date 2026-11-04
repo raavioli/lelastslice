@@ -3,9 +3,12 @@
 //! Any request that is not GET, HEAD or OPTIONS must carry an `Origin`
 //! header equal to the site origin AND an `X-CSRF-Token` header equal to the
 //! readable `lls_csrf` cookie; otherwise it is refused with 403 before any
-//! handler runs. The one exception is Apple's sign in callback, a cross
-//! site form POST from appleid.apple.com that can carry neither; it is
-//! protected by the OpenID Connect state, nonce and PKCE checks instead.
+//! handler runs. Two exceptions carry neither header because another
+//! server sends them: Apple's sign in callback, a cross site form POST
+//! from appleid.apple.com, protected by the OpenID Connect state, nonce and
+//! PKCE checks instead; and POSTs to payment provider webhooks under
+//! [`WEBHOOK_PREFIX`], protected by the provider's signature, which
+//! `crate::payments` checks before reading the body.
 //!
 //! A response to a request that brought no `lls_csrf` cookie sets one.
 
@@ -16,6 +19,8 @@ use axum::response::Response;
 use axum_extra::extract::cookie::CookieJar;
 
 use super::{Auth, CSRF_COOKIE, error, random_token, same_secret};
+
+use crate::payments::WEBHOOK_PREFIX;
 
 const EXEMPT: &[(Method, &str)] = &[(Method::POST, "/api/auth/oauth/apple/callback")];
 
@@ -28,7 +33,8 @@ pub(crate) async fn guard(State(auth): State<Auth>, req: Request, next: Next) ->
     let safe = matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS);
     let exempt = EXEMPT
         .iter()
-        .any(|(m, p)| m == req.method() && *p == req.uri().path());
+        .any(|(m, p)| m == req.method() && *p == req.uri().path())
+        || (req.method() == Method::POST && req.uri().path().starts_with(WEBHOOK_PREFIX));
     if !safe && !exempt {
         let origin_ok = req
             .headers()
