@@ -84,6 +84,18 @@ pnpm --filter @lelastslice/web exec playwright install chromium
 pnpm --filter @lelastslice/web test:e2e
 ```
 
+The full stack suite has no mocks. It drives the running compose stack (web on
+8081 through nginx, the real server and database, Mailpit on 8025): magic link,
+link reuse, passkey with a Chromium virtual authenticator, CSRF and the admin
+command. Bring the stack up first. Every run uses fresh email addresses; the
+admin test removes the first admin grant it makes, and skips itself if the
+stack already has an admin:
+
+```sh
+podman compose -f deploy/compose.yaml up -d --build
+pnpm --filter @lelastslice/web test:e2e:stack
+```
+
 Server, against a throwaway Postgres and a throwaway Mailpit. Each test
 creates its own database there, runs the migrations on it and drops it
 afterwards, so the role in `DATABASE_URL` needs the right to create databases.
