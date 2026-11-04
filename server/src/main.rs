@@ -3,6 +3,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use lelastslice_server::auth::{AdminError, Auth, AuthConfig, create_first_admin, purge_expired};
+use lelastslice_server::concepts::bundle::{dangling_links, read_bundle, write_indexes};
+use lelastslice_server::concepts::index::{IndexError, default_rev, index_bundle};
 use lelastslice_server::mail::{Mailer, SmtpConfig, SmtpMailer};
 use lelastslice_server::migration::{Migrator, MigratorTrait};
 use lelastslice_server::payments::Payments;
@@ -10,11 +12,28 @@ use lelastslice_server::{app_with_payments, load_courses};
 use sea_orm::{ConnectOptions, Database, DatabaseConnection};
 
 const USAGE: &str = "usage: lelastslice-server                        serve the API
-       lelastslice-server admin create --email ADDR   create the first admin, once";
+       lelastslice-server admin create --email ADDR   create the first admin, once
+       lelastslice-server concepts index [--dir DIR] [--rev REV]
+                                                      rebuild the knowledge graph index
+       lelastslice-server concepts check [--dir DIR]  validate the concept bundle only
+       lelastslice-server concepts reindex [--dir DIR]
+                                                      write an index.md into every folder";
 
 enum Command {
     Serve,
     CreateAdmin(String),
+    /// `concepts index`: rebuild the knowledge graph tables from the bundle.
+    IndexConcepts(BundleArgs),
+    /// `concepts check`: validate the bundle alone, with no database.
+    CheckConcepts(BundleArgs),
+    /// `concepts reindex`: write an index.md into every bundle folder.
+    ReindexConcepts(BundleArgs),
+}
+
+#[derive(Debug, Default, PartialEq, Eq)]
+struct BundleArgs {
+    dir: Option<String>,
+    rev: Option<String>,
 }
 
 fn parse(args: &[String]) -> Option<Command> {
@@ -23,8 +42,47 @@ fn parse(args: &[String]) -> Option<Command> {
         [a, c, flag, email] if a == "admin" && c == "create" && flag == "--email" => {
             Some(Command::CreateAdmin(email.clone()))
         }
+        [a, c, rest @ ..]
+            if a == "concepts" && (c == "index" || c == "check" || c == "reindex") =>
+        {
+            let bundle = parse_bundle_args(rest)?;
+            match c.as_str() {
+                "index" => Some(Command::IndexConcepts(bundle)),
+                // Only the index run records a revision.
+                _ if bundle.rev.is_some() => None,
+                "check" => Some(Command::CheckConcepts(bundle)),
+                _ => Some(Command::ReindexConcepts(bundle)),
+            }
+        }
         _ => None,
     }
+}
+
+/// `[--dir DIR] [--rev REV]`, each at most once, in either order.
+fn parse_bundle_args(args: &[String]) -> Option<BundleArgs> {
+    let mut out = BundleArgs::default();
+    let mut rest = args.iter();
+    while let Some(flag) = rest.next() {
+        let value = rest.next()?.clone();
+        let slot = match flag.as_str() {
+            "--dir" => &mut out.dir,
+            "--rev" => &mut out.rev,
+            _ => return None,
+        };
+        if slot.replace(value).is_some() {
+            return None;
+        }
+    }
+    Some(out)
+}
+
+fn concepts_dir(args: &BundleArgs) -> PathBuf {
+    PathBuf::from(
+        args.dir
+            .clone()
+            .or_else(|| std::env::var("CONCEPTS_DIR").ok())
+            .unwrap_or_else(|| "concepts".into()),
+    )
 }
 
 async fn connect() -> Result<DatabaseConnection, Box<dyn std::error::Error>> {
@@ -62,6 +120,55 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     std::process::exit(1);
                 }
                 Err(e) => Err(e.into()),
+            }
+        }
+        Command::CheckConcepts(args) => {
+            let dir = concepts_dir(&args);
+            match read_bundle(&dir) {
+                Ok(concepts) => {
+                    for w in dangling_links(&concepts) {
+                        eprintln!("warning: {w}");
+                    }
+                    println!("ok: {} concepts in {}", concepts.len(), dir.display());
+                    Ok(())
+                }
+                Err(e) => {
+                    eprintln!("refused:\n{e}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        Command::IndexConcepts(args) => {
+            let dir = concepts_dir(&args);
+            let rev = args.rev.clone().unwrap_or_else(|| default_rev(&dir));
+            let db = connect().await?;
+            match index_bundle(&db, &dir, &rev).await {
+                Ok(r) => {
+                    println!(
+                        "indexed {} concepts, {} links ({} unresolved), {} episodes, {} citations; \
+                         revision {rev}",
+                        r.concepts, r.links, r.unresolved_links, r.episodes, r.citations
+                    );
+                    Ok(())
+                }
+                Err(e @ IndexError::Bundle(_)) => {
+                    eprintln!("refused, the index is unchanged:\n{e}");
+                    std::process::exit(1);
+                }
+                Err(e) => Err(e.into()),
+            }
+        }
+        Command::ReindexConcepts(args) => {
+            let dir = concepts_dir(&args);
+            match write_indexes(&dir) {
+                Ok(n) => {
+                    println!("wrote {n} index.md files in {}", dir.display());
+                    Ok(())
+                }
+                Err(e) => {
+                    eprintln!("refused:\n{e}");
+                    std::process::exit(1);
+                }
             }
         }
         Command::Serve => serve().await,
@@ -133,6 +240,56 @@ mod tests {
             panic!("not parsed");
         };
         assert_eq!(e, "a@b.co");
+    }
+
+    #[test]
+    fn concepts_index_takes_optional_dir_and_rev() {
+        let Some(Command::IndexConcepts(a)) = parse(&args(&["concepts", "index"])) else {
+            panic!("not parsed");
+        };
+        assert_eq!(a, BundleArgs::default());
+        let Some(Command::IndexConcepts(a)) = parse(&args(&[
+            "concepts", "index", "--rev", "abc", "--dir", "bundle",
+        ])) else {
+            panic!("not parsed");
+        };
+        assert_eq!(a.dir.as_deref(), Some("bundle"));
+        assert_eq!(a.rev.as_deref(), Some("abc"));
+    }
+
+    #[test]
+    fn concepts_check_takes_only_a_dir() {
+        let Some(Command::CheckConcepts(a)) = parse(&args(&["concepts", "check", "--dir", "b"]))
+        else {
+            panic!("not parsed");
+        };
+        assert_eq!(a.dir.as_deref(), Some("b"));
+        assert!(parse(&args(&["concepts", "check", "--rev", "x"])).is_none());
+    }
+
+    #[test]
+    fn concepts_reindex_takes_only_a_dir() {
+        let Some(Command::ReindexConcepts(a)) =
+            parse(&args(&["concepts", "reindex", "--dir", "b"]))
+        else {
+            panic!("not parsed");
+        };
+        assert_eq!(a.dir.as_deref(), Some("b"));
+        assert!(parse(&args(&["concepts", "reindex", "--rev", "x"])).is_none());
+    }
+
+    #[test]
+    fn concepts_with_bad_arguments_is_a_usage_error() {
+        for a in [
+            &["concepts"][..],
+            &["concepts", "delete"],
+            &["concepts", "index", "--dir"],
+            &["concepts", "index", "--dir", "a", "--dir", "b"],
+            &["concepts", "index", "--other", "x"],
+            &["concepts", "index", "stray"],
+        ] {
+            assert!(parse(&args(a)).is_none(), "{a:?}");
+        }
     }
 
     #[test]

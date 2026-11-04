@@ -2,10 +2,15 @@
 //! seasons, seasons hold episodes, and courses name prerequisite courses.
 //! Identity and access: users, their sign in identities and passkeys,
 //! sessions, one time links, pending challenges, and roles.
+//! The knowledge graph: the index of the OKF concept bundle.
 
 pub mod app_user;
 pub mod auth_challenge;
 pub mod auth_identity;
+pub mod concept;
+pub mod concept_citation;
+pub mod concept_episode;
+pub mod concept_link;
 pub mod course;
 pub mod course_prerequisite;
 pub mod episode;
@@ -15,6 +20,7 @@ pub mod role;
 pub mod school;
 pub mod season;
 pub mod session;
+pub mod trust_tier;
 pub mod user_role;
 
 // Payments and access (docs/specs/payments.md).

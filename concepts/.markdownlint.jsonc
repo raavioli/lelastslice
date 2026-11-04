@@ -1,0 +1,6 @@
+{
+  "extends": "../.markdownlint.jsonc",
+  // OKF requires a "# Citations" heading, so a concept file may hold two
+  // top level headings: its title and its citations.
+  "MD025": false
+}

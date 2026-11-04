@@ -322,7 +322,8 @@ erDiagram
         text meaning
     }
     concept {
-        text id PK "bundle path without .md"
+        text id PK "bundle path without .md, folder included"
+        text slug "file name alone, unique, generated"
         text type "frontmatter type"
         text title
         text body
@@ -333,7 +334,7 @@ erDiagram
         text bundle_rev "git commit it was indexed from"
         text content_hash
         tsvector search "full text"
-        vector embedding "null until embeddings exist"
+        real_array embedding "null until embeddings exist; real[] until pgvector"
     }
     concept_link {
         text from_id PK, FK
@@ -673,22 +674,32 @@ three in Dexie, synced once accounts exist.
 
 | Table | Holds | Keys | Origin |
 | --- | --- | --- | --- |
-| `concept` | one concept file: type, title, body, trust tier, status, the commit it was indexed from, a full text search column, and an empty embedding column for later | `id`, the bundle path without `.md` | index |
+| `concept` | one concept file: type, title, body, trust tier, status, the commit it was indexed from, a slug, a full text search column, and an empty embedding column for later | `id`, the bundle path without `.md`, folder included (`calculus/jacobian`) | index |
 | `concept_link` | a typed link from one concept to another | (`from_id`, `predicate`, `to_id`) | index |
 | `concept_episode` | an episode that teaches or uses a concept | concept plus episode key | index |
 | `concept_citation` | one entry of the concept's Citations section, joined to a ticket fact or course source when it is one | (`concept_id`, `n`) | index |
 | `trust_tier` | the tiers and their order | `tier` | seed |
 
 Plain Postgres: a `tsvector` column with a GIN index for full text search, a
-nullable `vector` column for embeddings later, and the 2 hop slice as two
+nullable `real[]` column for embeddings later (a `vector` column needs
+pgvector, which the stock `postgres:18` image lacks; the type changes in one
+migration when an embeddings model is chosen), and the 2 hop slice as two
 joins over `concept_link` from the seed concepts. OKF tolerates links to
 concepts not yet written, so `to_id` has no foreign key and `resolved` says
 whether it points at a real concept. `status` marks a concept `superseded`
 when the bundle names its successor in `superseded_by`, and `stale` when a
-fact or source it cites changed or disappeared in a content load. Where in
-the bundle the predicate, the trust tier and the episode links are written
-is not fixed yet; the indexer will read them from frontmatter or links once
-the first concepts exist. On the device: nothing; the TA runs on the server.
+fact or source it cites changed or disappeared in a content load; until the
+`fact` and `source` tables exist, `stale` is set by hand in the file.
+
+The bundle layout is fixed, in [the spec](specs/knowledge-graph.md). It lives
+in `concepts/` at the repo root, grouped by subject folders, each with an
+`index.md`. The `id` carries the folder, and `slug`, the file name alone, is
+generated from it and unique across the whole bundle, so a course can name a
+concept by slug. The predicate (`needs`), the trust tier, the status and the
+episode links are written in each file's frontmatter, under `relations`,
+`trust_tier`, `status` and `episodes`; citations are numbered lines under
+a `# Citations` heading. The one line `description` is frontmatter only, for
+the folder's `index.md`. On the device: nothing; the TA runs on the server.
 
 ## TA
 

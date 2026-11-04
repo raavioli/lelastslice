@@ -1,0 +1,405 @@
+//! The indexer: bundle on disk to database tables, replaced in one
+//! transaction, refused whole when the bundle is bad.
+
+mod common;
+
+use std::path::Path;
+
+use common::TestDb;
+use lelastslice_server::concepts::bundle::{TRUST_TIERS, write_indexes};
+use lelastslice_server::concepts::index::{IndexError, IndexReport, index_bundle};
+use lelastslice_server::entities::{
+    concept, concept_citation, concept_episode, concept_link, trust_tier,
+};
+use sea_orm::{ConnectionTrait, EntityTrait, QueryOrder, Statement};
+
+/// Write a concept file, then refresh the index.md files. The refresh is
+/// refused while a file does not parse, which leaves the old indexes behind,
+/// as a careless author would.
+pub fn write(dir: &Path, rel: &str, text: &str) {
+    let path = dir.join(rel);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+    let _ = write_indexes(dir);
+}
+
+const SOFTMAX: &str = "---\n\
+type: Concept\n\
+title: Softmax\n\
+trust_tier: human-reviewed\n\
+relations:\n\
+  - { predicate: needs, object: /exponential.md }\n\
+  - { predicate: needs, object: /not-written-yet.md }\n\
+episodes:\n\
+  - { course: essential-maths, episode: \"3.1\", relation: teaches }\n\
+---\n\
+\n\
+Turns a list of scores into probabilities that sum to one.\n\
+\n\
+# Citations\n\
+\n\
+[1] [A book](https://example.org/book)\n";
+
+const EXPONENTIAL: &str =
+    "---\ntype: Concept\ntitle: Exponential\n---\n\nThe function e to the x.\n";
+
+fn bundle(dir: &Path) {
+    write(dir, "softmax.md", SOFTMAX);
+    write(dir, "exponential.md", EXPONENTIAL);
+}
+
+#[tokio::test]
+async fn it_indexes_every_table_from_the_bundle() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    bundle(dir.path());
+    let report = index_bundle(&db.conn, dir.path(), "abc123").await.unwrap();
+    assert_eq!(
+        report,
+        IndexReport {
+            concepts: 2,
+            links: 2,
+            unresolved_links: 1,
+            episodes: 1,
+            citations: 1
+        }
+    );
+
+    let concepts = concept::Entity::find()
+        .order_by_asc(concept::Column::Id)
+        .all(&db.conn)
+        .await
+        .unwrap();
+    assert_eq!(concepts.len(), 2);
+    let softmax = &concepts[1];
+    assert_eq!(softmax.id, "softmax");
+    assert_eq!(softmax.kind, "Concept");
+    assert_eq!(softmax.title, "Softmax");
+    assert_eq!(softmax.trust_tier, "human-reviewed");
+    assert_eq!(softmax.status, "current");
+    assert_eq!(softmax.bundle_rev, "abc123");
+    assert_eq!(softmax.content_hash.len(), 64);
+    assert_eq!(
+        softmax.body,
+        "Turns a list of scores into probabilities that sum to one."
+    );
+    assert_eq!(concepts[0].trust_tier, "unverified");
+
+    let links = concept_link::Entity::find()
+        .order_by_asc(concept_link::Column::ToId)
+        .all(&db.conn)
+        .await
+        .unwrap();
+    let got: Vec<(&str, &str, &str, bool)> = links
+        .iter()
+        .map(|l| {
+            (
+                l.from_id.as_str(),
+                l.predicate.as_str(),
+                l.to_id.as_str(),
+                l.resolved,
+            )
+        })
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("softmax", "needs", "exponential", true),
+            ("softmax", "needs", "not-written-yet", false),
+        ]
+    );
+
+    let eps = concept_episode::Entity::find().all(&db.conn).await.unwrap();
+    assert_eq!(eps.len(), 1);
+    assert_eq!(
+        (eps[0].course_slug.as_str(), eps[0].episode_slug.as_str()),
+        ("essential-maths", "3.1")
+    );
+    let cites = concept_citation::Entity::find()
+        .all(&db.conn)
+        .await
+        .unwrap();
+    assert_eq!(cites.len(), 1);
+    assert_eq!(cites[0].n, 1);
+    assert_eq!(cites[0].url, "https://example.org/book");
+}
+
+#[tokio::test]
+async fn the_search_column_is_filled_from_title_and_body() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    bundle(dir.path());
+    index_bundle(&db.conn, dir.path(), "r").await.unwrap();
+    let rows = db
+        .conn
+        .query_all_raw(Statement::from_string(
+            db.conn.get_database_backend(),
+            "SELECT id FROM concept WHERE search @@ websearch_to_tsquery('english', 'probabilities')"
+                .to_owned(),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(rows.len(), 1);
+}
+
+#[tokio::test]
+async fn an_index_run_replaces_the_old_index() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    bundle(dir.path());
+    index_bundle(&db.conn, dir.path(), "one").await.unwrap();
+
+    std::fs::remove_file(dir.path().join("exponential.md")).unwrap();
+    write(
+        dir.path(),
+        "softmax.md",
+        "---\ntype: Concept\ntitle: Softmax two\n---\nNew body.\n",
+    );
+    let report = index_bundle(&db.conn, dir.path(), "two").await.unwrap();
+    assert_eq!(
+        report,
+        IndexReport {
+            concepts: 1,
+            ..IndexReport::default()
+        }
+    );
+    let concepts = concept::Entity::find().all(&db.conn).await.unwrap();
+    assert_eq!(concepts.len(), 1);
+    assert_eq!(concepts[0].title, "Softmax two");
+    assert_eq!(concepts[0].bundle_rev, "two");
+    assert_eq!(
+        concept_link::Entity::find()
+            .all(&db.conn)
+            .await
+            .unwrap()
+            .len(),
+        0
+    );
+    assert_eq!(
+        concept_episode::Entity::find()
+            .all(&db.conn)
+            .await
+            .unwrap()
+            .len(),
+        0
+    );
+    assert_eq!(
+        concept_citation::Entity::find()
+            .all(&db.conn)
+            .await
+            .unwrap()
+            .len(),
+        0
+    );
+}
+
+#[tokio::test]
+async fn running_it_twice_gives_the_same_index() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    bundle(dir.path());
+    let a = index_bundle(&db.conn, dir.path(), "r").await.unwrap();
+    let b = index_bundle(&db.conn, dir.path(), "r").await.unwrap();
+    assert_eq!(a, b);
+    assert_eq!(
+        concept::Entity::find().all(&db.conn).await.unwrap().len(),
+        2
+    );
+}
+
+#[tokio::test]
+async fn a_bad_bundle_is_refused_and_the_old_index_stays() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    bundle(dir.path());
+    index_bundle(&db.conn, dir.path(), "good").await.unwrap();
+
+    write(dir.path(), "broken.md", "---\ntitle: No type\n---\nB\n");
+    let err = index_bundle(&db.conn, dir.path(), "bad").await.unwrap_err();
+    assert!(matches!(err, IndexError::Bundle(_)), "{err}");
+    assert!(err.to_string().contains("broken.md"), "{err}");
+
+    let concepts = concept::Entity::find().all(&db.conn).await.unwrap();
+    assert_eq!(concepts.len(), 2);
+    assert!(concepts.iter().all(|c| c.bundle_rev == "good"));
+}
+
+#[tokio::test]
+async fn a_failure_midway_rolls_the_whole_run_back() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    bundle(dir.path());
+    index_bundle(&db.conn, dir.path(), "good").await.unwrap();
+
+    // Parses fine, but the database refuses it, after the delete and some of
+    // the inserts have run.
+    db.conn
+        .execute_unprepared("ALTER TABLE concept ADD CONSTRAINT no_boom CHECK (title <> 'Boom')")
+        .await
+        .unwrap();
+    write(
+        dir.path(),
+        "zzz-boom.md",
+        "---\ntype: Concept\ntitle: Boom\n---\nB\n",
+    );
+    let err = index_bundle(&db.conn, dir.path(), "bad").await.unwrap_err();
+    assert!(matches!(err, IndexError::Db(_)), "{err}");
+    let concepts = concept::Entity::find().all(&db.conn).await.unwrap();
+    assert_eq!(concepts.len(), 2, "the old index must survive");
+    assert!(concepts.iter().all(|c| c.bundle_rev == "good"));
+}
+
+#[tokio::test]
+async fn superseded_and_stale_markers_are_stored() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        "old.md",
+        "---\ntype: Concept\ntitle: Old\nstatus: superseded\nsuperseded_by: new\n---\nB\n",
+    );
+    write(
+        dir.path(),
+        "new.md",
+        "---\ntype: Concept\ntitle: New\n---\nB\n",
+    );
+    write(
+        dir.path(),
+        "shaky.md",
+        "---\ntype: Concept\ntitle: Shaky\nstatus: stale\nstale_reason: source moved\n---\nB\n",
+    );
+    index_bundle(&db.conn, dir.path(), "r").await.unwrap();
+    let find = |id: &str| {
+        let id = id.to_owned();
+        let conn = db.conn.clone();
+        async move {
+            concept::Entity::find_by_id(id)
+                .one(&conn)
+                .await
+                .unwrap()
+                .unwrap()
+        }
+    };
+    let old = find("old").await;
+    assert_eq!(old.status, "superseded");
+    assert_eq!(old.superseded_by.as_deref(), Some("new"));
+    let shaky = find("shaky").await;
+    assert_eq!(shaky.status, "stale");
+    assert_eq!(shaky.stale_reason.as_deref(), Some("source moved"));
+}
+
+#[tokio::test]
+async fn the_parser_and_the_database_agree_on_the_trust_tiers() {
+    let db = TestDb::migrated().await;
+    let mut seeded: Vec<String> = trust_tier::Entity::find()
+        .all(&db.conn)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|t| t.tier)
+        .collect();
+    seeded.sort();
+    let mut known: Vec<String> = TRUST_TIERS.iter().map(|s| s.to_string()).collect();
+    known.sort();
+    assert_eq!(seeded, known);
+}
+
+#[tokio::test]
+async fn ids_carry_the_folder_and_a_slug_link_is_stored_as_the_full_id() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        dir.path(),
+        "calculus/jacobian.md",
+        "---\ntype: Concept\ntitle: Jacobian\nrelations:\n  - { predicate: needs, object: gradient }\n---\nB\n",
+    );
+    write(
+        dir.path(),
+        "calculus/gradient.md",
+        "---\ntype: Concept\ntitle: Gradient\n---\nB\n",
+    );
+    let report = index_bundle(&db.conn, dir.path(), "r").await.unwrap();
+    assert_eq!(report.concepts, 2, "index.md files are not concepts");
+    let ids: Vec<String> = concept::Entity::find()
+        .order_by_asc(concept::Column::Id)
+        .all(&db.conn)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|c| c.id)
+        .collect();
+    assert_eq!(ids, ["calculus/gradient", "calculus/jacobian"]);
+    let links = concept_link::Entity::find().all(&db.conn).await.unwrap();
+    assert_eq!(links.len(), 1);
+    assert_eq!(links[0].from_id, "calculus/jacobian");
+    assert_eq!(links[0].to_id, "calculus/gradient");
+    assert!(links[0].resolved);
+}
+
+#[tokio::test]
+async fn the_same_slug_in_two_folders_is_refused_by_the_indexer() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    let one = "---\ntype: Concept\ntitle: One\n---\nB\n";
+    write(dir.path(), "a/softmax.md", one);
+    write(dir.path(), "b/softmax.md", one);
+    let err = index_bundle(&db.conn, dir.path(), "r").await.unwrap_err();
+    assert!(matches!(err, IndexError::Bundle(_)), "{err}");
+    assert!(err.to_string().contains("softmax"), "{err}");
+    assert_eq!(
+        concept::Entity::find().all(&db.conn).await.unwrap().len(),
+        0
+    );
+}
+
+#[tokio::test]
+async fn concurrent_index_runs_both_succeed_and_leave_one_clean_index() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    const N: usize = 300;
+    for i in 0..N {
+        // Written directly: refreshing the indexes 300 times would be slow.
+        std::fs::write(
+            dir.path().join(format!("c{i}.md")),
+            format!(
+                "---\ntype: Concept\ntitle: C{i}\nrelations:\n  - {{ predicate: needs, object: /c{}.md }}\n---\nB\n",
+                (i + 1) % N
+            ),
+        )
+        .unwrap();
+    }
+    lelastslice_server::concepts::bundle::write_indexes(dir.path()).unwrap();
+    for round in 0..4 {
+        let (a, b, c, d) = tokio::join!(
+            index_bundle(&db.conn, dir.path(), "a"),
+            index_bundle(&db.conn, dir.path(), "b"),
+            index_bundle(&db.conn, dir.path(), "c"),
+            index_bundle(&db.conn, dir.path(), "d")
+        );
+        for r in [&a, &b, &c, &d] {
+            assert!(r.is_ok(), "round {round}: {r:?}");
+        }
+        assert_eq!(
+            concept::Entity::find().all(&db.conn).await.unwrap().len(),
+            N
+        );
+        assert_eq!(
+            concept_link::Entity::find()
+                .all(&db.conn)
+                .await
+                .unwrap()
+                .len(),
+            N
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_bundle_without_index_files_is_refused_by_the_indexer() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    bundle(dir.path());
+    std::fs::remove_file(dir.path().join("index.md")).unwrap();
+    let err = index_bundle(&db.conn, dir.path(), "r").await.unwrap_err();
+    assert!(err.to_string().contains("index.md"), "{err}");
+}
