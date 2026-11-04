@@ -1,10 +1,6 @@
 import { expect, test as base, type Page } from '@playwright/test'
 import { campusCatalogue } from '../src/iso/campusFixture'
 
-// Every test runs against the server the config started, and fails on any
-// console error or uncaught page error.
-export type Renderer = 'svg' | 'canvas'
-
 export const PROVIDERS = [
   { id: 'email', enabled: true },
   { id: 'passkey', enabled: true },
@@ -12,16 +8,10 @@ export const PROVIDERS = [
   { id: 'apple', enabled: false },
 ]
 
-// The suite runs once per renderer (playwright.config.ts projects set `renderer`).
-export const test = base.extend<{ errors: string[]; renderer: Renderer }>({
-  renderer: ['svg', { option: true }] as never,
-  page: async ({ page, renderer }, use) => {
-    const go = page.goto.bind(page)
-    // The query goes before any #fragment, which must stay last (the confirm link carries its token there).
-    page.goto = (url, options) => {
-      const [path = '', hash] = url.split('#')
-      return go(`${path}${path.includes('?') ? '&' : '?'}renderer=${renderer}${hash === undefined ? '' : `#${hash}`}`, options)
-    }
+// Every test runs against the server the config started, and fails on any
+// console error or uncaught page error.
+export const test = base.extend<{ errors: string[] }>({
+  page: async ({ page }, use) => {
     // The header asks who is signed in on every page; unless a test says otherwise nobody is,
     // and the real API never gets asked.
     await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: { error: 'signed_out' } }))
@@ -66,18 +56,11 @@ export async function visit(page: Page, name: string) {
   await settled(page)
 }
 
-// How see-through a part of a building is (0 gone, 1 solid), whichever renderer
-// draws it: the SVG group's computed opacity, or the CSS variable the canvas
-// renderer's button for that part points at.
+// How see-through a part of a building is (0 gone, 1 solid): the SVG group's computed opacity.
 export async function fadeOpacity(page: Page, id: string): Promise<number> {
   return page.evaluate((id) => {
     const g = document.querySelector(`g[data-id="${id}"]`)
-    if (g) return Number(getComputedStyle(g).opacity)
-    const b = document.querySelector(`button[data-id="${id}"]`)
-    const [part, building] = (b?.getAttribute('data-fade') ?? '').split(':')
-    const root = b?.closest('[role="group"]')
-    const v = root ? getComputedStyle(root).getPropertyValue(`--${part === 'roof' ? 'roof' : 'wall'}-${building}`) : ''
-    return v === '' ? Number.NaN : Number(v)
+    return g ? Number(getComputedStyle(g).opacity) : Number.NaN
   }, id)
 }
 

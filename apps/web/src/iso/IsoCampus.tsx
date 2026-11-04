@@ -7,7 +7,6 @@ import { trailAt, trailTo } from './focus'
 import { buildCampusLayout } from './layout'
 import { targetCam, targetView } from './overlay'
 import { visibleLabels } from './labels'
-import { CanvasScene } from './canvas/CanvasScene'
 import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
 import { SvgDefs, SvgScene } from './svg/SvgScene'
 import { assemble, buildingPart, campusPart, channelPart, coursesOf, registrarPart, roadsPart, type Part } from './world'
@@ -38,11 +37,6 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
   openRef.current = onOpenWindow
   const ownStore = useSeasonStore()
   const store = seasonStore ?? ownStore
-  // ?renderer=svg|canvas picks the renderer; only SVG exists so far.
-  const renderer = useMemo(() => {
-    const r = new URLSearchParams(window.location.search).get('renderer')
-    return r === 'canvas' ? 'canvas' : 'svg'
-  }, [])
 
   // The world: static parts once, each course's channel part per season.
   const layout = useMemo(() => buildCampusLayout(catalogue), [catalogue])
@@ -77,7 +71,6 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
 
   const wrap = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
-  const cvRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<{ vw: number; vh: number } | null>(null)
   const [cam, setCam] = useState<Cam>({ cx: 0, cy: 0, s: 4 })
   const camRef = useRef(cam)
@@ -170,7 +163,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
   useEffect(() => () => window.clearTimeout(settle.current), [])
 
   useEffect(() => {
-    const svg = (svgRef.current ?? cvRef.current) as HTMLElement | null
+    const svg = svgRef.current
     if (!svg || !size) return
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
@@ -195,7 +188,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
   const drag = useRef<{ x: number; y: number; moved: number } | null>(null)
   const dragged = useRef(false)
 
-  // Drag to pan: the same handlers serve either renderer's root element.
+  // Drag to pan: the handlers sit on the map's root element.
   const pointer = {
     onPointerDown: (e: React.PointerEvent) => {
       drag.current = { x: e.clientX, y: e.clientY, moved: 0 }
@@ -267,7 +260,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
   const switchIndex = switching ? layout.buildings.findIndex((b) => b.id === switching) : -1
 
   return (
-    <div className="iso" data-renderer={renderer}>
+    <div className="iso">
       <div className="toolbar">
         <button type="button" onClick={() => flyTo(trail[trail.length - 2] ?? 'campus')} disabled={trail.length <= 1}>
           Back out
@@ -280,54 +273,32 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
       <div className="stage" ref={wrap}>
         {size && (
           <Profiler id="iso" onRender={(_id, phase, ms) => perf.current.commits.push({ phase, ms })}>
-            {renderer === 'canvas' ? (
-              <CanvasScene
-                world={world}
-                names={names}
-                cam={cam}
-                size={size}
-                open={open}
-                labels={labels}
-                selected={focus}
-                switchIndex={switchIndex}
-                onPick={onPick}
-                rootRef={cvRef}
-                rootProps={{
-                  'data-moving': moving ? 'true' : 'false',
-                  'data-focus': focus,
-                  'data-switch': switching ?? undefined,
-                  style: vars as React.CSSProperties,
-                  ...pointer,
-                }}
-              />
-            ) : (
-              <svg
-                ref={svgRef}
-                role="group"
-                aria-label="Campus map"
-                width={size.vw}
-                height={size.vh}
-                data-moving={moving ? 'true' : 'false'}
-                data-focus={focus}
-                {...(switching ? { 'data-switch': switching } : {})}
-                style={vars as React.CSSProperties}
-                {...pointer}
-              >
-                {switchIndex >= 0 && <style>{`.iso svg [data-ch="${switchIndex}"] { animation: ch-in 380ms steps(5) both; }`}</style>}
-                <SvgDefs items={world.items} s={cam.s} />
-                <rect width={size.vw} height={size.vh} style={{ fill: 'var(--paper)' }} />
-                <g transform={`translate(${n3(size.vw / 2 - cam.cx * cam.s)} ${n3(size.vh / 2 - cam.cy * cam.s)}) scale(${n3(cam.s)})`}>
-                  <SvgScene items={world.items} names={names} selected={focus} onPick={onPick} />
-                </g>
-                <g className="labels" aria-hidden="true">
-                  {labels.map((l) => (
-                    <text key={l.id} x={n3(l.x)} y={n3(l.y)} className={`lbl lbl-${l.level}${l.focus ? ' lbl-focus' : ''}`} textAnchor="middle">
-                      {l.text}
-                    </text>
-                  ))}
-                </g>
-              </svg>
-            )}
+            <svg
+              ref={svgRef}
+              role="group"
+              aria-label="Campus map"
+              width={size.vw}
+              height={size.vh}
+              data-moving={moving ? 'true' : 'false'}
+              data-focus={focus}
+              {...(switching ? { 'data-switch': switching } : {})}
+              style={vars as React.CSSProperties}
+              {...pointer}
+            >
+              {switchIndex >= 0 && <style>{`.iso svg [data-ch="${switchIndex}"] { animation: ch-in 380ms steps(5) both; }`}</style>}
+              <SvgDefs items={world.items} s={cam.s} />
+              <rect width={size.vw} height={size.vh} style={{ fill: 'var(--paper)' }} />
+              <g transform={`translate(${n3(size.vw / 2 - cam.cx * cam.s)} ${n3(size.vh / 2 - cam.cy * cam.s)}) scale(${n3(cam.s)})`}>
+                <SvgScene items={world.items} names={names} selected={focus} onPick={onPick} />
+              </g>
+              <g className="labels" aria-hidden="true">
+                {labels.map((l) => (
+                  <text key={l.id} x={n3(l.x)} y={n3(l.y)} className={`lbl lbl-${l.level}${l.focus ? ' lbl-focus' : ''}`} textAnchor="middle">
+                    {l.text}
+                  </text>
+                ))}
+              </g>
+            </svg>
           </Profiler>
         )}
         <div role="status" aria-label="Announcements" className="sr-only">

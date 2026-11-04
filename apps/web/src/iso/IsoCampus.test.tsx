@@ -66,6 +66,19 @@ describe('IsoCampus', () => {
     expect(btn('Prerequisite road: Algebra to Geometry')).toBeInTheDocument()
   })
 
+  it('draws the SVG campus whatever the URL asks: ?renderer=canvas is ignored', () => {
+    window.history.replaceState(null, '', '/?renderer=canvas')
+    try {
+      const { container } = mount()
+      expect(container.querySelector('canvas')).toBeNull()
+      expect(container.querySelectorAll('svg')).toHaveLength(1)
+      expect(container.querySelector('.iso')).not.toHaveAttribute('data-renderer')
+      expect(screen.getByRole('group', { name: 'Campus map' }).tagName.toLowerCase()).toBe('svg')
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
   it('wobbles by jittered paths: no SVG filter anywhere', () => {
     const { container } = mount()
     expect(container.querySelector('svg')).not.toBeNull()

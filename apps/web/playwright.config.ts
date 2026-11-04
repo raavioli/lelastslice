@@ -9,11 +9,7 @@ export default defineConfig({
   // CI also writes the HTML report (playwright-report/) that the e2e job uploads on failure.
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { viewport: { width: 1280, height: 800 } },
-  // The same suite under each renderer; the fixture appends ?renderer=<name>.
-  projects: (['svg', 'canvas'] as const).map((renderer) => ({
-    name: renderer,
-    use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, renderer },
-  })),
+  projects: [{ name: 'svg', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } }],
   webServer: {
     command: 'vite --host 127.0.0.1 --port 5190',
     env: { NO_COLOR: '1' },
