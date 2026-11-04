@@ -79,8 +79,8 @@ function Plane({ line }: { line: string }) {
         <circle cx="457" cy="69" r="4" fill="var(--cheese)" strokeWidth="2.5" />
       </g>
       <g data-testid="sky-banner" className="sky-text" textAnchor="middle" fill="var(--ink)">
-        <text x="146" y={b ? 62 : 74} fontSize="25">{b ? `${a} ` : a}</text>
-        {b && <text x="146" y="90" fontSize="25">{b}</text>}
+        <text x="146" y={b ? 62 : 74} fontSize="23">{b ? `${a} ` : a}</text>
+        {b && <text x="146" y="90" fontSize="23">{b}</text>}
       </g>
     </svg>
   )

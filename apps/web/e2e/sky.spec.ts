@@ -44,10 +44,11 @@ test('a click on a building under the plane still opens its window', async ({ pa
   await page.clock.runFor(7000)
   await expect(banner(page)).toBeAttached()
   const b = (await page.getByRole('button', { name: 'Course: Large Course', exact: true }).boundingBox())!
+  const stageTop = (await page.locator('.iso .stage').boundingBox())!.y
   const cx = b.x + b.width / 2
   const cy = b.y + b.height / 2
   // Park the plane right over the building.
-  await page.addStyleTag({ content: `.iso .sky-plane { animation: none !important; transform: none !important; left: ${cx - 150}px !important; top: ${cy - 60 - 60}px !important; }` })
+  await page.addStyleTag({ content: `.iso .sky-plane { animation: none !important; transform: none !important; left: ${cx - 150}px !important; top: ${cy - 60 - stageTop}px !important; }` })
   const plane = (await page.locator('.sky-plane').boundingBox())!
   expect(plane.x).toBeLessThan(cx)
   expect(plane.x + plane.width).toBeGreaterThan(cx)
@@ -74,4 +75,70 @@ test('reduced motion: no plane at all', async ({ page }) => {
   await page.clock.runFor(120000)
   await expect(page.getByTestId('sky-layer')).toHaveCount(0)
   await expect(banner(page)).toHaveCount(0)
+})
+
+test('a floating window stays above the plane: the plane flies under it', async ({ page }) => {
+  await page.goto('/')
+  await expect(map(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Course: Large Course', exact: true }).click()
+  const w = win(page, 'Course: Large Course')
+  await expect(w).toBeVisible()
+  await page.clock.runFor(7000)
+  await expect(banner(page)).toBeAttached()
+  const wb = (await w.boundingBox())!
+  const stageTop = (await page.locator('.iso .stage').boundingBox())!.y
+  const cx = wb.x + wb.width / 2
+  const cy = wb.y + wb.height / 2
+  // Park the plane right over the middle of the window.
+  await page.addStyleTag({ content: `.iso .sky-plane { animation: none !important; transform: none !important; left: ${cx - 150}px !important; top: ${cy - 60 - stageTop}px !important; }` })
+  const plane = (await page.locator('.sky-plane').boundingBox())!
+  expect(plane.x).toBeLessThan(cx)
+  expect(plane.x + plane.width).toBeGreaterThan(cx)
+  expect(plane.y).toBeLessThan(cy)
+  expect(plane.y + plane.height).toBeGreaterThan(cy)
+  // The plane ignores the pointer, so the hit test alone cannot see stacking: ask the browser which element
+  // paints on top among everything under that point, via a probe that is not pointer transparent.
+  const onTop = await page.evaluate(
+    ([x, y]) => {
+      const sky = document.querySelector('.sky-layer') as HTMLElement
+      const winEl = document.querySelector('.win') as HTMLElement
+      const planeEl = document.querySelector('.sky-plane') as HTMLElement
+      sky.style.pointerEvents = 'auto'
+      planeEl.style.pointerEvents = 'auto'
+      const top = document.elementFromPoint(x!, y!)
+      sky.style.pointerEvents = 'none'
+      planeEl.style.pointerEvents = 'none'
+      return { top: !!top?.closest('.win'), hit: top?.tagName, winZ: getComputedStyle(winEl).zIndex, skyZ: getComputedStyle(sky).zIndex }
+    },
+    [cx, cy],
+  )
+  expect(onTop, 'the window is painted above the plane').toMatchObject({ top: true })
+})
+
+test('every banner line fits inside the banner and sits centred on it', async ({ page }) => {
+  await page.goto('/')
+  await expect(map(page)).toBeVisible()
+  await page.clock.runFor(7000)
+  for (const line of TAGLINES) {
+    await expect(banner(page)).toHaveText(line)
+    const m = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('[data-testid="sky-banner"] text')] as SVGTextContentElement[]
+      const paper = document.querySelector('.sky-art path[fill="var(--paper-light)"]') as SVGGraphicsElement
+      const pb = paper.getBBox()
+      return {
+        paper: { x: pb.x, w: pb.width },
+        rows: rows.map((r) => {
+          const b = r.getBBox()
+          return { len: r.getComputedTextLength(), cx: b.x + b.width / 2 }
+        }),
+      }
+    })
+    // The paper has a notch on the left, so keep 20 units clear on each side.
+    for (const r of m.rows) {
+      expect(r.len, `"${line}" row width`).toBeLessThanOrEqual(m.paper.w - 40)
+      expect(Math.abs(r.cx - (m.paper.x + m.paper.w / 2)), `"${line}" row centre`).toBeLessThan(10)
+    }
+    await page.clock.runFor(12000)
+    await page.clock.runFor(33000)
+  }
 })

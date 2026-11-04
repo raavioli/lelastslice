@@ -6,16 +6,20 @@ import { CYCLE_MS, FIRST_PASS_MS, PASS_MS, SkyPlane } from './SkyPlane'
 
 let reduceMotion = false
 let hidden = false
+let listeners: (() => void)[] = []
 
 beforeEach(() => {
   reduceMotion = false
   hidden = false
+  listeners = []
   vi.useFakeTimers()
   vi.stubGlobal('matchMedia', (q: string) => ({
-    matches: q.includes('reduce') ? reduceMotion : false,
+    get matches() {
+      return q.includes('reduce') ? reduceMotion : false
+    },
     media: q,
-    addEventListener() {},
-    removeEventListener() {},
+    addEventListener: (_t: string, fn: () => void) => void listeners.push(fn),
+    removeEventListener: (_t: string, fn: () => void) => void (listeners = listeners.filter((l) => l !== fn)),
   }))
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
 })
@@ -109,5 +113,43 @@ describe('reduced motion', () => {
     expect(layer()).toBeNull()
     expect(banner()).toBeNull()
     expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('the sky plane cleans up and follows live changes', () => {
+  it('leaves no timer and no listener behind when it unmounts', () => {
+    const { unmount } = render(<SkyPlane />)
+    expect(vi.getTimerCount()).toBe(1)
+    expect(listeners.length).toBe(1)
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+    expect(listeners.length).toBe(0)
+  })
+
+  it('holds the animation while the tab is hidden and releases it when it is back', () => {
+    render(<SkyPlane />)
+    advance(FIRST_PASS_MS)
+    hidden = true
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    expect(layer()).toHaveAttribute('data-paused', 'true')
+    hidden = false
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    expect(layer()).toHaveAttribute('data-paused', 'false')
+  })
+
+  it('stops listening for the tab to hide once it unmounts', () => {
+    const spy = vi.spyOn(document, 'removeEventListener')
+    render(<SkyPlane />).unmount()
+    expect(spy).toHaveBeenCalledWith('visibilitychange', expect.any(Function))
+  })
+
+  it('drops the plane and its timer when reduced motion is switched on mid visit', () => {
+    render(<SkyPlane />)
+    advance(FIRST_PASS_MS)
+    expect(banner()).not.toBeNull()
+    reduceMotion = true
+    act(() => listeners.forEach((l) => l()))
+    expect(layer()).toBeNull()
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
