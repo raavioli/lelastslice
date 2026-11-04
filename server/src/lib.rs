@@ -15,6 +15,7 @@ pub mod auth;
 pub mod entities;
 pub mod mail;
 pub mod migration;
+pub mod payments;
 
 use entities::{course, course_prerequisite, episode, school, season};
 
@@ -444,12 +445,22 @@ async fn catalogue(State(db): State<DatabaseConnection>) -> Result<Json<Catalogu
 }
 
 /// Build the HTTP router around a database connection (a pool inside) and
-/// the sign in configuration.
+/// the sign in configuration, with no payment provider.
 pub fn app(db: DatabaseConnection, auth: auth::Auth) -> Router {
+    app_with_payments(db, auth, payments::Payments::default())
+}
+
+/// [`app`], taking webhooks from the given payment providers.
+pub fn app_with_payments(
+    db: DatabaseConnection,
+    auth: auth::Auth,
+    payments: payments::Payments,
+) -> Router {
     let router = Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/catalogue", get(catalogue))
         .with_state(db.clone())
-        .merge(auth::routes(db, auth.clone()));
+        .merge(auth::routes(db.clone(), auth.clone()))
+        .merge(payments::routes(db, payments));
     auth::protect(router, auth)
 }

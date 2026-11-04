@@ -128,8 +128,10 @@ under AFFiNE's MIT terms.
 - CSRF: every POST, PUT, PATCH and DELETE needs an `Origin` equal to
   `SITE_ORIGIN` and an `X-CSRF-Token` header equal to the readable
   `lls_csrf` cookie, which any response sets when the browser lacks it. The
-  only exception is Apple's callback, a cross site form POST, which the
-  OpenID Connect state, nonce and PKCE checks protect instead.
+  exceptions are Apple's callback, a cross site form POST, which the
+  OpenID Connect state, nonce and PKCE checks protect instead, and POSTs
+  to payment provider webhooks under `/api/payments/webhook/`, which the
+  provider's signature protects (docs/specs/payments.md).
 - Magic links: a random 32 byte token, stored as a hash, valid for 15
   minutes and once. The email links to the web app's confirm page with the
   token in the URL fragment (`/registrar/confirm#token=...`), so it never
