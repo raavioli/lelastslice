@@ -6,7 +6,7 @@ import { openness } from './fade'
 import { project, screenBounds, type Box3 } from './iso'
 import { buildCampusLayout } from './layout'
 import { AREAS, classroomFurniture, WHITEBOARD } from './interior'
-import { remoteFootprint, targetCam } from './overlay'
+import { targetCam } from './overlay'
 import { buildWorld, roadArrows } from './world'
 
 const EPS = 1e-6
@@ -56,7 +56,23 @@ describe('world targets', () => {
     const ta = world.targets.get(`${LARGE}/room/ta`)!
     expect(ta.name).toBe('TA: opening soon, Large Course')
     expect(ta.comingSoon).toBe(true)
+    expect(ta.opens).toEqual({ window: 'notes', ta: true })
     expect(ta.announce).toBe('TA room, Large Course: coming soon')
+  })
+
+  it('opens the Course window from the course building and from each desk folder, at its episode', () => {
+    expect(world.targets.get(LARGE)!.opens).toEqual({ window: 'course' })
+    const sheet = world.targets.get(`${LARGE}/desks/s1/s1-e4/sheet`)!
+    const cards = world.targets.get(`${LARGE}/desks/s1/s1-e4/cards`)!
+    expect(sheet.opens).toEqual({ window: 'course', episode: 's1-e4' })
+    expect(cards.opens).toEqual({ window: 'course', episode: 's1-e4' })
+    expect(world.targets.get(`${LARGE}/lecture/s1/s1-e4`)!.opens).toBeUndefined()
+  })
+
+  it('draws the episode number on each desk folder', () => {
+    const texts = (id: string) => world.items.find((i) => i.id === id)!.shapes.flatMap((s) => (s.kind === 'text' ? [s.text] : []))
+    expect(texts(`${LARGE}/desks/s1/s1-e4/sheet`)).toContain('Ep 4')
+    expect(texts(`${LARGE}/desks/s1/s1-e4/cards`)).toContain('Ep 4')
   })
 
   it('names the parts of the classroom, the lecture screen by the tuned season', () => {
@@ -67,7 +83,7 @@ describe('world targets', () => {
     expect(t(world, 'desks').name).toBe('Desks, Large Course')
     expect(t(world, 'teacher').name).toBe("Teacher's desk: tests, Large Course")
     expect(t(world, 'whiteboard').name).toBe('Whiteboard: your notes, bookmarks and reminders, Large Course')
-    expect(t(world, 'whiteboard').panel).toBe('whiteboard')
+    expect(t(world, 'whiteboard').opens).toEqual({ window: 'notes' })
     expect(t(tuned, `teacher`).name).toBe("Teacher's desk: tests, Large Course")
     expect(tuned.targets.get(`${LARGE}/teacher/test/s3`)?.parent).toBe(`${LARGE}/room/teacher`)
     expect(tuned.targets.get(`${LARGE}/teacher/final`)?.parent).toBe(`${LARGE}/room/teacher`)
@@ -112,7 +128,7 @@ describe('world targets', () => {
     const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 2 }, campusDone)
     const names = [...tuned.targets.values()].map((t) => t.name)
     expect(names).toContain('Lecture: S3 E1, Large Course')
-    expect(names).toContain('Cheat sheet: S3 E9, Large Course')
+    expect(names).toContain('Cheat sheet: Ep 9, Season 3, Large Course')
     expect(names.some((n) => n.startsWith('Lecture: S1 '))).toBe(true) // other courses stay on season 1
     expect(names.some((n) => n.includes('S1') && n.endsWith('Large Course'))).toBe(false)
   })
@@ -154,18 +170,16 @@ describe('the classroom at the course frame', () => {
   const facePoints = (at: number, u0: number, u1: number, z0: number, z1: number) =>
     [0.15, 0.5, 0.85].flatMap((fu) => [0.2, 0.5, 0.8].map((fz): [number, number, number] => [ix + at, iy + u0 + (u1 - u0) * fu, FZ + z0 + (z1 - z0) * fz]))
 
-  // Every point is on screen, clear of the remote, and clicking it picks `want`.
+  // Every point is on screen and clicking it picks `want`.
   function check(w: typeof world, vw: number, vh: number, want: string, points: [number, number, number][]) {
     const cam = targetCam(w.targets.get(LARGE)!, vw, vh)
     const open = w.buildings.map((q) => openness(q.box, cam, vw, vh))
-    const r = remoteFootprint(vw, vh)
     const bad: string[] = []
     for (const [x, y, z] of points) {
       const p = project(x, y, z)
       const px = (p.x - cam.cx) * cam.s + vw / 2
       const py = (p.y - cam.cy) * cam.s + vh / 2
       if (!(px > 0 && px < vw && py > 0 && py < vh)) bad.push(`${want} at ${px},${py} off screen`)
-      if (px >= r.x0 && py >= r.y0) bad.push(`${want} at ${px},${py} under the remote`)
       const got = pickAt(w.items, cam, vw, vh, px, py, open)
       if (got !== want) bad.push(`${want} at ${px},${py} picks ${got}`)
     }
@@ -174,7 +188,7 @@ describe('the classroom at the course frame', () => {
   }
 
   for (const [name, vw, vh] of SIZES) {
-    it(`shows the season test and the final exam in plain sight, clickable and clear of the remote (${name})`, () => {
+    it(`shows the season test and the final exam in plain sight, clickable (${name})`, () => {
       for (const [w, s] of [
         [world, 's1'],
         [tuned, 's7'],
@@ -187,7 +201,7 @@ describe('the classroom at the course frame', () => {
       }
     })
 
-    it(`keeps the TA cubicle in sight, clickable, unobscured and clear of the remote (${name})`, () => {
+    it(`keeps the TA cubicle in sight, clickable, unobscured (${name})`, () => {
       const ta = `${LARGE}/room/ta`
       expect(world.items.filter((i) => i.hit === ta && i.primary)).toHaveLength(1)
       expect(world.items.filter((i) => i.hit === ta).length).toBeGreaterThan(4)

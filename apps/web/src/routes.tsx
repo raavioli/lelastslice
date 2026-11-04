@@ -2,8 +2,9 @@ import type { RouteObject } from 'react-router'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { Layout } from './AppLayout'
 import { ErrorPage, NotFound, RootError } from './pages'
-import { ConfirmPage } from './ConfirmPage'
-import { RegistrarPage } from './RegistrarPage'
+
+// The campus component draws everything for these addresses; the child routes only claim the paths.
+const NoPage = () => null
 
 /**
  * Data mode routes. A pathless child route carries the errorElement so a
@@ -20,10 +21,13 @@ export function makeRoutes(extra: RouteObject[] = []): RouteObject[] {
         {
           errorElement: <ErrorPage />,
           children: [
-            { index: true, Component: LiveCampus },
+            // The campus and its windows: one component serves every address
+            // that opens a window, so the campus stays mounted between them.
+            {
+              Component: LiveCampus,
+              children: ['', 'registrar', 'registrar/confirm', 'notes', 'course/:school/:course'].map((path) => (path === '' ? { index: true, Component: NoPage } : { path, Component: NoPage })),
+            },
             { path: 'demo', Component: DemoCampus },
-            { path: 'registrar', Component: RegistrarPage },
-            { path: 'registrar/confirm', Component: ConfirmPage },
             ...extra,
             { path: '*', Component: NotFound },
           ],

@@ -3,7 +3,6 @@ import { campusCatalogue, campusDone } from '../src/iso/campusFixture'
 import { frameCam } from '../src/iso/camera'
 import { project } from '../src/iso/iso'
 import { buildCampusLayout, WALL_H } from '../src/iso/layout'
-import { remoteFootprint } from '../src/iso/overlay'
 import { buildWorld } from '../src/iso/world'
 import { expect, map, PROVIDERS, settled, test } from './fixtures'
 
@@ -37,7 +36,7 @@ test.describe('the Registrar building', () => {
   })
 
   for (const [w, h] of [[1280, 800], [390, 844]] as const) {
-    test(`${w}x${h}: it is on the campus frame, not under the remote, and a click on its roof opens the desk`, async ({ page }) => {
+    test(`${w}x${h}: it is on the campus frame and a click on its roof opens the desk`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h })
       await page.goto('/demo')
       await expect(map(page)).toBeVisible()
@@ -50,8 +49,6 @@ test.describe('the Registrar building', () => {
       const x = (p.x - campusCam.cx) * campusCam.s + stage.width / 2
       const y = (p.y - campusCam.cy) * campusCam.s + stage.height / 2
       expect(x > 0 && x < stage.width && y > 0 && y < stage.height, 'on screen').toBe(true)
-      const r = remoteFootprint(stage.width, stage.height)
-      expect(x < r.x0 || y < r.y0, 'not under the remote').toBe(true)
       await page.mouse.click(stage.x + x, stage.y + y)
       await expect(page).toHaveURL(/\/registrar$/)
     })

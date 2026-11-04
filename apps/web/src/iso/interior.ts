@@ -36,6 +36,8 @@ export type Prop = {
   title: string
   name: string // accessible name
   episode?: string // episode id: school/course/season/episode
+  slug?: string // the episode's own slug, for the Course window
+  label?: string // text drawn on the prop: a desk folder's "Ep 3"
   done: boolean
   box: Box3 // interior coordinates; z = 0 is the floor
 }
@@ -101,6 +103,8 @@ export function classroomFurniture(): Furniture[] {
 }
 
 const DESK_W = 2.2
+const FOLDER_W = 0.92
+const FOLDER_GAP = (DESK_W - 2 * FOLDER_W) / 3 // between and around the two folders
 const DESK_D = 1.0
 export const DESK_H = 0.78
 const CHAIR_W = 0.7
@@ -144,6 +148,7 @@ export function seasonProps(courseId: string, course: Course, season: number, do
   const out: Prop[] = []
   const epId = (slug: string) => `${courseId}/${s.slug}/${slug}`
   const named = (what: string, title: string, d: boolean) => `${what}: ${title}, ${course.title}${d ? ', done' : ''}`
+  const folderName = (what: string, n: number, d: boolean) => `${what}: Ep ${n}, ${s.title}, ${course.title}${d ? ', done' : ''}`
 
   // The lecture screen: one slide per lecture on its face.
   {
@@ -172,15 +177,19 @@ export function seasonProps(courseId: string, course: Course, season: number, do
     })
   }
 
-  // Each desk: the cheat sheet lying on the left, the flash card box on the right.
+  // Each desk: two labelled folders lying side by side, the cheat sheet on
+  // the left and the flash cards on the right, each marked "Ep n" (the
+  // episode's number within its season).
   const desks = deskLayout(n)
   eps.forEach((e, i) => {
     const id = epId(e.slug)
     const d = done.has(id)
     const k = desks[i]!.desk
     const base = `${courseId}/desks/${s.slug}/${e.slug}`
-    out.push({ id: `${base}/sheet`, area: 'desks', kind: 'sheet', title: e.title, name: named('Cheat sheet', e.title, d), episode: id, done: d, box: box(k.x + 0.25, k.y + 0.22, DESK_H, 0.7, 0.56, 0.01) })
-    out.push({ id: `${base}/cards`, area: 'desks', kind: 'cards', title: e.title, name: named('Flash cards', e.title, d), episode: id, done: d, box: box(k.x + 1.35, k.y + 0.28, DESK_H, 0.6, 0.42, 0.32) })
+    const label = `Ep ${i + 1}`
+    const common = { area: 'desks' as const, title: e.title, episode: id, slug: e.slug, label, done: d }
+    out.push({ ...common, id: `${base}/sheet`, kind: 'sheet', name: folderName('Cheat sheet', i + 1, d), box: box(k.x + FOLDER_GAP, k.y + 0.14, DESK_H, FOLDER_W, 0.72, 0.05) })
+    out.push({ ...common, id: `${base}/cards`, kind: 'cards', name: folderName('Flash cards', i + 1, d), box: box(k.x + 2 * FOLDER_GAP + FOLDER_W, k.y + 0.14, DESK_H, FOLDER_W, 0.72, 0.05) })
   })
 
   // The teacher's desk: the season test and the course's final exam.

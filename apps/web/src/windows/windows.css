@@ -1,0 +1,75 @@
+/* Floating windows over the campus. Colours, strokes and fonts come from
+   design/tokens.css; the Paper card gives the sketchy border. */
+.site-main { position: relative; }
+.win-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.win { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; flex-direction: column; min-width: 0; font-size: 1rem; line-height: 1.3; }
+.win[hidden] { display: none; }
+.win:focus { outline: none; }
+.win:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.win-paper { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: var(--space-2) var(--space-3) var(--space-3); }
+.win:not(.win-front) .win-bar h2 { opacity: 0.65; }
+.win-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) 0 var(--space-2); cursor: grab; touch-action: none; user-select: none; }
+.win-fixed .win-bar { cursor: default; }
+.win-bar h2 { margin: 0; font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-buttons { display: flex; gap: var(--space-2); }
+.sketch-button.win-btn { font-size: 1rem; padding: 0 var(--space-2); min-width: 32px; min-height: 28px; }
+.win-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-1) var(--space-1) var(--space-2); border-top: var(--stroke) dashed var(--ink); }
+.win-body .page { max-width: none; margin: var(--space-3) 0 0; padding: 0; }
+.win-body .page .paper { padding: var(--space-3) var(--space-3) var(--space-2); }
+.win-body .page .paper::before { box-shadow: none; }
+.win-body h1 { font-size: 1.7rem; }
+.win-sub { color: var(--ink-soft); margin: 0 0 var(--space-2); }
+.win-empty { padding: var(--space-3); }
+.win-heading { font-size: 1.7rem; margin: var(--space-2) 0 0; }
+.win-body h3, .win-body h4 { font-family: var(--font-display); font-weight: 400; margin: var(--space-3) 0 var(--space-1); }
+.win-body h4 { font-size: 1.2rem; }
+
+/* Edges and corners to resize from. */
+.win-grip { position: absolute; touch-action: none; }
+.win-grip-n, .win-grip-s { left: 12px; right: 12px; height: 10px; cursor: ns-resize; }
+.win-grip-e, .win-grip-w { top: 12px; bottom: 12px; width: 10px; cursor: ew-resize; }
+.win-grip-n { top: -4px; } .win-grip-s { bottom: -4px; } .win-grip-e { right: -4px; } .win-grip-w { left: -4px; }
+.win-grip-ne, .win-grip-nw, .win-grip-se, .win-grip-sw { width: 18px; height: 18px; }
+.win-grip-ne { top: -5px; right: -5px; cursor: nesw-resize; } .win-grip-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.win-grip-nw { top: -5px; left: -5px; cursor: nwse-resize; } .win-grip-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+.win-grip-se::after { content: ''; position: absolute; right: 7px; bottom: 7px; width: 9px; height: 9px; border-right: var(--stroke) solid var(--ink-soft); border-bottom: var(--stroke) solid var(--ink-soft); }
+
+/* Tray of minimised windows and the phone tab bar. */
+.win-tray { position: absolute; left: var(--space-3); bottom: var(--space-3); display: flex; gap: var(--space-2); pointer-events: auto; z-index: 9000; }
+.win-tabs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: var(--space-2); align-items: center; padding: 0 var(--space-2); overflow-x: auto; pointer-events: auto; z-index: 9000; background: var(--paper-light); border-top: var(--stroke) solid var(--ink); box-sizing: border-box; }
+.sketch-button.win-tab { font-size: 1rem; padding: 2px var(--space-3); white-space: nowrap; }
+.win-tabs .win-tab[aria-current='true']::before, .win-tray .win-tab:hover::before { background: var(--cheese); }
+
+/* Course window */
+.seasons, .episodes, .parts { list-style: none; margin: 0; padding: 0; }
+.seasons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.season-pick { font: inherit; font-family: var(--font-display); color: var(--ink); background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); padding: 2px var(--space-3); cursor: pointer; }
+.season-pick[aria-pressed='true'] { background: var(--cheese); box-shadow: var(--shadow-paper); }
+.season-pick:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.episodes > li { padding: var(--space-2) var(--space-2); margin-bottom: var(--space-2); border: var(--stroke) dashed var(--ink-soft); border-radius: var(--radius-sm); }
+.episodes > li.episode-mark { background: var(--cheese); border-style: solid; border-color: var(--ink); }
+.parts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-1); }
+.soon { font-style: normal; color: var(--ink-soft); font-size: 0.9rem; }
+
+/* Notes window */
+.notes-win { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); align-items: start; }
+.notes-section { margin-bottom: var(--space-2); }
+.notes-section ul { margin: 0 0 var(--space-2); padding-left: 1.2em; }
+.notes-section form, .ta-panel { display: grid; gap: var(--space-1); }
+.notes-section label, .ta-panel label, .notes-course { display: grid; gap: 2px; font-family: var(--font-display); }
+.notes-course { display: block; margin-bottom: var(--space-2); }
+.notes-win input, .notes-win textarea, .notes-win select { font: inherit; color: var(--ink); background: var(--paper); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); }
+.notes-win input:focus-visible, .notes-win textarea:focus-visible, .notes-win select:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.notes-win .sketch-button { justify-self: start; }
+.row-remove { font: inherit; font-size: 0.9rem; background: none; border: none; color: var(--tomato); text-decoration: underline; cursor: pointer; padding: 0; }
+.ta-panel { padding: var(--space-3); background: var(--dough-tint); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }
+.ta-panel:focus { outline: none; }
+.ta-panel:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.ta-panel h3 { margin-top: 0; }
+.ta-soon { font-family: var(--font-display); font-size: 1.3rem; margin: 0; color: var(--tomato); }
+.ta-panel p { margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .win { animation: win-in 160ms ease-out both; }
+  @keyframes win-in { from { opacity: 0; } to { opacity: 1; } }
+}

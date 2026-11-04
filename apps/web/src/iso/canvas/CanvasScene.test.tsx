@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue, campusDone } from '../campusFixture'
 import { frameCam } from '../camera'
+import { createSeasonStore, type SeasonStore } from '../../seasonStore'
 import { IsoCampus } from '../IsoCampus'
 import { buildCampusLayout } from '../layout'
 import { buildWorld } from '../world'
@@ -46,9 +47,9 @@ const flush = () =>
     queue = []
     q.forEach((f) => f?.(performance.now()))
   })
-const mount = (renderer: 'svg' | 'canvas') => {
+const mount = (renderer: 'svg' | 'canvas', seasonStore?: SeasonStore) => {
   window.history.replaceState(null, '', `/?renderer=${renderer}`)
-  return render(<IsoCampus catalogue={campusCatalogue} done={campusDone} />)
+  return render(<IsoCampus catalogue={campusCatalogue} done={campusDone} seasonStore={seasonStore} />)
 }
 const map = () => screen.getByRole('group', { name: 'Campus map' })
 // Visit a course the way a keyboard user does.
@@ -130,7 +131,6 @@ describe('canvas renderer in IsoCampus', () => {
     b.focus()
     await user.keyboard('{Enter}')
     expect(crumbs()).toBe('Campus / AI Engineering / Large Course')
-    expect(screen.getByRole('group', { name: 'Seasons remote' })).toBeInTheDocument()
   })
 
   it('picks with hitTest when the canvas is clicked: the click lands on the building roof', () => {
@@ -156,13 +156,14 @@ describe('canvas renderer in IsoCampus', () => {
     expect(crumbs()).toBe('Campus')
   })
 
-  it('flickers the switched channel for its 400 ms, redrawing while it lasts, unless motion is reduced', async () => {
+  it('flickers the switched classroom for its 400 ms, redrawing while it lasts, unless motion is reduced', async () => {
     const user = userEvent.setup()
-    mount('canvas')
+    const store = createSeasonStore()
+    mount('canvas', store)
     await visit(user)
     reduceMotion = false
     flush()
-    await user.click(screen.getByRole('button', { name: 'Channel up' }))
+    act(() => store.set('ai-engineering/large-course', 1))
     expect(map().getAttribute('data-switch')).toBe('ai-engineering/large-course')
     expect(queue.filter(Boolean).length).toBeGreaterThan(0)
     await act(async () => {

@@ -68,6 +68,30 @@ describe('the classroom', () => {
   })
 })
 
+describe('the desk folders', () => {
+  it('labels each desk folder with its number in the season, and tells the window which episode to scroll to', () => {
+    const props = seasonProps('x/c', withEpisodes(5), 0, new Set())
+    const folders = props.filter((p) => p.kind === 'sheet' || p.kind === 'cards')
+    expect(folders).toHaveLength(10)
+    for (const p of folders) expect(p.label, p.id).toBe(`Ep ${/e(\d+)$/.exec(p.episode!)![1]}`)
+  })
+
+  it('numbers the episodes within their own season, not across the course', () => {
+    const props = seasonProps(LARGE, large, 3, new Set())
+    const sheets = props.filter((p) => p.kind === 'sheet')
+    expect(sheets[0]!.name).toBe(`Cheat sheet: Ep 1, ${large.seasons[3]!.title}, Large Course`)
+    expect(sheets[sheets.length - 1]!.label).toBe(`Ep ${large.seasons[3]!.episodes.length}`)
+  })
+
+  it('makes each folder big enough to read at room zoom, and the two side by side on the desk', () => {
+    const props = seasonProps('x/c', withEpisodes(4), 0, new Set())
+    for (const p of props.filter((q) => q.kind === 'sheet' || q.kind === 'cards')) {
+      expect(p.box.w, p.id).toBeGreaterThanOrEqual(0.85)
+      expect(p.box.d, p.id).toBeGreaterThanOrEqual(0.6)
+    }
+  })
+})
+
 describe('the desks', () => {
   for (const n of SIZES) {
     it(`sets one desk per episode, each carrying its own cheat sheet and flash cards (${n} episodes)`, () => {
@@ -80,8 +104,8 @@ describe('the desks', () => {
       const want = c.seasons[0]!.episodes.map((e) => `x/c/s1/${e.slug}`)
       expect(sheets.map((p) => p.episode)).toEqual(want)
       expect(cards.map((p) => p.episode)).toEqual(want)
-      expect(sheets.map((p) => p.name)).toEqual(c.seasons[0]!.episodes.map((e) => `Cheat sheet: ${e.title}, C`))
-      expect(cards.map((p) => p.name)).toEqual(c.seasons[0]!.episodes.map((e) => `Flash cards: ${e.title}, C`))
+      expect(sheets.map((p) => p.name)).toEqual(c.seasons[0]!.episodes.map((_, i) => `Cheat sheet: Ep ${i + 1}, Season 1, C`))
+      expect(cards.map((p) => p.name)).toEqual(c.seasons[0]!.episodes.map((_, i) => `Flash cards: Ep ${i + 1}, Season 1, C`))
       desks.forEach((d, i) => {
         expect(onTop(sheets[i]!.box, d.desk), `sheet ${i + 1} on desk ${i + 1}`).toBe(true)
         expect(onTop(cards[i]!.box, d.desk), `cards ${i + 1} on desk ${i + 1}`).toBe(true)
@@ -152,7 +176,7 @@ describe('the desks', () => {
 
   it('marks every target of a finished episode done', () => {
     const props = seasonProps(LARGE, large, 0, new Set([`${LARGE}/s1/s1-e2`]))
-    expect(props.filter((p) => p.done).map((p) => p.name)).toEqual(['Lecture: S1 E2, Large Course, done', 'Cheat sheet: S1 E2, Large Course, done', 'Flash cards: S1 E2, Large Course, done'])
+    expect(props.filter((p) => p.done).map((p) => p.name)).toEqual(['Lecture: S1 E2, Large Course, done', 'Cheat sheet: Ep 2, Season 1, Large Course, done', 'Flash cards: Ep 2, Season 1, Large Course, done'])
     const names = props.map((p) => p.name)
     expect(new Set(names).size).toBe(names.length)
   })
