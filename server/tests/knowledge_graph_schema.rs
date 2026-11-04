@@ -1,0 +1,192 @@
+//! The knowledge graph migration: the five ERD tables, the seeded trust
+//! tiers, the full text search column and its GIN index. Checked against
+//! information_schema, pg_indexes and by inserting rows the constraints must
+//! refuse.
+
+mod common;
+
+use common::TestDb;
+use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
+
+async fn rows(db: &DatabaseConnection, sql: &str, cols: &[&str]) -> Vec<Vec<String>> {
+    db.query_all_raw(Statement::from_string(
+        db.get_database_backend(),
+        sql.to_owned(),
+    ))
+    .await
+    .unwrap()
+    .iter()
+    .map(|r| cols.iter().map(|c| r.try_get("", c).unwrap()).collect())
+    .collect()
+}
+
+fn strs(rows: &[&[&str]]) -> Vec<Vec<String>> {
+    rows.iter()
+        .map(|r| r.iter().map(|s| s.to_string()).collect())
+        .collect()
+}
+
+const TABLES: &str = "('trust_tier','concept','concept_link','concept_episode','concept_citation')";
+
+#[tokio::test]
+async fn migration_creates_the_columns() {
+    let db = TestDb::migrated().await;
+    let got = rows(
+        &db.conn,
+        &format!(
+            "SELECT table_name::text AS t, column_name::text AS c, data_type::text AS d, \
+             is_nullable::text AS n FROM information_schema.columns \
+             WHERE table_schema = 'public' AND table_name IN {TABLES} ORDER BY 1, 2"
+        ),
+        &["t", "c", "d", "n"],
+    )
+    .await;
+    let want = strs(&[
+        &["concept", "body", "text", "NO"],
+        &["concept", "bundle_rev", "text", "NO"],
+        &["concept", "content_hash", "text", "NO"],
+        &["concept", "embedding", "ARRAY", "YES"],
+        &["concept", "id", "text", "NO"],
+        &["concept", "search", "tsvector", "YES"],
+        &["concept", "slug", "text", "NO"],
+        &["concept", "stale_reason", "text", "YES"],
+        &["concept", "status", "text", "NO"],
+        &["concept", "superseded_by", "text", "YES"],
+        &["concept", "title", "text", "NO"],
+        &["concept", "trust_tier", "text", "NO"],
+        &["concept", "type", "text", "NO"],
+        &["concept_citation", "concept_id", "text", "NO"],
+        &["concept_citation", "course_slug", "text", "YES"],
+        &["concept_citation", "episode_slug", "text", "YES"],
+        &["concept_citation", "fact_id", "text", "YES"],
+        &["concept_citation", "n", "integer", "NO"],
+        &["concept_citation", "source_id", "text", "YES"],
+        &["concept_citation", "title", "text", "NO"],
+        &["concept_citation", "url", "text", "NO"],
+        &["concept_episode", "concept_id", "text", "NO"],
+        &["concept_episode", "course_slug", "text", "NO"],
+        &["concept_episode", "episode_slug", "text", "NO"],
+        &["concept_episode", "relation", "text", "NO"],
+        &["concept_link", "from_id", "text", "NO"],
+        &["concept_link", "predicate", "text", "NO"],
+        &["concept_link", "resolved", "boolean", "NO"],
+        &["concept_link", "to_id", "text", "NO"],
+        &["trust_tier", "meaning", "text", "NO"],
+        &["trust_tier", "rank", "integer", "NO"],
+        &["trust_tier", "tier", "text", "NO"],
+    ]);
+    assert_eq!(got, want);
+}
+
+#[tokio::test]
+async fn the_trust_tiers_are_seeded_in_order() {
+    let db = TestDb::migrated().await;
+    let got = rows(
+        &db.conn,
+        "SELECT tier, rank::text AS rank FROM trust_tier ORDER BY rank",
+        &["tier", "rank"],
+    )
+    .await;
+    assert_eq!(
+        got,
+        strs(&[
+            &["human-reviewed", "0"],
+            &["machine-confirmed", "1"],
+            &["unverified", "2"],
+        ])
+    );
+}
+
+#[tokio::test]
+async fn the_search_column_is_generated_and_gin_indexed() {
+    let db = TestDb::migrated().await;
+    db.conn
+        .execute_unprepared(
+            "INSERT INTO concept (id, type, title, body, trust_tier, status, bundle_rev, content_hash) \
+             VALUES ('softmax', 'Concept', 'Softmax', 'Turns scores into probabilities.', \
+             'unverified', 'current', 'r', 'h')",
+        )
+        .await
+        .unwrap();
+    let got = rows(
+        &db.conn,
+        "SELECT id FROM concept WHERE search @@ websearch_to_tsquery('english', 'probability')",
+        &["id"],
+    )
+    .await;
+    assert_eq!(got, strs(&[&["softmax"]]));
+    let idx = rows(
+        &db.conn,
+        "SELECT indexdef FROM pg_indexes WHERE tablename = 'concept' AND indexdef LIKE '%gin%'",
+        &["indexdef"],
+    )
+    .await;
+    assert_eq!(idx.len(), 1, "{idx:?}");
+    assert!(idx[0][0].contains("(search)"), "{idx:?}");
+}
+
+#[tokio::test]
+async fn the_slug_is_the_last_path_segment_and_unique_across_folders() {
+    let db = TestDb::migrated().await;
+    let insert = |id: &str| {
+        format!(
+            "INSERT INTO concept (id, type, title, body, trust_tier, status, bundle_rev, \
+             content_hash) VALUES ('{id}', 'Concept', 'T', '', 'unverified', 'current', 'r', 'h')"
+        )
+    };
+    db.conn
+        .execute_unprepared(&insert("language-models/softmax"))
+        .await
+        .unwrap();
+    let got = rows(&db.conn, "SELECT slug FROM concept", &["slug"]).await;
+    assert_eq!(got, strs(&[&["softmax"]]));
+    // The same slug in another folder is refused; a different one is not.
+    assert!(
+        db.conn
+            .execute_unprepared(&insert("statistics/softmax"))
+            .await
+            .is_err()
+    );
+    db.conn
+        .execute_unprepared(&insert("statistics/logit"))
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
+async fn constraints_refuse_bad_rows() {
+    let db = TestDb::migrated().await;
+    let insert = |tier: &str, status: &str, sup: &str| {
+        format!(
+            "INSERT INTO concept (id, type, title, body, trust_tier, status, superseded_by, \
+             bundle_rev, content_hash) VALUES ('a', 'Concept', 'A', '', '{tier}', '{status}', \
+             {sup}, 'r', 'h')"
+        )
+    };
+    // An unknown trust tier, an unknown status and a successor that does not
+    // exist are all refused.
+    assert!(
+        db.conn
+            .execute_unprepared(&insert("nonsense", "current", "NULL"))
+            .await
+            .is_err()
+    );
+    assert!(
+        db.conn
+            .execute_unprepared(&insert("unverified", "weird", "NULL"))
+            .await
+            .is_err()
+    );
+    assert!(
+        db.conn
+            .execute_unprepared(&insert("unverified", "superseded", "'ghost'"))
+            .await
+            .is_err()
+    );
+    // The same good row is accepted, so the refusals above were the
+    // constraints and not a typo in the statement.
+    db.conn
+        .execute_unprepared(&insert("unverified", "current", "NULL"))
+        .await
+        .unwrap();
+}

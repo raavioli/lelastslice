@@ -36,6 +36,7 @@ server/                   Rust: axum API, yrs sync, SeaORM with Postgres
 packages/course-format    the course contract: JSON schemas, validator, tests
 packages/studio           the drafting pipeline
 courses/<slug>            one course: plan, story guide, rules, episodes
+concepts/<subject>        the campus wide concept bundle (OKF), by subject
 brand/                    the Le Last Slice kit (to be reworked)
 deploy/                   Dockerfiles, local compose; Kubernetes later
 docs/
@@ -163,6 +164,31 @@ under AFFiNE's MIT terms.
 | axum-extra 0.12.6, cookie 0.18.2 | cookies | MIT; MIT OR Apache-2.0 |
 | getrandom, sha2, base64, uuid, chrono, url | tokens, hashes, ids, times | MIT OR Apache-2.0 |
 | Mailpit 1.33.0 (local only) | catches email | MIT |
+
+### The knowledge graph
+
+Spec: [specs/knowledge-graph.md](specs/knowledge-graph.md). Tables in
+[the ERD](erd.md).
+
+- One OKF concept bundle for the whole campus lives in `concepts/` at the
+  repo root, grouped by subject (14 folders today, for example
+  `concepts/calculus/jacobian.md`). A concept exists once; courses point at
+  it by slug, and the course structure stays in `courses/<slug>/`. The
+  bundle on disk is the source of truth.
+- The Postgres tables `concept`, `concept_link`, `concept_episode`,
+  `concept_citation` and `trust_tier` (migration
+  `m20261105_000004_knowledge_graph`) are an index of the bundle, rebuilt
+  by the indexer and never edited in the database.
+- Indexer: `lelastslice-server concepts index` rebuilds the tables in one
+  transaction; `concepts check` validates the bundle with no database;
+  `concepts reindex` writes the `index.md` file every folder needs.
+- Search: `GET /api/concepts/search?q=...` is read only. Full text seeds
+  plus exact title match, a 2 hop walk over links, weighted by trust tier
+  and status, each result carrying its citations.
+- Embeddings are undecided: no model is chosen and pgvector is not added
+  (the stock `postgres:18` image lacks it). The `embedding` column is
+  `real[]` and empty, and a seam in the search code takes a scorer later.
+- Crates added: serde_yaml_ng 0.10 (MIT), for the frontmatter.
 
 ## Shipping
 

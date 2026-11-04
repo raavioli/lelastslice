@@ -12,6 +12,7 @@ use sea_orm::{DatabaseConnection, QueryOrder, Set, TransactionTrait};
 use serde::{Deserialize, Serialize};
 
 pub mod auth;
+pub mod concepts;
 pub mod entities;
 pub mod mail;
 pub mod migration;
@@ -460,6 +461,7 @@ pub fn app_with_payments(
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/catalogue", get(catalogue))
         .with_state(db.clone())
+        .merge(concepts::routes(db.clone()))
         .merge(auth::routes(db.clone(), auth.clone()))
         .merge(payments::routes(db, payments));
     auth::protect(router, auth)
