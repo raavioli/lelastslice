@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:campus",
+  "title": "campus.json: the schools, their place on the campus map and the order of their courses",
+  "type": "object",
+  "properties": {
+    "formatVersion": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/formatVersion" },
+    "schools": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/school" },
+      "minItems": 1
+    }
+  },
+  "required": ["formatVersion", "schools"],
+  "additionalProperties": false,
+  "$defs": {
+    "school": {
+      "type": "object",
+      "properties": {
+        "slug": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug" },
+        "title": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" },
+        "place": { "$ref": "#/$defs/place" },
+        "courses": {
+          "description": "Course slugs in the order the school shows them.",
+          "type": "array",
+          "items": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug" }
+        }
+      },
+      "required": ["slug", "title", "courses"],
+      "additionalProperties": false
+    },
+    "place": {
+      "description": "The school's rectangle on the campus plane, in campus units: one unit is one user unit of the campus map's SVG view box. x and y are the top left corner; y grows downwards.",
+      "type": "object",
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "w": { "type": "number", "exclusiveMinimum": 0 },
+        "h": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "required": ["x", "y", "w", "h"],
+      "additionalProperties": false
+    }
+  }
+}

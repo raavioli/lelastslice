@@ -1,0 +1,83 @@
+// TypeScript shapes of format 1. The JSON Schemas in ../schemas are the
+// source of truth; these types mirror them for code that reads a package
+// after validatePackage has passed it.
+
+export type Place = { x: number; y: number; w: number; h: number }
+export type School = { slug: string; title: string; place?: Place; courses: string[] }
+export type Campus = { formatVersion: number; schools: School[] }
+
+export type Source = {
+  id: string
+  title: string
+  kind: 'course-article' | 'primary-source'
+  url?: string
+  citation?: string
+}
+export type Episode = { slug: string; title: string; sources: Source[] }
+export type Season = { slug: string; title: string; episodes: Episode[] }
+export type Course = {
+  formatVersion: number
+  slug: string
+  title: string
+  school: string
+  seasons: Season[]
+}
+
+export type Fact = { id: string; statement: string; sources: string[] }
+export type Ticket = { facts: Fact[] }
+
+export type Cited = { text: string; facts: string[] }
+export type Formula = { tex: string }
+export type Code = { language: string; source: string }
+
+type QuestionBase = { id: string; prompt: string; fact: string }
+export type Question = QuestionBase &
+  (
+    | { kind: 'multiple-choice'; choices: string[]; answer: number }
+    | { kind: 'number'; answer: number; tolerance: number }
+    | { kind: 'order'; answer: string[] }
+    | { kind: 'spot-the-mistake'; lines: string[]; answer: number }
+    | { kind: 'predict-output'; code: Code; answer: string }
+  )
+export type TestQuestion = Question & { episode: string }
+// timeLimitMinutes present: the test can be taken timed; absent: untimed only.
+export type Test = { timeLimitMinutes?: number; questions: TestQuestion[] }
+
+export type Scene = { text: string; facts: string[] }
+export type Beats<T> = {
+  coldOpen: T
+  theTrick: T
+  whatThisReallyIs: T
+  formulaBesideCode: T
+  theCatch: T
+  next: T
+}
+export type WorkedExample = { problem: string; steps: Cited[]; answer: string }
+export type Need = { course: string; episode: string }
+export type Lecture = {
+  summary: string
+  story: Beats<Scene[]>
+  notes: {
+    coldOpen: Cited
+    theTrick: Cited
+    whatThisReallyIs: { steps: Cited[]; workedExample: WorkedExample }
+    formulaBesideCode: { formula: Formula; code: Code; facts: string[] }
+    theCatch: Cited
+    next: { text: string }
+  }
+  needs: Need[]
+  practiceCheck: Question[]
+}
+
+export type Handout = {
+  kitchenPicture: Cited
+  mechanism: { steps: Cited[] }
+  formulaAndCode: { formula: Formula; code: Code; facts: string[] }
+  theCatch: Cited
+}
+
+export type Card = { id: string; front: string; facts: string[] } & (
+  | { kind: 'what' | 'why' | 'spot-the-mistake'; back: string }
+  | { kind: 'order'; steps: string[] }
+)
+export type Deck = { cards: Card[] }

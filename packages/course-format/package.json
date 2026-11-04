@@ -1,0 +1,26 @@
+{
+  "name": "@lelastslice/course-format",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The Le Last Slice course contract: JSON schemas, validator, tests",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "course-format": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "validate": "node src/cli.ts validate"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:common",
+  "title": "Shared definitions for course format 1",
+  "$defs": {
+    "formatVersion": {
+      "description": "The format version a file is written to. The validator checks it is supported before it applies the schemas for that version.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "slug": {
+      "description": "Lower case letters and digits in groups joined by single hyphens.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "id": {
+      "description": "A stable identifier, written like a slug.",
+      "$ref": "#/$defs/slug"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "factRefs": {
+      "description": "Ids of facts in the episode's ticket; at least one.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "cited": {
+      "description": "A passage of text and the ticket facts that back it.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "facts": {
+          "$ref": "#/$defs/factRefs"
+        }
+      },
+      "required": [
+        "text",
+        "facts"
+      ],
+      "additionalProperties": false
+    },
+    "formula": {
+      "description": "A formula written in TeX.",
+      "type": "object",
+      "properties": {
+        "tex": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "tex"
+      ],
+      "additionalProperties": false
+    },
+    "code": {
+      "description": "A short code listing.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "language",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "question": {
+      "description": "One question with its answer and the ticket fact it rests on. Every field any kind uses is listed here; each kind requires its own and forbids the others. episode is required in a test and not allowed in a practice check.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "multiple-choice",
+            "number",
+            "order",
+            "spot-the-mistake",
+            "predict-output"
+          ]
+        },
+        "prompt": {
+          "$ref": "#/$defs/text"
+        },
+        "answer": true,
+        "fact": {
+          "$ref": "#/$defs/id"
+        },
+        "episode": {
+          "$ref": "#/$defs/slug"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 2,
+          "uniqueItems": true
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 2
+        },
+        "code": {
+          "$ref": "#/$defs/code"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "prompt",
+        "answer",
+        "fact"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "multiple-choice"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "description": "answer is the index of the right choice, counted from 0.",
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tolerance": false,
+              "lines": false,
+              "code": false
+            },
+            "required": [
+              "choices"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "number"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "description": "Any reply within tolerance of answer, either side, is right.",
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "number"
+              },
+              "choices": false,
+              "lines": false,
+              "code": false
+            },
+            "required": [
+              "tolerance"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "order"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "description": "answer is the steps in the right order; the app shuffles them.",
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/text"
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              },
+              "choices": false,
+              "tolerance": false,
+              "lines": false,
+              "code": false
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "spot-the-mistake"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "description": "answer is the index of the wrong line, counted from 0.",
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "choices": false,
+              "tolerance": false,
+              "code": false
+            },
+            "required": [
+              "lines"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "predict-output"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "description": "answer is the exact output of the code.",
+            "type": "object",
+            "properties": {
+              "answer": {
+                "type": "string"
+              },
+              "choices": false,
+              "tolerance": false,
+              "lines": false
+            },
+            "required": [
+              "code"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

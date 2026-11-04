@@ -1,0 +1,11 @@
+{
+  "formatVersion": 1,
+  "schools": [
+    {
+      "slug": "example-school",
+      "title": "Example School",
+      "place": { "x": 0, "y": 0, "w": 640, "h": 360 },
+      "courses": ["example-course"]
+    }
+  ]
+}

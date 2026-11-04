@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:ticket",
+  "title": "ticket.json: the verified facts of one episode; every format cites them by id",
+  "type": "object",
+  "properties": {
+    "facts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fact" },
+      "minItems": 1
+    }
+  },
+  "required": ["facts"],
+  "additionalProperties": false,
+  "$defs": {
+    "fact": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable: never reused for a different statement.",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/id"
+        },
+        "statement": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" },
+        "sources": {
+          "description": "Ids of the episode's sources in course.json that back the statement.",
+          "type": "array",
+          "items": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/id" },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["id", "statement", "sources"],
+      "additionalProperties": false
+    }
+  }
+}

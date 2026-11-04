@@ -1,0 +1,12 @@
+{
+  "kitchenPicture": { "text": "Example kitchen picture.", "facts": ["fact-1"] },
+  "mechanism": {
+    "steps": [{ "text": "Example mechanism step.", "facts": ["fact-1"] }]
+  },
+  "formulaAndCode": {
+    "formula": { "tex": "\\text{placeholder formula}" },
+    "code": { "language": "text", "source": "placeholder code" },
+    "facts": ["fact-2"]
+  },
+  "theCatch": { "text": "Example catch.", "facts": ["fact-2"] }
+}

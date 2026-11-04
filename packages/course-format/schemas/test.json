@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:test",
+  "title": "test.json: a practice test bank, for one season or the whole course",
+  "type": "object",
+  "properties": {
+    "timeLimitMinutes": {
+      "description": "Present: the test can be taken timed, with this limit in whole minutes, or untimed. Absent: untimed only.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/question"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "questions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "question": {
+      "description": "A question, the episode it comes from, and the fact in that episode's ticket it rests on.",
+      "$ref": "urn:lelastslice:course-format:1:common#/$defs/question",
+      "type": "object",
+      "required": [
+        "episode"
+      ]
+    }
+  }
+}

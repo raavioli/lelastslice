@@ -47,6 +47,9 @@ jobs:
       - run: pnpm --filter @lelastslice/web test
       - run: pnpm --filter @lelastslice/web typecheck
       - run: pnpm --filter @lelastslice/web build
+      - run: pnpm --filter @lelastslice/course-format test
+      - run: pnpm --filter @lelastslice/course-format typecheck
+      - run: pnpm --filter @lelastslice/course-format validate examples/minimal
 
   images:
     runs-on: ubuntu-latest
