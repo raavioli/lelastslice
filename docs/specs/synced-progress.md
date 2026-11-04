@@ -1,0 +1,215 @@
+# Synced progress
+
+Status: spec for the synced progress lane, 2026-11-05. It builds the
+"accounts plus synced progress" slice of `docs/erd.md`, "What we build
+first", on top of the Registrar's Office (`docs/architecture.md`).
+
+## Goal
+
+A signed in learner's progress follows them across devices. A signed out
+learner keeps working on the device exactly as before, and that local
+progress is merged into the account on sign in.
+
+## Tables built
+
+Migration `m20261105_000005_progress_sync`. All are user rows, with no
+foreign key to a content table (course and episode slugs are natural keys).
+
+| Table | Columns that matter | Key |
+| --- | --- | --- |
+| `episode_progress` | `lecture_done_at`, `handout_seen_at`, `deck_done_at` (all nullable), `updated_at` | (`user_id`, `course_slug`, `episode_slug`) |
+| `device` | `user_id`, `platform`, `label`, `token_hash` (null; reserved for the Tauri refresh token), `created_at`, `last_seen_at`, `revoked_at` | `id`, a UUID made on the device |
+| `change_log` | `user_id`, `device_id` (nullable), `entity`, `row_key`, `op`, `row_after`, `at` | `seq`, a bigserial |
+| `sync_cursor` | `last_seq` | (`device_id`, `stream`); the stream is `records` |
+
+`user_id` references `app_user` with ON DELETE CASCADE, so deleting an
+account erases these rows (ERD, retention). `change_log.device_id`
+references `device` with ON DELETE SET NULL: removing a device must never
+delete the account's history of changes, because other devices still pull
+it. `sync_cursor` rows do go with their device.
+
+### Decided out of this lane
+
+- `classroom_doc` and `doc_update`: the Yjs canvas is a later slice.
+- `note`, `bookmark`, `reminder` (whiteboard): the ERD defers them to the
+  classroom slice, and the notes window today keeps a different shape (a
+  bookmark is a web address, a reminder has no course or episode key).
+  Syncing them now would mean inventing the row shapes twice. The protocol
+  below names an `entity` per change, so adding them later is a new entity
+  and a new merge rule, not a new protocol.
+- `test_attempt`, `answer`, `test_score`, `card_review`: no practice test or
+  deck page exists, and the ERD builds them with the practice tests.
+- `enrolment`, payments, the knowledge graph.
+
+## Conflict rule
+
+`episode_progress` has three timestamp fields. Per field: a value beats
+none; when both sides have a value, the earlier one wins (the first time the
+learner did it). Nothing is ever un set. This merge is commutative,
+associative and idempotent, so devices that push in any order, or twice,
+end up with the same row, and no device clock has to be right. Timestamps
+are RFC 3339, kept to the millisecond. `updated_at` is the server's time of
+the last change.
+
+## Protocol
+
+The device keeps a local copy and an outbox (rows with changes the server
+has not confirmed). The server keeps one ordered log per user.
+
+Both calls need a session (401 `signed_out` otherwise) and, being POSTs, the
+existing CSRF rule (Origin equal to `SITE_ORIGIN` plus `X-CSRF-Token`
+matching `lls_csrf`; 403 `csrf` otherwise). The user is always the
+session's user, and every query is filtered by it, so one learner can never
+read or write another's rows, log or devices. A request may carry
+`expectUser`, the account the client believes is signed in. It selects
+nothing; it is only an assertion. If it differs from the cookie's user the
+server does nothing and answers 409 `wrong_user`, which catches a tab whose
+idea of who is signed in went stale when another tab signed out and in. Every
+200 answer carries `userId`, the session's user, which the client checks
+again. Each user may make 300 sync requests a minute (a burst of 150); more
+is 429 `rate`, built on the same governor limiter as the sign in limits and
+kept in the server's memory, so it resets on a restart. Users whose limit has
+recovered are forgotten every ten minutes by a task that holds only a weak
+handle to the limiter; it stops at its first tick after the router is
+dropped, so up to ten minutes later, not at once.
+
+`POST /api/sync/push`
+
+```json
+{ "deviceId": "uuid", "expectUser": "uuid", "platform": "web",
+  "label": "Chrome",
+  "changes": [ { "entity": "episode_progress",
+                 "key": { "courseSlug": "c", "episodeSlug": "e" },
+                 "row": { "lectureDoneAt": "2026-11-05T10:00:00.000Z" } } ] }
+```
+
+The server, in one transaction under a per user advisory lock: registers or
+touches the device (a device id that belongs to another user, or is
+revoked, is 403 `device`); for each change whose course and episode exist in
+the catalogue, merges it into the stored row; if the merge changed the row,
+writes it and appends a `change_log` entry with `row_after` holding the
+whole merged row. A change that changes nothing writes nothing, so pushing
+the same batch twice is harmless (idempotent). A change naming an episode
+the catalogue does not hold (a stale client, or an episode removed by a
+content load) is skipped and counted, not refused: refusing the batch would
+block a learner's other progress for ever. The client counts a skipped change
+as accepted: it clears the row's pending flag and never resends it, because
+the answer would be the same every time and the row would otherwise be pushed
+on every sync for ever. The mark stays on that device only; if the episode
+returns in a later content load, the learner marks it again. The lock makes
+`seq` order equal commit order for a user, so a reader never skips an entry
+that commits late.
+Answer: `{ "userId", "applied": n, "skipped": n, "lastSeq": n }`.
+
+Refused whole with 400 `invalid`, nothing applied: more than 500 changes;
+an unknown entity; a slug that is not the catalogue's pattern
+(`^[a-z0-9]+(-[a-z0-9]+)*$`, up to 200 characters); a bad timestamp; a
+`platform` outside web, macos, windows, linux, ios and android; a `label`
+over 100 characters or holding a control character. When the fault is in
+one change (entity, slug or timestamp) the answer names it,
+`{ "error": "invalid", "index": 3 }`, counting from 0; a fault in the request
+as a whole names none.
+
+`POST /api/sync/pull`
+
+```json
+{ "deviceId": "uuid", "expectUser": "uuid", "after": 12, "limit": 200 }
+```
+
+Returns the user's log entries with `seq` greater than `after`, in `seq`
+order, at most `limit` (default 200; above 500 is capped to 500; 0 or a
+negative `after` is 400 `invalid`): `userId`, `changes` (each with `seq`,
+`entity`, `key`, `op`, `row` and `at`), `lastSeq`, and `more`. Entries
+include the device's own pushes; applying them again is harmless.
+
+The cursor in `sync_cursor` is how far the device says it has applied, so it
+moves only to the `after` the device sends, and only forward (the upsert
+keeps the greater value, so two racing pulls cannot move it back). A pull
+without `after` reads from the stored cursor and does not advance it: the
+server cannot know the entries it just returned were applied. A device that
+lost its local cursor can recover from the stored one.
+
+## Web client
+
+- Local store: Dexie on IndexedDB (`lls-progress`), as the architecture says:
+  a `progress` table keyed by course and episode with a `pending` flag and a
+  `rev` counter, and a `meta` table (owner, cursor, one device id per
+  account). Written first, always; the server is never needed to mark
+  progress.
+- Device ids: one per account on this browser, kept across switches. The
+  server ties a device id to the account that first used it (403 for any
+  other), so a second account sharing the browser needs its own id; a fresh
+  id on every switch would instead pile up devices.
+- Sync client: when signed in, it pushes pending rows, then pulls until
+  `more` is false, merging with the rule above. It runs on sign in, after a
+  local change, when the tab regains focus or the network returns, and every
+  60 seconds, one run at a time; a request that arrives during a run is
+  remembered and runs next, so a sign in is never lost behind a sync that was
+  already going.
+- Failures: a failed push does not stop the pull (the rows stay pending and
+  the failure is reported afterwards). A 400 names the refused change
+  when it can (`"index"`): the client logs and gives up just that row, then
+  pushes the rest, so one bad row is not retried for ever. A 400 that names no
+  row is a fault of the whole request (say a version mismatch): every row
+  stays pending and the push fails until the cause is fixed. One sync gives up
+  at most 25 rows this way; past that it treats the requests, not the rows, as
+  at fault. 429 and 5xx are temporary.
+- Who is signed in: the page learns it once from `/api/me`, but the cookie
+  can change in another tab. A sync therefore starts by asking `/api/me`
+  again and does nothing, not even adopting or claiming rows, unless the
+  cookie belongs to the account the sync was asked for; offline, that
+  request fails and the store is left exactly as it was. Every request then
+  carries `expectUser`; a 401, a
+  409, or an answer whose `userId` differs makes the client stop before
+  confirming a push or applying a pull, and ask `/api/me` again. The owner of
+  the local rows is also checked inside the same IndexedDB transaction that
+  confirms a push or applies a pulled page and its cursor, so a sync that was
+  in flight when the account changed or the learner signed out applies
+  nothing and leaves no cursor behind. A store that is claimed by the next
+  account starts its cursor at 0.
+- Owner: the store remembers which account its rows belong to (none until
+  the first sign in).
+- On sign in as account A:
+  - owner none (progress made before any account, or after an explicit sign
+    out): the rows are claimed by A and pushed, so they merge with whatever
+    A already has;
+  - owner A: normal sync;
+  - owner B, another account: B's rows are dropped locally (they live on the
+    server) before A's are pulled, so progress never leaks between accounts
+    on a shared device. Unsynced changes of B made offline are lost; this is
+    the price of that rule.
+  Until the store belongs to the signed in account, the Course window shows
+  no progress and its buttons are disabled, so nothing is shown that is
+  another account's and no mark is made that the switch would wipe or send to
+  the wrong account.
+- Sign out: only an explicit sign out clears the device. It first pauses the
+  sync runner (waiting for a sync already in flight and holding back new
+  ones), makes one last push while the session still exists, then clears
+  the rows, the cursor and the owner (the device ids stay). Sign out waits
+  for all that for at most about five seconds, so a hung request cannot keep
+  the learner signed in; the runner resumes when the attempt ends. When the
+  wait runs out the hook is told to stand down (an abort signal), and
+  clearing also checks, inside its transaction, that the device still belongs
+  to the account that signed out, so a hung sign out that finishes late
+  cannot clear the next account. A second sign out while one is running joins
+  it. Work done signed out afterwards has no owner and is claimed by the
+  next sign in. Decided by the founder (2026-11-05): if that last push fails (offline),
+  nothing is cleared. The unpushed marks stay on the device with their
+  account and are pushed at that learner's next sign in there. The trade:
+  until then their dates are visible on that browser to whoever uses it, and
+  if a different account signs in there first, those marks are dropped (see
+  the owner rule above). The client must not clear on merely seeing "signed
+  out": the page also reports "out" when `/api/me` fails for a moment or the
+  30 day session expires, and wiping on those would lose unpushed progress.
+- UI: the Course window shows each episode's three parts (Lecture, Cheat
+  sheet, Flash cards). No episode pages exist yet, so each part has a
+  placeholder button: "Mark lecture finished", "Mark handout seen", "Mark
+  deck done"; once marked it shows the learner's local calendar date. When
+  the pages arrive they call the same store.
+
+## Out of scope
+
+Un marking, deleting progress, device management screens or revocation
+endpoints, the refresh token, conflict UI, realtime push (pull is polling),
+log compaction, offline sign in, a rate limit shared between server
+instances, and everything listed under "Decided out of this lane".

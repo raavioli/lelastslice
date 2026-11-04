@@ -422,7 +422,7 @@ erDiagram
     change_log {
         bigint seq PK "server order"
         uuid user_id FK
-        uuid device_id FK "where the change was made"
+        uuid device_id FK "where the change was made; null once that device is removed"
         text entity "table name"
         jsonb row_key
         text op "upsert or delete"
@@ -657,6 +657,13 @@ change between loads: an old attempt is still read against what it asked.
 On the device: every one of these, in Dexie, written first there and
 synced later; before accounts exist they live only on the device.
 
+Built 2026-11-05 (migration `m20261105_000005_progress_sync`, spec in
+`docs/specs/synced-progress.md`): `episode_progress` only. Its three time
+fields merge per field, a value beating none and the earlier of two values
+winning, so nothing is ever un set and devices agree whatever order they
+push in. A push naming an episode the catalogue does not hold is skipped, not
+stored. The other tables here wait for the practice tests.
+
 ## Whiteboard
 
 | Table | Holds | Keys | Origin |
@@ -732,6 +739,23 @@ its cursor. Canvases sync as Yjs updates through `doc_update`, served live
 by yrs. On the device: the outbox of changes not yet accepted, the
 canvases in `y-indexeddb`, and its own cursor; nothing in Postgres is
 device only.
+
+Built 2026-11-05 for the records stream: `device`, `change_log` and
+`sync_cursor`; `classroom_doc` and `doc_update` are not built.
+
+- A device id belongs to the account that first used it; another account
+  gets 403, so a browser shared by two accounts keeps one device id per
+  account.
+- `change_log.device_id` is nullable, ON DELETE SET NULL: removing a device
+  never deletes the history other devices pull. `sync_cursor` rows go with
+  their device; everything for a user goes with the account.
+- `seq` order is commit order within one user, because a user's pushes
+  serialise under an advisory lock.
+- The cursor is what the device confirms with `after`. It only moves forward
+  (an upsert keeping the greater value), and a pull without `after` reads
+  from the stored cursor without advancing it.
+- A request may assert the account it believes is signed in (`expectUser`);
+  a mismatch is 409 and every answer names the session's user.
 
 ## Payments and access
 
@@ -850,7 +874,9 @@ four catalogue tables that exist today:
 
 Progress already lives on the device in this plan, so this slice signs a
 learner in, claims what the device holds, and keeps it the same on every
-device they use.
+device they use. Built 2026-11-05; sign out pushes once more and then clears
+the device, except that offline it keeps unpushed marks until that learner
+signs in there again (founder decision, in the spec).
 
 Payments come second: after accounts and synced progress, and before any
 paid content goes live. That slice adds twelve tables:
