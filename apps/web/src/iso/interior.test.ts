@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Course } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
-import { AREAS, classroomFurniture, deskLayout, ID, IW, LECTURE_SCREEN as SCREEN, seasonProps, TEACHER_DESK } from './interior'
-import type { Box3 } from './iso'
+import * as interior from './interior'
+import { AREAS, classroomFurniture, deskLayout, ID, IW, LECTURE_SCREEN as SCREEN, seasonProps, TEACHER_DESK, type Furniture } from './interior'
+import { ZS, type Box3 } from './iso'
 
 const EPS = 1e-6
 const separated = (a: Box3, b: Box3) =>
@@ -30,7 +31,7 @@ const SIZES = Array.from({ length: 12 }, (_, i) => i + 1)
 const area = (kind: string) => AREAS.find((a) => a.kind === kind)!
 
 describe('the classroom', () => {
-  it('is one room: the lecture front, the desks, the teacher, the whiteboard and the TA door, inside the building and apart', () => {
+  it('is one room: the lecture front, the desks, the teacher, the whiteboard and the TA cubicle, inside the building and apart', () => {
     expect(AREAS.map((a) => [a.kind, a.title])).toEqual([
       ['lecture', 'Lecture'],
       ['desks', 'Desks'],
@@ -89,7 +90,7 @@ describe('the desks', () => {
       expect([...sheets, ...cards].every((p) => p.area === 'desks')).toBe(true)
     })
 
-    it(`keeps the desks apart and clear of the walls, screen, teacher's desk, whiteboard and TA door (${n} episodes)`, () => {
+    it(`keeps the desks apart and clear of the walls, screen, teacher's desk, whiteboard and TA cubicle (${n} episodes)`, () => {
       const desks = deskLayout(n)
       expect(desks).toHaveLength(n)
       const zone = area('desks').frame
@@ -192,4 +193,124 @@ describe('the lecture screen', () => {
       }
     })
   }
+})
+
+// ------------------------------------------------------------ the TA cubicle
+
+const FLOOR = IW * ID
+const taOf = (f: Furniture[]) => f.filter((x) => x.area === 'ta')
+// The bounding floor plan of a set of boxes.
+function plan(list: Box3[]): Box3 {
+  const x0 = Math.min(...list.map((b) => b.x))
+  const y0 = Math.min(...list.map((b) => b.y))
+  const x1 = Math.max(...list.map((b) => b.x + b.w))
+  const y1 = Math.max(...list.map((b) => b.y + b.d))
+  return { x: x0, y: y0, z: 0, w: x1 - x0, d: y1 - y0, h: 0 }
+}
+// The share of the floor a cubicle takes, and whether it sits in the back corner
+// (against both back walls: x = 0 and the screen wall y = 0).
+const share = (f: Furniture[]) => {
+  const p = plan(taOf(f).map((x) => x.box))
+  return (p.w * p.d) / FLOOR
+}
+const inCorner = (f: Furniture[]) => {
+  const p = plan(taOf(f).map((x) => x.box))
+  return p.x < 0.1 && p.y < 0.1
+}
+
+// Whether the line of sight from a point to the viewer (along 1, 1, 1/ZS) passes
+// through any of the boxes: the point is hidden behind them.
+function hidden(p: [number, number, number], boxes: Box3[]): boolean {
+  const dir = [1, 1, 1 / ZS]
+  for (const b of boxes) {
+    const lo = [b.x, b.y, b.z]
+    const hi = [b.x + b.w, b.y + b.d, b.z + b.h]
+    let t0 = 1e-6
+    let t1 = Infinity
+    for (let k = 0; k < 3; k++) {
+      const a = (lo[k]! - p[k]!) / dir[k]!
+      const c = (hi[k]! - p[k]!) / dir[k]!
+      t0 = Math.max(t0, Math.min(a, c))
+      t1 = Math.min(t1, Math.max(a, c))
+    }
+    if (t0 < t1 - 1e-6) return true
+  }
+  return false
+}
+// Sample points on the cubicle desk's top that the partitions and the rest of
+// the room hide from the viewer (what rests on the desk is ignored).
+function hiddenDeskPoints(f: Furniture[], n: number): number {
+  const desk = f.find((x) => x.kind === 'tadesk')!.box
+  const top = desk.z + desk.h
+  const blockers = [...f.filter((x) => x.kind !== 'tadesk' && x.box.z < top - EPS).map((x) => x.box), ...deskLayout(n).flatMap((d) => [d.desk, d.chair])]
+  let count = 0
+  for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.2, 0.5, 0.8]) if (hidden([desk.x + desk.w * fx, desk.y + desk.d * fy, top], blockers)) count++
+  return count
+}
+
+describe('the TA cubicle', () => {
+  const f = classroomFurniture()
+  const ta = taOf(f)
+  const kinds = ta.map((x) => x.kind).sort()
+
+  it('has low partitions, a desk, a chair, a laptop, a lamp and a name plate', () => {
+    expect(kinds).toEqual(['tachair', 'tadesk', 'talamp', 'talaptop', 'tapartx', 'taparty', 'taplate'])
+    for (const p of ta.filter((x) => x.kind.startsWith('tapart'))) expect(p.box.h, p.kind).toBeLessThanOrEqual(1.25) // about chest height
+    for (const p of ta.filter((x) => x.kind.startsWith('tapart'))) expect(p.box.h, p.kind).toBeGreaterThanOrEqual(0.9)
+  })
+
+  it('sits in a back corner and takes at most 8 percent of the floor', () => {
+    expect(inCorner(f)).toBe(true)
+    expect(share(f)).toBeLessThanOrEqual(0.08)
+    expect(share(f)).toBeGreaterThan(0.01)
+  })
+
+  it('control: a cubicle that is too big, or not in a corner, is caught by those checks', () => {
+    const big = f.map((x) => (x.kind === 'taparty' ? { ...x, box: { ...x.box, w: 9.5, y: 8.5 } } : x))
+    expect(share(big)).toBeGreaterThan(0.08)
+    const away = f.map((x) => (x.area === 'ta' ? { ...x, box: { ...x.box, x: x.box.x + 6, y: x.box.y + 5 } } : x))
+    expect(inCorner(away)).toBe(false)
+  })
+
+  it('keeps its frame inside the room and its floor clear of every desk, the whiteboard, the lecture screen, the platform and the teacher', () => {
+    const others = f.filter((x) => x.area !== 'ta')
+    for (const t of ta) for (const o of others) expect(apart(t.box, o.box), `${t.kind} x ${o.kind}`).toBe(true)
+    for (const n of SIZES) for (const d of deskLayout(n)) for (const t of ta) expect(apart(t.box, d.desk) && apart(t.box, d.chair), `${t.kind} x desk (${n})`).toBe(true)
+    const names = others.map((o) => o.kind)
+    for (const k of ['whiteboard', 'screen', 'platform', 'teacherdesk', 'teacherchair']) expect(names, k).toContain(k)
+    for (const t of ta) expect(apart(t.box, area('whiteboard').frame) || t.box.h === 0, t.kind).toBe(true)
+  })
+
+  it('keeps its own pieces apart, so the depth sort stays exact', () => {
+    for (let i = 0; i < ta.length; i++) for (let j = i + 1; j < ta.length; j++) expect(separated(ta[i]!.box, ta[j]!.box), `${ta[i]!.kind} x ${ta[j]!.kind}`).toBe(true)
+  })
+
+  it('has the desk on the floor with the laptop, the lamp and the name plate on it', () => {
+    const at = (k: string) => ta.find((x) => x.kind === k)!.box
+    for (const k of ['talaptop', 'talamp', 'taplate']) expect(onTop(at(k), at('tadesk')), k).toBe(true)
+    expect(at('tadesk').z).toBe(0)
+    expect(at('tachair').z).toBe(0)
+  })
+
+  for (const n of [1, 5, 12]) {
+    it(`leaves the desk in sight over the partitions (${n} episodes)`, () => {
+      expect(hiddenDeskPoints(f, n)).toBe(0)
+    })
+  }
+
+  it('control: partitions as tall as the wall hide the desk', () => {
+    const tall = f.map((x) => (x.kind.startsWith('tapart') ? { ...x, box: { ...x.box, h: 2.6 } } : x))
+    expect(hiddenDeskPoints(tall, 5)).toBeGreaterThan(0)
+  })
+
+  it('has no door and no wall sign any more', () => {
+    expect(f.map((x) => x.kind)).not.toContain('tadoor')
+    expect(Object.keys(interior)).not.toContain('TA_DOOR')
+    expect(Object.keys(interior)).not.toContain('TA_SIGN')
+  })
+
+  it('is one area, named for a TA placeholder', () => {
+    expect(area('ta').title).toBe('TA room')
+    expect(new Set(ta.map((x) => x.area))).toEqual(new Set(['ta']))
+  })
 })

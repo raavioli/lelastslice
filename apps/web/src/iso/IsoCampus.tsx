@@ -111,7 +111,7 @@ export function IsoCampus({ catalogue, done }: { catalogue: Catalogue; done: Set
       const t = world.targets.get(id)
       if (!t || !size) return
       setFocus(id)
-      if (t.comingSoon) setAnnounce(t.name)
+      if (t.comingSoon) setAnnounce(t.announce ?? t.name)
       setPanel(t.panel ? id : null)
       const goal = targetCam(t, size.vw, size.vh)
       if (anim.current !== null) cancelAnimationFrame(anim.current)

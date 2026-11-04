@@ -5,7 +5,7 @@ import { compareBoxes } from './depth'
 import { openness } from './fade'
 import { project, screenBounds, type Box3 } from './iso'
 import { buildCampusLayout } from './layout'
-import { AREAS, TA_SIGN, WHITEBOARD } from './interior'
+import { AREAS, classroomFurniture, WHITEBOARD } from './interior'
 import { remoteFootprint, targetCam } from './overlay'
 import { buildWorld, roadArrows } from './world'
 
@@ -52,10 +52,11 @@ describe('world targets', () => {
     }
   })
 
-  it('announces the TA room as coming soon', () => {
+  it('announces the TA cubicle as opening soon, and says coming soon when clicked', () => {
     const ta = world.targets.get(`${LARGE}/room/ta`)!
-    expect(ta.name).toBe('TA room, Large Course: coming soon')
+    expect(ta.name).toBe('TA: opening soon, Large Course')
     expect(ta.comingSoon).toBe(true)
+    expect(ta.announce).toBe('TA room, Large Course: coming soon')
   })
 
   it('names the parts of the classroom, the lecture screen by the tuned season', () => {
@@ -186,10 +187,14 @@ describe('the classroom at the course frame', () => {
       }
     })
 
-    it(`keeps the TA door's sign in sight and clickable (${name})`, () => {
-      expect(TA_SIGN.face).toBe('x')
-      expect(world.items.filter((i) => i.hit === `${LARGE}/room/ta`)).toHaveLength(1)
-      check(world, vw, vh, `${LARGE}/room/ta`, facePoints(TA_SIGN.at, TA_SIGN.u0, TA_SIGN.u1, TA_SIGN.z0, TA_SIGN.z1))
+    it(`keeps the TA cubicle in sight, clickable, unobscured and clear of the remote (${name})`, () => {
+      const ta = `${LARGE}/room/ta`
+      expect(world.items.filter((i) => i.hit === ta && i.primary)).toHaveLength(1)
+      expect(world.items.filter((i) => i.hit === ta).length).toBeGreaterThan(4)
+      const at = (k: string) => classroomFurniture().find((x) => x.kind === k)!.box
+      check(world, vw, vh, ta, topPoints(at('tadesk')))
+      const card = at('tapartx')
+      check(world, vw, vh, ta, facePoints(card.x + card.w, card.y + 0.2, card.y + card.d - 0.2, 0.3, 0.85))
     })
 
     it(`keeps the whiteboard in sight and clickable (${name})`, () => {
@@ -197,6 +202,13 @@ describe('the classroom at the course frame', () => {
       check(world, vw, vh, `${LARGE}/room/whiteboard`, facePoints(0.1, W.y + 0.3, W.y + W.d - 0.3, W.z + 0.3, W.z + W.h - 0.2))
     })
   }
+
+  it('has no TA door or wall sign in the world', () => {
+    expect(world.items.filter((i) => i.id.includes('tadoor'))).toEqual([])
+    const texts = world.items.flatMap((i) => i.shapes.filter((s) => s.kind === 'text').map((s) => (s.kind === 'text' ? s.text : '')))
+    expect(texts).not.toContain('TA: opening soon')
+    expect(texts).toContain('soon') // the pinned card
+  })
 
   it('lets every cheat sheet and flash card box be clicked at the course frame', () => {
     for (const w of [world, tuned]) {

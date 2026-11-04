@@ -104,9 +104,9 @@ test('the whiteboard opens its placeholder panel', async ({ page }) => {
   await expect(panel).toHaveCount(0)
 })
 
-test('the TA room says it is coming soon', async ({ page }) => {
+test('the TA cubicle says it is coming soon', async ({ page }) => {
   await visit(page, 'Course: Large Course')
-  await page.getByRole('button', { name: 'TA room, Large Course: coming soon' }).click()
+  await page.getByRole('button', { name: 'TA: opening soon, Large Course' }).click()
   await expect(page.getByRole('status', { name: 'Announcements' })).toContainText('coming soon')
 })
 

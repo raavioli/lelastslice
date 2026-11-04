@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { campusCatalogue, campusDone } from '../src/iso/campusFixture'
-import { TA_SIGN } from '../src/iso/interior'
+import { TA_DESK } from '../src/iso/interior'
 import { project } from '../src/iso/iso'
 import { buildCampusLayout } from '../src/iso/layout'
 import { REMOTE, REMOTE_FOLDED, remoteFootprint, targetCam } from '../src/iso/overlay'
@@ -67,6 +67,25 @@ async function clickTests(page: Page, remote: Box) {
   }
 }
 
+// Clicks where the cubicle's desk top lands at the course frame; the click must
+// pick the TA room, which says it is coming soon.
+async function clickTaDesk(page: Page) {
+  await page.goto('/demo')
+  await expect(map(page)).toBeVisible()
+  await visit(page, 'Course: Large Course')
+  const stage = await stageOf(page)
+  const cam = targetCam(world.targets.get(LARGE)!, stage.width, stage.height)
+  const b = layout.buildings.find((x) => x.id === LARGE)!
+  const p = project(b.box.x + 0.4 + TA_DESK.x + TA_DESK.w / 2, b.box.y + 0.4 + TA_DESK.y + TA_DESK.d / 2, 0.32 + TA_DESK.h)
+  const x = stage.x + (p.x - cam.cx) * cam.s + stage.width / 2
+  const y = stage.y + (p.y - cam.cy) * cam.s + stage.height / 2
+  const r = remoteFootprint(stage.width, stage.height)
+  expect(x < stage.x + r.x0 || y < stage.y + r.y0, 'not under the remote').toBe(true)
+  await page.mouse.click(x, y)
+  await expect(map(page)).toHaveAttribute('data-focus', `${LARGE}/room/ta`)
+  await expect(page.getByRole('status', { name: 'Announcements' })).toContainText('coming soon')
+}
+
 test.describe('a 1280x800 window', () => {
   test('the remote fits its footprint, and no button of the course or a room is under it', async ({ page }) => {
     await page.goto('/demo')
@@ -98,17 +117,8 @@ test.describe('a 1280x800 window', () => {
     await clickTests(page, (await page.getByRole('group', { name: 'Seasons remote' }).boundingBox())!)
   })
 
-  test('the TA door sign is in sight and clicking it picks the TA room', async ({ page }) => {
-    await page.goto('/demo')
-    await expect(map(page)).toBeVisible()
-    await visit(page, 'Course: Large Course')
-    const stage = await stageOf(page)
-    const cam = targetCam(world.targets.get(LARGE)!, stage.width, stage.height)
-    const b = layout.buildings.find((x) => x.id === LARGE)!
-    const p = project(b.box.x + 0.4 + TA_SIGN.at, b.box.y + 0.4 + (TA_SIGN.u0 + TA_SIGN.u1) / 2, 0.32 + (TA_SIGN.z0 + TA_SIGN.z1) / 2)
-    await page.mouse.click(stage.x + (p.x - cam.cx) * cam.s + stage.width / 2, stage.y + (p.y - cam.cy) * cam.s + stage.height / 2)
-    await expect(map(page)).toHaveAttribute('data-focus', `${LARGE}/room/ta`)
-    await expect(page.getByRole('status', { name: 'Announcements' })).toContainText('coming soon')
+  test('the TA cubicle desk is in sight and clicking it picks the TA room', async ({ page }) => {
+    await clickTaDesk(page)
   })
 })
 
@@ -139,5 +149,9 @@ test.describe('a 390x844 phone', () => {
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
     await clickTests(page, (await page.getByRole('button', { name: 'Seasons remote: CH 1: Season 1' }).boundingBox())!)
+  })
+
+  test('the TA cubicle desk is in sight, clear of the folded remote, and clicking it picks the TA room', async ({ page }) => {
+    await clickTaDesk(page)
   })
 })
