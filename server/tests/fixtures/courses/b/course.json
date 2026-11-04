@@ -1,0 +1,29 @@
+{
+  "formatVersion": 0,
+  "slug": "apple-course",
+  "title": "Apple Course",
+  "school": {
+    "slug": "sch-b",
+    "title": "Alpha School"
+  },
+  "seasons": [
+    {
+      "slug": "only",
+      "title": "Only Season",
+      "episodes": [
+        {
+          "slug": "ep-9",
+          "title": "Nine"
+        },
+        {
+          "slug": "ep-1",
+          "title": "One"
+        },
+        {
+          "slug": "ep-5",
+          "title": "Five"
+        }
+      ]
+    }
+  ]
+}

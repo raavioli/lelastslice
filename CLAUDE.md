@@ -11,7 +11,7 @@ and the order of slices. Read it before changing the structure.
 apps/web                  the one front end (TypeScript)
 apps/shell                Tauri 2 project that wraps apps/web for macOS,
                           Windows, Linux, iOS and Android
-server/                   Rust: axum API, yrs sync, sqlx with Postgres
+server/                   Rust: axum API, yrs sync, SeaORM with Postgres
 packages/course-format    the course contract: JSON schemas, validator, tests
 packages/studio           the drafting pipeline
 courses/<slug>            one course: plan, story guide, rules, episodes

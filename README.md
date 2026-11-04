@@ -30,7 +30,9 @@ pnpm install
 pnpm --filter @lelastslice/web test
 ```
 
-Server, against a throwaway Postgres:
+Server, against a throwaway Postgres. Each test creates its own database
+there, runs the migrations on it and drops it afterwards, so the role in
+`DATABASE_URL` needs the right to create databases:
 
 ```sh
 podman run -d --name lelastslice-test-pg -p 5432:5432 \

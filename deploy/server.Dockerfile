@@ -1,6 +1,5 @@
-# Build context: repo root. Migrations are embedded at compile time
-# (sqlx::migrate!) and queries are runtime sqlx::query, so no database
-# is needed to build.
+# Build context: repo root. Migrations are Rust code (sea-orm-migration) and
+# queries are built at run time by SeaORM, so no database is needed to build.
 FROM rust:1.99-slim-trixie AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
