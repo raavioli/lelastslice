@@ -17,6 +17,7 @@ pub mod entities;
 pub mod mail;
 pub mod migration;
 pub mod payments;
+pub mod sync;
 
 use entities::{course, course_prerequisite, episode, school, season};
 
@@ -462,6 +463,7 @@ pub fn app_with_payments(
         .route("/api/catalogue", get(catalogue))
         .with_state(db.clone())
         .merge(concepts::routes(db.clone()))
+        .merge(sync::routes(db.clone()))
         .merge(auth::routes(db.clone(), auth.clone()))
         .merge(payments::routes(db, payments));
     auth::protect(router, auth)

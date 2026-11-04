@@ -38,6 +38,8 @@ use webauthn_rs::{Webauthn, WebauthnBuilder};
 use crate::mail::Mailer;
 
 pub use admin::{AdminError, create_first_admin};
+/// The signed in user of a request, for other modules' handlers.
+pub(crate) use session::current as current_session;
 pub use users::normalise_email;
 
 pub const SESSION_COOKIE: &str = "lls_session";

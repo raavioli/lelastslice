@@ -73,3 +73,6 @@
   .win { animation: win-in 160ms ease-out both; }
   @keyframes win-in { from { opacity: 0; } to { opacity: 1; } }
 }
+.done { font-style: normal; color: var(--ink); font-size: 0.9rem; }
+.mark { font: inherit; font-size: 0.9rem; color: var(--ink-soft); background: none; border: var(--stroke) dashed var(--ink-soft); border-radius: var(--radius-sm); padding: 0 var(--space-1); cursor: pointer; }
+.mark:hover, .mark:focus-visible { color: var(--ink); border-style: solid; }

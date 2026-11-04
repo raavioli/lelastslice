@@ -9,5 +9,5 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   timeout: 60_000,
-  use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:8081', viewport: { width: 1280, height: 800 } },
+  use: { ...devices['Desktop Chrome'], baseURL: process.env.STACK_URL ?? 'http://localhost:8081', viewport: { width: 1280, height: 800 } },
 })

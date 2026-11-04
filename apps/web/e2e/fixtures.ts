@@ -15,6 +15,16 @@ export const test = base.extend<{ errors: string[] }>({
     // The header asks who is signed in on every page; unless a test says otherwise nobody is,
     // and the real API never gets asked.
     await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: { error: 'signed_out' } }))
+    // A signed in learner's progress syncs on every page; the server has nothing to say unless a test says otherwise.
+    await page.route('**/api/sync/**', (route) => {
+      let body: { expectUser?: string } = {}
+      try {
+        body = JSON.parse(route.request().postData() ?? '{}')
+      } catch {
+        // A body that is not JSON just gets the default answer.
+      }
+      return route.fulfill({ json: { userId: body.expectUser, applied: 0, skipped: 0, lastSeq: 0, changes: [], more: false } })
+    })
     // The live campus ('/' and every window address) asks for the catalogue; serve the sample campus unless a test says otherwise.
     await page.route('**/api/catalogue', (route) => route.fulfill({ json: campusCatalogue }))
     await page.route('**/api/auth/providers', (route) => route.fulfill({ json: PROVIDERS }))

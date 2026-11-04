@@ -2,17 +2,37 @@
 // classroom shows) and the selected season's episodes.
 import { useEffect, useRef, useState } from 'react'
 import { Highlight } from '../design'
+import { FIELD, type Part } from '../progress/merge'
+import { useProgress, useProgressReady, useProgressStore } from '../progress/ProgressProvider'
 import { useSeasons } from '../seasonStore'
 import { findCourse } from './courses'
 import { useWindows } from './WindowsProvider'
 
+/** The learner's own calendar day for a stored UTC time. */
+const localDate = (iso: string) => {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-const PARTS = ['Lecture', 'Cheat sheet', 'Flash cards']
+// The episode pages do not exist yet, so each part has a placeholder button
+// that records the same progress the pages will.
+const PARTS: { part: Part; name: string; mark: string; done: string }[] = [
+  { part: 'lecture', name: 'Lecture', mark: 'Mark lecture finished', done: 'Finished' },
+  { part: 'handout', name: 'Cheat sheet', mark: 'Mark handout seen', done: 'Seen' },
+  { part: 'deck', name: 'Flash cards', mark: 'Mark deck done', done: 'Done' },
+]
 
 export function CourseWindow() {
   const w = useWindows()
   const found = findCourse(w.catalogue, w.state.course)
   const picked = useSeasons(w.seasons)
+  const progressStore = useProgressStore()
+  const progress = useProgress(progressStore)
+  const ready = useProgressReady()
+  // Read the device's saved progress when the window opens; without IndexedDB it simply starts empty.
+  useEffect(() => {
+    progressStore.load().catch(() => {})
+  }, [progressStore])
   const body = useRef<HTMLDivElement>(null)
   const [mark, setMark] = useState<string | null>(null)
   const intent = w.state.intent?.id === 'course' ? w.state.intent : null
@@ -59,11 +79,21 @@ export function CourseWindow() {
               <li key={e.slug} data-episode={e.slug} className={mark === e.slug ? 'episode-mark' : undefined} aria-current={mark === e.slug ? 'true' : undefined}>
                 <strong>{`Ep ${i + 1}: ${e.title}`}</strong>
                 <ul className="parts">
-                  {PARTS.map((p) => (
-                    <li key={p}>
-                      <span>{p}</span> <em className="soon">coming soon</em>
-                    </li>
-                  ))}
+                  {PARTS.map((p) => {
+                    const at = progress[`${course.slug}/${e.slug}`]?.[FIELD[p.part]]
+                    return (
+                      <li key={p.part}>
+                        <span>{p.name}</span>{' '}
+                        {at ? (
+                          <em className="done">{`${p.done} ${localDate(at)}`}</em>
+                        ) : (
+                          <button type="button" className="mark" disabled={!ready} aria-label={`${p.mark}, Ep ${i + 1}`} onClick={() => progressStore.mark(course.slug, e.slug, p.part).catch(() => {})}>
+                            {p.mark}
+                          </button>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
               </li>
             ))}

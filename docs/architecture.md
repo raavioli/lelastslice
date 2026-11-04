@@ -87,6 +87,13 @@ answer it.
   and cards beside their own notes and sketches.
 - Offline first: every classroom is a Yjs document saved on the device with
   y-indexeddb, so it works without a network and syncs when one returns.
+- Synced progress (built; spec in `docs/specs/synced-progress.md`): marks are
+  written to Dexie first and pushed to `POST /api/sync/push`, then the device
+  pulls the learner's change log from `POST /api/sync/pull`. Per field the
+  earliest time wins, so devices agree in any order. A signed out learner
+  keeps working locally; signing in claims that progress for the account, and
+  an explicit sign out pushes once more and then clears the device (offline,
+  unpushed marks stay until that learner signs in there again).
 
 ## Canvas and editor: open decision
 

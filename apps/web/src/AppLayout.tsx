@@ -3,6 +3,7 @@ import { Outlet } from 'react-router'
 import { AuthProvider } from './auth/AuthContext'
 import { AuthSlot } from './AuthSlot'
 import { SketchDefs } from './design'
+import { ProgressProvider } from './progress/ProgressProvider'
 import { pickTagline } from './tagline'
 import { Wordmark } from './Wordmark'
 
@@ -28,9 +29,11 @@ export function Frame({ children }: { children: ReactNode }) {
 export function Layout() {
   return (
     <AuthProvider>
-      <Frame>
-        <Outlet />
-      </Frame>
+      <ProgressProvider>
+        <Frame>
+          <Outlet />
+        </Frame>
+      </ProgressProvider>
     </AuthProvider>
   )
 }
