@@ -1,0 +1,21 @@
+{
+  "formatVersion": 0,
+  "slug": "middle-course",
+  "title": "Middle Course",
+  "school": {
+    "slug": "sch-a",
+    "title": "Zeta School"
+  },
+  "seasons": [
+    {
+      "slug": "solo",
+      "title": "Solo",
+      "episodes": [
+        {
+          "slug": "ep-x",
+          "title": "Xenon"
+        }
+      ]
+    }
+  ]
+}

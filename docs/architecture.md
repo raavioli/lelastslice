@@ -32,7 +32,7 @@ repo later if outside authors or large media make that worthwhile.
 apps/web                  the one front end (TypeScript)
 apps/shell                Tauri 2 project that wraps apps/web for macOS,
                           Windows, Linux, iOS and Android
-server/                   Rust: axum API, yrs sync, sqlx with Postgres
+server/                   Rust: axum API, yrs sync, SeaORM with Postgres
 packages/course-format    the course contract: JSON schemas, validator, tests
 packages/studio           the drafting pipeline
 courses/<slug>            one course: plan, story guide, rules, episodes
@@ -74,6 +74,8 @@ answer it.
 - Practice tests: pick a season or the final, answer, see the score, then
   review each miss with a link to its lecture. Scores and history stay on
   the device, beside the classroom.
+- Progress and scores on the device use Dexie on IndexedDB (Dexie 4.4.7,
+  Apache-2.0).
 - Classroom: a canvas per course where the learner pins lectures, handouts
   and cards beside their own notes and sketches.
 - Offline first: every classroom is a Yjs document saved on the device with
@@ -97,7 +99,8 @@ under AFFiNE's MIT terms.
 - axum for the HTTP API: the course catalogue, files, and later accounts.
 - yrs, the official Rust port of Yjs, for live sync of classroom documents
   over websockets; it only matters once sync between devices is switched on.
-- sqlx with Postgres for catalogue data and stored Yjs updates.
+- SeaORM on Postgres (built on sqlx), with sea-orm-migration for the schema,
+  for catalogue data and stored Yjs updates.
 - Files on local disk in development and on S3 compatible storage in
   production.
 - Not used: AFFiNE's server (Enterprise licence) and OctoBase (AGPL-3.0).
@@ -120,10 +123,12 @@ under AFFiNE's MIT terms.
 | Tauri 2 | Apache-2.0 |
 | Yjs, y-indexeddb, y-websocket, yrs, y-octo | MIT |
 | axum | MIT |
-| sqlx | Apache-2.0 |
+| sqlx (under SeaORM) | MIT OR Apache-2.0 |
+| SeaORM, sea-orm-migration | MIT OR Apache-2.0 |
 | BlockSuite (standalone) | MPL-2.0 |
 | AFFiNE outside `packages/backend` and `packages/common/native` | MIT |
 | Excalidraw, Tiptap | MIT |
+| Dexie | Apache-2.0 |
 
 ## Slices
 

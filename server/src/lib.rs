@@ -6,11 +6,14 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
+use sea_orm::prelude::*;
+use sea_orm::{DatabaseConnection, QueryOrder, Set, TransactionTrait};
 use serde::{Deserialize, Serialize};
-use sqlx::PgPool;
 
-/// Embedded migrations from `server/migrations/`.
-pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!("./migrations");
+pub mod entities;
+pub mod migration;
+
+use entities::{course, episode, school, season};
 
 /// The only course.json format version this slice understands.
 const FORMAT_VERSION: i32 = 0;
@@ -30,7 +33,7 @@ pub enum LoadError {
     #[error("{}: unsupported formatVersion {found}, expected {FORMAT_VERSION}", path.display())]
     Version { path: PathBuf, found: i32 },
     #[error("database error: {0}")]
-    Db(#[from] sqlx::Error),
+    Db(#[from] sea_orm::DbErr),
 }
 
 #[derive(Deserialize)]
@@ -93,58 +96,75 @@ fn read_courses(dir: &Path) -> Result<Vec<CourseFile>, LoadError> {
     Ok(courses)
 }
 
+/// Rows per INSERT, to stay far below Postgres's bind parameter limit.
+const CHUNK: usize = 1000;
+
 /// Replace the whole catalogue with the courses found under `dir`, in one
 /// transaction. Returns the number of courses loaded.
-pub async fn load_courses(pool: &PgPool, dir: &Path) -> Result<usize, LoadError> {
+pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, LoadError> {
     let courses = read_courses(dir)?;
-    let mut tx = pool.begin().await?;
-    sqlx::query("DELETE FROM episodes")
-        .execute(&mut *tx)
-        .await?;
-    sqlx::query("DELETE FROM seasons").execute(&mut *tx).await?;
-    sqlx::query("DELETE FROM courses").execute(&mut *tx).await?;
-    sqlx::query("DELETE FROM schools").execute(&mut *tx).await?;
+    let tx = db.begin().await?;
+    episode::Entity::delete_many().exec(&tx).await?;
+    season::Entity::delete_many().exec(&tx).await?;
+    course::Entity::delete_many().exec(&tx).await?;
+    school::Entity::delete_many().exec(&tx).await?;
+
+    // One row per school slug; the first title seen wins.
+    let mut schools: Vec<school::ActiveModel> = Vec::new();
+    let mut course_rows = Vec::new();
+    let mut season_rows = Vec::new();
+    let mut episode_rows = Vec::new();
     for c in &courses {
-        sqlx::query(
-            "INSERT INTO schools (slug, title) VALUES ($1, $2) ON CONFLICT (slug) DO NOTHING",
-        )
-        .bind(&c.school.slug)
-        .bind(&c.school.title)
-        .execute(&mut *tx)
-        .await?;
-        sqlx::query(
-            "INSERT INTO courses (slug, title, school_slug, format_version) VALUES ($1, $2, $3, $4)",
-        )
-        .bind(&c.slug)
-        .bind(&c.title)
-        .bind(&c.school.slug)
-        .bind(c.format_version)
-        .execute(&mut *tx)
-        .await?;
+        if !schools.iter().any(|s| s.slug == Set(c.school.slug.clone())) {
+            schools.push(school::ActiveModel {
+                slug: Set(c.school.slug.clone()),
+                title: Set(c.school.title.clone()),
+            });
+        }
+        course_rows.push(course::ActiveModel {
+            slug: Set(c.slug.clone()),
+            title: Set(c.title.clone()),
+            school_slug: Set(c.school.slug.clone()),
+            format_version: Set(c.format_version),
+        });
         for (si, s) in c.seasons.iter().enumerate() {
-            sqlx::query(
-                "INSERT INTO seasons (course_slug, slug, title, position) VALUES ($1, $2, $3, $4)",
-            )
-            .bind(&c.slug)
-            .bind(&s.slug)
-            .bind(&s.title)
-            .bind(si as i32)
-            .execute(&mut *tx)
-            .await?;
+            season_rows.push(season::ActiveModel {
+                course_slug: Set(c.slug.clone()),
+                slug: Set(s.slug.clone()),
+                title: Set(s.title.clone()),
+                position: Set(si as i32),
+            });
             for (ei, e) in s.episodes.iter().enumerate() {
-                sqlx::query(
-                    "INSERT INTO episodes (course_slug, season_slug, slug, title, position) \
-                     VALUES ($1, $2, $3, $4, $5)",
-                )
-                .bind(&c.slug)
-                .bind(&s.slug)
-                .bind(&e.slug)
-                .bind(&e.title)
-                .bind(ei as i32)
-                .execute(&mut *tx)
-                .await?;
+                episode_rows.push(episode::ActiveModel {
+                    course_slug: Set(c.slug.clone()),
+                    season_slug: Set(s.slug.clone()),
+                    slug: Set(e.slug.clone()),
+                    title: Set(e.title.clone()),
+                    position: Set(ei as i32),
+                });
             }
         }
+    }
+    // Parents before children, so every foreign key is satisfied.
+    for chunk in schools.chunks(CHUNK) {
+        school::Entity::insert_many(chunk.to_vec())
+            .exec(&tx)
+            .await?;
+    }
+    for chunk in course_rows.chunks(CHUNK) {
+        course::Entity::insert_many(chunk.to_vec())
+            .exec(&tx)
+            .await?;
+    }
+    for chunk in season_rows.chunks(CHUNK) {
+        season::Entity::insert_many(chunk.to_vec())
+            .exec(&tx)
+            .await?;
+    }
+    for chunk in episode_rows.chunks(CHUNK) {
+        episode::Entity::insert_many(chunk.to_vec())
+            .exec(&tx)
+            .await?;
     }
     tx.commit().await?;
     Ok(courses.len())
@@ -182,73 +202,78 @@ struct Episode {
     title: String,
 }
 
-async fn read_catalogue(pool: &PgPool) -> Result<Catalogue, sqlx::Error> {
-    let schools: Vec<(String, String)> =
-        sqlx::query_as("SELECT slug, title FROM schools ORDER BY title, slug")
-            .fetch_all(pool)
-            .await?;
-    let courses: Vec<(String, String, String)> =
-        sqlx::query_as("SELECT slug, title, school_slug FROM courses ORDER BY title, slug")
-            .fetch_all(pool)
-            .await?;
-    let seasons: Vec<(String, String, String)> = sqlx::query_as(
-        "SELECT course_slug, slug, title FROM seasons ORDER BY course_slug, position",
-    )
-    .fetch_all(pool)
-    .await?;
-    let episodes: Vec<(String, String, String, String)> = sqlx::query_as(
-        "SELECT course_slug, season_slug, slug, title FROM episodes \
-         ORDER BY course_slug, season_slug, position",
-    )
-    .fetch_all(pool)
-    .await?;
+/// Three queries, whatever the size of the catalogue: courses joined to
+/// their school (ordered in SQL), then every season of those courses, then
+/// every episode of those seasons.
+async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
+    let rows: Vec<(course::Model, Option<school::Model>)> = course::Entity::find()
+        .find_also_related(school::Entity)
+        .order_by_asc(school::Column::Title)
+        .order_by_asc(school::Column::Slug)
+        .order_by_asc(course::Column::Title)
+        .order_by_asc(course::Column::Slug)
+        .all(db)
+        .await?;
+    let (courses, schools): (Vec<_>, Vec<_>) = rows.into_iter().unzip();
+
+    let mut seasons = courses.load_many(season::Entity, db).await?;
+    for list in &mut seasons {
+        list.sort_by_key(|s| s.position);
+    }
+    let flat: Vec<season::Model> = seasons.iter().flatten().cloned().collect();
+    let mut episodes = flat.load_many(episode::Entity, db).await?;
+    for list in &mut episodes {
+        list.sort_by_key(|e| e.position);
+    }
+    let mut episodes = episodes.into_iter();
 
     let mut out = Catalogue::default();
-    for (slug, title) in schools {
-        let mut school_courses = Vec::new();
-        for (c_slug, c_title, _) in courses.iter().filter(|c| c.2 == slug) {
-            let season_list = seasons
-                .iter()
-                .filter(|s| &s.0 == c_slug)
-                .map(|(_, s_slug, s_title)| Season {
-                    slug: s_slug.clone(),
-                    title: s_title.clone(),
-                    episodes: episodes
-                        .iter()
-                        .filter(|e| &e.0 == c_slug && &e.1 == s_slug)
-                        .map(|e| Episode {
-                            slug: e.2.clone(),
-                            title: e.3.clone(),
-                        })
-                        .collect(),
-                })
-                .collect();
-            school_courses.push(Course {
-                slug: c_slug.clone(),
-                title: c_title.clone(),
-                seasons: season_list,
-            });
+    for ((c, school), season_list) in courses.into_iter().zip(schools).zip(seasons) {
+        let school = school.expect("courses.school_slug is a non null foreign key");
+        let seasons_out = season_list
+            .into_iter()
+            .map(|s| Season {
+                slug: s.slug,
+                title: s.title,
+                episodes: episodes
+                    .next()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|e| Episode {
+                        slug: e.slug,
+                        title: e.title,
+                    })
+                    .collect(),
+            })
+            .collect();
+        let course_out = Course {
+            slug: c.slug,
+            title: c.title,
+            seasons: seasons_out,
+        };
+        match out.schools.last_mut() {
+            Some(last) if last.slug == school.slug => last.courses.push(course_out),
+            _ => out.schools.push(School {
+                slug: school.slug,
+                title: school.title,
+                courses: vec![course_out],
+            }),
         }
-        out.schools.push(School {
-            slug,
-            title,
-            courses: school_courses,
-        });
     }
     Ok(out)
 }
 
-async fn catalogue(State(pool): State<PgPool>) -> Result<Json<Catalogue>, StatusCode> {
-    read_catalogue(&pool).await.map(Json).map_err(|e| {
+async fn catalogue(State(db): State<DatabaseConnection>) -> Result<Json<Catalogue>, StatusCode> {
+    read_catalogue(&db).await.map(Json).map_err(|e| {
         tracing::error!("catalogue query failed: {e}");
         StatusCode::INTERNAL_SERVER_ERROR
     })
 }
 
-/// Build the HTTP router around a connection pool.
-pub fn app(pool: PgPool) -> Router {
+/// Build the HTTP router around a database connection (a pool inside).
+pub fn app(db: DatabaseConnection) -> Router {
     Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/catalogue", get(catalogue))
-        .with_state(pool)
+        .with_state(db)
 }

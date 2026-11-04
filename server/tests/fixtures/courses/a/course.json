@@ -1,0 +1,47 @@
+{
+  "formatVersion": 0,
+  "slug": "zebra-course",
+  "title": "Zebra Course",
+  "school": {
+    "slug": "sch-b",
+    "title": "Alpha School"
+  },
+  "seasons": [
+    {
+      "slug": "z-first",
+      "title": "Zulu Opening",
+      "episodes": [
+        {
+          "slug": "ep-q",
+          "title": "Quartz"
+        },
+        {
+          "slug": "ep-b",
+          "title": "Basalt"
+        },
+        {
+          "slug": "ep-m",
+          "title": "Marble"
+        },
+        {
+          "slug": "ep-a",
+          "title": "Agate"
+        }
+      ]
+    },
+    {
+      "slug": "a-second",
+      "title": "Alpha Closing",
+      "episodes": [
+        {
+          "slug": "ep-z",
+          "title": "Zircon"
+        },
+        {
+          "slug": "ep-c",
+          "title": "Calcite"
+        }
+      ]
+    }
+  ]
+}
