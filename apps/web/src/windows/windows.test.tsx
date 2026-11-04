@@ -297,6 +297,14 @@ describe('the campus amenities', () => {
     })
   }
 
+  it('a trailing slash opens the same window: /place/library/ and /course/.../', async () => {
+    const first = boot('/place/library/')
+    await dialog('Library')
+    first.unmount()
+    boot('/course/ai-engineering/large-course/')
+    await dialog('Course: Large Course')
+  })
+
   it('an unknown place is the not found page, with no window', async () => {
     boot('/place/nowhere')
     expect(await screen.findByRole('heading', { name: /not on the menu/i })).toBeInTheDocument()

@@ -213,6 +213,15 @@ describe('the place window', () => {
     expect(back.order).not.toContain('place')
   })
 
+  it('tolerates a trailing slash, as the router does, for places and courses', () => {
+    expect(windowAt('/place/library/')).toEqual({ id: 'place', place: 'library' })
+    expect(windowAt('/course/maths/algebra/')).toEqual({ id: 'course', course: 'maths/algebra' })
+    expect(windowAt('/notes/')).toEqual({ id: 'notes' })
+    expect(windowAt('/place/nope/')).toBeNull()
+    expect(windowAt('/place/library//')).toBeNull()
+    expect(windowAt('/')).toBeNull()
+  })
+
   it('does not throw on a malformed address (a bad percent escape): no window, for places and for courses', () => {
     expect(windowAt('/place/%E0')).toBeNull()
     expect(windowAt('/course/%E0/algebra')).toBeNull()

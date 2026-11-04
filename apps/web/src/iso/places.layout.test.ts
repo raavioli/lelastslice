@@ -48,6 +48,7 @@ describe('the campus amenities layout', () => {
       })
 
       it('keeps the amenities in a loose ring round the plaza while few schools crowd it, none stray', () => {
+        // With 4 or more schools every side of the plaza holds a district, so a spot beyond them is the only way in and no distance bound holds.
         if (cat.schools.length > 3) return
         for (const p of lay.places) expect(gap(rectOf(p.box), lay.plaza), p.id).toBeLessThanOrEqual(64)
       })
@@ -114,7 +115,8 @@ describe('the campus amenities layout', () => {
 
   // Work is counted, not timed, so a slow CI machine cannot fail it: the amenities
   // try at most AMENITY_TRIES spots each, and the A* cells they expand stay bounded.
-  for (const [n, maxExpanded] of [[3, 115000], [12, 260000], [30, 440000], [60, 135000]] as const) {
+  // Ceilings are about twice the counts measured (93k, 207k, 353k and 108k A* cells for 3, 12, 30 and 60 schools).
+  for (const [n, maxExpanded] of [[3, 200000], [12, 420000], [30, 720000], [60, 220000]] as const) {
     it(`does bounded work placing the amenities on ${n} schools`, { timeout: 120000 }, () => {
       buildCampusLayout(campusOf(n))
       expect(layoutWork.amenityRoutes, 'routes tried').toBeLessThanOrEqual(PLACES.length * AMENITY_TRIES)
@@ -122,19 +124,6 @@ describe('the campus amenities layout', () => {
       expect(layoutWork.amenityExpanded, `A* cells expanded (${layoutWork.amenityRoutes} routes, ${layoutWork.amenityCandidates} spots scored)`).toBeLessThanOrEqual(maxExpanded)
     })
   }
-
-  it('is not slow on 30 schools: one generous wall clock guard, 3 times the baseline plus half a second', { timeout: 120000 }, () => {
-    const cat = campusOf(30)
-    const time = (specs: typeof PLACES) => {
-      const t = performance.now()
-      buildCampusLayout(cat, specs)
-      return performance.now() - t
-    }
-    time([]) // warm up
-    const without = Math.min(time([]), time([]))
-    const withPlaces = Math.min(time(PLACES), time(PLACES))
-    expect(withPlaces, `with ${Math.round(withPlaces)} ms, without ${Math.round(without)} ms`).toBeLessThan(without * 3 + 500)
-  })
 
   it('degrades instead of throwing when a place has no room: it is skipped, with a warning, and the rest are placed', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})

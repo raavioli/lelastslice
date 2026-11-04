@@ -390,6 +390,8 @@ function placeAmenity(
   const oddNear = (v: number) => 2 * Math.floor(Math.max(-inner, Math.min(inner, v)) / 2) + 1
   const lattice = (v: number) => 2 * Math.floor(v / 2) + 1
   const step = T / 2
+  // Spots whose route already failed: a grown window does not retry them, so the tries go to farther spots.
+  const failed = new Set<string>()
 
   // Look for a spot inside a window of the given half width round the plaza, growing the window only when it holds none.
   const tryWindow = (half: number) => {
@@ -454,6 +456,8 @@ function placeAmenity(
     let tried = 0
     for (const { r } of cands) {
       if (tried >= AMENITY_TRIES) break
+      const key = `${r.x0},${r.y0}`
+      if (failed.has(key)) continue
       const door = civicDoor(r)
       const raw: [number, number] = door === 'y' ? [r.x0 + spec.w / 2, r.y1 + 2] : [r.x1 + 2, r.y0 + spec.d / 2]
       const doorPt: [number, number] = [lattice(raw[0]), lattice(raw[1])]
@@ -465,7 +469,10 @@ function placeAmenity(
       layoutWork.amenityRoutes++
       const pts = route(g, doorPt, [oddNear(doorPt[0]), oddNear(doorPt[1])])
       for (const i of mine) base[i] = 0
-      if (!pts) continue
+      if (!pts) {
+        failed.add(key)
+        continue
+      }
       let len = 0
       for (let i = 1; i < pts.length; i++) len += Math.abs(pts[i]![0] - pts[i - 1]![0]) + Math.abs(pts[i]![1] - pts[i - 1]![1])
       if (!best || len < best.len) best = { len, pts, civic: { id: spec.id, title: spec.title, box: { x: r.x0, y: r.y0, z: 0, w: spec.w, d: spec.d, h: WALL_H }, door, doorPt } }

@@ -118,7 +118,9 @@ function decode(part: string): string | null {
 }
 
 /** The window an address opens, or null. */
-export function windowAt(path: string): { id: WinId; course?: string; place?: string } | null {
+export function windowAt(address: string): { id: WinId; course?: string; place?: string } | null {
+  // The router matches /place/library/ as it does /place/library; so does this.
+  const path = address.length > 1 && address.endsWith('/') ? address.slice(0, -1) : address
   if (path === '/registrar' || path === '/registrar/confirm') return { id: 'registration' }
   if (path === '/notes') return { id: 'notes' }
   const pl = /^\/place\/([^/]+)$/.exec(path)
