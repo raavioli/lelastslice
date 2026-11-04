@@ -9,6 +9,7 @@ import { visibleLabels, type ShownLabel } from './labels'
 import { hitTest } from './hit'
 import { project } from './iso'
 import { targetCam } from './overlay'
+import { PLACES } from './placeSpecs'
 import { buildWorld, type Target, type World } from './world'
 
 const VW = 1280
@@ -152,12 +153,12 @@ describe('label placement', () => {
     ['4 schools', { schools: [...campusCatalogue.schools, arts] }],
   ]
   for (const [name, cat] of labelCases) {
-    it(`shows the Registrar, every school and every course name at the campus frame, none overlapping (${name})`, () => {
+    it(`shows the Registrar, every amenity, school and course name at the campus frame, none overlapping (${name})`, () => {
       const w = buildWorld(cat, buildCampusLayout(cat), {}, campusDone)
       const cam = frameCam(w.targets.get('campus')!.frame, VW, VH, 1)
       const open = w.buildings.map((b) => openness(b.box, cam, VW, VH))
       const l = visibleLabels(w, cam, VW, VH, open, 'campus')
-      const want = ["Registrar's Office", ...cat.schools.flatMap((s) => [s.title, ...s.courses.map((c) => c.title)])]
+      const want = ["Registrar's Office", ...PLACES.map((p) => p.title), ...cat.schools.flatMap((s) => [s.title, ...s.courses.map((c) => c.title)])]
       expect(l.map((x) => x.text).sort()).toEqual([...want].sort())
       for (let i = 0; i < l.length; i++) {
         for (let j = i + 1; j < l.length; j++) {
@@ -169,7 +170,7 @@ describe('label placement', () => {
     })
   }
 
-  it('moves a school or course name aside, rather than dropping it, when two share a spot', () => {
+  it('moves a school or course name aside, within a line of its anchor, when two share a spot; one that still cannot fit is dropped', () => {
     const frame = { x: 0, y: 0, z: 0, w: 20, d: 14, h: 4 }
     const at = { x: 10, y: 7, z: 2 }
     const w: World = {
@@ -190,7 +191,8 @@ describe('label placement', () => {
     }
     const cam = frameCam({ ...frame, x: -40, y: -40, w: 100, d: 100 }, VW, VH, 1)
     const l = visibleLabels(w, cam, VW, VH, [0, 0], 'campus')
-    expect(l.map((x) => x.text).sort()).toEqual(['Course Name', 'Long School Name', 'Other Course'])
+    // Three names on one anchor: the school and one course fit within a line of it; the third would float away, so it waits for a closer view.
+    expect(l.map((x) => x.text).sort()).toEqual(['Course Name', 'Long School Name'])
     for (let i = 0; i < l.length; i++) {
       for (let j = i + 1; j < l.length; j++) {
         const a = boxOf(l[i]!)

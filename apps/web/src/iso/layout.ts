@@ -1,5 +1,6 @@
 import type { Catalogue } from '../catalogue'
 import type { Box3 } from './iso'
+import { PLACES, type PlaceSpec } from './placeSpecs'
 
 export const T = 8 // campus tile, world units
 export const BW = 20 // every course building's footprint, x
@@ -45,8 +46,9 @@ export type Park = { id: string; side: Side; rect: Rect; square: Rect }
 export type DecorKind = 'tree' | 'lamp' | 'bench' | 'notice'
 export type Decor = { kind: DecorKind; box: Box3 }
 
-// A civic building that belongs to no school: the Registrar's Office. It has
-// the fixed building size and a door, and a walkway of its own to the plaza.
+// A civic building that belongs to no school: the Registrar's Office or one of
+// the amenities (placeSpecs.ts). It has a footprint and a door, and a walkway
+// of its own to the plaza.
 export type CivicLayout = {
   id: string
   title: string
@@ -58,6 +60,8 @@ export type CivicLayout = {
 export type CampusLayout = {
   plaza: Rect
   registrar: CivicLayout
+  places: CivicLayout[] // the amenities, in placeSpecs order
+  civics: CivicLayout[] // the Registrar, then the amenities
   ground: Rect
   districts: DistrictLayout[]
   parks: Park[]
@@ -224,6 +228,12 @@ class Heap {
   }
 }
 
+// What the last buildCampusLayout did while placing the amenities, counted so a
+// test can bound the work without a clock: A* cells expanded, routes tried and
+// candidate spots scored.
+export const layoutWork = { amenityExpanded: 0, amenityRoutes: 0, amenityCandidates: 0 }
+let expanded = 0 // A* cells expanded so far, by every route
+
 type Grid = { x0: number; y0: number; nx: number; ny: number; blocked: Uint8Array; hedge: Uint8Array; used: Uint8Array }
 
 // A* over grid cells with a turn penalty, so roads come out as clean L and Z shapes.
@@ -244,6 +254,7 @@ function route(g: Grid, from: [number, number], to: [number, number]): [number, 
   let goal = -1
   while (heap.size > 0) {
     const s = heap.pop()
+    expanded++
     const c = Math.floor(s / 5)
     const dir = s % 5
     const x = c % g.nx
@@ -290,14 +301,14 @@ function route(g: Grid, from: [number, number], to: [number, number]): [number, 
 }
 
 // The Registrar's Office stands near the plaza, clear of every district and
-// park by REG_CLEAR, joined to the plaza by a walkway that crosses no lot.
+// park by CIVIC_CLEAR, joined to the plaza by a walkway that crosses no lot.
 // Candidates lie on a half tile grid; the shortest walkway wins, ties going to
 // the back of the campus (low y, then low x) so it never stands in front of
 // the plaza.
-const REG_CLEAR = T
-const REG_PLAZA_GAP = 2
+const CIVIC_CLEAR = T
+const CIVIC_PLAZA_GAP = 2
 
-function registrarDoor(r: Rect): 'x' | 'y' {
+function civicDoor(r: Rect): 'x' | 'y' {
   const x = (r.x0 + r.x1) / 2
   const y = (r.y0 + r.y1) / 2
   // The visible face that looks most toward the plaza, as DOOR does for districts.
@@ -319,8 +330,8 @@ function placeRegistrar(
   for (let y0 = -span; y0 <= span; y0 += step) {
     for (let x0 = -span; x0 <= span; x0 += step) {
       const r: Rect = { x0, y0, x1: x0 + BW, y1: y0 + BD }
-      if (overlaps(grow(r, REG_PLAZA_GAP), plaza) || lots.some((l) => overlaps(grow(r, REG_CLEAR), l))) continue
-      const door = registrarDoor(r)
+      if (overlaps(grow(r, CIVIC_PLAZA_GAP), plaza) || lots.some((l) => overlaps(grow(r, CIVIC_CLEAR), l))) continue
+      const door = civicDoor(r)
       const doorPt: [number, number] = door === 'y' ? [x0 + BW / 2, r.y1 + 2] : [r.x1 + 2, y0 + BD / 2]
       // Straight toward the plaza first, else the other way round.
       for (const along of door === 'y' ? (['x', 'y'] as const) : (['y', 'x'] as const)) {
@@ -347,7 +358,130 @@ function placeRegistrar(
   return best
 }
 
-export function buildCampusLayout(c: Catalogue): CampusLayout {
+// An amenity (placeSpecs.ts) stands near the plaza too, clear of every
+// district, park, course building and civic building before it (CIVIC_APART),
+// and off every walkway. Its walkway to the plaza is routed round whatever is
+// in the way, on the same grid roads use (WALK_HALF clear of everything), so a
+// crowded campus still has room. Of the AMENITY_TRIES candidates nearest the
+// plaza, the shortest route wins; ties go to the back of the campus.
+const CIVIC_APART = LOT_D - BD // as far apart as the course buildings in a district
+const WALK_HALF = 1.5 // half the width of a walkway
+export const AMENITY_TRIES = 8
+const warned = new Set<string>() // amenities already reported as having no room
+
+function placeAmenity(
+  spec: PlaceSpec,
+  plaza: Rect,
+  placed: Rect[],
+  buildings: BuildingLayout[],
+  civics: CivicLayout[],
+  walkways: Walkway[],
+): { civic: CivicLayout; pts: [number, number][] } {
+  const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, y0: r.y0 - m, x1: r.x1 + m, y1: r.y1 + m })
+  const civicRects = civics.map((c) => boxRect(c.box))
+  const isCivic = (r: Rect) => civicRects.some((c) => c.x0 === r.x0 && c.y0 === r.y0 && c.x1 === r.x1 && c.y1 === r.y1)
+  const lots = placed.filter((r) => r !== plaza && !isCivic(r))
+  const solid = [...lots, ...buildings.map((b) => boxRect(b.box)), ...civicRects]
+  const trails = walkways.flatMap((w) => segStrips(w.pts, WALK_HALF + 1))
+  const extent = Math.max(...placed.map((r) => Math.max(Math.abs(r.x0), Math.abs(r.y0), Math.abs(r.x1), Math.abs(r.y1))))
+  // The whole ground, as half widths. An even half keeps routing cell centres on odd coordinates, where the ground snaps door points.
+  const limit = 2 * Math.ceil((extent + 4 * T) / 2)
+  const inner = PLAZA_HALF - 3
+  const oddNear = (v: number) => 2 * Math.floor(Math.max(-inner, Math.min(inner, v)) / 2) + 1
+  const lattice = (v: number) => 2 * Math.floor(v / 2) + 1
+  const step = T / 2
+
+  // Look for a spot inside a window of the given half width round the plaza, growing the window only when it holds none.
+  const tryWindow = (half: number) => {
+    const n = half // cells per side: (2 * half) / CELL
+    const base = new Uint8Array(n * n)
+    const centre = (i: number) => -half + i * CELL + CELL / 2
+    // Block every cell whose centre a walkway centred there would reach into r from; returns the cells newly blocked.
+    const blockBy = (r: Rect): number[] => {
+      const g = grow(r, WALK_HALF)
+      const set: number[] = []
+      for (let y = Math.max(0, Math.floor((g.y0 + half) / CELL)); y < Math.min(n, Math.ceil((g.y1 + half) / CELL)); y++) {
+        for (let x = Math.max(0, Math.floor((g.x0 + half) / CELL)); x < Math.min(n, Math.ceil((g.x1 + half) / CELL)); x++) {
+          const cx = centre(x)
+          const cy = centre(y)
+          if (cx > g.x0 && cx < g.x1 && cy > g.y0 && cy < g.y1 && !base[y * n + x]) {
+            base[y * n + x] = 1
+            set.push(y * n + x)
+          }
+        }
+      }
+      return set
+    }
+    for (const r of solid) blockBy(r)
+    // Which cells can reach the plaza at all, so a spot walled in by districts is rejected without a search.
+    const reach = new Uint8Array(n * n)
+    const queue = new Int32Array(n * n)
+    let head = 0
+    let tail = 0
+    const seed = Math.floor((1 + half) / CELL) * n + Math.floor((1 + half) / CELL)
+    reach[seed] = 1
+    queue[tail++] = seed
+    while (head < tail) {
+      const c = queue[head++]!
+      const cx = c % n
+      const cy = Math.floor(c / n)
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const x = cx + dx
+        const y = cy + dy
+        if (x < 0 || y < 0 || x >= n || y >= n) continue
+        const k = y * n + x
+        if (reach[k] || base[k]) continue
+        reach[k] = 1
+        queue[tail++] = k
+      }
+    }
+    const cands: { r: Rect; dist: number }[] = []
+    for (let y0 = -half + step; y0 + spec.d <= half - step; y0 += step) {
+      for (let x0 = -half + step; x0 + spec.w <= half - step; x0 += step) {
+        const r: Rect = { x0, y0, x1: x0 + spec.w, y1: y0 + spec.d }
+        if (overlaps(grow(r, CIVIC_PLAZA_GAP), plaza) || lots.some((l) => overlaps(grow(r, CIVIC_CLEAR), l))) continue
+        if (civicRects.some((c) => overlaps(grow(r, CIVIC_APART), c)) || trails.some((k) => overlaps(k, r))) continue
+        const dx = Math.max(0, plaza.x0 - r.x1, r.x0 - plaza.x1)
+        const dy = Math.max(0, plaza.y0 - r.y1, r.y0 - plaza.y1)
+        cands.push({ r, dist: dx + dy })
+      }
+    }
+    // Stable: equal distances keep scan order, which runs from the back of the campus.
+    layoutWork.amenityCandidates += cands.length
+    cands.sort((a, b) => a.dist - b.dist)
+    const g: Grid = { x0: -half, y0: -half, nx: n, ny: n, blocked: base, hedge: new Uint8Array(n * n), used: new Uint8Array(n * n) }
+    let best: { len: number; civic: CivicLayout; pts: [number, number][] } | null = null
+    let tried = 0
+    for (const { r } of cands) {
+      if (tried >= AMENITY_TRIES) break
+      const door = civicDoor(r)
+      const raw: [number, number] = door === 'y' ? [r.x0 + spec.w / 2, r.y1 + 2] : [r.x1 + 2, r.y0 + spec.d / 2]
+      const doorPt: [number, number] = [lattice(raw[0]), lattice(raw[1])]
+      // The door point itself must be clear of everything placed already.
+      const doorCell = Math.floor((doorPt[1] + half) / CELL) * n + Math.floor((doorPt[0] + half) / CELL)
+      if (base[doorCell] || !reach[doorCell]) continue
+      tried++ // a spot that passed the flood fill has a way to the plaza, so its route does not fail and a try is never wasted on a retry
+      const mine = blockBy(r)
+      layoutWork.amenityRoutes++
+      const pts = route(g, doorPt, [oddNear(doorPt[0]), oddNear(doorPt[1])])
+      for (const i of mine) base[i] = 0
+      if (!pts) continue
+      let len = 0
+      for (let i = 1; i < pts.length; i++) len += Math.abs(pts[i]![0] - pts[i - 1]![0]) + Math.abs(pts[i]![1] - pts[i - 1]![1])
+      if (!best || len < best.len) best = { len, pts, civic: { id: spec.id, title: spec.title, box: { x: r.x0, y: r.y0, z: 0, w: spec.w, d: spec.d, h: WALL_H }, door, doorPt } }
+    }
+    return best
+  }
+
+  for (let half = Math.min(limit, 48); ; half = Math.min(limit, 2 * Math.ceil((half * 1.5) / 2))) {
+    const best = tryWindow(half)
+    if (best) return { civic: best.civic, pts: best.pts }
+    if (half >= limit) break
+  }
+  throw new Error(`No room for ${spec.title}`)
+}
+
+export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES): CampusLayout {
   // Course slugs are the keys prerequisites use, so they must be unique.
   const slugs = new Map<string, string>()
   for (const s of c.schools) {
@@ -430,9 +564,37 @@ export function buildCampusLayout(c: Catalogue): CampusLayout {
     walkways.push(walk(`walk:${p.id}`, start, p.side === 'n' || p.side === 's' ? 'x' : 'y'))
   }
 
-  // The Registrar's Office, apart from every district, near the plaza.
+  // The Registrar's Office, apart from every district, near the plaza; then the amenities, each apart from the rest.
   const { civic: registrar, along: registrarAlong } = placeRegistrar(plaza, placed, buildings, walk)
+  const civics: CivicLayout[] = [registrar]
   placed.push(boxRect(registrar.box))
+  const lotWalks = walkways.length
+  walkways.push(walk('walk:registrar', registrar.doorPt, registrarAlong)) // reserved so the amenities keep off it
+  const routed = new Map<string, [number, number][]>()
+  const expandedBefore = expanded
+  layoutWork.amenityRoutes = 0
+  layoutWork.amenityCandidates = 0
+  for (const spec of amenities) {
+    let found: { civic: CivicLayout; pts: [number, number][] }
+    try {
+      found = placeAmenity(spec, plaza, placed, buildings, civics, walkways)
+    } catch (e) {
+      // A page that cannot place an amenity should still show the campus: skip it, and say so once.
+      if (!warned.has(spec.id)) {
+        warned.add(spec.id)
+        console.warn(`${e instanceof Error ? e.message : e}: left off the campus`)
+      }
+      continue
+    }
+    const { civic, pts } = found
+    civics.push(civic)
+    routed.set(civic.id, pts)
+    placed.push(boxRect(civic.box))
+    walkways.push({ id: `walk:${civic.id}`, pts })
+  }
+  walkways.length = lotWalks
+  layoutWork.amenityExpanded = expanded - expandedBefore
+  const places = civics.slice(1)
 
   // The ground hugs what it holds, with a margin of trees all round.
   const bx0 = Math.min(...placed.map((r) => r.x0))
@@ -446,6 +608,8 @@ export function buildCampusLayout(c: Catalogue): CampusLayout {
   for (const b of buildings) b.doorPt = [centre(b.doorPt[0], ground.x0), centre(b.doorPt[1], ground.y0)]
   registrar.doorPt = [centre(registrar.doorPt[0], ground.x0), centre(registrar.doorPt[1], ground.y0)]
   walkways.push(walk('walk:registrar', registrar.doorPt, registrarAlong))
+  // The amenities' door points already sit on routing cell centres.
+  for (const c of places) walkways.push({ id: `walk:${c.id}`, pts: routed.get(c.id)! })
 
   // Roads: one per prerequisite, routed on a grid that blocks every building.
   const grid: Grid = {
@@ -457,7 +621,7 @@ export function buildCampusLayout(c: Catalogue): CampusLayout {
     hedge: new Uint8Array(((ground.x1 - ground.x0) / CELL) * ((ground.y1 - ground.y0) / CELL)),
     used: new Uint8Array(((ground.x1 - ground.x0) / CELL) * ((ground.y1 - ground.y0) / CELL)),
   }
-  const blocks = [...buildings.map((b) => b.box), registrar.box].map((box) => {
+  const blocks = [...buildings.map((b) => b.box), ...civics.map((c) => c.box)].map((box) => {
     const r = boxRect(box)
     return { x0: r.x0 - BLOCK_PAD, y0: r.y0 - BLOCK_PAD, x1: r.x1 + BLOCK_PAD, y1: r.y1 + BLOCK_PAD }
   })
@@ -519,8 +683,8 @@ export function buildCampusLayout(c: Catalogue): CampusLayout {
     d.hedges = hedgesFor(d.rect, gaps)
   }
 
-  const decor = decorate(ground, plaza, districts, parks, roads, walkways, boxRect(registrar.box))
-  return { plaza, registrar, ground, districts, parks, buildings, roads, walkways, decor }
+  const decor = decorate(ground, plaza, districts, parks, roads, walkways, civics.map((c) => boxRect(c.box)))
+  return { plaza, registrar, places, civics, ground, districts, parks, buildings, roads, walkways, decor }
 }
 
 const DECOR_Z = 0.05 // decoration stands on the lawn, as signs and gates do
@@ -530,7 +694,7 @@ const TREE_R = 1.2 // half a tree's drawn footprint
 // board, benches, lamps and ring of trees, then trees scattered by a fixed hash
 // over the leftover lawn. Nothing lands on a path, a district, the plaza or
 // another piece.
-function decorate(ground: Rect, plaza: Rect, districts: DistrictLayout[], parks: Park[], roads: RoadLayout[], walkways: Walkway[], office: Rect): Decor[] {
+function decorate(ground: Rect, plaza: Rect, districts: DistrictLayout[], parks: Park[], roads: RoadLayout[], walkways: Walkway[], civicRects: Rect[]): Decor[] {
   const strips = (pad: number) => [
     ...roads.flatMap((r) => segStrips(r.pts, ROAD_W / 2 + pad)),
     ...walkways.flatMap((w) => segStrips(w.pts, 1.5 + pad)),
@@ -579,7 +743,7 @@ function decorate(ground: Rect, plaza: Rect, districts: DistrictLayout[], parks:
   }
 
   // Trees on the leftover lawn, kept well clear of paths.
-  const keepOut = [plaza, office, ...districts.map((d) => d.rect), ...parks.map((p) => p.rect)]
+  const keepOut = [plaza, ...civicRects.map((r) => ({ x0: r.x0 - 3, y0: r.y0 - 3, x1: r.x1 + 3, y1: r.y1 + 3 })), ...districts.map((d) => d.rect), ...parks.map((p) => p.rect)]
   const clearOf = strips(1.8)
   for (let x = ground.x0 + T / 2; x < ground.x1; x += T) {
     for (let y = ground.y0 + T / 2; y < ground.y1; y += T) {

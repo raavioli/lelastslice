@@ -9,7 +9,7 @@ import { targetCam, targetView } from './overlay'
 import { visibleLabels } from './labels'
 import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
 import { SvgDefs, SvgScene } from './svg/SvgScene'
-import { assemble, buildingPart, campusPart, channelPart, coursesOf, registrarPart, roadsPart, type Part } from './world'
+import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, roadsPart, type Part } from './world'
 
 // Timings the screenshot script reads back.
 type Perf = { buildMs: number[]; commits: { phase: string; ms: number }[]; frames: number[] }
@@ -42,7 +42,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
   const layout = useMemo(() => buildCampusLayout(catalogue), [catalogue])
   const courses = useMemo(() => coursesOf(catalogue, layout), [catalogue, layout])
   const fixed = useMemo(
-    () => ({ campus: campusPart(catalogue, layout), roads: roadsPart(layout), civic: registrarPart(layout.registrar), buildings: layout.buildings.map((b, i) => buildingPart(b, i)) }),
+    () => ({ campus: campusPart(catalogue, layout), roads: roadsPart(layout), civic: civicPart(layout), buildings: layout.buildings.map((b, i) => buildingPart(b, i)) }),
     [catalogue, layout],
   )
   const seasons = useSeasons(store)

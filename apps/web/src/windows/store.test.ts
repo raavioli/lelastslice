@@ -177,3 +177,63 @@ describe('persistence', () => {
     expect(() => saveState(s, broken)).not.toThrow()
   })
 })
+
+describe('the place window', () => {
+  it('is one window that shows whichever place was asked for, and remembers it', () => {
+    s = reduce(s, { type: 'open', id: 'place', bounds: B, place: 'library' })
+    expect(s.wins.place.open).toBe(true)
+    expect(s.place).toBe('library')
+    expect(frontmost(s)).toBe('place')
+    s = reduce(s, { type: 'open', id: 'place', bounds: B, place: 'pool' })
+    expect(s.place).toBe('pool')
+    expect(s.order.filter((id) => id === 'place')).toHaveLength(1)
+  })
+
+  it('has an address of its own, and the address maps back to it', () => {
+    expect(addressOf('place', { ...s, place: 'coffee' })).toBe('/place/coffee')
+    expect(addressOf('place', s)).toBe('/')
+    expect(windowAt('/place/coffee')).toEqual({ id: 'place', place: 'coffee' })
+    expect(windowAt('/place/')).toBeNull()
+    expect(windowAt('/place/a/b')).toBeNull()
+  })
+
+  it('has no address for a place that is not on the campus, so /place/nope is not found', () => {
+    expect(windowAt('/place/nope')).toBeNull()
+    expect(windowAt('/place/library')).toEqual({ id: 'place', place: 'library' })
+  })
+
+  it('drops a stored place that no longer exists: the window is closed, not restored empty', () => {
+    s = reduce(s, { type: 'open', id: 'place', bounds: B, place: 'stadium' })
+    saveState(s, localStorage)
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)!)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...raw, place: 'removed-place' }))
+    const back = loadState(localStorage)
+    expect(back.place).toBeNull()
+    expect(back.wins.place.open).toBe(false)
+    expect(back.order).not.toContain('place')
+  })
+
+  it('tolerates a trailing slash, as the router does, for places and courses', () => {
+    expect(windowAt('/place/library/')).toEqual({ id: 'place', place: 'library' })
+    expect(windowAt('/course/maths/algebra/')).toEqual({ id: 'course', course: 'maths/algebra' })
+    expect(windowAt('/notes/')).toEqual({ id: 'notes' })
+    expect(windowAt('/place/nope/')).toBeNull()
+    expect(windowAt('/place/library//')).toBeNull()
+    expect(windowAt('/')).toBeNull()
+  })
+
+  it('does not throw on a malformed address (a bad percent escape): no window, for places and for courses', () => {
+    expect(windowAt('/place/%E0')).toBeNull()
+    expect(windowAt('/course/%E0/algebra')).toBeNull()
+    expect(windowAt('/course/maths/%E0')).toBeNull()
+    expect(windowAt('/course/maths/alg%20ebra')).toEqual({ id: 'course', course: 'maths/alg ebra' })
+  })
+
+  it('round trips through localStorage', () => {
+    s = reduce(s, { type: 'open', id: 'place', bounds: B, place: 'stadium' })
+    saveState(s, localStorage)
+    const back = loadState(localStorage)
+    expect(back.place).toBe('stadium')
+    expect(back.wins.place.open).toBe(true)
+  })
+})

@@ -1,10 +1,11 @@
 // The window manager's state: which windows are open, where, and in what
 // order. A pure reducer plus the localStorage round trip; no React here.
+import { placeById } from '../iso/placeSpecs'
 import { clampRect, defaultRect, type Rect, type Size } from './geometry'
 
-export type WinId = 'registration' | 'notes' | 'course'
-export const WIN_IDS: WinId[] = ['registration', 'notes', 'course']
-export const TITLES: Record<WinId, string> = { registration: 'Registration', notes: 'Notes with the TA', course: 'Course' }
+export type WinId = 'registration' | 'notes' | 'course' | 'place'
+export const WIN_IDS: WinId[] = ['registration', 'notes', 'course', 'place']
+export const TITLES: Record<WinId, string> = { registration: 'Registration', notes: 'Notes with the TA', course: 'Course', place: 'Place' }
 
 export type Win = { open: boolean; minimised: boolean; maximised: boolean; rect: Rect | null }
 // What the latest open request asked of the window's content (not persisted).
@@ -15,6 +16,7 @@ export type WindowsState = {
   order: WinId[] // back to front
   course: string | null // "school/course" shown in the Course window
   notesCourse: string | null // the course the Notes are for
+  place: string | null // the campus amenity the Place window shows
   intent: Intent | null
 }
 
@@ -23,11 +25,11 @@ export const STORAGE_KEY = 'lls.windows.v1'
 const blank = (): Win => ({ open: false, minimised: false, maximised: false, rect: null })
 
 export function initialState(): WindowsState {
-  return { wins: { registration: blank(), notes: blank(), course: blank() }, order: [], course: null, notesCourse: null, intent: null }
+  return { wins: { registration: blank(), notes: blank(), course: blank(), place: blank() }, order: [], course: null, notesCourse: null, place: null, intent: null }
 }
 
 export type Action =
-  | { type: 'open'; id: WinId; bounds: Size; course?: string; episode?: string; ta?: boolean }
+  | { type: 'open'; id: WinId; bounds: Size; course?: string; episode?: string; ta?: boolean; place?: string }
   | { type: 'close'; id: WinId }
   | { type: 'focus'; id: WinId }
   | { type: 'minimise'; id: WinId }
@@ -59,6 +61,7 @@ export function reduce(s: WindowsState, a: Action): WindowsState {
       let next = patch(s, a.id, { open: true, minimised: false, rect })
       next = { ...next, order: toFront(s.order, a.id), intent: { id: a.id, nonce: ++nonce, ...(a.episode ? { episode: a.episode } : {}), ...(a.ta ? { ta: true } : {}) } }
       if (a.course) next = a.id === 'notes' ? { ...next, notesCourse: a.course } : a.id === 'course' ? { ...next, course: a.course } : next
+      if (a.place && a.id === 'place') next = { ...next, place: a.place }
       return next
     }
     case 'close':
@@ -101,15 +104,36 @@ export function reduce(s: WindowsState, a: Action): WindowsState {
 export function addressOf(id: WinId, s: WindowsState): string {
   if (id === 'registration') return '/registrar'
   if (id === 'notes') return '/notes'
+  if (id === 'place') return s.place ? `/place/${s.place}` : '/'
   return s.course ? `/course/${s.course}` : '/'
 }
 
+// A bad percent escape ("%E0") makes decodeURIComponent throw; an address like that opens nothing.
+function decode(part: string): string | null {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return null
+  }
+}
+
 /** The window an address opens, or null. */
-export function windowAt(path: string): { id: WinId; course?: string } | null {
+export function windowAt(address: string): { id: WinId; course?: string; place?: string } | null {
+  // The router matches /place/library/ as it does /place/library; so does this.
+  const path = address.length > 1 && address.endsWith('/') ? address.slice(0, -1) : address
   if (path === '/registrar' || path === '/registrar/confirm') return { id: 'registration' }
   if (path === '/notes') return { id: 'notes' }
+  const pl = /^\/place\/([^/]+)$/.exec(path)
+  if (pl) {
+    const place = decode(pl[1]!)
+    return place !== null && placeById(place) ? { id: 'place', place } : null // an unknown place is a page that is not found
+  }
   const m = /^\/course\/([^/]+)\/([^/]+)$/.exec(path)
-  if (m) return { id: 'course', course: `${decodeURIComponent(m[1]!)}/${decodeURIComponent(m[2]!)}` }
+  if (m) {
+    const school = decode(m[1]!)
+    const course = decode(m[2]!)
+    if (school !== null && course !== null) return { id: 'course', course: `${school}/${course}` }
+  }
   return null
 }
 
@@ -139,6 +163,12 @@ export function loadState(storage: Storage): WindowsState {
     for (const id of WIN_IDS) if (s.wins[id].open && !s.order.includes(id)) s.order.unshift(id)
     s.course = strOrNull(j.course)
     s.notesCourse = strOrNull(j.notesCourse)
+    // A place that was removed or renamed since it was saved would restore as an empty window for good.
+    s.place = placeById(strOrNull(j.place)) ? strOrNull(j.place) : null
+    if (s.place === null && s.wins.place.open) {
+      s.wins.place = blank()
+      s.order = s.order.filter((id) => id !== 'place')
+    }
     return s
   } catch {
     return initialState()
@@ -147,7 +177,7 @@ export function loadState(storage: Storage): WindowsState {
 
 export function saveState(s: WindowsState, storage: Storage): void {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, wins: s.wins, order: s.order, course: s.course, notesCourse: s.notesCourse }))
+    storage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, wins: s.wins, order: s.order, course: s.course, notesCourse: s.notesCourse, place: s.place }))
   } catch {
     // Private mode or a full disk: the layout simply is not remembered.
   }
