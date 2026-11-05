@@ -3,6 +3,10 @@ import type { Catalogue } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import type { Box3 } from './iso'
 import { BD, BW, buildCampusLayout, ROAD_W, WALL_H, type Rect } from './layout'
+import { campusTestBudget } from '../test-campus-budget'
+
+// Laying out whole campuses is heavy work (up to about 1 s idle), several times slower under load.
+campusTestBudget()
 
 const overlap = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
 const rectOf = (b: Box3): Rect => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })

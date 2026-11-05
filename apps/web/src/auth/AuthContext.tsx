@@ -39,7 +39,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const signIn = useCallback((me: Me) => setState({ status: 'in', me }), [])
+  // Counts the account changes made here; the page-load /api/me answer is
+  // stale once one has happened, however late it lands.
+  const changes = useRef(0)
+  const signIn = useCallback((me: Me) => {
+    changes.current++
+    setState({ status: 'in', me })
+  }, [])
 
   const hooks = useRef(new Set<SignOutHook>())
   const onSignOut = useCallback((hook: SignOutHook) => {
@@ -63,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
         await Promise.race([Promise.all(run.map((h) => h.before(stop.signal).catch(() => {}))), timeout])
         await logout()
+        changes.current++
         setState({ status: 'out' })
       } finally {
         clearTimeout(timer)
@@ -75,9 +82,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let live = true
+    const seen = changes.current
+    const fresh = () => live && changes.current === seen
     getMe().then(
-      (me) => live && setState(me ? { status: 'in', me } : { status: 'out' }),
-      () => live && setState({ status: 'out' }),
+      (me) => fresh() && setState(me ? { status: 'in', me } : { status: 'out' }),
+      () => fresh() && setState({ status: 'out' }),
     )
     return () => {
       live = false

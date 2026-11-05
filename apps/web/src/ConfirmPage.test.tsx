@@ -4,6 +4,10 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from './routes'
 import { stubApi, stubMapLayout, type FakeApi } from './test-helpers'
+import { campusTestBudget } from './test-campus-budget'
+
+// Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
+campusTestBudget()
 
 const ana = { id: 'u1', email: 'ana@example.com', displayName: 'Ana', roles: ['learner'], identities: [{ kind: 'email' }] }
 const clearCookie = () => (document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/')
@@ -72,7 +76,15 @@ describe('/registrar/confirm', () => {
 
   it('makes sure the CSRF cookie exists first, and sends it', async () => {
     clearCookie()
-    const { api, user } = openConfirm('token=abc', { onPost: (url) => (url === '/api/auth/magic-link/verify' ? new Response(JSON.stringify(ana)) : undefined) })
+    // The fake server must agree the learner is now signed in: the progress sync asks /api/me
+    // as soon as the account shows, and a server that still says signed out sends it back to Sign in.
+    const { api, user } = openConfirm('token=abc', {
+      onPost: (url, a) => {
+        if (url !== '/api/auth/magic-link/verify') return undefined
+        a.me = ana
+        return new Response(JSON.stringify(ana))
+      },
+    })
     await user.click(await screen.findByRole('button', { name: 'Confirm sign in' }))
     await screen.findByRole('region', { name: 'Your account' })
     expect(api.calls[0]).toMatchObject({ method: 'GET' })

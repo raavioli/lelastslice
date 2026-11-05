@@ -8,6 +8,10 @@ import { routes } from '../routes'
 import { stubMapLayout } from '../test-helpers'
 import { STORAGE_KEY } from './store'
 import { TAB_H } from './Window'
+import { campusTestBudget } from '../test-campus-budget'
+
+// Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
+campusTestBudget()
 
 // The whole app on a memory router: the campus with its floating windows.
 let router: ReturnType<typeof createMemoryRouter>

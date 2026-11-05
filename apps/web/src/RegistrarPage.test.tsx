@@ -12,6 +12,10 @@ vi.mock('@simplewebauthn/browser', () => ({
 import { startAuthentication, startRegistration, browserSupportsWebAuthn } from '@simplewebauthn/browser'
 import { routes } from './routes'
 import { ALL_PROVIDERS, stubApi, stubMapLayout, type FakeApi } from './test-helpers'
+import { campusTestBudget } from './test-campus-budget'
+
+// Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
+campusTestBudget()
 
 const ana = { id: 'u1', email: 'ana@example.com', displayName: 'Ana', roles: ['learner', 'author'], identities: [{ kind: 'email' }, { kind: 'passkey', label: 'Laptop' }] }
 

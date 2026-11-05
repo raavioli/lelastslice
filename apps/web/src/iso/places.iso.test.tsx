@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import { IsoCampus } from './IsoCampus'
 import { PLACES } from './placeSpecs'
+import { campusTestBudget } from '../test-campus-budget'
+
+// Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
+campusTestBudget()
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })

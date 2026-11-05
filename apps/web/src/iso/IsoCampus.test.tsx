@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import { createSeasonStore } from '../seasonStore'
 import { IsoCampus, type WindowRequest } from './IsoCampus'
+import { campusTestBudget } from '../test-campus-budget'
+
+// Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
+campusTestBudget()
 
 let reduceMotion = true
 
@@ -45,7 +49,16 @@ const LARGE = 'ai-engineering/large-course'
 type Extra = { seasonStore?: ReturnType<typeof createSeasonStore>; onOpenWindow?: (r: WindowRequest) => void; onVisit?: (path: string) => void }
 const mount = (extra: Extra = {}) => render(<IsoCampus catalogue={campusCatalogue} done={campusDone} {...extra} />)
 const crumbs = () => screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent
-const btn = (name: string) => screen.getByRole('button', { name })
+// The campus items are <g role="button" aria-label>. getByRole would compute the
+// accessible role and name of every node in a map of thousands: seconds under CPU
+// load, which is what timed these tests out. Reading the attributes is the same
+// lookup without that cost.
+const buttons = () => [...document.querySelectorAll<SVGElement>('[role="button"][aria-label]')]
+const btn = (name: string) => {
+  const hit = buttons().find((b) => b.getAttribute('aria-label') === name)
+  if (!hit) throw new Error(`No button named "${name}"`)
+  return hit
+}
 
 async function openLarge(extra: Extra = {}) {
   const user = userEvent.setup()
@@ -143,7 +156,7 @@ describe('IsoCampus', () => {
 })
 
 describe('the shared selected season', () => {
-  const folders = (s: number) => screen.queryAllByRole('button', { name: new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, Season ${s}, Large Course`) }).length
+  const folders = (s: number) => buttons().filter((b) => new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, Season ${s}, Large Course`).test(b.getAttribute('aria-label')!)).length
 
   it('shows Season 1 until a season is picked', async () => {
     await openLarge()
