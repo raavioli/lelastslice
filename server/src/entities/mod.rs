@@ -1,4 +1,4 @@
-//! SeaORM entities. The catalogue: schools hold courses, courses hold
+//! `SeaORM` entities. The catalogue: schools hold courses, courses hold
 //! seasons, seasons hold episodes, and courses name prerequisite courses.
 //! Identity and access: users, their sign in identities and passkeys,
 //! sessions, one time links, pending challenges, and roles.

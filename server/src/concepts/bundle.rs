@@ -182,7 +182,7 @@ fn parse_citation(line: &str) -> Option<Citation> {
 }
 
 fn hex_sha256(text: &str) -> String {
-    use sha2::Digest;
+    use sha2::Digest as _;
     sha2::Sha256::digest(text.as_bytes())
         .iter()
         .map(|b| format!("{b:02x}"))
@@ -191,6 +191,10 @@ fn hex_sha256(text: &str) -> String {
 
 /// Parse one concept file. `id` is the file path minus `.md`. Returns every
 /// problem found in the file, not just the first.
+///
+/// # Errors
+///
+/// Returns every problem found in the file as a list of messages.
 pub fn parse_concept(id: &str, text: &str) -> Result<Concept, Vec<String>> {
     // Postgres text cannot hold a NUL, whether it is written in the file or
     // produced by a YAML escape such as "\0".
@@ -292,7 +296,7 @@ pub fn parse_concept(id: &str, text: &str) -> Result<Concept, Vec<String>> {
                 r.object
             )),
             Some((to_id, by_slug)) if (by_slug && to_id == slug_of(id)) || to_id == id => {
-                problems.push("a concept cannot link to itself".to_owned())
+                problems.push("a concept cannot link to itself".to_owned());
             }
             Some((to_id, by_slug)) => {
                 let rel = Relation {
@@ -380,7 +384,7 @@ fn split_citations(after: &str, problems: &mut Vec<String>) -> (String, Vec<Cita
         }
         match parse_citation(line.trim()) {
             Some(c) if citations.iter().any(|x| x.n == c.n) => {
-                problems.push(format!("Citations: number [{}] is used twice", c.n))
+                problems.push(format!("Citations: number [{}] is used twice", c.n));
             }
             Some(c) => citations.push(c),
             None => problems.push(format!(
@@ -500,8 +504,10 @@ fn load(scan: &Scan) -> (Vec<Concept>, Vec<String>, Vec<String>) {
     }
     let unique: BTreeMap<String, String> = by_slug
         .iter()
-        .filter(|(_, ids)| ids.len() == 1)
-        .map(|(slug, ids)| (slug.to_string(), ids[0].to_owned()))
+        .filter_map(|(slug, ids)| match ids.as_slice() {
+            [id] => Some((slug.to_string(), (*id).to_owned())),
+            _ => None,
+        })
         .collect();
     for c in &mut concepts {
         for r in &mut c.relations {
@@ -563,14 +569,16 @@ fn supersede_cycles(concepts: &[Concept]) -> Vec<String> {
         let mut at = *start;
         while let Some(&to) = next.get(at) {
             if let Some(i) = path.iter().position(|p| *p == to) {
-                let cycle = &path[i..];
+                let cycle = path.get(i..).unwrap_or_default();
                 let first = cycle.iter().min().copied().unwrap_or(to);
-                if cycle.len() > 1 && reported.insert(first) {
+                if let [head, _, ..] = cycle
+                    && reported.insert(first)
+                {
                     let shown: Vec<String> = cycle.iter().map(|p| format!("{p}.md")).collect();
                     out.push(format!(
                         "superseded_by cycle: {} -> {}.md; no concept in it would be current",
                         shown.join(" -> "),
-                        cycle[0]
+                        head
                     ));
                 }
                 break;
@@ -638,6 +646,11 @@ fn check_reserved(dir: &Path, scan: &Scan) -> Vec<String> {
 
 /// Read every concept under `dir` and check them against each other, with no
 /// rule about index.md files. Sorted by id.
+///
+/// # Errors
+///
+/// Returns a [`BundleError`] when the folder cannot be read or any concept
+/// is invalid or clashes with another.
 pub fn read_concepts(dir: &Path) -> Result<Vec<Concept>, BundleError> {
     let scan = scan(dir)?;
     let (concepts, mut problems, between) = load(&scan);
@@ -651,6 +664,11 @@ pub fn read_concepts(dir: &Path) -> Result<Vec<Concept>, BundleError> {
 
 /// Read and fully check a bundle: the concepts, and the index.md and log.md
 /// rules. Sorted by id. This is what the indexer reads.
+///
+/// # Errors
+///
+/// Returns a [`BundleError`] when the folder cannot be read or any concept,
+/// `index.md` or `log.md` breaks a rule.
 pub fn read_bundle(dir: &Path) -> Result<Vec<Concept>, BundleError> {
     let scan = scan(dir)?;
     let (concepts, mut problems, between) = load(&scan);
@@ -779,6 +797,11 @@ fn render_index(folder: &str, scan: &Scan, concepts: &[Concept]) -> String {
 /// there. Returns how many were written. It refuses while any concept file
 /// does not parse (it would be left out of the index); problems between
 /// files, such as a repeated slug, are for `read_bundle` to report.
+///
+/// # Errors
+///
+/// Returns a [`BundleError`] when the folder cannot be read or any concept
+/// file does not parse.
 pub fn write_indexes(dir: &Path) -> Result<usize, BundleError> {
     let scan = scan(dir)?;
     let (concepts, problems, _) = load(&scan);

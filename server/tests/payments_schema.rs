@@ -1,10 +1,15 @@
 //! The payments migration: the ten ERD tables, their columns, and the rows
 //! their constraints must refuse (docs/specs/payments.md).
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use common::TestDb;
-use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
+use sea_orm::{ConnectionTrait as _, DatabaseConnection, Statement};
 
 async fn rows(db: &DatabaseConnection, sql: &str, cols: &[&str]) -> Vec<Vec<String>> {
     db.query_all_raw(Statement::from_string(
@@ -119,7 +124,7 @@ async fn payments_migration_creates_the_columns() {
         ["subscription", "user_id", "uuid", "YES"],
     ]
     .iter()
-    .map(|r| r.iter().map(|s| s.to_string()).collect())
+    .map(|r| r.iter().map(ToString::to_string).collect())
     .collect();
     assert_eq!(got, want);
 }
@@ -271,7 +276,7 @@ async fn the_constraints_refuse_bad_rows() {
 
 #[tokio::test]
 async fn the_payments_migration_rolls_back_and_reapplies() {
-    use lelastslice_server::migration::{Migrator, MigratorTrait};
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
     let db = seeded().await;
     let tables = format!(
         "SELECT count(*)::text AS n FROM information_schema.tables \

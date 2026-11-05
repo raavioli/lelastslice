@@ -1,6 +1,11 @@
 //! `lelastslice-server concepts index` and `concepts check`, run as the
 //! binary: exit codes, messages, and the database left as it should be.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::path::Path;
@@ -9,7 +14,7 @@ use std::process::Command;
 use common::TestDb;
 use lelastslice_server::concepts::bundle::write_indexes;
 use lelastslice_server::entities::concept;
-use sea_orm::{EntityTrait, PaginatorTrait};
+use sea_orm::{EntityTrait as _, PaginatorTrait as _};
 
 fn run_cli(db: &TestDb, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_lelastslice-server"))

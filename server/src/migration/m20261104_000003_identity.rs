@@ -1,5 +1,5 @@
 //! Identity and access: people, the ways they sign in, server side
-//! sessions, one time sign in links, WebAuthn and OpenID Connect challenges,
+//! sessions, one time sign in links, `WebAuthn` and `OpenID` Connect challenges,
 //! and roles with their own audit trail (docs/erd.md, Identity and access).
 //!
 //! All of these are user rows. None has a foreign key to a content table,
@@ -11,7 +11,7 @@
 use sea_orm_migration::prelude::*;
 
 #[derive(DeriveMigrationName)]
-pub struct Migration;
+pub(super) struct Migration;
 
 const UP: &str = r#"
 CREATE TABLE app_user (

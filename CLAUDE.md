@@ -46,6 +46,11 @@ workspace.
 - Nothing is done until the unit tests, typecheck, build and the browser
   suite (Playwright, where one exists) all pass.
 
+## Rust
+
+- Rust follows docs/rust-practices.md (Canonical and Apollo best practices);
+  the workspace lints in the root Cargo.toml enforce what can be enforced.
+
 ## Courses
 
 - A course folder holds content only: its plan, story guide, rules, tickets

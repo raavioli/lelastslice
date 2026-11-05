@@ -1,27 +1,27 @@
-//! Passkeys (WebAuthn), through webauthn-rs.
+//! Passkeys (`WebAuthn`), through webauthn-rs.
 //!
 //! Registration needs a signed in session, and its challenge is bound to
 //! that session. Login uses discoverable credentials: the authenticator
 //! names the user, so the browser sends `{}` to start. Every challenge is
-//! stored server side, named by an HttpOnly cookie, and deleted by the
+//! stored server side, named by an `HttpOnly` cookie, and deleted by the
 //! finish request that takes it, so it works once.
 //!
-//! The start routes answer with the inner options object (what WebAuthn
+//! The start routes answer with the inner options object (what `WebAuthn`
 //! calls `publicKey`), as @simplewebauthn/browser takes it. The finish
 //! routes take the browser's response JSON as that library returns it
-//! (RegistrationResponseJSON, AuthenticationResponseJSON), bare or wrapped
+//! (`RegistrationResponseJSON`, `AuthenticationResponseJSON`), bare or wrapped
 //! as `{"credential": ...}`, with an optional top level `label`.
 
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse as _, Response};
 use axum_extra::extract::cookie::{Cookie, CookieJar};
-use base64::Engine;
+use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use chrono::Duration;
-use sea_orm::prelude::*;
-use sea_orm::{ActiveModelTrait, Set, TransactionTrait};
+use sea_orm::{ActiveModelTrait as _, Set, TransactionTrait as _};
+use sea_orm::{ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 use webauthn_rs::prelude::{
@@ -93,7 +93,9 @@ pub(crate) async fn register_start(State(s): State<AuthState>, jar: CookieJar) -
         sel["residentKey"] = "required".into();
         sel["requireResidentKey"] = true.into();
     }
-    let options = options["publicKey"].take();
+    let options = options
+        .get_mut("publicKey")
+        .map_or(Value::Null, Value::take);
     let state = match serde_json::to_value(&state) {
         Ok(v) => v,
         Err(e) => return internal(e),
@@ -126,7 +128,7 @@ fn finish_body<T: DeserializeOwned>(body: Value) -> Option<(T, Option<String>)> 
 }
 
 /// POST /api/auth/passkey/register/finish (signed in, same session as the
-/// start): RegistrationResponseJSON plus an optional `label`; 201 with the
+/// start): `RegistrationResponseJSON` plus an optional `label`; 201 with the
 /// identity.
 pub(crate) async fn register_finish(
     State(s): State<AuthState>,
@@ -249,7 +251,7 @@ pub(crate) async fn login_start(State(s): State<AuthState>, jar: CookieJar) -> R
         .into_response()
 }
 
-/// POST /api/auth/passkey/login/finish: AuthenticationResponseJSON; 200
+/// POST /api/auth/passkey/login/finish: `AuthenticationResponseJSON`; 200
 /// with the user (as /api/me) and the session cookie.
 pub(crate) async fn login_finish(
     State(s): State<AuthState>,

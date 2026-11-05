@@ -4,8 +4,9 @@
 //! founder decisions (docs/specs/payments.md, The access check).
 
 use chrono::{DateTime, Utc};
-use sea_orm::prelude::*;
-use sea_orm::{Condition, ConnectionTrait, PaginatorTrait, QueryOrder};
+use sea_orm::{ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
+use sea_orm::{Condition, ConnectionTrait, PaginatorTrait as _, QueryOrder as _};
+use uuid::Uuid;
 
 use crate::entities::entitlement::{self, Column};
 
@@ -21,6 +22,10 @@ fn not_over(now: DateTime<Utc>) -> Condition {
 /// May `user_id` open `course_slug` at `now`: an entitlement that is not
 /// revoked, has started, has not ended, and covers the campus or that
 /// course.
+///
+/// # Errors
+///
+/// Returns the database error if the query fails.
 pub async fn may_open(
     db: &impl ConnectionTrait,
     user_id: Uuid,
@@ -45,6 +50,10 @@ pub async fn may_open(
 
 /// The user's entitlements that are not revoked and not yet ended, those
 /// starting later included, for the device's read only copy.
+///
+/// # Errors
+///
+/// Returns the database error if the query fails.
 pub async fn current(
     db: &impl ConnectionTrait,
     user_id: Uuid,

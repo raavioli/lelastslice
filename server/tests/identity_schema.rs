@@ -1,11 +1,16 @@
 //! The identity migration: accounts, sign in methods, sessions, one time
 //! links, challenges, and roles with their own audit trail. Checked against
-//! information_schema and by inserting rows the constraints must refuse.
+//! `information_schema` and by inserting rows the constraints must refuse.
+
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
 
 mod common;
 
 use common::TestDb;
-use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
+use sea_orm::{ConnectionTrait as _, DatabaseConnection, Statement};
 
 async fn rows(db: &DatabaseConnection, sql: &str, cols: &[&str]) -> Vec<Vec<String>> {
     db.query_all_raw(Statement::from_string(
@@ -21,7 +26,7 @@ async fn rows(db: &DatabaseConnection, sql: &str, cols: &[&str]) -> Vec<Vec<Stri
 
 fn strs(rows: &[&[&str]]) -> Vec<Vec<String>> {
     rows.iter()
-        .map(|r| r.iter().map(|s| s.to_string()).collect())
+        .map(|r| r.iter().map(ToString::to_string).collect())
         .collect()
 }
 

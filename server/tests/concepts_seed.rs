@@ -4,6 +4,11 @@
 //! graph without cycles, and the subject folders the spec documents. Also
 //! the reverse: the whole bundle indexes.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::collections::{BTreeMap, BTreeSet};

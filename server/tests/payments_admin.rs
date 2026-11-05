@@ -1,18 +1,23 @@
 //! The admin endpoints for products, prices and grants, and the learner's
 //! own entitlements (docs/specs/payments.md, Endpoints).
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 mod payments_support;
 
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
-use chrono::{Duration, SubsecRound, Utc};
+use chrono::{Duration, SubsecRound as _, Utc};
 use common::{Client, Harness, ORIGIN};
 use lelastslice_server::auth::create_first_admin;
 use lelastslice_server::entities::entitlement;
 use lelastslice_server::payments::access::may_open;
 use payments_support::*;
-use sea_orm::EntityTrait;
+use sea_orm::EntityTrait as _;
 use serde_json::{Value, json};
 use uuid::Uuid;
 

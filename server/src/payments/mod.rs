@@ -38,20 +38,36 @@ pub struct Payments {
     providers: Arc<HashMap<String, Arc<dyn PaymentProvider>>>,
 }
 
+impl std::fmt::Debug for Payments {
+    /// Lists the provider names only.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut names: Vec<&String> = self.providers.keys().collect();
+        names.sort();
+        f.debug_struct("Payments")
+            .field("providers", &names)
+            .finish()
+    }
+}
+
 impl Payments {
     /// Add a provider, replacing any of the same name.
     pub fn with(self, provider: Arc<dyn PaymentProvider>) -> Self {
         let mut providers = (*self.providers).clone();
         providers.insert(provider.name().to_owned(), provider);
-        Payments {
+        Self {
             providers: Arc::new(providers),
         }
     }
 
     /// Read the providers from the environment. Only the fake exists: it
     /// is on when `PAYMENTS_FAKE_SECRET` is set, for local runs.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`PaymentsConfigError`] when `PAYMENTS_FAKE_SECRET` is set but
+    /// shorter than the minimum.
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Self, PaymentsConfigError> {
-        let mut payments = Payments::default();
+        let mut payments = Self::default();
         if let Some(secret) = get("PAYMENTS_FAKE_SECRET").filter(|s| !s.trim().is_empty()) {
             // Whoever holds this secret can sign entitlements into being.
             if secret.len() < FAKE_SECRET_MIN_BYTES {

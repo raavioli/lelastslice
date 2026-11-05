@@ -1,14 +1,14 @@
 //! Server side sessions. The browser holds a random 32 byte token in the
-//! HttpOnly `lls_session` cookie; the database holds its SHA-256, the user
+//! `HttpOnly` `lls_session` cookie; the database holds its SHA-256, the user
 //! and the expiry. A sign in always replaces the session the browser came
 //! with (rotation), and logout deletes the row.
 
 use axum::extract::State;
 use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse as _, Response};
 use axum_extra::extract::cookie::{Cookie, CookieJar};
 use chrono::{Duration, Utc};
-use sea_orm::prelude::*;
+use sea_orm::{ActiveModelTrait as _, ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
 use sea_orm::{ConnectionTrait, Set};
 use uuid::Uuid;
 

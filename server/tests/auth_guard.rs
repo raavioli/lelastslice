@@ -2,6 +2,11 @@
 //! changing request, rate limits on magic link requests, and no secrets in
 //! the logs.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::io::Write;
@@ -11,7 +16,7 @@ use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use common::{Harness, ORIGIN, test_config};
 use lelastslice_server::entities::session;
-use sea_orm::{EntityTrait, PaginatorTrait};
+use sea_orm::{EntityTrait as _, PaginatorTrait as _};
 use serde_json::json;
 
 /// For one route: every way of leaving out or faking the CSRF header or the

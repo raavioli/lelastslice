@@ -1,3 +1,8 @@
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::fs;
@@ -7,12 +12,12 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use common::TestDb;
 use common::app;
-use http_body_util::BodyExt;
+use http_body_util::BodyExt as _;
 use lelastslice_server::entities::episode;
 use lelastslice_server::load_courses;
-use sea_orm::{DatabaseConnection, EntityTrait, PaginatorTrait};
+use sea_orm::{DatabaseConnection, EntityTrait as _, PaginatorTrait as _};
 use serde_json::{Value, json};
-use tower::ServiceExt;
+use tower::ServiceExt as _;
 
 fn real_courses_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../courses")
@@ -391,4 +396,17 @@ async fn loading_twice_replaces_not_appends() {
         episode::Entity::find().count(&pool).await.unwrap(),
         episodes
     );
+}
+
+#[tokio::test]
+async fn a_missing_campus_file_is_a_read_error_naming_it() {
+    let db = TestDb::migrated().await;
+    let tmp = tempfile::tempdir().unwrap();
+    let err = load_courses(&db.conn, tmp.path()).await.unwrap_err();
+    assert!(
+        matches!(err, lelastslice_server::LoadError::Io { .. }),
+        "{err}"
+    );
+    let named = tmp.path().join("campus.json").display().to_string();
+    assert!(err.to_string().contains(&named), "{err}");
 }

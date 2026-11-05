@@ -1,9 +1,9 @@
 //! The Registrar's Office: accounts and sign in.
 //!
-//! Sign in by email magic link, passkey (WebAuthn), Google or Apple
-//! (OpenID Connect). Every way ends in [`session::start`], which rotates the
+//! Sign in by email magic link, passkey (`WebAuthn`), Google or Apple
+//! (`OpenID` Connect). Every way ends in `session::start`, which rotates the
 //! server side session. Every state changing request passes the CSRF and
-//! Origin guard in [`csrf`]. Secrets (link tokens, session tokens, CSRF
+//! Origin guard in `csrf`. Secrets (link tokens, session tokens, CSRF
 //! tokens, challenge state) are never logged, and only their SHA-256 is
 //! stored.
 
@@ -23,15 +23,15 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::{FromRef, State};
 use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse as _, Response};
 use axum::routing::{get, post};
 use axum::{Json, middleware};
 use axum_extra::extract::cookie::{Cookie, SameSite};
-use base64::Engine;
+use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
 use sea_orm::DatabaseConnection;
-use sha2::{Digest, Sha256};
+use sha2::{Digest as _, Sha256};
 use url::Url;
 use webauthn_rs::{Webauthn, WebauthnBuilder};
 
@@ -52,15 +52,26 @@ pub const SESSION_DAYS: i64 = 30;
 /// How long a magic link works.
 pub const MAGIC_LINK_MINUTES: i64 = 15;
 /// Magic link requests allowed per normalised email address per hour.
-pub const MAGIC_LINKS_PER_EMAIL_PER_HOUR: u32 = 5;
+pub const MAGIC_LINKS_PER_EMAIL_PER_HOUR: NonZeroU32 = NonZeroU32::new(5).unwrap();
 /// Magic link requests allowed per client IP address per hour.
-pub const MAGIC_LINKS_PER_IP_PER_HOUR: u32 = 30;
+pub const MAGIC_LINKS_PER_IP_PER_HOUR: NonZeroU32 = NonZeroU32::new(30).unwrap();
 
-/// An OpenID Connect client registered with a provider (Google).
+/// An `OpenID` Connect client registered with a provider (Google).
 pub struct OidcConfig {
     pub issuer: String,
     pub client_id: String,
     pub client_secret: String,
+}
+
+impl std::fmt::Debug for OidcConfig {
+    /// Never prints the client secret.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("OidcConfig")
+            .field("issuer", &self.issuer)
+            .field("client_id", &self.client_id)
+            .field("client_secret", &"<redacted>")
+            .finish()
+    }
 }
 
 /// Sign in with Apple. Apple's client secret is a short lived JWT signed
@@ -75,11 +86,25 @@ pub struct AppleConfig {
     pub private_key_pem: String,
 }
 
-/// Everything sign in needs to know about its deployment. No `Debug`: it
-/// holds client secrets.
+impl std::fmt::Debug for AppleConfig {
+    /// Never prints the private key.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AppleConfig")
+            .field("issuer", &self.issuer)
+            .field("client_id", &self.client_id)
+            .field("team_id", &self.team_id)
+            .field("key_id", &self.key_id)
+            .field("private_key_pem", &"<redacted>")
+            .finish()
+    }
+}
+
+/// Everything sign in needs to know about its deployment. Its `Debug` output
+/// redacts the client secrets and the private key.
+#[derive(Debug)]
 pub struct AuthConfig {
     /// The web app's origin, as the browser sees it, such as
-    /// `http://localhost:8081`. Origin checks, WebAuthn, link and redirect
+    /// `http://localhost:8081`. Origin checks, `WebAuthn`, link and redirect
     /// URLs all use it.
     pub site_origin: Url,
     /// Mark cookies Secure. Only local plain http turns this off.
@@ -97,6 +122,10 @@ pub struct ConfigError(pub String);
 
 impl AuthConfig {
     /// Read the configuration from the environment; see [`Self::from_lookup`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigError`] under the conditions of [`Self::from_lookup`].
     pub fn from_env() -> Result<Self, ConfigError> {
         Self::from_lookup(|k| std::env::var(k).ok())
     }
@@ -107,6 +136,11 @@ impl AuthConfig {
     /// of `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
     /// `APPLE_PRIVATE_KEY` are. Setting only some of a provider's variables
     /// is an error, so a typo cannot silently switch a provider off.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigError`] when `SITE_ORIGIN` is missing or not a URL, a flag
+    /// is neither true nor false, or only some of a provider's variables are set.
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
         let get = |k: &str| get(k).filter(|v| !v.trim().is_empty());
         let origin =
@@ -119,43 +153,33 @@ impl AuthConfig {
             Some("false") | Some("0") => Ok(false),
             Some(v) => Err(ConfigError(format!("{k} must be true or false, not {v:?}"))),
         };
-        let all_or_none = |keys: &[&str]| -> Result<Option<Vec<String>>, ConfigError> {
-            let values: Vec<Option<String>> = keys.iter().map(|k| get(k)).collect();
-            if values.iter().all(Option::is_none) {
-                return Ok(None);
-            }
-            let missing: Vec<&str> = keys
-                .iter()
-                .zip(&values)
-                .filter(|(_, v)| v.is_none())
-                .map(|(k, _)| *k)
-                .collect();
-            if !missing.is_empty() {
-                return Err(ConfigError(format!("also set {}", missing.join(", "))));
-            }
-            Ok(Some(values.into_iter().flatten().collect()))
-        };
-        let google =
-            all_or_none(&["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"])?.map(|v| OidcConfig {
+        let google = all_or_none(&get, ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"])?.map(
+            |[client_id, client_secret]| OidcConfig {
                 issuer: get("GOOGLE_ISSUER")
                     .unwrap_or_else(|| "https://accounts.google.com".into()),
-                client_id: v[0].clone(),
-                client_secret: v[1].clone(),
-            });
-        let apple = all_or_none(&[
-            "APPLE_CLIENT_ID",
-            "APPLE_TEAM_ID",
-            "APPLE_KEY_ID",
-            "APPLE_PRIVATE_KEY",
-        ])?
-        .map(|v| AppleConfig {
-            issuer: get("APPLE_ISSUER").unwrap_or_else(|| "https://appleid.apple.com".into()),
-            client_id: v[0].clone(),
-            team_id: v[1].clone(),
-            key_id: v[2].clone(),
-            private_key_pem: v[3].clone(),
-        });
-        Ok(AuthConfig {
+                client_id,
+                client_secret,
+            },
+        );
+        let apple = all_or_none(
+            &get,
+            [
+                "APPLE_CLIENT_ID",
+                "APPLE_TEAM_ID",
+                "APPLE_KEY_ID",
+                "APPLE_PRIVATE_KEY",
+            ],
+        )?
+        .map(
+            |[client_id, team_id, key_id, private_key_pem]| AppleConfig {
+                issuer: get("APPLE_ISSUER").unwrap_or_else(|| "https://appleid.apple.com".into()),
+                client_id,
+                team_id,
+                key_id,
+                private_key_pem,
+            },
+        );
+        Ok(Self {
             site_origin,
             cookie_secure: flag("COOKIE_SECURE", true)?,
             trust_forwarded_for: flag("TRUST_FORWARDED_FOR", false)?,
@@ -165,9 +189,39 @@ impl AuthConfig {
     }
 }
 
+/// Read `N` variables that belong together: all unset gives `None`, all set
+/// gives their values in order, and a mix is an error naming the unset ones.
+fn all_or_none<const N: usize>(
+    get: &impl Fn(&str) -> Option<String>,
+    keys: [&str; N],
+) -> Result<Option<[String; N]>, ConfigError> {
+    let values = keys.map(get);
+    if values.iter().all(Option::is_none) {
+        return Ok(None);
+    }
+    let missing: Vec<&str> = keys
+        .iter()
+        .zip(&values)
+        .filter(|(_, v)| v.is_none())
+        .map(|(k, _)| *k)
+        .collect();
+    if !missing.is_empty() {
+        return Err(ConfigError(format!("also set {}", missing.join(", "))));
+    }
+    Ok(Some(values.map(Option::unwrap_or_default)))
+}
+
 /// Sign in, built once at startup and shared by every request.
 #[derive(Clone)]
 pub struct Auth(Arc<Inner>);
+
+impl std::fmt::Debug for Auth {
+    /// Names the type only: the inside holds the rate limiters, the mailer
+    /// and the `WebAuthn` state, none of which are worth (or safe) printing.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Auth").finish_non_exhaustive()
+    }
+}
 
 struct Inner {
     /// `site_origin` as a browser writes it in the Origin header.
@@ -185,6 +239,11 @@ struct Inner {
 impl Auth {
     /// `mailer` is None when no SMTP server is configured; sign in by email
     /// is then switched off.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigError`] when the site origin has no host or origin, or
+    /// when the `WebAuthn`, HTTP client or provider setup fails.
     pub fn new(config: AuthConfig, mailer: Option<Arc<dyn Mailer>>) -> Result<Self, ConfigError> {
         let site_origin = config.site_origin;
         let origin = site_origin.origin().ascii_serialization();
@@ -199,7 +258,6 @@ impl Auth {
         let webauthn = WebauthnBuilder::new(rp_id, &site_origin)
             .and_then(|b| b.rp_name("Le Last Slice").build())
             .map_err(|e| ConfigError(format!("WebAuthn: {e}")))?;
-        let hourly = |n: u32| Quota::per_hour(NonZeroU32::new(n).expect("limit is not zero"));
         let http = oauth::http_client().map_err(|e| ConfigError(format!("HTTP client: {e}")))?;
         let google = config
             .google
@@ -209,7 +267,7 @@ impl Auth {
             .apple
             .map(|c| oauth::Provider::apple(c, http.clone()))
             .transpose()?;
-        Ok(Auth(Arc::new(Inner {
+        Ok(Self(Arc::new(Inner {
             origin,
             cookie_secure: config.cookie_secure,
             trust_forwarded_for: config.trust_forwarded_for,
@@ -217,8 +275,8 @@ impl Auth {
             webauthn,
             google,
             apple,
-            per_email: RateLimiter::keyed(hourly(MAGIC_LINKS_PER_EMAIL_PER_HOUR)),
-            per_ip: RateLimiter::keyed(hourly(MAGIC_LINKS_PER_IP_PER_HOUR)),
+            per_email: RateLimiter::keyed(Quota::per_hour(MAGIC_LINKS_PER_EMAIL_PER_HOUR)),
+            per_ip: RateLimiter::keyed(Quota::per_hour(MAGIC_LINKS_PER_IP_PER_HOUR)),
         })))
     }
 
@@ -246,9 +304,13 @@ impl Auth {
 
 /// Delete expired sessions, magic links and challenges. Returns how many
 /// rows went.
+///
+/// # Errors
+///
+/// Returns the database error if a delete fails.
 pub async fn purge_expired(db: &DatabaseConnection) -> Result<u64, sea_orm::DbErr> {
     use crate::entities::{auth_challenge, magic_link_token, session};
-    use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
+    use sea_orm::{ColumnTrait as _, EntityTrait as _, QueryFilter as _};
     let now = chrono::Utc::now();
     let mut n = 0;
     n += session::Entity::delete_many()
@@ -348,7 +410,11 @@ async fn providers(State(s): State<AuthState>) -> Json<Vec<ProviderStatus>> {
 /// (43 characters).
 fn random_token() -> String {
     let mut bytes = [0u8; 32];
-    getrandom::fill(&mut bytes).expect("the OS random source failed");
+    #[expect(
+        clippy::expect_used,
+        reason = "no secret can be made without the OS random source, and every caller would only turn this into a 500; failing loudly is the safe response"
+    )]
+    getrandom::fill(&mut bytes).expect("internal error: the OS random source failed");
     URL_SAFE_NO_PAD.encode(bytes)
 }
 

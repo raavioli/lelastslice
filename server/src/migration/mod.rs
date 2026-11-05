@@ -1,5 +1,10 @@
 //! Schema migrations, run by `Migrator::up` at startup.
 
+#![expect(
+    elided_lifetimes_in_paths,
+    reason = "MigrationTrait::up and ::down take `&SchemaManager` (async_trait expands them to the elided form), and an impl must repeat the trait's signature; `&SchemaManager<'_>` does not compile"
+)]
+
 pub use sea_orm_migration::prelude::*;
 
 mod m20261101_000001_catalogue;
@@ -9,6 +14,7 @@ mod m20261105_000004_knowledge_graph;
 mod m20261105_000005_progress_sync;
 mod m20261105_000006_payments;
 
+#[derive(Debug)]
 pub struct Migrator;
 
 #[async_trait::async_trait]

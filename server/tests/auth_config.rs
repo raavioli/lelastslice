@@ -1,6 +1,11 @@
 //! Configuration from the environment, and user data surviving a content
 //! reload.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::collections::HashMap;
@@ -11,7 +16,7 @@ use lelastslice_server::auth::AuthConfig;
 use lelastslice_server::entities::{app_user, auth_identity, session, user_role};
 use lelastslice_server::load_courses;
 use lelastslice_server::mail::{SmtpConfig, SmtpTls};
-use sea_orm::{ConnectionTrait, EntityTrait, PaginatorTrait};
+use sea_orm::{ConnectionTrait as _, EntityTrait as _, PaginatorTrait as _};
 
 fn env(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
     let map: HashMap<String, String> = pairs
@@ -196,7 +201,7 @@ async fn reloading_courses_leaves_users_sessions_and_roles_alone() {
 
 #[tokio::test]
 async fn migrating_down_and_up_again_works() {
-    use lelastslice_server::migration::{Migrator, MigratorTrait};
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
     let db = TestDb::migrated().await;
     Migrator::down(&db.conn, Some(1)).await.unwrap();
     Migrator::up(&db.conn, None).await.unwrap();

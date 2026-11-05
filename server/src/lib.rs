@@ -7,8 +7,8 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use sea_orm::prelude::*;
-use sea_orm::{DatabaseConnection, QueryOrder, Set, TransactionTrait};
+use sea_orm::{DatabaseConnection, QueryOrder as _, Set, TransactionTrait as _};
+use sea_orm::{DbErr, EntityTrait as _, LoaderTrait as _};
 use serde::{Deserialize, Serialize};
 
 pub mod auth;
@@ -42,7 +42,9 @@ pub enum LoadError {
     #[error("{}: {reason}", path.display())]
     Invalid { path: PathBuf, reason: String },
     #[error("database error: {0}")]
-    Db(#[from] sea_orm::DbErr),
+    Db(#[from] DbErr),
+    #[error("the file reading task failed: {0}")]
+    Task(String),
 }
 
 #[derive(Deserialize)]
@@ -103,14 +105,17 @@ fn read_versioned<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, Load
         source,
     };
     let value: serde_json::Value = serde_json::from_str(&text).map_err(parse)?;
-    match value.get("formatVersion").and_then(|v| v.as_i64()) {
+    match value
+        .get("formatVersion")
+        .and_then(serde_json::Value::as_i64)
+    {
         Some(FORMAT_VERSION) => {}
         _ => {
             return Err(LoadError::Version {
                 path: path.to_path_buf(),
                 found: value
                     .get("formatVersion")
-                    .map_or("(missing)".to_owned(), |v| v.to_string()),
+                    .map_or("(missing)".to_owned(), ToString::to_string),
             });
         }
     }
@@ -206,13 +211,33 @@ fn read_courses(dir: &Path) -> Result<Loaded, LoadError> {
     })
 }
 
+/// A list index as the database's integer `position`; refused, not
+/// wrapped, if a file somehow lists more entries than that holds.
+fn db_position(dir: &Path, index: usize) -> Result<i32, LoadError> {
+    i32::try_from(index).map_err(|_| LoadError::Invalid {
+        path: dir.to_path_buf(),
+        reason: format!("position {index} does not fit a database integer"),
+    })
+}
+
 /// Rows per INSERT, to stay far below Postgres's bind parameter limit.
 const CHUNK: usize = 1000;
 
 /// Replace the whole catalogue with campus.json and the courses found under
 /// `dir`, in one transaction. Returns the number of courses loaded.
+///
+/// # Errors
+///
+/// Returns [`LoadError`] when a file cannot be read or parsed, has another
+/// format version, or contradicts another file; or when the database
+/// refuses the rows.
 pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, LoadError> {
-    let Loaded { campus, courses } = read_courses(dir)?;
+    // The files are read with blocking `std::fs` calls, so they go to the
+    // blocking pool and never stall the async worker threads.
+    let owned = dir.to_path_buf();
+    let Loaded { campus, courses } = tokio::task::spawn_blocking(move || read_courses(&owned))
+        .await
+        .map_err(|e| LoadError::Task(e.to_string()))??;
     let tx = db.begin().await?;
     episode::Entity::delete_many().exec(&tx).await?;
     season::Entity::delete_many().exec(&tx).await?;
@@ -224,16 +249,18 @@ pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, 
         .schools
         .iter()
         .enumerate()
-        .map(|(i, s)| school::ActiveModel {
-            slug: Set(s.slug.clone()),
-            title: Set(s.title.clone()),
-            position: Set(i as i32),
-            place_column: Set(s.place.map(|p| p.column)),
-            place_row: Set(s.place.map(|p| p.row)),
-            place_columns: Set(s.place.map(|p| p.columns)),
-            place_rows: Set(s.place.map(|p| p.rows)),
+        .map(|(i, s)| {
+            Ok(school::ActiveModel {
+                slug: Set(s.slug.clone()),
+                title: Set(s.title.clone()),
+                position: Set(db_position(dir, i)?),
+                place_column: Set(s.place.map(|p| p.column)),
+                place_row: Set(s.place.map(|p| p.row)),
+                place_columns: Set(s.place.map(|p| p.columns)),
+                place_rows: Set(s.place.map(|p| p.rows)),
+            })
         })
-        .collect();
+        .collect::<Result<_, LoadError>>()?;
     let mut course_rows = Vec::new();
     let mut prerequisite_rows = Vec::new();
     let mut season_rows = Vec::new();
@@ -251,7 +278,7 @@ pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, 
             title: Set(c.title.clone()),
             school_slug: Set(c.school.clone()),
             format_version: Set(c.format_version),
-            position: Set(position as i32),
+            position: Set(db_position(dir, position)?),
         });
         for p in &c.prerequisites {
             prerequisite_rows.push(course_prerequisite::ActiveModel {
@@ -264,7 +291,7 @@ pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, 
                 course_slug: Set(c.slug.clone()),
                 slug: Set(s.slug.clone()),
                 title: Set(s.title.clone()),
-                position: Set(si as i32),
+                position: Set(db_position(dir, si)?),
             });
             for (ei, e) in s.episodes.iter().enumerate() {
                 episode_rows.push(episode::ActiveModel {
@@ -272,7 +299,7 @@ pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, 
                     season_slug: Set(s.slug.clone()),
                     slug: Set(e.slug.clone()),
                     title: Set(e.title.clone()),
-                    position: Set(ei as i32),
+                    position: Set(db_position(dir, ei)?),
                 });
             }
         }

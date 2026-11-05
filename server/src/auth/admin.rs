@@ -4,8 +4,10 @@
 //! makes sure there is never a second.
 
 use chrono::Utc;
-use sea_orm::prelude::*;
-use sea_orm::{Condition, Set, SqlErr, TransactionTrait};
+use sea_orm::{ActiveModelTrait as _, ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
+use sea_orm::{
+    Condition, DatabaseConnection, PaginatorTrait as _, Set, SqlErr, TransactionTrait as _,
+};
 use uuid::Uuid;
 
 use super::users;
@@ -26,6 +28,12 @@ pub enum AdminError {
 /// Create the first admin: find or create the user with this email and
 /// grant them admin with no `granted_by`. Refuses if any admin grant holds
 /// or the one time grant was ever made. Returns the user's id.
+///
+/// # Errors
+///
+/// Returns [`AdminError`] when the address is not an email address, an admin
+/// already exists or the one time grant was made before, the account is
+/// deleted, or the database fails.
 pub async fn create_first_admin(db: &DatabaseConnection, email: &str) -> Result<Uuid, AdminError> {
     let email = users::normalise_email(email).ok_or_else(|| AdminError::BadEmail(email.into()))?;
     let tx = db.begin().await?;

@@ -1,6 +1,12 @@
-//! Sign in with Google and Apple against a mock OpenID provider on
+//! Sign in with Google and Apple against a mock `OpenID` provider on
 //! 127.0.0.1: discovery, JWKS, and a token endpoint that enforces PKCE and
 //! single use codes and signs RS256 ID tokens.
+
+#![expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
 
 mod common;
 
@@ -13,15 +19,15 @@ use axum::extract::State;
 use axum::http::{Method, Request, StatusCode};
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
-use base64::Engine;
+use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use common::{Client, Harness, ORIGIN, test_config};
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation};
 use lelastslice_server::auth::{AppleConfig, AuthConfig, OidcConfig};
 use lelastslice_server::entities::{app_user, auth_identity};
-use rsa::pkcs1::EncodeRsaPrivateKey;
-use rsa::traits::PublicKeyParts;
-use sea_orm::{EntityTrait, PaginatorTrait};
+use rsa::pkcs1::EncodeRsaPrivateKey as _;
+use rsa::traits::PublicKeyParts as _;
+use sea_orm::{EntityTrait as _, PaginatorTrait as _};
 use serde_json::{Value, json};
 
 const GOOGLE_CLIENT: &str = "google-client-id";
@@ -40,7 +46,7 @@ struct Keys {
 fn keys() -> &'static Keys {
     static KEYS: OnceLock<Keys> = OnceLock::new();
     KEYS.get_or_init(|| {
-        use p256::pkcs8::{EncodePrivateKey, EncodePublicKey, LineEnding};
+        use p256::pkcs8::{EncodePrivateKey as _, EncodePublicKey as _, LineEnding};
         let mut rng = rsa::rand_core::OsRng;
         let rsa = rsa::RsaPrivateKey::new(&mut rng, 2048).unwrap();
         let ec = p256::SecretKey::random(&mut rng);

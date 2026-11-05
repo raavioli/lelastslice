@@ -1,7 +1,12 @@
 //! The SMTP sender delivers to a real SMTP server: Mailpit, named by
 //! `MAILPIT_SMTP` (host:port) and `MAILPIT_API` (its web address).
 
-use lelastslice_server::mail::{Email, Mailer, SmtpConfig, SmtpMailer, SmtpTls};
+#![expect(
+    clippy::panic,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
+use lelastslice_server::mail::{Email, Mailer as _, SmtpConfig, SmtpMailer, SmtpTls};
 use openidconnect::reqwest;
 use serde_json::Value;
 

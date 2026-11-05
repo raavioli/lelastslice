@@ -5,7 +5,7 @@
 //! readable `lls_csrf` cookie; otherwise it is refused with 403 before any
 //! handler runs. Two exceptions carry neither header because another
 //! server sends them: Apple's sign in callback, a cross site form POST
-//! from appleid.apple.com, protected by the OpenID Connect state, nonce and
+//! from appleid.apple.com, protected by the `OpenID` Connect state, nonce and
 //! PKCE checks instead; and POSTs to payment provider webhooks under
 //! [`WEBHOOK_PREFIX`], protected by the provider's signature, which
 //! `crate::payments` checks before reading the body.

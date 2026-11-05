@@ -1,5 +1,10 @@
 //! The first admin: `lelastslice-server admin create --email <email>`.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::process::Command;
@@ -8,7 +13,7 @@ use axum::http::StatusCode;
 use common::{Harness, TestDb};
 use lelastslice_server::auth::{AdminError, create_first_admin};
 use lelastslice_server::entities::{app_user, user_role};
-use sea_orm::{ConnectionTrait, EntityTrait, PaginatorTrait};
+use sea_orm::{ConnectionTrait as _, EntityTrait as _, PaginatorTrait as _};
 
 #[tokio::test]
 async fn the_first_admin_is_the_one_grant_with_no_granter() {
