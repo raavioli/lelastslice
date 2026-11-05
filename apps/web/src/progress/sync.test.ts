@@ -121,6 +121,17 @@ describe('syncing a device', () => {
     expect(await a.cursor()).toBe(server.seq)
   })
 
+  it('sends no request once its owner has gone away, even for a run already under way', async () => {
+    const a = device()
+    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    let alive = true
+    server.hook = async () => {} // no request may reach the server after the owner is gone
+    const run = syncForUser(a, 'u1', server.as('u1'), { whoami: async () => ((alive = false), { id: 'u1' }), alive: () => alive })
+    await expect(run).rejects.toThrow(/abandoned/)
+    expect(server.calls).toEqual([])
+    expect(await a.pending()).toHaveLength(1)
+  })
+
   it('does not push when nothing is pending', async () => {
     const a = device()
     await sync(a, 'u1')
