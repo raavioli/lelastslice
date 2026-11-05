@@ -1,6 +1,7 @@
 import { render as rtlRender, screen, waitFor } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { MemoryRouter } from 'react-router'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { campusCatalogue } from './iso/campusFixture'
@@ -109,5 +110,21 @@ describe('DemoCampus', () => {
     for (const s of campusCatalogue.schools) {
       expect(screen.getByRole('button', { name: `School: ${s.title}` })).toBeInTheDocument()
     }
+  })
+
+  it('stays on the map for a slide or a desk folder: the sample campus has no episode pages', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
+    const router = createMemoryRouter([{ path: '/demo', Component: DemoCampus }, { path: '*', Component: () => <p>Left the map</p> }], { initialEntries: ['/demo'] })
+    rtlRender(<RouterProvider router={router} />)
+    await map()
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Course: Large Course' }))
+    await user.click(screen.getByRole('button', { name: 'Cheat sheet: Ep 4, Season 1, Large Course' }))
+    await user.click(screen.getByRole('button', { name: 'Lecture: S1 E4, Large Course' }))
+    expect(router.state.location.pathname).toBe('/demo')
+    // The Registrar's Office still opens its page (negative control: visits still work).
+    await user.click(screen.getByRole('button', { name: "Registrar's Office" }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/registrar'))
   })
 })

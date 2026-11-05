@@ -13,6 +13,8 @@ use serde::{Deserialize, Serialize};
 
 pub mod auth;
 pub mod concepts;
+pub mod content;
+pub mod database;
 pub mod entities;
 pub mod mail;
 pub mod migration;
@@ -144,10 +146,11 @@ fn read_versioned<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, Load
     serde_json::from_value(value).map_err(parse)
 }
 
-/// The parsed `campus.json` and every course file, as read by `read_courses`.
+/// The parsed `campus.json` and every course file, each with the path of the
+/// `course.json` it was read from, as read by `read_courses`.
 struct Loaded {
     campus: CampusFile,
-    courses: Vec<CourseFile>,
+    courses: Vec<(PathBuf, CourseFile)>,
 }
 
 /// campus.json and every `<dir>/*/course.json` (folders without one are
@@ -228,10 +231,7 @@ fn read_courses(dir: &Path) -> Result<Loaded, LoadError> {
             }
         }
     }
-    Ok(Loaded {
-        campus,
-        courses: courses.into_iter().map(|(_, c)| c).collect(),
-    })
+    Ok(Loaded { campus, courses })
 }
 
 /// A list index as the database's integer `position`; refused, not
@@ -258,9 +258,43 @@ pub async fn load_courses(db: &DatabaseConnection, dir: &Path) -> Result<usize, 
     // The files are read with blocking `std::fs` calls, so they go to the
     // blocking pool and never stall the async worker threads.
     let owned = dir.to_path_buf();
-    let Loaded { campus, courses } = tokio::task::spawn_blocking(move || read_courses(&owned))
+    let loaded = tokio::task::spawn_blocking(move || read_courses(&owned))
         .await
         .map_err(|e| LoadError::Task(e.to_string()))??;
+    store_catalogue(db, dir, loaded).await
+}
+
+/// [`load_courses`] and [`content::load_content`] from one read of `dir`:
+/// every file is read and checked first, so a bad episode file leaves the
+/// catalogue in the database as it was. Returns the number of courses and
+/// the episode content.
+///
+/// # Errors
+///
+/// Returns [`LoadError`] as either of those does.
+pub async fn load_courses_and_content(
+    db: &DatabaseConnection,
+    dir: &Path,
+) -> Result<(usize, content::Content), LoadError> {
+    let owned = dir.to_path_buf();
+    let (loaded, content) = tokio::task::spawn_blocking(move || {
+        let loaded = read_courses(&owned)?;
+        let content = content::from_loaded(&loaded)?;
+        Ok::<_, LoadError>((loaded, content))
+    })
+    .await
+    .map_err(|e| LoadError::Task(e.to_string()))??;
+    Ok((store_catalogue(db, dir, loaded).await?, content))
+}
+
+/// Write the read catalogue in one transaction, replacing what was there.
+async fn store_catalogue(
+    db: &DatabaseConnection,
+    dir: &Path,
+    loaded: Loaded,
+) -> Result<usize, LoadError> {
+    let Loaded { campus, courses } = loaded;
+    let courses: Vec<CourseFile> = courses.into_iter().map(|(_, c)| c).collect();
     let tx = db.begin().await?;
     episode::Entity::delete_many().exec(&tx).await?;
     season::Entity::delete_many().exec(&tx).await?;
@@ -508,10 +542,21 @@ pub fn app_with_payments(
     auth: auth::Auth,
     payments: payments::Payments,
 ) -> Router {
+    app_with_content(db, auth, payments, content::Content::default())
+}
+
+/// [`app_with_payments`], also serving the given episode content.
+pub fn app_with_content(
+    db: DatabaseConnection,
+    auth: auth::Auth,
+    payments: payments::Payments,
+    content: content::Content,
+) -> Router {
     let router = Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/catalogue", get(catalogue))
         .with_state(db.clone())
+        .merge(content::routes(content))
         .merge(concepts::routes(db.clone()))
         .merge(sync::routes(db.clone()))
         .merge(auth::routes(db.clone(), auth.clone()))

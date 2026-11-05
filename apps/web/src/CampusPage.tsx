@@ -61,8 +61,22 @@ function LiveBody({ load }: { load: Load }) {
   return <IsoCampus catalogue={load.catalogue} done={NOTHING_DONE} seasonStore={windows.seasons} onOpenWindow={windows.openFromCampus} onVisit={(path) => void navigate(path)} />
 }
 
-/** "/demo": the sample campus with several schools, no server needed. */
+// An episode page's address: /course/:school/:course/:episode/:part.
+const EPISODE_PAGE = /^\/course\/[^/]+\/[^/]+\/[^/]+\/[^/]+$/
+
+/**
+ * "/demo": the sample campus with several schools, no server needed. Its
+ * courses have no episode files, so a slide or a desk folder only flies there.
+ */
 export function DemoCampus() {
   const navigate = useNavigate()
-  return <IsoCampus catalogue={campusCatalogue} done={campusDone} onVisit={(path) => void navigate(path)} />
+  return (
+    <IsoCampus
+      catalogue={campusCatalogue}
+      done={campusDone}
+      onVisit={(path) => {
+        if (!EPISODE_PAGE.test(path)) void navigate(path)
+      }}
+    />
+  )
 }

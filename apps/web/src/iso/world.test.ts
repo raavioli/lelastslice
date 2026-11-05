@@ -60,13 +60,17 @@ describe('world targets', () => {
     expect(ta.announce).toBe('TA room, Large Course: coming soon')
   })
 
-  it('opens the Course window from the course building and from each desk folder, at its episode', () => {
+  it('opens the Course window from the course building, and the episode pages from the slides and the desk folders', () => {
     expect(world.targets.get(LARGE)!.opens).toEqual({ window: 'course' })
     const sheet = world.targets.get(`${LARGE}/desks/s1/s1-e4/sheet`)!
     const cards = world.targets.get(`${LARGE}/desks/s1/s1-e4/cards`)!
-    expect(sheet.opens).toEqual({ window: 'course', episode: 's1-e4' })
-    expect(cards.opens).toEqual({ window: 'course', episode: 's1-e4' })
-    expect(world.targets.get(`${LARGE}/lecture/s1/s1-e4`)!.opens).toBeUndefined()
+    expect(sheet.visit).toBe(`/course/${LARGE}/s1-e4/handout`)
+    expect(cards.visit).toBe(`/course/${LARGE}/s1-e4/deck`)
+    expect([sheet.opens, cards.opens]).toEqual([undefined, undefined])
+    const slide = world.targets.get(`${LARGE}/lecture/s1/s1-e4`)!
+    expect([slide.opens, slide.visit]).toEqual([undefined, `/course/${LARGE}/s1-e4/lecture`])
+    // The tests on the teacher's desk have no page yet.
+    expect(world.targets.get(`${LARGE}/teacher/final`)!.visit).toBeUndefined()
   })
 
   it('draws the episode number on each desk folder', () => {

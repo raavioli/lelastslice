@@ -4,7 +4,10 @@ RUN npm install -g pnpm@11.21.0
 WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
+# The web app reads the course format's types (apps/web/src/episode).
+COPY packages/course-format/package.json packages/course-format/package.json
 RUN pnpm install --frozen-lockfile
+COPY packages/course-format packages/course-format
 COPY apps/web apps/web
 RUN pnpm --filter @lelastslice/web build
 

@@ -31,6 +31,12 @@ a:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .page p { margin: 0 0 var(--space-4); }
 .error-detail { font-family: var(--font-body); color: var(--tomato); }
 
+/* Read by screen readers, not shown. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
 /* Status lines (loading, empty, error) */
 .status { padding: var(--space-5); font-size: 1.25rem; }
 .error { color: var(--tomato); }

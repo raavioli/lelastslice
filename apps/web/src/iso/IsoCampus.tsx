@@ -25,8 +25,8 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 const n3 = (v: number) => Math.round(v * 1000) / 1000
 
 // A click that opens a floating window: Notes (with the TA focused when the
-// cubicle was clicked) or the Course window (scrolled to an episode).
-export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: boolean; episode?: string }
+// cubicle was clicked) or the Course window.
+export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: boolean }
 
 // onVisit: a target with a route (the Registrar's Office) opens it once the
 // camera has flown there. onOpenWindow: a click on a target that opens a
@@ -229,7 +229,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
       if (dragged.current) return
       flyTo(id)
       const t = world.targets.get(id)
-      if (t?.opens && t.course) openRef.current?.({ window: t.opens.window, course: t.course, ...(t.opens.ta ? { ta: true } : {}), ...(t.opens.episode ? { episode: t.opens.episode } : {}) })
+      if (t?.opens && t.course) openRef.current?.({ window: t.opens.window, course: t.course, ...(t.opens.ta ? { ta: true } : {}) })
     },
     [flyTo, world],
   )

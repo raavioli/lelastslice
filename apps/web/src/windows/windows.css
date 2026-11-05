@@ -70,7 +70,6 @@
 .season-pick[aria-pressed='true'] { background: var(--cheese); box-shadow: var(--shadow-paper); }
 .season-pick:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .episodes > li { padding: var(--space-2) var(--space-2); margin-bottom: var(--space-2); border: var(--stroke) dashed var(--ink-soft); border-radius: var(--radius-sm); }
-.episodes > li.episode-mark { background: var(--cheese); border-style: solid; border-color: var(--ink); }
 .parts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-1); }
 .soon { font-style: normal; color: var(--ink-soft); font-size: 0.9rem; }
 

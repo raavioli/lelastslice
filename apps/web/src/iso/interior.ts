@@ -36,7 +36,7 @@ export type Prop = {
   title: string
   name: string // accessible name
   episode?: string // episode id: school/course/season/episode
-  slug?: string // the episode's own slug, for the Course window
+  slug?: string // the episode's own slug, for its pages
   label?: string // text drawn on the prop: a desk folder's "Ep 3"
   done: boolean
   box: Box3 // interior coordinates; z = 0 is the floor
@@ -171,6 +171,7 @@ export function seasonProps(courseId: string, course: Course, season: number, do
         title: e.title,
         name: named('Lecture', e.title, d),
         episode: id,
+        slug: e.slug,
         done: d,
         box: box(u0 + (i % c) * cw + 0.08, S.y + S.d, zTop - (Math.floor(i / c) + 1) * ch + 0.06, cw - 0.16, 0.02, ch - 0.12),
       })

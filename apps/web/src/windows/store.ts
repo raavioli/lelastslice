@@ -9,7 +9,7 @@ export const TITLES: Record<WinId, string> = { registration: 'Registration', not
 
 export type Win = { open: boolean; minimised: boolean; maximised: boolean; rect: Rect | null }
 // What the latest open request asked of the window's content (not persisted).
-export type Intent = { id: WinId; nonce: number; episode?: string; ta?: boolean }
+export type Intent = { id: WinId; nonce: number; ta?: boolean }
 
 export type WindowsState = {
   wins: Record<WinId, Win>
@@ -29,7 +29,7 @@ export function initialState(): WindowsState {
 }
 
 export type Action =
-  | { type: 'open'; id: WinId; bounds: Size; course?: string; episode?: string; ta?: boolean; place?: string }
+  | { type: 'open'; id: WinId; bounds: Size; course?: string; ta?: boolean; place?: string }
   | { type: 'close'; id: WinId }
   | { type: 'focus'; id: WinId }
   | { type: 'minimise'; id: WinId }
@@ -59,7 +59,7 @@ export function reduce(s: WindowsState, a: Action): WindowsState {
       // A remembered rect stays as it was (the host fits it once the real bounds are measured); a first open gets a default.
       const rect = w.rect ?? defaultRect(openIds(s).length, a.bounds)
       let next = patch(s, a.id, { open: true, minimised: false, rect })
-      next = { ...next, order: toFront(s.order, a.id), intent: { id: a.id, nonce: ++nonce, ...(a.episode ? { episode: a.episode } : {}), ...(a.ta ? { ta: true } : {}) } }
+      next = { ...next, order: toFront(s.order, a.id), intent: { id: a.id, nonce: ++nonce, ...(a.ta ? { ta: true } : {}) } }
       if (a.course) next = a.id === 'notes' ? { ...next, notesCourse: a.course } : a.id === 'course' ? { ...next, course: a.course } : next
       if (a.place && a.id === 'place') next = { ...next, place: a.place }
       return next

@@ -2,7 +2,7 @@ import type { RouteObject } from 'react-router'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { Layout } from './AppLayout'
 import { PLACES } from './iso/placeSpecs'
-import { ErrorPage, NotFound, RootError } from './pages'
+import { EpisodeLoading, ErrorPage, NotFound, RootError } from './pages'
 
 // The campus component draws everything for these addresses; the child routes only claim the paths.
 const NoPage = () => null
@@ -29,6 +29,14 @@ export function makeRoutes(extra: RouteObject[] = []): RouteObject[] {
               children: ['', 'registrar', 'registrar/confirm', 'notes', 'course/:school/:course', ...PLACES.map((p) => `place/${p.id}`)].map((path) => (path === '' ? { index: true, Component: NoPage } : { path, Component: NoPage })),
             },
             { path: 'demo', Component: DemoCampus },
+            // An episode's lecture, handout or deck: a page of its own, loaded on
+            // demand so KaTeX never reaches the campus (docs/specs/episode-pages.md).
+            {
+              path: 'course/:school/:course/:episode/:part',
+              HydrateFallback: EpisodeLoading,
+              // The function form: the object form breaks a second router built from the same routes (React Router 8.5.1).
+              lazy: async () => ({ Component: (await import('./episode/EpisodePage')).EpisodePage }),
+            },
             ...extra,
             { path: '*', Component: NotFound },
           ],

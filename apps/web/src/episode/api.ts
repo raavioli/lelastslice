@@ -1,0 +1,34 @@
+// GET /api/courses/:course/episodes/:episode, the one call the episode
+// pages make (docs/specs/episode-pages.md, "Content: one endpoint").
+import type { Deck, Handout, Lecture } from '@lelastslice/course-format/types'
+import type { Part } from '../progress/merge'
+
+export type { Part }
+
+export type Named = { slug: string; title: string }
+export type Numbered = Named & { number: number }
+/** A `needs` link, with the titles and school of the episode it names. */
+export type NeedLink = { school: string; course: Named; episode: Named }
+
+export type EpisodeContent = {
+  school: Named
+  course: Named
+  season: Numbered
+  episode: Numbered
+  lecture: Lecture
+  handout: Handout
+  deck: Deck
+  needs: NeedLink[]
+}
+
+/** The address of one of an episode's pages. */
+export const pageUrl = (school: string, course: string, episode: string, part: Part) =>
+  `/course/${encodeURIComponent(school)}/${encodeURIComponent(course)}/${encodeURIComponent(episode)}/${part}`
+
+/** The episode, or null when the server does not know it; rejects on any other failure. */
+export async function fetchEpisode(course: string, episode: string, signal?: AbortSignal): Promise<EpisodeContent | null> {
+  const res = await fetch(`/api/courses/${encodeURIComponent(course)}/episodes/${encodeURIComponent(episode)}`, signal ? { signal } : {})
+  if (res.status === 404) return null
+  if (res.status !== 200) throw new Error(`Episode request failed with status ${res.status}`)
+  return (await res.json()) as EpisodeContent
+}
