@@ -121,11 +121,32 @@ const unsafe: Case[] = [
   // Still means still.
   ['an @keyframes', svg('<style>@keyframes spin { to { opacity: 0 } }</style>'), 'an @ rule (@keyframes)'],
   ['an animation property', svg('<path d="M0" style="animation: spin 1s infinite"/>'), 'animation'],
+  ['a -webkit-animation property', svg('<path d="M0" style="-webkit-animation: spin 1s infinite"/>'), '-webkit-animation'],
+  ['a -moz-animation property', svg('<style>.a { -moz-animation-name: spin }</style>'), '-moz-animation-name'],
+  ['a -webkit-transition property', svg('<path d="M0" style="-webkit-transition: fill 1s"/>'), '-webkit-transition'],
+  ['an -o-transition property', svg('<path d="M0" style="-o-transition: fill 1s"/>'), '-o-transition'],
+  ['a metadata element with an attribute', svg('<metadata href="http://example.com/x"/>'), 'may carry only an id, not the attribute href'],
+  ['a metadata element with an event handler', svg('<metadata onload="x()"/>'), 'may carry only an id, not the attribute onload'],
+  ['a metadata element holding a foreign element', svg('<metadata><script>x</script></metadata>'), 'element <script> is not allowed'],
   ['a transition property', svg('<style>.a { transition-duration: 1s }</style>'), 'transition'],
   ['an xml:base', svg('<g xml:base="http://example.com/"/>'), 'attribute xml:base is not allowed'],
   // A use that copies another use can multiply the drawing without end.
   ['a use of something that holds a use', svg('<defs><g id="a"><path d="M0"/></g><g id="b"><use href="#a"/><use href="#a"/></g></defs><use href="#b"/>'), 'points at #b, which holds another use'],
 ]
+
+describe('harmless CSS and markup is allowed', () => {
+  const fine: [string, string][] = [
+    ['skew and 3d transforms', svg('<g transform="skew(1) translate3d(1px,2px,3px) rotate3d(1,0,0,5deg) scale3d(1,1,1) matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1) translateZ(1px) rotateX(1deg) rotateY(1deg) rotateZ(1deg) scaleZ(1)" style="perspective: perspective(10px)"/>')],
+    ['modern colour functions', svg('<path d="M0" style="fill: oklch(0.5 0.1 20); stroke: oklab(0.5 0 0); color: lch(50 10 20); background: lab(50 1 2); outline-color: hwb(120 0% 0%); border-color: color-mix(in srgb, red, blue)"/>')],
+    ['a class that looks like a function', svg('<path d="M0" class="image-set(x) foo(bar)"/>')],
+    ['an empty metadata element', svg('<metadata/>')],
+    ['a metadata element with an id and text', svg('<metadata id="metadata7">Made with a pen &amp; paper</metadata>')],
+    ['a metadata element with allowed children', svg('<metadata id="m"><title>t</title></metadata>')],
+  ]
+  test.each(fine)('%s', (_, text) => {
+    expect(checkSvg(text)).toEqual([])
+  })
+})
 
 describe('a file that is not an SVG is refused (figure-file)', () => {
   test.each(notSvg)('%s', (_, text, message) => {

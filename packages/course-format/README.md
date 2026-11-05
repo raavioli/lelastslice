@@ -92,7 +92,9 @@ namespace with a `viewBox`, at most 512 KiB, drawing elements only. No
 script, no `foreignObject`, no image, link or animation, no event
 handler, no `href` or `url()` except to `#name` in the same file, no
 `data:` URL, and styles plain: no `@` rule, comment, escape,
-`animation`, `transition` or loading function such as `image-set()`.
+`animation`, `transition` (with or without a vendor prefix) or loading
+function such as `image-set()`. A `metadata` element is fine if it holds
+only text and an `id`.
 The app shows it as an image, so it prints on the cheat sheet as drawn;
 an image cannot use the app's web fonts, so name a fallback font for any
 text and keep words few.

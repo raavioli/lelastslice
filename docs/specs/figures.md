@@ -110,8 +110,10 @@ example, which carry both kinds, are the positive case. New rules:
      `radialGradient`, `stop`, `clipPath`, `mask`, `pattern`, `symbol`,
      `use`, `style`, `filter` and the filter primitives `feTurbulence`,
      `feDisplacementMap`, `feGaussianBlur`, `feOffset`, `feBlend`,
-     `feMerge`, `feMergeNode`, `feFlood`, `feComposite`, `feColorMatrix`.
-     So `script`, `foreignObject`, `iframe`, `image`, `a`, the animation
+     `feMerge`, `feMergeNode`, `feFlood`, `feComposite`, `feColorMatrix`, and
+     `metadata`, which is not drawn and may carry an `id` and text or
+     allowed children, no other attribute (Inkscape's Plain SVG may emit
+     one). So `script`, `foreignObject`, `iframe`, `image`, `a`, the animation
      elements (`animate`, `set` and the rest) and anything else are
      refused. A list of what is allowed, rather than of what is not,
      means a dangerous element nobody thought of is refused too.
@@ -122,9 +124,14 @@ example, which carry both kinds, are the positive case. New rules:
      (`#name`);
    - `url(...)` in any attribute or style only to a fragment, `url(#name)`;
    - only CSS functions that draw and load nothing, in any attribute or
-     style: `url` (to a fragment), `rgb`, `rgba`, `hsl`, `hsla`, the
-     transforms (`translate`, `rotate`, `scale`, `matrix`, `skewX`,
-     `skewY` and their axis forms), `var`, `calc`, `min`, `max`, `clamp`
+     style (the `class` attribute is a list of names, not CSS, and is not
+     read for functions): `url` (to a fragment), `rgb`, `rgba`, `hsl`,
+     `hsla`, `hwb`, `lab`, `lch`, `oklab`, `oklch`, `color-mix`, the
+     transforms (`translate`, `rotate`, `scale`, `matrix`, `skew`,
+     `skewX`, `skewY`, their axis forms and the 3d forms such as
+     `translate3d`, `rotate3d`, `scale3d`, `matrix3d`, `translateZ`,
+     `rotateX`, `rotateY`, `rotateZ`, `scaleZ`), `perspective`, `var`,
+     `calc`, `min`, `max`, `clamp`
      and the selector functions `not`, `is`, `where` and the `nth`
      forms. So `image-set()`, `-webkit-image-set()`, `cross-fade()`,
      `image()`, `src()` and any other are refused, since they can load
@@ -134,7 +141,8 @@ example, which carry both kinds, are the positive case. New rules:
    - a style, in a `style` element or attribute, holds no CSS escape, no
      CSS comment (either can split a token), no `@` rule (`@import`,
      `@font-face` and `@keyframes` load or animate) and no `animation` or
-     `transition` property: a still figure must stay still;
+     `transition` property, with or without a vendor prefix such as
+     `-webkit-`: a still figure must stay still;
    - a `style` element holds text alone: no comment, element or
      instruction inside it, which could split a token such as `url(` or
      `@import` in two; its whole text is checked once, at its end;
