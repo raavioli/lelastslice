@@ -1,5 +1,6 @@
 //! The `lelastslice-server` binary: serves the HTTP API, and runs the one
-//! off commands `admin create` and `concepts index`, `check` and `reindex`.
+//! off commands `admin create`, `concepts index`, `check` and `reindex`, and
+//! `db ensure` and `db drop`.
 //! With no arguments it serves; an unknown command prints the usage text and
 //! exits with status 2.
 
@@ -10,10 +11,11 @@ use std::time::Duration;
 use lelastslice_server::auth::{AdminError, Auth, AuthConfig, create_first_admin, purge_expired};
 use lelastslice_server::concepts::bundle::{dangling_links, read_bundle, write_indexes};
 use lelastslice_server::concepts::index::{IndexError, default_rev, index_bundle};
+use lelastslice_server::database::{EnsureError, Ensured, drop_preview_database, ensure_database};
 use lelastslice_server::mail::{Mailer, SmtpConfig, SmtpMailer};
 use lelastslice_server::migration::{Migrator, MigratorTrait as _};
 use lelastslice_server::payments::Payments;
-use lelastslice_server::{app_with_payments, load_courses};
+use lelastslice_server::{app_with_content, load_courses_and_content};
 use sea_orm::{ConnectOptions, Database, DatabaseConnection};
 
 /// The one place this command line tool writes to the terminal. Everything
@@ -57,7 +59,9 @@ const USAGE: &str = "usage: lelastslice-server                        serve the 
                                                       rebuild the knowledge graph index
        lelastslice-server concepts check [--dir DIR]  validate the concept bundle only
        lelastslice-server concepts reindex [--dir DIR]
-                                                      write an index.md into every folder";
+                                                      write an index.md into every folder
+       lelastslice-server db ensure                   make the DATABASE_URL database if missing
+       lelastslice-server db drop                     remove the DATABASE_URL database, if it is a preview's";
 
 enum Command {
     Serve,
@@ -68,6 +72,10 @@ enum Command {
     CheckConcepts(BundleArgs),
     /// `concepts reindex`: write an index.md into every bundle folder.
     ReindexConcepts(BundleArgs),
+    /// `db ensure`: make the database `DATABASE_URL` names, if it is missing.
+    EnsureDb,
+    /// `db drop`: remove the preview database `DATABASE_URL` names.
+    DropDb,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -79,6 +87,8 @@ struct BundleArgs {
 fn parse(args: &[String]) -> Option<Command> {
     match args {
         [] => Some(Command::Serve),
+        [a, c] if a == "db" && c == "ensure" => Some(Command::EnsureDb),
+        [a, c] if a == "db" && c == "drop" => Some(Command::DropDb),
         [a, c, flag, email] if a == "admin" && c == "create" && flag == "--email" => {
             Some(Command::CreateAdmin(email.clone()))
         }
@@ -215,6 +225,29 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                 }
             }
         }
+        Command::EnsureDb | Command::DropDb => {
+            let url = std::env::var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
+            let done = if matches!(command, Command::EnsureDb) {
+                ensure_database(&url).await
+            } else {
+                drop_preview_database(&url).await
+            };
+            match done {
+                Ok((name, Ensured::Created)) => out!("created database {name}"),
+                Ok((name, Ensured::Exists)) => out!("database {name} exists"),
+                Ok((name, Ensured::Dropped)) => out!("dropped database {name}"),
+                Ok((name, Ensured::Missing)) => out!("database {name} does not exist"),
+                Err(
+                    e
+                    @ (EnsureError::BadUrl | EnsureError::BadName(_) | EnsureError::NotPreview(_)),
+                ) => {
+                    err!("refused: {e}");
+                    std::process::exit(1);
+                }
+                Err(e) => return Err(e.into()),
+            }
+            Ok(())
+        }
         Command::Serve => serve().await,
     }
 }
@@ -236,8 +269,14 @@ async fn serve() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let payments = Payments::from_lookup(|k| std::env::var(k).ok())?;
 
     let db = connect().await?;
-    let n = load_courses(&db, &courses_dir).await?;
-    tracing::info!(courses = n, dir = %courses_dir.display(), "catalogue loaded");
+    // One read of the courses; every file is checked before the database is written.
+    let (n, content) = load_courses_and_content(&db, &courses_dir).await?;
+    tracing::info!(
+        courses = n,
+        episodes = content.episode_count(),
+        dir = %courses_dir.display(),
+        "catalogue and episode content loaded"
+    );
 
     // Every ten minutes: forget recovered rate limit keys and delete expired
     // sessions, links and challenges.
@@ -257,7 +296,7 @@ async fn serve() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     tracing::info!(addr = %bind_addr, "listening");
     axum::serve(
         listener,
-        app_with_payments(db, auth, payments)
+        app_with_content(db, auth, payments, content)
             .into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
     .await?;
@@ -331,6 +370,26 @@ mod tests {
             &["concepts", "index", "--dir", "a", "--dir", "b"],
             &["concepts", "index", "--other", "x"],
             &["concepts", "index", "stray"],
+        ] {
+            assert!(parse(&args(a)).is_none(), "{a:?}");
+        }
+    }
+
+    #[test]
+    fn db_ensure_takes_no_arguments() {
+        assert!(matches!(
+            parse(&args(&["db", "ensure"])),
+            Some(Command::EnsureDb)
+        ));
+        assert!(matches!(
+            parse(&args(&["db", "drop"])),
+            Some(Command::DropDb)
+        ));
+        for a in [
+            &["db"][..],
+            &["db", "ensure", "x"],
+            &["db", "drop", "x"],
+            &["db", "create"],
         ] {
             assert!(parse(&args(a)).is_none(), "{a:?}");
         }

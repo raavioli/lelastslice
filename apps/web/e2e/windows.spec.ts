@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { boxOf, expect, LARGE, map, settled, test, visit, win } from './fixtures'
+import { boxOf, expect, LARGE, map, serveStandIn, settled, test, visit, win } from './fixtures'
 
 const NOTES = 'Notes with the TA'
 const COURSE = 'Course: Large Course'
@@ -192,20 +192,16 @@ test.describe('the windows over the classroom', () => {
     await expect(page.getByRole('button', { name: 'Lecture: Season 2, Large Course' })).toBeAttached()
   })
 
-  test('a desk folder opens the Course window scrolled to its episode', async ({ page }) => {
+  test('a desk folder opens its flash cards page, and Back returns to the campus with the window', async ({ page }) => {
+    await serveStandIn(page, 'ai-engineering', 'large-course', 's1-e9')
     const w = win(page, COURSE)
     await expect(w).toBeVisible()
-    await w.getByRole('button', { name: 'Close Course: Large Course' }).click()
-    await expect(w).toHaveCount(0)
     await page.getByRole('button', { name: 'Flash cards: Ep 9, Season 1, Large Course', exact: true }).click()
+    await expect(page).toHaveURL(/\/course\/ai-engineering\/large-course\/s1-e9\/deck$/)
+    await expect(page.getByRole('group', { name: /^Card 1 of 4/ })).toBeVisible()
+    await page.goBack()
+    await expect(map(page)).toBeVisible()
     await expect(w).toBeVisible()
-    const row = w.locator('[data-episode="s1-e9"]')
-    await expect(row).toHaveAttribute('aria-current', 'true')
-    await expect.poll(async () => {
-      const r = (await row.boundingBox())!
-      const body = (await w.locator('.win-body').boundingBox())!
-      return r.y >= body.y - 1 && r.y + r.height <= body.y + body.height + 1
-    }).toBe(true)
   })
 
   test('the whiteboard opens Notes with the TA', async ({ page }) => {

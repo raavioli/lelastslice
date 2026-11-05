@@ -40,6 +40,12 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+      # The draft preview script: its plan, refusals and lock, and (with the
+      # database above, through the binary cargo test built) that the hosts
+      # it accepts really connect.
+      - run: bash deploy/preview.test.sh
+        env:
+          PREVIEW_TEST_DATABASE_URL: postgres://lelastslice:lelastslice@localhost:5432/lelastslice
 
   web:
     runs-on: ubuntu-latest

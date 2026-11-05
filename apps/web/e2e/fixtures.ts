@@ -1,5 +1,51 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { expect, test as base, type Page } from '@playwright/test'
+import type { EpisodeContent } from '../src/episode/api'
+import { composeCatalogue, composeEpisode, type CourseFiles, type EpisodeFiles } from '../src/episode/fixture'
 import { campusCatalogue } from '../src/iso/campusFixture'
+
+// The repository's real courses folder, read as the server reads it.
+const COURSES = fileURLToPath(new URL('../../../courses/', import.meta.url))
+const readJson = (...path: string[]) => JSON.parse(readFileSync(join(COURSES, ...path), 'utf8'))
+function courseFiles(): CourseFiles {
+  const folders = readdirSync(COURSES).filter((d) => statSync(join(COURSES, d)).isDirectory()).sort()
+  return {
+    campus: readJson('campus.json'),
+    courses: folders.flatMap((d) => {
+      try {
+        return [readJson(d, 'course.json')]
+      } catch {
+        return [] // a folder with no course.json is not a course
+      }
+    }),
+    episode: (course, episode): EpisodeFiles => ({
+      lecture: readJson(course, 'episodes', episode, 'lecture.json'),
+      handout: readJson(course, 'episodes', episode, 'handout.json'),
+      deck: readJson(course, 'episodes', episode, 'deck.json'),
+    }),
+  }
+}
+export const realEpisode = (course: string, episode: string) => composeEpisode(courseFiles(), course, episode)
+
+/** Serve the real catalogue and every real episode, as the server would. */
+export async function serveRealCourses(page: Page) {
+  const files = courseFiles()
+  await page.route('**/api/catalogue', (route) => route.fulfill({ json: composeCatalogue(files) }))
+  await page.route('**/api/courses/*/episodes/*', (route) => {
+    const [, course, , episode] = new URL(route.request().url()).pathname.split('/').slice(2)
+    const e = composeEpisode(files, decodeURIComponent(course!), decodeURIComponent(episode!))
+    return e ? route.fulfill({ json: e }) : route.fulfill({ status: 404, json: { error: 'episode' } })
+  })
+}
+
+/** Serve the sample course's first episode as the episode of a demo course that has no files. */
+export async function serveStandIn(page: Page, school: string, course: string, episode: string) {
+  const sample = realEpisode('sample', 'episode-1')!
+  const e: EpisodeContent = { ...sample, school: { slug: school, title: school }, course: { slug: course, title: course }, episode: { ...sample.episode, slug: episode } }
+  await page.route(`**/api/courses/${course}/episodes/${episode}`, (route) => route.fulfill({ json: e }))
+}
 
 export const PROVIDERS = [
   { id: 'email', enabled: true },

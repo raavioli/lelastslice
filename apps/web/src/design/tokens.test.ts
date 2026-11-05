@@ -3,7 +3,7 @@ import css from './tokens.css?raw'
 
 const REQUIRED = [
   '--paper', '--ink', '--tomato', '--cheese', '--basil', '--olive', '--dough',
-  '--font-body', '--font-display',
+  '--font-body', '--font-display', '--font-mono',
   '--space-1', '--space-2', '--space-3', '--space-4', '--space-5',
   '--radius-sm', '--radius-md', '--radius-lg',
   '--stroke', '--stroke-thick',

@@ -2,6 +2,7 @@
 // list (items in painter's order) and labels, built from the catalogue, the
 // campus layout and the season each course shows.
 import type { Catalogue, Course } from '../catalogue'
+import { pageUrl } from '../episode/api'
 import { depthSort } from './depth'
 import { ink, type DrawItem, type Paint, type Shape, type Stroke } from './drawlist'
 import { AREAS, classroomFurniture, DESK_H, DESK_ZONE, deskLayout, seasonProps, type AreaKind, type Furniture, type Prop } from './interior'
@@ -23,9 +24,9 @@ export type Target = {
   course?: string // the course this target belongs to
   comingSoon?: boolean
   announce?: string // said when a coming soon target is picked
-  // Clicking this opens a floating window: the Notes (with the TA panel focused for the cubicle) or the Course window (scrolled to an episode).
-  opens?: { window: 'notes' | 'course'; ta?: boolean; episode?: string }
-  visit?: string // once the camera arrives, the app opens this route
+  // Clicking this opens a floating window: the Notes (with the TA panel focused for the cubicle) or the Course window.
+  opens?: { window: 'notes' | 'course'; ta?: boolean }
+  visit?: string // once the camera arrives, the app opens this route (the Registrar, a desk folder's episode page)
 }
 
 export type Label = {
@@ -880,9 +881,13 @@ export function channelPart(b: BuildingLayout, index: number, course: Course, se
     course: b.id,
   })
   const props = seasonProps(b.id, course, season, done)
+  // A slide or a desk folder opens its episode's page, once the camera is there.
+  const [schoolSlug = '', courseSlug = ''] = b.id.split('/')
+  const PAGE = { slide: 'lecture', sheet: 'handout', cards: 'deck' } as const
+  const page = (p: Prop) => (p.slug && (p.kind === 'slide' || p.kind === 'sheet' || p.kind === 'cards') ? { visit: pageUrl(schoolSlug, courseSlug, p.slug, PAGE[p.kind]) } : {})
   for (const p of props) {
     const wb = world(p.box)
-    targets.set(p.id, { id: p.id, level: 'item', name: p.name, title: p.title, frame: pad(wb, p.area === 'lecture' ? 0.8 : 0.5), parent: `${b.id}/room/${p.area}`, course: b.id, ...(p.slug ? { opens: { window: 'course' as const, episode: p.slug } } : {}) })
+    targets.set(p.id, { id: p.id, level: 'item', name: p.name, title: p.title, frame: pad(wb, p.area === 'lecture' ? 0.8 : 0.5), parent: `${b.id}/room/${p.area}`, course: b.id, ...page(p) })
     items.push(item(p.id, wb, propShapes(p, wb), AMP.prop, { hit: p.id, primary: true, channel: index }))
     if (p.kind === 'slide') labels.push({ id: `${p.id}/label`, level: 'item', text: p.title, at: { x: wb.x + wb.w / 2, y: wb.y + wb.d, z: wb.z - 0.12 }, ref: p.id, building: index })
     // The tests are named as soon as the classroom opens: room level labels.

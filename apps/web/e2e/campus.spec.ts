@@ -37,12 +37,13 @@ test('the classroom shows Season 1 until a season is picked in the Course window
   await expect(page.getByRole('group', { name: 'Seasons remote' })).toHaveCount(0)
 })
 
-test('a click on a desk folder flies to it', async ({ page }) => {
+test('a click on a desk folder flies to it, and the sample campus stays put: it has no episode pages', async ({ page }) => {
   await visit(page, 'Course: Large Course')
   await page.getByRole('button', { name: 'Cheat sheet: Ep 4, Season 1, Large Course', exact: true }).click()
   await settled(page)
   await expect(map(page)).toHaveAttribute('data-focus', 'ai-engineering/large-course/desks/s1/s1-e4/sheet')
   await expect(crumbs(page)).toHaveText('Campus / AI Engineering / Large Course / Desks / S1 E4')
+  await expect(page).toHaveURL(/\/demo$/)
 })
 
 test("the season test and the final exam open from the teacher's desk", async ({ page }) => {

@@ -42,7 +42,7 @@ afterEach(() => {
 })
 
 const LARGE = 'ai-engineering/large-course'
-type Extra = { seasonStore?: ReturnType<typeof createSeasonStore>; onOpenWindow?: (r: WindowRequest) => void }
+type Extra = { seasonStore?: ReturnType<typeof createSeasonStore>; onOpenWindow?: (r: WindowRequest) => void; onVisit?: (path: string) => void }
 const mount = (extra: Extra = {}) => render(<IsoCampus catalogue={campusCatalogue} done={campusDone} {...extra} />)
 const crumbs = () => screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent
 const btn = (name: string) => screen.getByRole('button', { name })
@@ -193,16 +193,15 @@ describe('opening windows from the classroom', () => {
     void user
   })
 
-  it('opens the Course window at the episode when a desk folder is clicked, either folder', async () => {
+  it('visits the episode\'s cheat sheet or flash cards page when a desk folder is clicked, and opens no window', async () => {
     const calls: WindowRequest[] = []
-    const user = await openLarge({ onOpenWindow: (r) => calls.push(r) })
+    const visits: string[] = []
+    const user = await openLarge({ onOpenWindow: (r) => calls.push(r), onVisit: (p) => visits.push(p) })
     calls.length = 0
     await user.click(btn('Cheat sheet: Ep 4, Season 1, Large Course'))
     await user.click(btn('Flash cards: Ep 5, Season 1, Large Course'))
-    expect(calls).toEqual([
-      { window: 'course', course: LARGE, episode: 's1-e4' },
-      { window: 'course', course: LARGE, episode: 's1-e5' },
-    ])
+    expect(visits).toEqual([`/course/${LARGE}/s1-e4/handout`, `/course/${LARGE}/s1-e5/deck`])
+    expect(calls).toEqual([])
   })
 
   it('opens Notes from the whiteboard, and Notes with the TA focused from the cubicle', async () => {
@@ -218,7 +217,7 @@ describe('opening windows from the classroom', () => {
     expect(screen.getByRole('status', { name: 'Announcements' }).textContent).toContain('coming soon')
   })
 
-  it('opens nothing for the teacher\'s desk, a slide, or the Back out button (negative control)', async () => {
+  it('opens no window for the teacher\'s desk, a slide, or the Back out button (negative control)', async () => {
     const calls: WindowRequest[] = []
     const user = await openLarge({ onOpenWindow: (r) => calls.push(r) })
     calls.length = 0
@@ -226,6 +225,14 @@ describe('opening windows from the classroom', () => {
     await user.click(btn('Lecture: S1 E4, Large Course'))
     await user.click(screen.getByRole('button', { name: 'Back out' }))
     expect(calls).toEqual([])
+  })
+
+  it('visits the lecture page when a slide on the lecture screen is clicked', async () => {
+    const visits: string[] = []
+    const user = await openLarge({ onVisit: (p) => visits.push(p) })
+    await user.click(btn('Lecture: S1 E4, Large Course'))
+    await user.click(btn("Teacher's desk: tests, Large Course"))
+    expect(visits).toEqual([`/course/${LARGE}/s1-e4/lecture`])
   })
 
   it('keeps the sky plane layer inside the map area, not in the toolbar or the map itself', () => {

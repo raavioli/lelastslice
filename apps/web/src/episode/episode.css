@@ -1,0 +1,239 @@
+/*
+ * The episode pages: lecture, cheat sheet and flash cards
+ * (docs/specs/episode-pages.md). Everything reads the design tokens.
+ */
+
+/* These pages are long: the document scrolls, with the footer after them. */
+.app:has(.episode-page) { height: auto; }
+
+.episode-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+.episode-page p { margin: 0 0 var(--space-3); }
+
+/* Where the episode sits, and the way back */
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-3); padding: 0; font-size: 1rem; }
+.crumbs li + li::before { content: '/'; margin-right: var(--space-2); color: var(--ink-soft); }
+.crumbs [aria-current='page'] { color: var(--ink-soft); }
+
+.episode-head { max-width: 46rem; margin-bottom: var(--space-4); }
+.episode-head h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); margin-bottom: var(--space-2); }
+.kicker { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink-soft); }
+.summary { font-size: 1.25rem; }
+
+/* The three pages, and the lecture's Read switch: picks like the season picks */
+.part-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; }
+.part-nav a,
+.read-pick {
+  display: inline-block;
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper-light);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 2px var(--space-3);
+  cursor: pointer;
+}
+.part-nav a[aria-current='page'],
+.read-pick[aria-pressed='true'] { background: var(--cheese); box-shadow: var(--shadow-paper); }
+.part-nav a:focus-visible,
+.read-pick:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+.read-switch { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+
+.needs { max-width: 46rem; margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); background: var(--basil-tint); }
+.needs h2 { font-size: 1.3rem; margin-bottom: var(--space-1); }
+.needs ul { margin: 0; padding-left: 1.2em; }
+
+/* Lecture: one section per beat, the story and the notes level with each other */
+.beat { margin: var(--space-5) 0; }
+.beat > h2 { font-size: 1.8rem; padding-bottom: var(--space-1); border-bottom: var(--stroke) dashed var(--ink); }
+.tracks { display: grid; gap: var(--space-4); }
+.lecture-story .tracks,
+.lecture-notes .tracks { max-width: 46rem; }
+.lecture-both .tracks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.track { min-width: 0; }
+.track-name { font-size: 1.15rem; color: var(--ink-soft); margin-bottom: var(--space-2); }
+.scene.paper { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+.scene:nth-of-type(even) { transform: rotate(0.3deg); }
+.track-notes { border-left: var(--stroke-thick) solid var(--tomato-tint); padding-left: var(--space-4); }
+.note-steps { margin: 0 0 var(--space-3); padding-left: 1.4em; }
+.note-steps li { margin-bottom: var(--space-2); }
+
+.worked { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--dough-tint); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }
+.worked h3 { font-size: 1.3rem; margin-bottom: var(--space-2); }
+.worked ol { margin: 0 0 var(--space-2); padding-left: 1.4em; }
+.worked-answer { margin: 0; }
+
+/* Formula and code */
+/* The formula on top, the code under it: a formula can be wide, and both read best whole. */
+.formula-code { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
+.formula {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 var(--space-3);
+  background: var(--paper-light);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-md);
+  /* Smaller on a phone, so a long formula fits the width. */
+  font-size: clamp(0.72rem, 2.9vw, 1.1rem);
+}
+.formula .katex-display { margin: var(--space-3) 0; }
+.formula:focus-visible,
+.code-block pre:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+.code-block { margin: 0; min-width: 0; }
+.code-block figcaption { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-1); }
+.code-lang { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-soft); }
+.code-copy,
+.order-move {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: var(--stroke) dashed var(--ink-soft);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  cursor: pointer;
+}
+.code-copy:hover,
+.code-copy:focus-visible,
+.order-move:hover:not(:disabled),
+.order-move:focus-visible { border-style: solid; border-color: var(--ink); }
+.code-copy:focus-visible,
+.order-move:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.code-block pre {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--paper-light);
+  background: var(--ink);
+  border-radius: var(--radius-md);
+}
+
+/* Practice check */
+.practice { margin: var(--space-5) 0; max-width: 46rem; }
+.practice-note { color: var(--ink-soft); }
+.questions { margin: 0; padding-left: 1.4em; }
+.questions > li { margin-bottom: var(--space-4); }
+.question { display: grid; gap: var(--space-2); }
+.question .q-prompt, .choices legend { font-weight: 400; }
+.choices { margin: 0; padding: 0; border: none; display: grid; gap: var(--space-1); }
+/* A floated legend sits inside the list item, beside its number. */
+.choices legend { float: left; width: 100%; padding: 0; margin-bottom: var(--space-2); }
+.choices legend + * { clear: both; }
+.choice { display: flex; align-items: baseline; gap: var(--space-2); cursor: pointer; }
+.choice input { accent-color: var(--basil); }
+.choice code { font-family: var(--font-mono); font-size: 0.95rem; }
+.q-input { font: inherit; color: var(--ink); background: var(--paper); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); max-width: 22rem; box-sizing: border-box; width: 100%; }
+.q-output { font-family: var(--font-mono); font-size: 0.95rem; resize: vertical; }
+.q-input:focus-visible,
+.choice input:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.q-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.q-feedback { margin: 0 !important; font-family: var(--font-display); font-size: 1.25rem; }
+.q-right { color: var(--basil); }
+.q-wrong, .q-empty { color: var(--tomato); }
+.q-answer { margin: 0; padding: var(--space-1) var(--space-3); background: var(--basil-tint); border-radius: var(--radius-sm); white-space: pre-wrap; }
+
+/* Steps to put in order */
+.order-list { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.order-step {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--paper-light);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+.order-step::before { content: counter(step) '.'; font-family: var(--font-display); min-width: 1.4em; }
+.order-step.dragging { background: var(--cheese); box-shadow: var(--shadow-lift); }
+.order-grip { align-self: stretch; display: flex; align-items: center; justify-content: center; min-width: 28px; font-family: var(--font-mono); color: var(--ink-soft); cursor: grab; touch-action: none; user-select: none; }
+.dragging .order-grip { cursor: grabbing; }
+.order-text { flex: 1; min-width: 0; }
+.order-moves { display: flex; gap: var(--space-1); }
+.order-move:disabled { opacity: 0.4; cursor: default; }
+
+/* Cheat sheet */
+.sheet { max-width: 52rem; margin-bottom: var(--space-4); }
+.sheet-block + .sheet-block { margin-top: var(--space-4); }
+.sheet-block h2 { font-size: 1.5rem; margin-bottom: var(--space-2); }
+
+/* Flash cards */
+.deck { max-width: 46rem; margin: 0 auto; text-align: center; }
+.deck-count { color: var(--ink-soft); }
+.flash-card { box-sizing: border-box; min-height: 16rem; margin: var(--space-3) 0; padding: var(--space-4) var(--space-5); text-align: left; perspective: 900px; }
+.flash-card-back::before { background: var(--dough-tint); }
+.flash-card:focus-visible { outline: var(--focus-ring); outline-offset: 5px; border-radius: var(--radius-md); }
+.card-face { animation: card-turn 260ms ease-out both; }
+@keyframes card-turn {
+  from { transform: rotateY(75deg); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+.card-top { display: flex; justify-content: space-between; gap: var(--space-2); font-family: var(--font-display); }
+.card-kind { color: var(--tomato); }
+.card-side { color: var(--ink-soft); }
+.card-text { font-size: 1.35rem; }
+.card-back { border-top: var(--stroke) dashed var(--ink); padding-top: var(--space-3); }
+.card-verdict { font-family: var(--font-display); font-size: 1.3rem; }
+.card-steps { padding-left: 1.4em; }
+.deck-where { font-family: var(--font-display); }
+.deck-moves, .deck-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.deck-hint { color: var(--ink-soft); font-size: 1rem; }
+.deck-done { margin: var(--space-4) 0; }
+.deck-done p { font-family: var(--font-display); font-size: 1.5rem; }
+
+/* Marking the part done */
+.mark-part { margin: var(--space-5) 0 0; }
+.mark-done { font-family: var(--font-display); font-size: 1.35rem; color: var(--basil); }
+.mark-done:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .episode-page { padding: var(--space-3) var(--space-3) var(--space-4); }
+  .flash-card { padding: var(--space-4); }
+  .beat > h2 { font-size: 1.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-face { animation: none; }
+}
+
+/* The cheat sheet prints to one page; so does anything else, as far as it fits. */
+@media print {
+  @page { margin: 12mm; }
+  body { background: none; }
+  .site-header, .site-footer, .no-print { display: none !important; }
+  .episode-page { max-width: none; padding: 0; font-size: 11pt; line-height: 1.32; }
+  .episode-page p { margin: 0 0 4pt; }
+  .episode-head { max-width: none; margin-bottom: 6pt; }
+  .episode-head h1 { font-size: 17pt; margin: 0 0 2pt; }
+  .kicker { font-size: 9pt; }
+  .summary { font-size: 11pt; }
+  .highlight { animation: none; }
+  .sheet { max-width: none; padding: 0; }
+  .paper::before { display: none; }
+  .sheet-block + .sheet-block { margin-top: 6pt; }
+  .sheet-block h2 { font-size: 13pt; margin: 0 0 2pt; }
+  .note-steps { margin: 0 0 2pt; padding-left: 1.3em; }
+  .note-steps li { margin-bottom: 1pt; }
+  .formula-code { gap: 4pt; }
+  .formula { overflow: visible; padding: 0; border: none; font-size: 11pt; }
+  .formula .katex-display { margin: 2pt 0; }
+  .code-block figcaption { display: none; }
+  .code-block pre { overflow: visible; white-space: pre-wrap; padding: 4pt 6pt; font-size: 8.5pt; line-height: 1.35; color: var(--ink); background: none; border: 1px solid var(--ink); }
+  .scene.paper { padding: 0; }
+  .scene:nth-of-type(even) { transform: none; }
+}

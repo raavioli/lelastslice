@@ -66,6 +66,15 @@ describe('the Course window', () => {
     for (const part of ['Lecture', 'Cheat sheet', 'Flash cards']) expect(within(eps).getAllByText(part)).toHaveLength(9)
   })
 
+  it('links each episode\'s lecture, cheat sheet and flash cards to their pages', async () => {
+    boot(`/course/${LARGE}`)
+    const w = await dialog('Course: Large Course')
+    const ep4 = within(w).getByRole('list', { name: 'Episodes of Season 1' }).querySelector<HTMLElement>('[data-episode="s1-e4"]')!
+    expect(within(ep4).getByRole('link', { name: 'Lecture, Ep 4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/lecture`)
+    expect(within(ep4).getByRole('link', { name: 'Cheat sheet, Ep 4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/handout`)
+    expect(within(ep4).getByRole('link', { name: 'Flash cards, Ep 4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/deck`)
+  })
+
   it('picking Season 2 sets the shared season: the window shows its episodes and the classroom desks change', async () => {
     boot(`/course/${LARGE}`)
     const w = await dialog('Course: Large Course')
@@ -248,22 +257,17 @@ describe('opening windows from the classroom', () => {
     expect(where()).toBe(`/course/${LARGE}`)
   })
 
-  it('a desk folder opens the Course window scrolled to that episode, and marks it', async () => {
-    const scrolled: string[] = []
-    Element.prototype.scrollIntoView = function (this: HTMLElement) {
-      scrolled.push(this.dataset.episode ?? '?')
-    }
+  it.each([
+    ['Flash cards: Ep 4, Season 1, Large Course', `/course/${LARGE}/s1-e4/deck`],
+    ['Cheat sheet: Ep 6, Season 1, Large Course', `/course/${LARGE}/s1-e6/handout`],
+  ])('the desk folder %s opens its episode page', async (folder, page) => {
     boot('/')
     const user = userEvent.setup()
     await user.click(await btn('Course: Large Course'))
-    const w = await dialog('Course: Large Course')
-    scrolled.length = 0
-    await user.click(await btn('Flash cards: Ep 4, Season 1, Large Course'))
-    expect(scrolled).toEqual(['s1-e4'])
-    expect(within(w).getByText('Ep 4: S1 E4').closest('li')).toHaveAttribute('aria-current', 'true')
-    await user.click(await btn('Cheat sheet: Ep 6, Season 1, Large Course'))
-    expect(scrolled).toEqual(['s1-e4', 's1-e6'])
-    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
+    await user.click(await btn(folder))
+    await vi.waitFor(() => expect(where()).toBe(page))
+    // The test server serves no episode, so the page says it could not load it.
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this episode')
   })
 
   it('the whiteboard opens Notes; the TA cubicle opens Notes with the TA panel focused', async () => {

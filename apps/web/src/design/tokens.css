@@ -28,6 +28,8 @@
   /* Fonts */
   --font-body: 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
   --font-display: 'Gochi Hand', 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+  /* Code: plain monospace, from the device. */
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
   /* Spacing */
   --space-1: 4px;

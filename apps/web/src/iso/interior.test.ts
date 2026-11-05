@@ -69,7 +69,7 @@ describe('the classroom', () => {
 })
 
 describe('the desk folders', () => {
-  it('labels each desk folder with its number in the season, and tells the window which episode to scroll to', () => {
+  it('labels each desk folder with its number in the season, and names its episode', () => {
     const props = seasonProps('x/c', withEpisodes(5), 0, new Set())
     const folders = props.filter((p) => p.kind === 'sheet' || p.kind === 'cards')
     expect(folders).toHaveLength(10)

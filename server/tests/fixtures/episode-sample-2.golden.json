@@ -1,0 +1,207 @@
+{
+  "course": {
+    "slug": "sample",
+    "title": "Sample Course"
+  },
+  "deck": {
+    "cards": [
+      {
+        "back": "Sample what card back",
+        "facts": [
+          "fact-1"
+        ],
+        "front": "Sample what card front",
+        "id": "card-1",
+        "kind": "what"
+      }
+    ]
+  },
+  "episode": {
+    "number": 2,
+    "slug": "episode-2",
+    "title": "Episode 2"
+  },
+  "handout": {
+    "formulaAndCode": {
+      "code": {
+        "language": "text",
+        "source": "placeholder code"
+      },
+      "facts": [
+        "fact-2"
+      ],
+      "formula": {
+        "tex": "\\text{placeholder formula}"
+      }
+    },
+    "kitchenPicture": {
+      "facts": [
+        "fact-1"
+      ],
+      "text": "Sample kitchen picture."
+    },
+    "mechanism": {
+      "steps": [
+        {
+          "facts": [
+            "fact-1"
+          ],
+          "text": "Sample mechanism step."
+        }
+      ]
+    },
+    "theCatch": {
+      "facts": [
+        "fact-2"
+      ],
+      "text": "Sample catch."
+    }
+  },
+  "lecture": {
+    "needs": [
+      {
+        "course": "sample",
+        "episode": "episode-1"
+      }
+    ],
+    "notes": {
+      "coldOpen": {
+        "facts": [
+          "fact-1"
+        ],
+        "text": "Sample note: the incident."
+      },
+      "formulaBesideCode": {
+        "code": {
+          "language": "text",
+          "source": "placeholder code"
+        },
+        "facts": [
+          "fact-2"
+        ],
+        "formula": {
+          "tex": "\\text{placeholder formula}"
+        }
+      },
+      "next": {
+        "text": "Sample note: the next episode's line."
+      },
+      "theCatch": {
+        "facts": [
+          "fact-2"
+        ],
+        "text": "Sample note: the catch."
+      },
+      "theTrick": {
+        "facts": [
+          "fact-1"
+        ],
+        "text": "Sample note: the kitchen move."
+      },
+      "whatThisReallyIs": {
+        "steps": [
+          {
+            "facts": [
+              "fact-1"
+            ],
+            "text": "Sample note: the one step."
+          }
+        ],
+        "workedExample": {
+          "answer": "Sample answer 7.",
+          "problem": "Sample problem with placeholder numbers 3 and 4.",
+          "steps": [
+            {
+              "facts": [
+                "fact-2"
+              ],
+              "text": "Sample worked step 1."
+            }
+          ]
+        }
+      }
+    },
+    "practiceCheck": [
+      {
+        "answer": [
+          "Sample step A",
+          "Sample step B",
+          "Sample step C"
+        ],
+        "fact": "fact-1",
+        "id": "check-1",
+        "kind": "order",
+        "prompt": "Put the example steps in order."
+      }
+    ],
+    "story": {
+      "coldOpen": [
+        {
+          "facts": [],
+          "text": "Sample scene: the incident."
+        }
+      ],
+      "formulaBesideCode": [
+        {
+          "facts": [
+            "fact-2"
+          ],
+          "text": "Sample scene: the formula on the board."
+        }
+      ],
+      "next": [
+        {
+          "facts": [],
+          "text": "Sample scene: the next episode's line."
+        }
+      ],
+      "theCatch": [
+        {
+          "facts": [
+            "fact-2"
+          ],
+          "text": "Sample scene: the catch."
+        }
+      ],
+      "theTrick": [
+        {
+          "facts": [
+            "fact-1"
+          ],
+          "text": "Sample scene: the kitchen move."
+        }
+      ],
+      "whatThisReallyIs": [
+        {
+          "facts": [
+            "fact-1"
+          ],
+          "text": "Sample scene: the one step."
+        }
+      ]
+    },
+    "summary": "Sample summary line for episode 2."
+  },
+  "needs": [
+    {
+      "course": {
+        "slug": "sample",
+        "title": "Sample Course"
+      },
+      "episode": {
+        "slug": "episode-1",
+        "title": "Episode 1"
+      },
+      "school": "sample-school"
+    }
+  ],
+  "school": {
+    "slug": "sample-school",
+    "title": "Sample School"
+  },
+  "season": {
+    "number": 1,
+    "slug": "season-1",
+    "title": "Season 1"
+  }
+}

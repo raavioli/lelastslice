@@ -5,7 +5,8 @@
   "description": "The Le Last Slice course contract: JSON schemas, validator, tests",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts"
   },
   "bin": {
     "course-format": "./src/cli.ts"

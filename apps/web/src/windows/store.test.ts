@@ -97,11 +97,12 @@ describe('window state', () => {
     expect(s.course).toBe('maths/algebra')
   })
 
-  it('an open request carries an intent (episode, TA focus) with a fresh nonce each time', () => {
-    s = reduce(s, { type: 'open', id: 'course', bounds: B, course: 'a/b', episode: 'e3' })
+  it('an open request carries an intent (TA focus) with a fresh nonce each time', () => {
+    s = reduce(s, { type: 'open', id: 'notes', bounds: B, course: 'a/b', ta: true })
     const first = s.intent
-    expect(first).toMatchObject({ id: 'course', episode: 'e3' })
-    s = reduce(s, { type: 'open', id: 'course', bounds: B, course: 'a/b', episode: 'e3' })
+    expect(first).toEqual({ id: 'notes', nonce: first!.nonce, ta: true })
+    s = reduce(s, { type: 'open', id: 'course', bounds: B, course: 'a/b' })
+    expect(s.intent).toEqual({ id: 'course', nonce: s.intent!.nonce })
     expect(s.intent!.nonce).not.toBe(first!.nonce)
   })
 

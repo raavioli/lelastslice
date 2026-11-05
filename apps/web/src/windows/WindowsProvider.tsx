@@ -18,7 +18,7 @@ export type WindowsApi = {
   front: WinId | null
   catalogue: Catalogue | null
   seasons: SeasonStore
-  open: (id: WinId, o?: { course?: string; episode?: string; ta?: boolean }) => void
+  open: (id: WinId, o?: { course?: string; ta?: boolean }) => void
   openFromCampus: (r: WindowRequest) => void
   close: (id: WinId) => void
   focus: (id: WinId) => void
@@ -128,7 +128,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     catalogue,
     seasons,
     open: (id, o = {}) => act({ type: 'open', id, bounds: boundsRef.current, ...o }),
-    openFromCampus: (r) => act({ type: 'open', id: r.window, bounds: boundsRef.current, course: r.course, ...(r.ta ? { ta: true } : {}), ...(r.episode ? { episode: r.episode } : {}) }),
+    openFromCampus: (r) => act({ type: 'open', id: r.window, bounds: boundsRef.current, course: r.course, ...(r.ta ? { ta: true } : {}) }),
     close: (id) => act({ type: 'close', id }),
     focus: (id) => {
       if (frontmost(ref.current) !== id) act({ type: 'focus', id })

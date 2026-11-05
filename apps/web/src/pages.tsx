@@ -41,6 +41,11 @@ export function ErrorPage() {
   )
 }
 
+/** While an episode page and its content load. */
+export function EpisodeLoading() {
+  return <p className="status">Loading the episode...</p>
+}
+
 /** Top level fallback when the layout itself fails: supplies its own frame. */
 export function RootError() {
   return (
