@@ -53,6 +53,12 @@ describe('the campus amenities layout', () => {
         for (const p of lay.places) expect(gap(rectOf(p.box), lay.plaza), p.id).toBeLessThanOrEqual(64)
       })
 
+      it('includes the Meditation Room, 14 by 14 (square, so its drawing fits whichever face the door is on), as the last amenity', () => {
+        expect(PLACES.map((p) => p.id)).toContain('meditation')
+        expect(PLACES[PLACES.length - 1]).toMatchObject({ id: 'meditation', title: 'Meditation Room', w: 14, d: 14 })
+        expect(lay.places.map((p) => p.id)).toContain('meditation')
+      })
+
       for (const spec of PLACES) {
         describe(spec.id, () => {
           const p = lay.places.find((x) => x.id === spec.id) as CivicLayout
@@ -115,8 +121,8 @@ describe('the campus amenities layout', () => {
 
   // Work is counted, not timed, so a slow CI machine cannot fail it: the amenities
   // try at most AMENITY_TRIES spots each, and the A* cells they expand stay bounded.
-  // Ceilings are about twice the counts measured (93k, 207k, 353k and 108k A* cells for 3, 12, 30 and 60 schools).
-  for (const [n, maxExpanded] of [[3, 200000], [12, 420000], [30, 720000], [60, 220000]] as const) {
+  // Ceilings are about twice the counts measured with seven places (114k, 264k, 392k and 128k A* cells for 3, 12, 30 and 60 schools; with six they were 93k, 207k, 353k and 108k).
+  for (const [n, maxExpanded] of [[3, 230000], [12, 530000], [30, 790000], [60, 255000]] as const) {
     it(`does bounded work placing the amenities on ${n} schools`, { timeout: 120000 }, () => {
       buildCampusLayout(campusOf(n))
       expect(layoutWork.amenityRoutes, 'routes tried').toBeLessThanOrEqual(PLACES.length * AMENITY_TRIES)

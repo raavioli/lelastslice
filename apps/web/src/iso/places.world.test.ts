@@ -23,6 +23,7 @@ const FEATURES: Record<string, { count: [string, number][]; text?: RegExp }> = {
   hangout: { count: [['hangout/bench-', 3], ['hangout/deck', 1], ['hangout/lights', 1]], text: /Hang Out/ },
   pizza: { count: [['pizza/awning', 1], ['pizza/sign', 1]], text: /Pizza/ },
   coffee: { count: [['coffee/awning', 1], ['coffee/sign', 1]], text: /Coffee/ },
+  meditation: { count: [['meditation/pond', 1], ['meditation/post-', 4], ['meditation/roof', 1], ['meditation/pad-', 2]], text: /Meditation/ },
 }
 
 describe('the campus amenities in the world', () => {
@@ -60,6 +61,12 @@ describe('the campus amenities in the world', () => {
           expect(within(o.x, b.x - 1, b.x + b.w + 1) && within(o.x + o.w, b.x - 1, b.x + b.w + 1) && within(o.y, b.y - 1, b.y + b.d + 1) && within(o.y + o.d, b.y - 1, b.y + b.d + 1), i.id).toBe(true)
         }
       })
+
+      if (spec.id === 'meditation') {
+        it('floats exactly three lily pads on its pond', () => {
+          expect(mine.filter((i) => i.id.startsWith('meditation/pad-')).map((i) => i.id).sort()).toEqual(['meditation/pad-0', 'meditation/pad-1', 'meditation/pad-2'])
+        })
+      }
 
       it('labels itself with its title by the course label rules', () => {
         const l = world.labels.find((x) => x.id === `${spec.id}/label`)!

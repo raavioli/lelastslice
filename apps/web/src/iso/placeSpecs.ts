@@ -1,6 +1,6 @@
 // The campus amenities: landmarks that belong to no school. Pure data; the
 // layout gives each a spot, places.ts draws it, and the place window reads its
-// blurb. They open a small window and do nothing more yet.
+// blurb. They open a small window; the Meditation Room's holds a guided breath.
 export type PlaceSpec = {
   id: string
   title: string
@@ -16,6 +16,7 @@ export const PLACES: PlaceSpec[] = [
   { id: 'hangout', title: 'Hang Out', w: 16, d: 12, blurb: 'Where you will sit about, swap notes and share the last slice. The benches are on order.' },
   { id: 'pizza', title: 'Pizza Center', w: 12, d: 10, blurb: 'Where the pies will come out hot, by the slice. The oven is still warming up.' },
   { id: 'coffee', title: 'Coffee Shop', w: 10, d: 8, blurb: 'Where you will fuel a late study session with a hot cup. The kettle is still on.' },
+  { id: 'meditation', title: 'Meditation Room', w: 14, d: 14, blurb: 'A quiet pavilion by the pond. Sit down, breathe slowly, and let the day go for a few minutes.' },
 ]
 
 export const placeById = (id: string | null | undefined): PlaceSpec | undefined => PLACES.find((p) => p.id === id)

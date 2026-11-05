@@ -24,6 +24,29 @@
 .win-body h3, .win-body h4 { font-family: var(--font-display); font-weight: 400; margin: var(--space-3) 0 var(--space-1); }
 .win-body h4 { font-size: 1.2rem; }
 
+/* The Meditation Room's guided breath: the circle moves by transform only, one CSS animation per phase. */
+.breath-intro { margin: var(--space-3) 0 var(--space-2); }
+.breath { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.breath-length { border: var(--stroke) dashed var(--ink-soft); border-radius: var(--radius-md); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); justify-content: center; padding: var(--space-1) var(--space-3) var(--space-2); }
+.breath-length legend { padding: 0 var(--space-1); }
+.breath-length label { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; }
+.breath-length input { accent-color: var(--basil); width: 1.1rem; height: 1.1rem; }
+.breath-stage { width: 190px; height: 190px; display: grid; place-items: center; }
+.breath-circle { grid-area: 1 / 1; width: 100%; height: 100%; border-radius: 50%; border: var(--stroke-thick) solid var(--basil); background: radial-gradient(circle at 40% 35%, var(--paper-light), var(--basil-tint)); transform: scale(0.45); animation-timing-function: ease-in-out; animation-fill-mode: forwards; }
+.breath-circle[data-phase='in'] { animation-name: breath-in; }
+.breath-circle[data-phase='hold'] { transform: scale(1); }
+.breath-circle[data-phase='out'] { animation-name: breath-out; }
+.breath-circle[data-paused='true'] { animation-play-state: paused; }
+.breath-count { grid-area: 1 / 1; margin: 0; font-family: var(--font-display); font-size: 4rem; color: var(--basil); }
+.breath-phase { margin: 0; min-height: 1.6em; font-family: var(--font-display); font-size: 1.5rem; text-align: center; }
+.breath-paused { margin: 0; color: var(--ink-soft); font-style: italic; }
+.breath-buttons { display: flex; gap: var(--space-3); }
+@keyframes breath-in { from { transform: scale(0.45); } to { transform: scale(1); } }
+@keyframes breath-out { from { transform: scale(1); } to { transform: scale(0.45); } }
+@media (prefers-reduced-motion: reduce) {
+  .breath-circle { animation: none; }
+}
+
 /* Edges and corners to resize from. */
 .win-grip { position: absolute; touch-action: none; }
 .win-grip-n, .win-grip-s { left: 12px; right: 12px; height: 10px; cursor: ns-resize; }

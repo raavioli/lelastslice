@@ -309,7 +309,7 @@ describe('on a phone', () => {
 })
 
 describe('the campus amenities', () => {
-  for (const p of PLACES) {
+  for (const p of PLACES.filter((x) => x.id !== 'meditation')) {
     it(`/place/${p.id} opens the ${p.title} window with what it will become`, async () => {
       boot(`/place/${p.id}`)
       const w = await dialog(p.title)
@@ -318,6 +318,70 @@ describe('the campus amenities', () => {
       expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
     })
   }
+
+  it('/place/meditation opens the Meditation Room window with a guided breath, not Coming soon, signed out and storing nothing', async () => {
+    boot('/place/meditation')
+    const w = await dialog('Meditation Room')
+    expect(within(w).queryByText('Coming soon')).toBeNull()
+    expect(within(w).getByRole('button', { name: 'Start' })).toBeInTheDocument()
+    expect(within(w).getByText(PLACES.find((p) => p.id === 'meditation')!.blurb)).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
+    fireEvent.click(within(w).getByRole('button', { name: 'Start' }))
+    expect(posts).toEqual([])
+    expect(localStorage.getItem('meditation')).toBeNull()
+  })
+
+  it('Escape closes the Meditation Room mid session and leaves no timer of its own running', async () => {
+    boot('/place/meditation')
+    const w = await dialog('Meditation Room')
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(within(w).getByRole('button', { name: 'Start' }))
+      expect(vi.getTimerCount()).toBeGreaterThan(0)
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('minimising the Meditation Room pauses the session unseen: no time passes and no timer runs; restoring resumes', async () => {
+    boot('/place/meditation')
+    const w = await dialog('Meditation Room')
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(within(w).getByRole('button', { name: 'Start' }))
+      const phase = () => within(w).getByRole('status', { hidden: true }).textContent
+      act(() => void vi.advanceTimersByTime(3000))
+      fireEvent.click(within(w).getByRole('button', { name: 'Minimise Meditation Room' }))
+      expect(screen.queryByRole('dialog')).toBeNull() // the window is hidden
+      expect(vi.getTimerCount()).toBe(0)
+      act(() => void vi.advanceTimersByTime(60000))
+      expect(phase()).toBe('Breathe in')
+      const tab = within(screen.getByRole('toolbar', { name: 'Minimised windows' })).getByRole('button', { name: 'Meditation Room' })
+      fireEvent.click(tab)
+      expect(vi.getTimerCount()).toBeGreaterThan(0)
+      act(() => void vi.advanceTimersByTime(1000))
+      expect(phase()).toBe('Hold')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('the window close button also leaves no timer running', async () => {
+    boot('/place/meditation')
+    const w = await dialog('Meditation Room')
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(within(w).getByRole('button', { name: 'Start' }))
+      fireEvent.click(within(w).getByRole('button', { name: /^Close/ }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 
   it('a trailing slash opens the same window: /place/library/ and /course/.../', async () => {
     const first = boot('/place/library/')

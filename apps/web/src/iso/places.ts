@@ -444,9 +444,81 @@ function shop(f: Frame, kind: 'pizza' | 'coffee'): Made[] {
   return out
 }
 
+// ---------------------------------------------------------------- meditation room
+
+// A garden pavilion at the back right, four posts under a green roof, and a
+// still pond with lily pads and stepping stones in front of it. Calm on purpose:
+// soft greens, one blue, nothing loud.
+function meditation(f: Frame): Made[] {
+  const { lu, lv } = f
+  const out: Made[] = []
+  const grass = f.box(0, 0, STAND, lu, lv, 0.3)
+  out.push({ id: 'garden', box: grass, shapes: block(grass, { top: C.basilTint, left: shade(C.basil, -0.1), right: shade(C.basil, 0.15) }), amp: AMP.big, primary: true })
+  const z = STAND + 0.3
+
+  // The pond: a stone rim, then the water a little above it, like the pool's.
+  const pu0 = 1.0
+  const pu1 = 7.0
+  const pv0 = 5.2
+  const pv1 = lv - 1.6
+  const rim = f.box(pu0 - 0.35, pv0 - 0.35, z, pu1 - pu0 + 0.7, pv1 - pv0 + 0.7, 0.16)
+  out.push({ id: 'rim', box: rim, shapes: block(rim, faces(C.doughTint), { hatch: false }), amp: AMP.small })
+  const water = f.box(pu0, pv0, z + 0.16, pu1 - pu0, pv1 - pv0, 0.06)
+  out.push({ id: 'pond', box: water, shapes: block(water, { top: { pattern: 'grid', a: WATER, b: shade(WATER, 0.3), cell: 1.4 }, left: shade(WATER, 0.1), right: shade(WATER, 0.3) }), amp: AMP.mid })
+  const zw = z + 0.22
+  // Lily pads, a cheese flower on the second, and two ripples.
+  const pads: [number, number, number][] = [[2.6, 7.6, 0.55], [5.6, 9.2, 0.45], [4.4, 6.6, 0.4]]
+  pads.forEach(([u, v, r], k) => {
+    const shapes: Shape[] = [f.disc(u, v, zw + 0.02, r, C.basil, ink(0.6))]
+    if (k === 1) shapes.push(f.disc(u, v, zw + 0.06, 0.16, C.cheese, ink(0.5)))
+    out.push({ id: `pad-${k}`, box: f.box(u - r, v - r, zw, 2 * r, 2 * r, 0.08), shapes, amp: AMP.small })
+  })
+  out.push({ id: 'ripple-0', box: f.box(1.8, 10.0, zw, 2.4, 0.6, 0.04), shapes: [line([f.pt(1.9, 10.3, zw + 0.02), f.pt(2.6, 10.1, zw + 0.02), f.pt(3.3, 10.4, zw + 0.02), f.pt(4.0, 10.2, zw + 0.02)], ink(0.5))], amp: AMP.small })
+  out.push({ id: 'ripple-1', box: f.box(6.0, 6.5, zw, 0.8, 0.4, 0.04), shapes: [line([f.pt(6.1, 6.6, zw + 0.02), f.pt(6.7, 6.8, zw + 0.02)], ink(0.5))], amp: AMP.small })
+  // Stepping stones from the pond's edge towards the pavilion.
+  const stones: [number, number][] = [[9.0, 8.2], [10.2, 7.0], [11.2, 6.0]]
+  stones.forEach(([u, v], k) => {
+    out.push({ id: `stone-${k}`, box: f.box(u - 0.5, v - 0.4, z, 1, 0.8, 0.08), shapes: [f.disc(u, v, z + 0.08, 0.5, C.doughTint, ink(0.7))], amp: AMP.small })
+  })
+
+  // The pavilion: a low floor, four posts, a roof with a cap, a cushion to sit on.
+  const fu = 7.6
+  const fv = 0.8
+  const fw = 5.6
+  const fd = 4.6
+  const floor = f.box(fu, fv, z, fw, fd, 0.25)
+  out.push({ id: 'floor', box: floor, shapes: block(floor, { top: WOOD, left: shade(WOOD, 0.2), right: shade(WOOD, 0.4) }), amp: AMP.small })
+  const pz = z + 0.25
+  const PH = 2.5
+  const posts: [number, number][] = [[fu + 0.3, fv + 0.3], [fu + fw - 0.6, fv + 0.3], [fu + 0.3, fv + fd - 0.6], [fu + fw - 0.6, fv + fd - 0.6]]
+  posts.forEach(([u, v], k) => {
+    const b = f.box(u, v, pz, 0.3, 0.3, PH)
+    out.push({ id: `post-${k}`, box: b, shapes: block(b, faces(C.olive), { hatch: false }), amp: AMP.small })
+  })
+  const rz = pz + PH
+  const roof = f.box(fu - 0.5, fv - 0.5, rz, fw + 1, fd + 1, 0.45)
+  out.push({ id: 'roof', box: roof, shapes: block(roof, { top: shade(C.basil, -0.2), left: C.basil, right: shade(C.basil, 0.25) }), amp: AMP.mid })
+  const cap = f.box(fu + fw / 2 - 1.2, fv + fd / 2 - 1.0, rz + 0.45, 2.4, 2.0, 0.5)
+  out.push({ id: 'cap', box: cap, shapes: block(cap, { top: shade(C.basil, -0.35), left: shade(C.basil, 0.05), right: shade(C.basil, 0.3) }), amp: AMP.small })
+  const cu = fu + fw / 2
+  const cv = fv + fd / 2 + 0.2
+  out.push({ id: 'cushion', box: f.box(cu - 0.6, cv - 0.5, pz, 1.2, 1.0, 0.18), shapes: [f.disc(cu, cv, pz + 0.18, 0.62, C.tomatoTint, ink(0.7)), f.disc(cu, cv, pz + 0.2, 0.3, C.doughTint, ink(0.4))], amp: AMP.small })
+
+  // A sign by the path, at the front.
+  const sign = f.box(lu - 6.4, lv - 1.0, z, 5.4, 0.4, 1.7)
+  out.push({
+    id: 'sign',
+    box: sign,
+    shapes: [...block(sign, faces(C.olive), { hatch: false }), f.face(lu - 6.3, lu - 1.1, z + 0.5, z + 1.5, C.paperLight, ink(0.8), lv - 0.6), f.text(lu - 5.9, z + 0.82, 'Meditation', 0.5, C.ink, lv - 0.6)],
+    amp: AMP.small,
+  })
+  return out
+}
+
 // ---------------------------------------------------------------- the part
 
 const DRAW: Record<string, (f: Frame) => Made[]> = {
+  meditation,
   library,
   stadium,
   pool,

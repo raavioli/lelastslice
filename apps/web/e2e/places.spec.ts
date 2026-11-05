@@ -81,3 +81,39 @@ test.describe('the campus amenities', () => {
     await expect(w.getByText(PLACES[0]!.blurb)).toBeVisible()
   })
 })
+
+test.describe('the Meditation Room breath', () => {
+  test('runs a guided breath at its address, phase by phase, and Escape closes it', async ({ page, errors }) => {
+    void errors
+    await page.clock.install()
+    await page.goto('/place/meditation')
+    const w = win(page, 'Meditation Room')
+    await expect(w).toBeVisible()
+    await expect(w.getByText('Coming soon')).toHaveCount(0)
+    await w.getByRole('button', { name: 'Start' }).click()
+    const phase = w.getByRole('status')
+    await expect(phase).toHaveText('Breathe in')
+    await expect(w.getByTestId('breath-circle')).toHaveAttribute('data-phase', 'in')
+    await page.clock.runFor(4000)
+    await expect(phase).toHaveText('Hold')
+    await page.clock.runFor(4000)
+    await expect(phase).toHaveText('Breathe out')
+    await page.keyboard.press('Escape')
+    await expect(w).toHaveCount(0)
+  })
+
+  test('with reduced motion there is no circle, only the word and a countdown', async ({ page, errors }) => {
+    void errors
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.clock.install()
+    await page.goto('/place/meditation')
+    const w = win(page, 'Meditation Room')
+    await w.getByRole('button', { name: 'Start' }).click()
+    await expect(w.getByTestId('breath-circle')).toHaveCount(0)
+    await expect(w.getByTestId('breath-count')).toHaveText('4')
+    await page.clock.runFor(1000)
+    await expect(w.getByTestId('breath-count')).toHaveText('3')
+    await w.getByRole('button', { name: 'Stop' }).click()
+    await expect(w.getByRole('status')).toHaveText('Stopped. Start again whenever you like.')
+  })
+})
