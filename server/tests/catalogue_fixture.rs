@@ -4,6 +4,11 @@
 //! for format version 1 only after the tests in api.rs pinned the new
 //! behaviour (campus order, places, prerequisites).
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::path::Path;
@@ -14,9 +19,9 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use common::TestDb;
 use common::app;
-use http_body_util::BodyExt;
+use http_body_util::BodyExt as _;
 use lelastslice_server::load_courses;
-use tower::ServiceExt;
+use tower::ServiceExt as _;
 
 fn fixtures() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")

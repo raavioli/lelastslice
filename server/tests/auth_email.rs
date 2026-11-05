@@ -1,12 +1,19 @@
 //! Sign in by email magic link, sessions, /api/me and logout.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use axum::http::StatusCode;
 use chrono::{Duration, Utc};
 use common::{Harness, ORIGIN, assert_link_refused, b64url_decode, sha256, test_config, token_of};
 use lelastslice_server::entities::{app_user, magic_link_token, session};
-use sea_orm::{ColumnTrait, ConnectionTrait, EntityTrait, PaginatorTrait, QueryFilter};
+use sea_orm::{
+    ColumnTrait as _, ConnectionTrait as _, EntityTrait as _, PaginatorTrait as _, QueryFilter as _,
+};
 use serde_json::json;
 
 #[tokio::test]

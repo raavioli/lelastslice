@@ -1,6 +1,11 @@
 //! The indexer: bundle on disk to database tables, replaced in one
 //! transaction, refused whole when the bundle is bad.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::path::Path;
@@ -11,12 +16,12 @@ use lelastslice_server::concepts::index::{IndexError, IndexReport, index_bundle}
 use lelastslice_server::entities::{
     concept, concept_citation, concept_episode, concept_link, trust_tier,
 };
-use sea_orm::{ConnectionTrait, EntityTrait, QueryOrder, Statement};
+use sea_orm::{ConnectionTrait as _, EntityTrait as _, QueryOrder as _, Statement};
 
 /// Write a concept file, then refresh the index.md files. The refresh is
 /// refused while a file does not parse, which leaves the old indexes behind,
 /// as a careless author would.
-pub fn write(dir: &Path, rel: &str, text: &str) {
+fn write(dir: &Path, rel: &str, text: &str) {
     let path = dir.join(rel);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
@@ -299,7 +304,7 @@ async fn the_parser_and_the_database_agree_on_the_trust_tiers() {
         .map(|t| t.tier)
         .collect();
     seeded.sort();
-    let mut known: Vec<String> = TRUST_TIERS.iter().map(|s| s.to_string()).collect();
+    let mut known: Vec<String> = TRUST_TIERS.iter().map(ToString::to_string).collect();
     known.sort();
     assert_eq!(seeded, known);
 }
@@ -368,7 +373,7 @@ async fn concurrent_index_runs_both_succeed_and_leave_one_clean_index() {
         )
         .unwrap();
     }
-    lelastslice_server::concepts::bundle::write_indexes(dir.path()).unwrap();
+    write_indexes(dir.path()).unwrap();
     for round in 0..4 {
         let (a, b, c, d) = tokio::join!(
             index_bundle(&db.conn, dir.path(), "a"),
@@ -402,4 +407,18 @@ async fn a_bundle_without_index_files_is_refused_by_the_indexer() {
     std::fs::remove_file(dir.path().join("index.md")).unwrap();
     let err = index_bundle(&db.conn, dir.path(), "r").await.unwrap_err();
     assert!(err.to_string().contains("index.md"), "{err}");
+}
+
+#[tokio::test]
+async fn a_missing_bundle_folder_is_refused_before_the_database_is_touched() {
+    let db = TestDb::migrated().await;
+    let dir = tempfile::tempdir().unwrap();
+    let gone = dir.path().join("no-such-bundle");
+    let err = index_bundle(&db.conn, &gone, "r").await.unwrap_err();
+    assert!(matches!(err, IndexError::Bundle(_)), "{err}");
+    assert!(err.to_string().contains("no-such-bundle"), "{err}");
+    assert_eq!(
+        concept::Entity::find().all(&db.conn).await.unwrap().len(),
+        0
+    );
 }

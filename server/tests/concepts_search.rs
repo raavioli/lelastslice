@@ -2,6 +2,11 @@
 //! resolved links, trust tier and status weighting, citations on every
 //! result, and the HTTP endpoint around it.
 
+#![expect(
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use std::future::Future;
@@ -15,7 +20,7 @@ use lelastslice_server::concepts::index::index_bundle;
 use lelastslice_server::concepts::search::{
     EmbeddingScorer, NoEmbeddings, SearchParams, SearchResponse, search,
 };
-use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr};
+use sea_orm::{ConnectionTrait as _, DatabaseConnection, DbErr};
 
 /// One concept file. `extra` is more frontmatter lines.
 struct C {
@@ -401,7 +406,7 @@ impl EmbeddingScorer for Fake {
         _query: &'a str,
         _limit: usize,
     ) -> Pin<Box<dyn Future<Output = Result<Vec<String>, DbErr>> + Send + 'a>> {
-        let v = self.0.iter().map(|s| s.to_string()).collect();
+        let v = self.0.iter().map(ToString::to_string).collect();
         Box::pin(async move { Ok(v) })
     }
 }

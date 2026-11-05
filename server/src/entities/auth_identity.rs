@@ -2,7 +2,7 @@ use sea_orm::entity::prelude::*;
 
 /// One way a person signs in: `provider` is email, google, apple or passkey,
 /// and `subject` is the provider's id for them (the normalised email, the
-/// OpenID Connect `sub`, or the passkey credential id in base64url).
+/// `OpenID` Connect `sub`, or the passkey credential id in base64url).
 #[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "auth_identity")]

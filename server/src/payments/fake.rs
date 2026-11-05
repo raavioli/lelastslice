@@ -11,7 +11,7 @@
 
 use axum::http::HeaderMap;
 use chrono::{DateTime, Utc};
-use hmac::{Hmac, KeyInit, Mac};
+use hmac::{Hmac, KeyInit as _, Mac as _};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use sha2::Sha256;
@@ -26,14 +26,23 @@ pub const NAME: &str = "fake";
 pub const SIGNATURE_HEADER: &str = "fake-signature";
 pub const TOLERANCE_SECONDS: i64 = 300;
 
-/// No `Debug`: it holds the secret.
+/// The fake provider. Its `Debug` output redacts the signing secret.
 pub struct FakeProvider {
     secret: Vec<u8>,
 }
 
+impl std::fmt::Debug for FakeProvider {
+    /// Never prints the secret.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FakeProvider")
+            .field("secret", &"<redacted>")
+            .finish()
+    }
+}
+
 impl FakeProvider {
     pub fn new(secret: Vec<u8>) -> Self {
-        FakeProvider { secret }
+        Self { secret }
     }
 
     /// Check the signature header against `body` at time `now`.
@@ -65,7 +74,7 @@ impl FakeProvider {
     }
 }
 
-/// Strict hex: digits and letters only (from_str_radix alone takes a `+`).
+/// Strict hex: digits and letters only (`from_str_radix` alone takes a `+`).
 fn from_hex(s: &str) -> Option<Vec<u8>> {
     if !s.len().is_multiple_of(2) || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
@@ -114,7 +123,7 @@ struct WireCharge {
 
 impl From<WireCharge> for Charge {
     fn from(c: WireCharge) -> Self {
-        Charge {
+        Self {
             provider_payment_id: c.id,
             amount_minor: c.amount_minor,
             currency: c.currency,

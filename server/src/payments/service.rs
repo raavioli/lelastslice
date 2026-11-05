@@ -14,12 +14,13 @@
 //! (`state_at`); a campus entitlement only grows; a revocation is final.
 
 use chrono::{DateTime, Utc};
-use sea_orm::prelude::*;
 use sea_orm::sea_query::{Expr, LockType, OnConflict};
+use sea_orm::{ActiveModelTrait as _, ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
 use sea_orm::{
-    Condition, DatabaseConnection, DatabaseTransaction, DbBackend, QuerySelect, Set, Statement,
-    TransactionTrait,
+    Condition, ConnectionTrait as _, DatabaseConnection, DatabaseTransaction, DbBackend,
+    QuerySelect as _, Set, Statement, TransactionTrait as _,
 };
+use uuid::Uuid;
 
 use super::provider::{
     CancelReason, Change, Charge, Dispute, ProviderEvent, PurchasePaid, Refund, RefundReason,
@@ -49,7 +50,7 @@ enum ApplyError {
 
 impl From<DbErr> for ApplyError {
     fn from(e: DbErr) -> Self {
-        ApplyError::Db(e)
+        Self::Db(e)
     }
 }
 
@@ -58,6 +59,11 @@ fn unapplied(reason: impl Into<String>) -> ApplyError {
 }
 
 /// Log and apply one verified event from `provider`.
+///
+/// # Errors
+///
+/// Returns the database error if any statement of the event's transaction
+/// fails; the transaction is then rolled back.
 pub async fn receive(
     db: &DatabaseConnection,
     provider: &str,
@@ -278,14 +284,13 @@ async fn purchase_paid(
             .one(tx)
             .await?
             .ok_or_else(|| unapplied(format!("no product for price {}", price.id)))?;
-        let course = match (product.kind.as_str(), product.course_slug, &price.interval) {
-            ("course", Some(course), None) => course,
-            _ => {
-                return Err(unapplied(format!(
-                    "price {} is not a one time course price",
-                    price.id
-                )));
-            }
+        let ("course", Some(course), None) =
+            (product.kind.as_str(), product.course_slug, &price.interval)
+        else {
+            return Err(unapplied(format!(
+                "price {} is not a one time course price",
+                price.id
+            )));
         };
         if price.currency != charge.currency || item.amount_minor < 0 {
             return Err(unapplied(format!(
@@ -514,7 +519,7 @@ async fn subscription_changed(
     // still counts: a paid period extends, a cancellation revokes.
     match s.status {
         SubscriptionStatus::Active if grants => {
-            extend_campus(tx, sub.id, s.user_id, s.current_period_end).await?
+            extend_campus(tx, sub.id, s.user_id, s.current_period_end).await?;
         }
         SubscriptionStatus::Active | SubscriptionStatus::PastDue | SubscriptionStatus::Ended => {}
         SubscriptionStatus::Canceled { reason, .. } => {
@@ -523,7 +528,7 @@ async fn subscription_changed(
                 CancelReason::Refund => "refund",
                 CancelReason::FailedRenewal => "failed_renewal",
             };
-            revoke_campus(tx, sub.id, s.user_id, s.current_period_end, reason).await?
+            revoke_campus(tx, sub.id, s.user_id, s.current_period_end, reason).await?;
         }
     }
     Ok(())

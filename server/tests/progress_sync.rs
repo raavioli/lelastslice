@@ -2,11 +2,17 @@
 //! server order, idempotency, and that one learner never touches another's
 //! rows. Every endpoint goes through the real router with real cookies.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use axum::http::StatusCode;
 use common::{Client, Harness, ORIGIN};
-use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
+use sea_orm::{ConnectionTrait as _, DatabaseConnection, Statement};
 use serde_json::{Value, json};
 
 const DEV_A: &str = "11111111-1111-4111-8111-111111111111";
@@ -767,7 +773,8 @@ async fn concurrent_pushes_never_hide_an_entry_from_a_puller() {
     let logged = count(&h.db.conn, "SELECT count(*) AS n FROM change_log").await;
     assert_eq!(logged, 480);
     assert_eq!(
-        seen as i64, logged,
+        i64::try_from(seen).unwrap(),
+        logged,
         "the puller missed entries that committed late"
     );
 }

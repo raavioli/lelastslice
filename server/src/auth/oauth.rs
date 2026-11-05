@@ -1,8 +1,8 @@
-//! Sign in with Google and Apple: OpenID Connect authorization code flow
+//! Sign in with Google and Apple: `OpenID` Connect authorization code flow
 //! with PKCE (S256), state and nonce, through the openidconnect crate.
 //!
 //! /start stores the state, nonce and PKCE verifier server side under a
-//! random token in the HttpOnly `lls_oauth` cookie and redirects to the
+//! random token in the `HttpOnly` `lls_oauth` cookie and redirects to the
 //! provider. /callback takes that record (once), checks the returned state
 //! against it, exchanges the code with the verifier, and checks the ID
 //! token's signature, issuer, audience, expiry and nonce. Apple answers with
@@ -14,14 +14,14 @@ use std::time::{Duration as StdDuration, Instant};
 use axum::Form;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
-use axum::response::{IntoResponse, Redirect, Response};
+use axum::response::{IntoResponse as _, Redirect, Response};
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use chrono::{Duration, Utc};
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
 use openidconnect::core::{CoreAuthenticationFlow, CoreClient, CoreProviderMetadata};
 use openidconnect::{
     AuthType, AuthorizationCode, ClientId, ClientSecret, CsrfToken, IssuerUrl, Nonce,
-    PkceCodeChallenge, PkceCodeVerifier, RedirectUrl, Scope, TokenResponse, reqwest,
+    PkceCodeChallenge, PkceCodeVerifier, RedirectUrl, Scope, TokenResponse as _, reqwest,
 };
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
@@ -64,7 +64,7 @@ pub(crate) struct Provider {
 
 impl Provider {
     pub(crate) fn google(c: OidcConfig, http: reqwest::Client) -> Result<Self, ConfigError> {
-        Ok(Provider {
+        Ok(Self {
             name: "google",
             issuer: IssuerUrl::new(c.issuer)
                 .map_err(|e| ConfigError(format!("GOOGLE_ISSUER: {e}")))?,
@@ -78,7 +78,7 @@ impl Provider {
     pub(crate) fn apple(c: AppleConfig, http: reqwest::Client) -> Result<Self, ConfigError> {
         let key = EncodingKey::from_ec_pem(c.private_key_pem.as_bytes())
             .map_err(|e| ConfigError(format!("APPLE_PRIVATE_KEY is not an EC PEM key: {e}")))?;
-        Ok(Provider {
+        Ok(Self {
             name: "apple",
             issuer: IssuerUrl::new(c.issuer)
                 .map_err(|e| ConfigError(format!("APPLE_ISSUER: {e}")))?,
@@ -121,7 +121,7 @@ impl Provider {
 }
 
 #[derive(Serialize, Deserialize)]
-pub struct AppleSecretClaims {
+pub(super) struct AppleSecretClaims {
     pub iss: String,
     pub iat: i64,
     pub exp: i64,

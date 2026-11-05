@@ -7,13 +7,24 @@ use std::pin::Pin;
 use lettre::message::Mailbox;
 use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
-use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
+use lettre::{AsyncSmtpTransport, AsyncTransport as _, Message, Tokio1Executor};
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct Email {
     pub to: String,
     pub subject: String,
     pub body: String,
+}
+
+impl std::fmt::Debug for Email {
+    /// Never prints the body: it carries the sign in link and its token.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Email")
+            .field("to", &self.to)
+            .field("subject", &self.subject)
+            .field("body", &"<redacted>")
+            .finish()
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -37,7 +48,7 @@ pub enum SmtpTls {
     Tls,
 }
 
-/// No `Debug`: it holds the SMTP password.
+/// The SMTP settings. Its `Debug` output redacts the password.
 pub struct SmtpConfig {
     pub host: String,
     pub port: Option<u16>,
@@ -47,10 +58,29 @@ pub struct SmtpConfig {
     pub from: String,
 }
 
+impl std::fmt::Debug for SmtpConfig {
+    /// Never prints the password.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SmtpConfig")
+            .field("host", &self.host)
+            .field("port", &self.port)
+            .field("tls", &self.tls)
+            .field("username", &self.username)
+            .field("password", &self.password.as_ref().map(|_| "<redacted>"))
+            .field("from", &self.from)
+            .finish()
+    }
+}
+
 impl SmtpConfig {
     /// `SMTP_HOST` switches email on; then `SMTP_PORT`, `SMTP_TLS` (none,
     /// starttls or tls; default starttls), `SMTP_USERNAME` with
     /// `SMTP_PASSWORD`, and `MAIL_FROM` (required).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MailError`] when `SMTP_PORT` or `SMTP_TLS` is invalid, or
+    /// `MAIL_FROM` is missing, or only one of the username and password is set.
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Option<Self>, MailError> {
         let get = |k: &str| get(k).filter(|v| !v.trim().is_empty());
         let Some(host) = get("SMTP_HOST") else {
@@ -81,7 +111,7 @@ impl SmtpConfig {
         }
         let from = get("MAIL_FROM")
             .ok_or_else(|| MailError("MAIL_FROM is required with SMTP_HOST".into()))?;
-        Ok(Some(SmtpConfig {
+        Ok(Some(Self {
             host,
             port,
             tls,
@@ -97,7 +127,22 @@ pub struct SmtpMailer {
     from: Mailbox,
 }
 
+impl std::fmt::Debug for SmtpMailer {
+    /// Shows the sender only: the transport holds the SMTP credentials.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SmtpMailer")
+            .field("from", &self.from)
+            .finish_non_exhaustive()
+    }
+}
+
 impl SmtpMailer {
+    /// Build the mailer from its settings.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MailError`] when the SMTP transport cannot be set up for the
+    /// host or `MAIL_FROM` is not a mailbox.
     pub fn new(c: SmtpConfig) -> Result<Self, MailError> {
         let err = |e: lettre::transport::smtp::Error| MailError(e.to_string());
         let mut builder = match c.tls {
@@ -117,7 +162,7 @@ impl SmtpMailer {
             .from
             .parse::<Mailbox>()
             .map_err(|e| MailError(format!("MAIL_FROM: {e}")))?;
-        Ok(SmtpMailer {
+        Ok(Self {
             transport: builder.build(),
             from,
         })

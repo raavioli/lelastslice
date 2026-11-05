@@ -2,15 +2,21 @@
 //! entitlements: every row of the event table in docs/specs/payments.md,
 //! replays, out of order delivery, and signature checks.
 
+#![expect(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 mod payments_support;
 
-use chrono::{DateTime, Duration, SubsecRound, Utc};
+use chrono::{DateTime, Duration, SubsecRound as _, Utc};
 use common::Harness;
 use lelastslice_server::entities::{entitlement, payment, provider_event, purchase, subscription};
 use lelastslice_server::payments::access::may_open;
 use payments_support::*;
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder};
+use sea_orm::{ColumnTrait as _, EntityTrait as _, QueryFilter as _, QueryOrder as _};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -235,7 +241,7 @@ async fn a_retry_that_succeeds_after_past_due_extends_access() {
     ];
     for (i, (id, status, start, end, pay)) in steps.into_iter().enumerate() {
         let data = sub(&s, "sub_1", status, start, end, false, Some(pay));
-        let at = t + Duration::seconds(i as i64);
+        let at = t + Duration::seconds(i64::try_from(i).unwrap());
         deliver_ok(&h, &event(id, "subscription.updated", at, data), "applied").await;
     }
     assert_eq!(the_subscription(&h).await.status, "active");
@@ -939,7 +945,7 @@ async fn an_unknown_provider_is_not_found() {
     let r = post_raw("/api/payments/webhook/stripe", &h, Some(sig), body).await;
     assert_eq!(r.status.as_u16(), 404);
     // With no provider configured at all, the fake's path is unknown too.
-    let plain = common::Harness::new().await;
+    let plain = Harness::new().await;
     let body = b"{}".to_vec();
     let sig = signature(SECRET, Utc::now().timestamp(), &body);
     let r = post_raw(WEBHOOK, &plain, Some(sig), body).await;

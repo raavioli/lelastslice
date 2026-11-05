@@ -6,10 +6,45 @@ use lelastslice_server::auth::{AdminError, Auth, AuthConfig, create_first_admin,
 use lelastslice_server::concepts::bundle::{dangling_links, read_bundle, write_indexes};
 use lelastslice_server::concepts::index::{IndexError, default_rev, index_bundle};
 use lelastslice_server::mail::{Mailer, SmtpConfig, SmtpMailer};
-use lelastslice_server::migration::{Migrator, MigratorTrait};
+use lelastslice_server::migration::{Migrator, MigratorTrait as _};
 use lelastslice_server::payments::Payments;
 use lelastslice_server::{app_with_payments, load_courses};
 use sea_orm::{ConnectOptions, Database, DatabaseConnection};
+
+/// The one place this command line tool writes to the terminal. Everything
+/// else goes through the `out!` and `err!` macros, so the print lints stay on
+/// for the rest of the program.
+mod output {
+    use std::fmt::Arguments;
+
+    #[expect(
+        clippy::print_stdout,
+        reason = "this is a command line tool; its results are the output"
+    )]
+    pub(crate) fn out(args: Arguments<'_>) {
+        println!("{args}");
+    }
+
+    #[expect(
+        clippy::print_stderr,
+        reason = "this is a command line tool; refusals and warnings belong on stderr"
+    )]
+    pub(crate) fn err(args: Arguments<'_>) {
+        eprintln!("{args}");
+    }
+}
+
+macro_rules! out {
+    ($($arg:tt)*) => {
+        output::out(format_args!($($arg)*))
+    };
+}
+
+macro_rules! err {
+    ($($arg:tt)*) => {
+        output::err(format_args!($($arg)*))
+    };
+}
 
 const USAGE: &str = "usage: lelastslice-server                        serve the API
        lelastslice-server admin create --email ADDR   create the first admin, once
@@ -85,7 +120,7 @@ fn concepts_dir(args: &BundleArgs) -> PathBuf {
     )
 }
 
-async fn connect() -> Result<DatabaseConnection, Box<dyn std::error::Error>> {
+async fn connect() -> Result<DatabaseConnection, Box<dyn std::error::Error + Send + Sync>> {
     let database_url = std::env::var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
     let mut options = ConnectOptions::new(database_url);
     options.sqlx_logging(false);
@@ -95,14 +130,14 @@ async fn connect() -> Result<DatabaseConnection, Box<dyn std::error::Error>> {
 }
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     tracing_subscriber::fmt()
         .with_writer(std::io::stdout)
         .init();
 
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(command) = parse(&args) else {
-        eprintln!("{USAGE}");
+        err!("{USAGE}");
         std::process::exit(2);
     };
     match command {
@@ -110,13 +145,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let db = connect().await?;
             match create_first_admin(&db, &email).await {
                 Ok(id) => {
-                    println!("admin created: user {id}");
+                    out!("admin created: user {id}");
                     Ok(())
                 }
                 Err(
                     e @ (AdminError::AdminExists | AdminError::BadEmail(_) | AdminError::Deleted),
                 ) => {
-                    eprintln!("refused: {e}");
+                    err!("refused: {e}");
                     std::process::exit(1);
                 }
                 Err(e) => Err(e.into()),
@@ -127,13 +162,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             match read_bundle(&dir) {
                 Ok(concepts) => {
                     for w in dangling_links(&concepts) {
-                        eprintln!("warning: {w}");
+                        err!("warning: {w}");
                     }
-                    println!("ok: {} concepts in {}", concepts.len(), dir.display());
+                    out!("ok: {} concepts in {}", concepts.len(), dir.display());
                     Ok(())
                 }
                 Err(e) => {
-                    eprintln!("refused:\n{e}");
+                    err!("refused:\n{e}");
                     std::process::exit(1);
                 }
             }
@@ -144,15 +179,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let db = connect().await?;
             match index_bundle(&db, &dir, &rev).await {
                 Ok(r) => {
-                    println!(
+                    out!(
                         "indexed {} concepts, {} links ({} unresolved), {} episodes, {} citations; \
                          revision {rev}",
-                        r.concepts, r.links, r.unresolved_links, r.episodes, r.citations
+                        r.concepts,
+                        r.links,
+                        r.unresolved_links,
+                        r.episodes,
+                        r.citations
                     );
                     Ok(())
                 }
                 Err(e @ IndexError::Bundle(_)) => {
-                    eprintln!("refused, the index is unchanged:\n{e}");
+                    err!("refused, the index is unchanged:\n{e}");
                     std::process::exit(1);
                 }
                 Err(e) => Err(e.into()),
@@ -162,11 +201,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let dir = concepts_dir(&args);
             match write_indexes(&dir) {
                 Ok(n) => {
-                    println!("wrote {n} index.md files in {}", dir.display());
+                    out!("wrote {n} index.md files in {}", dir.display());
                     Ok(())
                 }
                 Err(e) => {
-                    eprintln!("refused:\n{e}");
+                    err!("refused:\n{e}");
                     std::process::exit(1);
                 }
             }
@@ -175,7 +214,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
-async fn serve() -> Result<(), Box<dyn std::error::Error>> {
+async fn serve() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let courses_dir =
         PathBuf::from(std::env::var("COURSES_DIR").unwrap_or_else(|_| "courses".into()));
     let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".into());
@@ -225,7 +264,7 @@ mod tests {
     use super::*;
 
     fn args(a: &[&str]) -> Vec<String> {
-        a.iter().map(|s| s.to_string()).collect()
+        a.iter().map(ToString::to_string).collect()
     }
 
     #[test]

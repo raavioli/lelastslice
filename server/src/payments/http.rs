@@ -3,22 +3,24 @@
 //! Endpoints). Admin routes need a campus wide admin role that holds;
 //! their mutations pass the CSRF and Origin guard like every other.
 
-// The helpers' error is the finished HTTP response, returned once per
-// request; boxing it would buy nothing.
-#![allow(clippy::result_large_err)]
+#![expect(
+    clippy::result_large_err,
+    reason = "the helpers' error is the finished HTTP response, returned once per request; boxing it would buy nothing"
+)]
 
 use axum::body::Bytes;
 use axum::extract::rejection::{JsonRejection, PathRejection};
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse as _, Response};
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use axum_extra::extract::cookie::CookieJar;
 use chrono::{DateTime, Utc};
-use sea_orm::prelude::*;
-use sea_orm::{DatabaseConnection, PaginatorTrait, QueryOrder, Set};
+use sea_orm::{ActiveModelTrait as _, ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
+use sea_orm::{DatabaseConnection, PaginatorTrait as _, QueryOrder as _, Set};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use super::provider::WebhookError;
 use super::service::{self, Outcome};
@@ -168,7 +170,7 @@ struct ProductView {
 
 impl ProductView {
     fn new(p: product::Model, prices: Vec<price::Model>) -> Self {
-        ProductView {
+        Self {
             id: p.id,
             kind: p.kind,
             course_slug: p.course_slug,
@@ -193,7 +195,7 @@ struct PriceView {
 
 impl From<price::Model> for PriceView {
     fn from(p: price::Model) -> Self {
-        PriceView {
+        Self {
             id: p.id,
             currency: p.currency,
             amount_minor: p.amount_minor,
@@ -217,7 +219,7 @@ struct EntitlementView {
 
 impl From<entitlement::Model> for EntitlementView {
     fn from(e: entitlement::Model) -> Self {
-        EntitlementView {
+        Self {
             id: e.id,
             scope: e.scope,
             course_slug: e.course_slug,

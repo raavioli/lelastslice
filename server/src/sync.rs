@@ -3,7 +3,7 @@
 //! The protocol, the merge rule and the limits are in
 //! docs/specs/synced-progress.md. Every handler starts from the session's
 //! user and filters every query by it; no request carries a user id. The
-//! CSRF and Origin guard (auth::protect) covers both POSTs.
+//! CSRF and Origin guard (`auth::protect`) covers both POSTs.
 
 use std::collections::HashMap;
 use std::num::NonZeroU32;
@@ -21,14 +21,15 @@ use governor::clock::Clock;
 use governor::middleware::RateLimitingMiddleware;
 use governor::state::keyed::DefaultKeyedStateStore;
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
-use sea_orm::prelude::*;
 use sea_orm::sea_query::{Expr, OnConflict};
+use sea_orm::{ActiveModelTrait as _, ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
 use sea_orm::{
-    ConnectionTrait, DatabaseConnection, DatabaseTransaction, QueryOrder, QuerySelect, Set,
-    TransactionTrait,
+    ConnectionTrait, DatabaseConnection, DatabaseTransaction, QueryOrder as _, QuerySelect as _,
+    Set, TransactionTrait as _,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use uuid::Uuid;
 
 use crate::auth::current_session;
 use crate::entities::{change_log, device, episode, episode_progress, sync_cursor};
@@ -39,9 +40,9 @@ const MAX_PAGE: u64 = 500;
 const MAX_SLUG: usize = 200;
 const MAX_LABEL: usize = 100;
 /// Requests per minute and user across both endpoints; a client makes a few a minute.
-const REQUESTS_PER_MINUTE: u32 = 300;
+const REQUESTS_PER_MINUTE: NonZeroU32 = NonZeroU32::new(300).unwrap();
 /// How many requests may arrive at once before the limit bites.
-const BURST: u32 = 150;
+const BURST: NonZeroU32 = NonZeroU32::new(150).unwrap();
 const PLATFORMS: [&str; 6] = ["web", "macos", "windows", "linux", "ios", "android"];
 const ENTITY: &str = "episode_progress";
 const STREAM: &str = "records";
@@ -57,8 +58,7 @@ struct SyncState {
 }
 
 pub fn routes(db: DatabaseConnection) -> Router {
-    let quota = Quota::per_minute(NonZeroU32::new(REQUESTS_PER_MINUTE).expect("not zero"))
-        .allow_burst(NonZeroU32::new(BURST).expect("not zero"));
+    let quota = Quota::per_minute(REQUESTS_PER_MINUTE).allow_burst(BURST);
     let limiter = Arc::new(RateLimiter::keyed(quota));
     // Forget keys that have fully recovered, on the same ten minute beat as the
     // sign in limiters (main.rs). The task holds only a weak handle, so it ends
@@ -109,26 +109,26 @@ enum SyncError {
 
 impl From<DbErr> for SyncError {
     fn from(e: DbErr) -> Self {
-        SyncError::Internal(e.to_string())
+        Self::Internal(e.to_string())
     }
 }
 
 impl IntoResponse for SyncError {
     fn into_response(self) -> Response {
         let (status, code) = match self {
-            SyncError::SignedOut => (StatusCode::UNAUTHORIZED, "signed_out"),
-            SyncError::Invalid => (StatusCode::BAD_REQUEST, "invalid"),
-            SyncError::InvalidAt(index) => {
+            Self::SignedOut => (StatusCode::UNAUTHORIZED, "signed_out"),
+            Self::Invalid => (StatusCode::BAD_REQUEST, "invalid"),
+            Self::InvalidAt(index) => {
                 return (
                     StatusCode::BAD_REQUEST,
                     Json(json!({ "error": "invalid", "index": index })),
                 )
                     .into_response();
             }
-            SyncError::Device => (StatusCode::FORBIDDEN, "device"),
-            SyncError::Rate => (StatusCode::TOO_MANY_REQUESTS, "rate"),
-            SyncError::WrongUser => (StatusCode::CONFLICT, "wrong_user"),
-            SyncError::Internal(e) => {
+            Self::Device => (StatusCode::FORBIDDEN, "device"),
+            Self::Rate => (StatusCode::TOO_MANY_REQUESTS, "rate"),
+            Self::WrongUser => (StatusCode::CONFLICT, "wrong_user"),
+            Self::Internal(e) => {
                 tracing::error!(error = %e, "sync request failed");
                 (StatusCode::INTERNAL_SERVER_ERROR, "internal")
             }
@@ -137,7 +137,7 @@ impl IntoResponse for SyncError {
     }
 }
 
-/// The signed in user's id, or SignedOut; refuses a user over the rate limit,
+/// The signed in user's id, or `SignedOut`; refuses a user over the rate limit,
 /// and a client whose idea of who is signed in differs from the cookie's.
 async fn user_id(
     st: &SyncState,
@@ -205,7 +205,10 @@ struct PushReq {
     label: String,
     changes: Vec<ChangeIn>,
     #[serde(default)]
-    #[allow(dead_code)]
+    #[expect(
+        dead_code,
+        reason = "read from the raw body by expected_user; the field stays so a malformed expectUser is still refused when the body is parsed"
+    )]
     expect_user: Option<Uuid>,
 }
 
@@ -374,14 +377,17 @@ async fn push_inner(st: &SyncState, jar: &CookieJar, body: &Bytes) -> Result<Pus
     let mut known: HashMap<(String, String), bool> = HashMap::new();
     for c in changes {
         let key = (c.course.clone(), c.episode.clone());
-        if !known.contains_key(&key) {
+        let there = if let Some(&there) = known.get(&key) {
+            there
+        } else {
             let there = episode::Entity::find_by_id(key.clone())
                 .one(&tx)
                 .await?
                 .is_some();
             known.insert(key.clone(), there);
-        }
-        if !known[&key] {
+            there
+        };
+        if !there {
             skipped += 1;
             continue;
         }
@@ -457,7 +463,10 @@ async fn last_seq(db: &impl ConnectionTrait, user: Uuid) -> Result<i64, SyncErro
 struct PullReq {
     device_id: Uuid,
     #[serde(default)]
-    #[allow(dead_code)]
+    #[expect(
+        dead_code,
+        reason = "read from the raw body by expected_user; the field stays so a malformed expectUser is still refused when the body is parsed"
+    )]
     expect_user: Option<Uuid>,
     after: Option<i64>,
     limit: Option<u64>,
@@ -555,6 +564,10 @@ async fn touch_known_device(
 
 /// Record how far a device has read the records stream. The stored value
 /// only ever grows, even when two pulls from one device race.
+///
+/// # Errors
+///
+/// Returns the database error if the upsert fails.
 pub async fn record_cursor(
     db: &impl ConnectionTrait,
     device_id: Uuid,

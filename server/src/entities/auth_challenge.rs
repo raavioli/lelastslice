@@ -1,6 +1,6 @@
 use sea_orm::entity::prelude::*;
 
-/// A pending WebAuthn ceremony or OpenID Connect sign in, found by the
+/// A pending `WebAuthn` ceremony or `OpenID` Connect sign in, found by the
 /// SHA-256 of a cookie value and deleted by the request that finishes it.
 /// `session_id` binds a passkey registration to the session that began it.
 #[sea_orm::model]

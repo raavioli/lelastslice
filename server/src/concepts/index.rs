@@ -5,7 +5,9 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use sea_orm::{ConnectionTrait, DatabaseConnection, EntityTrait, Set, TransactionTrait};
+use sea_orm::{
+    ConnectionTrait as _, DatabaseConnection, EntityTrait as _, Set, TransactionTrait as _,
+};
 
 use super::bundle::{BundleError, read_bundle};
 use crate::entities::{concept, concept_citation, concept_episode, concept_link};
@@ -26,6 +28,8 @@ pub enum IndexError {
     Bundle(#[from] BundleError),
     #[error("database error: {0}")]
     Db(#[from] sea_orm::DbErr),
+    #[error("the bundle reading task failed: {0}")]
+    Task(String),
 }
 
 /// The revision to record: `git rev-parse HEAD` run in `dir`, else `unknown`.
@@ -46,18 +50,28 @@ pub fn default_rev(dir: &Path) -> String {
 /// Rows per INSERT, to stay far below Postgres's bind parameter limit.
 const CHUNK: usize = 1000;
 
-/// The advisory lock key every index run takes (the bytes of "lls_kg").
+/// The advisory lock key every index run takes (the bytes of "`lls_kg`").
 const INDEX_LOCK: i64 = 0x6c6c_735f_6b67;
 
 /// Replace the whole index with the bundle under `dir`, stamped with `rev`.
 /// The bundle is read and checked first; any problem refuses the run before
 /// the database is touched. The delete and the inserts are one transaction.
+///
+/// # Errors
+///
+/// Returns [`IndexError`] when the bundle is unreadable or invalid, the
+/// reading task fails, or the database refuses a statement.
 pub async fn index_bundle(
     db: &DatabaseConnection,
     dir: &Path,
     rev: &str,
 ) -> Result<IndexReport, IndexError> {
-    let concepts = read_bundle(dir)?;
+    // `read_bundle` uses blocking `std::fs` calls: run it on the blocking
+    // pool so it never stalls the async worker threads.
+    let owned = dir.to_path_buf();
+    let concepts = tokio::task::spawn_blocking(move || read_bundle(&owned))
+        .await
+        .map_err(|e| IndexError::Task(e.to_string()))??;
     let ids: HashSet<&str> = concepts.iter().map(|c| c.id.as_str()).collect();
 
     let mut report = IndexReport {

@@ -1,10 +1,10 @@
-//! Pending ceremonies: a WebAuthn registration or login, or an OpenID
+//! Pending ceremonies: a `WebAuthn` registration or login, or an `OpenID`
 //! Connect sign in. The state stays on the server; the browser holds only a
-//! random token in an HttpOnly cookie, stored as its SHA-256. Taking a
+//! random token in an `HttpOnly` cookie, stored as its SHA-256. Taking a
 //! challenge deletes it, whatever happens next, so each works once.
 
 use chrono::{Duration, Utc};
-use sea_orm::prelude::*;
+use sea_orm::{ActiveModelTrait as _, ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
 use sea_orm::{ConnectionTrait, Set};
 use uuid::Uuid;
 

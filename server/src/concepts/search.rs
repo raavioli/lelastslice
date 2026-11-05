@@ -13,7 +13,7 @@ use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
 use sea_orm::{
-    ConnectionTrait, DatabaseConnection, DbBackend, DbErr, FromQueryResult, Statement, Value,
+    ConnectionTrait as _, DatabaseConnection, DbBackend, DbErr, FromQueryResult, Statement, Value,
 };
 use serde::Serialize;
 
@@ -40,6 +40,7 @@ pub trait EmbeddingScorer: Send + Sync {
 }
 
 /// No embeddings yet: contributes no ranking.
+#[derive(Debug)]
 pub struct NoEmbeddings;
 
 impl EmbeddingScorer for NoEmbeddings {
@@ -159,7 +160,7 @@ pub fn query_is_acceptable(q: &str) -> bool {
 }
 
 /// Seeds taken from each ranked list before fusion.
-const CANDIDATES: i64 = 50;
+const CANDIDATES: usize = 50;
 
 fn stmt(sql: &str, values: Vec<Value>) -> Statement {
     Statement::from_sql_and_values(DbBackend::Postgres, sql, values)
@@ -254,7 +255,11 @@ async fn lexical(
          SELECT c.id, c.title FROM concept c, q \
          WHERE c.search @@ q.tsq AND ($2 OR c.status <> 'superseded') \
          ORDER BY ts_rank_cd(c.search, q.tsq) DESC, c.id LIMIT $3",
-        vec![q.into(), include_superseded.into(), CANDIDATES.into()],
+        vec![
+            q.into(),
+            include_superseded.into(),
+            i64::try_from(CANDIDATES).unwrap_or(i64::MAX).into(),
+        ],
     ))
     .all(db)
     .await?;
@@ -302,6 +307,12 @@ fn status_factor(status: &str) -> f64 {
     if status == "stale" { STALE_FACTOR } else { 1.0 }
 }
 
+/// Search the index: lexical, title and embedding seeds fused, then expanded
+/// along the links.
+///
+/// # Errors
+///
+/// Returns the database error if a query fails.
 pub async fn search(
     db: &DatabaseConnection,
     params: &SearchParams,
@@ -325,7 +336,7 @@ pub async fn search(
     // Seeds: three ranked lists fused, the title list counted twice.
     let text = lexical(db, q, params.include_superseded).await?;
     let titles = exact_titles(db, q, params.include_superseded).await?;
-    let semantic = embeddings.rank(db, q, CANDIDATES as usize).await?;
+    let semantic = embeddings.rank(db, q, CANDIDATES).await?;
     let fused = fuse(&[(&text, 1.0), (&titles, 2.0), (&semantic, 1.0)]);
     let candidate_ids: Vec<&str> = fused.iter().map(|(id, _)| id.as_str()).collect();
     let mut rows = load_rows(db, &candidate_ids).await?;
@@ -382,7 +393,9 @@ pub async fn search(
                 if !frontier.contains(here) || found.contains_key(far) {
                     continue;
                 }
-                let base = found[here].base;
+                let Some(base) = found.get(here).map(|f| f.base) else {
+                    continue;
+                };
                 if next.get(far).is_none_or(|(b, _)| base > *b) {
                     next.insert(
                         far.clone(),
@@ -425,7 +438,7 @@ pub async fn search(
         .into_values()
         .map(|f| {
             let score = f.base
-                * HOP_DECAY.powi(f.hop as i32)
+                * HOP_DECAY.powi(i32::try_from(f.hop).unwrap_or(i32::MAX))
                 * trust_factor(f.row.trust_rank)
                 * status_factor(&f.row.status);
             (f, score)
@@ -583,7 +596,7 @@ mod tests {
     use super::*;
 
     fn ids(v: &[&str]) -> Vec<String> {
-        v.iter().map(|s| s.to_string()).collect()
+        v.iter().map(ToString::to_string).collect()
     }
 
     #[test]

@@ -6,14 +6,20 @@
 //! drop `requireResidentKey` before registering, and at login they name the
 //! credential in `allowCredentials` and add the user handle afterwards.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    reason = "helper functions in this test file: a failed unwrap or index is the test failing"
+)]
+
 mod common;
 
 use axum::http::StatusCode;
 use common::{Client, Harness, ORIGIN};
 use lelastslice_server::entities::passkey_credential;
-use sea_orm::{EntityTrait, PaginatorTrait};
+use sea_orm::{EntityTrait as _, PaginatorTrait as _};
 use serde_json::{Value, json};
-use webauthn_authenticator_rs::WebauthnAuthenticator;
+use webauthn_authenticator_rs::WebauthnAuthenticator as _;
 use webauthn_authenticator_rs::prelude::Url;
 use webauthn_authenticator_rs::softpasskey::SoftPasskey;
 use webauthn_rs::prelude::{
@@ -349,7 +355,7 @@ async fn the_start_routes_return_the_inner_options_object() {
 }
 
 /// The exact fields @simplewebauthn/browser's startRegistration returns
-/// (RegistrationResponseJSON), built from what the authenticator made.
+/// (`RegistrationResponseJSON`), built from what the authenticator made.
 fn registration_response_json(reg: &RegisterPublicKeyCredential) -> Value {
     let r = serde_json::to_value(reg).unwrap();
     json!({
@@ -367,7 +373,7 @@ fn registration_response_json(reg: &RegisterPublicKeyCredential) -> Value {
     })
 }
 
-/// The exact fields startAuthentication returns (AuthenticationResponseJSON).
+/// The exact fields startAuthentication returns (`AuthenticationResponseJSON`).
 fn authentication_response_json(cred: &PublicKeyCredential) -> Value {
     let a = serde_json::to_value(cred).unwrap();
     json!({

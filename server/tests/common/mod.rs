@@ -1,12 +1,18 @@
 //! Test setup shared by the integration tests: one throwaway database per
-//! test, created and migrated through SeaORM, dropped when the test ends.
+//! test, created and migrated through `SeaORM`, dropped when the test ends.
 
-#![allow(dead_code)]
+#![expect(
+    dead_code,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unwrap_used,
+    reason = "shared test helpers: each test crate uses a subset of them, and a failed unwrap or index is the test failing"
+)]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use lelastslice_server::migration::{Migrator, MigratorTrait};
-use sea_orm::{ConnectionTrait, Database, DatabaseConnection};
+use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+use sea_orm::{ConnectionTrait as _, Database, DatabaseConnection};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -21,7 +27,7 @@ fn split_url(url: &str) -> (String, String) {
     (format!("{prefix}/"), query)
 }
 
-pub struct TestDb {
+pub(crate) struct TestDb {
     pub conn: DatabaseConnection,
     name: String,
     admin_url: String,
@@ -29,7 +35,7 @@ pub struct TestDb {
 
 impl TestDb {
     /// A fresh database with no tables.
-    pub async fn empty() -> Self {
+    pub(crate) async fn empty() -> Self {
         let url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set to run tests");
         let (prefix, query) = split_url(&url);
         let name = format!(
@@ -47,7 +53,7 @@ impl TestDb {
         let conn = Database::connect(format!("{prefix}{name}{query}"))
             .await
             .unwrap();
-        TestDb {
+        Self {
             conn,
             name,
             admin_url,
@@ -55,14 +61,14 @@ impl TestDb {
     }
 
     /// The connection URL of this database, for a child process.
-    pub fn url(&self) -> String {
+    pub(crate) fn url(&self) -> String {
         let url = std::env::var("DATABASE_URL").unwrap();
         let (prefix, query) = split_url(&url);
         format!("{prefix}{}{query}", self.name)
     }
 
     /// A fresh database with every migration applied.
-    pub async fn migrated() -> Self {
+    pub(crate) async fn migrated() -> Self {
         let db = Self::empty().await;
         Migrator::up(&db.conn, None).await.unwrap();
         db
@@ -103,15 +109,15 @@ use axum::Router;
 use axum::body::Body;
 use axum::extract::ConnectInfo;
 use axum::http::{HeaderMap, Method, Request, StatusCode};
-use http_body_util::BodyExt;
+use http_body_util::BodyExt as _;
 use lelastslice_server::auth::{Auth, AuthConfig};
 use lelastslice_server::mail::{Email, MailError, Mailer};
-use tower::ServiceExt;
+use tower::ServiceExt as _;
 
-pub const ORIGIN: &str = "http://localhost:8081";
+pub(crate) const ORIGIN: &str = "http://localhost:8081";
 
 #[derive(Default)]
-pub struct MemoryMailer {
+pub(crate) struct MemoryMailer {
     pub sent: Mutex<Vec<Email>>,
 }
 
@@ -119,19 +125,18 @@ impl Mailer for MemoryMailer {
     fn send(
         &self,
         email: Email,
-    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), MailError>> + Send + '_>>
-    {
+    ) -> std::pin::Pin<Box<dyn Future<Output = Result<(), MailError>> + Send + '_>> {
         self.sent.lock().unwrap().push(email);
         Box::pin(async { Ok(()) })
     }
 }
 
 impl MemoryMailer {
-    pub fn count(&self) -> usize {
+    pub(crate) fn count(&self) -> usize {
         self.sent.lock().unwrap().len()
     }
 
-    pub fn last(&self) -> Email {
+    pub(crate) fn last(&self) -> Email {
         self.sent
             .lock()
             .unwrap()
@@ -141,7 +146,7 @@ impl MemoryMailer {
     }
 
     /// The sign in link in the last email.
-    pub fn last_link(&self) -> String {
+    pub(crate) fn last_link(&self) -> String {
         let body = self.last().body;
         body.split_whitespace()
             .find(|w| w.starts_with(ORIGIN))
@@ -150,14 +155,14 @@ impl MemoryMailer {
     }
 
     /// The token in the last email's link.
-    pub fn last_token(&self) -> String {
+    pub(crate) fn last_token(&self) -> String {
         token_of(&self.last_link())
     }
 }
 
 /// The configuration every test starts from: the local web origin, secure
 /// cookies, no OAuth providers, client IPs from the socket only.
-pub fn test_config() -> AuthConfig {
+pub(crate) fn test_config() -> AuthConfig {
     AuthConfig {
         site_origin: url::Url::parse(ORIGIN).unwrap(),
         cookie_secure: true,
@@ -169,23 +174,23 @@ pub fn test_config() -> AuthConfig {
 
 /// The app with the test configuration and a mailer nobody reads, for the
 /// catalogue tests.
-pub fn app(db: sea_orm::DatabaseConnection) -> Router {
+pub(crate) fn app(db: DatabaseConnection) -> Router {
     let mailer: Arc<dyn Mailer> = Arc::new(MemoryMailer::default());
     lelastslice_server::app(db, Auth::new(test_config(), Some(mailer)).unwrap())
 }
 
-pub struct Harness {
+pub(crate) struct Harness {
     pub db: TestDb,
     pub mailer: Arc<MemoryMailer>,
     pub router: Router,
 }
 
 impl Harness {
-    pub async fn new() -> Self {
+    pub(crate) async fn new() -> Self {
         Self::with_config(test_config()).await
     }
 
-    pub async fn with_config(config: AuthConfig) -> Self {
+    pub(crate) async fn with_config(config: AuthConfig) -> Self {
         let db = TestDb::migrated().await;
         let mailer = Arc::new(MemoryMailer::default());
         let dyn_mailer: Arc<dyn Mailer> = mailer.clone();
@@ -193,15 +198,15 @@ impl Harness {
             db.conn.clone(),
             Auth::new(config, Some(dyn_mailer)).unwrap(),
         );
-        Harness { db, mailer, router }
+        Self { db, mailer, router }
     }
 
     /// A browser with no cookies, connecting from 203.0.113.1.
-    pub fn client(&self) -> Client {
+    pub(crate) fn client(&self) -> Client {
         self.client_from("203.0.113.1")
     }
 
-    pub fn client_from(&self, ip: &str) -> Client {
+    pub(crate) fn client_from(&self, ip: &str) -> Client {
         Client {
             router: self.router.clone(),
             cookies: BTreeMap::new(),
@@ -210,21 +215,21 @@ impl Harness {
     }
 
     /// A browser signed in by magic link as `email`.
-    pub async fn signed_in(&self, email: &str) -> Client {
+    pub(crate) async fn signed_in(&self, email: &str) -> Client {
         let mut c = self.client();
         c.sign_in_by_link(self, email).await;
         c
     }
 }
 
-pub struct Resp {
+pub(crate) struct Resp {
     pub status: StatusCode,
     pub headers: HeaderMap,
     pub body: Vec<u8>,
 }
 
 impl Resp {
-    pub fn json(&self) -> serde_json::Value {
+    pub(crate) fn json(&self) -> serde_json::Value {
         serde_json::from_slice(&self.body).unwrap_or_else(|_| {
             panic!(
                 "not JSON ({}): {}",
@@ -234,7 +239,7 @@ impl Resp {
         })
     }
 
-    pub fn location(&self) -> &str {
+    pub(crate) fn location(&self) -> &str {
         self.headers
             .get("location")
             .expect("no Location header")
@@ -243,7 +248,7 @@ impl Resp {
     }
 
     /// Every Set-Cookie header naming `name`.
-    pub fn set_cookie(&self, name: &str) -> Option<String> {
+    pub(crate) fn set_cookie(&self, name: &str) -> Option<String> {
         self.headers
             .get_all("set-cookie")
             .iter()
@@ -252,20 +257,20 @@ impl Resp {
     }
 }
 
-pub struct Client {
+pub(crate) struct Client {
     pub router: Router,
     pub cookies: BTreeMap<String, String>,
     pub ip: IpAddr,
 }
 
 impl Client {
-    pub fn cookie(&self, name: &str) -> Option<String> {
+    pub(crate) fn cookie(&self, name: &str) -> Option<String> {
         self.cookies.get(name).cloned()
     }
 
     /// Send a request with this browser's cookies and connection address,
     /// and keep the cookies the response sets or clears.
-    pub async fn send(&mut self, mut req: Request<Body>) -> Resp {
+    pub(crate) async fn send(&mut self, mut req: Request<Body>) -> Resp {
         if !self.cookies.is_empty() {
             let header = self
                 .cookies
@@ -301,13 +306,13 @@ impl Client {
         }
     }
 
-    pub async fn get(&mut self, uri: &str) -> Resp {
+    pub(crate) async fn get(&mut self, uri: &str) -> Resp {
         self.send(Request::get(uri).body(Body::empty()).unwrap())
             .await
     }
 
     /// Make sure the browser holds the CSRF cookie, as a page load would.
-    pub async fn ensure_csrf(&mut self) -> String {
+    pub(crate) async fn ensure_csrf(&mut self) -> String {
         if self.cookie("lls_csrf").is_none() {
             self.get("/api/auth/providers").await;
         }
@@ -316,7 +321,7 @@ impl Client {
 
     /// A request as the web app sends it: JSON, the site Origin and the
     /// CSRF header matching the cookie.
-    pub async fn post_json(&mut self, uri: &str, body: serde_json::Value) -> Resp {
+    pub(crate) async fn post_json(&mut self, uri: &str, body: serde_json::Value) -> Resp {
         let csrf = self.ensure_csrf().await;
         self.send(
             Request::builder()
@@ -332,7 +337,7 @@ impl Client {
     }
 
     /// POST with the given Origin and CSRF header (None leaves it out).
-    pub async fn post_raw(
+    pub(crate) async fn post_raw(
         &mut self,
         uri: &str,
         origin: Option<&str>,
@@ -353,7 +358,7 @@ impl Client {
             .await
     }
 
-    pub async fn request_link(&mut self, email: &str) -> Resp {
+    pub(crate) async fn request_link(&mut self, email: &str) -> Resp {
         self.post_json(
             "/api/auth/magic-link",
             serde_json::json!({ "email": email }),
@@ -362,7 +367,7 @@ impl Client {
     }
 
     /// What the confirm page does with the token from the link's fragment.
-    pub async fn verify(&mut self, token: &str) -> Resp {
+    pub(crate) async fn verify(&mut self, token: &str) -> Resp {
         self.post_json(
             "/api/auth/magic-link/verify",
             serde_json::json!({ "token": token }),
@@ -371,7 +376,7 @@ impl Client {
     }
 
     /// Request a link for `email`, confirm it, and check it signed in.
-    pub async fn sign_in_by_link(&mut self, h: &Harness, email: &str) {
+    pub(crate) async fn sign_in_by_link(&mut self, h: &Harness, email: &str) {
         let r = self.request_link(email).await;
         assert_eq!(r.status, StatusCode::ACCEPTED);
         let r = self.verify(&h.mailer.last_token()).await;
@@ -386,14 +391,14 @@ impl Client {
 
 /// The token in a magic link URL, which carries it in the fragment:
 /// `{ORIGIN}/registrar/confirm#token=...`.
-pub fn token_of(link: &str) -> String {
+pub(crate) fn token_of(link: &str) -> String {
     link.split_once("#token=")
         .map(|(_, t)| t.to_owned())
         .expect("no #token= in the link")
 }
 
 /// A refused link: 400 `{"error":"link"}`.
-pub fn assert_link_refused(r: &Resp) {
+pub(crate) fn assert_link_refused(r: &Resp) {
     assert_eq!(
         r.status,
         StatusCode::BAD_REQUEST,
@@ -403,13 +408,13 @@ pub fn assert_link_refused(r: &Resp) {
     assert_eq!(r.json(), serde_json::json!({"error": "link"}));
 }
 
-pub fn sha256(bytes: &[u8]) -> Vec<u8> {
-    use sha2::Digest;
+pub(crate) fn sha256(bytes: &[u8]) -> Vec<u8> {
+    use sha2::Digest as _;
     sha2::Sha256::digest(bytes).to_vec()
 }
 
-pub fn b64url_decode(s: &str) -> Vec<u8> {
-    use base64::Engine;
+pub(crate) fn b64url_decode(s: &str) -> Vec<u8> {
+    use base64::Engine as _;
     base64::engine::general_purpose::URL_SAFE_NO_PAD
         .decode(s)
         .unwrap()
