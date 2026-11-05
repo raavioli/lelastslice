@@ -2,7 +2,9 @@
 // side by side on a laptop or one track at a time; then the practice check.
 import type { Beats, Lecture } from '@lelastslice/course-format/types'
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import type { FigureHome } from './api'
 import { CodeBlock } from './CodeBlock'
+import { Figure } from './Figure'
 import { Formula } from './Formula'
 import { PracticeCheck } from './PracticeCheck'
 
@@ -41,7 +43,7 @@ function useWide(el: RefObject<HTMLElement | null>): boolean {
   return wide
 }
 
-function Notes({ lecture, beat }: { lecture: Lecture; beat: Beat }) {
+function Notes({ lecture, beat, home }: { lecture: Lecture; beat: Beat; home: FigureHome }) {
   const id = useId()
   const n = lecture.notes
   switch (beat) {
@@ -51,7 +53,10 @@ function Notes({ lecture, beat }: { lecture: Lecture; beat: Beat }) {
         <>
           <ol className="note-steps">
             {n.whatThisReallyIs.steps.map((s, i) => (
-              <li key={i}>{s.text}</li>
+              <li key={i}>
+                {s.text}
+                {s.figure && <Figure figure={s.figure} home={home} loading="lazy" />}
+              </li>
             ))}
           </ol>
           <section className="worked" aria-labelledby={id}>
@@ -59,7 +64,10 @@ function Notes({ lecture, beat }: { lecture: Lecture; beat: Beat }) {
             <p>{ex.problem}</p>
             <ol>
               {ex.steps.map((s, i) => (
-                <li key={i}>{s.text}</li>
+                <li key={i}>
+                  {s.text}
+                  {s.figure && <Figure figure={s.figure} home={home} loading="lazy" />}
+                </li>
               ))}
             </ol>
             <p className="worked-answer">
@@ -74,14 +82,25 @@ function Notes({ lecture, beat }: { lecture: Lecture; beat: Beat }) {
         <div className="formula-code">
           <Formula tex={n.formulaBesideCode.formula.tex} />
           <CodeBlock code={n.formulaBesideCode.code} />
+          {n.formulaBesideCode.figure && <Figure figure={n.formulaBesideCode.figure} home={home} loading="lazy" />}
         </div>
       )
-    default:
-      return <p>{n[beat].text}</p>
+    case 'next':
+      return <p>{n.next.text}</p>
+    default: {
+      const note = n[beat]
+      return (
+        <>
+          <p>{note.text}</p>
+          {note.figure && <Figure figure={note.figure} home={home} loading="lazy" />}
+        </>
+      )
+    }
   }
 }
 
-export function LecturePage({ lecture }: { lecture: Lecture }) {
+/** The lecture; `figures` names the episode its still figures belong to. */
+export function LecturePage({ lecture, figures }: { lecture: Lecture; figures: FigureHome }) {
   const root = useRef<HTMLDivElement>(null)
   const wide = useWide(root)
   const [picked, setPicked] = useState<View | null>(null)
@@ -105,17 +124,24 @@ export function LecturePage({ lecture }: { lecture: Lecture }) {
             {view !== 'notes' && (
               <div className="track track-story">
                 {view === 'both' && <h3 className="track-name">Story</h3>}
-                {lecture.story[beat].map((s, i) => (
-                  <p key={i} className="scene paper">
-                    {s.text}
-                  </p>
-                ))}
+                {lecture.story[beat].map((s, i) =>
+                  s.figure ? (
+                    <div key={i} className="scene paper scene-figure">
+                      <p>{s.text}</p>
+                      <Figure figure={s.figure} home={figures} loading="lazy" />
+                    </div>
+                  ) : (
+                    <p key={i} className="scene paper">
+                      {s.text}
+                    </p>
+                  ),
+                )}
               </div>
             )}
             {view !== 'story' && (
               <div className="track track-notes">
                 {view === 'both' && <h3 className="track-name">Notes</h3>}
-                <Notes lecture={lecture} beat={beat} />
+                <Notes lecture={lecture} beat={beat} home={figures} />
               </div>
             )}
           </div>

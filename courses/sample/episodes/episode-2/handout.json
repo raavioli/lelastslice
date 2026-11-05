@@ -1,7 +1,42 @@
 {
-  "kitchenPicture": { "text": "Sample kitchen picture.", "facts": ["fact-1"] },
+  "kitchenPicture": {
+    "text": "Sample kitchen picture.",
+    "facts": ["fact-1"],
+    "figure": {
+      "kind": "still",
+      "file": "two-arrows.svg",
+      "alt": "Sample figure: a long red arrow and a short green arrow leave one corner at the same angle."
+    }
+  },
   "mechanism": {
-    "steps": [{ "text": "Sample mechanism step.", "facts": ["fact-1"] }]
+    "steps": [
+      {
+        "text": "Sample mechanism step.",
+        "facts": ["fact-1"],
+        "figure": {
+          "kind": "vectorPlot",
+          "alt": "Sample plot: arrow a points right and a little up and stays put; arrow b, which you can drag, starts up and to the right.",
+          "caption": "Sample caption: drag the tip of b and watch the angle and the cosine.",
+          "axes": {
+            "x": { "label": "Sample x", "min": -1, "max": 5 },
+            "y": { "label": "Sample y", "min": -1, "max": 4 },
+            "grid": 1
+          },
+          "vectors": [
+            { "id": "a", "label": "a", "x": 4, "y": 1, "colour": "tomato", "draggable": false },
+            { "id": "b", "label": "b", "x": 2, "y": 3, "colour": "basil", "draggable": true }
+          ],
+          "readouts": [
+            { "kind": "length", "of": "b" },
+            { "kind": "angle", "between": ["a", "b"] },
+            { "kind": "cosine", "between": ["a", "b"] },
+            { "kind": "dot", "between": ["a", "b"] }
+          ],
+          "arcs": [{ "between": ["a", "b"] }],
+          "snap": true
+        }
+      }
+    ]
   },
   "formulaAndCode": {
     "formula": { "tex": "\\text{placeholder formula}" },

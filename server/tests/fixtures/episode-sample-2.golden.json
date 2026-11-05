@@ -38,6 +38,11 @@
       "facts": [
         "fact-1"
       ],
+      "figure": {
+        "alt": "Sample figure: a long red arrow and a short green arrow leave one corner at the same angle.",
+        "file": "two-arrows.svg",
+        "kind": "still"
+      },
       "text": "Sample kitchen picture."
     },
     "mechanism": {
@@ -46,6 +51,78 @@
           "facts": [
             "fact-1"
           ],
+          "figure": {
+            "alt": "Sample plot: arrow a points right and a little up and stays put; arrow b, which you can drag, starts up and to the right.",
+            "arcs": [
+              {
+                "between": [
+                  "a",
+                  "b"
+                ]
+              }
+            ],
+            "axes": {
+              "grid": 1,
+              "x": {
+                "label": "Sample x",
+                "max": 5,
+                "min": -1
+              },
+              "y": {
+                "label": "Sample y",
+                "max": 4,
+                "min": -1
+              }
+            },
+            "caption": "Sample caption: drag the tip of b and watch the angle and the cosine.",
+            "kind": "vectorPlot",
+            "readouts": [
+              {
+                "kind": "length",
+                "of": "b"
+              },
+              {
+                "between": [
+                  "a",
+                  "b"
+                ],
+                "kind": "angle"
+              },
+              {
+                "between": [
+                  "a",
+                  "b"
+                ],
+                "kind": "cosine"
+              },
+              {
+                "between": [
+                  "a",
+                  "b"
+                ],
+                "kind": "dot"
+              }
+            ],
+            "snap": true,
+            "vectors": [
+              {
+                "colour": "tomato",
+                "draggable": false,
+                "id": "a",
+                "label": "a",
+                "x": 4,
+                "y": 1
+              },
+              {
+                "colour": "basil",
+                "draggable": true,
+                "id": "b",
+                "label": "b",
+                "x": 2,
+                "y": 3
+              }
+            ]
+          },
           "text": "Sample mechanism step."
         }
       ]
@@ -104,6 +181,78 @@
             "facts": [
               "fact-1"
             ],
+            "figure": {
+              "alt": "Sample plot: arrow a points right and a little up and stays put; arrow b, which you can drag, starts up and to the right.",
+              "arcs": [
+                {
+                  "between": [
+                    "a",
+                    "b"
+                  ]
+                }
+              ],
+              "axes": {
+                "grid": 1,
+                "x": {
+                  "label": "Sample x",
+                  "max": 5,
+                  "min": -1
+                },
+                "y": {
+                  "label": "Sample y",
+                  "max": 4,
+                  "min": -1
+                }
+              },
+              "caption": "Sample caption: drag the tip of b and watch the angle and the cosine.",
+              "kind": "vectorPlot",
+              "readouts": [
+                {
+                  "kind": "length",
+                  "of": "b"
+                },
+                {
+                  "between": [
+                    "a",
+                    "b"
+                  ],
+                  "kind": "angle"
+                },
+                {
+                  "between": [
+                    "a",
+                    "b"
+                  ],
+                  "kind": "cosine"
+                },
+                {
+                  "between": [
+                    "a",
+                    "b"
+                  ],
+                  "kind": "dot"
+                }
+              ],
+              "snap": true,
+              "vectors": [
+                {
+                  "colour": "tomato",
+                  "draggable": false,
+                  "id": "a",
+                  "label": "a",
+                  "x": 4,
+                  "y": 1
+                },
+                {
+                  "colour": "basil",
+                  "draggable": true,
+                  "id": "b",
+                  "label": "b",
+                  "x": 2,
+                  "y": 3
+                }
+              ]
+            },
             "text": "Sample note: the one step."
           }
         ],
@@ -168,6 +317,12 @@
           "facts": [
             "fact-1"
           ],
+          "figure": {
+            "alt": "Sample figure: a long red arrow and a short green arrow leave one corner at the same angle.",
+            "caption": "Sample caption: two arrows, one direction.",
+            "file": "two-arrows.svg",
+            "kind": "still"
+          },
           "text": "Sample scene: the kitchen move."
         }
       ],

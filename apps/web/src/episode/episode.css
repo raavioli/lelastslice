@@ -60,7 +60,10 @@
 .track { min-width: 0; }
 .track-name { font-size: 1.15rem; color: var(--ink-soft); margin-bottom: var(--space-2); }
 .scene.paper { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
-.scene:nth-of-type(even) { transform: rotate(0.3deg); }
+.scene:nth-child(even of .scene) { transform: rotate(0.3deg); }
+/* A scene holding a figure stays square, so a dragged tip follows the pointer exactly. */
+.scene.scene-figure { transform: none; }
+.scene-figure > p:last-of-type { margin-bottom: var(--space-2); }
 .track-notes { border-left: var(--stroke-thick) solid var(--tomato-tint); padding-left: var(--space-4); }
 .note-steps { margin: 0 0 var(--space-3); padding-left: 1.4em; }
 .note-steps li { margin-bottom: var(--space-2); }
@@ -164,6 +167,42 @@
 .order-moves { display: flex; gap: var(--space-1); }
 .order-move:disabled { opacity: 0.4; cursor: default; }
 
+/*
+ * Figures (docs/specs/figures.md). Sized from the passage they sit in, never
+ * the window: as wide as their container up to 34rem, the height following
+ * the drawing's own proportions. So they fit a phone, a laptop and a window
+ * resized to any width.
+ */
+.figure { box-sizing: border-box; width: 100%; max-width: 34rem; margin: var(--space-3) 0; break-inside: avoid; }
+.figure img,
+.figure .plot { display: block; width: 100%; height: auto; }
+.figure figcaption { margin-top: var(--space-2); font-size: 1rem; color: var(--ink-soft); }
+.figure-plot .plot { box-sizing: border-box; background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); overflow: visible; }
+.plot-grid { fill: none; stroke: var(--ink-soft); stroke-width: 1; opacity: 0.35; }
+.plot-axis { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.plot-tick { font-family: var(--font-body); font-size: 16px; fill: var(--ink-soft); }
+.plot-axis-label { font-family: var(--font-display); font-size: 18px; fill: var(--ink); paint-order: stroke; stroke: var(--paper-light); stroke-width: 4px; }
+.plot-vector { stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
+.plot-head { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.plot-zero { fill: currentColor; }
+.plot-label { font-family: var(--font-display); font-size: 20px; fill: currentColor; paint-order: stroke; stroke: var(--paper-light); stroke-width: 5px; }
+.plot-arc { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 4; }
+/* A tip: a big invisible target for a finger, a dot to see, and a ring shown on keyboard focus. */
+.plot-tip { cursor: grab; touch-action: none; outline: none; }
+.plot-held, .plot-held .plot-tip { cursor: grabbing; }
+.plot-tip-hit { fill: transparent; }
+.plot-tip-dot { fill: var(--paper-light); stroke: currentColor; stroke-width: 3; }
+.plot-focus { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 5 3; display: none; }
+.plot-tip:focus-visible .plot-focus { display: inline; }
+.plot-hint { margin: var(--space-2) 0 0 !important; font-size: 1rem; color: var(--ink-soft); }
+.plot-readouts { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 2px var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); font-size: 1.05rem; }
+.figure .plot-readouts li { margin: 0; color: var(--ink); }
+.readout-name::after { content: ':'; }
+.readout-value { font-variant-numeric: tabular-nums; font-weight: 700; }
+/* A vector's colour is a swatch beside its name; the text stays ink, which reads on the paper at any size. */
+.readout-swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.35em; border-radius: 50%; vertical-align: -0.05em; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.readout-vector .readout-name { font-family: var(--font-display); }
+
 /* Cheat sheet */
 .sheet { max-width: 52rem; margin-bottom: var(--space-4); }
 .sheet-block + .sheet-block { margin-top: var(--space-4); }
@@ -232,5 +271,10 @@
   .code-block figcaption { display: none; }
   .code-block pre { overflow: visible; white-space: pre-wrap; padding: 4pt 6pt; font-size: 8.5pt; line-height: 1.35; color: var(--ink); background: none; border: 1px solid var(--ink); }
   .scene.paper { padding: 0; }
-  .scene:nth-of-type(even) { transform: none; }
+  .scene:nth-child(even of .scene) { transform: none; }
+  /* A figure prints as it stands: a still snapshot, small enough to keep the sheet on one page. */
+  .figure { max-width: 8cm; margin: 4pt 0; }
+  .figure figcaption { margin-top: 2pt; font-size: 9pt; }
+  .plot-readouts { font-size: 9pt; gap: 0 8pt; grid-template-columns: repeat(2, max-content); }
+  .plot-focus { display: none !important; }
 }

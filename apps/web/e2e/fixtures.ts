@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test as base, type Page } from '@playwright/test'
@@ -29,10 +29,16 @@ function courseFiles(): CourseFiles {
 }
 export const realEpisode = (course: string, episode: string) => composeEpisode(courseFiles(), course, episode)
 
-/** Serve the real catalogue and every real episode, as the server would. */
+/** Serve the real catalogue, every real episode and the still figures they name, as the server would. */
 export async function serveRealCourses(page: Page) {
   const files = courseFiles()
   await page.route('**/api/catalogue', (route) => route.fulfill({ json: composeCatalogue(files) }))
+  await page.route('**/api/courses/*/episodes/*/figures/*', (route) => {
+    const [, course, , episode, , file] = new URL(route.request().url()).pathname.split('/').slice(2).map(decodeURIComponent)
+    const path = join(COURSES, course!, 'episodes', episode!, 'figures', file!)
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*\.svg$/.test(file!) || !existsSync(path)) return route.fulfill({ status: 404, json: { error: 'figure' } })
+    return route.fulfill({ body: readFileSync(path), contentType: 'image/svg+xml', headers: { 'x-content-type-options': 'nosniff' } })
+  })
   await page.route('**/api/courses/*/episodes/*', (route) => {
     const [, course, , episode] = new URL(route.request().url()).pathname.split('/').slice(2)
     const e = composeEpisode(files, decodeURIComponent(course!), decodeURIComponent(episode!))

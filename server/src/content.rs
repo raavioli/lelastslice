@@ -1,28 +1,47 @@
 //! Episode content: the lecture, handout and deck of every episode the
 //! catalogue lists, read once from the course folder and served whole by
-//! `GET /api/courses/{course}/episodes/{episode}`. Spec:
-//! docs/specs/episode-pages.md, "Content: one endpoint".
+//! `GET /api/courses/{course}/episodes/{episode}`, and the still figures
+//! they name, served by
+//! `GET /api/courses/{course}/episodes/{episode}/figures/{file}`. Specs:
+//! docs/specs/episode-pages.md, "Content: one endpoint", and
+//! docs/specs/figures.md, "Server".
 
 use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+use std::io::Read as _;
 use std::path::Path;
 use std::sync::Arc;
 
 use axum::body::Bytes;
 use axum::extract::{Path as UrlPath, State};
-use axum::http::{StatusCode, header};
+use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse as _, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde_json::{Value, json};
+use sha2::{Digest as _, Sha256};
 
 use crate::{CourseFile, LoadError, Loaded, read_courses};
 
+/// Held per course slug, then per episode slug.
+type ByEpisode<T> = HashMap<String, HashMap<String, T>>;
+
 /// Every episode's answer, keyed by course slug then episode slug, each
-/// already serialised. Cheap to clone; empty by default, which serves 404
-/// for every episode.
+/// already serialised, and every still figure an episode names, keyed by
+/// its file name within the episode. Cheap to clone; empty by default,
+/// which serves 404 for every episode and figure.
 #[derive(Clone, Default)]
 pub struct Content {
-    episodes: Arc<HashMap<String, HashMap<String, Bytes>>>,
+    episodes: Arc<ByEpisode<Bytes>>,
+    figures: Arc<ByEpisode<HashMap<String, Figure>>>,
+}
+
+/// A still figure file as read at startup, with its entity tag.
+#[derive(Clone)]
+struct Figure {
+    body: Bytes,
+    /// A quoted hash of the body, so a browser can ask whether it changed.
+    etag: String,
 }
 
 impl std::fmt::Debug for Content {
@@ -30,6 +49,7 @@ impl std::fmt::Debug for Content {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Content")
             .field("episodes", &self.episode_count())
+            .field("figures", &self.figure_count())
             .finish()
     }
 }
@@ -40,9 +60,119 @@ impl Content {
         self.episodes.values().map(HashMap::len).sum()
     }
 
+    /// How many still figure files are held, across every episode.
+    pub fn figure_count(&self) -> usize {
+        self.figures
+            .values()
+            .flat_map(HashMap::values)
+            .map(HashMap::len)
+            .sum()
+    }
+
     fn get(&self, course: &str, episode: &str) -> Option<Bytes> {
         self.episodes.get(course)?.get(episode).cloned()
     }
+
+    fn figure(&self, course: &str, episode: &str, file: &str) -> Option<Figure> {
+        self.figures.get(course)?.get(episode)?.get(file).cloned()
+    }
+}
+
+/// The largest still figure the server holds, as the validator's
+/// `figure-file` rule allows.
+const MAX_FIGURE_BYTES: u64 = 512 * 1024;
+
+/// The policy on a figure's answer: nothing in it may run or load, should
+/// anyone open its address as a document of its own.
+const FIGURE_CSP: &str = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+
+/// The file names of the still figures an episode file names, in order,
+/// from every `figure` object of kind `still`; each must be a slug
+/// followed by `.svg`, since it becomes part of a path.
+fn still_figures(doc: &Value, file: &Path) -> Result<Vec<String>, LoadError> {
+    fn walk(node: &Value, out: &mut Vec<Option<String>>) {
+        match node {
+            Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
+            Value::Object(map) => {
+                for (key, value) in map {
+                    if key == "figure" && value.get("kind").and_then(Value::as_str) == Some("still")
+                    {
+                        out.push(value.get("file").and_then(Value::as_str).map(str::to_owned));
+                    } else {
+                        walk(value, out);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    walk(doc, &mut found);
+    found
+        .into_iter()
+        .map(|name| {
+            let invalid = |reason: String| LoadError::Invalid {
+                path: file.to_path_buf(),
+                reason,
+            };
+            let name = name.ok_or_else(|| invalid("a still figure has no file name".to_owned()))?;
+            if name.strip_suffix(".svg").is_some_and(is_slug) {
+                Ok(name)
+            } else {
+                Err(invalid(format!(
+                    "figure file {name:?} is not a slug followed by .svg"
+                )))
+            }
+        })
+        .collect()
+}
+
+/// A still figure file: a regular file, not a link itself, whose real path
+/// lies inside the course's real folder `course` (a linked figures or
+/// episode folder could lead anywhere), and at most [`MAX_FIGURE_BYTES`].
+/// It is opened once and read with that cap, so its size cannot change
+/// between a check and the read. The safety checks of the SVG itself are
+/// the validator's (`figure-safety`), run on every courses folder before it
+/// ships.
+fn read_figure(path: &Path, course: &Path) -> Result<Figure, LoadError> {
+    let io = |source| LoadError::Io {
+        path: path.to_path_buf(),
+        source,
+    };
+    let invalid = |reason: &str| LoadError::Invalid {
+        path: path.to_path_buf(),
+        reason: reason.to_owned(),
+    };
+    if std::fs::symlink_metadata(path).map_err(io)?.is_symlink() {
+        return Err(invalid("is a link or a folder, not a file"));
+    }
+    let real = std::fs::canonicalize(path).map_err(io)?;
+    if !real.starts_with(course) {
+        return Err(invalid("lies outside the course folder, through a link"));
+    }
+    let file = std::fs::File::open(&real).map_err(io)?;
+    if !file.metadata().map_err(io)?.is_file() {
+        return Err(invalid("is a link or a folder, not a file"));
+    }
+    let mut body = Vec::new();
+    file.take(MAX_FIGURE_BYTES + 1)
+        .read_to_end(&mut body)
+        .map_err(io)?;
+    if u64::try_from(body.len()).map_or(true, |n| n > MAX_FIGURE_BYTES) {
+        return Err(invalid("is over 512 KiB; a figure may be at most 512 KiB"));
+    }
+    let hash = Sha256::digest(&body);
+    let etag = format!(
+        "\"{}\"",
+        hash.iter()
+            .take(16)
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    );
+    Ok(Figure {
+        body: Bytes::from(body),
+        etag,
+    })
 }
 
 /// An episode file as JSON, which must be an object; every error names
@@ -139,7 +269,8 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
             );
         }
     }
-    let mut episodes: HashMap<String, HashMap<String, Bytes>> = HashMap::new();
+    let mut episodes: ByEpisode<Bytes> = HashMap::new();
+    let mut figures: ByEpisode<HashMap<String, Figure>> = HashMap::new();
     for (file, c) in &loaded.courses {
         let school = loaded
             .campus
@@ -149,11 +280,30 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
             .map_or_else(String::new, |s| s.title.clone());
         // The folder the course.json was found in, checked above.
         let course_dir = file.parent().unwrap_or(file);
+        let course_real = std::fs::canonicalize(course_dir).map_err(|source| LoadError::Io {
+            path: course_dir.to_path_buf(),
+            source,
+        })?;
         let mut held = HashMap::new();
+        let mut held_figures = HashMap::new();
         for (si, s) in c.seasons.iter().enumerate() {
             for (ei, e) in s.episodes.iter().enumerate() {
                 let folder = course_dir.join("episodes").join(&e.slug);
-                let lecture = read_object(&folder.join("lecture.json"))?;
+                let lecture_file = folder.join("lecture.json");
+                let handout_file = folder.join("handout.json");
+                let lecture = read_object(&lecture_file)?;
+                let handout = read_object(&handout_file)?;
+                let mut named = still_figures(&lecture, &lecture_file)?;
+                named.extend(still_figures(&handout, &handout_file)?);
+                let mut episode_figures = HashMap::new();
+                for name in named {
+                    if let Entry::Vacant(slot) = episode_figures.entry(name) {
+                        let figure =
+                            read_figure(&folder.join("figures").join(slot.key()), &course_real)?;
+                        slot.insert(figure);
+                    }
+                }
+                held_figures.insert(e.slug.clone(), episode_figures);
                 let needs = resolve_needs(&lecture, &listed);
                 let body = json!({
                     "school": {"slug": c.school, "title": school},
@@ -161,7 +311,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
                     "season": {"slug": s.slug, "title": s.title, "number": si + 1},
                     "episode": {"slug": e.slug, "title": e.title, "number": ei + 1},
                     "lecture": lecture,
-                    "handout": read_object(&folder.join("handout.json"))?,
+                    "handout": handout,
                     "deck": read_object(&folder.join("deck.json"))?,
                     "needs": needs,
                 });
@@ -169,9 +319,11 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
             }
         }
         episodes.insert(c.slug.clone(), held);
+        figures.insert(c.slug.clone(), held_figures);
     }
     Ok(Content {
         episodes: Arc::new(episodes),
+        figures: Arc::new(figures),
     })
 }
 
@@ -180,8 +332,10 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
 ///
 /// # Errors
 ///
-/// Returns [`LoadError`] when the catalogue files are refused, or when an
-/// episode file is missing, unreadable, not JSON, or not a JSON object.
+/// Returns [`LoadError`] when the catalogue files are refused, when an
+/// episode file is missing, unreadable, not JSON, or not a JSON object, or
+/// when a still figure it names is badly named, missing, not a regular
+/// file, or over 512 KiB.
 pub async fn load_content(dir: &Path) -> Result<Content, LoadError> {
     // Blocking `std::fs` reads, so they go to the blocking pool.
     let owned = dir.to_path_buf();
@@ -200,9 +354,71 @@ async fn episode(
     }
 }
 
-/// The read only content route.
+/// How long a browser may keep a figure without asking again, in the
+/// `Cache-Control` form. Short, since a deploy can change a figure.
+const FIGURE_CACHE: &str = "public, max-age=300";
+
+/// Whether an `If-None-Match` header names this entity tag.
+fn already_held(headers: &HeaderMap, etag: &str) -> bool {
+    headers
+        .get_all(header::IF_NONE_MATCH)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(','))
+        .any(|t| t.trim() == etag || t.trim() == "*")
+}
+
+async fn figure(
+    State(content): State<Content>,
+    UrlPath((course, episode, file)): UrlPath<(String, String, String)>,
+    headers: HeaderMap,
+) -> Response {
+    let Some(f) = content.figure(&course, &episode, &file) else {
+        return no_figure().await;
+    };
+    let tags = [
+        (header::ETAG, f.etag.clone()),
+        (header::CACHE_CONTROL, FIGURE_CACHE.to_owned()),
+    ];
+    if already_held(&headers, &f.etag) {
+        return (StatusCode::NOT_MODIFIED, tags).into_response();
+    }
+    (
+        tags,
+        [
+            (header::CONTENT_TYPE, "image/svg+xml"),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            (header::CONTENT_SECURITY_POLICY, FIGURE_CSP),
+        ],
+        f.body,
+    )
+        .into_response()
+}
+
+/// Every miss under the figures path answers alike.
+async fn no_figure() -> Response {
+    (StatusCode::NOT_FOUND, Json(json!({ "error": "figure" }))).into_response()
+}
+
+/// The read only content routes: the episodes and their still figures.
 pub fn routes(content: Content) -> Router {
     Router::new()
         .route("/api/courses/{course}/episodes/{episode}", get(episode))
+        .route(
+            "/api/courses/{course}/episodes/{episode}/figures/{file}",
+            get(figure),
+        )
+        .route(
+            "/api/courses/{course}/episodes/{episode}/figures",
+            get(no_figure),
+        )
+        .route(
+            "/api/courses/{course}/episodes/{episode}/figures/",
+            get(no_figure),
+        )
+        .route(
+            "/api/courses/{course}/episodes/{episode}/figures/{file}/{*rest}",
+            get(no_figure),
+        )
         .with_state(content)
 }

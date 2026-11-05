@@ -25,6 +25,13 @@ export type EpisodeContent = {
 export const pageUrl = (school: string, course: string, episode: string, part: Part) =>
   `/course/${encodeURIComponent(school)}/${encodeURIComponent(course)}/${encodeURIComponent(episode)}/${part}`
 
+/** The episode a figure belongs to, by slug, which places its file. */
+export type FigureHome = { course: string; episode: string }
+
+/** The address of a still figure's file (docs/specs/figures.md, "Server"). */
+export const figureUrl = (home: FigureHome, file: string) =>
+  `/api/courses/${encodeURIComponent(home.course)}/episodes/${encodeURIComponent(home.episode)}/figures/${encodeURIComponent(file)}`
+
 /** The episode, or null when the server does not know it; rejects on any other failure. */
 export async function fetchEpisode(course: string, episode: string, signal?: AbortSignal): Promise<EpisodeContent | null> {
   const res = await fetch(`/api/courses/${encodeURIComponent(course)}/episodes/${encodeURIComponent(episode)}`, signal ? { signal } : {})
