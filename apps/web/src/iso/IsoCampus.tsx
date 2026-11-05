@@ -1,7 +1,7 @@
 import { Profiler, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Catalogue } from '../catalogue'
 import './iso.css'
-import { ease, flight, frameCam, MAX_S, MIN_S, type Cam } from './camera'
+import { clampCam, ease, flight, frameCam, MAX_S, MIN_S, type Cam } from './camera'
 import { fadeOf, openness } from './fade'
 import { trailAt, trailTo } from './focus'
 import { buildCampusLayout } from './layout'
@@ -9,6 +9,7 @@ import { targetCam, targetView } from './overlay'
 import { visibleLabels } from './labels'
 import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
 import { SkyPlane } from './SkyPlane'
+import { Backdrop, FarJungle } from './svg/Backdrop'
 import { SvgDefs, SvgScene } from './svg/SvgScene'
 import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, roadsPart, type Part } from './world'
 
@@ -41,6 +42,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
 
   // The world: static parts once, each course's channel part per season.
   const layout = useMemo(() => buildCampusLayout(catalogue), [catalogue])
+  const groundBox = useMemo(() => ({ x: layout.ground.x0, y: layout.ground.y0, z: 0, w: layout.ground.x1 - layout.ground.x0, d: layout.ground.y1 - layout.ground.y0, h: 0 }), [layout])
   const courses = useMemo(() => coursesOf(catalogue, layout), [catalogue, layout])
   const fixed = useMemo(
     () => ({ campus: campusPart(catalogue, layout), roads: roadsPart(layout), civic: civicPart(layout), buildings: layout.buildings.map((b, i) => buildingPart(b, i)) }),
@@ -65,6 +67,9 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
     perf.current.buildMs.push(w.buildMs)
     return w
   }, [fixed, layout, courses, seasons, done])
+  // The ground sheet is painted first of all, and the far jungle lies over it, under everything else.
+  const sheet = useMemo(() => world.items.filter((i) => i.id === 'ground'), [world])
+  const standing = useMemo(() => world.items.filter((i) => i.id !== 'ground'), [world])
   const names = useMemo(() => new Map([...world.targets].map(([id, t]) => [id, t.name])), [world])
   useEffect(() => {
     window.__iso = perf.current
@@ -178,13 +183,13 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
         const s = Math.max(floor, Math.min(MAX_S, c.s * k))
         const px = c.cx + mx / c.s
         const py = c.cy + my / c.s
-        return { cx: px - mx / s, cy: py - my / s, s }
+        return clampCam({ cx: px - mx / s, cy: py - my / s, s }, groundBox)
       })
       settleSoon()
     }
     svg.addEventListener('wheel', onWheel, { passive: false })
     return () => svg.removeEventListener('wheel', onWheel)
-  }, [size, world, settleSoon])
+  }, [size, world, settleSoon, groundBox])
 
   const drag = useRef<{ x: number; y: number; moved: number } | null>(null)
   const dragged = useRef(false)
@@ -207,7 +212,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
         dragged.current = true
         stop()
       }
-      if (dragged.current) setCam((c) => ({ ...c, cx: c.cx - dx / c.s, cy: c.cy - dy / c.s }))
+      if (dragged.current) setCam((c) => clampCam({ ...c, cx: c.cx - dx / c.s, cy: c.cy - dy / c.s }, groundBox))
     },
     onPointerUp: () => {
       if (drag.current && dragged.current) settleSoon()
@@ -288,9 +293,11 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
             >
               {switchIndex >= 0 && <style>{`.iso svg [data-ch="${switchIndex}"] { animation: ch-in 380ms steps(5) both; }`}</style>}
               <SvgDefs items={world.items} s={cam.s} />
-              <rect width={size.vw} height={size.vh} style={{ fill: 'var(--paper)' }} />
               <g transform={`translate(${n3(size.vw / 2 - cam.cx * cam.s)} ${n3(size.vh / 2 - cam.cy * cam.s)}) scale(${n3(cam.s)})`}>
-                <SvgScene items={world.items} names={names} selected={focus} onPick={onPick} />
+                <Backdrop cam={cam} vw={size.vw} vh={size.vh} />
+                <SvgScene items={sheet} names={names} selected={focus} onPick={onPick} />
+                <FarJungle cam={cam} vw={size.vw} vh={size.vh} ground={layout.ground} />
+                <SvgScene items={standing} names={names} selected={focus} onPick={onPick} />
               </g>
               <g className="labels" aria-hidden="true">
                 {labels.map((l) => (

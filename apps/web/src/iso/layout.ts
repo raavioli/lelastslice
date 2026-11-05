@@ -71,8 +71,17 @@ export type CampusLayout = {
   decor: Decor[]
 }
 
+// The least open ground between a district or park and the next one, the plaza,
+// the Registrar or an amenity: two tiles, room for a road with grass either side.
+export const MIN_GAP = 2 * T
+// The wild ground all round the campus, in tiles, where the trees thicken
+// into a jungle edge. The map fills its whole canvas with this ground.
+const WILD = 6
+const WILD_BAND = 5 * T // trees thicken over this distance from the ground's edge
+const MAX_WILD_TREES = 1000 // the most trees scattered over the ground, however big the campus
+
 const PLAZA_HALF = 2 * T
-const GAP = T // between the plaza and a district
+const GAP = MIN_GAP // between the plaza and a district
 const LOT_W = 4 * T // one course building's lot
 const LOT_D = 3 * T
 const MARGIN = T / 2 // district edge to its lots
@@ -123,11 +132,12 @@ function placeDistrict(side: Side, w: number, d: number, placed: Rect[]): Rect {
   else if (side === 'n' || side === 'nw' || side === 'ne') ys = [-dist - d]
   else ys = [dist]
   const tries = xs.flatMap((x0) => ys.map((y0): Rect => ({ x0, y0, x1: x0 + w, y1: y0 + d })))
-  const free = tries.find((r) => !placed.some((p) => overlaps(p, r)))
+  const clash = (r: Rect) => placed.some((p) => overlaps({ x0: p.x0 - MIN_GAP, y0: p.y0 - MIN_GAP, x1: p.x1 + MIN_GAP, y1: p.y1 + MIN_GAP }, r))
+  const free = tries.find((r) => !clash(r))
   if (free) return free
   const [ox, oy] = OUT[side]
   let r = tries[0]!
-  while (placed.some((p) => overlaps(p, r))) {
+  while (clash(r)) {
     r = { x0: r.x0 + ox * T, y0: r.y0 + oy * T, x1: r.x1 + ox * T, y1: r.y1 + oy * T }
   }
   return r
@@ -305,7 +315,7 @@ function route(g: Grid, from: [number, number], to: [number, number]): [number, 
 // Candidates lie on a half tile grid; the shortest walkway wins, ties going to
 // the back of the campus (low y, then low x) so it never stands in front of
 // the plaza.
-const CIVIC_CLEAR = T
+const CIVIC_CLEAR = MIN_GAP
 const CIVIC_PLAZA_GAP = 2
 
 function civicDoor(r: Rect): 'x' | 'y' {
@@ -320,17 +330,20 @@ function placeRegistrar(
   placed: Rect[],
   buildings: BuildingLayout[],
   walk: (id: string, from: [number, number], along: 'x' | 'y') => Walkway,
+  walkways: Walkway[],
 ): { civic: CivicLayout; along: 'x' | 'y' } {
   const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, y0: r.y0 - m, x1: r.x1 + m, y1: r.y1 + m })
   const lots = placed.filter((r) => r !== plaza)
   const blockers = [...lots, ...buildings.map((b) => boxRect(b.box))]
+  // The districts' own walkways: the office keeps off them, as the amenities do.
+  const trails = walkways.flatMap((w) => segStrips(w.pts, 1.5 + 1))
   const span = Math.max(...placed.map((r) => Math.max(Math.abs(r.x0), Math.abs(r.y0), Math.abs(r.x1), Math.abs(r.y1)))) + 3 * T
   const step = T / 2
   let best: { score: number; civic: CivicLayout; along: 'x' | 'y' } | null = null
   for (let y0 = -span; y0 <= span; y0 += step) {
     for (let x0 = -span; x0 <= span; x0 += step) {
       const r: Rect = { x0, y0, x1: x0 + BW, y1: y0 + BD }
-      if (overlaps(grow(r, CIVIC_PLAZA_GAP), plaza) || lots.some((l) => overlaps(grow(r, CIVIC_CLEAR), l))) continue
+      if (overlaps(grow(r, CIVIC_PLAZA_GAP), plaza) || lots.some((l) => overlaps(grow(r, CIVIC_CLEAR), l)) || trails.some((k) => overlaps(k, r))) continue
       const door = civicDoor(r)
       const doorPt: [number, number] = door === 'y' ? [x0 + BW / 2, r.y1 + 2] : [r.x1 + 2, y0 + BD / 2]
       // Straight toward the plaza first, else the other way round.
@@ -565,7 +578,7 @@ export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES)
   }
 
   // The Registrar's Office, apart from every district, near the plaza; then the amenities, each apart from the rest.
-  const { civic: registrar, along: registrarAlong } = placeRegistrar(plaza, placed, buildings, walk)
+  const { civic: registrar, along: registrarAlong } = placeRegistrar(plaza, placed, buildings, walk, walkways)
   const civics: CivicLayout[] = [registrar]
   placed.push(boxRect(registrar.box))
   const lotWalks = walkways.length
@@ -596,12 +609,12 @@ export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES)
   layoutWork.amenityExpanded = expanded - expandedBefore
   const places = civics.slice(1)
 
-  // The ground hugs what it holds, with a margin of trees all round.
+  // The ground holds the campus with a wide margin of wild trees all round.
   const bx0 = Math.min(...placed.map((r) => r.x0))
   const by0 = Math.min(...placed.map((r) => r.y0))
   const bx1 = Math.max(...placed.map((r) => r.x1))
   const by1 = Math.max(...placed.map((r) => r.y1))
-  const ground: Rect = { x0: snap(bx0 - 2 * T), y0: snap(by0 - 2 * T), x1: snap(bx1 + 2 * T), y1: snap(by1 + 2 * T) }
+  const ground: Rect = { x0: snap(bx0 - WILD * T), y0: snap(by0 - WILD * T), x1: snap(bx1 + WILD * T), y1: snap(by1 + WILD * T) }
 
   // Snap door points to routing cell centres.
   const centre = (v: number, o: number) => o + Math.floor((v - o) / CELL) * CELL + CELL / 2
@@ -742,20 +755,28 @@ function decorate(ground: Rect, plaza: Rect, districts: DistrictLayout[], parks:
     }
   }
 
-  // Trees on the leftover lawn, kept well clear of paths.
+  // Trees on the leftover lawn, kept well clear of paths. Each tile gets one
+  // chance, rising from 1 in 5 inland to 4 in 5 at the very edge. A huge campus
+  // keeps only the MAX_WILD_TREES luckiest, which thins every part alike and so
+  // keeps the thickening toward the edge.
   const keepOut = [plaza, ...civicRects.map((r) => ({ x0: r.x0 - 3, y0: r.y0 - 3, x1: r.x1 + 3, y1: r.y1 + 3 })), ...districts.map((d) => d.rect), ...parks.map((p) => p.rect)]
   const clearOf = strips(1.8)
+  const wild: { luck: number; x: number; y: number }[] = []
   for (let x = ground.x0 + T / 2; x < ground.x1; x += T) {
     for (let y = ground.y0 + T / 2; y < ground.y1; y += T) {
-      if (treeHash(x, y) > 0.2) continue
+      const edge = Math.min(x - ground.x0, ground.x1 - x, y - ground.y0, ground.y1 - y)
+      const luck = treeHash(x, y) / (0.2 + 0.6 * Math.max(0, 1 - edge / WILD_BAND))
+      if (luck > 1) continue
       const tx = x + (treeHash(y, x) - 0.5) * 3
       const ty = y + (treeHash(x + 1, y - 1) - 0.5) * 3
       const r: Rect = { x0: tx - 2, y0: ty - 2, x1: tx + 2, y1: ty + 2 }
       if (r.x0 < ground.x0 + 1 || r.y0 < ground.y0 + 1 || r.x1 > ground.x1 - 1 || r.y1 > ground.y1 - 1) continue
       if (keepOut.some((k) => overlaps(k, r)) || clearOf.some((k) => overlaps(k, r))) continue
-      put('tree', tree(tx, ty))
+      wild.push({ luck, x: tx, y: ty })
     }
   }
+  wild.sort((a, b) => a.luck - b.luck)
+  for (const w of wild.slice(0, MAX_WILD_TREES)) put('tree', tree(w.x, w.y))
   return decor
 }
 

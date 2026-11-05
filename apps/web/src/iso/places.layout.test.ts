@@ -68,7 +68,7 @@ describe('the campus amenities layout', () => {
             const g = lay.ground
             expect(r().x0 >= g.x0 && r().y0 >= g.y0 && r().x1 <= g.x1 && r().y1 <= g.y1).toBe(true)
             expect(overlap(r(), lay.plaza)).toBe(false)
-            for (const d of lay.districts) expect(gap(r(), d.rect), d.id).toBeGreaterThanOrEqual(8)
+            for (const d of lay.districts) expect(gap(r(), d.rect), d.id).toBeGreaterThanOrEqual(16)
             for (const pk of lay.parks) expect(overlap(r(), pk.rect), pk.id).toBe(false)
             for (const b of lay.buildings) expect(overlap(r(), rectOf(b.box)), b.id).toBe(false)
             for (const k of lay.decor) expect(overlap(r(), rectOf(k.box)), k.kind).toBe(false)
@@ -121,8 +121,10 @@ describe('the campus amenities layout', () => {
 
   // Work is counted, not timed, so a slow CI machine cannot fail it: the amenities
   // try at most AMENITY_TRIES spots each, and the A* cells they expand stay bounded.
-  // Ceilings are about twice the counts measured with seven places (114k, 264k, 392k and 128k A* cells for 3, 12, 30 and 60 schools; with six they were 93k, 207k, 353k and 108k).
-  for (const [n, maxExpanded] of [[3, 230000], [12, 530000], [30, 790000], [60, 255000]] as const) {
+  // The counts are exact and deterministic, so the ceilings are the measured counts with 1.25x headroom.
+  // Measured with seven places and districts two tiles apart: 73,091, 275,509, 268,576 and 268,576 A* cells for 3, 12, 30 and 60 schools
+  // (with districts one tile apart they were 114k, 264k, 392k and 128k).
+  for (const [n, maxExpanded] of [[3, 91400], [12, 344400], [30, 335800], [60, 335800]] as const) {
     it(`does bounded work placing the amenities on ${n} schools`, { timeout: 120000 }, () => {
       buildCampusLayout(campusOf(n))
       expect(layoutWork.amenityRoutes, 'routes tried').toBeLessThanOrEqual(PLACES.length * AMENITY_TRIES)

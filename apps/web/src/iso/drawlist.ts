@@ -12,6 +12,11 @@ export type Paint =
   | string
   | { pattern: 'checker' | 'grid'; a: string; b: string; cell: number }
 
+// The id a pattern paint gets in the SVG defs.
+export function patternId(p: Exclude<Paint, string>): string {
+  return `pat-${p.pattern}-${p.a.slice(1)}-${p.b.slice(1)}-${String(p.cell).replace('.', '_')}`
+}
+
 export type Stroke = {
   color: string
   width: number
@@ -51,6 +56,7 @@ export type DrawItem = {
   hit?: string // target id this item belongs to; clicking it flies there
   primary?: boolean // the one item that carries the target's accessible name
   fade?: Fade
+  inert?: boolean // scenery: takes no pointer events, so a click goes through to what lies beneath
   channel?: number // course index whose selected season this item shows
 }
 

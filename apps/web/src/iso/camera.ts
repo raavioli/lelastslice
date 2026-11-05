@@ -20,6 +20,15 @@ export function frameIn(b: Box3, vw: number, vh: number, view: { x0: number; y0:
   return { cx: rb.x + rb.w / 2 - ((view.x0 + view.x1) / 2 - vw / 2) / s, cy: rb.y + rb.h / 2 - ((view.y0 + view.y1) / 2 - vh / 2) / s, s }
 }
 
+// The camera with its centre kept over the ground's screen bounds, so a pan can
+// never wander off into empty space. The grass backdrop covers the rest.
+export function clampCam(c: Cam, ground: Box3): Cam {
+  const rb = screenBounds(ground)
+  const cx = Math.max(rb.x, Math.min(rb.x + rb.w, c.cx))
+  const cy = Math.max(rb.y, Math.min(rb.y + rb.h, c.cy))
+  return cx === c.cx && cy === c.cy ? c : { cx, cy, s: c.s }
+}
+
 // Smooth zoom and pan (van Wijk and Nuij, "Smooth and efficient zooming and
 // panning", 2003): the optimal path through (centre, visible width) space.
 // Returns the camera at t in [0, 1] and the path length, which sets the duration.

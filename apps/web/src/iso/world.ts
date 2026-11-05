@@ -9,7 +9,7 @@ import { project, type Box3, type Vec3 } from './iso'
 import { jitterShapes } from './jitter'
 import { BD, BW, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type CivicLayout, type Decor, type DistrictLayout, type Park } from './layout'
 import { CIVIC_LABEL_PX, placePart } from './places'
-import { block, C, disc, faceRect, faces, faceText, flatRect, floorText, line, poly, shade } from './shapes'
+import { block, C, disc, faceRect, faces, faceText, flatRect, floorText, GRASS, line, poly, shade } from './shapes'
 
 export type Level = 'campus' | 'school' | 'course' | 'room' | 'item' | 'road' | 'civic'
 
@@ -126,9 +126,8 @@ function campusPart(cat: Catalogue, layout: CampusLayout): Part {
     item(
       'ground',
       ground,
-      [
-        ...block(ground, { top: { pattern: 'grid', a: C.basilTint, b: shade(C.basil, -0.45), cell: 8 }, left: shade(C.dough, 0.1), right: shade(C.dough, 0.3) }),
-      ],
+      // One flat sheet, no slab sides and no outline: the grass runs on into the backdrop.
+      [flatRect(g.x0, g.y0, g.x1, g.y1, ground.z + ground.h, GRASS, null)],
       AMP.ground,
     ),
   )
@@ -333,6 +332,7 @@ function tree(x: number, y: number): DrawItem {
       circle(top.x - R * 0.3, top.y - R * 0.3, R * 0.45, shade(C.basil, -0.2), null),
     ],
     AMP.tree,
+    { inert: true },
   )
 }
 
