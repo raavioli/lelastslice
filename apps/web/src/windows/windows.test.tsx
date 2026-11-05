@@ -194,6 +194,28 @@ describe('a window', () => {
     expect(where()).toBe('/registrar')
   })
 
+  it('F6 then Escape while the router is slow to commit: the address F6 started does not reopen the window Escape closed', async () => {
+    boot('/notes')
+    await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    await dialog('Registration')
+    // The router commits late, as on a loaded machine: hold every address change the keys start.
+    const real = router.navigate.bind(router)
+    const held: string[] = []
+    vi.spyOn(router, 'navigate').mockImplementation(async (to) => {
+      held.push(String(to))
+    })
+    const user = userEvent.setup()
+    await user.keyboard('{F6}')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(held).toEqual(['/notes', '/registrar'])
+    for (const to of held) await act(() => real(to))
+    expect(where()).toBe('/registrar')
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+  })
+
   it('comes to the front when clicked', async () => {
     boot('/notes')
     const notes = await dialog('Notes with the TA')

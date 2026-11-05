@@ -54,6 +54,8 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   // The address as far as we know it: set when we navigate and when a navigation commits (a render can lag the router).
   const pathRef = useRef(pathname)
   const prevPath = useRef(pathname)
+  // Addresses we navigated to that the router has not committed yet, oldest first.
+  const pending = useRef<string[]>([])
 
   // The address that is up when the app starts opens its window at once, so the
   // first render already has it (the confirm page reads its token from the fragment then).
@@ -85,6 +87,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
         const f = frontmost(next)
         const to = f ? addressOf(f, next) : '/'
         pathRef.current = to // the render that follows may be a moment away
+        pending.current.push(to)
         void navigate(to)
       }
     },
@@ -99,6 +102,13 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   useEffect(() => {
     const prev = prevPath.current
     prevPath.current = pathname
+    // One of our own navigations committing while a newer one is still on its way: the windows already show the newer
+    // state (a key pressed in between may even have closed this window), so this address must not reopen anything.
+    const at = pending.current.indexOf(pathname)
+    if (at >= 0) {
+      pending.current.splice(0, at + 1)
+      if (pending.current.length > 0) return
+    } else pending.current = []
     pathRef.current = pathname
     const cur = ref.current
     const w = windowAt(pathname)
