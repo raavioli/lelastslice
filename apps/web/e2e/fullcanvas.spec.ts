@@ -12,7 +12,7 @@ const PAPER = [0xf8, 0xf0, 0xdf] // --paper, design/tokens.css
 // the stage sits at a fractional offset under the toolbar, so a capture of its
 // very edge blends in the toolbar's paper.
 const INSET = 6
-async function bare(page: Page): Promise<{ structural: string[]; pixels: string[]; points: number }> {
+async function bare(page: Page): Promise<{ structural: string[]; pixels: string[]; points: number; judged: number }> {
   const b = (await page.locator('.iso .stage').boundingBox())!
   const box = { x: b.x + INSET, y: b.y + INSET, width: b.width - 2 * INSET, height: b.height - 2 * INSET }
   const shot = (await page.screenshot({ clip: box })).toString('base64')
@@ -33,6 +33,8 @@ async function bare(page: Page): Promise<{ structural: string[]; pixels: string[
       const structural: string[] = []
       const pixels: string[] = []
       let points = 0
+      let judged = 0
+      const labels = [...svg.querySelectorAll('.labels text')].map((t) => t.getBoundingClientRect())
       const cols = 24
       const rows = 24
       for (let i = 0; i < cols; i++) {
@@ -42,11 +44,19 @@ async function bare(page: Page): Promise<{ structural: string[]; pixels: string[
           points++
           const el = document.elementFromPoint(box.x + x, box.y + y)
           if (!el || el === svg || !svg.contains(el)) structural.push(`${Math.round(x)},${Math.round(y)}: ${el?.tagName ?? 'none'}`)
+          // The pixel check is about the ground itself. A point over content (a building, a sign) or under a label's paper coloured halo may
+          // legitimately paint a paper tone, and a font renders its edges differently on every platform, so only open ground is judged.
+          const id = el?.closest('[data-id]')?.getAttribute('data-id') ?? ''
+          const open = el === svg || id === 'backdrop' || id === 'ground' || id.startsWith('far-jungle') || id.startsWith('tree-')
+          const px = box.x + x
+          const py = box.y + y
+          if (!open || labels.some((l) => px > l.left - 6 && px < l.right + 6 && py > l.top - 6 && py < l.bottom + 6)) continue
+          judged++
           const [r, g, bl] = ctx.getImageData(Math.round(x * ratio), Math.round(y * ratio), 1, 1).data
           if (Math.abs(r! - paper[0]!) <= 3 && Math.abs(g! - paper[1]!) <= 3 && Math.abs(bl! - paper[2]!) <= 3) pixels.push(`${Math.round(x)},${Math.round(y)}: rgb(${r},${g},${bl})`)
         }
       }
-      return { structural, pixels, points }
+      return { structural, pixels, points, judged }
     },
     { box, shot, paper: PAPER },
   )
@@ -73,6 +83,7 @@ async function expectFull(page: Page, what: string) {
   await quiet(page)
   const r = await bare(page)
   expect(r.points).toBe(24 * 24)
+  expect(r.judged, 'points whose pixel was judged').toBeGreaterThan(24 * 24 * 0.3)
   expect(r.structural, `${what}: points answered by the bare svg, not the picture`).toEqual([])
   expect(r.pixels, `${what}: paper coloured pixels`).toEqual([])
 }
