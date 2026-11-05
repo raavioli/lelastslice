@@ -16,7 +16,9 @@ async function bare(page: Page): Promise<{ structural: string[]; pixels: string[
   const b = (await page.locator('.iso .stage').boundingBox())!
   const box = { x: b.x + INSET, y: b.y + INSET, width: b.width - 2 * INSET, height: b.height - 2 * INSET }
   const shot = (await page.screenshot({ clip: box })).toString('base64')
-  return page.evaluate(
+  // The backdrop takes no pointer events (a click goes through to the map), so for the hit test let it answer.
+  const probe = await page.addStyleTag({ content: '.iso svg [data-id="backdrop"], .iso svg [data-id^="far-jungle"] { pointer-events: all !important }' })
+  const result = await page.evaluate(
     async ({ box, shot, paper }) => {
       const img = new Image()
       img.src = `data:image/png;base64,${shot}`
@@ -48,6 +50,8 @@ async function bare(page: Page): Promise<{ structural: string[]; pixels: string[
     },
     { box, shot, paper: PAPER },
   )
+  await probe.evaluate((el) => (el as Element).remove())
+  return result
 }
 
 // A pan or zoom settles 160 ms later, when the breadcrumb follows the camera and
@@ -118,4 +122,52 @@ test('control: without the backdrop the check finds bare points', async ({ page,
   await page.addStyleTag({ content: '[data-id="backdrop"], [data-id^="far-jungle"] { display: none }' })
   const r = await bare(page)
   expect(r.structural.length, 'points answered by the bare svg').toBeGreaterThan(50)
+  // The bare svg lets the stage's own paper show, and the pixel check sees it.
+  expect(r.pixels.length, 'paper coloured pixels').toBeGreaterThan(50)
+})
+
+// A tree is scenery: its crown can stand over the front of a building or a lawn,
+// and a click there must reach what lies beneath.
+test('a click on a building or lawn under a tree crown still reaches it', async ({ page, errors }) => {
+  void errors
+  await page.goto('/demo')
+  await expect(map(page)).toBeVisible()
+  // Find points where a tree is painted over something clickable, looking through the trees.
+  const style = await page.addStyleTag({ content: '[data-id^="tree-"], [data-id^="tree-"] * { pointer-events: none !important }' })
+  const spots = await page.evaluate(() => {
+    const out: { x: number; y: number }[] = []
+    for (const t of document.querySelectorAll('.iso svg g[data-id^="tree-"]')) {
+      const r = t.getBoundingClientRect()
+      for (let i = 1; i < 6; i++) {
+        for (let j = 1; j < 6; j++) {
+          const x = r.x + (r.width * i) / 6
+          const y = r.y + (r.height * j) / 6
+          if (y < 110 || y > 750) continue
+          const under = document.elementFromPoint(x, y)?.closest('.hit')
+          if (under && !out.some((o) => Math.abs(o.x - x) < 2 && Math.abs(o.y - y) < 2)) out.push({ x, y })
+        }
+      }
+    }
+    return out
+  })
+  await style.evaluate((el) => (el as Element).remove())
+  expect(spots.length, 'places where a tree is painted over something clickable').toBeGreaterThan(0)
+  const at = spots[0]!
+  await expect(map(page)).toHaveAttribute('data-focus', 'campus')
+  await page.mouse.click(at.x, at.y)
+  await expect(map(page)).not.toHaveAttribute('data-focus', 'campus')
+})
+
+test('trees and the far jungle take no pointer events', async ({ page, errors }) => {
+  void errors
+  await page.goto('/demo')
+  await expect(map(page)).toBeVisible()
+  const bad = await page.evaluate(() => {
+    const out: string[] = []
+    for (const t of document.querySelectorAll('.iso svg [data-id^="tree-"], .iso svg [data-id^="far-jungle"]')) {
+      if (getComputedStyle(t).pointerEvents !== 'none') out.push(t.getAttribute('data-id')!)
+    }
+    return out
+  })
+  expect(bad).toEqual([])
 })

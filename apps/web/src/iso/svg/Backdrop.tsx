@@ -3,8 +3,9 @@
 // scene's own coordinates, each sized to the viewport; the ground sheet
 // (world.ts) paints the same grass over the first, and the jungle is clipped to
 // beyond the ground. Drawn with SVG patterns, so the draw list does not grow.
+import { memo } from 'react'
 import type { Cam } from '../camera'
-import { project } from '../iso'
+import { project, unproject } from '../iso'
 import type { Rect } from '../layout'
 import { hash3 } from '../jitter'
 import { C, GRASS, shade } from '../shapes'
@@ -67,14 +68,15 @@ function Layer({ id, part }: { id: string; part: 'feet' | 'crowns' }) {
   )
 }
 
-export function BackdropDefs() {
+// Memoised: it has no props and hundreds of elements, so a camera frame must not re-render it.
+export const BackdropDefs = memo(function BackdropDefs() {
   return (
     <>
       <Layer id={FEET_ID} part="feet" />
       <Layer id={JUNGLE_ID} part="crowns" />
     </>
   )
-}
+})
 
 // A rect as big as the viewport is in scene units, centred on the camera.
 const viewBox = (cam: Cam, vw: number, vh: number) => {
@@ -85,7 +87,7 @@ const viewBox = (cam: Cam, vw: number, vh: number) => {
 
 // The campus grass, under everything, wherever the camera looks.
 export function Backdrop({ cam, vw, vh }: { cam: Cam; vw: number; vh: number }) {
-  return <rect data-id="backdrop" {...viewBox(cam, vw, vh)} fill={GRASS_FILL} />
+  return <rect data-id="backdrop" pointerEvents="none" {...viewBox(cam, vw, vh)} fill={GRASS_FILL} />
 }
 
 // A tree stands on its foot and its crown rises above it, so a crown reaching
@@ -98,6 +100,16 @@ const RISE = { feet: 1.5, crowns: 4.5 }
 // The far jungle: painted just over the ground sheet, under everything on it.
 export function FarJungle({ cam, vw, vh, ground }: { cam: Cam; vw: number; vh: number; ground: Rect }) {
   const b = viewBox(cam, vw, vh)
+  // A view wholly inside the ground (with the rise of the clip) shows none of the jungle: draw nothing.
+  const inside = [0, b.width].every((dx) =>
+    [0, b.height].every((dy) =>
+      [RISE.feet, RISE.crowns].every((rise) => {
+        const w = unproject(b.x + dx, b.y + dy + rise)
+        return w.x >= ground.x0 && w.x <= ground.x1 && w.y >= ground.y0 && w.y <= ground.y1
+      }),
+    ),
+  )
+  if (inside) return null
   const outer = `M${b.x} ${b.y}h${b.width}v${b.height}h${-b.width}Z`
   const hole = (rise: number) => {
     const corner = (x: number, y: number) => {
@@ -114,8 +126,8 @@ export function FarJungle({ cam, vw, vh, ground }: { cam: Cam; vw: number; vh: n
       <clipPath id={`${CLIP_ID}-crowns`}>
         <path d={outer + hole(RISE.crowns)} clipRule="evenodd" />
       </clipPath>
-      <rect data-id={FEET_ID} {...b} fill={`url(#${FEET_ID})`} clipPath={`url(#${CLIP_ID}-feet)`} />
-      <rect data-id={JUNGLE_ID} {...b} fill={`url(#${JUNGLE_ID})`} clipPath={`url(#${CLIP_ID}-crowns)`} />
+      <rect data-id={FEET_ID} pointerEvents="none" {...b} fill={`url(#${FEET_ID})`} clipPath={`url(#${CLIP_ID}-feet)`} />
+      <rect data-id={JUNGLE_ID} pointerEvents="none" {...b} fill={`url(#${JUNGLE_ID})`} clipPath={`url(#${CLIP_ID}-crowns)`} />
     </>
   )
 }

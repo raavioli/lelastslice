@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
+import type { Catalogue } from '../catalogue'
 import { buildCampusLayout } from './layout'
+import type { Box3 } from './iso'
 import { GRASS } from './shapes'
-import { buildWorld } from './world'
+import { buildWorld, campusPart } from './world'
 
 const layout = buildCampusLayout(campusCatalogue)
 const world = buildWorld(campusCatalogue, layout, {}, campusDone)
@@ -46,6 +48,46 @@ describe('trees in the draw list', () => {
         const inside = l.at.x >= b.x - 0.5 && l.at.x <= b.x + b.w + 0.5 && l.at.y >= b.y - 0.5 && l.at.y <= b.y + b.d + 0.5
         expect(inside, `${l.id} under a tree at ${b.x},${b.y}`).toBe(false)
       }
+    }
+  })
+})
+
+describe('the tree cap, at the world level', () => {
+  it('draws at most 1200 trees (1000 scattered, a few dozen a park) however many schools there are', () => {
+    const big: Catalogue = {
+      schools: Array.from({ length: 30 }, (_, i) => ({
+        slug: `s${i}`,
+        title: `School ${i}`,
+        courses: Array.from({ length: 1 + (i % 4) }, (_, j) => ({
+          slug: `c${i}-${j}`,
+          title: `Course ${i}-${j}`,
+          seasons: [{ slug: 's1', title: 'Season 1', episodes: [{ slug: 'e1', title: 'E1' }] }],
+        })),
+      })),
+    }
+    const lay = buildCampusLayout(big)
+    const wide = lay.decor.filter((k) => k.kind === 'tree').length
+    const drawn = campusPart(big, lay).items.filter((i) => i.id.startsWith('tree-')).length
+    expect(wide, 'trees in the layout, the cap reached').toBeGreaterThanOrEqual(1000) // 1643 without the cap
+    expect(drawn).toBe(wide)
+    expect(drawn).toBeLessThanOrEqual(1200)
+  })
+})
+
+describe('label footprints', () => {
+  // A label's footprint is the box of the thing it names: the signboard, the roof's building, the civic building. No tree box may overlap it.
+  it('is clear of every tree box, and every label sits on such a box', () => {
+    const trees = layout.decor.filter((k) => k.kind === 'tree').map((k) => k.box)
+    const stands: { id: string; box: Box3 }[] = [
+      ...layout.districts.map((d) => ({ id: `${d.id}/sign`, box: d.sign })),
+      ...layout.buildings.map((b) => ({ id: b.id, box: b.box })),
+      ...layout.civics.map((c) => ({ id: c.id, box: c.box })),
+    ]
+    const touches = (a: Box3, b: Box3) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d
+    for (const l of world.labels) {
+      const on = stands.filter((i) => l.at.x >= i.box.x && l.at.x <= i.box.x + i.box.w && l.at.y >= i.box.y && l.at.y <= i.box.y + i.box.d)
+      expect(on.length, `${l.id} sits on a sign, building or civic building`).toBeGreaterThan(0)
+      for (const i of on) for (const t of trees) expect(touches(i.box, t), `${l.id}: ${i.id} under a tree at ${t.x},${t.y}`).toBe(false)
     }
   })
 })

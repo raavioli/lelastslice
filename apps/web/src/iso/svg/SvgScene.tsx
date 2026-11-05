@@ -64,7 +64,7 @@ const Item = memo(function Item({ item, name, sel, onPick }: ItemProps) {
   const chProps = item.channel !== undefined ? { 'data-ch': String(item.channel) } : {}
   if (!item.hit) {
     return (
-      <g data-id={item.id} style={style} {...chProps}>
+      <g data-id={item.id} style={item.inert ? { ...style, pointerEvents: 'none' } : style} {...chProps}>
         {shapes}
       </g>
     )

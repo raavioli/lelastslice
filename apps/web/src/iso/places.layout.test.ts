@@ -121,8 +121,10 @@ describe('the campus amenities layout', () => {
 
   // Work is counted, not timed, so a slow CI machine cannot fail it: the amenities
   // try at most AMENITY_TRIES spots each, and the A* cells they expand stay bounded.
-  // Ceilings are about twice the counts measured with seven places and districts two tiles apart (73k, 276k, 269k and 269k A* cells for 3, 12, 30 and 60 schools; with districts one tile apart they were 114k, 264k, 392k and 128k).
-  for (const [n, maxExpanded] of [[3, 150000], [12, 550000], [30, 540000], [60, 540000]] as const) {
+  // The counts are exact and deterministic, so the ceilings are the measured counts with 1.25x headroom.
+  // Measured with seven places and districts two tiles apart: 73,091, 275,509, 268,576 and 268,576 A* cells for 3, 12, 30 and 60 schools
+  // (with districts one tile apart they were 114k, 264k, 392k and 128k).
+  for (const [n, maxExpanded] of [[3, 91400], [12, 344400], [30, 335800], [60, 335800]] as const) {
     it(`does bounded work placing the amenities on ${n} schools`, { timeout: 120000 }, () => {
       buildCampusLayout(campusOf(n))
       expect(layoutWork.amenityRoutes, 'routes tried').toBeLessThanOrEqual(PLACES.length * AMENITY_TRIES)

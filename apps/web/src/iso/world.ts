@@ -332,6 +332,7 @@ function tree(x: number, y: number): DrawItem {
       circle(top.x - R * 0.3, top.y - R * 0.3, R * 0.45, shade(C.basil, -0.2), null),
     ],
     AMP.tree,
+    { inert: true },
   )
 }
 

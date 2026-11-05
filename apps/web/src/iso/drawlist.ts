@@ -56,6 +56,7 @@ export type DrawItem = {
   hit?: string // target id this item belongs to; clicking it flies there
   primary?: boolean // the one item that carries the target's accessible name
   fade?: Fade
+  inert?: boolean // scenery: takes no pointer events, so a click goes through to what lies beneath
   channel?: number // course index whose selected season this item shows
 }
 

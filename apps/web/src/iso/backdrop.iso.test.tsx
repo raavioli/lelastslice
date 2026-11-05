@@ -5,6 +5,7 @@ import { IsoCampus } from './IsoCampus'
 import { buildCampusLayout } from './layout'
 import { screenBounds } from './iso'
 import { GRASS } from './shapes'
+import { BackdropDefs } from './svg/Backdrop'
 import { patternId } from './svg/SvgScene'
 
 const VW = 390
@@ -95,5 +96,22 @@ describe('the grass backdrop behind the map', () => {
       expect(c.cy).toBeGreaterThanOrEqual(rb.y - 0.5)
       expect(c.cy).toBeLessThanOrEqual(rb.y + rb.h + 0.5)
     }
+  })
+
+  it('keeps the jungle patterns (hundreds of elements) out of the per-frame work: BackdropDefs is memoised', () => {
+    // A memo component has no props to change, so a camera frame re-renders SvgDefs but not it.
+    expect((BackdropDefs as unknown as { $$typeof: symbol }).$$typeof).toBe(Symbol.for('react.memo'))
+  })
+
+  it('draws no far jungle while the view lies wholly inside the ground, and brings it back when the view leaves it', () => {
+    const { container } = mount()
+    const svg = container.querySelector('svg')!
+    expect(svg.querySelector('[data-id="far-jungle"]')).not.toBeNull() // the portrait whole campus view shows beyond the ground
+    for (let i = 0; i < 8; i++) fireEvent.wheel(svg, { deltaY: -600, clientX: VW / 2, clientY: VH / 2 })
+    expect(svg.querySelector('[data-id="far-jungle"]')).toBeNull()
+    expect(svg.querySelector('[data-id="far-jungle-feet"]')).toBeNull()
+    expect(svg.querySelector('[data-id="backdrop"]')).not.toBeNull()
+    for (let i = 0; i < 10; i++) fireEvent.wheel(svg, { deltaY: 600, clientX: VW / 2, clientY: VH / 2 })
+    expect(svg.querySelector('[data-id="far-jungle"]')).not.toBeNull()
   })
 })
