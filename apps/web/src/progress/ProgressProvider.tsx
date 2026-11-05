@@ -6,7 +6,7 @@
 // Only an explicit sign out clears the device: AuthContext also says "out"
 // when /api/me fails for a moment or the session expires, and neither may
 // wipe unpushed progress.
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { createProgressStore, type ProgressStore, type Snapshot } from './store'
 import { lastSyncAndClear } from './signOut'
@@ -59,10 +59,19 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const loaded = useSyncExternalStore(store.subscribe, store.isLoaded)
   const ready = progressReady(state.status === 'in' ? { status: 'in', userId: state.me.id } : { status: state.status }, owner, loaded)
 
+  // False once the provider is unmounted: a sync still in flight then sends nothing more.
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
   const runner = useMemo(
     () =>
       createSyncRunner(
-        (u) => syncForUser(store, u),
+        (u) => syncForUser(store, u, undefined, { alive: () => mounted.current }),
         (e) => {
           // The cookie and our idea of who is signed in disagree: ask again.
           if (e instanceof StaleSessionError) void refresh()

@@ -50,9 +50,14 @@ async function answer(res: Response, what: string, userId: string): Promise<unkn
  * A failed push does not stop the pull; it is reported at the end and the
  * rows stay pending. A 400 that names a row gives up that row only.
  */
-export async function syncForUser(store: ProgressStore, userId: string, post: Post = defaultPost, opts: { pageSize?: number; whoami?: WhoAmI } = {}): Promise<void> {
+export async function syncForUser(store: ProgressStore, userId: string, post: Post = defaultPost, opts: { pageSize?: number; whoami?: WhoAmI; alive?: () => boolean } = {}): Promise<void> {
   const me = await (opts.whoami ?? getMe)()
   if (!me || me.id !== userId) throw new StaleSessionError('the cookie does not belong to the expected account')
+  // A run still going after its owner (the provider) is gone must not send anything: its request would land on whatever replaced it.
+  const send: Post = (path, body) => {
+    if (opts.alive && !opts.alive()) throw new Error('sync abandoned: its owner has gone away')
+    return post(path, body)
+  }
   await store.adoptUser(userId)
   const deviceId = await store.deviceId(userId)
 
@@ -66,7 +71,7 @@ export async function syncForUser(store: ProgressStore, userId: string, post: Po
   async function pushBatch(batch: ProgressRow[]): Promise<void> {
     let rows = batch
     while (rows.length > 0) {
-      const res = await post('/api/sync/push', {
+      const res = await send('/api/sync/push', {
         deviceId,
         expectUser: userId,
         platform: 'web',
@@ -105,7 +110,7 @@ export async function syncForUser(store: ProgressStore, userId: string, post: Po
   }
 
   for (;;) {
-    const body = (await answer(await post('/api/sync/pull', { deviceId, expectUser: userId, after: await store.cursor(), limit: opts.pageSize ?? 200 }), 'Progress pull', userId)) as PullBody
+    const body = (await answer(await send('/api/sync/pull', { deviceId, expectUser: userId, after: await store.cursor(), limit: opts.pageSize ?? 200 }), 'Progress pull', userId)) as PullBody
     const rows = body.changes.flatMap((c) =>
       c.entity === ENTITY && typeof c.key?.courseSlug === 'string' && typeof c.key.episodeSlug === 'string' ? [{ course: c.key.courseSlug, episode: c.key.episodeSlug, times: timesOf(c.row) }] : [],
     )
