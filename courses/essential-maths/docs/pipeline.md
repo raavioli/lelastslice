@@ -26,7 +26,9 @@ The spine, `math-for-llms`, is for structure only. Take no fact from it.
    folder outside the repo and search them on disk; read only the
    matching passages. Note the edition and section seen.
 3. Compute every number in `python3` and keep the exact output,
-   including what each code listing prints.
+   including what each code listing prints. Where a source's sentence is
+   looser than the arithmetic, state the computed version and cite the
+   source only for what it does support.
 4. Write `ticket.json`: one fact per claim, in our own words, each with
    its source ids. Add the sources to `course.json`.
 
@@ -62,10 +64,19 @@ pnpm -r test
 pnpm exec markdownlint-cli2 "courses/essential-maths/docs/pipeline.md"
 ```
 
+A fresh worktree has no `node_modules`; run
+`pnpm install --frozen-lockfile --offline` first.
+
 Run a negative control first: break one fact id in a scratch copy and
-see the validator fail. If the course's catalogue entry changes, the
-server test `real_catalogue_is_served_exactly` in `server/tests/api.rs`
-changes with it; it needs Postgres and `DATABASE_URL` to run.
+see the validator fail. A new episode changes the course's catalogue
+entry, so update the server test `real_catalogue_is_served_exactly` in
+`server/tests/api.rs` before `course.json`, and see it fail; it needs
+Postgres and `DATABASE_URL` to run.
+
+Also scan the JSON with a short script: every string ASCII, and no
+hyphen joining two words outside code, ids and quoted titles. Plant one
+of each in a scratch copy and see the scan fire. Run each code listing
+straight from the JSON and compare its output with the text.
 
 ## 6. Hand over
 

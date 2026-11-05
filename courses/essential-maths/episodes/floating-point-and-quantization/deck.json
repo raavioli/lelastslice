@@ -1,0 +1,113 @@
+{
+  "cards": [
+    {
+      "id": "card-bit",
+      "kind": "what",
+      "front": "What is a bit, and how many patterns do 8 bits have?",
+      "back": "One digit of a number written in binary, 0 or 1. k bits have 2^k patterns, so 8 bits have 2^8 = 256.",
+      "facts": [
+        "bits-and-powers-of-two"
+      ]
+    },
+    {
+      "id": "card-float-parts",
+      "kind": "what",
+      "front": "What three parts make up a floating point number?",
+      "back": "A sign; a significand, the significant bits that carry the value (also called the mantissa); and an exponent, the whole number e in 2^e, which places the binary point (the decimal point's twin in base 2).",
+      "facts": [
+        "float-layout"
+      ]
+    },
+    {
+      "id": "card-formats",
+      "kind": "what",
+      "front": "How many significant bits do the 32 bit fp32 and the 16 bit fp16 and bf16 keep, counting the hidden bit (the leading 1, which is never stored)?",
+      "back": "24, 11 and 8. fp32 and bf16 both have 8 exponent bits; fp16 has 5.",
+      "facts": [
+        "three-formats"
+      ]
+    },
+    {
+      "id": "card-epsilon",
+      "kind": "what",
+      "front": "What is machine epsilon, and what is it for bf16?",
+      "back": "The gap between 1 and the next larger number the format can store. For bf16 it is 2^-7 = 1/128 = 0.0078125; for fp16, 2^-10; for fp32, 2^-23.",
+      "facts": [
+        "machine-epsilon"
+      ]
+    },
+    {
+      "id": "card-pinch",
+      "kind": "why",
+      "front": "Why does 1 + 0.001 come out as exactly 1 in bf16?",
+      "back": "Just above 1, bf16 steps by 2^-7 = 0.0078125. 0.001 is less than half a step, 0.00390625, so rounding to the nearest step gives 1.",
+      "facts": [
+        "pinch-rounds-away"
+      ]
+    },
+    {
+      "id": "card-ties",
+      "kind": "what",
+      "front": "Rounding to nearest, where does a tie go, a value exactly halfway between two neighbours?",
+      "back": "To the neighbour whose last digit is even: round to nearest even.",
+      "facts": [
+        "round-to-nearest-even"
+      ]
+    },
+    {
+      "id": "card-overflow-underflow",
+      "kind": "what",
+      "front": "What are overflow and underflow?",
+      "back": "Overflow: a result too large for the format; fp16's largest is 65,504, and IEEE 754 arithmetic (the standard behind fp32 and fp16) turns a result that rounds past it into infinity. Underflow, as in episode 1.1: a result so close to zero that it rounds to 0; in fp16, 1e-8 (10^-8) becomes 0.0.",
+      "facts": [
+        "overflow",
+        "underflow",
+        "format-ranges"
+      ]
+    },
+    {
+      "id": "card-absmax",
+      "kind": "what",
+      "front": "How does absmax int8 quantization store a number x, and how far off can the read back value be?",
+      "back": "Scale factor s (a multiplier) = (largest absolute value, the size without the sign) / 127; store the whole number q = round(x / s); read back s times q. The read back value is off by at most s / 2.",
+      "facts": [
+        "absmax-quantization",
+        "quantization-error"
+      ]
+    },
+    {
+      "id": "card-absmax-order",
+      "kind": "order",
+      "front": "Put absmax quantization of one block in order.",
+      "steps": [
+        "Find the block's largest absolute value (size without the sign)",
+        "Divide it by 127 to get the scale factor s",
+        "Divide each number by s and round to the nearest whole number",
+        "Store the whole numbers and s",
+        "Read back by multiplying each whole number by s"
+      ],
+      "facts": [
+        "absmax-quantization"
+      ]
+    },
+    {
+      "id": "card-spot-shared-scale",
+      "kind": "spot-the-mistake",
+      "front": "A cook quantizes a tray of tiny weights (numbers training updates at every step), 0.127, -0.0523, 0.0034 and -0.0008, to int8 with one absmax scale factor shared with a tray holding 12.7. What goes wrong?",
+      "back": "The 12.7 sets the scale factor at 0.1, so 0.0034 and -0.0008 round to 0 and the others to 0.1 and -0.1. Give each tray, or group, its own scale factor: then the step is 0.001 and no error passes 0.0004.",
+      "facts": [
+        "tray-example",
+        "outliers-and-blocks"
+      ]
+    },
+    {
+      "id": "card-block-cost",
+      "kind": "why",
+      "front": "int8 weights get one 32 bit scale factor per block of B weights. Why can tiny blocks save nothing?",
+      "back": "Each weight costs 8 bits plus its share of the scale factor, 32/B bits. Blocks of 4: 8 + 8 = 16 bits per weight, as much as bf16. Blocks of 64: 8.5 bits.",
+      "facts": [
+        "storage-cost"
+      ]
+    }
+  ]
+}

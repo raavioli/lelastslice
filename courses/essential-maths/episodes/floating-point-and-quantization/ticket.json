@@ -1,0 +1,185 @@
+{
+  "facts": [
+    {
+      "id": "bits-and-powers-of-two",
+      "statement": "A bit is one digit of a number written in binary, 0 or 1: Python's int.bit_length() returns the number of bits needed to represent an integer in binary, 6 for 37, which is 100101 in binary. Goldberg, section \"Floating-point Formats\", counts 2^k - 1 usable exponents in a k bit field once one value is reserved, so a k bit field has 2^k patterns, and 8 bits give 2^8 = 256. A power of two with a whole number exponent is repeated multiplying, 2^3 = 2 times 2 times 2 = 8, and a negative power divides: 2^-n = 1 / 2^n, so 2^-7 = 1/128 = 0.0078125.",
+      "sources": [
+        "python-stdtypes",
+        "goldberg-1991",
+        "dlmf-4-2"
+      ]
+    },
+    {
+      "id": "float-layout",
+      "statement": "A floating point number is stored as a sign, a fixed count of significant digits and an exponent: Goldberg writes it as plus or minus d.dd...d times beta^e, calls d.dd...d the significand, with p digits (the precision), and beta the base. Computers use base 2, so the digits are bits, and the exponent is the whole number e in 2^e, which sets where the binary point sits. The significand is kept normalized, its first digit not zero, so in base 2 that first bit is always 1 and is not stored: Goldberg calls it the hidden bit. Mixed Precision Training and A Study of BFLOAT16 call the significand the mantissa. Their bit counts, such as FP16's 10 mantissa bits (Mixed Precision Training, section 3.1) and BFLOAT16's 7 (A Study of BFLOAT16, Table 1), leave out the hidden bit, though A Study of BFLOAT16, section 3, also speaks of 8 bits of mantissa, counting it.",
+      "sources": [
+        "goldberg-1991",
+        "mixed-precision-training",
+        "bfloat16-study"
+      ]
+    },
+    {
+      "id": "three-formats",
+      "statement": "IEEE single precision, fp32, uses 32 bits: 1 sign bit, 8 exponent bits and 23 significand bits, plus the hidden bit, so p = 24 (Goldberg, section Base; TABLE D-1 in section Precision). The IEEE 754 binary16 half precision format, fp16, added in the standard's 2008 revision, has a sign bit, a 5 bit exponent and 11 bits of precision with 10 stored, 16 bits in all (Python struct documentation). bfloat16, bf16, splits its 16 bits as 1 sign, 8 exponent and 7 mantissa bits, keeping fp32's 8 exponent bits (A Study of BFLOAT16, Table 1), so it has 8 significant bits counting the hidden one.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct",
+        "bfloat16-study"
+      ]
+    },
+    {
+      "id": "most-numbers-are-rounded",
+      "statement": "Most decimal fractions cannot be stored exactly in binary: 0.1 lies strictly between two binary floating point numbers, and Python stores the nearest number of the form J/2**N with J a whole number of exactly 53 bits, 7205759403792794 / 2 ** 56, which is close to 0.1 but not equal to it (Python tutorial, section 15.1, \"Representation Error\"). Numbers such as 1, 0.5 and 0.25, sums of powers of two that fit in the format, are stored exactly. Checked in python3 with exact fractions.",
+      "sources": [
+        "goldberg-1991",
+        "python-float-tutorial"
+      ]
+    },
+    {
+      "id": "gap-grows-with-size",
+      "statement": "In the normal range, with p significant bits, the numbers from 2^e up to 2^(e + 1) are evenly spaced, 2^(e - p + 1) apart, and the gap doubles at each power of two. In bf16 (p = 8) the gap after 1 is 2^-7 = 0.0078125 and the gap after 2 is 2^-6 = 0.015625. Computed in python3 with exact fractions and checked by rounding through the bf16 bit pattern.",
+      "sources": [
+        "goldberg-1991",
+        "bfloat16-study"
+      ]
+    },
+    {
+      "id": "machine-epsilon",
+      "statement": "Here, machine epsilon is the gap between 1 and the next larger number a format can store, as Python's sys.float_info.epsilon defines it: the difference between 1.0 and the least value greater than 1.0 that is representable as a float. For Python's float that is 2^-52, computed in python3. With p significant bits it is 2^-(p - 1): 2^-23, about 1.19e-7, for fp32; 2^-10 = 0.0009765625 for fp16; 2^-7 = 0.0078125 for bf16. Computed in python3. Goldberg uses the same name for half that gap, epsilon = (beta/2)beta^-p, which is 2^-24 for fp32: the most that rounding to the nearest number can be off, relative to the number.",
+      "sources": [
+        "python-sys",
+        "goldberg-1991",
+        "python-struct",
+        "bfloat16-study"
+      ]
+    },
+    {
+      "id": "round-to-nearest-even",
+      "statement": "The IEEE standard requires addition, subtraction, multiplication and division to be exactly rounded: computed exactly, then rounded to the nearest floating point number, with a halfway case sent to the neighbour whose last digit is even (Goldberg, sections Exactly Rounded Operations and Operations; Goldberg's example: 12.5 rounds to 12). A Study of BFLOAT16 converts fp32 to bf16 with this RNE, round to nearest even, rule. Python's round() breaks ties the same way: round(0.5) is 0 and round(1.5) is 2.",
+      "sources": [
+        "goldberg-1991",
+        "bfloat16-study",
+        "python-round"
+      ]
+    },
+    {
+      "id": "rounding-error-bound",
+      "statement": "Rounding error is the difference between a number and the value stored for it. Rounding to the nearest value, it is at most half the gap there, so for a number in the normal range the relative error is at most half the machine epsilon (2^-p): Goldberg's bound epsilon. For bf16 that is 2^-8, about 0.39 percent; for fp32, 2^-24, about 6e-8.",
+      "sources": [
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "pinch-rounds-away",
+      "statement": "In bf16, 1 + 0.001 rounds to exactly 1: the two bf16 numbers around 1.001 are 1 and 1 + 2^-7 = 1.0078125, and 0.001 is less than half the gap (2^-8 = 0.00390625), so the nearest is 1. In fp16 the same sum rounds to 1 + 2^-10 = 1.0009765625, and in fp32 to about 1.0010000467. Computed in python3 with exact fractions, with struct for fp16 and fp32, and with a bf16 rounding of the fp32 bit pattern.",
+      "sources": [
+        "bfloat16-study",
+        "python-struct",
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "thousand-pinches",
+      "statement": "Starting from 1 and adding 0.001 a thousand times, rounding the running total after each step: in bf16 every step rounds back to 1, so the total ends at 1.0; in fp32 it ends at about 2.00005, close to the true 2. Computed in python3 with the same bf16 and fp32 rounding.",
+      "sources": [
+        "bfloat16-study",
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "format-ranges",
+      "statement": "Largest finite values and smallest normal values (the smallest at full precision): fp32, (2 - 2^-23) times 2^127, about 3.4e38, and 2^-126, about 1.18e-38; fp16, 65,504 and 2^-14, about 6.1e-5; bf16, (2 - 2^-7) times 2^127, about 3.39e38, and 2^-126, about 1.18e-38. Computed in python3. A Study of BFLOAT16, Table 1, prints these as 3.40e38, 6.55e4 and 3.38e38, and 1.17e-38, 6.10e-5 and 1.17e-38, where rounding to three digits would give 3.39e38 and 1.18e-38; Mixed Precision Training, section 3.2, gives 65,504 as the largest FP16 value; Goldberg's TABLE D-1 gives fp32 exponents from -126 to +127.",
+      "sources": [
+        "bfloat16-study",
+        "mixed-precision-training",
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "overflow",
+      "statement": "Overflow is a result too large in magnitude for the format. In IEEE arithmetic an overflowed result becomes infinity rather than the largest number (Goldberg, section Infinity), and Mixed Precision Training, section 3.2, warns that overflows give infinities and NaNs (not a number) in the gradients. In fp16, rounding to nearest sends any value from 65,520 up past 65,504 to infinity. Python's struct refuses instead: struct.pack('e', 70000.0) raises OverflowError, float too large to pack with e format. Checked in python3.",
+      "sources": [
+        "goldberg-1991",
+        "mixed-precision-training",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "underflow",
+      "statement": "Underflow, in the sense of Deep Learning, section 4.1, as in episode 1.1, is the rounding error in which numbers near zero are rounded to zero. In fp16 that happens at or below 2^-25, about 2.98e-8: 1e-8 stored as fp16 is 0.0, while bf16, with fp32's exponent range, stores it as about 1.0012e-8. On the way down, below the smallest normal value (about 6.1e-5 in fp16), IEEE formats already keep fewer significant bits (denormalized numbers, also called subnormal; Goldberg, section \"Denormalized Numbers\", calls this gradual underflow), and fp16's smallest positive value is 2^-24, about 5.96e-8. Computed in python3 with struct and the bf16 rounding.",
+      "sources": [
+        "dl-ch4",
+        "goldberg-1991",
+        "bfloat16-study",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "updates-round-away",
+      "statement": "Mixed Precision Training, section 3.1, keeps an FP32 master copy of the weights, which training updates with the weight gradient at each optimizer step, and gives as one reason that an update added to a weight much larger than itself can round away to nothing in FP16. Adding a positive update of 2^-11 (1/2048) or less to an fp16 weight of 1 leaves exactly 1, because the update is at most half the gap above 1. Checked in python3.",
+      "sources": [
+        "mixed-precision-training"
+      ]
+    },
+    {
+      "id": "int8",
+      "statement": "int8 stores a whole number in 8 bits, from -128 to 127: 256 values. Python's struct format 'b', a signed char of 1 byte, accepts -128 and 127 and refuses 128 with the error byte format requires -128 <= number <= 127. Checked in python3. The absmax quantizers of LLM.int8() and QLoRA use only -127 to 127; it follows from that range, as our own observation rather than the papers', that the largest size is the same on both sides of zero.",
+      "sources": [
+        "python-struct",
+        "llm-int8",
+        "qlora"
+      ]
+    },
+    {
+      "id": "affine-quantizer",
+      "statement": "Jacob and colleagues, section 2.1, equation (1), map an integer q to a real number r by r = S(q - Z), with S, which they call the scale (this episode's scale factor), a positive real number and Z, which they call the zero point, the integer that stands for the real value 0. For 8 bit quantization q is an 8 bit integer. Their scheme uses one S and one Z for a whole array of weights or activations.",
+      "sources": [
+        "jacob-quantization"
+      ]
+    },
+    {
+      "id": "absmax-quantization",
+      "statement": "Absmax quantization, LLM.int8() section 2.1 and QLoRA section 2 equations (1) and (2), multiplies the inputs by 127 divided by their largest absolute value and rounds to the nearest integer, so the largest lands on 127 or -127; dequantizing divides by the same constant. Put another way: the scale factor is s = (largest absolute value) / 127, the stored integer is q = round(x / s), and s times q is the value read back. This is Jacob's r = S(q - Z) with Z = 0. QLoRA writes the constant as c = 127 / absmax, the reciprocal of this s.",
+      "sources": [
+        "llm-int8",
+        "qlora",
+        "jacob-quantization"
+      ]
+    },
+    {
+      "id": "quantization-error",
+      "statement": "Since q is x / s rounded to the nearest whole number, the value read back, s times q, is off from x by at most s / 2, half a step, for every x within the scale factor's range. A bigger scale factor means bigger steps and larger rounding error. Derived from the absmax formula and checked in python3.",
+      "sources": [
+        "qlora",
+        "jacob-quantization"
+      ]
+    },
+    {
+      "id": "outliers-and-blocks",
+      "statement": "With one scaling constant for a whole tensor, a single outlier, one value far larger than the rest, can reduce the quantization precision of all the other values (LLM.int8(), section 3). A common fix is to chunk the tensor into blocks, each quantized independently with its own constant, so an outlier's effect stays in its own block (LLM.int8(), section 3; QLoRA, section 2, \"Block-wise k-bit Quantization\"). LLM.int8() itself goes further and keeps the outlier feature dimensions, about 0.1 percent, in 16 bit. This episode calls the same idea group wise quantization, as the outline does, and names block wise as the other term.",
+      "sources": [
+        "llm-int8",
+        "qlora"
+      ]
+    },
+    {
+      "id": "tray-example",
+      "statement": "Worked example with invented numbers. Tray A holds 0.127, -0.0523, 0.0034 and -0.0008; tray B holds 12.7, 0.31, -4.2 and 0.06. One shared absmax scale factor, 12.7 / 127 = 0.1, turns tray A into q = 1, -1, 0, 0, read back as 0.1, -0.1, 0 and 0: two of its four values rounded flat to zero, the largest error 0.0477. Tray A's own scale factor, 0.127 / 127 = 0.001, gives q = 127, -52, 3, -1, read back as 0.127, -0.052, 0.003 and -0.001, the largest error 0.0004, within half a step, 0.0005. Halving the shared scale factor to 0.05 still rounds 0.0034 and -0.0008 to 0 (q = 3, -1, 0, 0), and would put 12.7 at 254, outside int8; storing 0.1 in fp16, as 0.0999755859375, leaves q = 1, -1, 0, 0. No value sits on a rounding tie. Computed in python3 with exact fractions and with floats.",
+      "sources": [
+        "llm-int8",
+        "qlora"
+      ]
+    },
+    {
+      "id": "storage-cost",
+      "statement": "Storage per weight: fp32 takes 32 bits (4 bytes), fp16 and bf16 take 16 bits (2 bytes), int8 takes 8 bits plus its share of the scale factors. With one 32 bit scale factor per block of B weights, that is 8 + 32/B bits per weight. QLoRA, section 3, \"Double Quantization\", counts the same overhead: 32 bit constants with a blocksize of 64 add 32/64 = 0.5 bits per parameter. So int8 in blocks of 64 takes 8.5 bits per weight, about 53 percent of bf16's 16 bits; in blocks of 4 it takes 16 bits and saves nothing. One billion weights: 2,000,000,000 bytes in bf16, 1,062,500,000 bytes in int8 with blocks of 64. This counts the stored weights only. Computed in python3.",
+      "sources": [
+        "qlora",
+        "goldberg-1991",
+        "bfloat16-study",
+        "python-struct"
+      ]
+    }
+  ]
+}

@@ -116,7 +116,9 @@ async fn real_catalogue_is_served_exactly() {
             "seasons": [
                 {"slug": "season-1", "title": "The Pantry Scales", "episodes": [
                     {"slug": "logs-turn-products-into-sums",
-                     "title": "The Order Book That Ran Out of Zeros"}
+                     "title": "The Order Book That Ran Out of Zeros"},
+                    {"slug": "floating-point-and-quantization",
+                     "title": "The Scale That Rounded the Salt to Nothing"}
                 ]}
             ]
         }]

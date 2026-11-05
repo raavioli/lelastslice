@@ -96,14 +96,14 @@ computer stores a number at all.
 
 - **Slug:** `floating-point-and-quantization`
 - **Idea:** a computer stores a number with a fixed count of significant
-  bits, so every value is rounded; fewer bits save memory at the price of
+  bits, so most values are rounded; fewer bits save memory at the price of
   more rounding, which is all quantization is.
 - **Kitchen move:** the space saver from Module 0 swaps the kitchen's fine
   scale for a cheap coarse one to fit more ovens in the room. In bf16 a pinch
   of 0.001 added to 1 rounds straight back to 1, because the gap after 1 is
-  `2^-7`. Going down to int8, each tray gets its own scale factor, as group
-  wise quantization does, so one huge weight on another tray cannot round a
-  tray of small ones flat.
+  `2^-7` and 0.001 is less than half of it. Going down to int8, each tray
+  gets its own scale factor, as group wise quantization does, so one huge
+  weight on another tray cannot round a tray of small ones flat.
 - **Concepts:** `floating-point-number`, `rounding-error`, `machine-epsilon`,
   `overflow-and-underflow`, `low-precision-format`, `quantization`
 - **Prerequisites:** none.
@@ -116,12 +116,20 @@ computer stores a number at all.
     5); `15-Math-for-LLMs/11-Quantization-and-Distillation` (section 2, the
     affine quantizer only).
   - Primary: Goldberg, "What Every Computer Scientist Should Know About
-    Floating-Point Arithmetic", ACM Computing Surveys 23(1):5 to 48, 1991;
-    IEEE Std 754-2019, Standard for Floating-Point Arithmetic; Micikevicius
-    et al., "Mixed Precision Training", arXiv:1710.03740; Jacob et al.,
-    "Quantization and Training of Neural Networks for Efficient
-    Integer-Arithmetic-Only Inference", arXiv:1712.05877; Dettmers et al.,
-    "LLM.int8()", arXiv:2208.07339.
+    Floating-Point Arithmetic", ACM Computing Surveys 23(1):5 to 48, 1991
+    (read in Oracle's edited reprint); Micikevicius et al., "Mixed Precision
+    Training", arXiv:1710.03740; Kalamkar et al., "A Study of BFLOAT16 for
+    Deep Learning Training", arXiv:1905.12322; Jacob et al., "Quantization
+    and Training of Neural Networks for Efficient Integer-Arithmetic-Only
+    Inference", arXiv:1712.05877; Dettmers et al., "LLM.int8(): 8-bit Matrix
+    Multiplication for Transformers at Scale", arXiv:2208.07339; Dettmers et
+    al., "QLoRA: Efficient Finetuning of Quantized LLMs", arXiv:2305.14314;
+    Goodfellow, Bengio and Courville, Deep Learning, section 4.1 (underflow);
+    NIST DLMF, section 4.2 (powers); the Python 3 documentation: the
+    floating point tutorial, `sys.float_info`, `struct`, `round()` and
+    `int.bit_length()`.
+  - IEEE Std 754-2019 itself is paywalled and was not opened, so it is not
+    cited; its rules come through Goldberg and the Python documentation.
 
 ## Season 2: The Prep Table
 

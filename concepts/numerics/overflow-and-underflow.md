@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Overflow and underflow
-description: "Overflow: a result too large in magnitude for the format, which becomes infinity by default. Underflow: a nonzero result too small to hold at full precision, which loses digits or becomes zero."
+description: "Overflow: a result too large in magnitude for the format, which becomes infinity by default. Underflow: a result so close to zero that it rounds to exactly zero; just above that, below the smallest normal number, results keep fewer significant bits."
 trust_tier: unverified
 status: current
 relations:
@@ -17,5 +17,6 @@ the one line definition from the course concept list, kept so the concept
 can be found; it is not the finished text.
 
 Overflow: a result too large in magnitude for the format, which becomes infinity
-by default. Underflow: a nonzero result too small to hold at full precision,
-which loses digits or becomes zero.
+by default. Underflow: a result so close to zero that it rounds to exactly zero;
+just above that, below the smallest normal number, results keep fewer
+significant bits.

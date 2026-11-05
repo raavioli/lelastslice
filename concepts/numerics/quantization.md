@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Quantization
-description: "Storing values as low precision integers plus a scale `s` and sometimes a zero point `z`, so a stored integer `q` stands for about `s * (q - z)`; a coarser grid means larger rounding error."
+description: "Storing values as low precision integers plus a scale factor `s` and sometimes a zero point `z`, so a stored integer `q` stands for about `s * (q - z)`; a coarser grid means larger rounding error."
 trust_tier: unverified
 status: current
 relations:
@@ -17,6 +17,6 @@ Placeholder: this concept has no written explanation yet. The line below is
 the one line definition from the course concept list, kept so the concept
 can be found; it is not the finished text.
 
-Storing values as low precision integers plus a scale `s` and sometimes a zero
-point `z`, so a stored integer `q` stands for about `s * (q - z)`; a coarser
-grid means larger rounding error.
+Storing values as low precision integers plus a scale factor `s` and sometimes a
+zero point `z`, so a stored integer `q` stands for about `s * (q - z)`; a
+coarser grid means larger rounding error.
