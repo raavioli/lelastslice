@@ -2,7 +2,9 @@
 // camera move re-renders nothing here and a channel switch or a new selection
 // re-renders only the items that changed.
 import { memo, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
-import type { DrawItem, Paint, Shape, Stroke } from '../drawlist'
+import { patternId, type DrawItem, type Paint, type Shape, type Stroke } from '../drawlist'
+import { GRASS } from '../shapes'
+import { BackdropDefs } from './Backdrop'
 
 const n3 = (v: number) => Math.round(v * 1000) / 1000
 const pointsOf = (pts: number[]) => {
@@ -11,9 +13,7 @@ const pointsOf = (pts: number[]) => {
   return s
 }
 
-export function patternId(p: Exclude<Paint, string>): string {
-  return `pat-${p.pattern}-${p.a.slice(1)}-${p.b.slice(1)}-${String(p.cell).replace('.', '_')}`
-}
+export { patternId }
 const fillOf = (p: Paint | null) => (p === null ? 'none' : typeof p === 'string' ? p : `url(#${patternId(p)})`)
 
 function strokeProps(s: Stroke | null) {
@@ -117,7 +117,8 @@ export const SvgScene = memo(function SvgScene({
 
 // Patterns used by the draw list, and the hatch, which stays a fixed screen density.
 export function SvgDefs({ items, s }: { items: DrawItem[]; s: number }) {
-  const seen = new Map<string, Exclude<Paint, string>>()
+  // The backdrop paints the grass whether or not the draw list holds the ground.
+  const seen = new Map<string, Exclude<Paint, string>>([[patternId(GRASS), GRASS]])
   for (const it of items) {
     for (const sh of it.shapes) if (sh.kind === 'poly' && sh.fill && typeof sh.fill !== 'string') seen.set(patternId(sh.fill), sh.fill)
   }
@@ -127,6 +128,7 @@ export function SvgDefs({ items, s }: { items: DrawItem[]; s: number }) {
       <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform={`scale(${n3(1 / s)}) rotate(40)`}>
         <line x1="0" y1="0" x2="0" y2="6" stroke="#2b2b2b" strokeWidth="1" opacity="0.32" />
       </pattern>
+      <BackdropDefs />
       {[...seen].map(([id, p]) =>
         p.pattern === 'checker' ? (
           <pattern key={id} id={id} patternUnits="userSpaceOnUse" width={2 * p.cell} height={2 * p.cell} patternTransform={iso}>

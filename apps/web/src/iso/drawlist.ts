@@ -12,6 +12,11 @@ export type Paint =
   | string
   | { pattern: 'checker' | 'grid'; a: string; b: string; cell: number }
 
+// The id a pattern paint gets in the SVG defs.
+export function patternId(p: Exclude<Paint, string>): string {
+  return `pat-${p.pattern}-${p.a.slice(1)}-${p.b.slice(1)}-${String(p.cell).replace('.', '_')}`
+}
+
 export type Stroke = {
   color: string
   width: number

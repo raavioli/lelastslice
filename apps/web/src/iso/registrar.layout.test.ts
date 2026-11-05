@@ -63,7 +63,7 @@ describe('the Registrar layout', () => {
 
       it('stands apart from every school district and inside the ground', () => {
         const r = rectOf(reg.box)
-        for (const d of lay.districts) expect(gap(r, d.rect), d.id).toBeGreaterThanOrEqual(8)
+        for (const d of lay.districts) expect(gap(r, d.rect), d.id).toBeGreaterThanOrEqual(16)
         const g = lay.ground
         expect(r.x0 >= g.x0 && r.y0 >= g.y0 && r.x1 <= g.x1 && r.y1 <= g.y1).toBe(true)
       })
@@ -96,10 +96,10 @@ describe('the Registrar layout', () => {
       })
 
       it('sits near the plaza while few schools crowd it', () => {
-        // Within seven tiles of the plaza, clear of the districts by a tile. With
+        // Within nine tiles of the plaza, clear of the districts by two tiles. With
         // four or more schools every side holds a district, and a straight walkway
         // to the plaza can only reach the office from beyond them.
-        if (cat.schools.length <= 3) expect(gap(rectOf(reg.box), lay.plaza)).toBeLessThanOrEqual(56)
+        if (cat.schools.length <= 3) expect(gap(rectOf(reg.box), lay.plaza)).toBeLessThanOrEqual(72)
       })
     })
   }
