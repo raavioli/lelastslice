@@ -26,7 +26,7 @@ export type Target = {
   announce?: string // said when a coming soon target is picked
   // Clicking this opens a floating window: the Notes (with the TA panel focused for the cubicle) or the Course window.
   opens?: { window: 'notes' | 'course'; ta?: boolean }
-  visit?: string // once the camera arrives, the app opens this route (the Registrar, a desk folder's episode page)
+  visit?: string // once the camera arrives, the app opens this route (the Registrar, a desk folder's part in the Episode window)
 }
 
 export type Label = {

@@ -3,43 +3,87 @@
 Status: spec for slice 3 of `docs/architecture.md`, "Lecture, handout and
 deck pages", 2026-11-05. The founder asked for it so that every new episode
 can be reviewed in the app exactly as a learner sees it, with a preview of
-every draft.
+every draft. Revised the same day: the three pages open in a floating
+window over the campus instead of as full pages (founder decision,
+restated 2026-11-05); see "Windows over the campus".
 
 ## Goal
 
 Each episode has three pages, read from the server: the lecture, the
 handout (shown as "Cheat sheet", the name the Course window already uses)
-and the deck ("Flash cards"). Each page records its part of the learner's
-progress through the synced progress store that exists today
-(`docs/specs/synced-progress.md`).
+and the deck ("Flash cards"), shown in the Episode window. Each page
+records its part of the learner's progress through the synced progress
+store that exists today (`docs/specs/synced-progress.md`).
 
-## Pages, not windows
+## Windows over the campus
 
-The campus opens everything else in floating windows: Registration, Notes,
-Course and the places. The episode pages are full pages at their own
-address instead, for four reasons.
+The campus opens everything in floating windows: Registration, Notes,
+Course, the places, and the episodes. An episode opens in the Episode
+window over the campus (founder decision, 2026-11-05: links on the campus
+open as windows that can be moved, resized, minimised and maximised), so a
+learner can read the lecture with Notes and the TA beside it.
 
-1. The architecture asks for "plain web pages that work on a phone and a
-   laptop". A lecture is long reading with two tracks side by side; a
-   floating window starts at a fraction of the screen and has to be
-   maximised first.
-2. The handout must print to one sheet. A print of a page holds that page
-   alone; a print of a window holds the campus around it unless every
-   other layer is hidden for print.
-3. A page has an address a learner can bookmark, share and open in a new
-   tab, and the Tauri shells use the same router.
-4. The deck takes Space, Enter and the arrow keys. In a window those keys
-   compete with the window manager's own (Escape closes the front window,
-   Alt with the arrows moves it).
+One window shows one episode, with its Lecture, Cheat sheet and Flash cards
+as tabs: the "Episode pages" links under the title, the current one marked
+`aria-current="page"`. Not a window per part, because:
 
-What it costs: leaving the campus unmounts it, so coming back starts the
-camera at the campus view. The windows themselves come back as they were,
-because the window manager keeps its state in `localStorage`, and the
-pages link back to the course address, which reopens the Course window.
+1. Reading with Notes beside it is two windows. A window per part would
+   make it four, with F6 cycling through all of them, and the phone's tab
+   bar would carry three tabs for one episode.
+2. The window manager keeps one window of each kind, like the Course
+   window, which shows one course, and the Place window, which shows one
+   place. Opening another episode shows it in the same window.
+3. The three parts of an episode keep one place and one size: moving from
+   the lecture to its cheat sheet does not open a new window somewhere
+   else.
+
+What it costs: the lecture and its cheat sheet cannot be seen at once.
+
+The four reasons the episodes were full pages before, and how the window
+keeps each:
+
+1. Long reading. The Episode window opens large: at the left of the
+   campus, the full height of the space under the header, and 62% of its
+   width, but no less than 720 px (or the whole width less a margin, where
+   that is narrower) and no more than 1200 px, so it grows smoothly with
+   the space. Until the learner moves or resizes it, it keeps to that
+   place as the space changes size, and after a reload too: the window
+   manager saves that it is still where it opened, so a reload at another
+   width fills the new space. Its Maximise button gives the whole space.
+   A window opened for the first time while the Episode window is open,
+   not minimised and not maximised, opens beside it on the right when
+   there is room for it (at least the smallest window, 280 px), so Notes,
+   Course and Registration sit next to the lecture rather than over it.
+   On a phone the Episode window is a full height sheet with its tab in
+   the tab bar, like every other window.
+2. Printing. While the Episode window is open and showing (not minimised,
+   and on a phone the sheet in front), print shows that window's content
+   alone: the campus, the other windows, the window's title bar, the tab
+   bar and the tray are hidden, and the window is laid out as a plain
+   page. That holds with Notes or another window in front of it; on a
+   phone, where only the front sheet shows, a cheat sheet behind Notes is
+   not printed. The cheat sheet prints to one page, as below.
+3. An address. Each part keeps its own address (below): a learner can
+   bookmark it, share it, open it in a new tab, and go back and forward
+   between the parts and the campus.
+4. Keys. The window manager's keys are Alt with the arrows (move), Alt and
+   Shift with the arrows (resize), F6 (switch) and Escape (close the front
+   window). The deck takes Space, Enter and the arrows only while the card
+   has focus and only with no modifier, so the two never meet: Alt with an
+   arrow on the card moves the window and leaves the card where it is.
+
+The lecture's Read switch follows the width of the lecture itself, in its
+window, not the width of the screen (see "Lecture page"): Side by side
+needs room for a formula in each half, so it is offered only when the
+lecture is at least 1080 px wide. That is a maximised window on a laptop,
+or the default window on a screen about 1820 px wide or more. The
+formula's size follows the window's width too, so a formula fits whole on
+a phone. The window's own rules for headings do not reach the episode,
+which keeps the type set below.
 
 ## Routes
 
-| Address | Page |
+| Address | Episode window shows |
 | --- | --- |
 | `/course/:school/:course/:episode/lecture` | the lecture |
 | `/course/:school/:course/:episode/handout` | the cheat sheet |
@@ -47,12 +91,28 @@ pages link back to the course address, which reopens the Course window.
 
 They sit under the Course window's own address,
 `/course/:school/:course`, so the course link is the address with the last
-two parts removed. The window manager's `windowAt` matches exactly two
-parts after `/course/`, so these addresses never open a window. An unknown
-school, course, episode or part is the "not on the menu" page. The pages
-are loaded on demand (a route `lazy` import), so KaTeX and its fonts never
-reach the campus bundle; a unit test makes a production build in memory and
-checks that no chunk the campus loads holds KaTeX.
+two parts removed. The campus serves them, as it serves every window
+address, and the window manager's `windowAt` maps each to the Episode
+window with its school, course, episode and part; `addressOf` gives the
+address back. While the Episode window is in front the address bar shows
+its part's address; a tab, Back, Forward or a typed address moves the
+window to that part or episode. Any other fourth part, such as `quiz`, is
+the "not on the menu" page. An episode the server does not know, or a
+school that is not the course's, opens the window with "not on the menu"
+in it, as the Course window does for an unknown course.
+
+The window manager saves the Episode window with the others in
+`localStorage` (the episode and the part it shows), and a reload restores
+it. A saved episode that is not well formed (a missing slug, an unknown
+part) restores nothing. Once the catalogue loads, a restored Episode
+window whose episode the catalogue no longer lists is closed, unless the
+address being opened is that episode's; so a removed episode never comes
+back as an empty window.
+
+The window's content is loaded on demand (a React `lazy` import), so KaTeX
+and its fonts never reach the campus bundle; a unit test makes a
+production build in memory and checks that no chunk the campus loads
+holds KaTeX.
 
 ## Content: one endpoint
 
@@ -105,9 +165,11 @@ reads the tables instead.
   beat is a heading (`h2`) with its story scenes and its notes.
 - Two tracks. A "Read" switch offers Story, Notes and Side by side. Side
   by side puts each beat's scenes beside its notes, beat by beat, so the
-  two stay level; it is the default from 1024 px wide. Below that the page
-  shows one track at a time, Story first, and Side by side is not
-  offered. The choice lasts while the page is open.
+  two stay level. It is offered, and is the default, while the lecture
+  itself is at least 1080 px wide, measured as its window changes size.
+  Narrower, the page shows one track at a time, Story first, and Side by
+  side is not offered. A pick lasts while the page is open; with no pick
+  the view follows the width.
 - A lecture with `needs` links lists them under "Before this one", each
   linking to that episode's lecture.
 - The notes of What this really is end with the worked example: its
@@ -149,10 +211,11 @@ question id) and is never already in the right order.
 
 - One sheet: The kitchen picture, The mechanism (numbered steps), Formula
   and code, The catch, under the episode title.
-- Print CSS hides the header, footer, links and buttons, and sets the
-  type so the sheet fits one page; the real episodes 1.1 and 1.2 are
-  tested to print to one page on both A4 and US Letter. Long code lines
-  wrap in print.
+- Print CSS hides the header, footer, links and buttons, the campus and
+  every other window (see "Windows over the campus"), and sets the type so
+  the sheet fits one page; the real episodes 1.1 and 1.2 are tested, in
+  the Episode window, to print to one page on both A4 and US Letter. Long
+  code lines wrap in print.
 - A "Print this sheet" button, and "Mark handout seen", which records
   `handoutSeenAt`.
 
@@ -181,14 +244,20 @@ question id) and is never already in the right order.
 ## Entry points
 
 - The Course window: each episode's Lecture, Cheat sheet and Flash cards
-  become links to the three pages. The mark buttons stay in the window, as
-  a quick way to record a part without opening it.
+  are links to the three addresses, so each opens the Episode window at
+  that part, or brings it to the front showing it; the Course window stays
+  open behind it. The mark buttons stay in the Course window, as a quick
+  way to record a part without opening it.
 - The classroom: a slide on the lecture screen opens that episode's
-  lecture page (founder decision, 2026-11-05), the Cheat sheet folder the
-  handout page and the Flash cards folder the deck page, once the camera
-  has flown there (the same `visit` the Registrar's Office uses). Before,
-  the slides opened nothing and both folders opened the Course window at
-  their episode; that scroll to an episode is removed from the window.
+  lecture (founder decision, 2026-11-05), the Cheat sheet folder its cheat
+  sheet and the Flash cards folder its flash cards, each in the Episode
+  window, once the camera has flown there (the same `visit` the
+  Registrar's Office uses). Before, the slides opened nothing and both
+  folders opened the Course window at their episode; that scroll to an
+  episode is removed from the window.
+- The breadcrumb's Campus link closes the Episode window (the address
+  goes back to `/`); its course link opens the Course window in front of
+  it.
 - The sample campus at `/demo` has no episode files, so there a slide or a
   folder only flies the camera to it.
 
@@ -200,11 +269,14 @@ question id) and is never already in the right order.
 - Readable type: body text at 1.15rem with a line height of 1.55; one
   track is held to 46rem wide, and side by side each track takes half the
   page.
-- Works at 390 px and at 1280 px wide with nothing overflowing the page.
+- Works at 390 px and at 1280 px wide with nothing overflowing the
+  window: its body scrolls up and down, never sideways.
 - Reduced motion: the card flip and every transition are instant.
-- Keyboard and screen reader: one `h1`, a heading per beat and block,
-  the page in `main` with a breadcrumb `nav` and an episode `nav` between
-  the three pages (the current one marked `aria-current="page"`), labelled
+- Keyboard and screen reader: the window is a non modal dialog named by
+  its title bar (the part and the episode title, such as "Lecture: The
+  Order Book That Ran Out of Zeros"); inside it one `h1`, a heading per
+  beat and block, a breadcrumb `nav` and an episode `nav` between the
+  three parts (the current one marked `aria-current="page"`), labelled
   controls, live regions for feedback, and visible focus.
 - Every interface string is ASCII, with no dash glyph and no hyphen joining
   two words; a unit test renders every page and checks each string.

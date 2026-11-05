@@ -42,3 +42,21 @@ export function defaultRect(index: number, bounds: Size): Rect {
   const k = index % slots
   return clampRect({ x: bounds.w - w - 24 - k * STEP, y: 20 + k * STEP, w, h }, bounds)
 }
+
+const MARGIN = 16
+
+/** Where the Episode window opens the first time: large enough to read, at the left, the full height (docs/specs/episode-pages.md). */
+export function readingRect(bounds: Size): Rect {
+  // 62% of the space, but no less than 720 px (or the whole width less a margin, where that is narrower), and no more than 1200 px.
+  const w = Math.min(1200, Math.max(Math.round(bounds.w * 0.62), Math.min(bounds.w - 2 * MARGIN, 720)))
+  return clampRect({ x: MARGIN, y: MARGIN, w, h: bounds.h - 2 * MARGIN }, bounds)
+}
+
+/** Where the nth window opened beside `left` (the Episode window) goes the first time, or null when there is no room for one. */
+export function besideRect(left: Rect, index: number, bounds: Size): Rect | null {
+  const x = left.x + left.w + MARGIN
+  const w = Math.min(defaultRect(0, bounds).w, bounds.w - x - MARGIN)
+  if (w < MIN_SIZE.w) return null
+  const h = defaultRect(0, bounds).h
+  return clampRect({ x, y: 20 + (index % 4) * STEP, w, h }, bounds)
+}

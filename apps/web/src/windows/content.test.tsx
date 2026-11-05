@@ -3,7 +3,7 @@ import Dexie from 'dexie'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue } from '../iso/campusFixture'
 import { routes } from '../routes'
 import { stubMapLayout } from '../test-helpers'
@@ -12,6 +12,10 @@ import { campusTestBudget } from '../test-campus-budget'
 
 // Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
 campusTestBudget()
+
+// The Episode window loads its page on demand; the first load (KaTeX through the transform) can outlast
+// a find under load, so it is loaded once here, before any test opens the window.
+beforeAll(() => import('../episode/EpisodePage'), 60_000)
 
 // The whole app on a memory router: the campus with its floating windows.
 let router: ReturnType<typeof createMemoryRouter>
@@ -264,14 +268,15 @@ describe('opening windows from the classroom', () => {
   it.each([
     ['Flash cards: Ep 4, Season 1, Large Course', `/course/${LARGE}/s1-e4/deck`],
     ['Cheat sheet: Ep 6, Season 1, Large Course', `/course/${LARGE}/s1-e6/handout`],
-  ])('the desk folder %s opens its episode page', async (folder, page) => {
+  ])('the desk folder %s opens its part in the Episode window', async (folder, page) => {
     boot('/')
     const user = userEvent.setup()
     await user.click(await btn('Course: Large Course'))
     await user.click(await btn(folder))
     await vi.waitFor(() => expect(where()).toBe(page))
-    // The test server serves no episode, so the page says it could not load it.
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this episode')
+    // The test server serves no episode, so the window says it could not load it.
+    const w = await dialog(new RegExp(`^${folder.split(':')[0]}: `))
+    expect(await within(w).findByRole('alert')).toHaveTextContent('Could not load this episode')
   })
 
   it('the whiteboard opens Notes; the TA cubicle opens Notes with the TA panel focused', async () => {

@@ -11,7 +11,7 @@ import { useSeasons } from '../seasonStore'
 import { findCourse } from './courses'
 import { useWindows } from './WindowsProvider'
 
-// Each part links to its page. The mark buttons stay as a quick way to
+// Each part links to its address, which opens it in the Episode window. The mark buttons stay as a quick way to
 // record a part without opening it; the pages record the same progress.
 
 export function CourseWindow() {

@@ -17,12 +17,13 @@
 .win-body .page { max-width: none; margin: var(--space-3) 0 0; padding: 0; }
 .win-body .page .paper { padding: var(--space-3) var(--space-3) var(--space-2); }
 .win-body .page .paper::before { box-shadow: none; }
-.win-body h1 { font-size: 1.7rem; }
+/* Headings in a window; an episode keeps the type of episode.css. */
+.win-body h1:not(.episode-page *) { font-size: 1.7rem; }
 .win-sub { color: var(--ink-soft); margin: 0 0 var(--space-2); }
 .win-empty { padding: var(--space-3); }
 .win-heading { font-size: 1.7rem; margin: var(--space-2) 0 0; }
-.win-body h3, .win-body h4 { font-family: var(--font-display); font-weight: 400; margin: var(--space-3) 0 var(--space-1); }
-.win-body h4 { font-size: 1.2rem; }
+.win-body h3:not(.episode-page *), .win-body h4:not(.episode-page *) { font-family: var(--font-display); font-weight: 400; margin: var(--space-3) 0 var(--space-1); }
+.win-body h4:not(.episode-page *) { font-size: 1.2rem; }
 
 /* The Meditation Room's guided breath: the circle moves by transform only, one CSS animation per phase. */
 .breath-intro { margin: var(--space-3) 0 var(--space-2); }
@@ -98,3 +99,31 @@
 .done { font-style: normal; color: var(--ink); font-size: 0.9rem; }
 .mark { font: inherit; font-size: 0.9rem; color: var(--ink-soft); background: none; border: var(--stroke) dashed var(--ink-soft); border-radius: var(--radius-sm); padding: 0 var(--space-1); cursor: pointer; }
 .mark:hover, .mark:focus-visible { color: var(--ink); border-style: solid; }
+
+/* The Episode window: the episode page fills the window body, which scrolls.
+   Its width, not the screen's, sets how wide a formula may be. On screen only:
+   print keeps the sizes of episode.css. */
+.win-episode .win-body { container-type: inline-size; }
+@media screen {
+  .win-body .episode-page { max-width: none; padding: var(--space-2) var(--space-2) var(--space-4); }
+  .win-body .formula { font-size: clamp(0.6rem, 2.9cqi, 1.1rem); }
+  @container (max-width: 480px) {
+    .win-body .episode-page { padding-left: 0; padding-right: 0; }
+  }
+}
+
+/* While the Episode window shows, print holds its content alone: no campus,
+   no other window, no title bar, tabs or tray (docs/specs/episode-pages.md). */
+@media print {
+  #root:has(.win-episode:not([hidden])), .app:has(.win-episode:not([hidden])) { display: block; height: auto; min-height: 0; }
+  .site-main:has(.win-episode:not([hidden])) { display: block; }
+  .site-main:has(.win-episode:not([hidden])) > :not(.win-layer),
+  .win-layer:has(.win-episode:not([hidden])) > :not(.win-episode),
+  .win-episode .win-bar,
+  .win-episode .win-grip,
+  .win-episode > .win-paper > .tape { display: none !important; }
+  .win-layer:has(.win-episode:not([hidden])) { position: static; overflow: visible; }
+  .win-episode { position: static; display: block; transform: none !important; width: auto !important; height: auto !important; animation: none !important; outline: none !important; }
+  .win-episode .win-paper { display: block; padding: 0; }
+  .win-episode .win-body { overflow: visible; border: none; padding: 0; }
+}
