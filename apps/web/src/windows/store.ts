@@ -1,13 +1,24 @@
 // The window manager's state: which windows are open, where, and in what
 // order. A pure reducer plus the localStorage round trip; no React here.
+import type { Catalogue } from '../catalogue'
+import { pageUrl } from '../episode/api'
 import { placeById } from '../iso/placeSpecs'
-import { clampRect, defaultRect, type Rect, type Size } from './geometry'
+import type { Part } from '../progress/merge'
+import { PARTS } from '../progress/parts'
+import { findCourse } from './courses'
+import { besideRect, clampRect, defaultRect, readingRect, type Rect, type Size } from './geometry'
 
-export type WinId = 'registration' | 'notes' | 'course' | 'place'
-export const WIN_IDS: WinId[] = ['registration', 'notes', 'course', 'place']
-export const TITLES: Record<WinId, string> = { registration: 'Registration', notes: 'Notes with the TA', course: 'Course', place: 'Place' }
+export type WinId = 'registration' | 'notes' | 'course' | 'place' | 'episode'
+export const WIN_IDS: WinId[] = ['registration', 'notes', 'course', 'place', 'episode']
+export const TITLES: Record<WinId, string> = { registration: 'Registration', notes: 'Notes with the TA', course: 'Course', place: 'Place', episode: 'Episode' }
 
-export type Win = { open: boolean; minimised: boolean; maximised: boolean; rect: Rect | null }
+/** The episode and the part of it the Episode window shows (docs/specs/episode-pages.md). */
+export type EpisodeAt = { school: string; course: string; episode: string; part: Part }
+export const sameEpisode = (a: EpisodeAt | null | undefined, b: EpisodeAt | null | undefined) =>
+  !!a && !!b && a.school === b.school && a.course === b.course && a.episode === b.episode && a.part === b.part
+
+// `auto`: the Episode window is still where it first opened, so it refills the space when the space changes, even after a reload.
+export type Win = { open: boolean; minimised: boolean; maximised: boolean; rect: Rect | null; auto?: boolean }
 // What the latest open request asked of the window's content (not persisted).
 export type Intent = { id: WinId; nonce: number; ta?: boolean }
 
@@ -17,6 +28,7 @@ export type WindowsState = {
   course: string | null // "school/course" shown in the Course window
   notesCourse: string | null // the course the Notes are for
   place: string | null // the campus amenity the Place window shows
+  episode: EpisodeAt | null // what the Episode window shows
   intent: Intent | null
 }
 
@@ -25,11 +37,11 @@ export const STORAGE_KEY = 'lls.windows.v1'
 const blank = (): Win => ({ open: false, minimised: false, maximised: false, rect: null })
 
 export function initialState(): WindowsState {
-  return { wins: { registration: blank(), notes: blank(), course: blank(), place: blank() }, order: [], course: null, notesCourse: null, place: null, intent: null }
+  return { wins: { registration: blank(), notes: blank(), course: blank(), place: blank(), episode: blank() }, order: [], course: null, notesCourse: null, place: null, episode: null, intent: null }
 }
 
 export type Action =
-  | { type: 'open'; id: WinId; bounds: Size; course?: string; ta?: boolean; place?: string }
+  | { type: 'open'; id: WinId; bounds: Size; course?: string; ta?: boolean; place?: string; episode?: EpisodeAt }
   | { type: 'close'; id: WinId }
   | { type: 'focus'; id: WinId }
   | { type: 'minimise'; id: WinId }
@@ -39,6 +51,7 @@ export type Action =
   | { type: 'fit'; bounds: Size }
   | { type: 'course'; course: string }
   | { type: 'notesCourse'; course: string }
+  | { type: 'catalogue'; catalogue: Catalogue }
 
 const openIds = (s: WindowsState) => s.order.filter((id) => s.wins[id].open)
 
@@ -46,6 +59,17 @@ const openIds = (s: WindowsState) => s.order.filter((id) => s.wins[id].open)
 export function frontmost(s: WindowsState): WinId | null {
   const live = openIds(s).filter((id) => !s.wins[id].minimised)
   return live[live.length - 1] ?? null
+}
+
+/** Where a window opens the first time: the Episode window large, at the left; another one beside it while it shows as a window. */
+function firstRect(s: WindowsState, id: WinId, bounds: Size): Rect {
+  if (id === 'episode') return readingRect(bounds)
+  const ep = s.wins.episode
+  if (ep.open && !ep.minimised && !ep.maximised && ep.rect) {
+    const beside = besideRect(ep.rect, openIds(s).filter((x) => x !== 'episode').length, bounds)
+    if (beside) return beside
+  }
+  return defaultRect(openIds(s).length, bounds)
 }
 
 const toFront = (order: WinId[], id: WinId) => [...order.filter((x) => x !== id), id]
@@ -57,11 +81,12 @@ export function reduce(s: WindowsState, a: Action): WindowsState {
     case 'open': {
       const w = s.wins[a.id]
       // A remembered rect stays as it was (the host fits it once the real bounds are measured); a first open gets a default.
-      const rect = w.rect ?? defaultRect(openIds(s).length, a.bounds)
-      let next = patch(s, a.id, { open: true, minimised: false, rect })
+      const rect = w.rect ?? firstRect(s, a.id, a.bounds)
+      let next = patch(s, a.id, { open: true, minimised: false, rect, ...(!w.rect && a.id === 'episode' ? { auto: true } : {}) })
       next = { ...next, order: toFront(s.order, a.id), intent: { id: a.id, nonce: ++nonce, ...(a.ta ? { ta: true } : {}) } }
       if (a.course) next = a.id === 'notes' ? { ...next, notesCourse: a.course } : a.id === 'course' ? { ...next, course: a.course } : next
       if (a.place && a.id === 'place') next = { ...next, place: a.place }
+      if (a.episode && a.id === 'episode') next = { ...next, episode: a.episode }
       return next
     }
     case 'close':
@@ -72,8 +97,13 @@ export function reduce(s: WindowsState, a: Action): WindowsState {
       return s.wins[a.id].open ? patch(s, a.id, { minimised: true }) : s
     case 'maximise':
       return s.wins[a.id].open ? patch(s, a.id, { maximised: !s.wins[a.id].maximised }) : s
-    case 'rect':
-      return patch(s, a.id, { rect: clampRect(a.rect, a.bounds) })
+    case 'rect': {
+      // Moved or resized by the learner: it keeps that place from now on. A click that moved nothing changes nothing.
+      const rect = clampRect(a.rect, a.bounds)
+      const was = s.wins[a.id].rect
+      const moved = !was || rect.x !== was.x || rect.y !== was.y || rect.w !== was.w || rect.h !== was.h
+      return patch(s, a.id, { rect, ...(s.wins[a.id].auto && moved ? { auto: false } : {}) })
+    }
     case 'cycle': {
       const ids = openIds(s)
       if (ids.length < 2) return s
@@ -90,12 +120,14 @@ export function reduce(s: WindowsState, a: Action): WindowsState {
         const r = s.wins[id].rect
         if (r) next = patch(next, id, { rect: clampRect(r, a.bounds) })
       }
-      return next
+      return refill(next, a.bounds)
     }
     case 'course':
       return { ...s, course: a.course }
     case 'notesCourse':
       return { ...s, notesCourse: a.course }
+    case 'catalogue':
+      return dropUnlistedEpisode(s, a.catalogue)
   }
 }
 
@@ -105,7 +137,16 @@ export function addressOf(id: WinId, s: WindowsState): string {
   if (id === 'registration') return '/registrar'
   if (id === 'notes') return '/notes'
   if (id === 'place') return s.place ? `/place/${s.place}` : '/'
+  if (id === 'episode') return s.episode ? pageUrl(s.episode.school, s.episode.course, s.episode.episode, s.episode.part) : '/'
   return s.course ? `/course/${s.course}` : '/'
+}
+
+/** Whether the address already shows the front window as it is: that window, with its course, place or episode and part. */
+export function addressShows(path: string, s: WindowsState): boolean {
+  const f = frontmost(s)
+  if (!f) return path === '/'
+  const w = windowAt(path)
+  return w?.id === f && (f !== 'course' || w.course === s.course) && (f !== 'place' || w.place === s.place) && (f !== 'episode' || sameEpisode(w.episode, s.episode))
 }
 
 // A bad percent escape ("%E0") makes decodeURIComponent throw; an address like that opens nothing.
@@ -118,7 +159,7 @@ function decode(part: string): string | null {
 }
 
 /** The window an address opens, or null. */
-export function windowAt(address: string): { id: WinId; course?: string; place?: string } | null {
+export function windowAt(address: string): { id: WinId; course?: string; place?: string; episode?: EpisodeAt } | null {
   // The router matches /place/library/ as it does /place/library; so does this.
   const path = address.length > 1 && address.endsWith('/') ? address.slice(0, -1) : address
   if (path === '/registrar' || path === '/registrar/confirm') return { id: 'registration' }
@@ -134,7 +175,28 @@ export function windowAt(address: string): { id: WinId; course?: string; place?:
     const course = decode(m[2]!)
     if (school !== null && course !== null) return { id: 'course', course: `${school}/${course}` }
   }
+  const e = /^\/course\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/.exec(path)
+  if (e) {
+    const [school, course, episode] = [decode(e[1]!), decode(e[2]!), decode(e[3]!)]
+    const part = PARTS.find((p) => p.part === e[4])?.part
+    // Any other fourth part is a page that is not found.
+    if (school !== null && course !== null && episode !== null && part) return { id: 'episode', episode: { school, course, episode, part } }
+  }
   return null
+}
+
+/** The Episode window still where it first opened fills the space it is given: as the space is measured or changes, and after a reload. */
+export function refill(s: WindowsState, bounds: Size): WindowsState {
+  return s.wins.episode.auto && s.wins.episode.rect ? patch(s, 'episode', { rect: readingRect(bounds) }) : s
+}
+
+/** Once the catalogue is known: an open Episode window showing an episode it does not list is closed, not left empty. */
+export function dropUnlistedEpisode(s: WindowsState, cat: Catalogue): WindowsState {
+  const e = s.episode
+  if (!s.wins.episode.open || !e) return s
+  const found = findCourse(cat, `${e.school}/${e.course}`)
+  if (found?.course.seasons.some((season) => season.episodes.some((x) => x.slug === e.episode))) return s
+  return { ...patch(s, 'episode', { open: false, minimised: false, maximised: false }), order: s.order.filter((x) => x !== 'episode'), episode: null }
 }
 
 // -------------------------------------------------------------- persistence
@@ -145,6 +207,13 @@ const rectOf = (v: unknown): Rect | null => {
   return r && num(r.x) && num(r.y) && num(r.w) && num(r.h) ? { x: r.x, y: r.y, w: r.w, h: r.h } : null
 }
 const strOrNull = (v: unknown) => (typeof v === 'string' ? v : null)
+const slug = (v: unknown): v is string => typeof v === 'string' && v.length > 0
+function episodeOf(v: unknown): EpisodeAt | null {
+  const e = v as Record<string, unknown> | null
+  if (!e || typeof e !== 'object' || !slug(e.school) || !slug(e.course) || !slug(e.episode)) return null
+  const part = PARTS.find((p) => p.part === e.part)?.part
+  return part ? { school: e.school, course: e.course, episode: e.episode, part } : null
+}
 
 export function loadState(storage: Storage): WindowsState {
   try {
@@ -156,7 +225,7 @@ export function loadState(storage: Storage): WindowsState {
     const wins = j.wins as Record<string, Record<string, unknown> | undefined>
     for (const id of WIN_IDS) {
       const w = wins[id]
-      if (w) s.wins[id] = { open: w.open === true, minimised: w.minimised === true, maximised: w.maximised === true, rect: rectOf(w.rect) }
+      if (w) s.wins[id] = { open: w.open === true, minimised: w.minimised === true, maximised: w.maximised === true, rect: rectOf(w.rect), ...(w.auto === true ? { auto: true } : {}) }
     }
     const order = (j.order as unknown[]).filter((x): x is WinId => WIN_IDS.includes(x as WinId))
     s.order = [...new Set(order)].filter((id) => s.wins[id].open)
@@ -169,6 +238,12 @@ export function loadState(storage: Storage): WindowsState {
       s.wins.place = blank()
       s.order = s.order.filter((id) => id !== 'place')
     }
+    // Likewise an episode that is not well formed; one the catalogue no longer lists goes once it loads (dropUnlistedEpisode).
+    s.episode = episodeOf(j.episode)
+    if (s.episode === null && s.wins.episode.open) {
+      s.wins.episode = blank()
+      s.order = s.order.filter((id) => id !== 'episode')
+    }
     return s
   } catch {
     return initialState()
@@ -177,7 +252,7 @@ export function loadState(storage: Storage): WindowsState {
 
 export function saveState(s: WindowsState, storage: Storage): void {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, wins: s.wins, order: s.order, course: s.course, notesCourse: s.notesCourse, place: s.place }))
+    storage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, wins: s.wins, order: s.order, course: s.course, notesCourse: s.notesCourse, place: s.place, episode: s.episode }))
   } catch {
     // Private mode or a full disk: the layout simply is not remembered.
   }

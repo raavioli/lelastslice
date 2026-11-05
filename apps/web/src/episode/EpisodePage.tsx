@@ -1,8 +1,8 @@
 // An episode's lecture, cheat sheet or flash cards, at
 // /course/:school/:course/:episode/:part (docs/specs/episode-pages.md). The
-// router loads this module on demand, so KaTeX stays out of the campus.
+// Episode window loads this module on demand, so KaTeX stays out of the campus.
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link } from 'react-router'
 import { Highlight } from '../design'
 import { EpisodeLoading, NotFound } from '../pages'
 import { PARTS } from '../progress/parts'
@@ -17,8 +17,7 @@ type Load = { state: 'loading' } | { state: 'missing' } | { state: 'error'; mess
 
 const isPart = (p: string | undefined): p is Part => PARTS.some((x) => x.part === p)
 
-export function EpisodePage() {
-  const { school = '', course = '', episode = '', part } = useParams()
+export function EpisodePage({ school, course, episode, part }: { school: string; course: string; episode: string; part: string }) {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
 
   useEffect(() => {

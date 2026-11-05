@@ -95,7 +95,7 @@ export function Window({ id, title, children }: { id: WinId; title?: string; chi
       aria-describedby={hint}
       tabIndex={-1}
       hidden={hidden}
-      className={`win${isFront ? ' win-front' : ''}${fixed ? ' win-fixed' : ''}`}
+      className={`win win-${id}${isFront ? ' win-front' : ''}${fixed ? ' win-fixed' : ''}`}
       style={{ transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`, width: `${rect.w}px`, height: `${rect.h}px`, zIndex: 10 + Math.max(0, z) }}
       onPointerDownCapture={() => w.focus(id)}
       onKeyDown={onKeyDown}

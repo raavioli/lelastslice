@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampRect, defaultRect, MIN_SIZE, moveRect, resizeRect } from './geometry'
+import { besideRect, clampRect, defaultRect, MIN_SIZE, moveRect, readingRect, resizeRect } from './geometry'
 
 const B = { w: 1000, h: 600 }
 const R = { x: 100, y: 100, w: 400, h: 300 }
@@ -60,5 +60,57 @@ describe('defaultRect', () => {
     expect(a.x + a.w).toBeGreaterThan(B.w / 2) // the right side: the campus stays in view
     expect(b.y).toBeGreaterThan(a.y)
     for (let i = 0; i < 30; i++) expect(clampRect(defaultRect(i, B), B)).toEqual(defaultRect(i, B))
+  })
+})
+
+describe('readingRect: where the Episode window opens the first time', () => {
+  const LAPTOP = { w: 1280, h: 660 }
+  it('on a laptop: at the left, the full height less a margin, most of the width', () => {
+    const r = readingRect(LAPTOP)
+    expect(r.x).toBe(16)
+    expect(r.y).toBe(16)
+    expect(r.h).toBe(LAPTOP.h - 32)
+    expect(r.w).toBe(Math.round(LAPTOP.w * 0.62))
+    expect(r.w).toBeGreaterThan(LAPTOP.w / 2)
+  })
+  it('is held to 1200 px on a wide screen, and takes the whole width less a margin on a narrow one', () => {
+    expect(readingRect({ w: 2400, h: 1200 }).w).toBe(1200)
+    expect(readingRect({ w: 700, h: 600 })).toEqual({ x: 16, y: 16, w: 668, h: 568 })
+  })
+  it('is never narrower than 720 px where there is room, and grows smoothly with the space: no cliff (negative control: 899 against 900)', () => {
+    expect(readingRect({ w: 899, h: 600 }).w).toBe(720)
+    expect(readingRect({ w: 900, h: 600 }).w).toBe(720)
+    expect(readingRect({ w: 1024, h: 600 }).w).toBe(720)
+    expect(readingRect({ w: 1440, h: 600 }).w).toBe(Math.round(1440 * 0.62))
+    let last = readingRect({ w: 300, h: 600 }).w
+    for (let w = 301; w <= 2400; w++) {
+      const now = readingRect({ w, h: 600 }).w
+      expect(now, `at ${w}`).toBeGreaterThanOrEqual(last)
+      expect(now - last, `at ${w}`).toBeLessThanOrEqual(2)
+      last = now
+    }
+  })
+  it('always fits inside the bounds', () => {
+    for (const b of [LAPTOP, { w: 300, h: 170 }, { w: 200, h: 100 }, { w: 899, h: 500 }, { w: 900, h: 500 }]) expect(clampRect(readingRect(b), b)).toEqual(readingRect(b))
+  })
+})
+
+describe('besideRect: a window opened while the Episode window is open', () => {
+  const LAPTOP = { w: 1280, h: 660 }
+  it('sits to the right of it, inside the bounds, staggered down for each window already beside it', () => {
+    const ep = readingRect(LAPTOP)
+    const a = besideRect(ep, 0, LAPTOP)!
+    expect(a.x).toBeGreaterThanOrEqual(ep.x + ep.w)
+    expect(a.x + a.w).toBeLessThanOrEqual(LAPTOP.w)
+    expect(a.w).toBeGreaterThanOrEqual(MIN_SIZE.w)
+    expect(besideRect(ep, 1, LAPTOP)!.y).toBeGreaterThan(a.y)
+    expect(clampRect(a, LAPTOP)).toEqual(a)
+  })
+  it('is no wider than a window opened anywhere else', () => {
+    expect(besideRect({ x: 0, y: 0, w: 100, h: 100 }, 0, { w: 2000, h: 900 })!.w).toBe(defaultRect(0, { w: 2000, h: 900 }).w)
+  })
+  it('gives nothing when the room left is narrower than the smallest window (negative control: a narrow screen)', () => {
+    expect(besideRect(readingRect({ w: 800, h: 600 }), 0, { w: 800, h: 600 })).toBeNull()
+    expect(besideRect({ x: 16, y: 16, w: 1000, h: 500 }, 0, LAPTOP)).toBeNull()
   })
 })

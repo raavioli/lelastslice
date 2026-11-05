@@ -3,9 +3,6 @@
  * (docs/specs/episode-pages.md). Everything reads the design tokens.
  */
 
-/* These pages are long: the document scrolls, with the footer after them. */
-.app:has(.episode-page) { height: auto; }
-
 .episode-page {
   box-sizing: border-box;
   width: 100%;

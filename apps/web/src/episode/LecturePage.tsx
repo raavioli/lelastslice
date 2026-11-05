@@ -1,7 +1,7 @@
 // The lecture: the six beats, each with its story scenes and its notes, read
 // side by side on a laptop or one track at a time; then the practice check.
 import type { Beats, Lecture } from '@lelastslice/course-format/types'
-import { useEffect, useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { CodeBlock } from './CodeBlock'
 import { Formula } from './Formula'
 import { PracticeCheck } from './PracticeCheck'
@@ -23,19 +23,22 @@ const VIEWS: [View, string][] = [
   ['both', 'Side by side'],
 ]
 
-/** From this width the two tracks fit side by side. */
-export const SIDE_BY_SIDE = '(min-width: 1024px)'
+/** From this width of the lecture itself, in its window, the two tracks fit side by side with a formula in each half. */
+export const SIDE_BY_SIDE = 1080
 
-function useMedia(query: string): boolean {
-  const [matches, setMatches] = useState(() => window.matchMedia?.(query).matches ?? false)
-  useEffect(() => {
-    const mq = window.matchMedia?.(query)
-    if (!mq) return
-    const on = () => setMatches(mq.matches)
-    mq.addEventListener?.('change', on)
-    return () => mq.removeEventListener?.('change', on)
-  }, [query])
-  return matches
+function useWide(el: RefObject<HTMLElement | null>): boolean {
+  const [wide, setWide] = useState(false)
+  useLayoutEffect(() => {
+    const node = el.current
+    if (!node) return
+    const measure = () => setWide(node.getBoundingClientRect().width >= SIDE_BY_SIDE)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(node)
+    return () => ro.disconnect()
+  }, [el])
+  return wide
 }
 
 function Notes({ lecture, beat }: { lecture: Lecture; beat: Beat }) {
@@ -79,13 +82,15 @@ function Notes({ lecture, beat }: { lecture: Lecture; beat: Beat }) {
 }
 
 export function LecturePage({ lecture }: { lecture: Lecture }) {
-  const wide = useMedia(SIDE_BY_SIDE)
-  const [picked, setPicked] = useState<View>(() => (wide ? 'both' : 'story'))
-  // Side by side needs the width; on a narrow screen the story shows instead.
-  const view: View = picked === 'both' && !wide ? 'story' : picked
+  const root = useRef<HTMLDivElement>(null)
+  const wide = useWide(root)
+  const [picked, setPicked] = useState<View | null>(null)
+  // Side by side needs the width, and is the default where it fits; without it the story shows instead.
+  const chosen = picked ?? (wide ? 'both' : 'story')
+  const view: View = chosen === 'both' && !wide ? 'story' : chosen
   const base = useId()
   return (
-    <div className={`lecture lecture-${view}`}>
+    <div ref={root} className={`lecture lecture-${view}`}>
       <div className="read-switch no-print" role="group" aria-label="Read">
         {VIEWS.filter(([v]) => v !== 'both' || wide).map(([v, name]) => (
           <button key={v} type="button" className="read-pick" aria-pressed={view === v} onClick={() => setPicked(v)}>

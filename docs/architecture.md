@@ -76,8 +76,10 @@ answer it.
 
 - Campus map: one zoomable canvas, from campus to school to course to
   lecture.
-- Lecture, handout and deck pages: plain web pages that work on a phone and
-  a laptop, in the Le Last Slice hand drawn look.
+- Lecture, handout and deck: one floating window per episode over the
+  campus, with the three as tabs (founder decision, 2026-11-05), at their
+  own addresses; a full height sheet on a phone, in the Le Last Slice hand
+  drawn look.
 - Practice tests: pick a season or the final, answer, see the score, then
   review each miss with a link to its lecture. Scores and history stay on
   the device, beside the classroom.

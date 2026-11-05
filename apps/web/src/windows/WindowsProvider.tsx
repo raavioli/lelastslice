@@ -6,7 +6,7 @@ import type { Catalogue } from '../catalogue'
 import type { WindowRequest } from '../iso/IsoCampus'
 import { useSeasonStore, type SeasonStore } from '../seasonStore'
 import type { Rect, Size } from './geometry'
-import { addressOf, frontmost, loadState, reduce, saveState, WIN_IDS, windowAt, type Action, type WindowsState, type WinId } from './store'
+import { addressOf, addressShows, frontmost, loadState, reduce, refill, sameEpisode, saveState, WIN_IDS, windowAt, type Action, type EpisodeAt, type WindowsState, type WinId } from './store'
 
 /** Below this width windows become full height sheets switched with tabs. */
 export const SHEET_BELOW = 640
@@ -41,6 +41,9 @@ export function useWindows(): WindowsApi {
   return v
 }
 
+// What an address asks the window it opens to show.
+const what = (w: { course?: string; place?: string; episode?: EpisodeAt }) => ({ ...(w.course ? { course: w.course } : {}), ...(w.place ? { place: w.place } : {}), ...(w.episode ? { episode: w.episode } : {}) })
+
 // Until the layer is measured: roughly the viewport less the header and footer.
 const guessBounds = (): Size => ({ w: window.innerWidth, h: Math.max(200, window.innerHeight - 140) })
 
@@ -61,20 +64,14 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   // first render already has it (the confirm page reads its token from the fragment then).
   const initial = useRef<WindowsState | null>(null)
   if (initial.current === null) {
-    let s = loadState(localStorage)
+    // A restored Episode window still where it first opened fills today's space, not the one it was saved in.
+    let s = refill(loadState(localStorage), boundsRef.current)
     const w = windowAt(pathname)
-    if (w) s = reduce(s, { type: 'open', id: w.id, bounds: boundsRef.current, ...(w.course ? { course: w.course } : {}), ...(w.place ? { place: w.place } : {}) })
+    if (w) s = reduce(s, { type: 'open', id: w.id, bounds: boundsRef.current, ...what(w) })
     initial.current = s
   }
   const [state, setState] = useState<WindowsState>(initial.current)
   const ref = useRef(state)
-
-  const sameAddress = (path: string, next: WindowsState) => {
-    const f = frontmost(next)
-    if (!f) return path === '/'
-    const w = windowAt(path)
-    return w?.id === f && (f !== 'course' || w.course === next.course) && (f !== 'place' || w.place === next.place)
-  }
 
   // Every user action goes through here: new state, then the address follows the frontmost window.
   const act = useCallback(
@@ -83,7 +80,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
       if (next === ref.current) return
       ref.current = next
       setState(next)
-      if (follow && !sameAddress(pathRef.current, next)) {
+      if (follow && !addressShows(pathRef.current, next)) {
         const f = frontmost(next)
         const to = f ? addressOf(f, next) : '/'
         pathRef.current = to // the render that follows may be a moment away
@@ -113,12 +110,22 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     const cur = ref.current
     const w = windowAt(pathname)
     if (w) {
-      if (frontmost(cur) !== w.id || (w.id === 'course' && cur.course !== w.course) || (w.id === 'place' && cur.place !== w.place)) act({ type: 'open', id: w.id, bounds: boundsRef.current, ...(w.course ? { course: w.course } : {}), ...(w.place ? { place: w.place } : {}) }, false)
+      if (frontmost(cur) !== w.id || (w.id === 'course' && cur.course !== w.course) || (w.id === 'place' && cur.place !== w.place) || (w.id === 'episode' && !sameEpisode(cur.episode, w.episode))) act({ type: 'open', id: w.id, bounds: boundsRef.current, ...what(w) }, false)
     } else if (pathname === '/' && prev !== pathname) {
       const p = windowAt(prev)
       if (p && frontmost(cur) === p.id) act({ type: 'close', id: p.id }, false)
     }
   }, [pathname, act])
+
+  // Once the catalogue is known, a restored Episode window showing an episode it no longer lists goes, rather than
+  // standing empty. Not the one the address opened: that one says the episode is not on the menu.
+  useEffect(() => {
+    if (!catalogue) return
+    const at = windowAt(pathRef.current)?.episode
+    const e = ref.current.episode
+    if (at && e && at.school === e.school && at.course === e.course && at.episode === e.episode) return
+    act({ type: 'catalogue', catalogue }, false)
+  }, [catalogue, act])
 
   const api: WindowsApi = {
     state,

@@ -1,13 +1,23 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes'
+import { campusTestBudget } from '../test-campus-budget'
+import { stubMapLayout } from '../test-helpers'
 import type { EpisodeContent } from './api'
 import { shuffled } from './check'
 import { realEpisode } from './realEpisodes'
+
+// The pages open in the Episode window over the campus (docs/specs/episode-pages.md), so the campus mounts too;
+// its catalogue request is refused here, so it only says it could not load.
+campusTestBudget()
+
+// The Episode window loads its page on demand; the first load (KaTeX through the transform) can outlast
+// a find under load, so it is loaded once here, before any test opens the window.
+beforeAll(() => import('./EpisodePage'), 60_000)
 
 const LOGS = '/course/mathematics/essential-maths/logs-turn-products-into-sums'
 // Counts come from the course files, so a new card or step changes no test.
@@ -21,7 +31,6 @@ const SAMPLE = '/course/sample-school/sample'
 
 let router: ReturnType<typeof createMemoryRouter>
 let requests: string[]
-let wide = true
 
 /** The app at `path`, with the real episodes served as the server serves them; `edit` changes one before it is served. */
 function boot(path: string, o: { edit?: (e: EpisodeContent) => void; status?: number } = {}) {
@@ -50,8 +59,8 @@ function boot(path: string, o: { edit?: (e: EpisodeContent) => void; status?: nu
 beforeEach(async () => {
   localStorage.clear()
   await Dexie.delete('lls-progress')
-  wide = true
-  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('min-width: 1024px') ? wide : q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
+  stubMapLayout()
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -59,7 +68,8 @@ afterEach(() => {
 })
 
 const title = () => screen.findByRole('heading', { level: 1, name: 'The Order Book That Ran Out of Zeros' })
-const h2s = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+// The page's own headings: the window's title bar is a heading too.
+const h2s = () => within(document.querySelector<HTMLElement>('.episode-page')!).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 
 describe('every episode page', () => {
   it('asks the server for its episode and shows where it sits, with links back and between the pages', async () => {
@@ -74,7 +84,8 @@ describe('every episode page', () => {
     expect(within(pages).getByRole('link', { name: 'Lecture' })).toHaveAttribute('aria-current', 'page')
     expect(within(pages).getByRole('link', { name: 'Cheat sheet' })).toHaveAttribute('href', `${LOGS}/handout`)
     expect(within(pages).getByRole('link', { name: 'Flash cards' })).toHaveAttribute('href', `${LOGS}/deck`)
-    expect(document.title).toBe('Lecture: The Order Book That Ran Out of Zeros')
+    // The title follows in an effect after the commit that shows the heading.
+    await waitFor(() => expect(document.title).toBe('Lecture: The Order Book That Ran Out of Zeros'))
   })
 
   it('moves between the three pages with the episode nav', async () => {
@@ -96,7 +107,9 @@ describe('every episode page', () => {
 
   it('says so when the server fails', async () => {
     boot(`${LOGS}/handout`, { status: 500 })
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this episode: Episode request failed with status 500')
+    // Inside the Episode window; the campus behind it has its own alert, for its refused catalogue.
+    const w = await screen.findByRole('dialog', { name: 'Cheat sheet' })
+    expect(await within(w).findByRole('alert')).toHaveTextContent('Could not load this episode: Episode request failed with status 500')
   })
 
   it('links the episodes a lecture needs first', async () => {
@@ -138,8 +151,9 @@ describe('the lecture page', () => {
     expect(within(next).queryByText(/on how a computer stores a number at all/)).toBeNull()
   })
 
-  it('on a phone shows the story first and offers no side by side', async () => {
-    wide = false
+  it('in a window narrower than side by side needs, whatever the screen, shows the story first and offers no side by side', async () => {
+    // Whatever the screen, the lecture itself, in its window, is 760 px.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 760, bottom: 760, width: 760, height: 760, toJSON() {} } as DOMRect)
     boot(`${LOGS}/lecture`)
     await title()
     expect(screen.queryByRole('button', { name: 'Side by side' })).toBeNull()

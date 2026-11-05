@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addressOf, frontmost, initialState, loadState, reduce, saveState, STORAGE_KEY, windowAt, type WindowsState } from './store'
+import { besideRect, defaultRect, readingRect } from './geometry'
+import { addressOf, addressShows, dropUnlistedEpisode, frontmost, initialState, loadState, reduce, saveState, STORAGE_KEY, windowAt, type WindowsState } from './store'
 
 const B = { w: 1000, h: 600 }
 let s: WindowsState
@@ -236,5 +237,147 @@ describe('the place window', () => {
     const back = loadState(localStorage)
     expect(back.place).toBe('stadium')
     expect(back.wins.place.open).toBe(true)
+  })
+})
+
+describe('the episode window', () => {
+  const EP = { school: 'mathematics', course: 'essential-maths', episode: 'logs-turn-products-into-sums', part: 'lecture' } as const
+  const LAPTOP = { w: 1280, h: 660 }
+
+  it('maps the three part addresses to the Episode window, and back', () => {
+    for (const part of ['lecture', 'handout', 'deck'] as const) {
+      const at = `/course/mathematics/essential-maths/logs-turn-products-into-sums/${part}`
+      expect(windowAt(at)).toEqual({ id: 'episode', episode: { ...EP, part } })
+      expect(windowAt(`${at}/`)).toEqual({ id: 'episode', episode: { ...EP, part } })
+      expect(addressOf('episode', { ...s, episode: { ...EP, part } })).toBe(at)
+    }
+    expect(addressOf('episode', s)).toBe('/')
+  })
+
+  it('maps no other fourth part, and no address with more or fewer parts', () => {
+    expect(windowAt('/course/mathematics/essential-maths/logs-turn-products-into-sums/quiz')).toBeNull()
+    expect(windowAt('/course/mathematics/essential-maths/logs-turn-products-into-sums')).toBeNull()
+    expect(windowAt('/course/mathematics/essential-maths/logs-turn-products-into-sums/lecture/x')).toBeNull()
+    expect(windowAt('/course/%E0/essential-maths/logs-turn-products-into-sums/lecture')).toBeNull()
+    expect(windowAt('/course/a%20b/c/d/deck')).toEqual({ id: 'episode', episode: { school: 'a b', course: 'c', episode: 'd', part: 'deck' } })
+    expect(addressOf('episode', { ...s, episode: { school: 'a b', course: 'c', episode: 'd', part: 'deck' } })).toBe('/course/a%20b/c/d/deck')
+  })
+
+  it('the address shows the front window only with its episode and part, so an action that changes them moves the address (negative control: other parts, episodes and windows)', () => {
+    const at = (e: typeof EP | { school: string; course: string; episode: string; part: 'lecture' | 'handout' | 'deck' }) => `/course/${e.school}/${e.course}/${e.episode}/${e.part}`
+    expect(addressShows('/', s)).toBe(true)
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    expect(addressShows(at(EP), s)).toBe(true)
+    expect(addressShows(at({ ...EP, part: 'handout' }), s)).toBe(false)
+    expect(addressShows(at({ ...EP, episode: 'floating-point-and-quantization' }), s)).toBe(false)
+    expect(addressShows('/notes', s)).toBe(false)
+    expect(addressShows('/', s)).toBe(false)
+    s = reduce(s, { type: 'open', id: 'course', bounds: LAPTOP, course: 'a/b' })
+    expect(addressShows('/course/a/b', s)).toBe(true)
+    expect(addressShows('/course/a/c', s)).toBe(false)
+  })
+
+  it('is one window: another part or another episode shows in it, in front', () => {
+    s = reduce(s, { type: 'open', id: 'notes', bounds: LAPTOP })
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    expect(frontmost(s)).toBe('episode')
+    expect(s.episode).toEqual(EP)
+    s = reduce(s, { type: 'focus', id: 'notes' })
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: { ...EP, part: 'deck' } })
+    expect(frontmost(s)).toBe('episode')
+    expect(s.episode).toEqual({ ...EP, part: 'deck' })
+    expect(s.order.filter((id) => id === 'episode')).toHaveLength(1)
+  })
+
+  it('opens large enough to read, at the left', () => {
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    expect(s.wins.episode.rect).toEqual(readingRect(LAPTOP))
+  })
+
+  it('follows the space while it is still where it opened (the space is measured after the first open); once moved it stays (negative control)', () => {
+    const guess = { w: 1024, h: 628 }
+    s = reduce(s, { type: 'open', id: 'episode', bounds: guess, episode: EP })
+    s = reduce(s, { type: 'fit', bounds: LAPTOP })
+    expect(s.wins.episode.rect).toEqual(readingRect(LAPTOP))
+    s = reduce(s, { type: 'rect', id: 'episode', rect: { x: 100, y: 30, w: 700, h: 500 }, bounds: LAPTOP })
+    s = reduce(s, { type: 'fit', bounds: { w: 1440, h: 800 } })
+    expect(s.wins.episode.rect).toEqual({ x: 100, y: 30, w: 700, h: 500 })
+  })
+
+  it('still where it opened, it refills the space after a reload at another width; once moved it keeps its place (negative control)', () => {
+    const WIDE = { w: 1600, h: 800 }
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    saveState(s, localStorage)
+    expect(reduce(loadState(localStorage), { type: 'fit', bounds: WIDE }).wins.episode.rect).toEqual(readingRect(WIDE))
+    s = reduce(s, { type: 'rect', id: 'episode', rect: { x: 100, y: 30, w: 700, h: 500 }, bounds: LAPTOP })
+    saveState(s, localStorage)
+    expect(reduce(loadState(localStorage), { type: 'fit', bounds: WIDE }).wins.episode.rect).toEqual({ x: 100, y: 30, w: 700, h: 500 })
+    // A click on the title bar ends a drag that moved nothing: the window is still where it opened.
+    s = reduce(initialState(), { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    s = reduce(s, { type: 'rect', id: 'episode', rect: { ...s.wins.episode.rect! }, bounds: LAPTOP })
+    expect(reduce(s, { type: 'fit', bounds: WIDE }).wins.episode.rect).toEqual(readingRect(WIDE))
+    // A window that was never the Episode window's default never refills.
+    s = reduce(initialState(), { type: 'open', id: 'notes', bounds: LAPTOP })
+    expect(reduce(s, { type: 'fit', bounds: WIDE }).wins.notes.rect).toEqual(s.wins.notes.rect)
+  })
+
+  it('a window opened for the first time while it is open goes beside it; a remembered one stays where it was', () => {
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    const ep = s.wins.episode.rect!
+    s = reduce(s, { type: 'open', id: 'notes', bounds: LAPTOP })
+    expect(s.wins.notes.rect).toEqual(besideRect(ep, 0, LAPTOP))
+    s = reduce(s, { type: 'open', id: 'course', bounds: LAPTOP, course: 'a/b' })
+    expect(s.wins.course.rect).toEqual(besideRect(ep, 1, LAPTOP))
+    s = reduce(s, { type: 'rect', id: 'notes', rect: { x: 40, y: 40, w: 300, h: 200 }, bounds: LAPTOP })
+    s = reduce(s, { type: 'close', id: 'notes' })
+    s = reduce(s, { type: 'open', id: 'notes', bounds: LAPTOP })
+    expect(s.wins.notes.rect).toEqual({ x: 40, y: 40, w: 300, h: 200 })
+  })
+
+  it('opens the others where they always open when it is not showing as a window (negative control: closed, minimised, maximised)', () => {
+    const open = (st: WindowsState) => reduce(st, { type: 'open', id: 'notes', bounds: LAPTOP }).wins.notes.rect
+    const base = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    expect(open(base)).toEqual(besideRect(base.wins.episode.rect!, 0, LAPTOP))
+    expect(open(reduce(base, { type: 'close', id: 'episode' }))).toEqual(defaultRect(0, LAPTOP))
+    expect(open(reduce(base, { type: 'minimise', id: 'episode' }))).toEqual(defaultRect(1, LAPTOP))
+    expect(open(reduce(base, { type: 'maximise', id: 'episode' }))).toEqual(defaultRect(1, LAPTOP))
+  })
+
+  it('round trips through localStorage with its episode', () => {
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: { ...EP, part: 'handout' } })
+    saveState(s, localStorage)
+    const back = loadState(localStorage)
+    expect(back.wins.episode.open).toBe(true)
+    expect(back.episode).toEqual({ ...EP, part: 'handout' })
+    expect(frontmost(back)).toBe('episode')
+  })
+
+  it('restores nothing for a stored episode that is not well formed: no empty window', () => {
+    s = reduce(s, { type: 'open', id: 'notes', bounds: LAPTOP })
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    saveState(s, localStorage)
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)!)
+    for (const episode of [null, 'x', { ...EP, part: 'quiz' }, { ...EP, episode: '' }, { ...EP, school: 7 }]) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...raw, episode }))
+      const back = loadState(localStorage)
+      expect(back.episode, JSON.stringify(episode)).toBeNull()
+      expect(back.wins.episode.open).toBe(false)
+      expect(back.order).toEqual(['notes'])
+    }
+  })
+
+  it('closes a restored episode that the catalogue does not list, and keeps one it lists (negative control)', () => {
+    const cat = { schools: [{ slug: 'mathematics', title: 'M', courses: [{ slug: 'essential-maths', title: 'E', prerequisites: [], seasons: [{ slug: 's1', title: 'S', episodes: [{ slug: EP.episode, title: 'T' }] }] }] }] }
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    expect(dropUnlistedEpisode(s, cat)).toBe(s)
+    for (const gone of [{ ...EP, episode: 'removed' }, { ...EP, course: 'removed' }, { ...EP, school: 'removed' }]) {
+      const t = dropUnlistedEpisode({ ...s, episode: gone }, cat)
+      expect(t.wins.episode.open).toBe(false)
+      expect(t.episode).toBeNull()
+      expect(frontmost(t)).toBeNull()
+    }
+    // With no window open there is nothing to drop.
+    const closed = reduce(s, { type: 'close', id: 'episode' })
+    expect(dropUnlistedEpisode({ ...closed, episode: { ...EP, episode: 'removed' } }, cat).wins.episode.open).toBe(false)
   })
 })
