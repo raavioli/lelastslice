@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue } from './iso/campusFixture'
 import { makeRoutes, routes } from './routes'
 import { stubMapLayout } from './test-helpers'
+import { campusTestBudget } from './test-campus-budget'
+
+// Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
+campusTestBudget()
 
 beforeEach(stubMapLayout)
 afterEach(() => {

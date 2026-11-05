@@ -3,6 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import { IsoCampus } from './IsoCampus'
+import { campusTestBudget } from '../test-campus-budget'
+
+// Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
+campusTestBudget()
 
 let reduceMotion = true
 

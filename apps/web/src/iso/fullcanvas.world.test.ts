@@ -5,6 +5,10 @@ import { buildCampusLayout } from './layout'
 import type { Box3 } from './iso'
 import { GRASS } from './shapes'
 import { buildWorld, campusPart } from './world'
+import { campusTestBudget } from '../test-campus-budget'
+
+// Builds campuses of 30 schools: about 1 s idle per build, several times that under load.
+campusTestBudget()
 
 const layout = buildCampusLayout(campusCatalogue)
 const world = buildWorld(campusCatalogue, layout, {}, campusDone)

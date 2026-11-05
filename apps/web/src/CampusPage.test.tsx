@@ -6,6 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { campusCatalogue } from './iso/campusFixture'
 import { stubMapLayout } from './test-helpers'
+import { campusTestBudget } from './test-campus-budget'
+
+// Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
+campusTestBudget()
 
 // The campus pages navigate (the Registrar's Office opens a route), so they need a router.
 const render = (ui: ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>)

@@ -3,6 +3,10 @@ import type { Catalogue } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import type { Box3 } from './iso'
 import { buildCampusLayout, MIN_GAP, ROAD_W, T, type CampusLayout, type Rect } from './layout'
+import { campusTestBudget } from '../test-campus-budget'
+
+// Builds campuses of 30 schools: about 1 s idle per build, several times that under load.
+campusTestBudget()
 
 const overlap = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
 const rectOf = (b: Box3): Rect => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })
@@ -80,13 +84,24 @@ describe('the ground fills the canvas with a jungle edge', () => {
         const paths = [...lay.roads.flatMap((r) => strips(r.pts, ROAD_W / 2)), ...lay.walkways.flatMap((w) => strips(w.pts, 1.5))]
         const solid = [lay.plaza, ...lay.districts.map((d) => d.rect),...lay.civics.map((c) => rectOf(c.box)), ...lay.districts.map((d) => rectOf(d.sign)), ...lay.districts.flatMap((d) => d.hedges.map(rectOf))]
         expect(trees.length).toBeGreaterThan(0)
-        trees.forEach((t, i) => {
-          const r = rectOf(t.box)
-          expect(r.x0 >= lay.ground.x0 && r.y0 >= lay.ground.y0 && r.x1 <= lay.ground.x1 && r.y1 <= lay.ground.y1, `tree ${i} on the ground`).toBe(true)
-          for (const p of paths) expect(overlap(r, p), `tree ${i} on a path`).toBe(false)
-          for (const s of solid) expect(overlap(r, s), `tree ${i} on ${JSON.stringify(s)}`).toBe(false)
-          for (let j = i + 1; j < trees.length; j++) expect(overlap(r, rectOf(trees[j]!.box)), `tree ${i} x ${j}`).toBe(false)
-        })
+        // Plain loops that remember the first offence: an expect() per tree pair (about 500 000 of them
+        // at 30 schools) cost seconds on its own, and a loaded machine turned seconds into a timeout.
+        let offence: string | null = null
+        const boxes = trees.map((t) => rectOf(t.box))
+        for (let i = 0; i < boxes.length && offence === null; i++) {
+          const r = boxes[i]!
+          if (!(r.x0 >= lay.ground.x0 && r.y0 >= lay.ground.y0 && r.x1 <= lay.ground.x1 && r.y1 <= lay.ground.y1)) offence = `tree ${i} off the ground`
+          else if (paths.some((p) => overlap(r, p))) offence = `tree ${i} on a path`
+          else {
+            const s = solid.find((q) => overlap(r, q))
+            if (s) offence = `tree ${i} on ${JSON.stringify(s)}`
+            else {
+              const j = boxes.findIndex((o, k) => k > i && overlap(r, o))
+              if (j >= 0) offence = `tree ${i} x ${j}`
+            }
+          }
+        }
+        expect(offence).toBeNull()
       })
 
       it('grows denser toward the edge: the outer 3 tiles hold at least twice the trees per free area of the inside', () => {

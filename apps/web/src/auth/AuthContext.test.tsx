@@ -8,7 +8,7 @@ function Grab() {
   return null
 }
 
-const me = { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] }
+const me = { id: 'u1', email: 'a@example.com', displayName: 'A', roles: ['learner'], identities: [] }
 let calls: string[]
 
 beforeEach(() => {
@@ -115,5 +115,32 @@ describe('signOut hooks', () => {
     })
     expect(before).toBe(1)
     expect(calls.filter((c) => c === '/api/auth/logout')).toHaveLength(1)
+  })
+})
+
+describe('the first /api/me answer', () => {
+  it('never overwrites an account the learner has signed in with since (a slow 401 lands late)', async () => {
+    let answer!: (r: Response) => void
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((r) => (answer = r))))
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    act(() => auth.signIn(me))
+    expect(auth.state).toEqual({ status: 'in', me })
+    await act(async () => answer(new Response('{"error":"signed_out"}', { status: 401 })))
+    expect(auth.state).toEqual({ status: 'in', me })
+  })
+
+  it('still settles to out when nobody signed in meanwhile (negative control)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"signed_out"}', { status: 401 })))
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    await act(async () => {})
+    expect(auth.state).toEqual({ status: 'out' })
   })
 })
