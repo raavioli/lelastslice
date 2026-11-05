@@ -12,22 +12,31 @@ use sea_orm::{
 use super::bundle::{BundleError, read_bundle};
 use crate::entities::{concept, concept_citation, concept_episode, concept_link};
 
+/// What one indexing run stored.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct IndexReport {
+    /// Concept rows written.
     pub concepts: usize,
+    /// Link rows written, resolved or not.
     pub links: usize,
     /// Links whose target is not in the bundle (stored, never followed).
     pub unresolved_links: usize,
+    /// Episode rows written.
     pub episodes: usize,
+    /// Citation rows written.
     pub citations: usize,
 }
 
+/// Why indexing failed; nothing is written when it does, because the rebuild is one transaction.
 #[derive(Debug, thiserror::Error)]
 pub enum IndexError {
+    /// The bundle on disk broke a rule; carries every problem found.
     #[error("{0}")]
     Bundle(#[from] BundleError),
+    /// Wraps the [`sea_orm::DbErr`] from the failed query or transaction.
     #[error("database error: {0}")]
     Db(#[from] sea_orm::DbErr),
+    /// The blocking task that read the bundle did not finish.
     #[error("the bundle reading task failed: {0}")]
     Task(String),
 }

@@ -42,7 +42,9 @@ pub use admin::{AdminError, create_first_admin};
 pub(crate) use session::current as current_session;
 pub use users::normalise_email;
 
+/// Name of the cookie that carries the session token; only its SHA-256 is stored.
 pub const SESSION_COOKIE: &str = "lls_session";
+/// Name of the cookie the web app echoes back in a header so `protect` can reject cross site posts.
 pub const CSRF_COOKIE: &str = "lls_csrf";
 const CHALLENGE_COOKIE: &str = "lls_challenge";
 const OAUTH_COOKIE: &str = "lls_oauth";
@@ -58,8 +60,11 @@ pub const MAGIC_LINKS_PER_IP_PER_HOUR: NonZeroU32 = NonZeroU32::new(30).unwrap()
 
 /// An `OpenID` Connect client registered with a provider (Google).
 pub struct OidcConfig {
+    /// The provider's issuer URL.
     pub issuer: String,
+    /// The client id registered with the provider.
     pub client_id: String,
+    /// The client secret; never printed by `Debug`.
     pub client_secret: String,
 }
 
@@ -77,10 +82,13 @@ impl std::fmt::Debug for OidcConfig {
 /// Sign in with Apple. Apple's client secret is a short lived JWT signed
 /// with the team's private key (ES256), made fresh for every token request.
 pub struct AppleConfig {
+    /// Issuer URL used for discovery.
     pub issuer: String,
     /// The Services ID.
     pub client_id: String,
+    /// The Apple developer team id, the issuer of the client secret JWT.
     pub team_id: String,
+    /// The id of the signing key, put in the JWT header.
     pub key_id: String,
     /// The .p8 key file's contents (PKCS#8 PEM).
     pub private_key_pem: String,
@@ -112,10 +120,14 @@ pub struct AuthConfig {
     /// Take the client IP from the last X-Forwarded-For hop (set when the
     /// server is reachable only through the proxy that appends it).
     pub trust_forwarded_for: bool,
+    /// Sign in with Google; `None` leaves it off.
     pub google: Option<OidcConfig>,
+    /// Sign in with Apple; `None` leaves it off.
     pub apple: Option<AppleConfig>,
 }
 
+/// The sign in configuration in the environment is incomplete or invalid;
+/// the message says which.
 #[derive(Debug, thiserror::Error)]
 #[error("auth configuration: {0}")]
 pub struct ConfigError(pub String);

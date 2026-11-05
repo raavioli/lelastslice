@@ -57,6 +57,9 @@ struct SyncState {
     limiter: Arc<DefaultKeyedRateLimiter<Uuid>>,
 }
 
+/// The sync router: `POST /api/sync/push` and `POST /api/sync/pull`, rate limited per user.
+///
+/// Spawns a background sweep task when a Tokio runtime is running.
 pub fn routes(db: DatabaseConnection) -> Router {
     let quota = Quota::per_minute(REQUESTS_PER_MINUTE).allow_burst(BURST);
     let limiter = Arc::new(RateLimiter::keyed(quota));

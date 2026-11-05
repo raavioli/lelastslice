@@ -25,24 +25,46 @@ use entities::{course, course_prerequisite, episode, school, season};
 /// every course.json.
 const FORMAT_VERSION: i64 = 1;
 
+/// Why loading the catalogue from `courses/` failed. Every variant that
+/// concerns a file names its path.
 #[derive(Debug, thiserror::Error)]
 pub enum LoadError {
+    /// A file or folder could not be read.
     #[error("cannot read {}: {source}", path.display())]
     Io {
+        /// The file or folder that failed.
         path: PathBuf,
+        /// The operating system error.
         source: std::io::Error,
     },
+    /// A file is not valid JSON, or does not have the expected shape.
     #[error("cannot parse {}: {source}", path.display())]
     Parse {
+        /// The file that failed.
         path: PathBuf,
+        /// The parser error.
         source: serde_json::Error,
     },
+    /// `formatVersion` is not the one this server understands.
     #[error("{}: unsupported formatVersion {found}, expected {FORMAT_VERSION}", path.display())]
-    Version { path: PathBuf, found: String },
+    Version {
+        /// The file that declares the version.
+        path: PathBuf,
+        /// The JSON value found, or `(missing)`.
+        found: String,
+    },
+    /// The file parses but breaks a rule, such as a duplicate slug.
     #[error("{}: {reason}", path.display())]
-    Invalid { path: PathBuf, reason: String },
+    Invalid {
+        /// The file that breaks the rule.
+        path: PathBuf,
+        /// Which rule.
+        reason: String,
+    },
+    /// The database failed.
     #[error("database error: {0}")]
     Db(#[from] DbErr),
+    /// The blocking task that read the files did not finish.
     #[error("the file reading task failed: {0}")]
     Task(String),
 }
@@ -122,16 +144,17 @@ fn read_versioned<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, Load
     serde_json::from_value(value).map_err(parse)
 }
 
-/// campus.json and every `<dir>/*/course.json` (folders without one are
-/// skipped), checked against each other: a course names a school the campus
-/// has and that lists it, the campus lists only courses that exist, and
-/// every prerequisite is a course. The course-format validator does the full
-/// check (including loops); this keeps the rows consistent.
+/// The parsed `campus.json` and every course file, as read by `read_courses`.
 struct Loaded {
     campus: CampusFile,
     courses: Vec<CourseFile>,
 }
 
+/// campus.json and every `<dir>/*/course.json` (folders without one are
+/// skipped), checked against each other: a course names a school the campus
+/// has and that lists it, the campus lists only courses that exist, and
+/// every prerequisite is a course. The course-format validator does the full
+/// check (including loops); this keeps the rows consistent.
 fn read_courses(dir: &Path) -> Result<Loaded, LoadError> {
     let io = |path: &Path| {
         let path = path.to_path_buf();

@@ -14,47 +14,69 @@ pub const STATUSES: [&str; 3] = ["current", "stale", "superseded"];
 /// How `write_indexes` wraps a description under its link.
 const INDEX_WIDTH: usize = 80;
 
+/// A typed link from a concept to another, written under `relations` in the frontmatter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Relation {
+    /// The link type, for example `needs`.
     pub predicate: String,
     /// A concept id (`calculus/jacobian`). While `by_slug` is true it is a
     /// bare slug the bundle has not resolved (yet, or ever).
     pub to_id: String,
+    /// True while `to_id` is a bare slug rather than a resolved concept id.
     pub by_slug: bool,
 }
 
+/// An episode that teaches or uses a concept, from the frontmatter `episodes`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EpisodeRef {
+    /// The course slug.
     pub course: String,
+    /// The episode slug.
     pub episode: String,
+    /// How the episode relates to the concept, for example teaches or uses.
     pub relation: String,
 }
 
+/// One numbered line of a concept's `# Citations` section.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Citation {
+    /// The citation number as written: unique within the concept, not required
+    /// to start at 1.
     pub n: i32,
+    /// The citation text.
     pub title: String,
+    /// The address cited.
     pub url: String,
 }
 
+/// One parsed concept file, checked against docs/specs/knowledge-graph.md.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Concept {
     /// The file path minus `.md`, folder included: `calculus/jacobian`.
     pub id: String,
+    /// The frontmatter `type`.
     pub kind: String,
+    /// The concept's title.
     pub title: String,
     /// One line for the folder's index.md.
     pub description: Option<String>,
+    /// One of [`TRUST_TIERS`].
     pub trust_tier: String,
+    /// One of [`STATUSES`].
     pub status: String,
+    /// Why the concept is stale, when it is.
     pub stale_reason: Option<String>,
     /// The successor's id; a bare slug while `superseded_by_slug` is true.
     pub superseded_by: Option<String>,
+    /// Whether `superseded_by` is still a bare slug.
     pub superseded_by_slug: bool,
+    /// Typed links to other concepts.
     pub relations: Vec<Relation>,
+    /// Episodes that teach or use the concept.
     pub episodes: Vec<EpisodeRef>,
     /// The text above the `# Citations` heading, which is what gets searched.
     pub body: String,
+    /// The parsed `# Citations` entries, in file order.
     pub citations: Vec<Citation>,
     /// Lower case hex SHA 256 of the whole file.
     pub content_hash: String,
@@ -68,6 +90,7 @@ impl Concept {
     }
 }
 
+/// The last path segment of a concept id, which is the file name without `.md`.
 pub fn slug_of(id: &str) -> &str {
     id.rsplit('/').next().unwrap_or(id)
 }
@@ -75,6 +98,7 @@ pub fn slug_of(id: &str) -> &str {
 /// Every problem found in a bundle, one line each, each naming its file.
 #[derive(Debug, PartialEq, Eq)]
 pub struct BundleError {
+    /// One line per problem, each naming its file; never empty in a returned error.
     pub problems: Vec<String>,
 }
 
@@ -464,10 +488,8 @@ fn scan(dir: &Path) -> Result<Scan, BundleError> {
 
 /// Parse every concept file, then check them against each other: slugs are
 /// unique across the bundle, a bare slug resolves to the one concept that
-/// has it, and a successor exists. Returns the concepts (sorted by id) and
-/// every problem found.
-/// Returns the concepts, the problems of single files, and the problems
-/// between files.
+/// has it, and a successor exists. Returns the concepts (sorted by id), the
+/// problems of single files, and the problems between files.
 fn load(scan: &Scan) -> (Vec<Concept>, Vec<String>, Vec<String>) {
     let mut concepts = Vec::new();
     let mut problems = Vec::new();

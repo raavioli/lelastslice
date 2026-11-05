@@ -22,8 +22,11 @@ use super::provider::{
     PurchasePaid, Refund, RefundReason, SubscriptionState, SubscriptionStatus, WebhookError,
 };
 
+/// The fake provider's name, used in the `provider` columns and the webhook path.
 pub const NAME: &str = "fake";
+/// Header that carries the fake signature.
 pub const SIGNATURE_HEADER: &str = "fake-signature";
+/// How far the signed timestamp may differ from now, in seconds, before the event is stale.
 pub const TOLERANCE_SECONDS: i64 = 300;
 
 /// The fake provider. Its `Debug` output redacts the signing secret.
@@ -41,6 +44,8 @@ impl std::fmt::Debug for FakeProvider {
 }
 
 impl FakeProvider {
+    /// Make a provider that signs and verifies with `secret`, of any length.
+    /// `Payments::from_lookup` enforces the [`super::FAKE_SECRET_MIN_BYTES`] minimum.
     pub fn new(secret: Vec<u8>) -> Self {
         Self { secret }
     }

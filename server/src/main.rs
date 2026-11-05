@@ -1,3 +1,8 @@
+//! The `lelastslice-server` binary: serves the HTTP API, and runs the one
+//! off commands `admin create` and `concepts index`, `check` and `reindex`.
+//! With no arguments it serves; an unknown command prints the usage text and
+//! exits with status 2.
+
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;

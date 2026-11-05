@@ -14,6 +14,7 @@ mod m20261105_000004_knowledge_graph;
 mod m20261105_000005_progress_sync;
 mod m20261105_000006_payments;
 
+/// The ordered list of schema migrations; run it with `Migrator::up` at start up.
 #[derive(Debug)]
 pub struct Migrator;
 
