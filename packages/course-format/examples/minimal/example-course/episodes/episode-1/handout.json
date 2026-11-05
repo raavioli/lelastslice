@@ -1,5 +1,13 @@
 {
-  "kitchenPicture": { "text": "Example kitchen picture.", "facts": ["fact-1"] },
+  "kitchenPicture": {
+    "text": "Example kitchen picture.",
+    "facts": ["fact-1"],
+    "figure": {
+      "kind": "still",
+      "file": "example-figure.svg",
+      "alt": "Example figure: a line that rises to a red dot and falls again."
+    }
+  },
   "mechanism": {
     "steps": [{ "text": "Example mechanism step.", "facts": ["fact-1"] }]
   },

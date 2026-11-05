@@ -25,7 +25,8 @@
       "properties": {
         "formula": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/formula" },
         "code": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/code" },
-        "facts": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/factRefs" }
+        "facts": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/factRefs" },
+        "figure": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/figure" }
       },
       "required": ["formula", "code", "facts"],
       "additionalProperties": false

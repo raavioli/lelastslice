@@ -56,6 +56,7 @@ async fn get(router: Router, uri: &str) -> (StatusCode, Option<String>, Value) {
 }
 
 const EP_1_2: &str = "/api/courses/essential-maths/episodes/floating-point-and-quantization";
+const FIGURE: &str = "/api/courses/sample/episodes/episode-2/figures/two-arrows.svg";
 
 #[tokio::test]
 async fn a_real_episode_is_served_whole_with_its_place_in_the_course() {
@@ -324,14 +325,27 @@ async fn the_app_serves_the_content_it_is_given_and_none_without_it() {
     let db = TestDb::migrated().await;
     let content = load_content(&real_courses_dir()).await.unwrap();
     let full = app_with_content(db.conn.clone(), auth(), Payments::default(), content);
-    let (status, _, body) = get(full, EP_1_2).await;
+    let (status, _, body) = get(full.clone(), EP_1_2).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["episode"]["number"], 2);
+    // A still figure, through the whole app, keeps its headers.
+    let res = full
+        .oneshot(Request::get(FIGURE).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(res.headers()[header::CONTENT_TYPE], "image/svg+xml");
+    assert_eq!(res.headers()[header::X_CONTENT_TYPE_OPTIONS], "nosniff");
+    assert!(res.headers().contains_key(header::CONTENT_SECURITY_POLICY));
 
     let bare = lelastslice_server::app(db.conn.clone(), auth());
-    let (status, _, _) = get(bare, EP_1_2).await;
+    let (status, _, _) = get(bare.clone(), EP_1_2).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _, body) = get(bare, FIGURE).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body, json!({"error": "figure"}));
     assert_eq!(Content::default().episode_count(), 0);
+    assert_eq!(Content::default().figure_count(), 0);
 }
 
 #[tokio::test]

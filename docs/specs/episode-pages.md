@@ -172,6 +172,9 @@ reads the tables instead.
   the view follows the width.
 - A lecture with `needs` links lists them under "Before this one", each
   linking to that episode's lecture.
+- A scene, a note or a step may carry a figure under its text: a still
+  SVG drawn as an image, or a vector plot the learner can drag
+  (`docs/specs/figures.md`). So may a cheat sheet block or step.
 - The notes of What this really is end with the worked example: its
   problem, its numbered steps and its answer, in a box of its own.
 - Formula beside code shows the formula with the code under it, at full

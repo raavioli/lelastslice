@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <title>Sample figure: two arrows from one corner</title>
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="4" y="4" width="312" height="192" rx="14" fill="#faf6ef" stroke="#2b2b2b" stroke-width="2" filter="url(#wobble)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#wobble)">
+    <path d="M40 166 L292 168" stroke="#5a5650" stroke-width="2"/>
+    <path d="M42 168 L40 26" stroke="#5a5650" stroke-width="2"/>
+    <path d="M42 166 L262 92" stroke="#c4472f" stroke-width="4"/>
+    <path d="M244 89 L262 92 L250 106" stroke="#c4472f" stroke-width="4"/>
+    <path d="M42 166 L150 130" stroke="#3e7c4f" stroke-width="4"/>
+    <path d="M132 127 L150 130 L138 144" stroke="#3e7c4f" stroke-width="4"/>
+    <path d="M98 166 Q99 157 95 148" stroke="#2b2b2b" stroke-width="2" stroke-dasharray="4 4"/>
+  </g>
+  <g font-family="'Patrick Hand', 'Comic Sans MS', cursive" font-size="18" fill="#2b2b2b">
+    <text x="196" y="80">family size</text>
+    <text x="52" y="126">personal</text>
+    <text x="104" y="188" font-size="15">same angle</text>
+  </g>
+</svg>

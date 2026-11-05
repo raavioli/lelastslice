@@ -52,6 +52,7 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
   }
   const e = load.e
   const at = (p: Part) => pageUrl(e.school.slug, e.course.slug, e.episode.slug, p)
+  const home = { course: e.course.slug, episode: e.episode.slug }
   return (
     <div className="episode-page">
       <nav className="crumbs no-print" aria-label="Breadcrumb">
@@ -97,7 +98,7 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
           </ul>
         </section>
       )}
-      {part === 'lecture' ? <LecturePage lecture={e.lecture} /> : part === 'handout' ? <HandoutPage handout={e.handout} /> : <DeckPage deck={e.deck} />}
+      {part === 'lecture' ? <LecturePage lecture={e.lecture} figures={home} /> : part === 'handout' ? <HandoutPage handout={e.handout} figures={home} /> : <DeckPage deck={e.deck} />}
       <MarkPart course={e.course.slug} episode={e.episode.slug} part={part} />
     </div>
   )

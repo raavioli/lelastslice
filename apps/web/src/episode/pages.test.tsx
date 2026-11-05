@@ -348,6 +348,56 @@ describe('the handout page', () => {
 
 const card = () => screen.getByRole('group', { name: /^Card \d+ of \d+/ })
 
+describe('figures on the pages', () => {
+  const STILL_ALT = 'Sample figure: a long red arrow and a short green arrow leave one corner at the same angle.'
+  const STILL_SRC = '/api/courses/sample/episodes/episode-2/figures/two-arrows.svg'
+
+  it('shows a still figure under its story scene and a vector plot under its note', async () => {
+    boot(`${SAMPLE}/episode-2/lecture`)
+    await screen.findByRole('heading', { level: 1, name: 'Episode 2' })
+    const trick = within(screen.getByRole('region', { name: 'The trick' }))
+    const img = trick.getByRole('img', { name: STILL_ALT })
+    expect(img).toHaveAttribute('src', STILL_SRC)
+    // The lecture is long, so its images wait until they are near the screen.
+    expect(img).toHaveAttribute('loading', 'lazy')
+    expect(img.closest('.track-story')).not.toBeNull()
+    expect(trick.getByText('Sample caption: two arrows, one direction.')).toBeInTheDocument()
+    const what = within(screen.getByRole('region', { name: 'What this really is' }))
+    const tip = what.getByRole('slider', { name: 'Tip of b' })
+    expect(tip.closest('.track-notes')).not.toBeNull()
+    expect(tip.closest('li')).toHaveTextContent('Sample note: the one step.')
+  })
+
+  it('shows the story figure in a narrow window, one track at a time', async () => {
+    // The lecture itself, in its window, is 760 px: too narrow for side by side.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 760, bottom: 760, width: 760, height: 760, toJSON() {} } as DOMRect)
+    boot(`${SAMPLE}/episode-2/lecture`)
+    await screen.findByRole('heading', { level: 1, name: 'Episode 2' })
+    expect(screen.getByRole('img', { name: STILL_ALT })).toBeInTheDocument()
+    expect(screen.queryByRole('slider')).toBeNull()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Notes' }))
+    expect(screen.getByRole('slider', { name: 'Tip of b' })).toBeInTheDocument()
+  })
+
+  it('shows both kinds on the cheat sheet, in their blocks', async () => {
+    boot(`${SAMPLE}/episode-2/handout`)
+    await screen.findByRole('heading', { level: 1, name: 'Episode 2' })
+    const picture = within(screen.getByRole('region', { name: 'The kitchen picture' }))
+    expect(picture.getByRole('img', { name: STILL_ALT })).toHaveAttribute('src', STILL_SRC)
+    // The sheet prints, so its images load at once.
+    expect(picture.getByRole('img', { name: STILL_ALT })).toHaveAttribute('loading', 'eager')
+    const mechanism = within(screen.getByRole('region', { name: 'The mechanism' }))
+    expect(mechanism.getByRole('slider', { name: 'Tip of b' })).toBeInTheDocument()
+    expect(mechanism.getByRole('list', { name: 'Readouts' })).toHaveTextContent('Cosine of the angle between a and b')
+  })
+
+  it('an episode without figures shows none', async () => {
+    boot(`${LOGS}/lecture`)
+    await title()
+    expect(document.querySelectorAll('.figure')).toHaveLength(0)
+  })
+})
+
 describe('the deck page', () => {
   it('shows one card, front first, and flips it with the button', async () => {
     const user = userEvent.setup()
@@ -445,16 +495,20 @@ function uiStrings(root: HTMLElement): string[] {
 const BAD = /[^\x20-\x7e\n]|[A-Za-z]-[A-Za-z]/
 
 describe('interface strings', () => {
-  it.each(['lecture', 'handout', 'deck'])('on the %s page are ASCII with no dash glyph and no hyphen joined words', async (part) => {
+  it.each(['episode-1/lecture', 'episode-1/handout', 'episode-1/deck', 'episode-2/lecture', 'episode-2/handout'])('on the %s page are ASCII with no dash glyph and no hyphen joined words', async (page) => {
     const user = userEvent.setup()
-    boot(`${SAMPLE}/episode-1/${part}`)
-    await screen.findByRole('heading', { level: 1, name: 'Episode 1' })
+    const part = page.split('/')[1]
+    boot(`${SAMPLE}/${page}`)
+    await screen.findByRole('heading', { level: 1, name: /^Episode \d$/ })
     await screen.findByRole('button', { name: /^Mark / })
     // Show the states that add strings: an answer, a flipped card.
-    if (part === 'lecture') {
+    if (page === 'episode-1/lecture') {
       await user.click(within(question(1)).getByRole('button', { name: 'Check' }))
       await user.click(within(question(2)).getByRole('button', { name: 'Check' }))
     }
+    // A plot's strings: a tip moved to the origin, so the readouts say no angle.
+    for (const tip of screen.queryAllByRole('slider')) for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowDown', 'ArrowDown', 'ArrowDown']) fireEvent.keyDown(tip, { key })
+    if (page.startsWith('episode-2')) expect(screen.getAllByText('no angle').length).toBeGreaterThan(0)
     if (part === 'deck') await user.click(screen.getByRole('button', { name: 'Flip card' }))
     const strings = uiStrings(document.body)
     expect(strings.length).toBeGreaterThan(10)

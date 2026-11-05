@@ -23,6 +23,7 @@ course folder can keep its plan and story guide beside the package.
       lecture.json                the episode page
       handout.json                the cheat sheet
       deck.json                   the flash cards
+      figures/<name>.svg          still figures the lecture and handout name
 ```
 
 Episodes sit in one flat `episodes/` folder rather than under their
@@ -32,6 +33,7 @@ name any episode by slug alone.
 
 `examples/minimal/` is a complete campus folder with one school, one course,
 one season, two episodes, a season test and a final, all placeholder text.
+Its episode 1 carries a still figure and a vector plot.
 
 ## The files
 
@@ -63,6 +65,77 @@ Every fact a piece of text states is cited by id. A story scene lists the
 facts it states and may list none when it states none; every note,
 handout block and card cites at least one; the `next` note cites none,
 because it only points at the next episode.
+
+## Figures
+
+A lecture or handout passage can carry one figure under its text, in an
+optional `figure` key: every story scene; the notes of `coldOpen`,
+`theTrick` and `theCatch`; each step of `whatThisReallyIs` and of its
+worked example; `formulaBesideCode`; and every handout block and
+mechanism step. The passage's `facts` cover the figure. The full design
+is `docs/specs/figures.md`.
+
+A still figure is an SVG file the episode keeps in `figures/`:
+
+```json
+{
+  "kind": "still",
+  "file": "two-arrows.svg",
+  "alt": "Two arrows from one corner, nearly level.",
+  "caption": "Optional."
+}
+```
+
+Write it by hand, or export it plainly (in Inkscape, save as "Plain
+SVG", which drops Inkscape's own namespaces): one `svg` root in the SVG
+namespace with a `viewBox`, at most 512 KiB, drawing elements only. No
+script, no `foreignObject`, no image, link or animation, no event
+handler, no `href` or `url()` except to `#name` in the same file, no
+`data:` URL, and styles plain: no `@` rule, comment, escape,
+`animation`, `transition` or loading function such as `image-set()`.
+The app shows it as an image, so it prints on the cheat sheet as drawn;
+an image cannot use the app's web fonts, so name a fallback font for any
+text and keep words few.
+
+A vector plot is drawn by the app from data. The learner can drag any
+tip marked `draggable`, with a pointer or with the arrow keys, and the
+readouts follow:
+
+```json
+{
+  "kind": "vectorPlot",
+  "alt": "Arrow a lies flat; arrow b, which you can drag, points up and right.",
+  "axes": {
+    "x": { "label": "cheese", "min": -1, "max": 5 },
+    "y": { "label": "basil", "min": -1, "max": 4 },
+    "grid": 1
+  },
+  "vectors": [
+    { "id": "a", "label": "a", "x": 4, "y": 1, "colour": "tomato", "draggable": false },
+    { "id": "b", "label": "b", "x": 2, "y": 3, "colour": "basil", "draggable": true }
+  ],
+  "readouts": [
+    { "kind": "length", "of": "b" },
+    { "kind": "cosine", "between": ["a", "b"] }
+  ],
+  "arcs": [{ "between": ["a", "b"] }],
+  "snap": true
+}
+```
+
+- `axes`: a label and a range per axis, holding 0, and the grid spacing.
+  Both axes share one scale, so angles look as they are.
+- `vectors`: one to four arrows from the origin; `colour` is `tomato`,
+  `basil`, `olive` or `ink`.
+- `readouts` (optional): `length` `of` one vector; `angle` (degrees),
+  `cosine` or `dot` `between` two.
+- `arcs` (optional): mark the angle `between` two vectors.
+- `snap` (optional): tips land on whole numbers; the ranges and starting
+  tips must then be whole numbers too.
+
+`alt` is required on both kinds and `caption` is optional; they, the
+axis labels and the vector labels follow the prose rule: printable
+ASCII, no dash glyph, no double hyphen, no hyphen joining two words.
 
 ## Campus grid
 
@@ -135,6 +208,31 @@ Each error names its rule.
 21. `prerequisite-cycle`: the prerequisites of all courses never loop. The
     message names the loop, such as `a -> b -> a`, and the error sits on the
     prerequisite that closes it.
+22. `figure-file`: a still figure's file is in the episode's `figures/`
+    folder, a regular file and not a link, inside the course folder once
+    every link on its way is followed, at most 512 KiB, UTF 8, and an
+    SVG: one `svg` root in the SVG namespace with a `viewBox`. A missing
+    file is reported on each passage naming it; a problem inside the file
+    is reported once, on the file.
+23. `figure-safety`: the SVG holds only drawing elements, no event handler,
+    no `href` or `url()` but to `#name`, only CSS functions that load
+    nothing, no `javascript:` or `data:` URL (after character references
+    are decoded), no `@` rule, CSS comment, CSS escape, `animation` or
+    `transition` in a style, nothing but text in a `style` element, no
+    doctype, `CDATA` or processing instruction, no namespace but SVG and
+    XLink, no `xml:` attribute but `xml:space` and `xml:lang`, and at most
+    100 `use` elements, none of something that holds another `use`. The
+    first 50 problems of a file are listed, then a count.
+24. `figure-plot`: each axis range has `min` below `max` and holds 0; at
+    most 40 grid spaces (41 lines) across the longer axis; neither axis
+    more than three times the other; every tip inside the ranges; a
+    `between` names two different vectors; no readout or arc given twice;
+    with `snap`, whole numbers for range ends and tips.
+25. `unknown-vector`: a readout or arc names vectors of its plot. A vector
+    id used twice in a plot is `duplicate-id`.
+26. `figure-prose`: a figure's `alt`, `caption`, axis labels and vector
+    labels are printable ASCII with no dash glyph, no double hyphen and no
+    hyphen joining two words.
 
 Parse failures are reported under `json` and schema failures under `schema`.
 
@@ -175,4 +273,6 @@ one error it causes. `test/validate.test.ts` covers each cross file rule and
 each schema constraint. `test/closed.test.ts` is generated from the example:
 it drops every key that is not optional, adds a stray key to every object,
 and gives every question the fields of the other kinds. Keep the example
-holding every kind of question and card, or that coverage shrinks.
+holding every kind of question, card and figure, or that coverage shrinks.
+`test/figures.test.ts` covers the figure rules and `test/svg.test.ts` the
+SVG checker.

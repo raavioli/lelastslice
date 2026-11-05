@@ -2,7 +2,18 @@
   "summary": "Example summary line for episode 1.",
   "story": {
     "coldOpen": [{ "text": "Example scene: the incident.", "facts": [] }],
-    "theTrick": [{ "text": "Example scene: the kitchen move.", "facts": ["fact-1"] }],
+    "theTrick": [
+      {
+        "text": "Example scene: the kitchen move.",
+        "facts": ["fact-1"],
+        "figure": {
+          "kind": "still",
+          "file": "example-figure.svg",
+          "alt": "Example figure: a line that rises to a red dot and falls again.",
+          "caption": "Example caption for a still figure."
+        }
+      }
+    ],
     "whatThisReallyIs": [
       { "text": "Example scene: step one.", "facts": ["fact-1"] },
       { "text": "Example scene: step two.", "facts": ["fact-2"] }
@@ -18,7 +29,32 @@
     "theTrick": { "text": "Example note: the kitchen move.", "facts": ["fact-1"] },
     "whatThisReallyIs": {
       "steps": [
-        { "text": "Example note: step one.", "facts": ["fact-1"] },
+        {
+          "text": "Example note: step one.",
+          "facts": ["fact-1"],
+          "figure": {
+            "kind": "vectorPlot",
+            "alt": "Example plot: arrow a points right and a little up; arrow b, which you can drag, points up and to the right.",
+            "caption": "Example caption for a vector plot.",
+            "axes": {
+              "x": { "label": "Example x", "min": -1, "max": 5 },
+              "y": { "label": "Example y", "min": -1, "max": 4 },
+              "grid": 1
+            },
+            "vectors": [
+              { "id": "a", "label": "a", "x": 4, "y": 1, "colour": "tomato", "draggable": false },
+              { "id": "b", "label": "b", "x": 2, "y": 3, "colour": "basil", "draggable": true }
+            ],
+            "readouts": [
+              { "kind": "length", "of": "b" },
+              { "kind": "angle", "between": ["a", "b"] },
+              { "kind": "cosine", "between": ["a", "b"] },
+              { "kind": "dot", "between": ["a", "b"] }
+            ],
+            "arcs": [{ "between": ["a", "b"] }],
+            "snap": true
+          }
+        },
         { "text": "Example note: step two.", "facts": ["fact-2"] }
       ],
       "workedExample": {

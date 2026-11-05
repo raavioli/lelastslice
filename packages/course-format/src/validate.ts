@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { join, sep } from 'node:path'
 import { checkSchema, type FileKind } from './schemas.ts'
-import type { Campus, Course, Deck, Handout, Lecture, Question, Test, Ticket } from './types.ts'
+import { checkSvg } from './svg.ts'
+import type { Campus, Course, Deck, Figure, Handout, Lecture, Question, Test, Ticket, VectorPlot } from './types.ts'
 
 export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [1]
 
@@ -29,6 +30,11 @@ export type Rule =
   | 'answer-range'
   | 'orphan-folder'
   | 'missing-test'
+  | 'figure-file'
+  | 'figure-safety'
+  | 'figure-plot'
+  | 'figure-prose'
+  | 'unknown-vector'
 
 // file is relative to the folder given to validatePackage; pointer is a
 // JSON pointer into that file, empty for the whole file.
@@ -326,9 +332,11 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
 
     const lecturePath = fileOf('lecture')
     const lecture = lecturePath ? load<Lecture>(lecturePath, `${at}lecture.json`, 'lecture', report) : undefined
+    const figures = figureFiles(dir, epDir, at, slug, report)
     if (lecture) {
       const file = `${at}lecture.json`
       if (facts) checkFactRefs(lecture, '', facts, file, report)
+      checkFigures(lecture, file, figures, report)
       uniqueIds(lecture.practiceCheck, '/practiceCheck', file, report)
       checkAnswers(lecture.practiceCheck, '/practiceCheck', file, report)
       lecture.needs.forEach((n, i) => info.needs.push({ file, pointer: `/needs/${i}`, ...n }))
@@ -336,7 +344,10 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
 
     const handoutPath = fileOf('handout')
     const handout = handoutPath ? load<Handout>(handoutPath, `${at}handout.json`, 'handout', report) : undefined
-    if (handout && facts) checkFactRefs(handout, '', facts, `${at}handout.json`, report)
+    if (handout) {
+      if (facts) checkFactRefs(handout, '', facts, `${at}handout.json`, report)
+      checkFigures(handout, `${at}handout.json`, figures, report)
+    }
 
     const deckPath = fileOf('deck')
     const deck = deckPath ? load<Deck>(deckPath, `${at}deck.json`, 'deck', report) : undefined
@@ -518,6 +529,170 @@ function checkPrerequisites(
     done.add(slug)
   }
   for (const slug of [...edges.keys()].sort()) if (!done.has(slug)) visit(slug)
+}
+
+// A still figure may be at most this big (docs/specs/figures.md).
+const MAX_FIGURE_BYTES = 512 * 1024
+
+// The still figure files of one episode. Each file is read and checked
+// once, however many passages name it; a missing file, a link, a folder or a
+// file reached through a link out of the course is reported on every passage
+// that names it.
+type FigureFiles = (name: string, file: string, pointer: string) => void
+
+function figureFiles(courseDir: string, epDir: string, prefix: string, episode: string, report: Report): FigureFiles {
+  const checked = new Set<string>()
+  let course: string | undefined
+  return (name, file, pointer) => {
+    const path = join(epDir, 'figures', name)
+    let stat
+    try {
+      stat = lstatSync(path)
+    } catch {
+      report(file, pointer, 'figure-file', `episode ${episode} has no figures/${name}`)
+      return
+    }
+    if (!stat.isFile()) {
+      report(file, pointer, 'figure-file', `figures/${name} is a link or a folder, not a file`)
+      return
+    }
+    // A linked figures or episode folder could lead anywhere; the file's real
+    // place must be inside the course's real folder.
+    course ??= realpathSync(courseDir)
+    if (!realpathSync(path).startsWith(course + sep)) {
+      report(file, pointer, 'figure-file', `figures/${name} lies outside the course folder, through a link`)
+      return
+    }
+    if (checked.has(name)) return
+    checked.add(name)
+    const svgFile = `${prefix}figures/${name}`
+    if (stat.size > MAX_FIGURE_BYTES) {
+      const kib = Math.ceil(stat.size / 1024)
+      report(svgFile, '', 'figure-file', `is ${kib} KiB; a figure may be at most ${MAX_FIGURE_BYTES / 1024} KiB`)
+      return
+    }
+    let text: string
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(path))
+    } catch {
+      report(svgFile, '', 'figure-file', 'is not UTF 8 text')
+      return
+    }
+    for (const p of checkSvg(text)) report(svgFile, '', p.rule, p.message)
+  }
+}
+
+// Every "figure" in a lecture or handout, with its pointer.
+function figuresIn(node: unknown, pointer: string, out: { pointer: string; figure: Figure }[] = []) {
+  if (Array.isArray(node)) node.forEach((child, i) => figuresIn(child, `${pointer}/${i}`, out))
+  else if (typeof node === 'object' && node !== null) {
+    for (const [key, value] of Object.entries(node)) {
+      const at = `${pointer}/${escapePointer(key)}`
+      if (key === 'figure') out.push({ pointer: at, figure: value as Figure })
+      else figuresIn(value, at, out)
+    }
+  }
+  return out
+}
+
+// A dash glyph, by the prose rule: hyphen, non breaking hyphen, figure,
+// en and em dash, horizontal bar, minus sign, small and full width hyphens.
+const DASHES = /[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/
+const hex = (c: string) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`
+
+/** Why a piece of figure text breaks the prose rule, if it does. */
+function proseProblem(text: string): string | undefined {
+  const odd = /[^\x20-\x7e]/u.exec(text)
+  if (odd) return DASHES.test(odd[0]) ? `has a dash glyph ${hex(odd[0])}` : `is not printable ASCII: ${hex(odd[0])}`
+  if (text.includes('--')) return 'has a double hyphen'
+  const joined = /[A-Za-z]+(?:-[A-Za-z]+)+/.exec(text)
+  if (joined) return `has a hyphen joining two words: ${joined[0]}`
+  return undefined
+}
+
+function checkFigures(doc: Lecture | Handout, file: string, files: FigureFiles, report: Report): void {
+  for (const { pointer, figure } of figuresIn(doc, '')) {
+    const texts: [string, string | undefined][] = [
+      ['/alt', figure.alt],
+      ['/caption', figure.caption],
+    ]
+    if (figure.kind === 'vectorPlot') {
+      texts.push(['/axes/x/label', figure.axes.x.label], ['/axes/y/label', figure.axes.y.label])
+      figure.vectors.forEach((v, i) => texts.push([`/vectors/${i}/label`, v.label]))
+    }
+    for (const [at, text] of texts) {
+      const problem = text === undefined ? undefined : proseProblem(text)
+      if (problem) report(file, `${pointer}${at}`, 'figure-prose', problem)
+    }
+    if (figure.kind === 'still') files(figure.file, file, `${pointer}/file`)
+    else checkPlot(figure, pointer, file, report)
+  }
+}
+
+// The numbers of a vector plot make sense (docs/specs/figures.md).
+function checkPlot(plot: VectorPlot, pointer: string, file: string, report: Report): void {
+  const bad = (at: string, message: string) => report(file, `${pointer}${at}`, 'figure-plot', message)
+  const { x, y, grid } = plot.axes
+  let ranges = true
+  for (const [name, axis] of [['x', x], ['y', y]] as const) {
+    if (!(axis.min < axis.max)) {
+      bad(`/axes/${name}`, `min ${axis.min} is not below max ${axis.max}`)
+      ranges = false
+    } else if (axis.min > 0 || axis.max < 0) {
+      bad(`/axes/${name}`, `the range ${axis.min} to ${axis.max} must hold 0, where every arrow starts`)
+    }
+    if (plot.snap) {
+      for (const end of ['min', 'max'] as const) {
+        if (!Number.isInteger(axis[end])) bad(`/axes/${name}/${end}`, `with snap, ${end} must be a whole number`)
+      }
+    }
+  }
+  if (ranges) {
+    const spanX = x.max - x.min
+    const spanY = y.max - y.min
+    const [longer, span] = spanX >= spanY ? ['x', spanX] : ['y', spanY]
+    const spaces = Math.round((span / grid) * 1000) / 1000
+    if (spaces > 40) bad('/axes/grid', `gives ${spaces} grid spaces across the ${longer} axis; at most 40`)
+    if (Math.max(spanX, spanY) > 3 * Math.min(spanX, spanY)) bad('/axes', 'one axis is more than three times as long as the other')
+  }
+
+  const ids = new Set<string>()
+  plot.vectors.forEach((v, i) => {
+    if (ids.has(v.id)) report(file, `${pointer}/vectors/${i}/id`, 'duplicate-id', `vector id ${v.id} is used twice`)
+    ids.add(v.id)
+    if (ranges && (v.x < x.min || v.x > x.max || v.y < y.min || v.y > y.max)) bad(`/vectors/${i}`, `tip (${v.x}, ${v.y}) is outside the plot`)
+    if (plot.snap) {
+      for (const c of ['x', 'y'] as const) {
+        if (!Number.isInteger(v[c])) bad(`/vectors/${i}/${c}`, `with snap, ${c} must be a whole number`)
+      }
+    }
+  })
+
+  const known = (id: string, at: string) => {
+    if (!ids.has(id)) report(file, `${pointer}${at}`, 'unknown-vector', `the plot has no vector ${id}`)
+  }
+  const pair = (between: [string, string], at: string) => {
+    between.forEach((id, j) => known(id, `${at}/${j}`))
+    if (between[0] === between[1]) bad(at, `names ${between[0]} twice; it needs two different vectors`)
+  }
+  // The same readout or arc twice says nothing new; a pair is the same either way round.
+  const once = (seen: Map<string, number>, key: string, at: string, what: string, i: number) => {
+    const first = seen.get(key)
+    if (first !== undefined) bad(at, `is the same ${what} as ${what}s/${first}`)
+    else seen.set(key, i)
+  }
+  const both = (between: [string, string]) => [...between].sort().join(' ')
+  const readouts = new Map<string, number>()
+  plot.readouts?.forEach((r, i) => {
+    if (r.kind === 'length') known(r.of, `/readouts/${i}/of`)
+    else pair(r.between, `/readouts/${i}/between`)
+    once(readouts, r.kind === 'length' ? `length ${r.of}` : `${r.kind} ${both(r.between)}`, `/readouts/${i}`, 'readout', i)
+  })
+  const arcs = new Map<string, number>()
+  plot.arcs?.forEach((a, i) => {
+    pair(a.between, `/arcs/${i}/between`)
+    once(arcs, both(a.between), `/arcs/${i}`, 'arc', i)
+  })
 }
 
 function escapePointer(key: string): string {

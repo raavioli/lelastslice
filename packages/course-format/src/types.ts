@@ -28,7 +28,25 @@ export type Course = {
 export type Fact = { id: string; statement: string; sources: string[] }
 export type Ticket = { facts: Fact[] }
 
-export type Cited = { text: string; facts: string[] }
+// A figure under a passage (docs/specs/figures.md).
+export type StillFigure = { kind: 'still'; file: string; alt: string; caption?: string }
+export type PlotColour = 'tomato' | 'basil' | 'olive' | 'ink'
+export type PlotAxis = { label: string; min: number; max: number }
+export type PlotVector = { id: string; label: string; x: number; y: number; colour: PlotColour; draggable: boolean }
+export type PlotReadout = { kind: 'length'; of: string } | { kind: 'angle' | 'cosine' | 'dot'; between: [string, string] }
+export type VectorPlot = {
+  kind: 'vectorPlot'
+  alt: string
+  caption?: string
+  axes: { x: PlotAxis; y: PlotAxis; grid: number }
+  vectors: PlotVector[]
+  readouts?: PlotReadout[]
+  arcs?: { between: [string, string] }[]
+  snap?: boolean
+}
+export type Figure = StillFigure | VectorPlot
+
+export type Cited = { text: string; facts: string[]; figure?: Figure }
 export type Formula = { tex: string }
 export type Code = { language: string; source: string }
 
@@ -45,7 +63,7 @@ export type TestQuestion = Question & { episode: string }
 // timeLimitMinutes present: the test can be taken timed; absent: untimed only.
 export type Test = { timeLimitMinutes?: number; questions: TestQuestion[] }
 
-export type Scene = { text: string; facts: string[] }
+export type Scene = { text: string; facts: string[]; figure?: Figure }
 export type Beats<T> = {
   coldOpen: T
   theTrick: T
@@ -63,7 +81,7 @@ export type Lecture = {
     coldOpen: Cited
     theTrick: Cited
     whatThisReallyIs: { steps: Cited[]; workedExample: WorkedExample }
-    formulaBesideCode: { formula: Formula; code: Code; facts: string[] }
+    formulaBesideCode: { formula: Formula; code: Code; facts: string[]; figure?: Figure }
     theCatch: Cited
     next: { text: string }
   }
@@ -74,7 +92,7 @@ export type Lecture = {
 export type Handout = {
   kitchenPicture: Cited
   mechanism: { steps: Cited[] }
-  formulaAndCode: { formula: Formula; code: Code; facts: string[] }
+  formulaAndCode: { formula: Formula; code: Code; facts: string[]; figure?: Figure }
   theCatch: Cited
 }
 

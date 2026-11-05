@@ -31,7 +31,7 @@
       "uniqueItems": true
     },
     "cited": {
-      "description": "A passage of text and the ticket facts that back it.",
+      "description": "A passage of text and the ticket facts that back it, with an optional figure under it.",
       "type": "object",
       "properties": {
         "text": {
@@ -39,6 +39,9 @@
         },
         "facts": {
           "$ref": "#/$defs/factRefs"
+        },
+        "figure": {
+          "$ref": "#/$defs/figure"
         }
       },
       "required": [
@@ -46,6 +49,289 @@
         "facts"
       ],
       "additionalProperties": false
+    },
+    "figure": {
+      "description": "A figure under a passage (docs/specs/figures.md). A still figure is an SVG file in the episode's figures folder; a vector plot is drawn by the app from this data. Every field either kind uses is listed here; each kind requires its own and forbids the other's.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "still",
+            "vectorPlot"
+          ]
+        },
+        "alt": {
+          "description": "What the figure shows, for a screen reader.",
+          "$ref": "#/$defs/text"
+        },
+        "caption": {
+          "$ref": "#/$defs/text"
+        },
+        "file": {
+          "description": "A slug followed by .svg, in the episode's figures folder.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.svg$"
+        },
+        "axes": {
+          "$ref": "#/$defs/plotAxes"
+        },
+        "vectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plotVector"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "readouts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plotReadout"
+          },
+          "minItems": 1
+        },
+        "arcs": {
+          "description": "Arcs at the origin, each marking the angle between two vectors.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "between": {
+                "$ref": "#/$defs/vectorPair"
+              }
+            },
+            "required": [
+              "between"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "snap": {
+          "description": "A dragged tip lands on whole numbers.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "alt"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "still"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "axes": false,
+              "vectors": false,
+              "readouts": false,
+              "arcs": false,
+              "snap": false
+            },
+            "required": [
+              "file"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "vectorPlot"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "file": false
+            },
+            "required": [
+              "axes",
+              "vectors"
+            ]
+          }
+        }
+      ]
+    },
+    "plotAxes": {
+      "description": "The two axes, drawn at the same scale, and the grid spacing on both.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/plotAxis"
+        },
+        "y": {
+          "$ref": "#/$defs/plotAxis"
+        },
+        "grid": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "grid"
+      ],
+      "additionalProperties": false
+    },
+    "plotAxis": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "label",
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "plotVector": {
+      "description": "An arrow from the origin to (x, y).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "colour": {
+          "description": "A palette token with at least 3 to 1 contrast on the paper.",
+          "enum": [
+            "tomato",
+            "basil",
+            "olive",
+            "ink"
+          ]
+        },
+        "draggable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "x",
+        "y",
+        "colour",
+        "draggable"
+      ],
+      "additionalProperties": false
+    },
+    "plotReadout": {
+      "description": "A live number under the plot: the length of one vector, or the angle in degrees, the cosine or the dot product between two.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "length",
+            "angle",
+            "cosine",
+            "dot"
+          ]
+        },
+        "of": {
+          "$ref": "#/$defs/id"
+        },
+        "between": {
+          "$ref": "#/$defs/vectorPair"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "length"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "between": false
+            },
+            "required": [
+              "of"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "angle",
+                  "cosine",
+                  "dot"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "of": false
+            },
+            "required": [
+              "between"
+            ]
+          }
+        }
+      ]
+    },
+    "vectorPair": {
+      "description": "The ids of two vectors of the plot.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 2,
+      "maxItems": 2
     },
     "formula": {
       "description": "A formula written in TeX.",

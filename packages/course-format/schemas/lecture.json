@@ -85,6 +85,9 @@
             },
             "facts": {
               "$ref": "urn:lelastslice:course-format:1:common#/$defs/factRefs"
+            },
+            "figure": {
+              "$ref": "urn:lelastslice:course-format:1:common#/$defs/figure"
             }
           },
           "required": [
@@ -158,7 +161,7 @@
       "minItems": 1
     },
     "scene": {
-      "description": "One scene. facts lists every ticket fact the scene states; it is empty only for a scene that states no fact.",
+      "description": "One scene, with an optional figure under it. facts lists every ticket fact the scene states; it is empty only for a scene that states no fact.",
       "type": "object",
       "properties": {
         "text": {
@@ -170,6 +173,9 @@
             "$ref": "urn:lelastslice:course-format:1:common#/$defs/id"
           },
           "uniqueItems": true
+        },
+        "figure": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/figure"
         }
       },
       "required": [
