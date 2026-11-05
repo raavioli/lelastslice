@@ -1,0 +1,88 @@
+{
+  "kitchenPicture": {
+    "text": "The Space Saver swaps the fine scale (fp32, 32 bits a reading; bits are binary digits, 0 or 1) for a coarse one (bf16, 16 bits) to fit another oven. From 1 kilogram up to 2 the coarse scale steps by 1/128 of a kilogram, so a 1 gram pinch of salt (0.001 kilograms) added to 1 kilogram rounds straight back to 1. Going down to int8, 8 bit whole numbers, each tray of numbers gets its own scale factor, a multiplier, so one huge sack on another tray cannot round a tray of small ones flat.",
+    "facts": [
+      "three-formats",
+      "storage-cost",
+      "pinch-rounds-away",
+      "outliers-and-blocks",
+      "gap-grows-with-size"
+    ]
+  },
+  "mechanism": {
+    "steps": [
+      {
+        "text": "A bit is one digit of a number written in binary, 0 or 1; k bits have 2^k patterns. A power of two: 2^3 = 8, and a negative power divides, 2^-7 = 1/128 = 0.0078125.",
+        "facts": [
+          "bits-and-powers-of-two"
+        ]
+      },
+      {
+        "text": "A floating point number is a sign, a significand (the significant bits, the digits that carry the value; also called the mantissa) and an exponent, the whole number e in 2^e, which places the binary point (the decimal point's twin in base 2). The leading 1 is not stored: the hidden bit.",
+        "facts": [
+          "float-layout"
+        ]
+      },
+      {
+        "text": "Sign, exponent and stored significand bits: fp32 1, 8, 23 (24 significant); fp16 1, 5, 10 (11); bf16 1, 8, 7 (8). So the storable values form a grid, and numbers off it, such as 0.1, are rounded.",
+        "facts": [
+          "three-formats",
+          "most-numbers-are-rounded"
+        ]
+      },
+      {
+        "text": "The step doubles at each power of two. Machine epsilon, the gap between 1 and the next number up: fp32 2^-23 (about 1.19e-7, that is 1.19 times 10^-7), fp16 2^-10 (about 0.000977), bf16 2^-7 (0.0078125). This holds at full precision, every significant bit in use.",
+        "facts": [
+          "gap-grows-with-size",
+          "machine-epsilon"
+        ]
+      },
+      {
+        "text": "Results round to the nearest grid number, so the rounding error is at most half a step; an exact tie goes to the even neighbour (round to nearest even). In bf16, 1 + 0.001 is 1, because 0.001 is under half the step after 1, 0.00390625.",
+        "facts": [
+          "round-to-nearest-even",
+          "rounding-error-bound",
+          "pinch-rounds-away"
+        ]
+      },
+      {
+        "text": "Overflow: too large for the format (fp16 tops out at 65,504; IEEE 754 arithmetic, the standard behind fp32 and fp16, turns a result that rounds past it into infinity). Underflow, as in episode 1.1: a result so close to zero that it rounds to 0 (in fp16, 1e-8, that is 10^-8, becomes 0.0); on the way down, below about 6.1e-5, fp16 already keeps fewer bits. bf16 keeps fp32's 8 exponent bits, so its range, about 1.18e-38 to 3.4e38 at full precision, nearly matches fp32's.",
+        "facts": [
+          "overflow",
+          "underflow",
+          "format-ranges",
+          "three-formats"
+        ]
+      },
+      {
+        "text": "int8: whole numbers from -128 to 127. Absmax quantization: scale factor s (a multiplier, not the weighing scale) = max_i |x_i| / 127, the largest size among the numbers x_i, sign ignored; store q = round(x / s); read back s times q, off by at most s / 2. With one scale factor per group (or block), an outlier, a value far larger than the rest, only coarsens its own group.",
+        "facts": [
+          "int8",
+          "absmax-quantization",
+          "quantization-error",
+          "outliers-and-blocks"
+        ]
+      }
+    ]
+  },
+  "formulaAndCode": {
+    "formula": {
+      "tex": "s = \\frac{\\max_i |x_i|}{127}, \\qquad q_i = \\operatorname{round}\\left(\\frac{x_i}{s}\\right), \\qquad x_i \\approx s \\, q_i"
+    },
+    "code": {
+      "language": "python",
+      "source": "def quantize(tray):                    # absmax int8: one scale factor per tray\n    s = max(abs(w) for w in tray) / 127\n    return [round(s * round(w / s), 4) for w in tray]  # store, read back, round to print\n\nsmall, big = [0.127, -0.0523, 0.0034, -0.0008], [12.7, 0.31, -4.2, 0.06]\nprint(quantize(small + big)[:4])  # shared factor: [0.1, -0.1, 0.0, 0.0]\nprint(quantize(small))            # own factor: [0.127, -0.052, 0.003, -0.001]\n"
+    },
+    "facts": [
+      "absmax-quantization",
+      "tray-example"
+    ]
+  },
+  "theCatch": {
+    "text": "Scale factors are stored too: one 32 bit scale factor per block of B weights (the numbers training updates at every step) makes int8 cost 8 + 32/B bits per weight. Blocks of 64: 8.5 bits, about 53 percent of bf16's 16. Blocks of 4: 16 bits, no saving. That counts stored weights only. Fewer bits always mean more rounding: in training an update far smaller than its weight can round away, one reason the Mixed Precision Training paper gives for keeping an fp32 master copy. Measure a quantized model's answers; the arithmetic cannot vouch for them.",
+    "facts": [
+      "storage-cost",
+      "updates-round-away"
+    ]
+  }
+}

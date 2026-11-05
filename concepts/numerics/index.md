@@ -19,12 +19,13 @@
   error.
 - [Overflow and underflow](/numerics/overflow-and-underflow.md)
   Overflow: a result too large in magnitude for the format, which becomes
-  infinity by default. Underflow: a nonzero result too small to hold at full
-  precision, which loses digits or becomes zero.
+  infinity by default. Underflow: a result so close to zero that it rounds to
+  exactly zero; just above that, below the smallest normal number, results keep
+  fewer significant bits.
 - [Quantization](/numerics/quantization.md)
-  Storing values as low precision integers plus a scale `s` and sometimes a zero
-  point `z`, so a stored integer `q` stands for about `s * (q - z)`; a coarser
-  grid means larger rounding error.
+  Storing values as low precision integers plus a scale factor `s` and sometimes
+  a zero point `z`, so a stored integer `q` stands for about `s * (q - z)`; a
+  coarser grid means larger rounding error.
 - [Rounding error](/numerics/rounding-error.md)
   The difference between a real number and the representable value it is stored
   as.

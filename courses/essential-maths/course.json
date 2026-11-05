@@ -83,10 +83,11 @@
               "citation": "International Organization for Standardization. ISO 80000-2:2019, Quantities and units, Part 2: Mathematics. Clause 10, Operations: the sum and product signs."
             },
             {
-              "id": "ieee-754",
-              "title": "IEEE Std 754-2019: \"IEEE Standard for Floating-Point Arithmetic\"",
+              "id": "goldberg-1991",
+              "title": "\"What Every Computer Scientist Should Know About Floating-Point Arithmetic\"",
               "kind": "primary-source",
-              "citation": "IEEE Std 754-2019, \"IEEE Standard for Floating-Point Arithmetic\". The binary64 format: 53 bits of precision and a smallest normal exponent of -1022."
+              "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+              "citation": "David Goldberg. \"What Every Computer Scientist Should Know About Floating-Point Arithmetic\". ACM Computing Surveys 23(1):5 to 48, March 1991. Read in the edited reprint, Oracle Numerical Computation Guide, appendix D, at the URL given. Sections used: \"Floating-point Formats\" (equation 1, normalized numbers, 0.1 not exact in base 2); \"Relative Error and Ulps\" (equation 2 and machine epsilon, (beta/2)beta^-p); \"Exactly Rounded Operations\" (round to even, 12.5 to 12); under \"The IEEE Standard\", the sections \"Base\" (single precision: 1 sign, 8 exponent and 23 significand bits, hidden bit, p = 24), \"Precision\" (TABLE D-1: single p = 24, emin -126, emax +127; double p = 53, emin -1022, emax +1023) and \"Operations\" (exact rounding, round to even); under \"Special Quantities\", the sections \"Infinity\" and \"Denormalized Numbers\" (gradual underflow; footnote 18, subnormal in 854, denormal in 754)."
             },
             {
               "id": "python-docs",
@@ -101,6 +102,103 @@
               "kind": "primary-source",
               "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
               "citation": "Python Software Foundation. The Python 3 tutorial, \"Floating-Point Arithmetic: Issues and Limitations\": Python floats are IEEE 754 binary64 on almost all platforms."
+            }
+          ]
+        },
+        {
+          "slug": "floating-point-and-quantization",
+          "title": "The Scale That Rounded the Salt to Nothing",
+          "sources": [
+            {
+              "id": "goldberg-1991",
+              "title": "\"What Every Computer Scientist Should Know About Floating-Point Arithmetic\"",
+              "kind": "primary-source",
+              "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+              "citation": "David Goldberg. \"What Every Computer Scientist Should Know About Floating-Point Arithmetic\". ACM Computing Surveys 23(1):5 to 48, March 1991. Read in the edited reprint, Oracle Numerical Computation Guide, appendix D, at the URL given. Sections used: \"Floating-point Formats\" (equation 1, normalized numbers, 0.1 not exact in base 2); \"Relative Error and Ulps\" (equation 2 and machine epsilon, (beta/2)beta^-p); \"Exactly Rounded Operations\" (round to even, 12.5 to 12); under \"The IEEE Standard\", the sections \"Base\" (single precision: 1 sign, 8 exponent and 23 significand bits, hidden bit, p = 24), \"Precision\" (TABLE D-1: single p = 24, emin -126, emax +127; double p = 53, emin -1022, emax +1023) and \"Operations\" (exact rounding, round to even); under \"Special Quantities\", the sections \"Infinity\" and \"Denormalized Numbers\" (gradual underflow; footnote 18, subnormal in 854, denormal in 754)."
+            },
+            {
+              "id": "dl-ch4",
+              "title": "Deep Learning, chapter 4, section 4.1 Overflow and Underflow",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/numerical.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 4, Numerical Computation; section 4.1. Underflow occurs when numbers near zero are rounded to zero."
+            },
+            {
+              "id": "python-stdtypes",
+              "title": "Python documentation: \"Built-in Types\", int.bit_length()",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/stdtypes.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, \"Built-in Types\", section \"Additional Methods on Integer Types\": int.bit_length() returns the number of bits necessary to represent an integer in binary, excluding the sign and leading zeros."
+            },
+            {
+              "id": "dlmf-4-2",
+              "title": "NIST Digital Library of Mathematical Functions, section 4.2 Definitions",
+              "kind": "primary-source",
+              "url": "https://dlmf.nist.gov/4.2",
+              "citation": "NIST Digital Library of Mathematical Functions, chapter 4, section 4.2, equation 4.2.27: a whole number power is repeated multiplying, and z^-n = 1 / z^n."
+            },
+            {
+              "id": "python-float-tutorial",
+              "title": "Python tutorial: \"Floating-Point Arithmetic: Issues and Limitations\"",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
+              "citation": "Python Software Foundation. The Python 3 tutorial, \"Floating-Point Arithmetic: Issues and Limitations\": 0.1 cannot be represented exactly as a base 2 fraction; almost all platforms map Python floats to IEEE 754 binary64 values, which have 53 bits of precision, so 0.1 is stored as 3602879701896397 / 2 ** 55."
+            },
+            {
+              "id": "python-sys",
+              "title": "Python documentation: the sys module, sys.float_info",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/sys.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, sys module, sys.float_info: epsilon is the difference between 1.0 and the least value greater than 1.0 that is representable as a float; min is the minimum representable positive normalized float."
+            },
+            {
+              "id": "python-struct",
+              "title": "Python documentation: the struct module",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/struct.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, struct module, format characters: 'e', 'f' and 'd' pack to IEEE 754 binary16, binary32 and binary64; binary16 has a sign bit, a 5 bit exponent and 11 bits of precision, 10 of them explicitly stored, and represents numbers between about 6.1e-05 and 6.5e+04 at full precision; 'b' is a signed char of standard size 1."
+            },
+            {
+              "id": "python-round",
+              "title": "Python documentation: \"Built-in Functions\", round()",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/functions.html#round",
+              "citation": "Python Software Foundation. The Python 3 library reference, \"Built-in Functions\", round(): values are rounded to the closest multiple; if two multiples are equally close, rounding is done toward the even choice, so round(0.5) and round(-0.5) are 0 and round(1.5) is 2."
+            },
+            {
+              "id": "mixed-precision-training",
+              "title": "\"Mixed Precision Training\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1710.03740",
+              "citation": "Paulius Micikevicius, Sharan Narang, Jonah Alben, Gregory Diamos, Erich Elsen and others. \"Mixed Precision Training\". ICLR 2018; arXiv:1710.03740v3. Section 3.1, \"FP32 Master Copy of Weights\" (an update much smaller than its weight can round away in FP16); section 3.2, \"Loss Scaling\" (normalized FP16 exponents from -14 to 15; 65,504 the largest FP16 value; overflows give infinities and NaNs)."
+            },
+            {
+              "id": "bfloat16-study",
+              "title": "\"A Study of BFLOAT16 for Deep Learning Training\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1905.12322",
+              "citation": "Dhiraj Kalamkar, Dheevatsa Mudigere, Naveen Mellempudi and others. \"A Study of BFLOAT16 for Deep Learning Training\". arXiv:1905.12322v3, 2019. Section 1, \"Introduction\" (emulating BFLOAT16 by zeroing the lower 16 bits of FP32 with RNE, round to nearest even, rounding); section 3, \"Training with Brain Floating Point\", and Table 1 (bit formats 1, 8, 23 for FP32, 1, 5, 10 for FP16 and 1, 8, 7 for BFLOAT16, with largest and smallest normal values)."
+            },
+            {
+              "id": "jacob-quantization",
+              "title": "\"Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1712.05877",
+              "citation": "Benoit Jacob, Skirmantas Kligys, Bo Chen, Menglong Zhu, Matthew Tang, Andrew Howard, Hartwig Adam and Dmitry Kalenichenko. \"Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference\". arXiv:1712.05877v1, 2017. Section 2.1, \"Quantization scheme\", equation (1): r = S(q - Z), with S the scale and Z the zero point; one set of quantization parameters for each activations array and each weights array."
+            },
+            {
+              "id": "llm-int8",
+              "title": "\"LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2208.07339",
+              "citation": "Tim Dettmers, Mike Lewis, Younes Belkada and Luke Zettlemoyer. \"LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale\". arXiv:2208.07339v2, 2022. Section 2.1, \"8-bit Data Types and Quantization\" (absmax quantization into [-127, 127]); section 3, \"Int8 Matrix Multiplication at Scale\" (a single outlier can reduce the quantization precision of all other values; block wise constants confine its effect to each block; about 0.1 percent of feature dimensions kept in 16 bit)."
+            },
+            {
+              "id": "qlora",
+              "title": "\"QLoRA: Efficient Finetuning of Quantized LLMs\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2305.14314",
+              "citation": "Tim Dettmers, Artidoro Pagnoni, Ari Holtzman and Luke Zettlemoyer. \"QLoRA: Efficient Finetuning of Quantized LLMs\". arXiv:2305.14314v1, 2023. Section 2, \"Background\", paragraph \"Block-wise k-bit Quantization\", equations (1) and (2); section 3, paragraph \"Double Quantization\" (32 bit constants with a blocksize of 64 add 32/64 = 0.5 bits per parameter)."
             }
           ]
         }

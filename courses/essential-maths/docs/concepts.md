@@ -49,9 +49,9 @@ a concept deliberately dropped from episode 4.5.
 | `floating-point-number` | 1.2 | A number stored as a sign, a fixed count of significant binary digits and a power of two, so the gap between neighbouring representable values grows with their size. | - |
 | `rounding-error` | 1.2 | The difference between a real number and the representable value it is stored as. | `floating-point-number` |
 | `machine-epsilon` | 1.2 | The gap between 1 and the next larger representable number in a format (`2^-23`, about `1.19e-7`, for fp32); it sets the scale of relative rounding error. | `rounding-error` |
-| `overflow-and-underflow` | 1.2 | Overflow: a result too large in magnitude for the format, which becomes infinity by default. Underflow: a nonzero result too small to hold at full precision, which loses digits or becomes zero. | `floating-point-number` |
+| `overflow-and-underflow` | 1.2 | Overflow: a result too large in magnitude for the format, which becomes infinity by default. Underflow: a result so close to zero that it rounds to exactly zero; just above that, below the smallest normal number, results keep fewer significant bits. | `floating-point-number` |
 | `low-precision-format` | 1.2 | A format with fewer bits than fp32: fp16 and bf16 use 16 bits (bf16 keeps the exponent range of fp32 with fewer significant digits), and int8 holds whole numbers from -128 to 127. | `floating-point-number`, `machine-epsilon` |
-| `quantization` | 1.2 | Storing values as low precision integers plus a scale `s` and sometimes a zero point `z`, so a stored integer `q` stands for about `s * (q - z)`; a coarser grid means larger rounding error. | `rounding-error`, `low-precision-format` |
+| `quantization` | 1.2 | Storing values as low precision integers plus a scale factor `s` and sometimes a zero point `z`, so a stored integer `q` stands for about `s * (q - z)`; a coarser grid means larger rounding error. | `rounding-error`, `low-precision-format` |
 
 ## Season 2: The Prep Table
 

@@ -31,6 +31,42 @@
       "answer": 2,
       "episode": "logs-turn-products-into-sums",
       "fact": "log-needs-positive-input"
+    },
+    {
+      "id": "float-pinch-bf16",
+      "kind": "multiple-choice",
+      "prompt": "In bf16 the numbers just above 1 are 2^-7 = 0.0078125 apart, and sums round to the nearest. What does 1 + 0.001 come out as?",
+      "choices": [
+        "1",
+        "1.001",
+        "1.0078125"
+      ],
+      "answer": 0,
+      "episode": "floating-point-and-quantization",
+      "fact": "pinch-rounds-away"
+    },
+    {
+      "id": "float-bits-per-weight",
+      "kind": "number",
+      "prompt": "int8 weights are stored with one 32 bit scale factor per block of 64 weights. On average, how many bits does each weight take, scale factor included?",
+      "answer": 8.5,
+      "tolerance": 0,
+      "episode": "floating-point-and-quantization",
+      "fact": "storage-cost"
+    },
+    {
+      "id": "float-spot-the-line",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook quantizes a tray to int8 with absmax and reads the values back. Which line goes wrong?",
+      "lines": [
+        "tray = [0.127, -0.0523, 0.0034, -0.0008]",
+        "s = max(abs(w) for w in tray) / 127",
+        "q = [round(w / s) for w in tray]",
+        "back = [s + n for n in q]"
+      ],
+      "answer": 3,
+      "episode": "floating-point-and-quantization",
+      "fact": "absmax-quantization"
     }
   ]
 }

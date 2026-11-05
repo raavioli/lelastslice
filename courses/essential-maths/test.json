@@ -25,6 +25,19 @@
       ],
       "episode": "logs-turn-products-into-sums",
       "fact": "point-one-to-the-400-is-zero"
+    },
+    {
+      "id": "float-gap-after-one",
+      "kind": "multiple-choice",
+      "prompt": "In bf16 the gap between 1 and the next number up is 2^-7 = 0.0078125, and sums round to the nearest. Which sum rounds straight back to exactly 1?",
+      "choices": [
+        "1 + 0.001",
+        "1 + 0.005",
+        "1 + 0.0078125"
+      ],
+      "answer": 0,
+      "episode": "floating-point-and-quantization",
+      "fact": "pinch-rounds-away"
     }
   ]
 }
