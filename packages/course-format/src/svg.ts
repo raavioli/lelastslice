@@ -17,7 +17,7 @@ const ALLOWED = new Set([
   'path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse',
   'text', 'tspan',
   'marker', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'mask', 'pattern', 'symbol', 'use', 'style',
-  'filter', 'feTurbulence', 'feDisplacementMap', 'feGaussianBlur', 'feOffset', 'feBlend',
+  'metadata', 'filter', 'feTurbulence', 'feDisplacementMap', 'feGaussianBlur', 'feOffset', 'feBlend',
   'feMerge', 'feMergeNode', 'feFlood', 'feComposite', 'feColorMatrix',
 ])
 
@@ -26,7 +26,11 @@ const ALLOWED = new Set([
 // So image-set(), cross-fade(), image(), src() and the rest are refused.
 const FUNCTIONS = new Set([
   'url', 'rgb', 'rgba', 'hsl', 'hsla',
-  'translate', 'translatex', 'translatey', 'rotate', 'scale', 'scalex', 'scaley', 'matrix', 'skewx', 'skewy',
+  'translate', 'translatex', 'translatey', 'translatez', 'translate3d',
+  'rotate', 'rotatex', 'rotatey', 'rotatez', 'rotate3d',
+  'scale', 'scalex', 'scaley', 'scalez', 'scale3d',
+  'matrix', 'matrix3d', 'skew', 'skewx', 'skewy', 'perspective',
+  'oklch', 'oklab', 'lch', 'lab', 'hwb', 'color-mix',
   'var', 'calc', 'min', 'max', 'clamp',
   'not', 'is', 'where', 'nth-child', 'nth-of-type', 'nth-last-child', 'nth-last-of-type',
 ])
@@ -80,7 +84,7 @@ function valueProblems(where: string, value: string, o: { href?: boolean; css?: 
     if (value.includes('/*')) out.push(`${where} holds a CSS comment, which can split a token`)
     const at = /@([a-z-]*)/i.exec(value)
     if (at) out.push(`${where} holds an @ rule (@${at[1]}), which can load or animate`)
-    const moving = /(?:^|[^a-z-])((?:animation|transition)[a-z-]*)\s*:/i.exec(value)
+    const moving = /(?:^|[^a-z-])((?:-(?:webkit|moz|o|ms)-)?(?:animation|transition)[a-z-]*)\s*:/i.exec(value)
     if (moving) out.push(`${where} sets ${moving[1]}, but a still figure must not move`)
   }
   if (o.functions) {
@@ -105,7 +109,8 @@ function attributeProblems(name: string, value: string): string[] {
   if (name.includes(':') && !name.startsWith('xlink:')) return [`attribute ${name} is from another namespace`]
   const href = name === 'href' || name === 'xlink:href'
   // Text meant for people may hold brackets; it is never read as CSS.
-  const prose = name.startsWith('aria-')
+  // A class is a list of names, not CSS, so it is not read for functions.
+  const prose = name.startsWith('aria-') || name === 'class'
   return valueProblems(href ? name : `attribute ${name}`, value, { href, css: name === 'style', functions: !prose })
 }
 
@@ -265,7 +270,11 @@ export function checkSvg(input: string): SvgProblem[] {
         unsafe(i, `element <${name}> is not allowed`)
         refused = true
       } else {
-        for (const [an, av] of attrs) for (const m of attributeProblems(an, av)) unsafe(i, m)
+        for (const [an, av] of attrs) {
+          // A metadata element is not drawn; it may carry an id and text, nothing else.
+          if (name === 'metadata' && an !== 'id') unsafe(i, `the metadata element may carry only an id, not the attribute ${an}`)
+          else for (const m of attributeProblems(an, av)) unsafe(i, m)
+        }
       }
     }
     const id = attrs.get('id')

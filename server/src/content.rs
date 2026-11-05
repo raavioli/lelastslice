@@ -143,8 +143,10 @@ fn read_figure(path: &Path, course: &Path) -> Result<Figure, LoadError> {
         path: path.to_path_buf(),
         reason: reason.to_owned(),
     };
-    if std::fs::symlink_metadata(path).map_err(io)?.is_symlink() {
-        return Err(invalid("is a link or a folder, not a file"));
+    // Only a regular file is opened: opening a named pipe would block until
+    // something wrote to it, and hang startup.
+    if !std::fs::symlink_metadata(path).map_err(io)?.is_file() {
+        return Err(invalid("is a link, a folder or a special file, not a file"));
     }
     let real = std::fs::canonicalize(path).map_err(io)?;
     if !real.starts_with(course) {

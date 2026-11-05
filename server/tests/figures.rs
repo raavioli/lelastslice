@@ -262,6 +262,42 @@ async fn a_figure_that_is_a_link_is_refused() {
     );
 }
 
+/// A named pipe at a figure's path would block `open` until something
+/// wrote to it, hanging startup; it must be refused before it is opened.
+/// The load runs on its own thread so a hang fails the test, not the run.
+#[cfg(unix)]
+#[test]
+fn a_figure_that_is_a_named_pipe_is_refused_without_hanging() {
+    let tmp = tempfile::tempdir().unwrap();
+    let ep = small_campus(tmp.path());
+    let fifo = ep.join("figures/f.svg");
+    fs::remove_file(&fifo).unwrap();
+    let made = std::process::Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .unwrap();
+    assert!(made.success(), "mkfifo failed");
+    let root = tmp.path().to_path_buf();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap();
+        let _ = tx.send(rt.block_on(load_content(&root)).map(|_| ()));
+    });
+    let outcome = rx.recv_timeout(std::time::Duration::from_secs(5));
+    if outcome.is_err() {
+        // Release the stuck open so the thread ends, then fail.
+        let _ = fs::OpenOptions::new().write(true).open(&fifo);
+        panic!("loading hung on a named pipe");
+    }
+    let err = outcome.unwrap().unwrap_err();
+    assert!(
+        matches!(&err, LoadError::Invalid { path, reason } if path.ends_with("figures/f.svg") && reason.contains("not a file")),
+        "{err}"
+    );
+}
+
 /// Found by the independent review, 2026-11-05: only the last part of the
 /// path was checked for a link, so a linked folder was followed.
 #[cfg(unix)]
