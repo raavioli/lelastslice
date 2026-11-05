@@ -31,6 +31,11 @@ pub const STALE_FACTOR: f64 = 0.5;
 /// from full text and exact title alone. Choosing a model is an open
 /// decision (docs/specs/knowledge-graph.md).
 pub trait EmbeddingScorer: Send + Sync {
+    /// Return concept ids for `query`, best match first, at most `limit`.
+    ///
+    /// # Errors
+    ///
+    /// Returns the [`DbErr`] if the implementation queries the database and that fails.
     fn rank<'a>(
         &'a self,
         db: &'a DatabaseConnection,
@@ -54,59 +59,95 @@ impl EmbeddingScorer for NoEmbeddings {
     }
 }
 
+/// A validated search request.
 #[derive(Debug, Clone)]
 pub struct SearchParams {
+    /// The query text.
     pub q: String,
+    /// How many top matches become seed concepts before the graph is expanded.
     pub seeds: usize,
+    /// The most results to return.
     pub limit: usize,
+    /// Whether superseded concepts may appear.
     pub include_superseded: bool,
 }
 
+/// How a result was reached from the concept before it, for results past a seed.
 #[derive(Debug, Serialize, PartialEq)]
 pub struct Via {
+    /// Id of the concept the link was followed from.
     pub from: String,
+    /// The link type followed.
     pub predicate: String,
-    /// `out` if the seed side links to this concept, `in` if this concept
-    /// links to the seed side.
+    /// `out` if `from` links to this concept, `in` if this concept links to
+    /// `from`.
     pub direction: &'static str,
 }
 
+/// A citation as returned by the search API.
 #[derive(Debug, Serialize, PartialEq)]
 pub struct CitationOut {
+    /// The citation number as written: unique within the concept, not required
+    /// to start at 1.
     pub n: i32,
+    /// The citation text.
     pub title: String,
+    /// The address cited.
     pub url: String,
 }
 
+/// An episode that teaches or uses a concept, as returned by the search API.
 #[derive(Debug, Serialize, PartialEq)]
 pub struct EpisodeOut {
+    /// The course slug.
     pub course: String,
+    /// The episode slug.
     pub episode: String,
+    /// How the episode relates to the concept.
     pub relation: String,
 }
 
+/// One concept in a search response, seed or neighbour.
 #[derive(Debug, Serialize, PartialEq)]
 pub struct SearchResult {
+    /// The concept id.
     pub id: String,
+    /// The concept's title.
     pub title: String,
+    /// The frontmatter `type`; serialised as `type`.
     #[serde(rename = "type")]
     pub kind: String,
+    /// The concept's trust tier name.
     pub trust_tier: String,
+    /// The concept's status: current, stale or superseded.
     pub status: String,
+    /// Why it is stale, when it is.
     pub stale_reason: Option<String>,
+    /// The successor's id, when superseded.
     pub superseded_by: Option<String>,
+    /// Links followed from a seed: 0 for a seed, up to [`MAX_HOPS`] for a neighbour.
     pub hop: u32,
+    /// Ranking score; higher is better, and stale concepts are discounted by [`STALE_FACTOR`].
     pub score: f64,
+    /// How a neighbour was reached; `None` for a seed.
     pub via: Option<Via>,
+    /// The concept body, without the citations section.
     pub body: String,
+    /// The concept's citations, in order.
     pub citations: Vec<CitationOut>,
+    /// Episodes that teach or use the concept.
     pub episodes: Vec<EpisodeOut>,
 }
 
+/// The body of a search reply.
 #[derive(Debug, Serialize, PartialEq)]
 pub struct SearchResponse {
+    /// The query as searched.
     pub query: String,
+    /// The bundle commit the index was built from; `None` when nothing is indexed.
     pub bundle_rev: Option<String>,
+    /// Seeds and neighbours together, best score first; superseded concepts
+    /// last, ties by id.
     pub results: Vec<SearchResult>,
 }
 

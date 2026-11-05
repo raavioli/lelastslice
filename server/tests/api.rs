@@ -1,3 +1,6 @@
+//! The catalogue API: `/healthz` and `/api/catalogue`, served from a loaded
+//! course folder, in campus order.
+
 #![expect(
     clippy::unwrap_used,
     reason = "helper functions in this test file: a failed unwrap or index is the test failing"

@@ -28,6 +28,8 @@ pub const WEBHOOK_PREFIX: &str = "/api/payments/webhook/";
 /// The shortest `PAYMENTS_FAKE_SECRET` the server accepts.
 pub const FAKE_SECRET_MIN_BYTES: usize = 32;
 
+/// A payments setting is invalid; today that is `PAYMENTS_FAKE_SECRET` under
+/// [`FAKE_SECRET_MIN_BYTES`]. An unset setting means no provider, not an error.
 #[derive(Debug, thiserror::Error)]
 #[error("payments configuration: {0}")]
 pub struct PaymentsConfigError(pub String);

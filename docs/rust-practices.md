@@ -48,7 +48,7 @@ rule is the enforcement: a reviewer asks for it in the pull request.
 | No blocking `std::fs` call on an async worker | Project policy (audit finding, 2026-11-05) | review; use `tokio::task::spawn_blocking` |
 | Doc comments put code in backticks | Project policy | `doc_markdown` |
 | Rustdoc links point at public items (related: Apollo 8.8, `broken_intra_doc_links`) | Project policy | `rustdoc::private_intra_doc_links` |
-| Every public item is documented | Apollo 8.9 | `missing_docs`, set to `allow` until the docs PR lands |
+| Every public item is documented | Apollo 8.9 | `missing_docs` |
 | A command line tool prints through one helper | Project policy | `print_stdout`, `print_stderr` |
 
 ## Deliberate deviations

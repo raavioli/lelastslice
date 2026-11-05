@@ -34,6 +34,8 @@ use crate::entities::{
 /// What [`receive`] did with an event.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Outcome {
+    /// The event was handled without error and marked processed. A repeat under
+    /// a new event id, or a state older than the one held, may change nothing.
     Applied,
     /// Logged; the core does not act on this type.
     Ignored,

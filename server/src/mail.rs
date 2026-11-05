@@ -9,10 +9,14 @@ use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, AsyncTransport as _, Message, Tokio1Executor};
 
+/// One outgoing message. Its `Debug` output hides the body.
 #[derive(Clone)]
 pub struct Email {
+    /// Recipient address.
     pub to: String,
+    /// Subject line.
     pub subject: String,
+    /// Plain text body; carries the sign in link, so it is never logged.
     pub body: String,
 }
 
@@ -27,17 +31,28 @@ impl std::fmt::Debug for Email {
     }
 }
 
+/// A mail setting is bad or a message could not be sent; the text says why
+/// and never holds a secret.
 #[derive(Debug, thiserror::Error)]
 #[error("mail not sent: {0}")]
 pub struct MailError(pub String);
 
+/// Sends [`Email`]. The server holds one behind an `Arc`; tests swap in a
+/// recorder.
 pub trait Mailer: Send + Sync {
+    /// Send `email`, resolving when the relay accepts it.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MailError`] when the recipient is not a valid address, the relay
+    /// cannot be reached or the relay refuses the message.
     fn send(
         &self,
         email: Email,
     ) -> Pin<Box<dyn Future<Output = Result<(), MailError>> + Send + '_>>;
 }
 
+/// How to secure the connection to the SMTP relay.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SmtpTls {
     /// Plain text; only for a local relay such as Mailpit.
@@ -50,11 +65,17 @@ pub enum SmtpTls {
 
 /// The SMTP settings. Its `Debug` output redacts the password.
 pub struct SmtpConfig {
+    /// Relay host name.
     pub host: String,
+    /// Relay port; `None` picks the default for `tls`.
     pub port: Option<u16>,
+    /// How the connection is secured.
     pub tls: SmtpTls,
+    /// Login name; sent only together with a password.
     pub username: Option<String>,
+    /// Login password; never printed by `Debug`.
     pub password: Option<String>,
+    /// Sender address placed in `From`.
     pub from: String,
 }
 
@@ -122,6 +143,7 @@ impl SmtpConfig {
     }
 }
 
+/// A [`Mailer`] that sends over SMTP with `lettre`.
 pub struct SmtpMailer {
     transport: AsyncSmtpTransport<Tokio1Executor>,
     from: Mailbox,

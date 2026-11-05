@@ -13,14 +13,19 @@ use uuid::Uuid;
 use super::users;
 use crate::entities::user_role;
 
+/// Why [`create_first_admin`] refused or failed.
 #[derive(Debug, thiserror::Error)]
 pub enum AdminError {
+    /// The address given is not an email address; carries the input.
     #[error("{0:?} is not an email address")]
     BadEmail(String),
+    /// An admin grant already holds or the one time grant was made before.
     #[error("an admin already exists; the first admin can be created only once")]
     AdminExists,
+    /// The account for the address was deleted and is not revived.
     #[error("the account for that address is deleted")]
     Deleted,
+    /// Wraps the [`DbErr`] from the failed query or transaction.
     #[error("database error: {0}")]
     Db(#[from] DbErr),
 }
