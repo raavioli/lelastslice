@@ -67,10 +67,10 @@ pass the validator in `packages/course-format`.
   1; when version 2 arrives, the server must keep loading version 1.
 
 The studio is the only writer of course packages: it drafts from the ticket
-on Opus, runs the fact checks and the comprehension gate, and renders the
-formats. A practice test question fails the check if its answer is not
-backed by a ticket fact, or if a fresh model given only the lectures cannot
-answer it.
+(the story on Fable, the maths on Opus), runs the fact checks and the
+comprehension gate, and renders the formats. A practice test question
+fails the check if its answer is not backed by a ticket fact, or if a
+fresh model given only the lectures cannot answer it.
 
 ## Front end
 

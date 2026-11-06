@@ -2,7 +2,9 @@
 
 How episode 1.1 was drafted, so the next episode repeats it. One lane
 drafts one episode; the founder reviews it before the next one starts.
-Drafting and review run on Opus.
+Fable drafts the story and its kitchen analogies. Opus drafts the
+maths and the fact ticket, runs every correctness check, and reviews
+all of it before it lands.
 
 ## 1. Read the inputs, and only these
 
@@ -34,14 +36,33 @@ The spine, `math-for-llms`, is for structure only. Take no fact from it.
 
 ## 3. Draft
 
-Write `lecture.json`, `handout.json` and `deck.json` from the ticket
-alone, in the six beats and the kitchen voice. Every scene, note, block
-and card cites the facts it states; a scene that cites none must state
-none. Add or extend the season test and the final test.
+Draft the story first, on Fable: the beats and one kitchen mechanism for
+each maths idea in the ticket. The story must meet the rubric below. Then
+Opus writes `lecture.json`, `handout.json` and `deck.json` from the
+ticket and that story, in the six beats and the kitchen voice. Every
+scene, note, block and card cites the facts it states; a scene that
+cites none must state none. Add or extend the season test and the final
+test.
 
-## 4. Review three times
+### The story rubric
 
-Run three independent passes over every file, fixing after each:
+The kitchen explains the maths; it does not just decorate it.
+
+1. Each maths idea maps to a kitchen mechanism that behaves like it, so
+   following the kitchen gives the right answer. Example from 1.2: the
+   slices of a pizza are the significant bits and the pizza's size is
+   the exponent, so a bigger pizza has bigger slices, which is why the
+   step doubles at each power of two.
+2. The images are concrete and sensory: a 1 kg dough ball beside a
+   0.001 kg chili flake, not "a large and a small number".
+3. Something is at stake, or there is a little humour: a dish that comes
+   out wrong, a guest who notices.
+4. The analogy never states a false number. Where the kitchen and the
+   maths part ways, the story says so.
+
+## 4. Review four times
+
+Run four independent passes over every file, fixing after each:
 
 1. Correctness: every claim against its fact, every fact against its
    source, every number and code output against a fresh run.
@@ -49,6 +70,10 @@ Run three independent passes over every file, fixing after each:
    where it first appears; keep it to one sitting.
 3. Format and voice: the schema, the cast, ASCII prose with no dash
    glyphs and no hyphen joining two words, fact ids cited where stated.
+4. Story editor, on Opus: every story against the rubric in section 3.
+   Name each maths idea and the kitchen mechanism that carries it; an
+   idea with no mechanism, or a mechanism that only sets the scene, is a
+   finding.
 
 Repeat a pass until it finds nothing new. Keep a log of what each pass
 found and fixed.
