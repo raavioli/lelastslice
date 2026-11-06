@@ -51,13 +51,20 @@
           "description": "The incident the episode is about.",
           "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
         },
+        "lesson": {
+          "description": "The maths lesson the episode teaches, in plain words and sentence case, such as \"Vectors and cosine similarity\"; at most 60 characters. Shown beside the story title.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^(?:\\S(?:[\\s\\S]*\\S)?)?$"
+        },
         "sources": {
           "type": "array",
           "items": { "$ref": "#/$defs/source" },
           "minItems": 1
         }
       },
-      "required": ["slug", "title", "sources"],
+      "required": ["slug", "title", "lesson", "sources"],
       "additionalProperties": false
     },
     "source": {

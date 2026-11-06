@@ -131,8 +131,8 @@ describe('world targets', () => {
   it('shows the tuned season in every course building', () => {
     const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 2 }, campusDone)
     const names = [...tuned.targets.values()].map((t) => t.name)
-    expect(names).toContain('Lecture: S3 E1, Large Course')
-    expect(names).toContain('Cheat sheet: Ep 9, Season 3, Large Course')
+    expect(names).toContain('Lecture: S3 E1, lesson Maths of S3 E1, Large Course')
+    expect(names).toContain('Cheat sheet: Ep 9, lesson Maths of S3 E9, Season 3, Large Course')
     expect(names.some((n) => n.startsWith('Lecture: S1 '))).toBe(true) // other courses stay on season 1
     expect(names.some((n) => n.includes('S1') && n.endsWith('Large Course'))).toBe(false)
   })

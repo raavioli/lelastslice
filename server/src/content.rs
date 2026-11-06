@@ -311,7 +311,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
                     "school": {"slug": c.school, "title": school},
                     "course": {"slug": c.slug, "title": c.title},
                     "season": {"slug": s.slug, "title": s.title, "number": si + 1},
-                    "episode": {"slug": e.slug, "title": e.title, "number": ei + 1},
+                    "episode": {"slug": e.slug, "title": e.title, "lesson": e.lesson, "number": ei + 1},
                     "lecture": lecture,
                     "handout": handout,
                     "deck": read_object(&folder.join("deck.json"))?,

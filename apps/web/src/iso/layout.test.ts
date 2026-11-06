@@ -25,7 +25,7 @@ function segRect(a: [number, number], b: [number, number], half = ROAD_W / 2): R
 const course = (slug: string, eps: number, prerequisites?: string[]): Course => ({
   slug,
   title: slug,
-  seasons: [{ slug: 's1', title: 'Season 1', episodes: Array.from({ length: eps }, (_, i) => ({ slug: `e${i}`, title: `E${i}` })) }],
+  seasons: [{ slug: 's1', title: 'Season 1', episodes: Array.from({ length: eps }, (_, i) => ({ slug: `e${i}`, title: `E${i}`, lesson: `L${i}` })) }],
   ...(prerequisites ? { prerequisites } : {}),
 })
 

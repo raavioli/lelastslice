@@ -71,6 +71,7 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
         <h1>
           <Highlight>{e.episode.title}</Highlight>
         </h1>
+        <p className="lesson" id="episode-lesson">{`Lesson: ${e.episode.lesson}`}</p>
         <p className="summary">{e.lecture.summary}</p>
       </header>
       <nav className="part-nav no-print" aria-label="Episode pages">

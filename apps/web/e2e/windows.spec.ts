@@ -184,7 +184,7 @@ test.describe('the windows over the classroom', () => {
   test('picking Season 2 in the Course window changes the desks', async ({ page }) => {
     const w = win(page, COURSE)
     await expect(w).toBeVisible()
-    const folders = (s: number) => page.getByRole('button', { name: new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, Season ${s}, Large Course`) })
+    const folders = (s: number) => page.getByRole('button', { name: new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, lesson .+, Season ${s}, Large Course`) })
     await expect(folders(1)).toHaveCount(18)
     await w.getByRole('button', { name: 'Season 2, 9 episodes' }).click()
     await expect(folders(2)).toHaveCount(18)
@@ -192,11 +192,22 @@ test.describe('the windows over the classroom', () => {
     await expect(page.getByRole('button', { name: 'Lecture: Season 2, Large Course' })).toBeAttached()
   })
 
+  test('a season picked by keyboard drops the tooltip of the folder the mouse rests on', async ({ page }) => {
+    const w = win(page, COURSE)
+    await expect(w).toBeVisible()
+    await page.getByRole('button', { name: 'Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course', exact: true }).hover()
+    await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveText('Ep 4: Maths of S1 E4')
+    await w.getByRole('button', { name: 'Season 2, 9 episodes' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: /^Cheat sheet: Ep 4, lesson .+, Season 2, Large Course/ })).toBeAttached()
+    await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveCount(0)
+  })
+
   test('a desk folder opens its flash cards page, and Back returns to the campus with the window', async ({ page }) => {
     await serveStandIn(page, 'ai-engineering', 'large-course', 's1-e9')
     const w = win(page, COURSE)
     await expect(w).toBeVisible()
-    await page.getByRole('button', { name: 'Flash cards: Ep 9, Season 1, Large Course', exact: true }).click()
+    await page.getByRole('button', { name: 'Flash cards: Ep 9, lesson Maths of S1 E9, Season 1, Large Course', exact: true }).click()
     await expect(page).toHaveURL(/\/course\/ai-engineering\/large-course\/s1-e9\/deck$/)
     await expect(page.getByRole('group', { name: /^Card 1 of 4/ })).toBeVisible()
     await page.goBack()

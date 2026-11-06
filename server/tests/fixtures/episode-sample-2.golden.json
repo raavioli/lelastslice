@@ -17,6 +17,7 @@
     ]
   },
   "episode": {
+    "lesson": "Sample lesson two",
     "number": 2,
     "slug": "episode-2",
     "title": "Episode 2"

@@ -24,6 +24,7 @@ const LOGS = `${COURSE}/logs-turn-products-into-sums`
 const FLOAT = `${COURSE}/floating-point-and-quantization`
 const LOGS_TITLE = 'The Order Book That Ran Out of Zeros'
 const FLOAT_TITLE = 'The Scale That Rounded the Salt to Nothing'
+const LOGS_LESSON = 'Logarithms turn products into sums'
 const N = realEpisode('essential-maths', 'logs-turn-products-into-sums')!.deck.cards.length
 const H = 760
 
@@ -74,6 +75,18 @@ describe('an episode address', () => {
     expect(w).toHaveAttribute('aria-modal', 'false')
     expect(rectOf(w)).toEqual(readingRect({ w: 1280, h: H }))
     expect(within(w).getByRole('button', { name: `Maximise Lecture: ${LOGS_TITLE}` })).toBeInTheDocument()
+  })
+
+  it('shows the lesson name under the story title, and the window carries it as its description', async () => {
+    boot(`${LOGS}/lecture`)
+    const w = await dialog(`Lecture: ${LOGS_TITLE}`)
+    await within(w).findByRole('heading', { level: 1, name: LOGS_TITLE })
+    const lesson = within(w).getByText(`Lesson: ${LOGS_LESSON}`)
+    // After the title in the header, so it reads second.
+    expect(within(w).getByRole('heading', { level: 1 }).compareDocumentPosition(lesson) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(w).toHaveAccessibleDescription(new RegExp(`Lesson: ${LOGS_LESSON}$`))
+    // The title bar keeps the story title alone: it is one line and cut short.
+    expect(within(w).getByRole('heading', { level: 2, name: `Lecture: ${LOGS_TITLE}` })).toBeInTheDocument()
   })
 
   it('shows each part in the same window from its tabs, the address follows, and Back and Forward move between them', async () => {
