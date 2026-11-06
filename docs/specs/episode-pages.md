@@ -68,9 +68,11 @@ keeps each:
    between the parts and the campus.
 4. Keys. The window manager's keys are Alt with the arrows (move), Alt and
    Shift with the arrows (resize), F6 (switch) and Escape (close the front
-   window). The deck takes Space, Enter and the arrows only while the card
-   has focus and only with no modifier, so the two never meet: Alt with an
-   arrow on the card moves the window and leaves the card where it is.
+   window; while a desk folder tooltip shows, the first Escape only
+   dismisses it, see "The desk folder tooltip"). The deck takes Space,
+   Enter and the arrows only while the card has focus and only with no
+   modifier, so the two never meet: Alt with an arrow on the card moves the
+   window and leaves the card where it is.
 
 The lecture's Read switch follows the width of the lecture itself, in its
 window, not the width of the screen (see "Lecture page"): Side by side
@@ -129,7 +131,7 @@ of `COURSES_DIR` as the catalogue, and keeps them in memory:
 - `GET /api/courses/{course}/episodes/{episode}` answers 200 with one
   JSON object: `school` (`slug`, `title`), `course` (`slug`, `title`),
   `season` (`slug`, `title`, `number`), `episode` (`slug`, `title`,
-  `number`), `lecture`, `handout` and `deck` exactly as the files hold
+  `lesson`, `number`), `lecture`, `handout` and `deck` exactly as the files hold
   them, and `needs`: each of the lecture's `needs` links with the school
   slug and the course and episode titles it names, so the page can link
   it. `number` counts from 1 in course order, so episode 1.2 is season
@@ -264,6 +266,27 @@ question id) and is never already in the right order.
 - The sample campus at `/demo` has no episode files, so there a slide or a
   folder only flies the camera to it.
 
+## The desk folder tooltip
+
+Each desk folder in the classroom shows its lesson in a tooltip, so the
+campus tells a learner what an episode teaches before they open it.
+
+- Shown on hover by a mouse or a pen and on keyboard focus that the
+  browser calls focus visible; never on touch, where a tap opens the
+  folder.
+- The folder's printed label stays "Ep N". The tooltip reads "Ep N:
+  lesson", for example "Ep 1: Logarithms turn products into sums".
+- It is `aria-hidden`, because the folder's accessible name already
+  carries "lesson ..." and a screen reader must not say it twice. The
+  known trade off: a screen reader user who tabs to a folder gets a
+  tooltip they cannot perceive, so their first Escape only dismisses it.
+- It is cleared when the camera moves (a wheel, a drag, a flight), when
+  the stage is resized, when the pointer or focus leaves the folder that
+  raised it, and when a season picked in the Course window replaces the
+  desks. It is kept inside the stage and wraps long lessons.
+- Escape dismisses it first, without moving focus and without closing a
+  window; the next Escape closes the front window as usual (WCAG 1.4.13).
+
 ## Look and access
 
 - The hand drawn look: the paper cards, wobble borders, tape and marker
@@ -277,10 +300,13 @@ question id) and is never already in the right order.
 - Reduced motion: the card flip and every transition are instant.
 - Keyboard and screen reader: the window is a non modal dialog named by
   its title bar (the part and the episode title, such as "Lecture: The
-  Order Book That Ran Out of Zeros"); inside it one `h1`, a heading per
-  beat and block, a breadcrumb `nav` and an episode `nav` between the
-  three parts (the current one marked `aria-current="page"`), labelled
-  controls, live regions for feedback, and visible focus.
+  Order Book That Ran Out of Zeros"; the story title alone, because the
+  bar is one line and cut short), described by the lesson line "Lesson:
+  Logarithms turn products into sums" that sits under the `h1`; inside it
+  one `h1`, a heading per beat and block, a breadcrumb `nav` and an
+  episode `nav` between the three parts (the current one marked
+  `aria-current="page"`), labelled controls, live regions for feedback, and
+  visible focus.
 - Every interface string is ASCII, with no dash glyph and no hyphen joining
   two words; a unit test renders every page and checks each string.
 

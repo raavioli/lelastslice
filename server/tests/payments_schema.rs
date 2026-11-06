@@ -282,7 +282,16 @@ async fn the_payments_migration_rolls_back_and_reapplies() {
         "SELECT count(*)::text AS n FROM information_schema.tables \
          WHERE table_schema = 'public' AND table_name IN {PAYMENT_TABLES}"
     );
-    Migrator::down(&db.conn, Some(1)).await.unwrap();
+    // Roll back every migration from the payments one to the newest, counted
+    // from the payments migration's own place in the list, so a later
+    // migration needs no edit here.
+    let names: Vec<String> = Migrator::migrations()
+        .iter()
+        .map(|m| m.name().to_owned())
+        .collect();
+    let payments = names.iter().position(|n| n.ends_with("_payments")).unwrap(); // a missing migration is the test failing
+    let steps = u32::try_from(names.len() - payments).unwrap();
+    Migrator::down(&db.conn, Some(steps)).await.unwrap();
     assert_eq!(rows(&db.conn, &tables, &["n"]).await, vec![vec!["0"]]);
     Migrator::up(&db.conn, None).await.unwrap();
     assert_eq!(rows(&db.conn, &tables, &["n"]).await, vec![vec!["10"]]);

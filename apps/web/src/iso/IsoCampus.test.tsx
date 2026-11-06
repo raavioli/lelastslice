@@ -10,12 +10,17 @@ import { campusTestBudget } from '../test-campus-budget'
 campusTestBudget()
 
 let reduceMotion = true
+const resizeCallbacks: (() => void)[] = []
 
 beforeEach(() => {
   reduceMotion = true
+  resizeCallbacks.length = 0
   vi.stubGlobal(
     'ResizeObserver',
     class {
+      constructor(cb: () => void) {
+        resizeCallbacks.push(cb)
+      }
       observe() {}
       unobserve() {}
       disconnect() {}
@@ -116,8 +121,8 @@ describe('IsoCampus', () => {
     const user = await openLarge()
     const roof = btn('Course: Large Course')
     expect(roof).toHaveClass('sel')
-    await user.click(btn('Lecture: S1 E4, Large Course'))
-    expect(btn('Lecture: S1 E4, Large Course')).toHaveClass('sel')
+    await user.click(btn('Lecture: S1 E4, lesson Maths of S1 E4, Large Course'))
+    expect(btn('Lecture: S1 E4, lesson Maths of S1 E4, Large Course')).toHaveClass('sel')
     expect(roof).not.toHaveClass('sel')
   })
 
@@ -156,7 +161,7 @@ describe('IsoCampus', () => {
 })
 
 describe('the shared selected season', () => {
-  const folders = (s: number) => buttons().filter((b) => new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, Season ${s}, Large Course`).test(b.getAttribute('aria-label')!)).length
+  const folders = (s: number) => buttons().filter((b) => new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, lesson .+, Season ${s}, Large Course`).test(b.getAttribute('aria-label')!)).length
 
   it('shows Season 1 until a season is picked', async () => {
     await openLarge()
@@ -197,6 +202,198 @@ describe('the shared selected season', () => {
   })
 })
 
+describe('the lesson tooltip on a desk folder', () => {
+  const FOLDER = 'Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course'
+  const OTHER = 'Cheat sheet: Ep 5, lesson Maths of S1 E5, Season 1, Large Course'
+  const TIP = 'Ep 4: Maths of S1 E4'
+  const OTHER_TIP = 'Ep 5: Maths of S1 E5'
+  // The tooltip is aria-hidden (the folder's name already holds the lesson), so look it up as hidden.
+  const tip = () => screen.queryByRole('tooltip', { hidden: true })
+  const hover = (name: string, pointerType = 'mouse') => fireEvent.pointerEnter(btn(name), { pointerType })
+  const leave = (name: string, pointerType = 'mouse') => fireEvent.pointerLeave(btn(name), { pointerType })
+  // jsdom matches :focus-visible for any focused element; a test says when the browser would not.
+  const realMatches = Element.prototype.matches
+  let visible = true
+  const focusVisible = (v: boolean) => {
+    visible = v
+  }
+  beforeEach(() => {
+    visible = true
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, sel: string) {
+      return sel === ':focus-visible' ? visible : realMatches.call(this, sel)
+    })
+  })
+
+  it('shows on pointer hover, names the lesson, and goes on leave', async () => {
+    const user = await openLarge()
+    expect(tip()).toBeNull()
+    await user.hover(btn(FOLDER))
+    expect(tip()).toHaveTextContent(TIP)
+    await user.unhover(btn(FOLDER))
+    expect(tip()).toBeNull()
+  })
+
+  it('shows on keyboard focus and goes on blur', async () => {
+    await openLarge()
+    act(() => btn(FOLDER).focus())
+    expect(tip()).toHaveTextContent(TIP)
+    act(() => btn(FOLDER).blur())
+    expect(tip()).toBeNull()
+  })
+
+  it('is hidden from assistive technology, since the folder name already holds the lesson', async () => {
+    await openLarge()
+    hover(FOLDER)
+    expect(tip()).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('hovers for a mouse or a pen, never for touch (negative control: a mouse does)', async () => {
+    await openLarge()
+    hover(FOLDER, 'touch')
+    expect(tip()).toBeNull()
+    hover(FOLDER, 'mouse')
+    expect(tip()).toHaveTextContent(TIP)
+    leave(FOLDER)
+    hover(FOLDER, 'pen')
+    expect(tip()).toHaveTextContent(TIP)
+  })
+
+  it('shows on focus only when the browser calls it focus visible: a tap or a click focus shows nothing', async () => {
+    await openLarge()
+    focusVisible(false)
+    act(() => btn(FOLDER).focus())
+    expect(tip()).toBeNull()
+    act(() => btn(FOLDER).blur())
+    focusVisible(true)
+    act(() => btn(FOLDER).focus())
+    expect(tip()).toHaveTextContent(TIP)
+  })
+
+  it('does not stick: after a touch, keyboard focus still shows it; after a mouse press and a mouse close of a window, the focus handed back shows nothing', async () => {
+    await openLarge()
+    fireEvent.pointerDown(btn(FOLDER), { pointerType: 'touch' })
+    focusVisible(true)
+    act(() => btn(FOLDER).focus())
+    expect(tip()).toHaveTextContent(TIP)
+    act(() => btn(FOLDER).blur())
+    // A mouse close of a window hands focus back to the folder, and the browser does not call that focus visible.
+    // (An Escape close does: that shows the tooltip, which is right for a keyboard user.)
+    fireEvent.pointerDown(btn(FOLDER), { pointerType: 'mouse' })
+    focusVisible(false)
+    act(() => btn(FOLDER).focus())
+    expect(tip()).toBeNull()
+  })
+
+  it('clears only what its own folder and trigger showed: a pointer passing over folder B leaves the focus tooltip of folder A', async () => {
+    await openLarge()
+    act(() => btn(FOLDER).focus())
+    hover(OTHER)
+    expect(tip()).toHaveTextContent(OTHER_TIP)
+    leave(OTHER)
+    expect(tip()).toHaveTextContent(TIP)
+    // A pointer leaving a folder it never entered clears nothing.
+    leave(OTHER)
+    expect(tip()).toHaveTextContent(TIP)
+    act(() => btn(FOLDER).blur())
+    expect(tip()).toBeNull()
+    // Likewise a late leave from folder A does not clear the tooltip folder B has since taken over.
+    hover(FOLDER)
+    hover(OTHER)
+    leave(FOLDER)
+    expect(tip()).toHaveTextContent(OTHER_TIP)
+  })
+
+  it('Escape dismisses it without moving focus, and is not passed on to close a window', async () => {
+    const user = await openLarge()
+    act(() => btn(FOLDER).focus())
+    expect(tip()).not.toBeNull()
+    const seen: boolean[] = []
+    const spy = (e: KeyboardEvent) => seen.push(e.defaultPrevented)
+    document.addEventListener('keydown', spy)
+    await user.keyboard('{Escape}')
+    document.removeEventListener('keydown', spy)
+    expect(tip()).toBeNull()
+    expect(btn(FOLDER)).toHaveFocus()
+    expect(seen).toEqual([true])
+    // With no tooltip showing, Escape is left alone for the windows.
+    document.addEventListener('keydown', spy)
+    await user.keyboard('{Escape}')
+    document.removeEventListener('keydown', spy)
+    expect(seen).toEqual([true, false])
+  })
+
+  it('goes when the camera moves: a wheel zoom', async () => {
+    await openLarge()
+    hover(FOLDER)
+    expect(tip()).not.toBeNull()
+    fireEvent.wheel(screen.getByRole('group', { name: 'Campus map' }), { deltaY: -120 })
+    expect(tip()).toBeNull()
+  })
+
+  it('goes when the camera moves: a drag pan', async () => {
+    await openLarge()
+    const map = screen.getByRole('group', { name: 'Campus map' })
+    hover(FOLDER)
+    expect(tip()).not.toBeNull()
+    fireEvent.pointerDown(map, { clientX: 100, clientY: 100, buttons: 1 })
+    fireEvent.pointerMove(map, { clientX: 160, clientY: 130, buttons: 1 })
+    expect(tip()).toBeNull()
+  })
+
+  it('goes when the stage is resized', async () => {
+    await openLarge()
+    hover(FOLDER)
+    expect(tip()).not.toBeNull()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 900, bottom: 700, width: 900, height: 700, toJSON() {} } as DOMRect)
+    act(() => resizeCallbacks.forEach((cb) => cb()))
+    expect(tip()).toBeNull()
+  })
+
+  it('goes when its folder is gone: a season picked elsewhere rebuilds the desks under a resting pointer or focus', async () => {
+    const store = createSeasonStore()
+    await openLarge({ seasonStore: store })
+    hover(FOLDER)
+    expect(tip()).toHaveTextContent(TIP)
+    act(() => store.set(LARGE, 1))
+    expect(tip()).toBeNull()
+    act(() => store.set(LARGE, 0))
+    act(() => btn(FOLDER).focus())
+    expect(tip()).toHaveTextContent(TIP)
+    act(() => store.set(LARGE, 1))
+    expect(tip()).toBeNull()
+  })
+
+  it('goes during a flight and stays away until it lands', async () => {
+    reduceMotion = false
+    const user = await openLarge()
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Campus map' })).toHaveAttribute('data-moving', 'false'), { timeout: 5000 })
+    hover(FOLDER)
+    expect(tip()).not.toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Whole campus' }))
+    expect(screen.getByRole('group', { name: 'Campus map' })).toHaveAttribute('data-moving', 'true')
+    expect(tip()).toBeNull()
+    hover(FOLDER)
+    expect(tip()).toBeNull()
+    // Once it lands the stale tooltip must not appear: the camera change dropped it, not only the moving guard.
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Campus map' })).toHaveAttribute('data-moving', 'false'), { timeout: 5000 })
+    expect(tip()).toBeNull()
+  })
+
+  it('keeps the printed Ep label and the accessible name, and other props get no tip', async () => {
+    await openLarge()
+    hover('Lecture: S1 E4, lesson Maths of S1 E4, Large Course')
+    expect(tip()).toBeNull()
+    expect(btn(FOLDER).getAttribute('aria-label')).toBe(FOLDER)
+    const printed = () => [...btn(FOLDER).querySelectorAll('text')].map((t) => t.textContent)
+    expect(printed()).toContain('Ep 4')
+    hover(FOLDER)
+    expect(tip()).toHaveTextContent(TIP)
+    expect(printed()).toContain('Ep 4')
+    expect(printed()).not.toContain(TIP)
+  })
+})
+
 describe('opening windows from the classroom', () => {
   it('opens the Course window when a course building is clicked, and flies there too', async () => {
     const calls: WindowRequest[] = []
@@ -211,8 +408,8 @@ describe('opening windows from the classroom', () => {
     const visits: string[] = []
     const user = await openLarge({ onOpenWindow: (r) => calls.push(r), onVisit: (p) => visits.push(p) })
     calls.length = 0
-    await user.click(btn('Cheat sheet: Ep 4, Season 1, Large Course'))
-    await user.click(btn('Flash cards: Ep 5, Season 1, Large Course'))
+    await user.click(btn('Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course'))
+    await user.click(btn('Flash cards: Ep 5, lesson Maths of S1 E5, Season 1, Large Course'))
     expect(visits).toEqual([`/course/${LARGE}/s1-e4/handout`, `/course/${LARGE}/s1-e5/deck`])
     expect(calls).toEqual([])
   })
@@ -235,7 +432,7 @@ describe('opening windows from the classroom', () => {
     const user = await openLarge({ onOpenWindow: (r) => calls.push(r) })
     calls.length = 0
     await user.click(btn("Teacher's desk: tests, Large Course"))
-    await user.click(btn('Lecture: S1 E4, Large Course'))
+    await user.click(btn('Lecture: S1 E4, lesson Maths of S1 E4, Large Course'))
     await user.click(screen.getByRole('button', { name: 'Back out' }))
     expect(calls).toEqual([])
   })
@@ -243,7 +440,7 @@ describe('opening windows from the classroom', () => {
   it('visits the lecture page when a slide on the lecture screen is clicked', async () => {
     const visits: string[] = []
     const user = await openLarge({ onVisit: (p) => visits.push(p) })
-    await user.click(btn('Lecture: S1 E4, Large Course'))
+    await user.click(btn('Lecture: S1 E4, lesson Maths of S1 E4, Large Course'))
     await user.click(btn("Teacher's desk: tests, Large Course"))
     expect(visits).toEqual([`/course/${LARGE}/s1-e4/lecture`])
   })

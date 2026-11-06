@@ -1,4 +1,4 @@
-import type { Course } from '../catalogue'
+import type { Course, Episode } from '../catalogue'
 import type { Box3 } from './iso'
 
 // One cooking school classroom fills the floor. The front of the class is
@@ -38,6 +38,7 @@ export type Prop = {
   episode?: string // episode id: school/course/season/episode
   slug?: string // the episode's own slug, for its pages
   label?: string // text drawn on the prop: a desk folder's "Ep 3"
+  tip?: string // shown on hover and keyboard focus: a desk folder's "Ep 3: the lesson"
   done: boolean
   box: Box3 // interior coordinates; z = 0 is the floor
 }
@@ -147,8 +148,8 @@ export function seasonProps(courseId: string, course: Course, season: number, do
   const n = eps.length
   const out: Prop[] = []
   const epId = (slug: string) => `${courseId}/${s.slug}/${slug}`
-  const named = (what: string, title: string, d: boolean) => `${what}: ${title}, ${course.title}${d ? ', done' : ''}`
-  const folderName = (what: string, n: number, d: boolean) => `${what}: Ep ${n}, ${s.title}, ${course.title}${d ? ', done' : ''}`
+  const named = (what: string, e: Episode, d: boolean) => `${what}: ${e.title}, lesson ${e.lesson}, ${course.title}${d ? ', done' : ''}`
+  const folderName = (what: string, n: number, e: Episode, d: boolean) => `${what}: Ep ${n}, lesson ${e.lesson}, ${s.title}, ${course.title}${d ? ', done' : ''}`
 
   // The lecture screen: one slide per lecture on its face.
   {
@@ -169,7 +170,7 @@ export function seasonProps(courseId: string, course: Course, season: number, do
         area: 'lecture',
         kind: 'slide',
         title: e.title,
-        name: named('Lecture', e.title, d),
+        name: named('Lecture', e, d),
         episode: id,
         slug: e.slug,
         done: d,
@@ -188,9 +189,9 @@ export function seasonProps(courseId: string, course: Course, season: number, do
     const k = desks[i]!.desk
     const base = `${courseId}/desks/${s.slug}/${e.slug}`
     const label = `Ep ${i + 1}`
-    const common = { area: 'desks' as const, title: e.title, episode: id, slug: e.slug, label, done: d }
-    out.push({ ...common, id: `${base}/sheet`, kind: 'sheet', name: folderName('Cheat sheet', i + 1, d), box: box(k.x + FOLDER_GAP, k.y + 0.14, DESK_H, FOLDER_W, 0.72, 0.05) })
-    out.push({ ...common, id: `${base}/cards`, kind: 'cards', name: folderName('Flash cards', i + 1, d), box: box(k.x + 2 * FOLDER_GAP + FOLDER_W, k.y + 0.14, DESK_H, FOLDER_W, 0.72, 0.05) })
+    const common = { area: 'desks' as const, title: e.title, episode: id, slug: e.slug, label, tip: `${label}: ${e.lesson}`, done: d }
+    out.push({ ...common, id: `${base}/sheet`, kind: 'sheet', name: folderName('Cheat sheet', i + 1, e, d), box: box(k.x + FOLDER_GAP, k.y + 0.14, DESK_H, FOLDER_W, 0.72, 0.05) })
+    out.push({ ...common, id: `${base}/cards`, kind: 'cards', name: folderName('Flash cards', i + 1, e, d), box: box(k.x + 2 * FOLDER_GAP + FOLDER_W, k.y + 0.14, DESK_H, FOLDER_W, 0.72, 0.05) })
   })
 
   // The teacher's desk: the season test and the course's final exam.

@@ -69,15 +69,15 @@ const apiCatalogue = {
       title: 'Base School',
       place: { column: -3, row: -4, columns: 4, rows: 3 },
       courses: [
-        { slug: 'base', title: 'Base', prerequisites: [], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1' }] }] },
+        { slug: 'base', title: 'Base', prerequisites: [], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }] },
       ],
     },
     {
       slug: 'upper-school',
       title: 'Upper School',
       courses: [
-        { slug: 'mid', title: 'Mid', prerequisites: ['base'], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1' }] }] },
-        { slug: 'top', title: 'Top', prerequisites: ['base', 'mid'], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1' }] }] },
+        { slug: 'mid', title: 'Mid', prerequisites: ['base'], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }] },
+        { slug: 'top', title: 'Top', prerequisites: ['base', 'mid'], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }] },
       ],
     },
   ],
@@ -124,8 +124,8 @@ describe('DemoCampus', () => {
     await map()
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Course: Large Course' }))
-    await user.click(screen.getByRole('button', { name: 'Cheat sheet: Ep 4, Season 1, Large Course' }))
-    await user.click(screen.getByRole('button', { name: 'Lecture: S1 E4, Large Course' }))
+    await user.click(screen.getByRole('button', { name: 'Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course' }))
+    await user.click(screen.getByRole('button', { name: 'Lecture: S1 E4, lesson Maths of S1 E4, Large Course' }))
     expect(router.state.location.pathname).toBe('/demo')
     // The Registrar's Office still opens its page (negative control: visits still work).
     await user.click(screen.getByRole('button', { name: "Registrar's Office" }))

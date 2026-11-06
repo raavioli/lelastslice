@@ -26,7 +26,7 @@ const campusOf = (schools: number): Catalogue => ({
     courses: Array.from({ length: 1 + (i % 4) }, (_, j) => ({
       slug: `c${i}-${j}`,
       title: `Course ${i}-${j}`,
-      seasons: [{ slug: 's1', title: 'Season 1', episodes: [{ slug: 'e1', title: 'E1' }] }],
+      seasons: [{ slug: 's1', title: 'Season 1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }],
       ...(i > 0 && j === 0 ? { prerequisites: [`c${i - 1}-0`] } : {}),
     })),
   })),

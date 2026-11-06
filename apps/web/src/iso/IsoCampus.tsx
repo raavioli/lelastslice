@@ -10,7 +10,7 @@ import { visibleLabels } from './labels'
 import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
 import { SkyPlane } from './SkyPlane'
 import { Backdrop, FarJungle } from './svg/Backdrop'
-import { SvgDefs, SvgScene } from './svg/SvgScene'
+import { SvgDefs, SvgScene, type TipHandler } from './svg/SvgScene'
 import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, roadsPart, type Part } from './world'
 
 // Timings the screenshot script reads back.
@@ -191,6 +191,74 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
     return () => svg.removeEventListener('wheel', onWheel)
   }, [size, world, settleSoon, groundBox])
 
+  // The lesson tooltip of a desk folder: on pointer hover (a mouse or a pen, never touch) and on
+  // keyboard focus (only what the browser calls focus visible: a tap shows nothing, and neither does
+  // focus handed back to a folder by a window a mouse closed; focus handed back by an Escape close
+  // is focus visible, so the tooltip shows, as it should for a keyboard user). Each trigger keeps its own slot, so a pointer
+  // passing over one folder does not lose the focus tooltip of another; the pointer's shows first.
+  type Tip = { id: string; text: string; x: number; top: number; bottom: number }
+  const [hoverTip, setHoverTip] = useState<Tip | null>(null)
+  const [focusTip, setFocusTip] = useState<Tip | null>(null)
+  const onTip = useCallback<TipHandler>(
+    (id, el, via, pointerType) => {
+      const set = via === 'pointer' ? setHoverTip : setFocusTip
+      if (!el) {
+        set((t) => (t && t.id === id ? null : t))
+        return
+      }
+      const text = world.targets.get(id)?.tip
+      const stage = wrap.current
+      const allowed = via === 'pointer' ? pointerType === 'mouse' || pointerType === 'pen' : el.matches(':focus-visible')
+      if (!text || !stage || !allowed) {
+        set((t) => (t && t.id === id ? null : t))
+        return
+      }
+      const b = el.getBoundingClientRect()
+      const r = stage.getBoundingClientRect()
+      set({ id, text, x: Math.round(b.left + b.width / 2 - r.left), top: Math.round(b.top - r.top), bottom: Math.round(b.bottom - r.top) })
+    },
+    [world],
+  )
+  const tip = hoverTip ?? focusTip
+  const tipRef = useRef<HTMLDivElement>(null)
+  // The camera moving (a wheel, a drag, a flight) or the stage resizing leaves the anchors stale: drop both,
+  // before paint, so no frame shows the tooltip at the old place.
+  useLayoutEffect(() => {
+    setHoverTip(null)
+    setFocusTip(null)
+  }, [cam, size])
+  // A season picked elsewhere rebuilds the desks; React sends no leave or blur to a folder that unmounted,
+  // so drop a tooltip whose folder is no longer in the world.
+  useLayoutEffect(() => {
+    setHoverTip((t) => (t && world.targets.has(t.id) ? t : null))
+    setFocusTip((t) => (t && world.targets.has(t.id) ? t : null))
+  }, [world])
+  // Escape dismisses it and nothing else (WCAG 1.4.13): focus stays, and the key is not passed on to close a window.
+  const tipShown = tip !== null
+  useEffect(() => {
+    if (!tipShown) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      setHoverTip(null)
+      setFocusTip(null)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [tipShown])
+  // Keep it inside the stage: centred on the folder where it fits, below the folder when there is no room above.
+  useLayoutEffect(() => {
+    const el = tipRef.current
+    const stage = wrap.current
+    if (!el || !stage || !tip) return
+    const w = el.offsetWidth
+    const h = el.offsetHeight
+    const PAD = 4
+    el.style.left = `${Math.max(PAD, Math.min(tip.x - w / 2, stage.clientWidth - w - PAD))}px`
+    const above = tip.top - h - 6
+    el.style.top = `${above >= PAD ? above : Math.min(tip.bottom + 6, Math.max(PAD, stage.clientHeight - h - PAD))}px`
+  }, [tip])
+
   const drag = useRef<{ x: number; y: number; moved: number } | null>(null)
   const dragged = useRef(false)
 
@@ -297,7 +365,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
                 <Backdrop cam={cam} vw={size.vw} vh={size.vh} />
                 <SvgScene items={sheet} names={names} selected={focus} onPick={onPick} />
                 <FarJungle cam={cam} vw={size.vw} vh={size.vh} ground={layout.ground} />
-                <SvgScene items={standing} names={names} selected={focus} onPick={onPick} />
+                <SvgScene items={standing} names={names} selected={focus} onPick={onPick} onTip={onTip} />
               </g>
               <g className="labels" aria-hidden="true">
                 {labels.map((l) => (
@@ -308,6 +376,11 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
               </g>
             </svg>
           </Profiler>
+        )}
+        {tip && !moving && (
+          <div ref={tipRef} role="tooltip" aria-hidden="true" className="tip" style={{ left: tip.x, top: tip.top }}>
+            {tip.text}
+          </div>
         )}
         <SkyPlane />
         <div role="status" aria-label="Announcements" className="sr-only">

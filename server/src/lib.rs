@@ -107,6 +107,7 @@ struct CourseFile {
 struct Named {
     slug: String,
     title: String,
+    lesson: String,
 }
 
 #[derive(Deserialize)]
@@ -356,6 +357,7 @@ async fn store_catalogue(
                     season_slug: Set(s.slug.clone()),
                     slug: Set(e.slug.clone()),
                     title: Set(e.title.clone()),
+                    lesson: Set(e.lesson.clone()),
                     position: Set(db_position(dir, ei)?),
                 });
             }
@@ -424,6 +426,7 @@ struct Season {
 struct Episode {
     slug: String,
     title: String,
+    lesson: String,
 }
 
 /// Five queries, whatever the size of the catalogue: schools in campus
@@ -502,6 +505,7 @@ async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
                         .map(|e| Episode {
                             slug: e.slug,
                             title: e.title,
+                            lesson: e.lesson,
                         })
                         .collect(),
                 })

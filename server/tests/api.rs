@@ -72,7 +72,7 @@ fn course_with(slug: &str, title: &str, school: &str, prerequisites: &[&str]) ->
         "title": title,
         "school": school,
         "prerequisites": prerequisites,
-        "seasons": [{"slug": "s1", "title": "S1", "episodes": [{"slug": "e1", "title": "E1"}]}]
+        "seasons": [{"slug": "s1", "title": "S1", "episodes": [{"slug": "e1", "title": "E1", "lesson": "L1"}]}]
     })
     .to_string()
 }
@@ -105,11 +105,11 @@ async fn real_catalogue_is_served_exactly() {
             "prerequisites": [],
             "seasons": [
                 {"slug": "season-1", "title": "Season 1", "episodes": [
-                    {"slug": "episode-1", "title": "Episode 1"},
-                    {"slug": "episode-2", "title": "Episode 2"}
+                    {"slug": "episode-1", "title": "Episode 1", "lesson": "Sample lesson one"},
+                    {"slug": "episode-2", "title": "Episode 2", "lesson": "Sample lesson two"}
                 ]},
                 {"slug": "season-2", "title": "Season 2", "episodes": [
-                    {"slug": "episode-3", "title": "Episode 3"}
+                    {"slug": "episode-3", "title": "Episode 3", "lesson": "Sample lesson three"}
                 ]}
             ]
         }]
@@ -124,9 +124,11 @@ async fn real_catalogue_is_served_exactly() {
             "seasons": [
                 {"slug": "season-1", "title": "The Pantry Scales", "episodes": [
                     {"slug": "logs-turn-products-into-sums",
-                     "title": "The Order Book That Ran Out of Zeros"},
+                     "title": "The Order Book That Ran Out of Zeros",
+                     "lesson": "Logarithms turn products into sums"},
                     {"slug": "floating-point-and-quantization",
-                     "title": "The Scale That Rounded the Salt to Nothing"}
+                     "title": "The Scale That Rounded the Salt to Nothing",
+                     "lesson": "Floating point and quantization"}
                 ]}
             ]
         }]

@@ -1,4 +1,5 @@
-export type Episode = { slug: string; title: string }
+// lesson: the maths lesson the episode teaches, shown beside its story title.
+export type Episode = { slug: string; title: string; lesson: string }
 export type Season = { slug: string; title: string; episodes: Episode[] }
 // prerequisites: slugs of the courses a learner should take first. Course
 // slugs are unique across the whole catalogue.

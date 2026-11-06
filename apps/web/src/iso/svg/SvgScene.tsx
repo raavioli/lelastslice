@@ -1,7 +1,7 @@
 // The SVG renderer: paints a draw list. Items are memoised one by one, so a
 // camera move re-renders nothing here and a channel switch or a new selection
 // re-renders only the items that changed.
-import { memo, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
+import { memo, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { patternId, type DrawItem, type Paint, type Shape, type Stroke } from '../drawlist'
 import { GRASS } from '../shapes'
 import { BackdropDefs } from './Backdrop'
@@ -47,9 +47,12 @@ function ShapeEl({ s }: { s: Shape }) {
   )
 }
 
-type ItemProps = { item: DrawItem; name: string | undefined; sel: boolean; onPick: (id: string) => void }
+// onTip: a target was hovered or focused (the element it sits on), or left (null).
+export type TipHandler = (id: string, el: Element | null, via: 'pointer' | 'focus', pointerType?: string) => void
 
-const Item = memo(function Item({ item, name, sel, onPick }: ItemProps) {
+type ItemProps = { item: DrawItem; name: string | undefined; sel: boolean; onPick: (id: string) => void; onTip?: TipHandler }
+
+const Item = memo(function Item({ item, name, sel, onPick, onTip }: ItemProps) {
   const f = item.fade
   const style: CSSProperties | undefined = f
     ? f.part === 'roof'
@@ -83,7 +86,25 @@ const Item = memo(function Item({ item, name, sel, onPick }: ItemProps) {
   const cls = `hit${sel ? ' sel' : ''}`
   if (item.primary && name) {
     return (
-      <g data-id={item.id} className={cls} style={style} role="button" tabIndex={0} aria-label={name} onClick={click} onKeyDown={key} {...chProps}>
+      <g
+        data-id={item.id}
+        className={cls}
+        style={style}
+        role="button"
+        tabIndex={0}
+        aria-label={name}
+        onClick={click}
+        onKeyDown={key}
+        {...(onTip
+          ? {
+              onPointerEnter: (e: PointerEvent<SVGGElement>) => onTip(hit, e.currentTarget, 'pointer', e.pointerType),
+              onPointerLeave: () => onTip(hit, null, 'pointer'),
+              onFocus: (e: FocusEvent<SVGGElement>) => onTip(hit, e.currentTarget, 'focus'),
+              onBlur: () => onTip(hit, null, 'focus'),
+            }
+          : {})}
+        {...chProps}
+      >
         {shapes}
       </g>
     )
@@ -100,16 +121,18 @@ export const SvgScene = memo(function SvgScene({
   names,
   selected,
   onPick,
+  onTip,
 }: {
   items: DrawItem[]
   names: Map<string, string>
   selected: string
   onPick: (id: string) => void
+  onTip?: TipHandler
 }) {
   return (
     <>
       {items.map((it) => (
-        <Item key={it.id} item={it} name={it.hit ? names.get(it.hit) : undefined} sel={it.primary === true && it.hit === selected} onPick={onPick} />
+        <Item key={it.id} item={it} name={it.hit ? names.get(it.hit) : undefined} sel={it.primary === true && it.hit === selected} onPick={onPick} {...(onTip ? { onTip } : {})} />
       ))}
     </>
   )
