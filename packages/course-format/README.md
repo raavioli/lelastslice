@@ -277,4 +277,6 @@ it drops every key that is not optional, adds a stray key to every object,
 and gives every question the fields of the other kinds. Keep the example
 holding every kind of question, card and figure, or that coverage shrinks.
 `test/figures.test.ts` covers the figure rules and `test/svg.test.ts` the
-SVG checker.
+SVG checker. `test/kit.test.ts` runs that checker over every SVG in the
+illustration kit, `brand/illustrations/kit`, so the kit stays fit to copy
+into a figure.
