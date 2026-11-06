@@ -59,6 +59,7 @@ export function CourseWindow() {
             {season.episodes.map((e, i) => (
               <li key={e.slug} data-episode={e.slug}>
                 <strong>{`Ep ${i + 1}: ${e.title}`}</strong>
+                <span className="lesson">{`Lesson: ${e.lesson}`}</span>
                 <ul className="parts">
                   {PARTS.map((p) => {
                     const at = progress[`${course.slug}/${e.slug}`]?.[FIELD[p.part]]

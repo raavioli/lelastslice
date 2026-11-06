@@ -58,7 +58,7 @@ afterEach(() => {
 
 const LARGE = 'ai-engineering/large-course'
 const btn = (name: string) => screen.findByRole('button', { name })
-const folders = (s: number) => screen.queryAllByRole('button', { name: new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, Season ${s}, Large Course`) }).length
+const folders = (s: number) => screen.queryAllByRole('button', { name: new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, lesson [^,]+, Season ${s}, Large Course`) }).length
 
 describe('the Course window', () => {
   it('lists the course title, every season with its episode count, and the selected season\'s episodes with their parts', async () => {
@@ -70,6 +70,9 @@ describe('the Course window', () => {
     const eps = within(w).getByRole('list', { name: 'Episodes of Season 1' })
     expect(within(eps).getAllByRole('listitem').filter((li) => li.hasAttribute('data-episode'))).toHaveLength(9)
     expect(within(eps).getByText('Ep 4: S1 E4')).toBeInTheDocument()
+    // The lesson sits on a quieter line of its own under the story title.
+    expect(within(eps).getByText('Lesson: Maths of S1 E4')).toBeInTheDocument()
+    expect(within(eps).getAllByText(/^Lesson: /)).toHaveLength(9)
     for (const m of ['Mark lecture finished', 'Mark handout seen', 'Mark deck done']) expect(within(eps).getAllByRole('button', { name: new RegExp(`^${m}, Ep \\d+$`) })).toHaveLength(9)
     for (const part of ['Lecture', 'Cheat sheet', 'Flash cards']) expect(within(eps).getAllByText(part)).toHaveLength(9)
   })
@@ -266,8 +269,8 @@ describe('opening windows from the classroom', () => {
   })
 
   it.each([
-    ['Flash cards: Ep 4, Season 1, Large Course', `/course/${LARGE}/s1-e4/deck`],
-    ['Cheat sheet: Ep 6, Season 1, Large Course', `/course/${LARGE}/s1-e6/handout`],
+    ['Flash cards: Ep 4, lesson Maths of S1 E4, Season 1, Large Course', `/course/${LARGE}/s1-e4/deck`],
+    ['Cheat sheet: Ep 6, lesson Maths of S1 E6, Season 1, Large Course', `/course/${LARGE}/s1-e6/handout`],
   ])('the desk folder %s opens its part in the Episode window', async (folder, page) => {
     boot('/')
     const user = userEvent.setup()

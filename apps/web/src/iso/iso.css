@@ -12,6 +12,7 @@
 .iso button:disabled { opacity: 0.45; cursor: default; }
 .iso button:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .iso .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.iso .tip { position: absolute; pointer-events: none; z-index: 3; width: max-content; max-width: min(22rem, calc(100% - 8px)); box-sizing: border-box; padding: 0.25rem 0.6rem; border-radius: 6px; background: var(--ink, #222); color: var(--paper, #fff); font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
 .iso svg { display: block; touch-action: none; cursor: grab; user-select: none; }
 .iso .t-body { font-family: var(--font-body); }
 .iso .t-display { font-family: var(--font-display); }

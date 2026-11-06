@@ -46,8 +46,8 @@ async fn harness() -> Harness {
             "INSERT INTO schools (slug, title) VALUES ('s', 'S');
              INSERT INTO courses (slug, title, school_slug, format_version) VALUES ('math', 'Math', 's', 1);
              INSERT INTO seasons (course_slug, slug, title, position) VALUES ('math', 's1', 'S1', 0);
-             INSERT INTO episodes (course_slug, season_slug, slug, title, position)
-               SELECT 'math', 's1', 'ep' || i, 'E' || i, i FROM generate_series(0, 599) AS i;",
+             INSERT INTO episodes (course_slug, season_slug, slug, title, lesson, position)
+               SELECT 'math', 's1', 'ep' || i, 'E' || i, 'L' || i, i FROM generate_series(0, 599) AS i;",
         )
         .await
         .unwrap();

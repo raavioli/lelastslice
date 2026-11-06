@@ -18,8 +18,10 @@
       "$ref": "#/$defs/slug"
     },
     "text": {
+      "description": "Prose that starts and ends with a visible character.",
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^(?:\\S(?:[\\s\\S]*\\S)?)?$"
     },
     "factRefs": {
       "description": "Ids of facts in the episode's ticket; at least one.",
@@ -354,7 +356,10 @@
           "$ref": "#/$defs/text"
         },
         "source": {
-          "$ref": "#/$defs/text"
+          "description": "The listing itself: indentation and a closing newline are kept, but it holds a visible character.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
         }
       },
       "required": [

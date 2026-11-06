@@ -107,6 +107,7 @@ erDiagram
         text slug PK
         text season_slug FK
         text title
+        text lesson "maths lesson name"
         int position
     }
     source {
@@ -604,7 +605,7 @@ On the device: only the signed in user's id and the device's refresh token.
 | `course` | slug, title, school, order, `formatVersion`, and the git commit it was loaded from | `slug`; `school_slug` to `school` | content |
 | `course_prerequisite` | a course a learner should take first | (`course_slug`, `requires_slug`), both to `course` | content |
 | `season` | slug, title, order in its course | (`course_slug`, `slug`) | content |
-| `episode` | slug, title, season, order in its season | (`course_slug`, `slug`); (`course_slug`, `season_slug`) to `season` | content |
+| `episode` | slug, title, lesson, season, order in its season | (`course_slug`, `slug`); (`course_slug`, `season_slug`) to `season` | content |
 | `source` | an episode's source: kind, title, url, citation | (`course_slug`, `episode_slug`, `id`) | content |
 | `fact` | a verified statement from the episode's `ticket.json` | (`course_slug`, `episode_slug`, `id`) | content |
 | `fact_source` | which sources back which fact | the fact key plus `source_id` | content |

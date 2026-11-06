@@ -636,6 +636,7 @@ type SchemaCase = { file: string; edit: (d: any) => void; pointer: string; prope
 const schemaCases: SchemaCase[] = [
   { file: 'campus.json', edit: (d) => delete d.schools[0].title, pointer: '/schools/0', property: 'title' },
   { file: `${COURSE}/course.json`, edit: (d) => delete d.seasons[0].episodes[0].sources, pointer: '/seasons/0/episodes/0', property: 'sources' },
+  { file: `${COURSE}/course.json`, edit: (d) => delete d.seasons[0].episodes[0].lesson, pointer: '/seasons/0/episodes/0', property: 'lesson' },
   { file: `${EP1}/ticket.json`, edit: (d) => delete d.facts[0].statement, pointer: '/facts/0', property: 'statement' },
   { file: `${EP1}/lecture.json`, edit: (d) => delete d.story.theCatch, pointer: '/story', property: 'theCatch' },
   { file: `${EP1}/handout.json`, edit: (d) => delete d.kitchenPicture, pointer: '', property: 'kitchenPicture' },
@@ -671,6 +672,8 @@ const constraintCases: ConstraintCase[] = [
   { name: 'a course with no seasons', file: `${COURSE}/course.json`, edit: (d) => (d.seasons = []), pointer: '/seasons', message: 'must NOT have fewer than 1 items' },
   { name: 'a season with no episodes', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes = []), pointer: '/seasons/0/episodes', message: 'must NOT have fewer than 1 items' },
   { name: 'an episode with no sources', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes[0].sources = []), pointer: '/seasons/0/episodes/0/sources', message: 'must NOT have fewer than 1 items' },
+  { name: 'an empty lesson name', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes[0].lesson = ''), pointer: '/seasons/0/episodes/0/lesson', message: 'must NOT have fewer than 1 characters' },
+  { name: 'a lesson name over 60 characters', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes[0].lesson = 'x'.repeat(61)), pointer: '/seasons/0/episodes/0/lesson', message: 'must NOT have more than 60 characters' },
   { name: 'a source of an unknown kind', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes[0].sources[0].kind = 'blog'), pointer: '/seasons/0/episodes/0/sources/0/kind', message: 'must be equal to one of the allowed values' },
   { name: 'a ticket with no facts', file: `${EP1}/ticket.json`, edit: (d) => (d.facts = []), pointer: '/facts', message: 'must NOT have fewer than 1 items' },
   { name: 'a fact with no sources', file: `${EP1}/ticket.json`, edit: (d) => (d.facts[0].sources = []), pointer: '/facts/0/sources', message: 'must NOT have fewer than 1 items' },

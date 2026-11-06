@@ -14,19 +14,23 @@
       "episodes": [
         {
           "slug": "ep-q",
-          "title": "Quartz"
+          "title": "Quartz",
+          "lesson": "Lesson on quartz"
         },
         {
           "slug": "ep-b",
-          "title": "Basalt"
+          "title": "Basalt",
+          "lesson": "Lesson on basalt"
         },
         {
           "slug": "ep-m",
-          "title": "Marble"
+          "title": "Marble",
+          "lesson": "Lesson on marble"
         },
         {
           "slug": "ep-a",
-          "title": "Agate"
+          "title": "Agate",
+          "lesson": "Lesson on agate"
         }
       ]
     },
@@ -36,11 +40,13 @@
       "episodes": [
         {
           "slug": "ep-z",
-          "title": "Zircon"
+          "title": "Zircon",
+          "lesson": "Lesson on zircon"
         },
         {
           "slug": "ep-c",
-          "title": "Calcite"
+          "title": "Calcite",
+          "lesson": "Lesson on calcite"
         }
       ]
     }

@@ -76,7 +76,7 @@ export function WindowHost() {
       {open.map((id) => (
         // A new place gets a fresh window, so Escape returns focus to the building that opened this place, not the first one;
         // so does a new episode, while another part of the same episode shows in the same window.
-        <Window key={windowKey(id)} id={id} title={title(id)}>
+        <Window key={windowKey(id)} id={id} title={title(id)} describedBy={id === 'episode' ? 'episode-lesson' : undefined}>
           {id === 'registration' ? <RegistrationWindow /> : id === 'notes' ? <NotesWindow /> : id === 'place' ? <PlaceWindow /> : id === 'episode' ? <EpisodeWindow /> : <CourseWindow />}
         </Window>
       ))}

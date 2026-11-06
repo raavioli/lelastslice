@@ -4,12 +4,14 @@
 // saved as a screenshot there.
 import { writeFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
+import { campusCatalogue } from '../src/iso/campusFixture'
 import { boxOf, expect, map, realEpisode, serveRealCourses, test, visit, win } from './fixtures'
 
 const SCHOOL = 'mathematics'
 const COURSE = 'essential-maths'
 const EP = { '1.1': 'logs-turn-products-into-sums', '1.2': 'floating-point-and-quantization' } as const
 const TITLE = { '1.1': 'The Order Book That Ran Out of Zeros', '1.2': 'The Scale That Rounded the Salt to Nothing' } as const
+const LESSON = { '1.1': 'Logarithms turn products into sums', '1.2': 'Floating point and quantization' } as const
 type Ep = keyof typeof EP
 // Counts come from the course files, so a new card changes no test.
 const CARDS_1_2 = realEpisode(COURSE, EP['1.2'])!.deck.cards.length
@@ -297,10 +299,15 @@ test.describe('the way in', () => {
     await page.goto(`/course/${SCHOOL}/${COURSE}`)
     const w = win(page, 'Course: Essential Maths and Stats')
     await expect(w).toBeVisible()
+    // The episode list names each lesson under its story title.
+    await expect(w.getByText(`Lesson: ${LESSON['1.1']}`)).toBeVisible()
+    await expect(w.getByText(`Lesson: ${LESSON['1.2']}`)).toBeVisible()
     await w.getByRole('link', { name: 'Lecture, Ep 2' }).click()
     await expect(page).toHaveURL(new RegExp(`${url('1.2', 'lecture')}$`))
     const ep = epWin(page, '1.2', 'lecture')
     await expect(ep.getByRole('heading', { level: 1, name: TITLE['1.2'] })).toBeVisible()
+    // The Episode window shows the lesson under the heading.
+    await expect(ep.getByText(`Lesson: ${LESSON['1.2']}`)).toBeVisible()
     await expect(map(page)).toBeVisible()
     await expect(w).toBeVisible()
     // The breadcrumb leads back to the course, whose window comes to the front; the episode stays open behind it.
@@ -319,7 +326,7 @@ test.describe('the way in', () => {
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Essential Maths and Stats')
     // From the keyboard: the Course window that opened with the course lies over the screen.
-    await page.getByRole('button', { name: `Lecture: ${TITLE['1.2']}, Essential Maths and Stats`, exact: true }).focus()
+    await page.getByRole('button', { name: `Lecture: ${TITLE['1.2']}, lesson Floating point and quantization, Essential Maths and Stats`, exact: true }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new RegExp(`${url('1.2', 'lecture')}$`))
     await expect(epWin(page, '1.2', 'lecture').getByRole('heading', { level: 1, name: TITLE['1.2'] })).toBeVisible()
@@ -331,17 +338,178 @@ test.describe('the way in', () => {
     await page.goto('/')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Essential Maths and Stats')
-    await page.getByRole('button', { name: 'Cheat sheet: Ep 1, The Pantry Scales, Essential Maths and Stats', exact: true }).click()
+    await page.getByRole('button', { name: 'Cheat sheet: Ep 1, lesson Logarithms turn products into sums, The Pantry Scales, Essential Maths and Stats', exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`${url('1.1', 'handout')}$`))
     await expect(epWin(page, '1.1', 'handout').getByRole('heading', { level: 2, name: 'The kitchen picture' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(epWin(page, '1.1', 'handout')).toHaveCount(0)
     await expect(map(page)).toBeVisible()
     // The campus stayed where the camera flew; the next folder is reached from the keyboard.
-    await page.getByRole('button', { name: 'Flash cards: Ep 2, The Pantry Scales, Essential Maths and Stats', exact: true }).focus()
+    await page.getByRole('button', { name: 'Flash cards: Ep 2, lesson Floating point and quantization, The Pantry Scales, Essential Maths and Stats', exact: true }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new RegExp(`${url('1.2', 'deck')}$`))
     await expect(epWin(page, '1.2', 'deck').getByRole('group', { name: `Card 1 of ${CARDS_1_2}, front` })).toBeVisible()
+  })
+})
+
+test.describe('the lesson tooltip on a desk folder', () => {
+  const sheet1 = (page: Page) => page.getByRole('button', { name: 'Cheat sheet: Ep 1, lesson Logarithms turn products into sums, The Pantry Scales, Essential Maths and Stats', exact: true })
+  // aria-hidden: the folder's name already holds the lesson, so only the eye sees the tooltip.
+  const tip = (page: Page) => page.getByRole('tooltip', { includeHidden: true })
+
+  test('appears on pointer hover with the episode number and lesson, and goes when the pointer leaves', async ({ page, errors }) => {
+    void errors
+    await page.goto('/')
+    await expect(map(page)).toBeVisible()
+    await visit(page, 'Course: Essential Maths and Stats')
+    await expect(tip(page)).toHaveCount(0)
+    await sheet1(page).hover()
+    await expect(tip(page)).toBeVisible()
+    await expect(tip(page)).toHaveText(`Ep 1: ${LESSON['1.1']}`)
+    await page.mouse.move(2, 2)
+    await expect(tip(page)).toHaveCount(0)
+  })
+
+  test('appears on keyboard focus and goes on blur', async ({ page, errors }) => {
+    void errors
+    await page.goto('/')
+    await expect(map(page)).toBeVisible()
+    await visit(page, 'Course: Essential Maths and Stats')
+    await sheet1(page).focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(sheet1(page)).toBeFocused()
+    await expect(tip(page)).toHaveText(`Ep 1: ${LESSON['1.1']}`)
+    await sheet1(page).blur()
+    await expect(tip(page)).toHaveCount(0)
+  })
+
+  test('goes when the wheel zooms the map under the pointer', async ({ page, errors }) => {
+    void errors
+    await page.goto('/')
+    await expect(map(page)).toBeVisible()
+    await visit(page, 'Course: Essential Maths and Stats')
+    await sheet1(page).hover()
+    await expect(tip(page)).toBeVisible()
+    await page.mouse.wheel(0, -240)
+    await expect(tip(page)).toHaveCount(0)
+  })
+
+  test('Escape dismisses it, leaves focus on the folder, and closes no window', async ({ page, errors }) => {
+    void errors
+    await page.goto('/')
+    await expect(map(page)).toBeVisible()
+    await visit(page, 'Course: Essential Maths and Stats')
+    await sheet1(page).focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(tip(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(tip(page)).toHaveCount(0)
+    await expect(sheet1(page)).toBeFocused()
+    await expect(win(page, 'Course: Essential Maths and Stats')).toBeVisible()
+    // The next Escape, with no tooltip up, closes the window as before.
+    await page.keyboard.press('Escape')
+    await expect(win(page, 'Course: Essential Maths and Stats')).toHaveCount(0)
+  })
+
+  test('wraps a long lesson inside its box and stays inside the stage, even for folders at the edges', async ({ page, errors }) => {
+    void errors
+    await page.setViewportSize({ width: 420, height: 800 })
+    const long = 'A long lesson name that must wrap inside the tooltip box now'
+    expect(long).toHaveLength(60)
+    const catalogue = structuredClone(campusCatalogue)
+    const season = catalogue.schools.flatMap((sc) => sc.courses).find((c) => c.title === 'Large Course')!.seasons[0]!
+    season.episodes.forEach((e) => (e.lesson = long))
+    await page.route('**/api/catalogue', (route) => route.fulfill({ json: catalogue }))
+    await page.goto('/')
+    await expect(map(page)).toBeVisible()
+    await visit(page, 'Course: Large Course')
+    await page.keyboard.press('Escape')
+    const folders = page.getByRole('button', { name: /^(Cheat sheet|Flash cards): Ep \d+, lesson /, includeHidden: true })
+    // The folders nearest each side of the stage, by where they sit on screen.
+    const boxes = await folders.evaluateAll((els) => els.map((e, i) => ({ i, ep: /Ep (\d+)/.exec(e.getAttribute('aria-label') ?? '')?.[1], r: e.getBoundingClientRect() })))
+    const onScreen = boxes.filter((b) => b.r.width > 0 && b.r.left > 0 && b.r.right < 420 && b.r.top > 60 && b.r.bottom < 780)
+    expect(onScreen.length).toBeGreaterThan(1)
+    const edges = [onScreen.reduce((a, b) => (b.r.left < a.r.left ? b : a)), onScreen.reduce((a, b) => (b.r.right > a.r.right ? b : a))]
+    for (const e of edges) {
+      await folders.nth(e.i).hover()
+      // The tooltip is this folder's own, not the previous one's.
+      await expect(tip(page)).toHaveText(`Ep ${e.ep}: ${long}`)
+      const fit = await page.evaluate(() => {
+        const t = document.querySelector('.iso .tip')!
+        const r = t.getBoundingClientRect()
+        const st = document.querySelector('.iso .stage')!.getBoundingClientRect()
+        return { overflowX: t.scrollWidth - t.clientWidth, overflowY: t.scrollHeight - t.clientHeight, inside: r.left >= st.left && r.right <= st.right && r.top >= st.top && r.bottom <= st.bottom }
+      })
+      expect(fit.overflowX).toBeLessThanOrEqual(0)
+      expect(fit.overflowY).toBeLessThanOrEqual(0)
+      expect(fit.inside).toBe(true)
+    }
+  })
+
+  test('after a window opened from a folder closes with Escape, the focus it hands back shows the tooltip; the next Escape dismisses it and keeps focus', async ({ page, errors }) => {
+    void errors
+    await page.goto('/')
+    await expect(map(page)).toBeVisible()
+    await visit(page, 'Course: Essential Maths and Stats')
+    // Close the Course window first, so the folder's window is the only one and hands focus straight back.
+    await page.keyboard.press('Escape')
+    await expect(win(page, 'Course: Essential Maths and Stats')).toHaveCount(0)
+    await sheet1(page).focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(sheet1(page)).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(epWin(page, '1.1', 'handout')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(epWin(page, '1.1', 'handout')).toHaveCount(0)
+    await expect(sheet1(page)).toBeFocused()
+    await expect(tip(page)).toHaveText(`Ep 1: ${LESSON['1.1']}`)
+    await page.keyboard.press('Escape')
+    await expect(tip(page)).toHaveCount(0)
+    await expect(sheet1(page)).toBeFocused()
+  })
+
+  test.describe('on a 390x844 phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+    test('a tap never shows the tooltip, not even for a frame', async ({ page, errors }) => {
+      void errors
+      await page.goto('/')
+      await expect(map(page)).toBeVisible()
+      await visit(page, 'Course: Essential Maths and Stats')
+      // The Course window is a full sheet on a phone; close it to reach the classroom.
+      await page.keyboard.press('Escape')
+      // Record any tooltip that is ever added to the page, however briefly.
+      await page.evaluate(() => {
+        const w = window as unknown as { __tipSeen: boolean }
+        w.__tipSeen = false
+        new MutationObserver((records) => {
+          for (const r of records) for (const n of r.addedNodes) if (n instanceof Element && (n.matches('[role=tooltip]') || n.querySelector('[role=tooltip]'))) w.__tipSeen = true
+        }).observe(document.body, { childList: true, subtree: true })
+      })
+      const seen = () => page.evaluate(() => (window as unknown as { __tipSeen: boolean }).__tipSeen)
+      // Live control: a mouse over the folder does show it, and the observer sees that.
+      const box = (await sheet1(page).boundingBox())!
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await expect(tip(page)).toBeVisible()
+      expect(await seen()).toBe(true)
+      await page.mouse.move(1, 1)
+      await expect(tip(page)).toHaveCount(0)
+      await page.evaluate(() => ((window as unknown as { __tipSeen: boolean }).__tipSeen = false))
+      // Hold the finger down a while before lifting it: a tooltip a touch could raise would be painted in that time
+      // (a quick tap is over before React renders a hover, which would hide a missing guard).
+      const centre = (await sheet1(page).boundingBox())!
+      const point = { x: centre.x + centre.width / 2, y: centre.y + centre.height / 2 }
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      await page.waitForTimeout(300)
+      expect(await seen()).toBe(false)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await expect(page).toHaveURL(new RegExp(`${url('1.1', 'handout')}$`))
+      expect(await seen()).toBe(false)
+    })
   })
 })
 

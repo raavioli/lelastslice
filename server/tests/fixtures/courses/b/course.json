@@ -13,15 +13,18 @@
       "episodes": [
         {
           "slug": "ep-9",
-          "title": "Nine"
+          "title": "Nine",
+          "lesson": "Lesson on nine"
         },
         {
           "slug": "ep-1",
-          "title": "One"
+          "title": "One",
+          "lesson": "Lesson on one"
         },
         {
           "slug": "ep-5",
-          "title": "Five"
+          "title": "Five",
+          "lesson": "Lesson on five"
         }
       ]
     }
