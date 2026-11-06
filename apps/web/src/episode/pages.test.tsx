@@ -77,6 +77,7 @@ describe('every episode page', () => {
     await title()
     expect(requests).toContain('/api/courses/essential-maths/episodes/logs-turn-products-into-sums')
     expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
+    expect(screen.getByText('Lesson: Logarithms turn products into sums')).toBeInTheDocument()
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
     expect(within(crumbs).getByRole('link', { name: 'Campus' })).toHaveAttribute('href', '/')
     expect(within(crumbs).getByRole('link', { name: 'Essential Maths and Stats' })).toHaveAttribute('href', '/course/mathematics/essential-maths')

@@ -367,7 +367,7 @@ describe('the episode window', () => {
   })
 
   it('closes a restored episode that the catalogue does not list, and keeps one it lists (negative control)', () => {
-    const cat = { schools: [{ slug: 'mathematics', title: 'M', courses: [{ slug: 'essential-maths', title: 'E', prerequisites: [], seasons: [{ slug: 's1', title: 'S', episodes: [{ slug: EP.episode, title: 'T' }] }] }] }] }
+    const cat = { schools: [{ slug: 'mathematics', title: 'M', courses: [{ slug: 'essential-maths', title: 'E', prerequisites: [], seasons: [{ slug: 's1', title: 'S', episodes: [{ slug: EP.episode, title: 'T', lesson: 'L' }] }] }] }] }
     s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
     expect(dropUnlistedEpisode(s, cat)).toBe(s)
     for (const gone of [{ ...EP, episode: 'removed' }, { ...EP, course: 'removed' }, { ...EP, school: 'removed' }]) {

@@ -12,6 +12,7 @@
         {
           "slug": "episode-1",
           "title": "Episode 1",
+          "lesson": "Sample lesson one",
           "sources": [
             {
               "id": "source-1",
@@ -30,6 +31,7 @@
         {
           "slug": "episode-2",
           "title": "Episode 2",
+          "lesson": "Sample lesson two",
           "sources": [
             {
               "id": "source-1",
@@ -48,6 +50,7 @@
         {
           "slug": "episode-3",
           "title": "Episode 3",
+          "lesson": "Sample lesson three",
           "sources": [
             {
               "id": "source-1",

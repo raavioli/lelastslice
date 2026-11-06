@@ -14,7 +14,7 @@ export type Source = {
   url?: string
   citation?: string
 }
-export type Episode = { slug: string; title: string; sources: Source[] }
+export type Episode = { slug: string; title: string; lesson: string; sources: Source[] }
 export type Season = { slug: string; title: string; episodes: Episode[] }
 export type Course = {
   formatVersion: number

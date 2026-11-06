@@ -34,6 +34,7 @@ export type Rule =
   | 'figure-safety'
   | 'figure-plot'
   | 'figure-prose'
+  | 'lesson-prose'
   | 'unknown-vector'
 
 // file is relative to the folder given to validatePackage; pointer is a
@@ -298,6 +299,8 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
     seasonEpisodes.set(season.slug, inSeason)
     season.episodes.forEach((ep, j) => {
       const at = `/seasons/${i}/episodes/${j}`
+      const lessonProblem = proseProblem(ep.lesson)
+      if (lessonProblem) report(courseFile, `${at}/lesson`, 'lesson-prose', `lesson name of episode ${ep.slug} ${lessonProblem}`)
       if (info.episodes.has(ep.slug)) {
         report(courseFile, `${at}/slug`, 'duplicate-slug', `episode slug ${ep.slug} is used twice in the course`)
         return

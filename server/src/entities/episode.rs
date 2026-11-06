@@ -17,6 +17,8 @@ pub struct Model {
     pub season_slug: String,
     /// Display title.
     pub title: String,
+    /// The maths lesson the episode teaches, shown beside the title.
+    pub lesson: String,
     /// Position in its season, from 0.
     pub position: i32,
     /// The season that holds the episode.

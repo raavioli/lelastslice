@@ -54,7 +54,7 @@ fn small_campus(root: &Path) -> PathBuf {
     fs::write(root.join("campus.json"), campus.to_string()).unwrap();
     let course = json!({
         "formatVersion": 1, "slug": "c1", "title": "C1", "school": "sch", "prerequisites": [],
-        "seasons": [{"slug": "s1", "title": "S1", "episodes": [{"slug": "e1", "title": "E1"}]}]
+        "seasons": [{"slug": "s1", "title": "S1", "episodes": [{"slug": "e1", "title": "E1", "lesson": "L1"}]}]
     });
     fs::create_dir_all(root.join("c1")).unwrap();
     fs::write(root.join("c1/course.json"), course.to_string()).unwrap();

@@ -149,7 +149,7 @@ fn courses_dir(root: &std::path::Path, slugs: &[&str]) {
             serde_json::json!({
                 "formatVersion": 1, "slug": slug, "title": slug, "school": "s",
                 "prerequisites": [],
-                "seasons": [{"slug": "s1", "title": "S1", "episodes": [{"slug": "e1", "title": "E1"}]}]
+                "seasons": [{"slug": "s1", "title": "S1", "episodes": [{"slug": "e1", "title": "E1", "lesson": "L1"}]}]
             })
             .to_string(),
         )

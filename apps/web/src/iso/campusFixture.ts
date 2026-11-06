@@ -10,11 +10,12 @@ const seasons = (n: number, eps: (s: number) => number): Season[] =>
     episodes: Array.from({ length: eps(i + 1) }, (_, j) => ({
       slug: `s${i + 1}-e${j + 1}`,
       title: `S${i + 1} E${j + 1}`,
+      lesson: `Maths of S${i + 1} E${j + 1}`,
     })),
   }))
 
 const eps = (prefix: string, n: number) =>
-  Array.from({ length: n }, (_, i) => ({ slug: `${prefix}-e${i + 1}`, title: `${prefix} Episode ${i + 1}` }))
+  Array.from({ length: n }, (_, i) => ({ slug: `${prefix}-e${i + 1}`, title: `${prefix} Episode ${i + 1}`, lesson: `Maths of ${prefix} Episode ${i + 1}` }))
 
 const sample: School = {
   slug: 'sample',

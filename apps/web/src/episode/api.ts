@@ -14,7 +14,7 @@ export type EpisodeContent = {
   school: Named
   course: Named
   season: Numbered
-  episode: Numbered
+  episode: Numbered & { lesson: string }
   lecture: Lecture
   handout: Handout
   deck: Deck

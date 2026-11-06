@@ -28,7 +28,7 @@ export function composeEpisode(f: CourseFiles, course: string, episode: string):
       school: { slug: c.school, title: school?.title ?? '' },
       course: { slug: c.slug, title: c.title },
       season: { slug: s.slug, title: s.title, number: si + 1 },
-      episode: { slug: e.slug, title: e.title, number: ei + 1 },
+      episode: { slug: e.slug, title: e.title, lesson: e.lesson, number: ei + 1 },
       ...files,
       needs,
     }
@@ -45,7 +45,7 @@ export function composeCatalogue(f: CourseFiles): Catalogue {
       ...(s.place ? { place: s.place } : {}),
       courses: s.courses.flatMap((slug) => {
         const c = f.courses.find((x) => x.slug === slug)
-        return c ? [{ slug: c.slug, title: c.title, prerequisites: c.prerequisites, seasons: c.seasons.map((se) => ({ slug: se.slug, title: se.title, episodes: se.episodes.map((e) => ({ slug: e.slug, title: e.title })) })) }] : []
+        return c ? [{ slug: c.slug, title: c.title, prerequisites: c.prerequisites, seasons: c.seasons.map((se) => ({ slug: se.slug, title: se.title, episodes: se.episodes.map((e) => ({ slug: e.slug, title: e.title, lesson: e.lesson })) })) }] : []
       }),
     })),
   }

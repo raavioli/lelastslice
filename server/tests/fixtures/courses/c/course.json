@@ -11,7 +11,8 @@
       "episodes": [
         {
           "slug": "ep-x",
-          "title": "Xenon"
+          "title": "Xenon",
+          "lesson": "Lesson on xenon"
         }
       ]
     }
