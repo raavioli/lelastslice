@@ -202,7 +202,7 @@ The 158 seed files are generated from
 definition as `description`, the Needs column as `needs` relations, the
 episode column as the `episodes` entry, a body that says it is a placeholder
 plus the same definition, no citations, trust `unverified`. A test pins the
-seed to that file (158 concepts, 286 `needs` links, no cycles). The pilot
+seed to that file (158 concepts, 288 `needs` links, no cycles). The pilot
 ingest of 2026-11-06 wrote the 20 concepts of episodes 1.1, 1.2 and 2.1 from
 cited primary sources, with their `needed_by` inverses; the test allows a
 written concept only for those episodes, and every other one stays a

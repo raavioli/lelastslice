@@ -88,7 +88,7 @@ fn slug(id: &str) -> &str {
 fn the_seed_bundle_is_valid_and_matches_the_concept_table() {
     let table = table();
     assert_eq!(table.len(), 158, "rows parsed from concepts.md");
-    assert_eq!(table.values().map(|r| r.needs.len()).sum::<usize>(), 286);
+    assert_eq!(table.values().map(|r| r.needs.len()).sum::<usize>(), 288);
 
     // The strict read: every folder has its index.md, slugs are unique.
     let bundle = read_bundle(&root().join("concepts")).unwrap();
@@ -227,7 +227,7 @@ async fn the_seed_bundle_indexes_with_every_link_resolved() {
         .await
         .unwrap();
     assert_eq!(report.concepts, 158);
-    assert_eq!(needs, 286);
+    assert_eq!(needs, 288);
     assert_eq!(report.links, links);
     assert_eq!(report.unresolved_links, 0);
     assert_eq!(report.episodes, 158);

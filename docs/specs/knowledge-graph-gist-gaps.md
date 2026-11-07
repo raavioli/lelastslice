@@ -76,7 +76,7 @@ placeholders; 286 relations, all with predicate `needs`; no file has a
 | 10.4 Coverage, not presence | A text match is confident only if more than half of the question's content words are in the top match. | missing | Any lexical hit seeds (`lexical`). | Coverage of the top text match, from Postgres's own stemming; `> 0.5` to be confident; calibrated by evaluate. |
 | 10.5 Vector threshold | Recalibrate on the real bundle; 0.65 on the gist's bundle. | missing | No cosine reaches the code. | Threshold constant 0.65 behind the seam, tested with the fake scorer; recalibration waits for a model (decision 1). |
 | 11. Scaling | Build nothing now; record triggers. | built | Nothing built for scale. | None. |
-| 11.1 What degrades | Per component axes and thresholds. | built | At 158 concepts and 286 links no threshold is near. | None. |
+| 11.1 What degrades | Per component axes and thresholds. | built | At 158 concepts and 353 links no threshold is near. | None. |
 | 11.2 Edge table | Flatten relations into an indexed edge table when needed. | built | `concept_link` with primary key `(from_id, predicate, to_id)` and index `concept_link_to_id`. | None. |
 | 11.3 `sqlite-vec` | An indexed vector store at low thousands of vectors. | deliberately different | The Postgres equivalent is pgvector, part of decision 1; at this scale a scan over `real[]` is enough. | None now. |
 | 11.4 Graph database | Only for dense graphs or whole graph algorithms. | built | Bounded 2 hop walk in SQL. | None. |
@@ -164,10 +164,10 @@ does not have yet (a reference outside the bundle).
 ## Questions this audit raises
 
 1. Inverses for the 138 placeholder files. The gist's rule (9.1) means a
-   `needed_by` line in the object file for each of the 286 `needs` links.
+   `needed_by` line in the object file for each of the 288 `needs` links.
    The pilot wrote 65 of them, into 18 of the 20 pilot files (the other two
    have no dependents), as the instruction said not to touch the other
-   placeholders; lint still counts 221 `asymmetric-relation` findings. The
+   placeholders; lint still counts 223 `asymmetric-relation` findings. The
    rest is one command, `concepts inverses`, whenever the founder says; the
    walk keeps following links both ways meanwhile, so retrieval loses
    nothing.
@@ -197,7 +197,7 @@ index without it. The migration is `m20261106_000008_knowledge_graph_gist`.
 
 Partial: 9.1, the inverse rule, is built (declared, written by
 `concepts inverses` and `concepts ingest`, counted by lint), but applied
-to the 20 pilot files only; the 138 placeholders lack 221 inverses, which
+to the 20 pilot files only; the 138 placeholders lack 223 inverses, which
 is question 1. 10.5, the vector threshold, and the hybrid seeding of 6.1
 are built and were measured with nomic vectors of this bundle: the bar is
 0.69 (see "Vector threshold" below), on a question set of 31, small
@@ -205,12 +205,12 @@ enough that it should be rechecked as the bundle grows.
 
 The bundle: 158 concepts; 20 written from cited primary sources (the
 concepts of episodes 1.1, 1.2 and 2.1), each reviewed by a separate Opus
-pass, three passes per file, and `machine-confirmed`; 138 placeholders; 286
+pass, three passes per file, and `machine-confirmed`; 138 placeholders; 288
 `needs` links and 65 `needed_by` inverses; 107 citations, all in the 20
 written files; `vocabulary.yaml`, `evaluate.json` (181 cases with the
 canaries) and `log.md` (one entry, the pilot ingest).
 
-Lint: 221 `asymmetric-relation` (the inverses the placeholders lack) and 38
+Lint: 223 `asymmetric-relation` (the inverses the placeholders lack) and 37
 `orphan`, from 335 findings on `78f525f`.
 
 Retrieval, through `concepts evaluate` on the scratch database:
