@@ -16,6 +16,7 @@ course folder can keep its plan and story guide beside the package.
   campus.json                     schools, their tile place, course order
   <course>/                       folder name is the course slug
     course.json                   prerequisites, seasons and episodes in order, sources
+    roadmap.json                  optional: every season of the plan, its stops to come
     test.json                     the course's final test
     seasons/<season>/test.json    that season's test, one per season
     episodes/<episode>/
@@ -65,6 +66,18 @@ Every fact a piece of text states is cited by id. A story scene lists the
 facts it states and may list none when it states none; every note,
 handout block and card cites at least one; the `next` note cites none,
 because it only points at the next episode.
+
+## Roadmap
+
+`roadmap.json` is the whole plan of a course, so the app can draw every
+season before its episodes are written. Each season has its `title`, the
+`room` of the story it happens in, and its `stops` in order. A stop is
+either `{ "episode": "<slug>" }`, an episode `course.json` publishes, or
+`{ "title": ..., "lesson": ... }`, one still to come, which the app shows
+but cannot open. When an episode is published, its stop changes from the
+second form to the first; episodes are published in the order of the
+plan, since a published stop may not follow one still to come. The file
+is optional; a course without one shows only what `course.json` lists.
 
 ## Figures
 
@@ -238,7 +251,15 @@ Each error names its rule.
 27. `lesson-prose`: an episode's `lesson` in `course.json` is printable
     ASCII with no dash glyph, no double hyphen and no hyphen joining two
     words. The schema holds it to 1 to 60 characters. The check runs even
-    for an episode whose slug is a duplicate.
+    for an episode whose slug is a duplicate. The same rule holds the
+    `lesson` of a stop still to come in `roadmap.json`.
+28. `roadmap-mismatch`: where a course has a `roadmap.json`, it has at
+    least as many seasons as `course.json`; each of those seasons carries
+    its `course.json` title, and its published stops (the ones naming an
+    `episode`) are that season's episodes in `course.json` order, ahead of
+    every stop still to come, so a stop has one number, such as 1.3, on the
+    map and in `course.json`. Seasons past the last one in `course.json`
+    hold only stops still to come.
 
 Parse failures are reported under `json` and schema failures under `schema`.
 

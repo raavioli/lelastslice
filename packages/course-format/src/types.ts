@@ -25,6 +25,12 @@ export type Course = {
   seasons: Season[]
 }
 
+// roadmap.json: a published stop names its course.json episode; a coming one
+// carries its own title and lesson.
+export type RoadmapStop = { episode: string } | { title: string; lesson: string }
+export type RoadmapSeason = { title: string; room: string; stops: RoadmapStop[] }
+export type Roadmap = { formatVersion: number; seasons: RoadmapSeason[] }
+
 export type Fact = { id: string; statement: string; sources: string[] }
 export type Ticket = { facts: Fact[] }
 

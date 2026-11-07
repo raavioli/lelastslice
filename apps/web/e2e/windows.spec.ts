@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { boxOf, expect, LARGE, map, serveStandIn, settled, test, visit, win } from './fixtures'
 
 const NOTES = 'Notes with the TA'
-const COURSE = 'Course: Large Course'
+const COURSE = 'Roadmap: Large Course'
 
 // Drag from a point to another with the real mouse.
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
@@ -176,30 +176,45 @@ test.describe('addresses', () => {
 test.describe('the windows over the classroom', () => {
   test.beforeEach(async ({ page, errors }) => {
     void errors
+    // The desk holds only bookmarks: two folders, the cheat sheet of 1.4 and the flash cards of 1.9, are bookmarked before the page loads.
+    const notes = {
+      v: 1,
+      courses: { [LARGE]: { notes: [], reminders: [], bookmarks: [{ id: 'b1', episode: 's1-e4', part: 'handout' }, { id: 'b2', episode: 's1-e9', part: 'deck' }] } },
+    }
+    await page.addInitScript((json) => localStorage.setItem('lls.notes.v1', json), JSON.stringify(notes))
     await page.goto('/')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
   })
 
-  test('picking Season 2 in the Course window changes the desks', async ({ page }) => {
+  test('picking Season 2 in the Roadmap window changes the season test on the teacher\'s desk, the desk folders stay', async ({ page }) => {
     const w = win(page, COURSE)
     await expect(w).toBeVisible()
-    const folders = (s: number) => page.getByRole('button', { name: new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, lesson .+, Season ${s}, Large Course`) })
-    await expect(folders(1)).toHaveCount(18)
+    const folders = page.getByRole('button', { name: /^(Cheat sheet|Flash cards): \d+\.\d+, lesson .+, Season 1, Large Course, bookmarked$/ })
+    await expect(folders).toHaveCount(2)
+    await expect(page.getByRole('button', { name: 'Season test: Season 1, Large Course', exact: true })).toBeAttached()
     await w.getByRole('button', { name: 'Season 2, 9 episodes' }).click()
-    await expect(folders(2)).toHaveCount(18)
-    await expect(folders(1)).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Lecture: Season 2, Large Course' })).toBeAttached()
+    await expect(page.getByRole('button', { name: 'Season test: Season 2, Large Course', exact: true })).toBeAttached()
+    await expect(page.getByRole('button', { name: 'Season test: Season 1, Large Course', exact: true })).toHaveCount(0)
+    await expect(folders).toHaveCount(2)
   })
 
-  test('a season picked by keyboard drops the tooltip of the folder the mouse rests on', async ({ page }) => {
+  test('a season picked by keyboard keeps the tooltip of the folder the mouse rests on, and removing its bookmark by keyboard drops it', async ({ page }) => {
     const w = win(page, COURSE)
     await expect(w).toBeVisible()
-    await page.getByRole('button', { name: 'Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course', exact: true }).hover()
-    await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveText('Ep 4: Maths of S1 E4')
+    await page.getByRole('button', { name: 'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked', exact: true }).hover()
+    await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveText('1.4: Maths of S1 E4')
     await w.getByRole('button', { name: 'Season 2, 9 episodes' }).focus()
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('button', { name: /^Cheat sheet: Ep 4, lesson .+, Season 2, Large Course/ })).toBeAttached()
+    await expect(page.getByRole('button', { name: 'Season test: Season 2, Large Course', exact: true })).toBeAttached()
+    // The desk no longer follows the season, so the folder under the mouse stays and so does its tooltip.
+    await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveText('1.4: Maths of S1 E4')
+    // Taking the bookmark off from the keyboard removes the folder, and its tooltip goes with it.
+    const toggle = w.getByRole('button', { name: 'Bookmark Cheat sheet, 1.4' })
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await toggle.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: /^Cheat sheet: 1\.4, / })).toHaveCount(0)
     await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveCount(0)
   })
 
@@ -207,7 +222,7 @@ test.describe('the windows over the classroom', () => {
     await serveStandIn(page, 'ai-engineering', 'large-course', 's1-e9')
     const w = win(page, COURSE)
     await expect(w).toBeVisible()
-    await page.getByRole('button', { name: 'Flash cards: Ep 9, lesson Maths of S1 E9, Season 1, Large Course', exact: true }).click()
+    await page.getByRole('button', { name: 'Flash cards: 1.9, lesson Maths of S1 E9, Season 1, Large Course, bookmarked', exact: true }).click()
     await expect(page).toHaveURL(/\/course\/ai-engineering\/large-course\/s1-e9\/deck$/)
     await expect(page.getByRole('group', { name: /^Card 1 of 4/ })).toBeVisible()
     await page.goBack()
@@ -215,8 +230,8 @@ test.describe('the windows over the classroom', () => {
     await expect(w).toBeVisible()
   })
 
-  test('the whiteboard opens Notes with the TA', async ({ page }) => {
-    await page.getByRole('button', { name: 'Whiteboard: your notes, bookmarks and reminders, Large Course', exact: true }).click()
+  test('the desk opens Notes with the TA', async ({ page }) => {
+    await page.getByRole('button', { name: 'Your desk: notes, reminders and bookmarks, Large Course', exact: true }).click()
     const w = win(page, NOTES)
     await expect(w).toBeVisible()
     await expect(page).toHaveURL(/\/notes$/)

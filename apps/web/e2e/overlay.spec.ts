@@ -36,9 +36,9 @@ async function buttons(page: Page, match: RegExp): Promise<{ name: string; box: 
 const COURSE = /^(?!Prerequisite road).*Large Course/
 
 // The classroom's parts and the buttons each one is for (the part and its props).
-const ROOM_BUTTONS: [string, RegExp][] = [
-  ['Lecture: Season 1, Large Course', /^Lecture: .*Large Course/],
-  ['Desks, Large Course', /^(Desks, Large Course|Cheat sheet: .*Large Course|Flash cards: .*Large Course)/],
+const ROOM_BUTTONS: [string | RegExp, RegExp][] = [
+  [/^Roadmap: \d+ stops, \d+ done, Large Course$/, /^(Roadmap: \d+ stops, \d+ done|Whiteboard: .*), Large Course$/],
+  ['Your desk: notes, reminders and bookmarks, Large Course', /^(Your desk: notes, reminders and bookmarks, Large Course|Cheat sheet: .*Large Course|Flash cards: .*Large Course)/],
   ["Teacher's desk: tests, Large Course", /^(Teacher's desk: tests, Large Course|Season test: .*Large Course|Final exam: Large Course)/],
 ]
 
@@ -88,10 +88,26 @@ test.describe('a 1280x800 window', () => {
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
     const course = await buttons(page, COURSE)
-    expect(course.length).toBeGreaterThan(20)
+    // One desk, one screen and one whiteboard now: the nine buttons the open course holds (the desk shows only its bookmarks, two in /demo).
+    const names = course.map((c) => c.name)
+    const want: (string | RegExp)[] = [
+      'TA: opening soon, Large Course',
+      "Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course",
+      /^Roadmap: \d+ stops, \d+ done, Large Course$/,
+      'Your desk: notes, reminders and bookmarks, Large Course',
+      'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked',
+      'Flash cards: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked',
+      "Teacher's desk: tests, Large Course",
+      'Season test: Season 1, Large Course',
+      'Final exam: Large Course',
+    ]
+    for (const w of want) expect(names.some((n) => (typeof w === 'string' ? n === w : w.test(n))), String(w)).toBe(true)
+    expect(names).toHaveLength(want.length)
     for (const [room, match] of ROOM_BUTTONS) {
-      await visit(page, room)
-      expect((await buttons(page, match)).length, room).toBeGreaterThan(1)
+      // The Roadmap screen's name carries counts, so find its exact name on the map first.
+      const name = typeof room === 'string' ? room : (await buttons(page, room))[0]!.name
+      await visit(page, name)
+      expect((await buttons(page, match)).length, name).toBeGreaterThan(1)
     }
   })
 

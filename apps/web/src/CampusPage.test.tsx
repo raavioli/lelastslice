@@ -116,7 +116,7 @@ describe('DemoCampus', () => {
     }
   })
 
-  it('stays on the map for a slide or a desk folder: the sample campus has no episode pages', async () => {
+  it('stays on the map for the whiteboard or a desk folder: the sample campus has no episode pages', async () => {
     vi.stubGlobal('fetch', vi.fn())
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
     const router = createMemoryRouter([{ path: '/demo', Component: DemoCampus }, { path: '*', Component: () => <p>Left the map</p> }], { initialEntries: ['/demo'] })
@@ -124,8 +124,8 @@ describe('DemoCampus', () => {
     await map()
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Course: Large Course' }))
-    await user.click(screen.getByRole('button', { name: 'Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course' }))
-    await user.click(screen.getByRole('button', { name: 'Lecture: S1 E4, lesson Maths of S1 E4, Large Course' }))
+    await user.click(screen.getByRole('button', { name: 'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked' }))
+    await user.click(screen.getByRole('button', { name: "Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course" }))
     expect(router.state.location.pathname).toBe('/demo')
     // The Registrar's Office still opens its page (negative control: visits still work).
     await user.click(screen.getByRole('button', { name: "Registrar's Office" }))

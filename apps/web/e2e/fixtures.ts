@@ -3,8 +3,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test as base, type Page } from '@playwright/test'
 import type { EpisodeContent } from '../src/episode/api'
-import { composeCatalogue, composeEpisode, type CourseFiles, type EpisodeFiles } from '../src/episode/fixture'
+import { composeCatalogue, composeEpisode, composeRoadmap, type CourseFiles, type EpisodeFiles } from '../src/episode/fixture'
 import { campusCatalogue } from '../src/iso/campusFixture'
+import { roadmapOf } from '../src/roadmap'
 
 // The repository's real courses folder, read as the server reads it.
 const COURSES = fileURLToPath(new URL('../../../courses/', import.meta.url))
@@ -25,6 +26,7 @@ function courseFiles(): CourseFiles {
       handout: readJson(course, 'episodes', episode, 'handout.json'),
       deck: readJson(course, 'episodes', episode, 'deck.json'),
     }),
+    roadmap: (course) => (existsSync(join(COURSES, course, 'roadmap.json')) ? readJson(course, 'roadmap.json') : undefined),
   }
 }
 export const realEpisode = (course: string, episode: string) => composeEpisode(courseFiles(), course, episode)
@@ -43,6 +45,11 @@ export async function serveRealCourses(page: Page) {
     const [, course, , episode] = new URL(route.request().url()).pathname.split('/').slice(2)
     const e = composeEpisode(files, decodeURIComponent(course!), decodeURIComponent(episode!))
     return e ? route.fulfill({ json: e }) : route.fulfill({ status: 404, json: { error: 'episode' } })
+  })
+  await page.route('**/api/courses/*/roadmap', (route) => {
+    const course = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!)
+    const map = composeRoadmap(files, course)
+    return map ? route.fulfill({ json: map }) : route.fulfill({ status: 404, json: { error: 'roadmap' } })
   })
 }
 
@@ -79,6 +86,12 @@ export const test = base.extend<{ errors: string[] }>({
     })
     // The live campus ('/' and every window address) asks for the catalogue; serve the sample campus unless a test says otherwise.
     await page.route('**/api/catalogue', (route) => route.fulfill({ json: campusCatalogue }))
+    // Each sample course's roadmap is its published seasons, as the server answers for a course with no roadmap.json.
+    await page.route('**/api/courses/*/roadmap', (route) => {
+      const slug = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!)
+      const c = campusCatalogue.schools.flatMap((s) => s.courses).find((x) => x.slug === slug)
+      return route.fulfill(c ? { json: roadmapOf(c) } : { status: 404, json: { error: 'roadmap' } })
+    })
     await page.route('**/api/auth/providers', (route) => route.fulfill({ json: PROVIDERS }))
     await use(page)
   },

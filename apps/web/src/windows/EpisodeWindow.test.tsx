@@ -140,17 +140,17 @@ describe('an episode address', () => {
 })
 
 describe('the way in', () => {
-  it('the Course window opens each part in the Episode window, in front, and stays open behind it', async () => {
+  it('the Roadmap window opens each part in the Episode window, in front, and stays open behind it', async () => {
     boot(COURSE)
-    const course = await dialog('Course: Essential Maths and Stats')
+    const course = await dialog('Roadmap: Essential Maths and Stats')
     const user = userEvent.setup()
-    await user.click(within(course).getByRole('link', { name: 'Flash cards, Ep 2' }))
+    await user.click(within(course).getByRole('link', { name: 'Flash cards, 1.2' }))
     const w = await dialog(`Flash cards: ${FLOAT_TITLE}`)
     expect(where()).toBe(`${FLOAT}/deck`)
     expect(Number(w.style.zIndex)).toBeGreaterThan(Number(course.style.zIndex))
-    expect(screen.getByRole('dialog', { name: 'Course: Essential Maths and Stats' })).toBe(course)
-    // Another part from the Course window brings the same window forward with that part.
-    await user.click(within(course).getByRole('link', { name: 'Lecture, Ep 2' }))
+    expect(screen.getByRole('dialog', { name: 'Roadmap: Essential Maths and Stats' })).toBe(course)
+    // Another part from the Roadmap window brings the same window forward with that part.
+    await user.click(within(course).getByRole('link', { name: 'Lecture, 1.2' }))
     expect(await dialog(`Lecture: ${FLOAT_TITLE}`)).toBe(w)
     expect(where()).toBe(`${FLOAT}/lecture`)
     expect(Number(w.style.zIndex)).toBeGreaterThan(Number(course.style.zIndex))
@@ -158,17 +158,17 @@ describe('the way in', () => {
 
   it('another episode gets a fresh window, so Escape gives focus back to the link that opened that one', async () => {
     boot(COURSE)
-    const course = await dialog('Course: Essential Maths and Stats')
+    const course = await dialog('Roadmap: Essential Maths and Stats')
     const user = userEvent.setup()
-    await user.click(within(course).getByRole('link', { name: 'Lecture, Ep 1' }))
+    await user.click(within(course).getByRole('link', { name: 'Lecture, 1.1' }))
     const first = await dialog(`Lecture: ${LOGS_TITLE}`)
-    await user.click(within(course).getByRole('link', { name: 'Lecture, Ep 2' }))
+    await user.click(within(course).getByRole('link', { name: 'Lecture, 1.2' }))
     const second = await dialog(`Lecture: ${FLOAT_TITLE}`)
     expect(second).not.toBe(first)
     await waitFor(() => expect(second.contains(document.activeElement)).toBe(true))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: `Lecture: ${FLOAT_TITLE}` })).toBeNull()
-    expect(within(course).getByRole('link', { name: 'Lecture, Ep 2' })).toHaveFocus()
+    expect(within(course).getByRole('link', { name: 'Lecture, 1.2' })).toHaveFocus()
   })
 })
 

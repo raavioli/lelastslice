@@ -1,0 +1,245 @@
+{
+  "seasons": [
+    {
+      "number": 1,
+      "room": "the pantry",
+      "stops": [
+        {
+          "episode": "logs-turn-products-into-sums",
+          "lesson": "Logarithms turn products into sums",
+          "number": 1,
+          "title": "The Order Book That Ran Out of Zeros"
+        },
+        {
+          "episode": "floating-point-and-quantization",
+          "lesson": "Floating point and quantization",
+          "number": 2,
+          "title": "The Scale That Rounded the Salt to Nothing"
+        }
+      ],
+      "title": "The Pantry Scales"
+    },
+    {
+      "number": 2,
+      "room": "the prep table",
+      "stops": [
+        {
+          "episode": null,
+          "lesson": "Vectors and cosine similarity",
+          "number": 1,
+          "title": "Two Pizzas, One Flavour"
+        },
+        {
+          "episode": null,
+          "lesson": "Matrices as converters",
+          "number": 2,
+          "title": "The Recipe Converter"
+        },
+        {
+          "episode": null,
+          "lesson": "Rotations and RoPE",
+          "number": 3,
+          "title": "The Turntable That Knew Every Seat"
+        },
+        {
+          "episode": null,
+          "lesson": "Rank and low rank",
+          "number": 4,
+          "title": "The Sticky Notes on the Master Cookbook"
+        },
+        {
+          "episode": null,
+          "lesson": "SVD and best low rank",
+          "number": 5,
+          "title": "The Three Strongest Flavours"
+        }
+      ],
+      "title": "The Prep Table"
+    },
+    {
+      "number": 3,
+      "room": "the sauce station",
+      "stops": [
+        {
+          "episode": null,
+          "lesson": "Derivatives",
+          "number": 1,
+          "title": "One Pinch Too Many"
+        },
+        {
+          "episode": null,
+          "lesson": "Gradients",
+          "number": 2,
+          "title": "The Sauce With Forty Knobs"
+        },
+        {
+          "episode": null,
+          "lesson": "Chain rule and backpropagation",
+          "number": 3,
+          "title": "Blaming the Right Cook"
+        }
+      ],
+      "title": "The Taste Adjustments"
+    },
+    {
+      "number": 4,
+      "room": "the pass",
+      "stops": [
+        {
+          "episode": null,
+          "lesson": "Probability and independence",
+          "number": 1,
+          "title": "Ten Steps at Ninety Five Percent"
+        },
+        {
+          "episode": null,
+          "lesson": "Bayes rule and base rates",
+          "number": 2,
+          "title": "The Guard Who Cried Injection"
+        },
+        {
+          "episode": null,
+          "lesson": "Random variables and distributions",
+          "number": 3,
+          "title": "The Topping Wheel and the Dough Scale"
+        },
+        {
+          "episode": null,
+          "lesson": "Expectation and variance",
+          "number": 4,
+          "title": "Why the Light Rig Was Too Bright"
+        },
+        {
+          "episode": null,
+          "lesson": "Chain rule of probability",
+          "number": 5,
+          "title": "The Chef Who Guesses One Topping at a Time"
+        },
+        {
+          "episode": null,
+          "lesson": "Softmax, temperature and sampling",
+          "number": 6,
+          "title": "The Dial Labelled Temperature"
+        }
+      ],
+      "title": "The Order Wheel"
+    },
+    {
+      "number": 5,
+      "room": "the dining room",
+      "stops": [
+        {
+          "episode": null,
+          "lesson": "Entropy",
+          "number": 1,
+          "title": "The Pizzeria Where Nothing Surprised Anyone"
+        },
+        {
+          "episode": null,
+          "lesson": "Cross entropy and perplexity",
+          "number": 2,
+          "title": "The Critic Who Expected Margherita"
+        },
+        {
+          "episode": null,
+          "lesson": "KL divergence",
+          "number": 3,
+          "title": "The Leash on the Sous Chef"
+        }
+      ],
+      "title": "The Surprise Meter"
+    },
+    {
+      "number": 6,
+      "room": "the test kitchen",
+      "stops": [
+        {
+          "episode": null,
+          "lesson": "Loss and least squares",
+          "number": 1,
+          "title": "How Long Until the Pizza Arrives"
+        },
+        {
+          "episode": null,
+          "lesson": "Likelihood and logistic regression",
+          "number": 2,
+          "title": "Will This Table Tip?"
+        },
+        {
+          "episode": null,
+          "lesson": "Gradient descent",
+          "number": 3,
+          "title": "The Salt Shaker Crisis, Solved Slowly"
+        },
+        {
+          "episode": null,
+          "lesson": "Stochastic gradient descent",
+          "number": 4,
+          "title": "Tasting One Spoonful at a Time"
+        },
+        {
+          "episode": null,
+          "lesson": "Momentum and Adam",
+          "number": 5,
+          "title": "The Sous Chef Who Remembered Every Correction"
+        },
+        {
+          "episode": null,
+          "lesson": "Overfitting and bias variance",
+          "number": 6,
+          "title": "The Cook Who Memorised Last Night"
+        }
+      ],
+      "title": "The Recipe Tuning"
+    },
+    {
+      "number": 7,
+      "room": "the front of house",
+      "stops": [
+        {
+          "episode": null,
+          "lesson": "Descriptive statistics and percentiles",
+          "number": 1,
+          "title": "The Slow Ten Percent"
+        },
+        {
+          "episode": null,
+          "lesson": "Law of large numbers and CLT",
+          "number": 2,
+          "title": "Why Many Tastings Make a Bell"
+        },
+        {
+          "episode": null,
+          "lesson": "Confidence intervals",
+          "number": 3,
+          "title": "Eighty Two Percent, Give or Take"
+        },
+        {
+          "episode": null,
+          "lesson": "Bootstrap",
+          "number": 4,
+          "title": "Tasting the Same Plates Again"
+        },
+        {
+          "episode": null,
+          "lesson": "Hypothesis testing",
+          "number": 5,
+          "title": "Is the New Dough Really Better?"
+        },
+        {
+          "episode": null,
+          "lesson": "Experiment design and A/B tests",
+          "number": 6,
+          "title": "Half the Tables Get the New Menu"
+        },
+        {
+          "episode": null,
+          "lesson": "Precision, recall and thresholds",
+          "number": 7,
+          "title": "The Guard Who Blocked the Regulars"
+        }
+      ],
+      "title": "The Tasting Panel"
+    }
+  ]
+}

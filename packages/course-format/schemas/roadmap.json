@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lelastslice:course-format:1:roadmap",
+  "title": "roadmap.json: every season of the course plan and its stops in order, published or still to come",
+  "type": "object",
+  "properties": {
+    "formatVersion": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/formatVersion" },
+    "seasons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/season" },
+      "minItems": 1
+    }
+  },
+  "required": ["formatVersion", "seasons"],
+  "additionalProperties": false,
+  "$defs": {
+    "season": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "The season's title; for a season course.json has, the same title.",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        },
+        "room": {
+          "description": "The room of the story the season happens in, such as \"the pantry\".",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        },
+        "stops": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stop" },
+          "minItems": 1
+        }
+      },
+      "required": ["title", "room", "stops"],
+      "additionalProperties": false
+    },
+    "stop": {
+      "description": "One episode: a published one by its course.json slug, or one still to come by its title and lesson.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "episode": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug" }
+          },
+          "required": ["episode"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "title": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" },
+            "lesson": { "$ref": "urn:lelastslice:course-format:1:course#/$defs/episode/properties/lesson" }
+          },
+          "required": ["title", "lesson"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

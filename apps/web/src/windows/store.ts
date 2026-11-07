@@ -10,7 +10,7 @@ import { besideRect, clampRect, defaultRect, readingRect, type Rect, type Size }
 
 export type WinId = 'registration' | 'notes' | 'course' | 'place' | 'episode'
 export const WIN_IDS: WinId[] = ['registration', 'notes', 'course', 'place', 'episode']
-export const TITLES: Record<WinId, string> = { registration: 'Registration', notes: 'Notes with the TA', course: 'Course', place: 'Place', episode: 'Episode' }
+export const TITLES: Record<WinId, string> = { registration: 'Registration', notes: 'Notes with the TA', course: 'Roadmap', place: 'Place', episode: 'Episode' }
 
 /** The episode and the part of it the Episode window shows (docs/specs/episode-pages.md). */
 export type EpisodeAt = { school: string; course: string; episode: string; part: Part }

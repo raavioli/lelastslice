@@ -69,7 +69,7 @@ export function WindowHost() {
     }
     if (id !== 'course') return TITLES[id]
     const c = findCourse(w.catalogue, w.state.course)
-    return c ? `Course: ${c.course.title}` : TITLES.course
+    return c ? `Roadmap: ${c.course.title}` : TITLES.course
   }
   return (
     <div ref={layer} className="win-layer">

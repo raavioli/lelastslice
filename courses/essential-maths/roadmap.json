@@ -1,0 +1,173 @@
+{
+  "formatVersion": 1,
+  "seasons": [
+    {
+      "title": "The Pantry Scales",
+      "room": "the pantry",
+      "stops": [
+        {
+          "episode": "logs-turn-products-into-sums"
+        },
+        {
+          "episode": "floating-point-and-quantization"
+        }
+      ]
+    },
+    {
+      "title": "The Prep Table",
+      "room": "the prep table",
+      "stops": [
+        {
+          "title": "Two Pizzas, One Flavour",
+          "lesson": "Vectors and cosine similarity"
+        },
+        {
+          "title": "The Recipe Converter",
+          "lesson": "Matrices as converters"
+        },
+        {
+          "title": "The Turntable That Knew Every Seat",
+          "lesson": "Rotations and RoPE"
+        },
+        {
+          "title": "The Sticky Notes on the Master Cookbook",
+          "lesson": "Rank and low rank"
+        },
+        {
+          "title": "The Three Strongest Flavours",
+          "lesson": "SVD and best low rank"
+        }
+      ]
+    },
+    {
+      "title": "The Taste Adjustments",
+      "room": "the sauce station",
+      "stops": [
+        {
+          "title": "One Pinch Too Many",
+          "lesson": "Derivatives"
+        },
+        {
+          "title": "The Sauce With Forty Knobs",
+          "lesson": "Gradients"
+        },
+        {
+          "title": "Blaming the Right Cook",
+          "lesson": "Chain rule and backpropagation"
+        }
+      ]
+    },
+    {
+      "title": "The Order Wheel",
+      "room": "the pass",
+      "stops": [
+        {
+          "title": "Ten Steps at Ninety Five Percent",
+          "lesson": "Probability and independence"
+        },
+        {
+          "title": "The Guard Who Cried Injection",
+          "lesson": "Bayes rule and base rates"
+        },
+        {
+          "title": "The Topping Wheel and the Dough Scale",
+          "lesson": "Random variables and distributions"
+        },
+        {
+          "title": "Why the Light Rig Was Too Bright",
+          "lesson": "Expectation and variance"
+        },
+        {
+          "title": "The Chef Who Guesses One Topping at a Time",
+          "lesson": "Chain rule of probability"
+        },
+        {
+          "title": "The Dial Labelled Temperature",
+          "lesson": "Softmax, temperature and sampling"
+        }
+      ]
+    },
+    {
+      "title": "The Surprise Meter",
+      "room": "the dining room",
+      "stops": [
+        {
+          "title": "The Pizzeria Where Nothing Surprised Anyone",
+          "lesson": "Entropy"
+        },
+        {
+          "title": "The Critic Who Expected Margherita",
+          "lesson": "Cross entropy and perplexity"
+        },
+        {
+          "title": "The Leash on the Sous Chef",
+          "lesson": "KL divergence"
+        }
+      ]
+    },
+    {
+      "title": "The Recipe Tuning",
+      "room": "the test kitchen",
+      "stops": [
+        {
+          "title": "How Long Until the Pizza Arrives",
+          "lesson": "Loss and least squares"
+        },
+        {
+          "title": "Will This Table Tip?",
+          "lesson": "Likelihood and logistic regression"
+        },
+        {
+          "title": "The Salt Shaker Crisis, Solved Slowly",
+          "lesson": "Gradient descent"
+        },
+        {
+          "title": "Tasting One Spoonful at a Time",
+          "lesson": "Stochastic gradient descent"
+        },
+        {
+          "title": "The Sous Chef Who Remembered Every Correction",
+          "lesson": "Momentum and Adam"
+        },
+        {
+          "title": "The Cook Who Memorised Last Night",
+          "lesson": "Overfitting and bias variance"
+        }
+      ]
+    },
+    {
+      "title": "The Tasting Panel",
+      "room": "the front of house",
+      "stops": [
+        {
+          "title": "The Slow Ten Percent",
+          "lesson": "Descriptive statistics and percentiles"
+        },
+        {
+          "title": "Why Many Tastings Make a Bell",
+          "lesson": "Law of large numbers and CLT"
+        },
+        {
+          "title": "Eighty Two Percent, Give or Take",
+          "lesson": "Confidence intervals"
+        },
+        {
+          "title": "Tasting the Same Plates Again",
+          "lesson": "Bootstrap"
+        },
+        {
+          "title": "Is the New Dough Really Better?",
+          "lesson": "Hypothesis testing"
+        },
+        {
+          "title": "Half the Tables Get the New Menu",
+          "lesson": "Experiment design and A/B tests"
+        },
+        {
+          "title": "The Guard Who Blocked the Regulars",
+          "lesson": "Precision, recall and thresholds"
+        }
+      ]
+    }
+  ]
+}

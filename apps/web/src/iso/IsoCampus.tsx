@@ -1,5 +1,7 @@
 import { Profiler, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Catalogue } from '../catalogue'
+import type { Roadmap } from '../roadmap'
+import type { DeskFolder } from './interior'
 import './iso.css'
 import { clampCam, ease, flight, frameCam, MAX_S, MIN_S, type Cam } from './camera'
 import { fadeOf, openness } from './fade'
@@ -32,7 +34,27 @@ export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: b
 // camera has flown there. onOpenWindow: a click on a target that opens a
 // window. seasonStore: which season each course's classroom shows (the Course
 // window picks); the campus keeps a private one when none is given.
-export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore }: { catalogue: Catalogue; done: Set<string>; onVisit?: (path: string) => void; onOpenWindow?: (r: WindowRequest) => void; seasonStore?: SeasonStore }) {
+// done and started: episode ids (school/course/season/episode) finished and begun; roadmaps and folders: by course id, each
+// course's roadmap (its published seasons until it arrives) and the folders the learner bookmarked, which lie on the desk.
+export function IsoCampus({
+  catalogue,
+  done,
+  started,
+  roadmaps,
+  folders,
+  onVisit,
+  onOpenWindow,
+  seasonStore,
+}: {
+  catalogue: Catalogue
+  done: Set<string>
+  started?: Set<string>
+  roadmaps?: Record<string, Roadmap>
+  folders?: Record<string, DeskFolder[]>
+  onVisit?: (path: string) => void
+  onOpenWindow?: (r: WindowRequest) => void
+  seasonStore?: SeasonStore
+}) {
   const visitRef = useRef(onVisit)
   visitRef.current = onVisit
   const openRef = useRef(onOpenWindow)
@@ -51,14 +73,21 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
   const seasons = useSeasons(store)
   const channelCache = useRef(new Map<string, Part>())
   const perf = useRef<Perf>({ buildMs: [], commits: [], frames: [] })
+  // Progress, a roadmap or a bookmark changing redraws every classroom; a season picked redraws only its own.
+  const cacheFor = useRef<unknown[]>([])
   const world = useMemo(() => {
     const t0 = performance.now()
+    const inputs = [done, started, roadmaps, folders]
+    if (inputs.some((x, k) => x !== cacheFor.current[k])) {
+      channelCache.current.clear()
+      cacheFor.current = inputs
+    }
     const channels = layout.buildings.map((b, i) => {
       const s = seasons[b.id] ?? 0
       const key = `${b.id}:${s}`
       let part = channelCache.current.get(key)
       if (!part) {
-        part = channelPart(b, i, courses[i]!, s, done)
+        part = channelPart(b, i, courses[i]!, { season: s, done, started: started ?? done, roadmap: roadmaps?.[b.id] ?? null, folders: folders?.[b.id] ?? [] })
         channelCache.current.set(key, part)
       }
       return part
@@ -66,7 +95,7 @@ export function IsoCampus({ catalogue, done, onVisit, onOpenWindow, seasonStore 
     const w = assemble({ ...fixed, channels }, layout.buildings.map((b) => ({ id: b.id, box: b.box })), t0)
     perf.current.buildMs.push(w.buildMs)
     return w
-  }, [fixed, layout, courses, seasons, done])
+  }, [fixed, layout, courses, seasons, done, started, roadmaps, folders])
   // The ground sheet is painted first of all, and the far jungle lies over it, under everything else.
   const sheet = useMemo(() => world.items.filter((i) => i.id === 'ground'), [world])
   const standing = useMemo(() => world.items.filter((i) => i.id !== 'ground'), [world])

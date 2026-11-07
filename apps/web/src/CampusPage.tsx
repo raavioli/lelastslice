@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router'
 import { fetchCatalogue, type Catalogue } from './catalogue'
 import { IsoCampus } from './iso/IsoCampus'
 import { campusCatalogue, campusDone } from './iso/campusFixture'
+import { deskFolders, useNotes } from './notesStore'
+import { useProgress, useProgressStore } from './progress/ProgressProvider'
+import { progressSets } from './roadmap'
+import { useStable } from './useStable'
 import { createSeasonStore, SeasonContext } from './seasonStore'
 import { WindowHost } from './windows/WindowHost'
 import { useWindows, WindowsProvider } from './windows/WindowsProvider'
@@ -11,10 +15,6 @@ type Load =
   | { state: 'loading' }
   | { state: 'error'; message: string }
   | { state: 'ready'; catalogue: Catalogue }
-
-// The API serves no progress yet, so nothing is done; one set keeps the
-// campus from rebuilding on every render.
-const NOTHING_DONE = new Set<string>()
 
 /**
  * The live campus and its floating windows. It serves "/" and every window
@@ -51,6 +51,19 @@ export function LiveCampus() {
 function LiveBody({ load }: { load: Load }) {
   const navigate = useNavigate()
   const windows = useWindows()
+  // The classroom shows the learner's progress (the roadmap's stops, today's lesson) and their bookmarked folders.
+  const progressStore = useProgressStore()
+  const progress = useProgress(progressStore)
+  useEffect(() => {
+    progressStore.load().catch(() => {})
+  }, [progressStore])
+  const catalogue = load.state === 'ready' ? load.catalogue : null
+  // A sync or a note that changes no progress and no bookmark leaves these as they were, so no classroom is redrawn.
+  const fresh = useMemo(() => (catalogue ? progressSets(catalogue, progress) : null), [catalogue, progress])
+  const sets = useStable(fresh, fresh ? `${[...fresh.done].sort().join(' ')}|${[...fresh.started].sort().join(' ')}` : '')
+  const notes = useNotes(windows.notes)
+  const freshFolders = useMemo(() => deskFolders(notes), [notes])
+  const folders = useStable(freshFolders, JSON.stringify(freshFolders))
   if (load.state === 'loading') return <p className="status">Loading the campus...</p>
   if (load.state === 'error') {
     return <p role="alert" className="status error">Could not load the campus: {load.message}</p>
@@ -58,15 +71,30 @@ function LiveBody({ load }: { load: Load }) {
   if (load.catalogue.schools.length === 0) {
     return <p className="status">No schools yet. Check back soon.</p>
   }
-  return <IsoCampus catalogue={load.catalogue} done={NOTHING_DONE} seasonStore={windows.seasons} onOpenWindow={windows.openFromCampus} onVisit={(path) => void navigate(path)} />
+  return (
+    <IsoCampus
+      catalogue={load.catalogue}
+      done={sets!.done}
+      started={sets!.started}
+      roadmaps={windows.roadmaps}
+      folders={folders}
+      seasonStore={windows.seasons}
+      onOpenWindow={windows.openFromCampus}
+      onVisit={(path) => void navigate(path)}
+    />
+  )
 }
 
 // An episode page's address: /course/:school/:course/:episode/:part.
 const EPISODE_PAGE = /^\/course\/[^/]+\/[^/]+\/[^/]+\/[^/]+$/
 
+// Two folders on the demo's Large Course desk, so it shows how bookmarks lie there.
+const DEMO_FOLDERS = { 'ai-engineering/large-course': [{ episode: 's1-e4', part: 'handout' as const }, { episode: 's1-e4', part: 'deck' as const }] }
+
 /**
  * "/demo": the sample campus with several schools, no server needed. Its
- * courses have no episode files, so a slide or a desk folder only flies there.
+ * courses have no episode files, so the whiteboard or a desk folder only
+ * flies there.
  */
 export function DemoCampus() {
   const navigate = useNavigate()
@@ -74,6 +102,7 @@ export function DemoCampus() {
     <IsoCampus
       catalogue={campusCatalogue}
       done={campusDone}
+      folders={DEMO_FOLDERS}
       onVisit={(path) => {
         if (!EPISODE_PAGE.test(path)) void navigate(path)
       }}

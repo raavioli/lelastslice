@@ -58,54 +58,132 @@ afterEach(() => {
 
 const LARGE = 'ai-engineering/large-course'
 const btn = (name: string) => screen.findByRole('button', { name })
-const folders = (s: number) => screen.queryAllByRole('button', { name: new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, lesson [^,]+, Season ${s}, Large Course`) }).length
+const folders = () => screen.queryAllByRole('button', { name: /^(Cheat sheet|Flash cards): \d+\.\d+, lesson [^,]+, Season \d+, Large Course, bookmarked/ }).map((b) => b.getAttribute('aria-label'))
+const large = campusCatalogue.schools[0]!.courses[0]!
+const STOPS = large.seasons.reduce((n, x) => n + x.episodes.length, 0)
+// The Large Course roadmap as the server would send it: its published seasons and one more still to come.
+const LARGE_MAP = {
+  seasons: [
+    ...large.seasons.map((x, si) => ({ number: si + 1, title: x.title, room: `room ${si + 1}`, stops: x.episodes.map((e, ei) => ({ number: ei + 1, title: e.title, lesson: e.lesson, episode: e.slug })) })),
+    { number: large.seasons.length + 1, title: 'The Cellar', room: 'the cellar', stops: [{ number: 1, title: 'The Dark Shelf', lesson: 'A lesson to come', episode: null }] },
+  ],
+}
+const serveMap = (url: string) => (url === '/api/courses/large-course/roadmap' ? new Response(JSON.stringify(LARGE_MAP), { status: 200 }) : undefined)
 
-describe('the Course window', () => {
-  it('lists the course title, every season with its episode count, and the selected season\'s episodes with their parts', async () => {
+describe('the Roadmap window', () => {
+  it('lists every season and every stop, numbered season.episode, with each part, its mark and the lesson', async () => {
     boot(`/course/${LARGE}`)
-    const w = await dialog('Course: Large Course')
-    const seasons = within(w).getByRole('list', { name: 'Seasons' })
-    expect(within(seasons).getAllByRole('button')).toHaveLength(20)
-    expect(within(seasons).getByRole('button', { name: 'Season 1, 9 episodes' })).toHaveAttribute('aria-pressed', 'true')
-    const eps = within(w).getByRole('list', { name: 'Episodes of Season 1' })
-    expect(within(eps).getAllByRole('listitem').filter((li) => li.hasAttribute('data-episode'))).toHaveLength(9)
-    expect(within(eps).getByText('Ep 4: S1 E4')).toBeInTheDocument()
+    const w = await dialog('Roadmap: Large Course')
+    const map = within(w).getByRole('list', { name: 'Roadmap' })
+    expect(within(map).getAllByRole('listitem').filter((li) => li.hasAttribute('data-season'))).toHaveLength(large.seasons.length)
+    expect(map.querySelectorAll('[data-episode]')).toHaveLength(STOPS)
+    const s1 = within(w).getByRole('list', { name: 'Stops of Season 1' })
+    expect(within(s1).getByText('1.4: S1 E4')).toBeInTheDocument()
     // The lesson sits on a quieter line of its own under the story title.
-    expect(within(eps).getByText('Lesson: Maths of S1 E4')).toBeInTheDocument()
-    expect(within(eps).getAllByText(/^Lesson: /)).toHaveLength(9)
-    for (const m of ['Mark lecture finished', 'Mark handout seen', 'Mark deck done']) expect(within(eps).getAllByRole('button', { name: new RegExp(`^${m}, Ep \\d+$`) })).toHaveLength(9)
-    for (const part of ['Lecture', 'Cheat sheet', 'Flash cards']) expect(within(eps).getAllByText(part)).toHaveLength(9)
+    expect(within(s1).getByText('Lesson: Maths of S1 E4')).toBeInTheDocument()
+    for (const m of ['Mark lecture finished', 'Mark handout seen', 'Mark deck done']) expect(within(s1).getAllByRole('button', { name: new RegExp(`^${m}, 1\\.\\d+$`) })).toHaveLength(9)
+    for (const part of ['Lecture', 'Cheat sheet', 'Flash cards']) expect(within(s1).getAllByText(part)).toHaveLength(9)
   })
 
-  it('links each episode\'s lecture, cheat sheet and flash cards to their pages', async () => {
+  it("links each stop's lecture, cheat sheet and flash cards to their pages", async () => {
     boot(`/course/${LARGE}`)
-    const w = await dialog('Course: Large Course')
-    const ep4 = within(w).getByRole('list', { name: 'Episodes of Season 1' }).querySelector<HTMLElement>('[data-episode="s1-e4"]')!
-    expect(within(ep4).getByRole('link', { name: 'Lecture, Ep 4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/lecture`)
-    expect(within(ep4).getByRole('link', { name: 'Cheat sheet, Ep 4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/handout`)
-    expect(within(ep4).getByRole('link', { name: 'Flash cards, Ep 4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/deck`)
+    const w = await dialog('Roadmap: Large Course')
+    const ep4 = within(w).getByRole('list', { name: 'Stops of Season 1' }).querySelector<HTMLElement>('[data-episode="s1-e4"]')!
+    expect(within(ep4).getByRole('link', { name: 'Lecture, 1.4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/lecture`)
+    expect(within(ep4).getByRole('link', { name: 'Cheat sheet, 1.4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/handout`)
+    expect(within(ep4).getByRole('link', { name: 'Flash cards, 1.4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/deck`)
   })
 
-  it('picking Season 2 sets the shared season: the window shows its episodes and the classroom desks change', async () => {
+  it('shows the seasons still to come from the served roadmap, each stop marked coming soon and with nothing to open', async () => {
+    boot(`/course/${LARGE}`, 1280, serveMap)
+    const w = await dialog('Roadmap: Large Course')
+    const later = await within(w).findByRole('list', { name: 'Stops of The Cellar' })
+    expect(within(w).getByText(`Season ${large.seasons.length + 1}: The Cellar, the cellar`)).toBeInTheDocument()
+    expect(within(later).getByText(`${large.seasons.length + 1}.1: The Dark Shelf`)).toBeInTheDocument()
+    expect(within(later).getByText('Lesson: A lesson to come')).toBeInTheDocument()
+    expect(within(later).getByText('Coming soon')).toBeInTheDocument()
+    expect(within(later).queryAllByRole('link')).toEqual([])
+    expect(within(later).queryAllByRole('button')).toEqual([])
+  })
+
+  it('bookmarks a cheat sheet or a deck: it lies on the desk and is listed in Notes, until the bookmark is taken off', async () => {
     boot(`/course/${LARGE}`)
-    const w = await dialog('Course: Large Course')
+    const w = await dialog('Roadmap: Large Course')
     await screen.findByRole('group', { name: 'Campus map' })
-    expect(folders(1)).toBe(18)
-    expect(folders(2)).toBe(0)
+    expect(folders()).toEqual([])
+    const user = userEvent.setup()
+    const mark = within(w).getByRole('button', { name: 'Bookmark Flash cards, 1.4' })
+    expect(mark).toHaveAttribute('aria-pressed', 'false')
+    await user.click(mark)
+    expect(mark).toHaveAttribute('aria-pressed', 'true')
+    expect(folders()).toEqual(['Flash cards: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked'])
+    await act(() => router.navigate('/notes'))
+    const notes = await dialog('Notes with the TA')
+    expect(within(notes).getByRole('link', { name: 'Flash cards, 1.4: Maths of S1 E4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/deck`)
+    await user.click(within(notes).getByRole('button', { name: 'Remove bookmark: Flash cards, 1.4: Maths of S1 E4' }))
+    expect(folders()).toEqual([])
+    await act(() => router.navigate(`/course/${LARGE}`))
+    expect(within(await dialog('Roadmap: Large Course')).getByRole('button', { name: 'Bookmark Flash cards, 1.4' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('keeps the toggle text "Bookmark" either way, the pressed state telling which (its name holds its text)', async () => {
+    boot(`/course/${LARGE}`)
+    const w = await dialog('Roadmap: Large Course')
+    const mark = within(w).getByRole('button', { name: 'Bookmark Cheat sheet, 1.2' })
+    expect(mark).toHaveTextContent('Bookmark')
+    await userEvent.setup().click(mark)
+    expect(mark).toHaveAttribute('aria-pressed', 'true')
+    expect(mark).toHaveTextContent('Bookmark')
+  })
+
+  it('says the desk is full at eight folders, and turns off the Bookmark of every folder not on it', async () => {
+    const eight = [1, 2, 3, 4].flatMap((e) => ['handout', 'deck'].map((part) => ({ id: `b${e}${part}`, episode: `s1-e${e}`, part })))
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, courses: { [LARGE]: { notes: [], reminders: [], bookmarks: eight } } }))
+    boot(`/course/${LARGE}`)
+    const w = await dialog('Roadmap: Large Course')
+    expect(within(w).getByText('Your desk holds eight folders. Take one off to add another.')).toBeInTheDocument()
+    expect(within(w).getByRole('button', { name: 'Bookmark Flash cards, 1.5' })).toBeDisabled()
+    const on = within(w).getByRole('button', { name: 'Bookmark Flash cards, 1.4' })
+    expect(on).toBeEnabled()
+    await userEvent.setup().click(on)
+    expect(within(w).getByRole('button', { name: 'Bookmark Flash cards, 1.5' })).toBeEnabled()
+    expect(within(w).queryByText('Your desk holds eight folders. Take one off to add another.')).toBeNull()
+  })
+
+  it('counts only the folders on the desk: a bookmark of an episode no longer listed leaves room', async () => {
+    const six = [1, 2, 3].flatMap((e) => ['handout', 'deck'].map((part) => ({ id: `b${e}${part}`, episode: `s1-e${e}`, part })))
+    // Eight folders on the desk, and a ninth bookmark for an episode the course no longer has.
+    const marks = [...six, { id: 'b4', episode: 's1-e4', part: 'handout' }, { id: 'b4d', episode: 's1-e4', part: 'deck' }, { id: 'old', episode: 'gone', part: 'deck' }]
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, courses: { [LARGE]: { notes: [], reminders: [], bookmarks: marks } } }))
+    boot(`/course/${LARGE}`)
+    const w = await dialog('Roadmap: Large Course')
+    expect(within(w).getByText('Your desk holds eight folders. Take one off to add another.')).toBeInTheDocument()
+    await userEvent.setup().click(within(w).getByRole('button', { name: 'Bookmark Cheat sheet, 1.4' }))
+    expect(within(w).queryByText('Your desk holds eight folders. Take one off to add another.')).toBeNull()
+    const add = within(w).getByRole('button', { name: 'Bookmark Flash cards, 1.5' })
+    expect(add).toBeEnabled()
+    await userEvent.setup().click(add)
+    expect(add).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it("picking Season 2 sets the season test on the teacher's desk", async () => {
+    boot(`/course/${LARGE}`)
+    const w = await dialog('Roadmap: Large Course')
+    await screen.findByRole('group', { name: 'Campus map' })
+    expect(screen.queryByRole('button', { name: 'Season test: Season 2, Large Course' })).toBeNull()
     await userEvent.setup().click(within(w).getByRole('button', { name: 'Season 2, 9 episodes' }))
     expect(within(w).getByRole('button', { name: 'Season 2, 9 episodes' })).toHaveAttribute('aria-pressed', 'true')
-    expect(within(w).getByRole('list', { name: 'Episodes of Season 2' })).toBeInTheDocument()
-    expect([folders(1), folders(2)]).toEqual([0, 18])
+    expect(await btn('Season test: Season 2, Large Course')).toBeInTheDocument()
   })
 
   it('keeps the picked season when the window is closed and opened again', async () => {
     boot(`/course/${LARGE}`)
-    const w = await dialog('Course: Large Course')
+    const w = await dialog('Roadmap: Large Course')
     const user = userEvent.setup()
     await user.click(within(w).getByRole('button', { name: 'Season 3, 9 episodes' }))
-    await user.click(within(w).getByRole('button', { name: 'Close Course: Large Course' }))
+    await user.click(within(w).getByRole('button', { name: 'Close Roadmap: Large Course' }))
     await act(() => router.navigate(`/course/${LARGE}`))
-    const again = await dialog('Course: Large Course')
+    const again = await dialog('Roadmap: Large Course')
     expect(within(again).getByRole('button', { name: 'Season 3, 9 episodes' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
@@ -123,22 +201,22 @@ async function enabled(w: HTMLElement, name: string) {
   return b
 }
 
-describe('recording progress in the Course window', () => {
+describe('recording progress in the Roadmap window', () => {
   const me = { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] }
 
   it('signed out: marking works locally, shows the date, and survives closing and reopening the window', async () => {
     boot(`/course/${LARGE}`)
-    const w = await dialog('Course: Large Course')
+    const w = await dialog('Roadmap: Large Course')
     const user = userEvent.setup()
-    await user.click(within(w).getByRole('button', { name: 'Mark lecture finished, Ep 4' }))
-    const ep4 = within(w).getByText('Ep 4: S1 E4').closest('li')!
+    await user.click(within(w).getByRole('button', { name: 'Mark lecture finished, 1.4' }))
+    const ep4 = within(w).getByText('1.4: S1 E4').closest('li')!
     expect(await within(ep4).findByText(/^Finished \d{4}-\d{2}-\d{2}$/)).toBeInTheDocument()
-    expect(within(ep4).queryByRole('button', { name: 'Mark lecture finished, Ep 4' })).toBeNull()
-    expect(within(ep4).getByRole('button', { name: 'Mark handout seen, Ep 4' })).toBeInTheDocument()
-    await user.click(within(w).getByRole('button', { name: 'Close Course: Large Course' }))
+    expect(within(ep4).queryByRole('button', { name: 'Mark lecture finished, 1.4' })).toBeNull()
+    expect(within(ep4).getByRole('button', { name: 'Mark handout seen, 1.4' })).toBeInTheDocument()
+    await user.click(within(w).getByRole('button', { name: 'Close Roadmap: Large Course' }))
     await act(() => router.navigate(`/course/${LARGE}`))
-    const again = await dialog('Course: Large Course')
-    expect(await within(within(again).getByText('Ep 4: S1 E4').closest('li')!).findByText(/^Finished /)).toBeInTheDocument()
+    const again = await dialog('Roadmap: Large Course')
+    expect(await within(within(again).getByText('1.4: S1 E4').closest('li')!).findByText(/^Finished /)).toBeInTheDocument()
     expect(posts.filter((u) => u.startsWith('/api/sync'))).toEqual([])
   })
 
@@ -152,8 +230,8 @@ describe('recording progress in the Course window', () => {
         return new Response(JSON.stringify(url.endsWith('push') ? { userId: 'u1', applied: 1, skipped: 0, lastSeq: 1 } : { userId: 'u1', changes: [], lastSeq: 0, more: false }), { status: 200 })
       }
     })
-    const w = await dialog('Course: Large Course')
-    await userEvent.setup().click(await enabled(w, 'Mark deck done, Ep 2'))
+    const w = await dialog('Roadmap: Large Course')
+    await userEvent.setup().click(await enabled(w, 'Mark deck done, 1.2'))
     await vi.waitFor(() => expect(sent.some((c) => c.url === '/api/sync/push' && c.body.changes.length === 1)).toBe(true))
     const push = sent.find((c) => c.url === '/api/sync/push' && c.body.changes.length === 1)!
     expect(push.csrf).toBe('tok')
@@ -172,8 +250,8 @@ describe('recording progress in the Course window', () => {
         )
       if (url === '/api/sync/push') return new Response(JSON.stringify({ userId: 'u1', applied: 0, skipped: 0, lastSeq: 1 }), { status: 200 })
     })
-    const w = await dialog('Course: Large Course')
-    const ep5 = within(w).getByText('Ep 5: S1 E5').closest('li')!
+    const w = await dialog('Roadmap: Large Course')
+    const ep5 = within(w).getByText('1.5: S1 E5').closest('li')!
     expect(await within(ep5).findByText(`Finished ${localDate(PULLED)}`, {}, { timeout: 4000 })).toBeInTheDocument()
   })
 
@@ -190,7 +268,7 @@ describe('recording progress in the Course window', () => {
         return new Response(JSON.stringify(url.endsWith('push') ? { userId: 'u2', applied: 0, skipped: 0, lastSeq: 0 } : { userId: 'u2', changes: [], lastSeq: 0, more: false }), { status: 200 })
       }
     })
-    await dialog('Course: Large Course')
+    await dialog('Roadmap: Large Course')
     await vi.waitFor(() => expect(meCalls).toBeGreaterThanOrEqual(2), { timeout: 4000 })
     await vi.waitFor(() => expect(expects).toContain('u2'), { timeout: 4000 })
     expect(expects).not.toContain('u1') // the stale account is caught before any sync request
@@ -216,7 +294,7 @@ describe('recording progress in the Course window', () => {
         return new Response(null, { status: 204 })
       }
     })
-    await dialog('Course: Large Course')
+    await dialog('Roadmap: Large Course')
     await vi.waitFor(() => expect(gated).toBe(true)) // the first sync is now waiting on the server
     await act(() => router.navigate('/registrar'))
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Sign out' }))
@@ -244,34 +322,50 @@ describe('recording progress in the Course window', () => {
       }
     })
     const user = userEvent.setup()
-    const w = await dialog('Course: Large Course')
-    await user.click(await enabled(w, 'Mark lecture finished, Ep 3'))
+    const w = await dialog('Roadmap: Large Course')
+    await user.click(await enabled(w, 'Mark lecture finished, 1.3'))
     expect(await within(w).findByText(/^Finished /)).toBeInTheDocument()
     await act(() => router.navigate('/registrar'))
     await user.click(await screen.findByRole('button', { name: 'Sign out' }))
     await vi.waitFor(() => expect(order).toContain('/api/auth/logout'))
     expect(order.lastIndexOf('/api/sync/push')).toBeLessThan(order.indexOf('/api/auth/logout'))
     await act(() => router.navigate(`/course/${LARGE}`))
-    const again = await dialog('Course: Large Course')
-    expect(await within(again).findByRole('button', { name: 'Mark lecture finished, Ep 3' })).toBeEnabled()
+    const again = await dialog('Roadmap: Large Course')
+    expect(await within(again).findByRole('button', { name: 'Mark lecture finished, 1.3' })).toBeEnabled()
     expect(within(again).queryByText(/^Finished /)).toBeNull()
     document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
   })
 })
 
 describe('opening windows from the classroom', () => {
-  it('a course building opens the Course window, and the address follows', async () => {
+  it('a course building opens the Roadmap window, and the address follows', async () => {
     boot('/')
     const user = userEvent.setup()
     await user.click(await btn('Course: Large Course'))
-    expect(await dialog('Course: Large Course')).toBeInTheDocument()
+    expect(await dialog('Roadmap: Large Course')).toBeInTheDocument()
     expect(where()).toBe(`/course/${LARGE}`)
   })
 
+  it('the lecture screen opens the Roadmap window', async () => {
+    boot('/')
+    const user = userEvent.setup()
+    await user.click(await btn('Course: Large Course'))
+    await user.click(await btn('Close Roadmap: Large Course'))
+    await user.click(await btn(`Roadmap: ${STOPS} stops, 0 done, Large Course`))
+    expect(await dialog('Roadmap: Large Course')).toBeInTheDocument()
+  })
+
+  it('a served roadmap adds its stops still to come to the screen', async () => {
+    boot('/', 1280, serveMap)
+    expect(await btn(`Roadmap: ${STOPS + 1} stops, 0 done, Large Course`)).toBeInTheDocument()
+  })
+
   it.each([
-    ['Flash cards: Ep 4, lesson Maths of S1 E4, Season 1, Large Course', `/course/${LARGE}/s1-e4/deck`],
-    ['Cheat sheet: Ep 6, lesson Maths of S1 E6, Season 1, Large Course', `/course/${LARGE}/s1-e6/handout`],
-  ])('the desk folder %s opens its part in the Episode window', async (folder, page) => {
+    ['deck', 'Flash cards: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked', `/course/${LARGE}/s1-e4/deck`],
+    ['handout', 'Cheat sheet: 1.6, lesson Maths of S1 E6, Season 1, Large Course, bookmarked', `/course/${LARGE}/s1-e6/handout`],
+  ])('a bookmarked %s on the desk opens its part in the Episode window', async (part, folder, page) => {
+    const episode = part === 'deck' ? 's1-e4' : 's1-e6'
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, courses: { [LARGE]: { notes: [], reminders: [], bookmarks: [{ id: 'b1', episode, part }] } } }))
     boot('/')
     const user = userEvent.setup()
     await user.click(await btn('Course: Large Course'))
@@ -282,11 +376,29 @@ describe('opening windows from the classroom', () => {
     expect(await within(w).findByRole('alert')).toHaveTextContent('Could not load this episode')
   })
 
-  it('the whiteboard opens Notes; the TA cubicle opens Notes with the TA panel focused', async () => {
+  it("the whiteboard opens today's lesson: the first one not done", async () => {
     boot('/')
     const user = userEvent.setup()
     await user.click(await btn('Course: Large Course'))
-    await user.click(await btn('Whiteboard: your notes, bookmarks and reminders, Large Course'))
+    await user.click(await btn("Whiteboard: today's lesson, 1.1, Maths of S1 E1, Large Course"))
+    await vi.waitFor(() => expect(where()).toBe(`/course/${LARGE}/s1-e1/lecture`))
+  })
+
+  it("the whiteboard moves on to the next lesson once the learner finishes today's", async () => {
+    boot(`/course/${LARGE}`)
+    const w = await dialog('Roadmap: Large Course')
+    const user = userEvent.setup()
+    await user.click(await enabled(w, 'Mark lecture finished, 1.1'))
+    await user.click(await enabled(w, 'Mark deck done, 1.1'))
+    expect(await btn("Whiteboard: today's lesson, 1.2, Maths of S1 E2, Large Course")).toBeInTheDocument()
+    expect(await btn(`Roadmap: ${STOPS} stops, 1 done, Large Course`)).toBeInTheDocument()
+  })
+
+  it('the desk opens Notes; the TA cubicle opens Notes with the TA panel focused', async () => {
+    boot('/')
+    const user = userEvent.setup()
+    await user.click(await btn('Course: Large Course'))
+    await user.click(await btn('Your desk: notes, reminders and bookmarks, Large Course'))
     const notes = await dialog('Notes with the TA')
     expect(within(notes).getByRole('combobox', { name: 'Course' })).toHaveValue(LARGE)
     expect(notes.contains(document.activeElement)).toBe(true)
@@ -319,6 +431,33 @@ describe('the Notes window', () => {
     expect(saved.courses[course].reminders).toHaveLength(1)
     await user.click(within(w).getByRole('button', { name: 'Remove note: Base case first' }))
     expect(within(w).queryByText('Base case first')).toBeNull()
+  })
+
+  it('lists a bookmark whose episode the course no longer has, so it can be taken off', async () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, courses: { [LARGE]: { notes: [], reminders: [], bookmarks: [{ id: 'b1', episode: 'gone', part: 'deck' }] } } }))
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const user = userEvent.setup()
+    await user.selectOptions(await within(w).findByRole('combobox', { name: 'Course' }), LARGE)
+    expect(within(w).getByText('Flash cards of an episode no longer in the course')).toBeInTheDocument()
+    await user.click(within(w).getByRole('button', { name: 'Remove bookmark: Flash cards of an episode no longer in the course' }))
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).courses[LARGE].bookmarks).toEqual([])
+  })
+
+  it('shows what another tab saved, so a change here cannot write over it', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const course = ((await within(w).findByRole('combobox', { name: 'Course' })) as HTMLSelectElement).value
+    const saved = { v: 1, courses: { [course]: { notes: [{ id: 'n1', text: 'Written in the other tab', at: '2026-11-07T10:00:00.000Z' }], bookmarks: [], reminders: [] } } }
+    act(() => {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(saved))
+      window.dispatchEvent(new StorageEvent('storage', { key: NOTES_KEY }))
+    })
+    expect(within(w).getByText('Written in the other tab')).toBeInTheDocument()
+    const user = userEvent.setup()
+    await user.type(within(w).getByLabelText('New note'), 'Written here')
+    await user.click(within(within(w).getByRole('region', { name: 'Notes' })).getByRole('button', { name: 'Add' }))
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).courses[course].notes.map((n: { text: string }) => n.text)).toEqual(['Written in the other tab', 'Written here'])
   })
 
   it('shows the TA panel as a clear coming soon placeholder with nothing to send to', async () => {

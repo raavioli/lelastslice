@@ -7,7 +7,8 @@ import { project, screenBounds, type Box3 } from './iso'
 import { buildCampusLayout } from './layout'
 import { AREAS, classroomFurniture, WHITEBOARD } from './interior'
 import { targetCam } from './overlay'
-import { buildWorld, roadArrows } from './world'
+import { roadmapOf } from '../roadmap'
+import { buildWorld, roadArrows, whiteboardLayout } from './world'
 
 const EPS = 1e-6
 const separated = (a: Box3, b: Box3) =>
@@ -20,7 +21,11 @@ const separated = (a: Box3, b: Box3) =>
 
 const layout = buildCampusLayout(campusCatalogue)
 const LARGE = 'ai-engineering/large-course'
-const world = buildWorld(campusCatalogue, layout, {}, campusDone)
+// Eight bookmarked folders on the Large Course desk: S1 E1 to E4, a cheat sheet and a deck each.
+const FOLDERS = { [LARGE]: [1, 2, 3, 4].flatMap((e) => (['handout', 'deck'] as const).map((part) => ({ episode: `s1-e${e}`, part }))) }
+const world = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS })
+const texts = (w: typeof world, id: string) => w.items.find((i) => i.id === id)!.shapes.flatMap((s) => (s.kind === 'text' ? [s.text] : []))
+const BASIL = '#3e7c4f'
 
 describe('world targets', () => {
   it('has a target for the campus, every district, course and room', () => {
@@ -60,37 +65,105 @@ describe('world targets', () => {
     expect(ta.announce).toBe('TA room, Large Course: coming soon')
   })
 
-  it('opens the Course window from the course building, and the episode pages from the slides and the desk folders', () => {
+  it('opens the Course window from the course building and the roadmap screen, and the episode pages from the desk folders', () => {
     expect(world.targets.get(LARGE)!.opens).toEqual({ window: 'course' })
+    expect(world.targets.get(`${LARGE}/room/lecture`)!.opens).toEqual({ window: 'course' })
     const sheet = world.targets.get(`${LARGE}/desks/s1/s1-e4/sheet`)!
     const cards = world.targets.get(`${LARGE}/desks/s1/s1-e4/cards`)!
     expect(sheet.visit).toBe(`/course/${LARGE}/s1-e4/handout`)
     expect(cards.visit).toBe(`/course/${LARGE}/s1-e4/deck`)
     expect([sheet.opens, cards.opens]).toEqual([undefined, undefined])
-    const slide = world.targets.get(`${LARGE}/lecture/s1/s1-e4`)!
-    expect([slide.opens, slide.visit]).toEqual([undefined, `/course/${LARGE}/s1-e4/lecture`])
+    // No slides any more: the screen is one target, the roadmap.
+    expect([...world.targets.keys()].filter((id) => id.startsWith(`${LARGE}/lecture/`))).toEqual([])
     // The tests on the teacher's desk have no page yet.
     expect(world.targets.get(`${LARGE}/teacher/final`)!.visit).toBeUndefined()
   })
 
-  it('draws the episode number on each desk folder', () => {
-    const texts = (id: string) => world.items.find((i) => i.id === id)!.shapes.flatMap((s) => (s.kind === 'text' ? [s.text] : []))
-    expect(texts(`${LARGE}/desks/s1/s1-e4/sheet`)).toContain('Ep 4')
-    expect(texts(`${LARGE}/desks/s1/s1-e4/cards`)).toContain('Ep 4')
+  it('draws the stop number on each desk folder', () => {
+    expect(texts(world, `${LARGE}/desks/s1/s1-e4/sheet`)).toContain('1.4')
+    expect(texts(world, `${LARGE}/desks/s1/s1-e4/cards`)).toContain('1.4')
   })
 
-  it('names the parts of the classroom, the lecture screen by the tuned season', () => {
+  it('lays no folder on the desk without a bookmark, whatever the season', () => {
+    const bare = buildWorld(campusCatalogue, layout, { [LARGE]: 2 }, campusDone)
+    expect([...bare.targets.keys()].filter((id) => id.startsWith(`${LARGE}/desks/`))).toEqual([])
+  })
+
+  it('names the parts of the classroom', () => {
     const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 2 }, campusDone)
     const t = (w: typeof world, k: string) => w.targets.get(`${LARGE}/room/${k}`)!
-    expect([t(world, 'lecture').title, t(world, 'lecture').name]).toEqual(['Lecture', 'Lecture: Season 1, Large Course'])
-    expect(t(tuned, 'lecture').name).toBe('Lecture: Season 3, Large Course')
-    expect(t(world, 'desks').name).toBe('Desks, Large Course')
+    const stops = campusCatalogue.schools[0]!.courses[0]!.seasons.reduce((n, x) => n + x.episodes.length, 0)
+    expect([t(world, 'lecture').title, t(world, 'lecture').name]).toEqual(['Roadmap', `Roadmap: ${stops} stops, 3 done, Large Course`])
+    expect(t(tuned, 'lecture').name).toBe(t(world, 'lecture').name) // the whole course, whatever the season
+    expect(t(world, 'desks').name).toBe('Your desk: notes, reminders and bookmarks, Large Course')
+    expect(t(world, 'desks').opens).toEqual({ window: 'notes' })
     expect(t(world, 'teacher').name).toBe("Teacher's desk: tests, Large Course")
-    expect(t(world, 'whiteboard').name).toBe('Whiteboard: your notes, bookmarks and reminders, Large Course')
-    expect(t(world, 'whiteboard').opens).toEqual({ window: 'notes' })
     expect(t(tuned, `teacher`).name).toBe("Teacher's desk: tests, Large Course")
     expect(tuned.targets.get(`${LARGE}/teacher/test/s3`)?.parent).toBe(`${LARGE}/room/teacher`)
     expect(tuned.targets.get(`${LARGE}/teacher/final`)?.parent).toBe(`${LARGE}/room/teacher`)
+  })
+
+  it("puts today's lesson on the whiteboard: the first stop not done, opening its lecture", () => {
+    // campusDone finished S1 E1 to E3.
+    const wb = world.targets.get(`${LARGE}/room/whiteboard`)!
+    expect(wb.name).toBe("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course")
+    expect(wb.visit).toBe(`/course/${LARGE}/s1-e4/lecture`)
+    expect(wb.opens).toBeUndefined()
+    const board = texts(world, `${LARGE}/whiteboard/whiteboard/${classroomFurniture().findIndex((f) => f.kind === 'whiteboard')}`)
+    expect(board).toEqual(expect.arrayContaining(["Today's lesson", '1.4', 'Maths of S1 E4', 'Open lesson']))
+    expect(board.join(' ')).not.toMatch(/Notes|Bookmarks|Reminders/)
+  })
+
+  it('keeps every line of the longest lesson clear of the Open lesson button and on the board', () => {
+    const W = WHITEBOARD
+    // Board face, as whiteboardShapes draws it: y from W.y + 0.1 to W.y + W.d - 0.1, z from W.z + 0.2 to W.z + W.h - 0.1.
+    const face = { u0: W.y + 0.1, u1: W.y + W.d - 0.1, z0: W.z + 0.2, z1: W.z + W.h - 0.1 }
+    const lessons = ['A', 'Logarithms turn products into sums', 'Floating point numbers and the quantization of big model weights', 'Exponentiation, logarithms, differentiation, integration', 'Supercalifragilisticexpialidociousness of sums']
+    for (const lesson of lessons) {
+      for (const label of ['1.1', '10.12', '100.100']) {
+        const l = whiteboardLayout(face, lesson.slice(0, 60), label)
+        const b = l.button
+        const at = `${label} ${lesson}`
+        // A line reads from its start toward lower y; about half an em per character, a little under the baseline.
+        const boxes = l.lines.map((t) => ({ t: t.text, u0: t.u - t.text.length * t.size * 0.55, u1: t.u, z0: t.z - 0.05, z1: t.z + t.size }))
+        for (const x of boxes) {
+          expect(x.u0 >= face.u0 && x.z0 >= face.z0 && x.z1 <= face.z1, `${x.t} on the board (${at})`).toBe(true)
+          expect(x.u1 <= b.u0 || x.u0 >= b.u1 || x.z1 <= b.z0 || x.z0 >= b.z1, `${x.t} x button (${at})`).toBe(true)
+        }
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+          const [p, q] = [boxes[i]!, boxes[j]!]
+          expect(p.u1 <= q.u0 || q.u1 <= p.u0 || p.z1 <= q.z0 || q.z1 <= p.z0, `${p.t} x ${q.t} (${at})`).toBe(true)
+        }
+        // Every word of the lesson is on the board.
+        expect(l.lines.slice(2).map((t) => t.text).join(' '), at).toBe(lesson.slice(0, 60))
+      }
+    }
+  })
+
+  it('says so on the whiteboard once every published lesson is done, and opens the roadmap', () => {
+    const all = new Set(campusCatalogue.schools[0]!.courses[0]!.seasons.flatMap((x) => x.episodes.map((e) => `${LARGE}/${x.slug}/${e.slug}`)))
+    const w = buildWorld(campusCatalogue, layout, {}, all)
+    const wb = w.targets.get(`${LARGE}/room/whiteboard`)!
+    expect(wb.name).toBe('Whiteboard: every published lesson done, Large Course')
+    expect([wb.visit, wb.opens]).toEqual([undefined, { window: 'course' }])
+  })
+
+  it('draws the roadmap on the screen: every season numbered, a stop for each, a tick on each done stop', () => {
+    const screen = `${LARGE}/lecture/screen/${classroomFurniture().findIndex((f) => f.kind === 'screen')}`
+    const course = campusCatalogue.schools[0]!.courses[0]!
+    expect(texts(world, screen)).toEqual(['Roadmap', ...course.seasons.map((_, i) => String(i + 1))])
+    const ticks = world.items.find((i) => i.id === screen)!.shapes.filter((x) => x.kind === 'line' && x.stroke.color === BASIL)
+    expect(ticks).toHaveLength(3) // campusDone: S1 E1 to E3
+  })
+
+  it('draws the seasons still to come from the roadmap, after the published ones', () => {
+    const course = campusCatalogue.schools[0]!.courses[0]!
+    const map = roadmapOf(course)
+    map.seasons.push({ number: map.seasons.length + 1, title: 'Later', room: 'the cellar', stops: [{ number: 1, title: 'T', lesson: 'L', episode: null }] })
+    const w = buildWorld(campusCatalogue, layout, {}, campusDone, { roadmaps: { [LARGE]: map } })
+    const screen = `${LARGE}/lecture/screen/${classroomFurniture().findIndex((f) => f.kind === 'screen')}`
+    expect(texts(w, screen)).toContain(String(map.seasons.length))
+    expect(w.targets.get(`${LARGE}/room/lecture`)!.name).toMatch(new RegExp(`^Roadmap: ${map.seasons.reduce((n, x) => n + x.stops.length, 0)} stops, 3 done,`))
   })
 
   it('has no ticket rail, recipe card room, tasting panel or dining room stage', () => {
@@ -103,17 +176,12 @@ describe('world targets', () => {
     }
   })
 
-  it('sets one desk and chair per episode of the tuned season, and ticks the finished ones', () => {
+  it('sets one desk and one chair, the same in every season', () => {
     const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 6 }, campusDone)
-    const desks = (w: typeof world, s: string) => w.items.filter((i) => i.id.startsWith(`${LARGE}/desks/${s}/`) && i.id.endsWith('/desk'))
-    const chairs = (w: typeof world, s: string) => w.items.filter((i) => i.id.startsWith(`${LARGE}/desks/${s}/`) && i.id.endsWith('/chair'))
-    expect(desks(world, 's1')).toHaveLength(9)
-    expect(chairs(world, 's1')).toHaveLength(9)
-    expect(desks(tuned, 's7')).toHaveLength(8)
-    expect(desks(tuned, 's1')).toHaveLength(0)
-    const ticked = (id: string) => world.items.find((i) => i.id === id)!.shapes.some((s) => s.kind === 'line' && s.stroke.color === '#3e7c4f')
-    // campusDone finished S1 E1 to E3.
-    expect([1, 2, 3, 4, 5].map((e) => ticked(`${LARGE}/desks/s1/s1-e${e}/desk`))).toEqual([true, true, true, false, false])
+    for (const w of [world, tuned]) {
+      const kinds = w.items.filter((i) => i.id.startsWith(`${LARGE}/desks/`) && !/\/(sheet|cards)$/.test(i.id) && !i.id.endsWith('/rug')).map((i) => i.id.split('/')[3])
+      expect(kinds.sort()).toEqual(['notepad', 'sticky', 'studentchair', 'studentdesk'])
+    }
   })
 
   it('gives every target exactly one item carrying its accessible name, and names are unique', () => {
@@ -128,13 +196,12 @@ describe('world targets', () => {
     for (const it of world.items) if (it.hit) expect(world.targets.has(it.hit), it.id).toBe(true)
   })
 
-  it('shows the tuned season in every course building', () => {
+  it('shows the tuned season on the teacher\'s desk in that course building only', () => {
     const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 2 }, campusDone)
     const names = [...tuned.targets.values()].map((t) => t.name)
-    expect(names).toContain('Lecture: S3 E1, lesson Maths of S3 E1, Large Course')
-    expect(names).toContain('Cheat sheet: Ep 9, lesson Maths of S3 E9, Season 3, Large Course')
-    expect(names.some((n) => n.startsWith('Lecture: S1 '))).toBe(true) // other courses stay on season 1
-    expect(names.some((n) => n.includes('S1') && n.endsWith('Large Course'))).toBe(false)
+    expect(names).toContain('Season test: Season 3, Large Course')
+    expect(names.filter((n) => n.startsWith('Season test: Season 1,')).length).toBeGreaterThan(0) // other courses stay on season 1
+    expect(names).not.toContain('Season test: Season 1, Large Course')
   })
 
   it('has a named road per prerequisite, with arrows toward the course that needs it', () => {
@@ -166,7 +233,7 @@ describe('the classroom at the course frame', () => {
   const b = layout.buildings.find((x) => x.id === LARGE)!
   const ix = b.box.x + 0.4
   const iy = b.box.y + 0.4
-  const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 6 }, campusDone)
+  const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 6 }, campusDone, { folders: FOLDERS })
 
   // Sample points on a flat top (interior box) or on a +x wall face, in world coordinates.
   const topPoints = (q: { x: number; y: number; z: number; w: number; d: number; h: number }) =>
@@ -233,7 +300,7 @@ describe('the classroom at the course frame', () => {
       const cam = targetCam(w.targets.get(LARGE)!, 1280, 753)
       const open = w.buildings.map((q) => openness(q.box, cam, 1280, 753))
       const targets = [...w.targets.values()].filter((t) => t.parent === `${LARGE}/room/desks`)
-      expect(targets.length).toBeGreaterThanOrEqual(16)
+      expect(targets.length).toBe(8)
       for (const t of targets) {
         const it = w.items.find((i) => i.id === t.id)!
         const p = project(it.box.x + it.box.w / 2, it.box.y + it.box.d / 2, it.box.z + it.box.h)
@@ -244,7 +311,7 @@ describe('the classroom at the course frame', () => {
 })
 
 describe('world draw list', () => {
-  const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 4, 'maths/algebra': 1 }, campusDone)
+  const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 4, 'maths/algebra': 1 }, campusDone, { folders: FOLDERS })
 
   // The depth sort is exact only for boxes that do not interpenetrate. An
   // overlapping pair falls back to a guess; the spike once painted a kitchen
@@ -285,13 +352,14 @@ describe('world draw list', () => {
     for (const i of ch) {
       const course = layout.buildings[i.channel!]!.id
       expect(i.hit?.startsWith(`${course}/`), i.id).toBe(true)
-      // The props, and the desks and chairs that hold them (they take the desk area's click).
-      if (i.hit === `${course}/room/desks`) expect(i.primary, i.id).toBeFalsy()
+      // The props; and the roadmap screen and the whiteboard, which change with progress and carry their room's name.
+      if (i.hit === `${course}/room/lecture` || i.hit === `${course}/room/whiteboard`) expect(i.primary, i.id).toBe(true)
       else expect(world.targets.get(i.hit!)?.level, i.id).toBe('item')
     }
-    // Every item level target is drawn by a channel item.
+    // Every item level target is drawn by a channel item, and so are the screen and the whiteboard of every course.
     const items = [...world.targets.values()].filter((t) => t.level === 'item').map((t) => t.id)
-    expect(new Set(ch.filter((i) => !i.hit!.endsWith('/room/desks')).map((i) => i.hit))).toEqual(new Set(items))
+    const rooms = layout.buildings.flatMap((b) => [`${b.id}/room/lecture`, `${b.id}/room/whiteboard`])
+    expect(new Set(ch.map((i) => i.hit))).toEqual(new Set([...items, ...rooms]))
   })
 
   it('fades roofs and front walls per building', () => {

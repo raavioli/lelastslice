@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSyn
 import { join, sep } from 'node:path'
 import { checkSchema, type FileKind } from './schemas.ts'
 import { checkSvg } from './svg.ts'
-import type { Campus, Course, Deck, Figure, Handout, Lecture, Question, Test, Ticket, VectorPlot } from './types.ts'
+import type { Campus, Course, Deck, Figure, Handout, Lecture, Question, Roadmap, Test, Ticket, VectorPlot } from './types.ts'
 
 export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [1]
 
@@ -36,6 +36,7 @@ export type Rule =
   | 'figure-prose'
   | 'lesson-prose'
   | 'unknown-vector'
+  | 'roadmap-mismatch'
 
 // file is relative to the folder given to validatePackage; pointer is a
 // JSON pointer into that file, empty for the whole file.
@@ -381,6 +382,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
     if (existsSync(path)) checkTest(path, file, info, inSeason, `season ${season}`, report)
     else report(file, '', 'missing-test', `season ${season} has no test.json`)
   }
+  checkRoadmap(dir, prefix, course, report)
   const finalPath = join(dir, 'test.json')
   if (existsSync(finalPath)) {
     checkTest(finalPath, `${prefix}test.json`, info, new Set(info.episodes.keys()), 'the course', report)
@@ -388,6 +390,45 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
     report(`${prefix}test.json`, '', 'missing-test', 'the course has no final test.json')
   }
   return info
+}
+
+// roadmap.json is optional. Season by season, its published stops must be
+// course.json's episodes in course.json's order, under the same title, and
+// before any stop still to come, so a stop's number is the same on the map
+// and in course.json; the seasons after course.json's last hold only stops
+// still to come.
+function checkRoadmap(dir: string, prefix: string, course: Course, report: Report): void {
+  const path = join(dir, 'roadmap.json')
+  if (!existsSync(path)) return
+  const file = `${prefix}roadmap.json`
+  const map = load<Roadmap>(path, file, 'roadmap', report, true)
+  if (!map) return
+  const n = course.seasons.length
+  if (map.seasons.length < n) {
+    report(file, '/seasons', 'roadmap-mismatch', `has ${map.seasons.length} season${map.seasons.length === 1 ? '' : 's'} but course.json has ${n}`)
+  }
+  map.seasons.forEach((season, i) => {
+    const want = course.seasons[i]
+    if (want && season.title !== want.title) {
+      report(file, `/seasons/${i}/title`, 'roadmap-mismatch', `season ${i + 1} is titled ${want.title} in course.json`)
+    }
+    const listed = season.stops.flatMap((s) => ('episode' in s ? [s.episode] : []))
+    const published = want ? want.episodes.map((e) => e.slug) : []
+    if (listed.join() !== published.join()) {
+      const show = (a: string[]) => (a.length ? a.join(', ') : 'none')
+      report(file, `/seasons/${i}/stops`, 'roadmap-mismatch', `season ${i + 1} lists published episodes ${show(listed)} but course.json has ${show(published)}`)
+    }
+    // A published stop after one still to come would be numbered one way on
+    // the map and another in course.json (its place among the episodes).
+    const firstComing = season.stops.findIndex((s) => !('episode' in s))
+    season.stops.forEach((s, j) => {
+      if (firstComing >= 0 && j > firstComing && 'episode' in s) {
+        report(file, `/seasons/${i}/stops/${j}`, 'roadmap-mismatch', `season ${i + 1}: ${s.episode} comes after a stop still to come; published stops come first`)
+      }
+      const problem = 'lesson' in s ? proseProblem(s.lesson) : undefined
+      if (problem) report(file, `/seasons/${i}/stops/${j}/lesson`, 'lesson-prose', `lesson name of a stop still to come ${problem}`)
+    })
+  })
 }
 
 // Returns every fact id in the ticket.

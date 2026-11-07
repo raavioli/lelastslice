@@ -1,11 +1,13 @@
 // The renderer independent world: targets (things you can fly to), the draw
 // list (items in painter's order) and labels, built from the catalogue, the
-// campus layout and the season each course shows.
+// campus layout, the season each course shows, the learner's progress, each
+// course's roadmap and the folders the learner bookmarked.
 import type { Catalogue, Course } from '../catalogue'
 import { pageUrl } from '../episode/api'
+import { roadmapOf, stopState, todayStop, type Roadmap, type StopState } from '../roadmap'
 import { depthSort } from './depth'
 import { ink, type DrawItem, type Paint, type Shape, type Stroke } from './drawlist'
-import { AREAS, classroomFurniture, DESK_H, DESK_ZONE, deskLayout, seasonProps, type AreaKind, type Furniture, type Prop } from './interior'
+import { AREAS, classroomFurniture, classroomProps, DESK_H, DESK_ZONE, roadmapLayout, type AreaKind, type DeskFolder, type Furniture, type Prop } from './interior'
 import { project, type Box3, type Vec3 } from './iso'
 import { jitterShapes } from './jitter'
 import { BD, BW, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type CivicLayout, type Decor, type DistrictLayout, type Park } from './layout'
@@ -550,15 +552,15 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
   const rug: Box3 = { ...world(DESK_ZONE), z: SLAB_TOP + 0.02, h: 0.002 }
   items.push(item(`${id}/desks/rug`, rug, [flatRect(rug.x, rug.y, rug.x + rug.w, rug.y + rug.d, rug.z + rug.h, { pattern: 'grid', a: C.basilTint, b: shade(C.basil, -0.3), cell: 1 }, ink(0.8))], AMP.floor, { hit: `${id}/room/desks`, primary: true }))
   const NAMES: Record<AreaKind, string> = {
-    lecture: '', // named by the selected season: channelPart
-    desks: `Desks, ${b.title}`,
+    lecture: '', // named by the roadmap and progress: channelPart
+    desks: `Your desk: notes, reminders and bookmarks, ${b.title}`,
     teacher: `Teacher's desk: tests, ${b.title}`,
-    whiteboard: `Whiteboard: your notes, bookmarks and reminders, ${b.title}`,
+    whiteboard: '', // named by today's lesson: channelPart
     ta: `TA: opening soon, ${b.title}`,
   }
   for (const a of AREAS) {
     const rid = `${id}/room/${a.kind}`
-    if (a.kind !== 'lecture') {
+    if (a.kind !== 'lecture' && a.kind !== 'whiteboard') {
       targets.set(rid, {
         id: rid,
         level: 'room',
@@ -568,7 +570,7 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
         parent: id,
         course: id,
         ...(a.kind === 'ta' ? { comingSoon: true, announce: `TA room, ${b.title}: coming soon`, opens: { window: 'notes' as const, ta: true } } : {}),
-        ...(a.kind === 'whiteboard' ? { opens: { window: 'notes' as const } } : {}),
+        ...(a.kind === 'desks' ? { opens: { window: 'notes' as const } } : {}),
       })
     }
     const [lx, ly, lz] = a.label
@@ -576,14 +578,18 @@ export function buildingPart(b: BuildingLayout, index: number): Part {
     const tests = a.kind === 'teacher'
     labels.push({ id: `${rid}/label`, level: 'room', text: tests ? 'Tests' : a.title, at: { x: ix + lx, y: iy + ly, z: FZ + lz }, ref: rid, building: index, ...(tests ? { minPx: 40 } : {}) })
   }
-  // The one item of each part that carries its name.
-  const PRIMARY = new Set(['screen', 'teacherdesk', 'whiteboard', 'tadesk'])
+  // The one item of each part that carries its name. The screen and the
+  // whiteboard change with the learner's progress: channelPart draws them.
+  const PRIMARY = new Set(['teacherdesk', 'tadesk'])
   for (const f of classroomFurniture()) {
+    if (DRAWN_BY_CHANNEL.has(f.kind)) continue
     const wb = world(f.box)
     items.push(item(`${id}/${f.id}`, wb, furnitureShapes(f, wb), AMP.furniture, { hit: `${id}/room/${f.area}`, ...(PRIMARY.has(f.kind) ? { primary: true } : {}) }))
   }
   return { items, targets, labels }
 }
+
+const DRAWN_BY_CHANNEL = new Set(['screen', 'whiteboard'])
 
 function backWall(b: Box3, alongX: boolean): Shape[] {
   const top = b.z + b.h
@@ -652,16 +658,20 @@ function furnitureShapes(f: Furniture, b: Box3): Shape[] {
   switch (f.kind) {
     case 'platform':
       return block(b, { top: C.doughTint, left: C.dough, right: shade(C.dough, 0.25) })
-    case 'screen':
-      return [...block(b, faces(C.inkSoft), { hatch: false }), faceRect('y', b.y + b.d, b.x + 0.1, b.x + b.w - 0.1, b.z + 0.1, b.z + b.h - 0.1, C.paperLight, ink(0.8))]
+    case 'studentdesk':
+      return deskShapes(b)
+    case 'studentchair':
+      return chairShapes(b, 'back')
+    case 'notepad':
+      return notepadShapes(b)
+    case 'sticky':
+      return stickyShapes(b)
     case 'teacherdesk':
       return teacherDeskShapes(b)
     case 'teacherchair':
       return chairShapes(b, 'front')
     case 'pizza':
       return pizzaShapes(b)
-    case 'whiteboard':
-      return whiteboardShapes(b)
     case 'tapartx':
       return taPartitionShapes(b, true)
     case 'taparty':
@@ -729,63 +739,75 @@ function pizzaShapes(b: Box3): Shape[] {
 // The student's whiteboard on the x = 0 wall (its face is +x; u runs along y,
 // and the viewer's left is high y): sticky notes, a pinned bookmark ribbon
 // and marker scribbles. A placeholder until the classroom canvas.
-function whiteboardShapes(b: Box3): Shape[] {
+// The whiteboard: today's lesson in marker, its stop number big, and an
+// "Open lesson" button drawn under it; or a line saying every published
+// lesson is done.
+export type Today = { label: string; lesson: string } | null
+
+// Where the whiteboard's text goes on its face (u along y, read from high to
+// low; z up): the heading, the stop number big, the lesson in lines to the
+// right of it (as the viewer reads), and the "Open lesson" button under the
+// number, clear of the lesson's lines however long the lesson is: the lesson
+// shrinks until it fits in three lines (60 characters at most). Without a
+// lesson, one line says all are done.
+export type BoardText = { text: string; u: number; z: number; size: number; font: 'body' | 'display'; color: string }
+export type BoardFace = { u0: number; u1: number; z0: number; z1: number }
+export function whiteboardLayout(f: BoardFace, lesson: string | null, label = ''): { lines: BoardText[]; button: BoardFace & { label: BoardText } } {
+  const lines: BoardText[] = [{ text: "Today's lesson", u: f.u1 - 0.25, z: f.z1 - 0.38, size: 0.28, font: 'display', color: C.tomato }]
+  const button = { u0: f.u1 - 1.3, u1: f.u1 - 0.15, z0: f.z0 + 0.12, z1: f.z0 + 0.5, label: { text: 'Open lesson', u: f.u1 - 0.22, z: f.z0 + 0.24, size: 0.16, font: 'display' as const, color: C.paperLight } }
+  if (lesson === null) {
+    lines.push({ text: 'Every published lesson is done', u: f.u1 - 0.25, z: f.z1 - 0.85, size: 0.24, font: 'body', color: C.basil })
+    return { lines, button }
+  }
+  const NUMBER = 0.5
+  lines.push({ text: label, u: f.u1 - 0.25, z: f.z1 - 0.95, size: NUMBER, font: 'display', color: C.ink })
+  // The lesson starts after the number, however long it is, and takes the largest size that fits in three
+  // lines above the bottom of the board (a character is about 0.55 of its size wide).
+  const start = Math.min(f.u1 - 1.4, f.u1 - 0.25 - label.length * NUMBER * 0.55 - 0.15)
+  const top = f.z1 - 0.78
+  for (const size of [0.24, 0.2, 0.17, 0.14, 0.12]) {
+    const n = Math.floor((start - f.u0 - 0.05) / (size * 0.55))
+    const fit = wrap(lesson, n)
+    const gap = size + 0.08
+    // wrap gives a word longer than a line a line of its own, so each line's length is checked too.
+    if (fit.length <= 3 && fit.every((ln) => ln.length <= n) && top - (fit.length - 1) * gap - 0.05 >= f.z0 + 0.05) {
+      fit.forEach((ln, i) => lines.push({ text: ln, u: start, z: top - i * gap, size, font: 'body', color: C.ink }))
+      return { lines, button }
+    }
+  }
+  // Longer than any size fits (the schema stops at 60 characters, so it does not happen): the smallest, all lines.
+  wrap(lesson, Math.floor((start - f.u0 - 0.05) / (0.12 * 0.55))).forEach((ln, i) => lines.push({ text: ln, u: start, z: top - i * 0.2, size: 0.12, font: 'body', color: C.ink }))
+  return { lines, button }
+}
+
+function whiteboardShapes(b: Box3, today: Today): Shape[] {
   const ledge: Box3 = { ...b, h: 0.1 }
   const board: Box3 = { ...b, z: b.z + 0.1, h: b.h - 0.1, w: 0.1 }
   const at = board.x + board.w
-  const u0 = board.y + 0.1
-  const u1 = board.y + board.d - 0.1
-  const z0 = board.z + 0.1
-  const z1 = board.z + board.h - 0.1
-  const out: Shape[] = [...block(board, faces(C.inkSoft), { hatch: false }), faceRect('x', at, u0, u1, z0, z1, C.paperLight, ink(0.8))]
-  // Headings in marker, left to right as the viewer reads (high y to low y).
-  const headings: [string, number, string][] = [
-    ['Notes', u1 - 0.2, C.ink],
-    ['Bookmarks', u1 - 2.25, C.tomato],
-    ['Reminders', u1 - 4.0, C.basil],
-  ]
-  for (const [t, u, c] of headings) out.push(faceText('x', at, u, z1 - 0.32, t, 0.26, c, 'display'))
-  // Sticky notes, each with two scribbled lines.
-  const notes: [number, number, string][] = [
-    [u1 - 0.25, z1 - 0.5, C.cheese],
-    [u1 - 0.9, z1 - 0.62, C.tomatoTint],
-    [u1 - 0.4, z0 + 0.62, C.basilTint],
-    [u1 - 4.0, z1 - 0.55, C.cheese],
-    [u1 - 4.75, z0 + 0.6, C.tomatoTint],
-  ]
-  for (const [u, top, c] of notes) {
-    out.push(faceRect('x', at, u - 0.5, u, top - 0.5, top, c, ink(0.7)))
-    out.push(line([[at, u - 0.08, top - 0.17], [at, u - 0.42, top - 0.15]], ink(0.7)))
-    out.push(line([[at, u - 0.08, top - 0.31], [at, u - 0.34, top - 0.33]], ink(0.7)))
-  }
-  // A bookmark ribbon pinned near the top, and a second one lower down.
-  for (const [u, top, len] of [
-    [u1 - 2.2, z1 - 0.42, 0.9],
-    [u1 - 2.85, z1 - 0.42, 0.7],
-  ] as const) {
-    out.push(poly([[at, u, top], [at, u - 0.24, top], [at, u - 0.24, top - len], [at, u - 0.12, top - len + 0.14], [at, u, top - len]], C.tomato, ink(0.8)))
-    out.push(faceRect('x', at, u - 0.17, u - 0.07, top - 0.03, top + 0.07, C.cheese, ink(0.7)))
-  }
-  // Marker scribbles: a wavy underline, a circled word, an arrow.
-  const wave: [number, number, number][] = []
-  for (let k = 0; k <= 12; k++) wave.push([at, u1 - 2.25 - k * 0.11, z0 + 0.32 + Math.sin(k * 1.3) * 0.05])
-  out.push(line(wave, { color: C.basil, width: 2, unit: 'px', cap: 'round', join: 'round' }))
-  const ring: [number, number, number][] = []
-  for (let k = 0; k <= 16; k++) ring.push([at, u1 - 3.0 + Math.cos((k / 16) * 2 * Math.PI) * 0.42, z0 + 0.75 + Math.sin((k / 16) * 2 * Math.PI) * 0.18])
-  out.push(line(ring, { color: C.tomato, width: 2, unit: 'px', cap: 'round', join: 'round' }))
-  // A to do list under the reminders: two boxes, the first ticked.
-  for (const [k, z] of [
-    [0, z0 + 0.5],
-    [1, z0 + 0.22],
-  ] as const) {
-    out.push(faceRect('x', at, u1 - 4.1, u1 - 3.95, z, z + 0.15, C.paperLight, ink(0.7)))
-    out.push(line([[at, u1 - 4.2, z + 0.07], [at, u1 - 4.6, z + 0.07]], { color: C.ink, width: 1.4, unit: 'px', cap: 'round' }))
-    if (k === 0) out.push(line([[at, u1 - 3.93, z + 0.1], [at, u1 - 4.0, z + 0.02], [at, u1 - 4.15, z + 0.22]], { color: C.basil, width: 2, unit: 'px', cap: 'round', join: 'round' }))
+  const face = { u0: board.y + 0.1, u1: board.y + board.d - 0.1, z0: board.z + 0.1, z1: board.z + board.h - 0.1 }
+  const out: Shape[] = [...block(board, faces(C.inkSoft), { hatch: false }), faceRect('x', at, face.u0, face.u1, face.z0, face.z1, C.paperLight, ink(0.8))]
+  const l = whiteboardLayout(face, today ? today.lesson : null, today?.label)
+  for (const t of l.lines) out.push(faceText('x', at, t.u, t.z, t.text, t.size, t.color, t.font))
+  if (today) {
+    const k = l.button
+    out.push(faceRect('x', at, k.u0, k.u1, k.z0, k.z1, C.basil, ink(0.8)))
+    out.push(faceText('x', at, k.label.u, k.label.z, k.label.text, k.label.size, k.label.color, k.label.font))
   }
   // The marker ledge, with two markers on it.
   out.push(...block(ledge, faces(C.dough), { hatch: false }))
   out.push(...block({ x: ledge.x + 0.1, y: ledge.y + 1.0, z: ledge.z + ledge.h, w: 0.08, d: 0.5, h: 0.06 }, faces(C.basil), { hatch: false }))
   out.push(...block({ x: ledge.x + 0.1, y: ledge.y + 1.7, z: ledge.z + ledge.h, w: 0.08, d: 0.5, h: 0.06 }, faces(C.tomato), { hatch: false }))
+  return out
+}
+
+// Words in lines of at most n characters (a longer word has a line of its own).
+function wrap(text: string, n: number): string[] {
+  const out: string[] = []
+  for (const w of text.split(' ')) {
+    const last = out[out.length - 1]
+    if (last !== undefined && last.length + 1 + w.length <= n) out[out.length - 1] = `${last} ${w}`
+    else out.push(w)
+  }
   return out
 }
 
@@ -860,65 +882,117 @@ function taPlateShapes(b: Box3): Shape[] {
 
 // ---------------------------------------------------------------- channels
 
-// What one building shows of its selected season: the lecture screen's
-// name, the slides, a desk per episode with its cheat sheet and flash cards,
-// and the tests. Rebuilt only when its channel changes.
-export function channelPart(b: BuildingLayout, index: number, course: Course, season: number, done: Set<string>): Part {
+// What changes in one classroom: the lecture screen, drawn as the course
+// roadmap with each stop in its state; the whiteboard, naming today's lesson;
+// the folders the learner bookmarked, on their desk; and the selected
+// season's test. Rebuilt only when its channel changes.
+export type ChannelView = { season: number; done: Set<string>; started: Set<string>; roadmap: Roadmap | null; folders: DeskFolder[] }
+
+export function channelPart(b: BuildingLayout, index: number, course: Course, view: ChannelView): Part {
   const items: DrawItem[] = []
   const targets = new Map<string, Target>()
   const labels: Label[] = []
   const ix = b.box.x + WT
   const iy = b.box.y + WT
   const world = (q: Box3): Box3 => ({ x: ix + q.x, y: iy + q.y, z: FZ + q.z, w: q.w, d: q.d, h: q.h })
-  const s = course.seasons[season]
-  const lecture = AREAS.find((a) => a.kind === 'lecture')!
+  const [schoolSlug = '', courseSlug = ''] = b.id.split('/')
+  const map = view.roadmap ?? roadmapOf(course)
+  const sets = { done: view.done, started: view.started }
+  const furniture = classroomFurniture()
+  const area = (k: AreaKind) => AREAS.find((a) => a.kind === k)!
+
+  // The lecture screen: the roadmap. One target; it opens the Roadmap window.
+  const states = map.seasons.map((s, si) => s.stops.map((stop) => stopState(b.id, course, si, stop, sets)))
+  const total = states.reduce((n, s) => n + s.length, 0)
+  const doneCount = states.flat().filter((x) => x === 'done').length
+  const lecture = area('lecture')
   targets.set(`${b.id}/room/lecture`, {
     id: `${b.id}/room/lecture`,
     level: 'room',
-    name: s ? `Lecture: ${s.title}, ${course.title}` : `Lecture, ${course.title}`,
+    name: `Roadmap: ${total} stops, ${doneCount} done, ${course.title}`,
     title: lecture.title,
     frame: world(lecture.frame),
     parent: b.id,
     course: b.id,
+    opens: { window: 'course' },
   })
-  const props = seasonProps(b.id, course, season, done)
-  // A slide or a desk folder opens its episode's page, once the camera is there.
-  const [schoolSlug = '', courseSlug = ''] = b.id.split('/')
-  const PAGE = { slide: 'lecture', sheet: 'handout', cards: 'deck' } as const
-  const page = (p: Prop) => (p.slug && (p.kind === 'slide' || p.kind === 'sheet' || p.kind === 'cards') ? { visit: pageUrl(schoolSlug, courseSlug, p.slug, PAGE[p.kind]) } : {})
-  for (const p of props) {
+  const screen = furniture.find((f) => f.kind === 'screen')!
+  const sb = world(screen.box)
+  items.push(item(`${b.id}/${screen.id}`, sb, roadmapShapes(sb, map, states, (x, z) => [ix + x, FZ + z]), AMP.furniture, { hit: `${b.id}/room/lecture`, primary: true, channel: index }))
+
+  // The whiteboard: today's lesson, which it opens; the roadmap once every published lesson is done.
+  const today = todayStop(b.id, course, map, view.done)
+  const wbArea = area('whiteboard')
+  const todayLabel = today ? `${today.season + 1}.${today.stop.number}` : ''
+  targets.set(`${b.id}/room/whiteboard`, {
+    id: `${b.id}/room/whiteboard`,
+    level: 'room',
+    name: today ? `Whiteboard: today's lesson, ${todayLabel}, ${today.stop.lesson}, ${course.title}` : `Whiteboard: every published lesson done, ${course.title}`,
+    title: wbArea.title,
+    frame: world(wbArea.frame),
+    parent: b.id,
+    course: b.id,
+    ...(today?.stop.episode ? { visit: pageUrl(schoolSlug, courseSlug, today.stop.episode, 'lecture') } : { opens: { window: 'course' as const } }),
+  })
+  const board = furniture.find((f) => f.kind === 'whiteboard')!
+  const bb = world(board.box)
+  items.push(item(`${b.id}/${board.id}`, bb, whiteboardShapes(bb, today ? { label: todayLabel, lesson: today.stop.lesson } : null), AMP.furniture, { hit: `${b.id}/room/whiteboard`, primary: true, channel: index }))
+
+  // The desk folders and the tests. A folder opens its part's page, once the camera is there.
+  const PAGE = { sheet: 'handout', cards: 'deck' } as const
+  const page = (p: Prop) => (p.slug && (p.kind === 'sheet' || p.kind === 'cards') ? { visit: pageUrl(schoolSlug, courseSlug, p.slug, PAGE[p.kind]) } : {})
+  for (const p of classroomProps(b.id, course, view.season, view.done, view.folders)) {
     const wb = world(p.box)
-    targets.set(p.id, { id: p.id, level: 'item', name: p.name, title: p.title, frame: pad(wb, p.area === 'lecture' ? 0.8 : 0.5), parent: `${b.id}/room/${p.area}`, course: b.id, ...(p.tip ? { tip: p.tip } : {}), ...page(p) })
+    targets.set(p.id, { id: p.id, level: 'item', name: p.name, title: p.title, frame: pad(wb, 0.5), parent: `${b.id}/room/${p.area}`, course: b.id, ...(p.tip ? { tip: p.tip } : {}), ...page(p) })
     items.push(item(p.id, wb, propShapes(p, wb), AMP.prop, { hit: p.id, primary: true, channel: index }))
-    if (p.kind === 'slide') labels.push({ id: `${p.id}/label`, level: 'item', text: p.title, at: { x: wb.x + wb.w / 2, y: wb.y + wb.d, z: wb.z - 0.12 }, ref: p.id, building: index })
     // The tests are named as soon as the classroom opens: room level labels.
     if (p.area === 'teacher') labels.push({ id: `${p.id}/label`, level: 'room', text: p.title, at: { x: wb.x + wb.w / 2, y: wb.y, z: wb.z + wb.h + 0.3 }, ref: p.id, building: index })
-  }
-  // Desks and chairs, one per episode; they take the desk area's click.
-  if (s) {
-    const sheets = props.filter((p) => p.kind === 'sheet')
-    deskLayout(s.episodes.length).forEach((d, i) => {
-      const e = s.episodes[i]!
-      const base = `${b.id}/desks/${s.slug}/${e.slug}`
-      const desk = world(d.desk)
-      const chair = world(d.chair)
-      const rid = `${b.id}/room/desks`
-      items.push(item(`${base}/desk`, desk, deskShapes(desk, sheets[i]!.done), AMP.furniture, { hit: rid, channel: index }))
-      items.push(item(`${base}/chair`, chair, chairShapes(chair, 'back'), AMP.furniture, { hit: rid, channel: index }))
-      // One label per desk, naming its episode, on the desk's front.
-      labels.push({ id: `${base}/label`, level: 'item', text: e.title, at: { x: desk.x + desk.w / 2, y: desk.y + desk.d, z: desk.z + 0.12 }, ref: sheets[i]!.id, building: index })
-    })
   }
   return { items, targets, labels }
 }
 
-function tick(face: 'y', at: number, u: number, z: number): Shape {
-  return line([[u, at, z + 0.08], [u + 0.08, at, z], [u + 0.22, at, z + 0.2]], { color: C.basil, width: 2.4, unit: 'px', cap: 'round', join: 'round' })
+// The roadmap on the screen's face: a header band, one room per season with
+// its number, and a square per stop, its state told by shape first: done is
+// filled with a tick, started is half filled, open is an empty square, and a
+// stop still to come is a short bar. `at` maps interior x and z to the world.
+function roadmapShapes(b: Box3, map: Roadmap, states: StopState[][], at: (x: number, z: number) => [number, number]): Shape[] {
+  const face = b.y + b.d
+  const l = roadmapLayout(map)
+  const rect = (r: { x0: number; x1: number; z0: number; z1: number }) => {
+    const [u0, z0] = at(r.x0, r.z0)
+    const [u1, z1] = at(r.x1, r.z1)
+    return { u0, u1, z0, z1 }
+  }
+  const out: Shape[] = [...block(b, faces(C.inkSoft), { hatch: false }), faceRect('y', face, b.x + 0.1, b.x + b.w - 0.1, b.z + 0.1, b.z + b.h - 0.1, C.paperLight, ink(0.8))]
+  const h = rect(l.header)
+  out.push(faceRect('y', face, h.u0, h.u1, h.z0, h.z1, C.tomato, null))
+  out.push(faceText('y', h.u0 + 0.12, face, h.z0 + 0.08, 'Roadmap', 0.24, C.paperLight, 'display'))
+  for (const r of l.rooms) {
+    const q = rect(r)
+    const published = states[r.season]!.some((x) => x !== 'coming')
+    out.push(faceRect('y', face, q.u0, q.u1, q.z0, q.z1, published ? C.paperLight : C.doughTint, ink(0.6)))
+    out.push(faceText('y', q.u0 + 0.06, face, q.z1 - 0.2, String(r.season + 1), 0.16, C.ink, 'display'))
+  }
+  for (const s of l.stops) {
+    const q = rect(s)
+    const st = states[s.season]![s.index]!
+    const size = q.u1 - q.u0
+    if (st === 'coming') {
+      const mid = (q.z0 + q.z1) / 2
+      out.push(faceRect('y', face, q.u0 + size * 0.15, q.u1 - size * 0.15, mid - size * 0.1, mid + size * 0.1, C.inkSoft, null))
+      continue
+    }
+    out.push(faceRect('y', face, q.u0, q.u1, q.z0, q.z1, st === 'done' ? C.basilTint : C.paperLight, ink(1)))
+    if (st === 'started') out.push(faceRect('y', face, q.u0, q.u1, q.z0, (q.z0 + q.z1) / 2, C.cheese, ink(0.6)))
+    if (st === 'done') {
+      out.push(line([[q.u0 + size * 0.2, face, q.z0 + size * 0.5], [q.u0 + size * 0.42, face, q.z0 + size * 0.25], [q.u0 + size * 0.82, face, q.z0 + size * 0.78]], { color: C.basil, width: 2.4, unit: 'px', cap: 'round', join: 'round' }))
+    }
+  }
+  return out
 }
 
-// A student's desk: four legs, a top and a book shelf under it on the
-// student side, which shows a tick once the episode is done.
-function deskShapes(b: Box3, done: boolean): Shape[] {
+// The learner's desk: four legs and a top.
+function deskShapes(b: Box3): Shape[] {
   const topZ = b.z + DESK_H - 0.08
   const legs = [
     [0.08, 0.08],
@@ -926,14 +1000,29 @@ function deskShapes(b: Box3, done: boolean): Shape[] {
     [0.08, b.d - 0.18],
     [b.w - 0.18, b.d - 0.18],
   ].map(([dx, dy]): Box3 => ({ x: b.x + dx!, y: b.y + dy!, z: b.z, w: 0.1, d: 0.1, h: topZ - b.z }))
-  const shelf: Box3 = { x: b.x + 0.1, y: b.y + b.d - 0.12, z: topZ - 0.3, w: b.w - 0.2, d: 0.08, h: 0.3 }
-  const out: Shape[] = [
+  return [
     ...legs.flatMap((l) => block(l, faces(C.inkSoft), { hatch: false, stroke: null })),
-    ...block(shelf, faces(shade(C.dough, 0.15)), { hatch: false }),
     ...block({ ...b, z: topZ, h: 0.08 }, { top: shade(C.dough, -0.25), left: C.dough, right: shade(C.dough, 0.25) }),
   ]
-  if (done) out.push(tick('y', shelf.y + shelf.d, shelf.x + shelf.w - 0.4, shelf.z + 0.05))
+}
+
+// The notes: a lined notepad lying on the desk.
+function notepadShapes(b: Box3): Shape[] {
+  const top = b.z + b.h
+  const out: Shape[] = [...block(b, faces(C.paperLight), { hatch: false })]
+  out.push(flatRect(b.x, b.y, b.x + b.w, b.y + 0.12, top, C.tomato, ink(0.6)))
+  for (const t of [0.35, 0.5, 0.65, 0.8]) out.push(line([[b.x + 0.1, b.y + b.d * t, top], [b.x + b.w - 0.1, b.y + b.d * t, top]], ink(0.5)))
   return out
+}
+
+// The reminders: a sticky note with two scribbled lines.
+function stickyShapes(b: Box3): Shape[] {
+  const top = b.z + b.h
+  return [
+    ...block(b, faces(C.cheese), { hatch: false }),
+    line([[b.x + 0.08, b.y + b.d * 0.4, top], [b.x + b.w - 0.1, b.y + b.d * 0.4, top]], ink(0.7)),
+    line([[b.x + 0.08, b.y + b.d * 0.65, top], [b.x + b.w - 0.18, b.y + b.d * 0.65, top]], ink(0.7)),
+  ]
 }
 
 function propShapes(p: Prop, b: Box3): Shape[] {
@@ -945,20 +1034,6 @@ function propShapes(p: Prop, b: Box3): Shape[] {
   const z0 = b.z
   const z1 = b.z + b.h
   switch (p.kind) {
-    case 'slide': {
-      const h = z1 - z0
-      const w = x1 - x0
-      const out: Shape[] = [
-        faceRect('y', at, x0, x1, z0, z1, C.paperLight, ink(1)),
-        faceRect('y', at, x0, x1, z1 - h * 0.24, z1, C.tomato, null),
-        faceRect('y', at, x0 + w * 0.1, x0 + w * 0.22, z0 + h * 0.12, z0 + h * 0.45, C.basil, null),
-        faceRect('y', at, x0 + w * 0.28, x0 + w * 0.4, z0 + h * 0.12, z0 + h * 0.6, C.cheese, null),
-        line([[x0 + w * 0.5, at, z0 + h * 0.55], [x1 - w * 0.1, at, z0 + h * 0.55]], ink(0.8)),
-        line([[x0 + w * 0.5, at, z0 + h * 0.35], [x1 - w * 0.18, at, z0 + h * 0.35]], ink(0.8)),
-      ]
-      if (p.done) out.push(tick('y', at, x1 - w * 0.3, z0 + h * 0.08))
-      return out
-    }
     case 'sheet':
     case 'cards': {
       // A labelled folder lying on the desk: a tab, a paper sticker with the
@@ -968,8 +1043,8 @@ function propShapes(p: Prop, b: Box3): Shape[] {
       const out: Shape[] = [...block(b, { top: colour, left: shade(colour, 0.15), right: shade(colour, 0.3) }, { hatch: false })]
       out.push(flatRect(x0 + 0.06, y0 - 0.0, x0 + 0.44, y0 + 0.17, z1, colour, ink(1)))
       out.push(flatRect(x0 + 0.07, y0 + 0.2, x1 - 0.07, y1 - 0.05, z1, C.paperLight, ink(0.8)))
-      out.push(floorText(x0 + 0.13, y0 + 0.5, z1, p.label ?? '', (p.label ?? '').length > 4 ? 0.27 : 0.34, C.ink))
-      out.push(floorText(x0 + 0.13, y0 + 0.66, z1, cheat ? 'Cheat' : 'Cards', 0.17, C.inkSoft))
+      out.push(floorText(x0 + 0.13, y0 + 0.46, z1, p.label ?? '', (p.label ?? '').length > 4 ? 0.27 : 0.34, C.ink))
+      out.push(floorText(x0 + 0.13, y0 + 0.6, z1, cheat ? 'Cheat' : 'Cards', 0.17, C.inkSoft))
       if (p.done) out.push(disc(x1 - 0.2, y0 + 0.36, z1, 0.09, C.basil, ink(0.8)))
       return out
     }
@@ -1131,7 +1206,10 @@ export function coursesOf(cat: Catalogue, layout: CampusLayout): Course[] {
   return layout.buildings.map((b) => cat.schools[b.school]!.courses[b.course]!)
 }
 
-export function buildWorld(cat: Catalogue, layout: CampusLayout, seasons: Seasons, done: Set<string>): World {
+/** What else a campus shows, by course id: progress begun (done counts as begun when this is left out), roadmaps and bookmarked folders. */
+export type CampusView = { started?: Set<string>; roadmaps?: Record<string, Roadmap>; folders?: Record<string, DeskFolder[]> }
+
+export function buildWorld(cat: Catalogue, layout: CampusLayout, seasons: Seasons, done: Set<string>, view: CampusView = {}): World {
   const t0 = performance.now()
   const courses = coursesOf(cat, layout)
   const parts: Parts = {
@@ -1139,7 +1217,9 @@ export function buildWorld(cat: Catalogue, layout: CampusLayout, seasons: Season
     roads: roadsPart(layout),
     civic: civicPart(layout),
     buildings: layout.buildings.map((b, i) => buildingPart(b, i)),
-    channels: layout.buildings.map((b, i) => channelPart(b, i, courses[i]!, seasons[b.id] ?? 0, done)),
+    channels: layout.buildings.map((b, i) =>
+      channelPart(b, i, courses[i]!, { season: seasons[b.id] ?? 0, done, started: view.started ?? done, roadmap: view.roadmaps?.[b.id] ?? null, folders: view.folders?.[b.id] ?? [] }),
+    ),
   }
   return assemble(parts, layout.buildings.map((b) => ({ id: b.id, box: b.box })), t0)
 }

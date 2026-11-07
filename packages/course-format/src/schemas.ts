@@ -4,8 +4,9 @@ import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.
 
 export const SCHEMA_DIR = join(import.meta.dirname, '..', 'schemas')
 
-export type FileKind = 'campus' | 'course' | 'ticket' | 'lecture' | 'handout' | 'deck' | 'test'
-const KINDS: FileKind[] = ['campus', 'course', 'ticket', 'lecture', 'handout', 'deck', 'test']
+export type FileKind = 'campus' | 'course' | 'roadmap' | 'ticket' | 'lecture' | 'handout' | 'deck' | 'test'
+// roadmap comes after course: it borrows course's lesson rule by $ref.
+const KINDS: FileKind[] = ['campus', 'course', 'roadmap', 'ticket', 'lecture', 'handout', 'deck', 'test']
 
 function load(name: string): object {
   return JSON.parse(readFileSync(join(SCHEMA_DIR, `${name}.json`), 'utf8')) as object

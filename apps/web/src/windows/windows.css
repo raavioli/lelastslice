@@ -100,6 +100,9 @@
 .done { font-style: normal; color: var(--ink); font-size: 0.9rem; }
 .mark { font: inherit; font-size: 0.9rem; color: var(--ink-soft); background: none; border: var(--stroke) dashed var(--ink-soft); border-radius: var(--radius-sm); padding: 0 var(--space-1); cursor: pointer; }
 .mark:hover, .mark:focus-visible { color: var(--ink); border-style: solid; }
+/* A bookmarked folder: the toggle is filled, as a picked season is; the text stays "Bookmark" so its name holds it. */
+.bookmark[aria-pressed='true'] { color: var(--ink); background: var(--cheese); border-style: solid; }
+.bookmark:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* The Episode window: the episode page fills the window body, which scrolls.
    Its width, not the screen's, sets how wide a formula may be. On screen only:

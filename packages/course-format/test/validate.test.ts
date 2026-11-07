@@ -12,6 +12,7 @@ import {
   SEASON_TEST,
   copyExample,
   editJson,
+  moveEpisode2ToSeason2,
   removeCopies,
 } from './helpers.ts'
 
@@ -177,12 +178,10 @@ const crossFileCases: Case[] = [
   },
   {
     name: 'a season test question names an episode from another season',
-    edit: (r) =>
-      editJson(r, `${COURSE}/course.json`, (d) => {
-        const ep2 = d.seasons[0].episodes.pop()
-        d.seasons.push({ slug: 'season-2', title: 'Example season 2', episodes: [ep2] })
-        writeSeason2Test(r)
-      }),
+    edit: (r) => {
+      moveEpisode2ToSeason2(r)
+      writeSeason2Test(r)
+    },
     rule: 'unknown-episode',
     file: SEASON_TEST,
     pointer: '/questions/2/episode',
@@ -232,11 +231,7 @@ const crossFileCases: Case[] = [
   },
   {
     name: 'two seasons share a slug',
-    edit: (r) =>
-      editJson(r, `${COURSE}/course.json`, (d) => {
-        const ep2 = d.seasons[0].episodes.pop()
-        d.seasons.push({ slug: 'season-1', title: 'Example season 2', episodes: [ep2] })
-      }),
+    edit: (r) => moveEpisode2ToSeason2(r, 'season-1'),
     rule: 'duplicate-slug',
     file: `${COURSE}/course.json`,
     pointer: '/seasons/1/slug',
@@ -244,10 +239,12 @@ const crossFileCases: Case[] = [
   },
   {
     name: 'an episode slug appears twice in the course',
-    edit: (r) =>
+    edit: (r) => {
       editJson(r, `${COURSE}/course.json`, (d) => {
         d.seasons[0].episodes.push(structuredClone(d.seasons[0].episodes[0]))
-      }),
+      })
+      editJson(r, `${COURSE}/roadmap.json`, (d) => d.seasons[0].stops.push({ episode: 'episode-1' }))
+    },
     rule: 'duplicate-slug',
     file: `${COURSE}/course.json`,
     pointer: '/seasons/0/episodes/2/slug',
@@ -600,10 +597,7 @@ describe('every episode has its four files', () => {
 
   test('every season needs its own test, not only the first', () => {
     const root = copyExample()
-    editJson(root, `${COURSE}/course.json`, (d) => {
-      const ep2 = d.seasons[0].episodes.pop()
-      d.seasons.push({ slug: 'season-2', title: 'Example season 2', episodes: [ep2] })
-    })
+    moveEpisode2ToSeason2(root)
     editJson(root, SEASON_TEST, (d) => d.questions.pop())
     expectOnly(root, {
       rule: 'missing-test',

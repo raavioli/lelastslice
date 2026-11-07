@@ -2,6 +2,7 @@ import { TAGLINES } from '../src/tagline'
 import { expect, map, test, win } from './fixtures'
 
 // The page clock is fake: the specs move it, never wait on it.
+const ROADMAP = 'Roadmap: Large Course'
 const banner = (page: import('@playwright/test').Page) => page.getByTestId('sky-banner')
 
 test.beforeEach(async ({ page, errors }) => {
@@ -55,7 +56,7 @@ test('a click on a building under the plane still opens its window', async ({ pa
   expect(plane.y).toBeLessThan(cy)
   expect(plane.y + plane.height).toBeGreaterThan(cy)
   await page.mouse.click(cx, cy)
-  await expect(win(page, 'Course: Large Course')).toBeVisible()
+  await expect(win(page, ROADMAP)).toBeVisible()
 })
 
 test('a building can still take keyboard focus while the plane is up', async ({ page }) => {
@@ -81,7 +82,7 @@ test('a floating window stays above the plane: the plane flies under it', async 
   await page.goto('/')
   await expect(map(page)).toBeVisible()
   await page.getByRole('button', { name: 'Course: Large Course', exact: true }).click()
-  const w = win(page, 'Course: Large Course')
+  const w = win(page, ROADMAP)
   await expect(w).toBeVisible()
   await page.clock.runFor(7000)
   await expect(banner(page)).toBeAttached()

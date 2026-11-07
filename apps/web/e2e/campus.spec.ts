@@ -21,7 +21,7 @@ test('clicking a building flies to the course and lifts its roof', async ({ page
   await settled(page)
   await expect(crumbs(page)).toHaveText('Campus / AI Engineering / Large Course')
   await expect.poll(() => fadeOpacity(page, 'ai-engineering/large-course/roof')).toBeLessThan(0.05)
-  await expect(page.getByRole('button', { name: 'Lecture: Season 1, Large Course' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Roadmap: \d+ stops, \d+ done, Large Course$/ })).toBeVisible()
   await expect(page.getByRole('button', { name: "Teacher's desk: tests, Large Course" })).toBeVisible()
 })
 
@@ -30,19 +30,20 @@ test('the course button stays reachable after its roof lifts', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Course: Large Course', exact: true })).toBeAttached()
 })
 
-test('the classroom shows Season 1 until a season is picked in the Course window', async ({ page }) => {
+test('the classroom shows the Season 1 test until a season is picked in the Roadmap window, and the bookmarked folders on the desk', async ({ page }) => {
   await visit(page, 'Course: Large Course')
-  await expect(page.getByRole('button', { name: 'Lecture: Season 1, Large Course' })).toBeAttached()
-  await expect(page.getByRole('button', { name: 'Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course' })).toBeAttached()
+  await expect(page.getByRole('button', { name: /^Roadmap: \d+ stops, \d+ done, Large Course$/ })).toBeAttached()
+  await expect(page.getByRole('button', { name: 'Season test: Season 1, Large Course', exact: true })).toBeAttached()
+  await expect(page.getByRole('button', { name: 'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked' })).toBeAttached()
   await expect(page.getByRole('group', { name: 'Seasons remote' })).toHaveCount(0)
 })
 
 test('a click on a desk folder flies to it, and the sample campus stays put: it has no episode pages', async ({ page }) => {
   await visit(page, 'Course: Large Course')
-  await page.getByRole('button', { name: 'Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course', exact: true }).click()
+  await page.getByRole('button', { name: 'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked', exact: true }).click()
   await settled(page)
   await expect(map(page)).toHaveAttribute('data-focus', 'ai-engineering/large-course/desks/s1/s1-e4/sheet')
-  await expect(crumbs(page)).toHaveText('Campus / AI Engineering / Large Course / Desks / S1 E4')
+  await expect(crumbs(page)).toHaveText('Campus / AI Engineering / Large Course / Your desk / S1 E4')
   await expect(page).toHaveURL(/\/demo$/)
 })
 

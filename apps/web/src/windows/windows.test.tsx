@@ -74,9 +74,9 @@ describe('addresses', () => {
     expect(await dialog('Notes with the TA')).toBeInTheDocument()
   })
 
-  it('/course/:school/:course opens that course in the Course window', async () => {
+  it('/course/:school/:course opens that course in the Roadmap window', async () => {
     boot('/course/ai-engineering/large-course')
-    const w = await dialog('Course: Large Course')
+    const w = await dialog('Roadmap: Large Course')
     expect(within(w).getByRole('heading', { name: 'Large Course' })).toBeInTheDocument()
   })
 
@@ -104,7 +104,7 @@ describe('addresses', () => {
 
   it('unknown courses say so instead of crashing', async () => {
     boot('/course/nope/nothing')
-    const w = await dialog('Course')
+    const w = await dialog('Roadmap')
     expect(await within(w).findByText(/not on the menu/i)).toBeInTheDocument()
   })
 })
@@ -392,7 +392,7 @@ describe('the campus amenities', () => {
     await dialog('Library')
     first.unmount()
     boot('/course/ai-engineering/large-course/')
-    await dialog('Course: Large Course')
+    await dialog('Roadmap: Large Course')
   })
 
   it('an unknown place is the not found page, with no window', async () => {
