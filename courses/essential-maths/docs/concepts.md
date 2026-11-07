@@ -222,7 +222,7 @@ a concept deliberately dropped from episode 4.5.
 | `a-a-test` | 7.6 | An experiment in which both groups get the same experience, run to check that the system reports a significant difference only about as often as `alpha` predicts. | `randomised-controlled-experiment`, `significance-level` |
 | `sample-ratio-mismatch` | 7.6 | An observed split of units between groups that differs from the designed split by more than chance allows, which signals a bug in assignment or logging. | `randomised-controlled-experiment`, `p-value` |
 | `confusion-matrix` | 7.7 | A table counting a classifier's predictions against the truth: true positives, false positives, false negatives and true negatives. | - |
-| `precision` | 7.7 | Of the items flagged positive, the fraction that are truly positive: `TP / (TP + FP)`. | `confusion-matrix` |
+| `precision` | 7.7 | Of the items flagged positive, the fraction that are truly positive: `TP / (TP + FP)`. | `confusion-matrix`, `conditional-probability`, `base-rate` |
 | `recall` | 7.7 | Of the truly positive items, the fraction flagged: `TP / (TP + FN)`. | `confusion-matrix` |
 | `f1-score` | 7.7 | The harmonic mean of precision and recall: `2PR / (P + R)`. | `precision`, `recall` |
 | `decision-threshold` | 7.7 | The score above which an item is flagged positive; raising it never raises recall and usually raises precision. | `precision`, `recall` |

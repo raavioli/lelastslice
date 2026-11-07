@@ -173,7 +173,7 @@ The 158 seed files are generated from
 definition as `description`, the Needs column as `needs` relations, the
 episode column as the `episodes` entry, a body that says it is a placeholder
 plus the same definition, no citations, trust `unverified`. A test pins the
-seed to that file (158 concepts, 286 links, no cycles). No mathematical
+seed to that file (158 concepts, 288 links, no cycles). No mathematical
 content was written.
 
 ## Tables
