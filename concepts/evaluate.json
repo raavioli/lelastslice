@@ -1,0 +1,702 @@
+[
+  {
+    "question": "Chain rule",
+    "expectSeed": "calculus/chain-rule"
+  },
+  {
+    "question": "Derivative",
+    "expectSeed": "calculus/derivative"
+  },
+  {
+    "question": "Differentiation rules",
+    "expectSeed": "calculus/differentiation-rules"
+  },
+  {
+    "question": "Gradient",
+    "expectSeed": "calculus/gradient"
+  },
+  {
+    "question": "Integral",
+    "expectSeed": "calculus/integral"
+  },
+  {
+    "question": "Jacobian",
+    "expectSeed": "calculus/jacobian"
+  },
+  {
+    "question": "Limit",
+    "expectSeed": "calculus/limit"
+  },
+  {
+    "question": "Linear approximation",
+    "expectSeed": "calculus/linear-approximation"
+  },
+  {
+    "question": "Partial derivative",
+    "expectSeed": "calculus/partial-derivative"
+  },
+  {
+    "question": "Backpropagation",
+    "expectSeed": "deep-learning/backpropagation"
+  },
+  {
+    "question": "Computational graph",
+    "expectSeed": "deep-learning/computational-graph"
+  },
+  {
+    "question": "Rotary position embedding",
+    "expectSeed": "deep-learning/rotary-position-embedding"
+  },
+  {
+    "question": "Vanishing and exploding gradients",
+    "expectSeed": "deep-learning/vanishing-and-exploding-gradients"
+  },
+  {
+    "question": "Confusion matrix",
+    "expectSeed": "evaluation/confusion-matrix"
+  },
+  {
+    "question": "Decision threshold",
+    "expectSeed": "evaluation/decision-threshold"
+  },
+  {
+    "question": "F1 score",
+    "expectSeed": "evaluation/f1-score"
+  },
+  {
+    "question": "Precision",
+    "expectSeed": "evaluation/precision"
+  },
+  {
+    "question": "Recall",
+    "expectSeed": "evaluation/recall"
+  },
+  {
+    "question": "Recall at k",
+    "expectSeed": "evaluation/recall-at-k"
+  },
+  {
+    "question": "A/A test",
+    "expectSeed": "experiments-and-causality/a-a-test"
+  },
+  {
+    "question": "Average treatment effect",
+    "expectSeed": "experiments-and-causality/average-treatment-effect"
+  },
+  {
+    "question": "Multiple comparisons",
+    "expectSeed": "experiments-and-causality/multiple-comparisons"
+  },
+  {
+    "question": "Null hypothesis",
+    "expectSeed": "experiments-and-causality/null-hypothesis"
+  },
+  {
+    "question": "P value",
+    "expectSeed": "experiments-and-causality/p-value"
+  },
+  {
+    "question": "Paired comparison",
+    "expectSeed": "experiments-and-causality/paired-comparison"
+  },
+  {
+    "question": "Peeking",
+    "expectSeed": "experiments-and-causality/peeking"
+  },
+  {
+    "question": "Randomisation unit",
+    "expectSeed": "experiments-and-causality/randomisation-unit"
+  },
+  {
+    "question": "Randomised controlled experiment",
+    "expectSeed": "experiments-and-causality/randomised-controlled-experiment"
+  },
+  {
+    "question": "Sample ratio mismatch",
+    "expectSeed": "experiments-and-causality/sample-ratio-mismatch"
+  },
+  {
+    "question": "Sample size planning",
+    "expectSeed": "experiments-and-causality/sample-size-planning"
+  },
+  {
+    "question": "Significance level",
+    "expectSeed": "experiments-and-causality/significance-level"
+  },
+  {
+    "question": "Statistical power",
+    "expectSeed": "experiments-and-causality/statistical-power"
+  },
+  {
+    "question": "Type I and type II errors",
+    "expectSeed": "experiments-and-causality/type-i-and-type-ii-errors"
+  },
+  {
+    "question": "Exponential function",
+    "expectSeed": "foundations/exponential-function"
+  },
+  {
+    "question": "Function",
+    "expectSeed": "foundations/function"
+  },
+  {
+    "question": "Function composition",
+    "expectSeed": "foundations/function-composition"
+  },
+  {
+    "question": "Log of product",
+    "expectSeed": "foundations/log-of-product"
+  },
+  {
+    "question": "Logarithm",
+    "expectSeed": "foundations/logarithm"
+  },
+  {
+    "question": "Product notation",
+    "expectSeed": "foundations/product-notation"
+  },
+  {
+    "question": "Sine and cosine",
+    "expectSeed": "foundations/sine-and-cosine"
+  },
+  {
+    "question": "Summation notation",
+    "expectSeed": "foundations/summation-notation"
+  },
+  {
+    "question": "Bits and nats",
+    "expectSeed": "information-theory/bits-and-nats"
+  },
+  {
+    "question": "Cross entropy",
+    "expectSeed": "information-theory/cross-entropy"
+  },
+  {
+    "question": "Entropy",
+    "expectSeed": "information-theory/entropy"
+  },
+  {
+    "question": "Forward and reverse KL",
+    "expectSeed": "information-theory/forward-and-reverse-kl"
+  },
+  {
+    "question": "KL divergence",
+    "expectSeed": "information-theory/kl-divergence"
+  },
+  {
+    "question": "Perplexity",
+    "expectSeed": "information-theory/perplexity"
+  },
+  {
+    "question": "Surprisal",
+    "expectSeed": "information-theory/surprisal"
+  },
+  {
+    "question": "Autoregressive model",
+    "expectSeed": "language-models/autoregressive-model"
+  },
+  {
+    "question": "Greedy decoding",
+    "expectSeed": "language-models/greedy-decoding"
+  },
+  {
+    "question": "Logit",
+    "expectSeed": "language-models/logit"
+  },
+  {
+    "question": "Softmax",
+    "expectSeed": "language-models/softmax"
+  },
+  {
+    "question": "Softmax temperature",
+    "expectSeed": "language-models/softmax-temperature"
+  },
+  {
+    "question": "Top-k sampling",
+    "expectSeed": "language-models/top-k-sampling"
+  },
+  {
+    "question": "Top-p sampling",
+    "expectSeed": "language-models/top-p-sampling"
+  },
+  {
+    "question": "Cosine similarity",
+    "expectSeed": "linear-algebra/cosine-similarity"
+  },
+  {
+    "question": "Dot product",
+    "expectSeed": "linear-algebra/dot-product"
+  },
+  {
+    "question": "Eigenvector",
+    "expectSeed": "linear-algebra/eigenvector"
+  },
+  {
+    "question": "Linear combination",
+    "expectSeed": "linear-algebra/linear-combination"
+  },
+  {
+    "question": "Linear independence",
+    "expectSeed": "linear-algebra/linear-independence"
+  },
+  {
+    "question": "Linear map",
+    "expectSeed": "linear-algebra/linear-map"
+  },
+  {
+    "question": "Low rank factorisation",
+    "expectSeed": "linear-algebra/low-rank-factorisation"
+  },
+  {
+    "question": "Matrix",
+    "expectSeed": "linear-algebra/matrix"
+  },
+  {
+    "question": "Matrix multiplication",
+    "expectSeed": "linear-algebra/matrix-multiplication"
+  },
+  {
+    "question": "Matrix rank",
+    "expectSeed": "linear-algebra/matrix-rank"
+  },
+  {
+    "question": "Matrix vector product",
+    "expectSeed": "linear-algebra/matrix-vector-product"
+  },
+  {
+    "question": "Orthogonal matrix",
+    "expectSeed": "linear-algebra/orthogonal-matrix"
+  },
+  {
+    "question": "Orthogonal vectors",
+    "expectSeed": "linear-algebra/orthogonal-vectors"
+  },
+  {
+    "question": "Principal component analysis",
+    "expectSeed": "linear-algebra/principal-component-analysis"
+  },
+  {
+    "question": "Rotation matrix",
+    "expectSeed": "linear-algebra/rotation-matrix"
+  },
+  {
+    "question": "Singular value decomposition",
+    "expectSeed": "linear-algebra/singular-value-decomposition"
+  },
+  {
+    "question": "Tensor",
+    "expectSeed": "linear-algebra/tensor"
+  },
+  {
+    "question": "Transpose",
+    "expectSeed": "linear-algebra/transpose"
+  },
+  {
+    "question": "Truncated svd",
+    "expectSeed": "linear-algebra/truncated-svd"
+  },
+  {
+    "question": "Unit vector",
+    "expectSeed": "linear-algebra/unit-vector"
+  },
+  {
+    "question": "Vector",
+    "expectSeed": "linear-algebra/vector"
+  },
+  {
+    "question": "Vector norm",
+    "expectSeed": "linear-algebra/vector-norm"
+  },
+  {
+    "question": "Bias variance tradeoff",
+    "expectSeed": "machine-learning/bias-variance-tradeoff"
+  },
+  {
+    "question": "Binary cross entropy",
+    "expectSeed": "machine-learning/binary-cross-entropy"
+  },
+  {
+    "question": "Generalisation",
+    "expectSeed": "machine-learning/generalisation"
+  },
+  {
+    "question": "Least squares",
+    "expectSeed": "machine-learning/least-squares"
+  },
+  {
+    "question": "Linear regression",
+    "expectSeed": "machine-learning/linear-regression"
+  },
+  {
+    "question": "Logistic regression",
+    "expectSeed": "machine-learning/logistic-regression"
+  },
+  {
+    "question": "Mean squared error",
+    "expectSeed": "machine-learning/mean-squared-error"
+  },
+  {
+    "question": "Overfitting",
+    "expectSeed": "machine-learning/overfitting"
+  },
+  {
+    "question": "Regularisation",
+    "expectSeed": "machine-learning/regularisation"
+  },
+  {
+    "question": "Sigmoid function",
+    "expectSeed": "machine-learning/sigmoid-function"
+  },
+  {
+    "question": "Train validation test split",
+    "expectSeed": "machine-learning/train-validation-test-split"
+  },
+  {
+    "question": "Floating point number",
+    "expectSeed": "numerics/floating-point-number"
+  },
+  {
+    "question": "Log sum exp",
+    "expectSeed": "numerics/log-sum-exp"
+  },
+  {
+    "question": "Low precision format",
+    "expectSeed": "numerics/low-precision-format"
+  },
+  {
+    "question": "Machine epsilon",
+    "expectSeed": "numerics/machine-epsilon"
+  },
+  {
+    "question": "Overflow and underflow",
+    "expectSeed": "numerics/overflow-and-underflow"
+  },
+  {
+    "question": "Quantization",
+    "expectSeed": "numerics/quantization"
+  },
+  {
+    "question": "Rounding error",
+    "expectSeed": "numerics/rounding-error"
+  },
+  {
+    "question": "Adam",
+    "expectSeed": "optimisation/adam"
+  },
+  {
+    "question": "Convex function",
+    "expectSeed": "optimisation/convex-function"
+  },
+  {
+    "question": "Empirical risk",
+    "expectSeed": "optimisation/empirical-risk"
+  },
+  {
+    "question": "Exponential moving average",
+    "expectSeed": "optimisation/exponential-moving-average"
+  },
+  {
+    "question": "Gradient descent",
+    "expectSeed": "optimisation/gradient-descent"
+  },
+  {
+    "question": "Learning rate",
+    "expectSeed": "optimisation/learning-rate"
+  },
+  {
+    "question": "Learning rate schedule",
+    "expectSeed": "optimisation/learning-rate-schedule"
+  },
+  {
+    "question": "Local minimum",
+    "expectSeed": "optimisation/local-minimum"
+  },
+  {
+    "question": "Loss function",
+    "expectSeed": "optimisation/loss-function"
+  },
+  {
+    "question": "Minibatch",
+    "expectSeed": "optimisation/minibatch"
+  },
+  {
+    "question": "Momentum",
+    "expectSeed": "optimisation/momentum"
+  },
+  {
+    "question": "Stochastic gradient descent",
+    "expectSeed": "optimisation/stochastic-gradient-descent"
+  },
+  {
+    "question": "Base rate",
+    "expectSeed": "probability/base-rate"
+  },
+  {
+    "question": "Bayes rule",
+    "expectSeed": "probability/bayes-rule"
+  },
+  {
+    "question": "Chain rule of probability",
+    "expectSeed": "probability/chain-rule-of-probability"
+  },
+  {
+    "question": "Complement rule",
+    "expectSeed": "probability/complement-rule"
+  },
+  {
+    "question": "Conditional probability",
+    "expectSeed": "probability/conditional-probability"
+  },
+  {
+    "question": "Independence",
+    "expectSeed": "probability/independence"
+  },
+  {
+    "question": "Law of total probability",
+    "expectSeed": "probability/law-of-total-probability"
+  },
+  {
+    "question": "Probability",
+    "expectSeed": "probability/probability"
+  },
+  {
+    "question": "Sample space and event",
+    "expectSeed": "probability/sample-space-and-event"
+  },
+  {
+    "question": "Bernoulli distribution",
+    "expectSeed": "random-variables/bernoulli-distribution"
+  },
+  {
+    "question": "Categorical distribution",
+    "expectSeed": "random-variables/categorical-distribution"
+  },
+  {
+    "question": "Conditional distribution",
+    "expectSeed": "random-variables/conditional-distribution"
+  },
+  {
+    "question": "Correlation",
+    "expectSeed": "random-variables/correlation"
+  },
+  {
+    "question": "Covariance",
+    "expectSeed": "random-variables/covariance"
+  },
+  {
+    "question": "Covariance matrix",
+    "expectSeed": "random-variables/covariance-matrix"
+  },
+  {
+    "question": "Expectation",
+    "expectSeed": "random-variables/expectation"
+  },
+  {
+    "question": "Gaussian distribution",
+    "expectSeed": "random-variables/gaussian-distribution"
+  },
+  {
+    "question": "Independent random variables",
+    "expectSeed": "random-variables/independent-random-variables"
+  },
+  {
+    "question": "Joint distribution",
+    "expectSeed": "random-variables/joint-distribution"
+  },
+  {
+    "question": "Linearity of expectation",
+    "expectSeed": "random-variables/linearity-of-expectation"
+  },
+  {
+    "question": "Marginal distribution",
+    "expectSeed": "random-variables/marginal-distribution"
+  },
+  {
+    "question": "Probability density function",
+    "expectSeed": "random-variables/probability-density-function"
+  },
+  {
+    "question": "Probability mass function",
+    "expectSeed": "random-variables/probability-mass-function"
+  },
+  {
+    "question": "Random variable",
+    "expectSeed": "random-variables/random-variable"
+  },
+  {
+    "question": "Standard deviation",
+    "expectSeed": "random-variables/standard-deviation"
+  },
+  {
+    "question": "Variance",
+    "expectSeed": "random-variables/variance"
+  },
+  {
+    "question": "Variance of a sum",
+    "expectSeed": "random-variables/variance-of-a-sum"
+  },
+  {
+    "question": "Bootstrap",
+    "expectSeed": "statistics/bootstrap"
+  },
+  {
+    "question": "Bootstrap percentile interval",
+    "expectSeed": "statistics/bootstrap-percentile-interval"
+  },
+  {
+    "question": "Central limit theorem",
+    "expectSeed": "statistics/central-limit-theorem"
+  },
+  {
+    "question": "Confidence interval",
+    "expectSeed": "statistics/confidence-interval"
+  },
+  {
+    "question": "Empirical distribution",
+    "expectSeed": "statistics/empirical-distribution"
+  },
+  {
+    "question": "IID sample",
+    "expectSeed": "statistics/iid-sample"
+  },
+  {
+    "question": "Interval for a difference",
+    "expectSeed": "statistics/interval-for-a-difference"
+  },
+  {
+    "question": "Law of large numbers",
+    "expectSeed": "statistics/law-of-large-numbers"
+  },
+  {
+    "question": "Likelihood",
+    "expectSeed": "statistics/likelihood"
+  },
+  {
+    "question": "MAP estimation",
+    "expectSeed": "statistics/map-estimation"
+  },
+  {
+    "question": "Maximum likelihood estimation",
+    "expectSeed": "statistics/maximum-likelihood-estimation"
+  },
+  {
+    "question": "Median",
+    "expectSeed": "statistics/median"
+  },
+  {
+    "question": "Negative log likelihood",
+    "expectSeed": "statistics/negative-log-likelihood"
+  },
+  {
+    "question": "Normal approximation interval",
+    "expectSeed": "statistics/normal-approximation-interval"
+  },
+  {
+    "question": "Percentile",
+    "expectSeed": "statistics/percentile"
+  },
+  {
+    "question": "Point estimate",
+    "expectSeed": "statistics/point-estimate"
+  },
+  {
+    "question": "Prior and posterior",
+    "expectSeed": "statistics/prior-and-posterior"
+  },
+  {
+    "question": "Resampling with replacement",
+    "expectSeed": "statistics/resampling-with-replacement"
+  },
+  {
+    "question": "Sample mean",
+    "expectSeed": "statistics/sample-mean"
+  },
+  {
+    "question": "Sample variance",
+    "expectSeed": "statistics/sample-variance"
+  },
+  {
+    "question": "Sampling distribution",
+    "expectSeed": "statistics/sampling-distribution"
+  },
+  {
+    "question": "Standard error",
+    "expectSeed": "statistics/standard-error"
+  },
+  {
+    "question": "Tail latency",
+    "expectSeed": "statistics/tail-latency"
+  },
+  {
+    "question": "Wilson interval",
+    "expectSeed": "statistics/wilson-interval"
+  },
+  {
+    "question": "Why does taking the log turn a product into a sum?",
+    "expectSeed": "foundations/log-of-product"
+  },
+  {
+    "question": "How do I write the sum of a long list of terms compactly with sigma?",
+    "expectSeed": "foundations/summation-notation"
+  },
+  {
+    "question": "What is a rule that gives exactly one output for each input?",
+    "expectSeed": "foundations/function"
+  },
+  {
+    "question": "How do the sine and cosine of an angle come from the unit circle?",
+    "expectSeed": "foundations/sine-and-cosine"
+  },
+  {
+    "question": "How does a computer store real numbers with a sign, exponent and mantissa?",
+    "expectSeed": "numerics/floating-point-number"
+  },
+  {
+    "question": "Why is 0.1 + 0.2 not exactly 0.3 in a computer?",
+    "expectSeed": "numerics/rounding-error"
+  },
+  {
+    "question": "What happens when a result is too large to represent and becomes infinity?",
+    "expectSeed": "numerics/overflow-and-underflow"
+  },
+  {
+    "question": "What are bfloat16 and fp16 used for in training?",
+    "expectSeed": "numerics/low-precision-format"
+  },
+  {
+    "question": "How do you map float weights to 8 bit integers to save memory?",
+    "expectSeed": "numerics/quantization"
+  },
+  {
+    "question": "How alike are two embeddings judged by the angle between them?",
+    "expectSeed": "linear-algebra/cosine-similarity"
+  },
+  {
+    "question": "What is a weighted sum of several vectors?",
+    "expectSeed": "linear-algebra/linear-combination"
+  },
+  {
+    "question": "What is an ordered list of numbers called in linear algebra?",
+    "expectSeed": "linear-algebra/vector"
+  },
+  {
+    "question": "What is a Fourier transform?",
+    "expectNoMatch": true
+  },
+  {
+    "question": "How do I solve a quadratic equation?",
+    "expectNoMatch": true
+  },
+  {
+    "question": "Is 97 a prime number?",
+    "expectNoMatch": true
+  },
+  {
+    "question": "How does a convolutional neural network detect edges?",
+    "expectNoMatch": true
+  },
+  {
+    "question": "What is a Markov chain?",
+    "expectNoMatch": true
+  }
+]

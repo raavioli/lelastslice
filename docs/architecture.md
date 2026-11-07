@@ -67,10 +67,10 @@ pass the validator in `packages/course-format`.
   1; when version 2 arrives, the server must keep loading version 1.
 
 The studio is the only writer of course packages: it drafts from the ticket
-on Opus, runs the fact checks and the comprehension gate, and renders the
-formats. A practice test question fails the check if its answer is not
-backed by a ticket fact, or if a fresh model given only the lectures cannot
-answer it.
+(the story on Fable, the maths on Opus), runs the fact checks and the
+comprehension gate, and renders the formats. A practice test question
+fails the check if its answer is not backed by a ticket fact, or if a
+fresh model given only the lectures cannot answer it.
 
 ## Front end
 
@@ -189,15 +189,34 @@ Spec: [specs/knowledge-graph.md](specs/knowledge-graph.md). Tables in
   `m20261105_000004_knowledge_graph`) are an index of the bundle, rebuilt
   by the indexer and never edited in the database.
 - Indexer: `lelastslice-server concepts index` rebuilds the tables in one
-  transaction; `concepts check` validates the bundle with no database;
-  `concepts reindex` writes the `index.md` file every folder needs.
+  transaction, then runs the evaluation cases as a gate; `concepts check`
+  validates the bundle, its `vocabulary.yaml` included, with no database;
+  `concepts reindex` writes the `index.md` file every folder needs. Lint,
+  evaluate, ingest, drift and rebuild candidates are commands too.
 - Search: `GET /api/concepts/search?q=...` is read only. Full text seeds
   plus exact title match, a 2 hop walk over links, weighted by trust tier
   and status, each result carrying its citations.
-- Embeddings are undecided: no model is chosen and pgvector is not added
-  (the stock `postgres:18` image lacks it). The `embedding` column is
-  `real[]` and empty, and a seam in the search code takes a scorer later.
-- Crates added: serde_yaml_ng 0.10 (MIT), for the frontmatter.
+- Context for a model: `context_for(question)` and `concepts query` run the
+  same pipeline under the OKF Graph Wiki gist's policy (predicate weights by
+  question intent, supersession, a confidence gate) and print fact lines
+  and cited prose inside a character budget. Audit against the gist:
+  [specs/knowledge-graph-gist-gaps.md](specs/knowledge-graph-gist-gaps.md).
+- Embeddings (founder decision, 2026-11-06): nomic-embed-text v1.5 through
+  Ollama by default, or any OpenAI compatible embeddings API, chosen by the
+  operator with `EMBEDDINGS` and friends (README, Configuration).
+  `concepts index` stores each concept's vector in the `real[]` column and
+  records the space that made it; questions are compared in Rust, with no
+  pgvector. Another configured model, or a provider that is down or slow,
+  leaves search on text alone and says so. The local stack runs Ollama
+  0.40.15 (MIT) and pulls the model once. Privacy: the default keeps
+  learners' questions on our hosts; a third party provider receives every
+  search question. Search is rate limited per client, question vectors are
+  cached, and provider calls are capped (spec, Embeddings).
+- Crates added: none for embeddings (the HTTP client is the reqwest 0.12
+  that openidconnect already brings, MIT OR Apache-2.0); serde_yaml_ng 0.10
+  (MIT), for the frontmatter; yaml-rust2
+  0.13 (MIT OR Apache-2.0), whose event parser tells a quoted scalar from a
+  plain one, for the unquoted date check.
 
 ## Shipping
 

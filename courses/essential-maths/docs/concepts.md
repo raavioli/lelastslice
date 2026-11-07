@@ -35,6 +35,10 @@ id was reported as unknown. A second script confirmed that every episode's
 concept and prerequisite lists in outline.md match this file, and it flagged
 a concept deliberately dropped from episode 4.5.
 
+On 2026-11-07 `precision` (7.7) gained two prerequisites from season 4,
+`conditional-probability` and `base-rate`, which makes 288 links. Both sit
+in earlier episodes, and the seed test's cycle check still passes.
+
 ## Season 1: The Pantry Scales
 
 | id | Episode | Definition | Needs |

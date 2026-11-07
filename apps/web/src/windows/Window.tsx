@@ -14,7 +14,7 @@ const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRigh
 
 type Drag = { kind: 'move' | Edge; start: Rect; x: number; y: number }
 
-export function Window({ id, title, children }: { id: WinId; title?: string; children: ReactNode }) {
+export function Window({ id, title, describedBy, children }: { id: WinId; title?: string; describedBy?: string; children: ReactNode }) {
   const w = useWindows()
   const win = w.state.wins[id]
   const name = title ?? TITLES[id]
@@ -92,7 +92,7 @@ export function Window({ id, title, children }: { id: WinId; title?: string; chi
       role="dialog"
       aria-modal="false"
       aria-labelledby={`title-${id}`}
-      aria-describedby={hint}
+      aria-describedby={describedBy ? `${hint} ${describedBy}` : hint}
       tabIndex={-1}
       hidden={hidden}
       className={`win win-${id}${isFront ? ' win-front' : ''}${fixed ? ' win-fixed' : ''}`}
@@ -120,7 +120,7 @@ export function Window({ id, title, children }: { id: WinId; title?: string; chi
           </div>
         </div>
         <p id={hint} className="sr-only">
-          Alt with the arrow keys moves this window. Alt and Shift with the arrow keys resizes it. F6 switches between windows. Escape closes the front window.
+          Alt with the arrow keys moves this window. Alt and Shift with the arrow keys resizes it. F6 switches between windows. Escape closes the front window; while a desk folder tooltip shows, the first Escape only dismisses it.
         </p>
         <div className="win-body">{children}</div>
       </Paper>

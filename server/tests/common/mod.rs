@@ -97,6 +97,17 @@ impl Drop for TestDb {
     }
 }
 
+/// The vocabulary of every test concept bundle: the one type and the
+/// predicates the tests use, `needs` with its inverse `needed_by`.
+pub(crate) const TEST_VOCABULARY: &str = "types:\n  Concept: An idea.\npredicates:\n  needs:\n    meaning: Needs it first.\n    inverse: needed_by\n    weights: { general: 1.0, usage: 0.4 }\n  needed_by:\n    meaning: Is needed by it.\n    inverse: needs\n    weights: { general: 0.6, usage: 1.0 }\n  uses:\n    meaning: Uses it.\n    weights: { general: 1.0 }\n";
+
+/// An empty concept bundle folder holding only the test vocabulary.
+pub(crate) fn bundle_dir() -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("vocabulary.yaml"), TEST_VOCABULARY).unwrap();
+    dir
+}
+
 // ---------------------------------------------------------------------------
 // The HTTP side: the app with a test configuration, a mailer that keeps what
 // it sends, and a client that keeps cookies like a browser.
@@ -166,7 +177,7 @@ pub(crate) fn test_config() -> AuthConfig {
     AuthConfig {
         site_origin: url::Url::parse(ORIGIN).unwrap(),
         cookie_secure: true,
-        trust_forwarded_for: false,
+        trusted_proxies: Vec::new(),
         google: None,
         apple: None,
     }
@@ -188,6 +199,23 @@ pub(crate) struct Harness {
 impl Harness {
     pub(crate) async fn new() -> Self {
         Self::with_config(test_config()).await
+    }
+
+    /// The app over `db`, with `embeddings` scoring concept search.
+    pub(crate) async fn with_embeddings(
+        db: TestDb,
+        embeddings: Arc<dyn lelastslice_server::concepts::retrieve::EmbeddingScorer>,
+    ) -> Self {
+        let mailer = Arc::new(MemoryMailer::default());
+        let dyn_mailer: Arc<dyn Mailer> = mailer.clone();
+        let router = lelastslice_server::app_with_content_and_embeddings(
+            db.conn.clone(),
+            Auth::new(test_config(), Some(dyn_mailer)).unwrap(),
+            lelastslice_server::payments::Payments::default(),
+            lelastslice_server::content::Content::default(),
+            embeddings,
+        );
+        Self { db, mailer, router }
     }
 
     pub(crate) async fn with_config(config: AuthConfig) -> Self {

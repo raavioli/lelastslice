@@ -6,10 +6,15 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use super::vocabulary::{VOCABULARY_FILE, Vocabulary, read_vocabulary};
+
 /// The trust tiers the `trust_tier` table is seeded with.
 pub const TRUST_TIERS: [&str; 3] = ["human-reviewed", "machine-confirmed", "unverified"];
 /// The statuses the `concept.status` check allows.
 pub const STATUSES: [&str; 3] = ["current", "stale", "superseded"];
+
+/// The folder at the bundle root that holds mirrored sources, not concepts.
+pub const REFERENCES_DIR: &str = "references";
 
 /// How `write_indexes` wraps a description under its link.
 const INDEX_WIDTH: usize = 80;
@@ -23,6 +28,19 @@ pub struct Relation {
     /// bare slug the bundle has not resolved (yet, or ever).
     pub to_id: String,
     /// True while `to_id` is a bare slug rather than a resolved concept id.
+    pub by_slug: bool,
+    /// The quoted ISO date the fact holds from (gist 4.3; never `on`).
+    pub date: Option<String>,
+    /// The number of the citation in this file the fact comes from.
+    pub source: Option<i32>,
+}
+
+/// A reference to another concept: an id, or a bare slug not resolved yet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ref {
+    /// A concept id, or a bare slug while `by_slug` is true.
+    pub id: String,
+    /// True while `id` is a bare slug.
     pub by_slug: bool,
 }
 
@@ -80,6 +98,27 @@ pub struct Concept {
     pub citations: Vec<Citation>,
     /// Lower case hex SHA 256 of the whole file.
     pub content_hash: String,
+    /// Frontmatter `tags`: lower case words, searched with the title.
+    pub tags: Vec<String>,
+    /// Who or what wrote the current content, and when (OKF 5.2).
+    pub generated: Option<Stamp>,
+    /// Who checked it, and when; decides which trust tiers are allowed.
+    pub verified: Option<Stamp>,
+    /// The quoted ISO date from which the concept counts as stale (OKF 5.5).
+    pub stale_after: Option<String>,
+    /// The date the successor replaced it, for a superseded concept (gist 7.7).
+    pub superseded_at: Option<String>,
+    /// The concepts this one replaces (gist 7.7), resolved like relations.
+    pub supersedes: Vec<Ref>,
+}
+
+/// An actor and a time, as in OKF's `generated` and `verified`.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct Stamp {
+    /// The actor: `human:<name>` for a person, anything else for a program.
+    pub by: String,
+    /// An ISO 8601 date or date and time, quoted in the file.
+    pub at: String,
 }
 
 impl Concept {
@@ -122,12 +161,22 @@ struct Front {
     relations: Vec<RawRelation>,
     #[serde(default)]
     episodes: Vec<RawEpisode>,
+    #[serde(default)]
+    tags: Vec<serde_yaml_ng::Value>,
+    generated: Option<serde_yaml_ng::Value>,
+    verified: Option<serde_yaml_ng::Value>,
+    stale_after: Option<String>,
+    superseded_at: Option<String>,
+    #[serde(default)]
+    supersedes: Vec<String>,
 }
 
 #[derive(serde::Deserialize)]
 struct RawRelation {
     predicate: String,
     object: String,
+    date: Option<String>,
+    source: Option<i32>,
 }
 
 #[derive(serde::Deserialize)]
@@ -213,6 +262,145 @@ fn hex_sha256(text: &str) -> String {
         .collect()
 }
 
+/// Keys a YAML 1.1 reader takes for booleans (gist 10.1, the "Norway
+/// problem"): `on: x` there is the key `true`. Refused at any depth.
+const BOOLEAN_WORDS: [&str; 6] = ["on", "off", "yes", "no", "y", "n"];
+
+fn boolean_keys(value: &serde_yaml_ng::Value, out: &mut Vec<String>) {
+    use serde_yaml_ng::Value;
+    match value {
+        Value::Mapping(map) => {
+            for (k, v) in map {
+                match k {
+                    Value::String(s) if BOOLEAN_WORDS.contains(&s.to_lowercase().as_str()) => {
+                        out.push(format!(
+                            "`{s}` is a boolean to a YAML 1.1 reader and is never a key; use `date` for a date"
+                        ));
+                    }
+                    Value::Bool(b) => {
+                        out.push(format!("the key `{b}` is a boolean; a key must be a word"));
+                    }
+                    _ => {}
+                }
+                boolean_keys(v, out);
+            }
+        }
+        Value::Sequence(items) => items.iter().for_each(|v| boolean_keys(v, out)),
+        Value::Tagged(t) => boolean_keys(&t.value, out),
+        _ => {}
+    }
+}
+
+/// Whether `s` starts with an ISO date, `dddd-dd-dd`.
+fn starts_with_date(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() >= 10
+        && b.iter().take(10).enumerate().all(|(i, c)| match i {
+            4 | 7 => *c == b'-',
+            _ => c.is_ascii_digit(),
+        })
+}
+
+/// Whether a plain scalar is wholly a date or a date and time, as a YAML 1.1
+/// reader would type it: `2026-08-09`, `2026-08-09T10:00:00Z` or
+/// `2026-08-09 10:00:00`.
+fn looks_like_date(v: &str) -> bool {
+    starts_with_date(v)
+        && match v.get(10..) {
+            Some("") => true,
+            Some(rest) => {
+                rest.starts_with(['T', 't', ' ']) && rest.contains(':') && !rest.contains(',')
+            }
+            None => false,
+        }
+}
+
+/// Collects the plain, untagged scalars that are wholly a date.
+#[derive(Default)]
+struct DateScalars(Vec<String>);
+
+impl yaml_rust2::parser::EventReceiver for DateScalars {
+    fn on_event(&mut self, ev: yaml_rust2::parser::Event) {
+        use yaml_rust2::parser::Event;
+        use yaml_rust2::scanner::TScalarStyle;
+        if let Event::Scalar(value, TScalarStyle::Plain, _, tag) = ev {
+            // An explicit `!!str` tag makes it a string for every reader.
+            let string_tag = tag.is_some_and(|t| t.suffix == "str");
+            if !string_tag && looks_like_date(&value) {
+                self.0.push(value);
+            }
+        }
+    }
+}
+
+/// Unquoted date literals in frontmatter text (gist 10.2): every plain
+/// scalar, key or value, that is wholly a date, found by a YAML parser so
+/// block scalars, quotes, anchors and flow collections are read as YAML
+/// reads them. Text the parser refuses is reported elsewhere.
+fn unquoted_dates(front: &str) -> Vec<String> {
+    let mut found = DateScalars::default();
+    let mut parser = yaml_rust2::parser::Parser::new_from_str(front);
+    if parser.load(&mut found, false).is_err() {
+        return Vec::new();
+    }
+    found
+        .0
+        .into_iter()
+        .map(|token| {
+            format!(
+                "the date {token} must be quoted (\"{token}\"), or a reader may parse it as a date object"
+            )
+        })
+        .collect()
+}
+
+/// Whether `s` is an ISO 8601 date (`2026-11-06`) or an RFC 3339 date and
+/// time (`2026-11-06T10:00:00Z`).
+pub fn is_iso_date(s: &str) -> bool {
+    if s.len() == 10 {
+        chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok()
+    } else {
+        chrono::DateTime::parse_from_rfc3339(s).is_ok()
+    }
+}
+
+/// A `generated` or `verified` value: `{ by, at }`, both non empty, `at` ISO.
+fn parse_stamp(
+    field: &str,
+    value: &serde_yaml_ng::Value,
+    problems: &mut Vec<String>,
+) -> Option<Stamp> {
+    let get = |k: &str| {
+        value
+            .get(k)
+            .and_then(serde_yaml_ng::Value::as_str)
+            .map(str::trim)
+    };
+    match (get("by"), get("at")) {
+        (Some(by), Some(at)) if !by.is_empty() && is_iso_date(at) => Some(Stamp {
+            by: by.to_owned(),
+            at: at.to_owned(),
+        }),
+        _ => {
+            problems.push(format!(
+                "`{field}` must be {{ by: \"<actor>\", at: \"<ISO date>\" }}, both quoted strings"
+            ));
+            None
+        }
+    }
+}
+
+/// The trust tier a `verified` stamp allows (OKF 5.3, gist 4.2): none means
+/// unverified, a `human:` actor means human reviewed, any other actor means
+/// machine confirmed.
+fn tier_for(verified: Option<&Stamp>) -> &'static str {
+    match verified {
+        None => "unverified",
+        Some(v) if v.by.starts_with("human:") => "human-reviewed",
+        Some(_) => "machine-confirmed",
+    }
+}
+
 /// Parse one concept file. `id` is the file path minus `.md`. Returns every
 /// problem found in the file, not just the first.
 ///
@@ -239,6 +427,8 @@ pub fn parse_concept(id: &str, text: &str) -> Result<Concept, Vec<String>> {
         return Err(vec![nul.to_owned()]);
     }
     let mut problems = Vec::new();
+    boolean_keys(&value, &mut problems);
+    problems.extend(unquoted_dates(front_text));
     if !id.split('/').all(is_slug) {
         problems.push(
             "the file path must be lower case words of letters, digits and hyphens".to_owned(),
@@ -327,8 +517,22 @@ pub fn parse_concept(id: &str, text: &str) -> Result<Concept, Vec<String>> {
                     predicate: r.predicate.trim().to_owned(),
                     to_id,
                     by_slug,
+                    date: r.date.as_deref().map(str::trim).map(str::to_owned),
+                    source: r.source,
                 };
-                if relations.contains(&rel) {
+                if let Some(d) = rel
+                    .date
+                    .as_deref()
+                    .filter(|d| !(d.len() == 10 && is_iso_date(d)))
+                {
+                    problems.push(format!(
+                        "relation {} {}: date `{d}` must be a quoted ISO date such as \"2019-03-01\"",
+                        rel.predicate, rel.to_id
+                    ));
+                }
+                if relations.iter().any(|x: &Relation| {
+                    x.predicate == rel.predicate && x.to_id == rel.to_id && x.by_slug == rel.by_slug
+                }) {
                     problems.push(format!(
                         "relation {} {} is listed twice",
                         rel.predicate, rel.to_id
@@ -362,7 +566,79 @@ pub fn parse_concept(id: &str, text: &str) -> Result<Concept, Vec<String>> {
         });
     }
 
+    let mut tags = Vec::new();
+    for t in &front.tags {
+        match t.as_str().map(str::trim) {
+            Some(tag) if is_slug(tag) => tags.push(tag.to_owned()),
+            _ => problems.push(format!(
+                "tag {} must be a lower case word of letters, digits and hyphens, quoted if it is a number",
+                serde_yaml_ng::to_string(t).unwrap_or_default().trim()
+            )),
+        }
+    }
+    let generated = front
+        .generated
+        .as_ref()
+        .and_then(|v| parse_stamp("generated", v, &mut problems));
+    let verified = front
+        .verified
+        .as_ref()
+        .and_then(|v| parse_stamp("verified", v, &mut problems));
+    if front.verified.is_none() || verified.is_some() {
+        let allowed = tier_for(verified.as_ref());
+        if TRUST_TIERS.contains(&trust_tier.as_str()) && trust_tier != allowed {
+            problems.push(match &verified {
+                None => format!(
+                    "trust_tier `{trust_tier}` needs a `verified` stamp saying who checked it and when"
+                ),
+                Some(v) => format!(
+                    "trust_tier `{trust_tier}` does not match `verified` by `{}`, which allows `{allowed}`",
+                    v.by
+                ),
+            });
+        }
+    }
+
+    let iso_day = |field: &str, v: Option<String>, problems: &mut Vec<String>| {
+        let v = v.map(|d| d.trim().to_owned())?;
+        if v.len() == 10 && is_iso_date(&v) {
+            Some(v)
+        } else {
+            problems.push(format!(
+                "`{field}` `{v}` must be a quoted ISO date such as \"2027-01-01\""
+            ));
+            None
+        }
+    };
+    let stale_after = iso_day("stale_after", front.stale_after, &mut problems);
+    if front.superseded_at.is_some() && status != "superseded" {
+        problems.push("`superseded_at` is only for status superseded".to_owned());
+    }
+    let superseded_at = iso_day("superseded_at", front.superseded_at, &mut problems);
+    let mut supersedes = Vec::new();
+    for raw in &front.supersedes {
+        match reference(raw) {
+            None => problems.push(format!(
+                "supersedes `{raw}` must be a root path such as /calculus/jacobian.md or a slug"
+            )),
+            Some((target, by_slug)) if (by_slug && target == slug_of(id)) || target == id => {
+                problems.push("a concept cannot supersede itself".to_owned());
+            }
+            Some((id, by_slug)) => supersedes.push(Ref { id, by_slug }),
+        }
+    }
+
     let (body, citations) = split_citations(after, &mut problems);
+    for r in &relations {
+        if let Some(n) = r.source
+            && !citations.iter().any(|c| c.n == n)
+        {
+            problems.push(format!(
+                "relation {} {}: source [{n}] is not a number under # Citations",
+                r.predicate, r.to_id
+            ));
+        }
+    }
 
     if problems.is_empty() {
         Ok(Concept {
@@ -383,6 +659,12 @@ pub fn parse_concept(id: &str, text: &str) -> Result<Concept, Vec<String>> {
             body,
             citations,
             content_hash: hex_sha256(text),
+            tags,
+            generated,
+            verified,
+            stale_after,
+            superseded_at,
+            supersedes,
         })
     } else {
         Err(problems)
@@ -460,6 +742,11 @@ fn walk(dir: &Path, folder: &str, scan: &mut Scan) -> std::io::Result<()> {
             continue;
         }
         if kind.is_dir() {
+            // The root `references/` folder holds mirrored sources (gist 3,
+            // 7.6): files cited by concepts, never concepts themselves.
+            if folder.is_empty() && name == REFERENCES_DIR {
+                continue;
+            }
             walk(&path, &join(folder, &name), scan)?;
         } else if let Some(stem) = name.strip_suffix(".md") {
             if name == "index.md" || name == "log.md" {
@@ -540,6 +827,14 @@ fn load(scan: &Scan) -> (Vec<Concept>, Vec<String>, Vec<String>) {
                 r.by_slug = false;
             }
         }
+        for r in &mut c.supersedes {
+            if r.by_slug
+                && let Some(id) = unique.get(&r.id)
+            {
+                r.id = id.clone();
+                r.by_slug = false;
+            }
+        }
         if c.superseded_by_slug
             && let Some(target) = c.superseded_by.as_ref().and_then(|t| unique.get(t))
         {
@@ -616,7 +911,7 @@ fn supersede_cycles(concepts: &[Concept]) -> Vec<String> {
 /// reserved file has frontmatter, except the root index.md, which may carry
 /// `okf_version` and nothing else; an index links every concept and every
 /// subfolder it holds.
-fn check_reserved(dir: &Path, scan: &Scan) -> Vec<String> {
+fn check_reserved(dir: &Path, scan: &Scan, concepts: &[Concept]) -> Vec<String> {
     let mut problems = Vec::new();
     for folder in &scan.folders {
         let rel = join(folder, "index.md");
@@ -647,6 +942,17 @@ fn check_reserved(dir: &Path, scan: &Scan) -> Vec<String> {
                 problems.push(format!("{rel}: does not link /{id}.md"));
             }
         }
+        for c in concepts.iter().filter(|c| parent_of(&c.id) == folder) {
+            if let Some(note) = successor_note(c, concepts)
+                && !text.contains(&format!("](/{}.md){note}", c.id))
+            {
+                problems.push(format!(
+                    "{rel}: the entry for /{}.md must say{note}, since it is superseded \
+                     (run `lelastslice-server concepts reindex`)",
+                    c.id
+                ));
+            }
+        }
         for sub in scan
             .folders
             .iter()
@@ -666,41 +972,100 @@ fn check_reserved(dir: &Path, scan: &Scan) -> Vec<String> {
     problems
 }
 
-/// Read every concept under `dir` and check them against each other, with no
-/// rule about index.md files. Sorted by id.
-///
-/// # Errors
-///
-/// Returns a [`BundleError`] when the folder cannot be read or any concept
-/// is invalid or clashes with another.
-pub fn read_concepts(dir: &Path) -> Result<Vec<Concept>, BundleError> {
+/// Each concept's `type` and each relation's predicate against the
+/// vocabulary: a word nobody declared, or one only proposed, is refused.
+fn vocabulary_problems(concepts: &[Concept], vocabulary: &Vocabulary) -> Vec<String> {
+    let mut problems = Vec::new();
+    for c in concepts {
+        if !vocabulary.types.contains_key(&c.kind) {
+            problems.push(format!(
+                "{}.md: type `{}` is not declared in {VOCABULARY_FILE}; declare it there to coin it",
+                c.id, c.kind
+            ));
+        }
+        for r in &c.relations {
+            if vocabulary.proposed.contains_key(&r.predicate) {
+                problems.push(format!(
+                    "{}.md: predicate `{}` is proposed in {VOCABULARY_FILE} but not accepted yet",
+                    c.id, r.predicate
+                ));
+            } else if !vocabulary.predicates.contains_key(&r.predicate) {
+                problems.push(format!(
+                    "{}.md: predicate `{}` is not declared in {VOCABULARY_FILE}; declare it there to coin it",
+                    c.id, r.predicate
+                ));
+            }
+        }
+    }
+    problems
+}
+
+/// Scan, parse and check a bundle; `reserved` adds the index.md and log.md rules.
+fn checked(dir: &Path, reserved: bool) -> Result<Bundle, BundleError> {
     let scan = scan(dir)?;
     let (concepts, mut problems, between) = load(&scan);
     problems.extend(between);
+    if reserved {
+        problems.extend(check_reserved(dir, &scan, &concepts));
+    }
+    let vocabulary = match read_vocabulary(dir) {
+        Ok(v) => {
+            problems.extend(vocabulary_problems(&concepts, &v));
+            v
+        }
+        Err(ps) => {
+            problems.extend(ps);
+            Vocabulary::default()
+        }
+    };
     if problems.is_empty() {
-        Ok(concepts)
+        Ok(Bundle {
+            concepts,
+            vocabulary,
+        })
     } else {
         Err(BundleError { problems })
     }
 }
 
-/// Read and fully check a bundle: the concepts, and the index.md and log.md
-/// rules. Sorted by id. This is what the indexer reads.
+/// Read every concept under `dir` and check them against each other and the
+/// vocabulary, with no rule about index.md files. Sorted by id.
+///
+/// # Errors
+///
+/// Returns a [`BundleError`] when the folder cannot be read or any concept
+/// is invalid or clashes with another or with the vocabulary.
+pub fn read_concepts(dir: &Path) -> Result<Vec<Concept>, BundleError> {
+    checked(dir, false).map(|b| b.concepts)
+}
+
+/// Read and fully check a bundle: the concepts, the vocabulary, and the
+/// index.md and log.md rules. Sorted by id. This is what the indexer reads.
 ///
 /// # Errors
 ///
 /// Returns a [`BundleError`] when the folder cannot be read or any concept,
-/// `index.md` or `log.md` breaks a rule.
+/// the vocabulary, an `index.md` or a `log.md` breaks a rule.
 pub fn read_bundle(dir: &Path) -> Result<Vec<Concept>, BundleError> {
-    let scan = scan(dir)?;
-    let (concepts, mut problems, between) = load(&scan);
-    problems.extend(between);
-    problems.extend(check_reserved(dir, &scan));
-    if problems.is_empty() {
-        Ok(concepts)
-    } else {
-        Err(BundleError { problems })
-    }
+    checked(dir, true).map(|b| b.concepts)
+}
+
+/// A checked bundle: its concepts, sorted by id, and its vocabulary.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Bundle {
+    /// Every concept, sorted by id.
+    pub concepts: Vec<Concept>,
+    /// The parsed `vocabulary.yaml`.
+    pub vocabulary: Vocabulary,
+}
+
+/// Read and fully check a bundle, vocabulary included.
+///
+/// # Errors
+///
+/// Returns a [`BundleError`] when anything [`read_bundle`] checks fails.
+pub fn load_bundle(dir: &Path) -> Result<Bundle, BundleError> {
+    checked(dir, true)
 }
 
 /// Links that name no concept in the bundle. OKF tolerates these (the
@@ -743,17 +1108,68 @@ fn titleise(folder: &str) -> String {
 
 /// `text` as lines of at most `INDEX_WIDTH` columns, each indented two spaces.
 fn wrap(text: &str) -> Vec<String> {
-    let mut lines: Vec<String> = Vec::new();
+    wrap_words(text, "  ", "  ")
+}
+
+/// Whether a word at the start of a line would read as a Markdown block
+/// marker: a list item, a heading or a quote.
+fn is_block_marker(word: &str) -> bool {
+    escape_line_start(word) != word
+}
+
+/// `text` wrapped at [`INDEX_WIDTH`] columns, the first line after
+/// `first`, the others after `rest`. No line starts with a word that reads
+/// as a Markdown block marker: the word before it is carried down with it
+/// instead, so text such as a code span is not broken by an escape; only a
+/// marker that cannot be avoided that way is escaped.
+pub(crate) fn wrap_words(text: &str, first: &str, rest: &str) -> Vec<String> {
+    let mut lines: Vec<Vec<&str>> = Vec::new();
     for word in text.split_whitespace() {
-        match lines.last_mut() {
-            Some(line) if line.len() + 1 + word.len() <= INDEX_WIDTH => {
-                line.push(' ');
-                line.push_str(word);
+        let prefix = if lines.len() <= 1 { first } else { rest };
+        let fits = lines.last().is_some_and(|l| {
+            prefix.len() + l.iter().map(|w| w.len() + 1).sum::<usize>() + word.len() <= INDEX_WIDTH
+        });
+        if fits {
+            if let Some(l) = lines.last_mut() {
+                l.push(word);
             }
-            _ => lines.push(format!("  {}", escape_line_start(word))),
+            continue;
         }
+        let mut next = vec![word];
+        // Carry words down while the new line would start with a marker and
+        // the line above keeps at least one word.
+        while next.first().is_some_and(|w| is_block_marker(w))
+            && lines.last().is_some_and(|l| l.len() > 1)
+        {
+            if let Some(w) = lines.last_mut().and_then(Vec::pop) {
+                next.insert(0, w);
+            }
+        }
+        lines.push(next);
     }
     lines
+        .iter()
+        .enumerate()
+        .map(|(i, l)| {
+            let prefix = if i == 0 { first } else { rest };
+            let mut words = l.iter();
+            let head = words.next().map_or_else(String::new, |w| {
+                // The first word of the first line is after the bullet in a
+                // log, so only a later line, or an index line, can be a marker.
+                if i == 0 && first.starts_with('-') {
+                    (*w).to_owned()
+                } else {
+                    escape_line_start(w)
+                }
+            });
+            let tail: Vec<&str> = words.copied().collect();
+            if tail.is_empty() {
+                format!("{prefix}{head}")
+            } else {
+                format!("{prefix}{head} {}", tail.join(" "))
+            }
+        })
+        .collect()
 }
 
 /// Brackets and backslashes in a title would end or bend the Markdown link
@@ -769,18 +1185,36 @@ fn escape_link_text(title: &str) -> String {
     out
 }
 
-/// A word that starts a line must not read as a list marker (`+`, `-`, `*`,
-/// `1.`) in Markdown; a backslash keeps it as text.
-fn escape_line_start(word: &str) -> String {
+/// A word that starts a wrapped line must not read as a Markdown block
+/// marker (a list item `+`, `-`, `*`, `1.` or `1)`, a heading `#`, a quote
+/// `>`); a backslash keeps it as text.
+pub(crate) fn escape_line_start(word: &str) -> String {
     let digits = word.trim_end_matches(['.', ')']);
     let numbered = digits.len() < word.len()
         && !digits.is_empty()
         && digits.chars().all(|c| c.is_ascii_digit());
-    if word.starts_with(['+', '-', '*']) || numbered {
+    if word.starts_with(['+', '-', '*', '#', '>']) || numbered {
         format!("\\{word}")
     } else {
         word.to_owned()
     }
+}
+
+/// For a superseded concept, its index entry's note naming and linking the
+/// successor (gist 7.7): the entry stays, since it is real prior content.
+fn successor_note(c: &Concept, concepts: &[Concept]) -> Option<String> {
+    if c.status != "superseded" {
+        return None;
+    }
+    let to = c.superseded_by.as_deref()?;
+    let title = concepts
+        .iter()
+        .find(|n| n.id == to)
+        .map_or(to, |n| n.title.as_str());
+    Some(format!(
+        " (superseded by [{}](/{to}.md))",
+        escape_link_text(title)
+    ))
 }
 
 /// The index.md text of one folder: its subfolders, then its concepts, each
@@ -801,9 +1235,10 @@ fn render_index(folder: &str, scan: &Scan, concepts: &[Concept]) -> String {
     }
     for c in concepts.iter().filter(|c| parent_of(&c.id) == folder) {
         out.push_str(&format!(
-            "- [{}](/{}.md)\n",
+            "- [{}](/{}.md){}\n",
             escape_link_text(&c.title),
-            c.id
+            c.id,
+            successor_note(c, concepts).unwrap_or_default()
         ));
         if let Some(d) = &c.description {
             for line in wrap(d) {
@@ -847,6 +1282,7 @@ mod tests {
 type: Concept\n\
 title: Log of product\n\
 trust_tier: machine-confirmed\n\
+verified: { by: \"agent/check\", at: \"2026-11-05\" }\n\
 status: stale\n\
 stale_reason: the source moved\n\
 colour: blue\n\
@@ -892,11 +1328,15 @@ log(a * b) = log(a) + log(b).\n\
                     predicate: "needs".into(),
                     to_id: "logarithm".into(),
                     by_slug: false,
+                    date: None,
+                    source: None,
                 },
                 Relation {
                     predicate: "needs".into(),
                     to_id: "stats/p-value".into(),
                     by_slug: false,
+                    date: None,
+                    source: None,
                 },
             ]
         );
@@ -1066,9 +1506,14 @@ log(a * b) = log(a) + log(b).\n\
 
     const MIN: &str = "---\ntype: Concept\ntitle: T\n---\nBody.\n";
 
-    /// A bundle with the given files plus generated index.md files.
+    /// The vocabulary every test bundle starts with.
+    const VOCAB: &str = "types:\n  Concept: An idea.\npredicates:\n  needs:\n    meaning: Needs it first.\n    weights: { general: 1 }\n  uses:\n    meaning: Uses it.\n    weights: { general: 1 }\nproposed:\n  illustrated_by: A kitchen mapping.\n";
+
+    /// A bundle with the given files plus generated index.md files, and the
+    /// test vocabulary unless the files bring their own.
     fn bundle_of(files: &[(&str, &str)]) -> tempfile::TempDir {
         let dir = tempfile::tempdir().unwrap();
+        write(dir.path(), "vocabulary.yaml", VOCAB);
         for (rel, text) in files {
             write(dir.path(), rel, text);
         }
@@ -1306,7 +1751,7 @@ log(a * b) = log(a) + log(b).\n\
     #[test]
     fn a_wrapped_line_never_starts_like_a_list_item() {
         // "+ b" would land at the start of a line and read as a new bullet.
-        for marker in ["+", "-", "*", "1."] {
+        for marker in ["+", "-", "*", "1.", "#", ">"] {
             let description = format!("{} {marker} b", "a".repeat(77));
             let text =
                 format!("---\ntype: Concept\ntitle: T\ndescription: \"{description}\"\n---\nB\n");
@@ -1316,7 +1761,7 @@ log(a * b) = log(a) + log(b).\n\
             assert!(!continuation.is_empty(), "{marker}: {sub}");
             for line in continuation {
                 let first = line.trim_start().chars().next().unwrap();
-                assert!(!"+-*".contains(first), "{marker}: {sub}");
+                assert!(!"+-*#>".contains(first), "{marker}: {sub}");
                 assert!(!line.trim_start().starts_with("1."), "{marker}: {sub}");
             }
         }
@@ -1422,6 +1867,320 @@ log(a * b) = log(a) + log(b).\n\
         assert_eq!(
             std::fs::read_to_string(dir.path().join("s/index.md")).unwrap(),
             first
+        );
+    }
+
+    #[test]
+    fn a_predicate_or_type_not_in_the_vocabulary_is_refused() {
+        let undeclared = "---\ntype: Concept\ntitle: A\nrelations:\n  - { predicate: requires, object: /b.md }\n---\nB\n";
+        let dir = bundle_of(&[("a.md", undeclared), ("b.md", MIN)]);
+        let p = problems(dir.path());
+        assert!(
+            p.contains("a.md") && p.contains("requires") && p.contains("vocabulary"),
+            "{p}"
+        );
+
+        let odd_type = "---\ntype: Recipe\ntitle: A\n---\nB\n";
+        let dir = bundle_of(&[("a.md", odd_type)]);
+        let p = problems(dir.path());
+        assert!(p.contains("a.md") && p.contains("Recipe"), "{p}");
+
+        // Declared words pass.
+        let declared = undeclared.replace("requires", "uses");
+        let dir = bundle_of(&[("a.md", &declared), ("b.md", MIN)]);
+        assert!(read_bundle(dir.path()).is_ok());
+    }
+
+    #[test]
+    fn a_proposed_predicate_cannot_be_used_until_it_is_accepted() {
+        let a = "---\ntype: Concept\ntitle: A\nrelations:\n  - { predicate: illustrated_by, object: /b.md }\n---\nB\n";
+        let dir = bundle_of(&[("a.md", a), ("b.md", MIN)]);
+        let p = problems(dir.path());
+        assert!(
+            p.contains("illustrated_by") && p.contains("proposed"),
+            "{p}"
+        );
+    }
+
+    #[test]
+    fn a_bundle_without_a_vocabulary_or_with_a_bad_one_is_refused() {
+        let dir = bundle_of(&[("a.md", MIN)]);
+        std::fs::remove_file(dir.path().join("vocabulary.yaml")).unwrap();
+        assert!(problems(dir.path()).contains("vocabulary.yaml"));
+        write(dir.path(), "vocabulary.yaml", "colours: [blue]\n");
+        assert!(problems(dir.path()).contains("vocabulary.yaml"));
+    }
+
+    #[test]
+    fn load_bundle_returns_the_vocabulary_with_the_concepts() {
+        let dir = bundle_of(&[("a.md", MIN)]);
+        let b = load_bundle(dir.path()).unwrap();
+        assert_eq!(b.concepts.len(), 1);
+        assert!(b.vocabulary.predicates.contains_key("needs"));
+    }
+
+    #[test]
+    fn a_yaml_boolean_word_is_never_a_key() {
+        // Gist 10.1: YAML 1.1 reads these as booleans, so `on: 2009` would
+        // silently become the key `true` for some other reader of the bundle.
+        for key in ["on", "off", "yes", "no", "y", "n", "On", "NO"] {
+            let p = errs(&format!(
+                "---\ntype: Concept\ntitle: C\n{key}: \"2009-07-06\"\n---\nB\n"
+            ));
+            assert!(has(&p, &format!("`{key}`")), "{key}: {p:?}");
+        }
+        // Nested inside a relation too.
+        let p = errs(
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, on: \"2009-07-06\" }\n---\nB\n",
+        );
+        assert!(has(&p, "`on`"), "{p:?}");
+        // As a value it is only a word.
+        assert!(
+            parse_concept(
+                "c",
+                "---\ntype: Concept\ntitle: C\nstale_reason: on hold\n---\nB\n"
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn a_date_in_the_frontmatter_must_be_quoted() {
+        // Gist 10.2: an unquoted date may be read as a date object.
+        for line in [
+            "colour_since: 2026-08-09",
+            "colour_since: 2026-08-09T10:00:00Z",
+            "dates: [2026-08-09]",
+            "dates:\n  - 2026-08-09",
+            "made: { by: x, at: 2026-08-09 }",
+        ] {
+            let p = errs(&format!("---\ntype: Concept\ntitle: C\n{line}\n---\nB\n"));
+            assert!(has(&p, "2026-08-09") && has(&p, "quote"), "{line}: {p:?}");
+        }
+        for line in [
+            "colour_since: \"2026-08-09\"",
+            "colour_since: '2026-08-09T10:00:00Z'",
+            "made: { by: x, at: \"2026-08-09\" }",
+            "stale_reason: \"moved on 2026-08-09, see notes\"",
+            "stale_reason: moved # [2026-08-09]",
+        ] {
+            let text = format!("---\ntype: Concept\ntitle: C\n{line}\n---\nB\n");
+            assert!(parse_concept("c", &text).is_ok(), "{line}");
+        }
+        // Read by a YAML parser, so text that only looks like a date is fine:
+        // inside a block scalar, a longer plain string, escaped quotes, an
+        // explicit string tag.
+        for front in [
+            "notes: |\n  - 2026-08-09 was the day\n",
+            "stale_reason: 2026-08-09, then moved",
+            "stale_reason: \"say \\\"x\\\": 2026-08-09\"",
+            "made_on: !!str 2026-08-09",
+        ] {
+            let text = format!("---\ntype: Concept\ntitle: C\n{front}\n---\nB\n");
+            assert!(
+                parse_concept("c", &text).is_ok(),
+                "{front}: {:?}",
+                parse_concept("c", &text).err()
+            );
+        }
+        // And a date hidden behind an anchor, as a key, or on a flow
+        // sequence's next line is still found.
+        for front in [
+            "made_on: &d 2026-08-09",
+            "dates:\n  2026-08-09: launch",
+            "dates: [a,\n  2026-08-09]",
+            "made_on: 2026-08-09 10:00:00",
+        ] {
+            let p = errs(&format!("---\ntype: Concept\ntitle: C\n{front}\n---\nB\n"));
+            assert!(has(&p, "2026-08-09") && has(&p, "quote"), "{front}: {p:?}");
+        }
+        // The body may hold any date it likes.
+        assert!(
+            parse_concept(
+                "c",
+                "---\ntype: Concept\ntitle: C\n---\nOn 2026-08-09 it changed.\n"
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn tags_generated_and_verified_are_read() {
+        let c = parse_concept(
+            "c",
+            "---\ntype: Concept\ntitle: C\ntags: [logs, products]\ntrust_tier: human-reviewed\n\
+             generated: { by: \"agent/claude-opus\", at: \"2026-11-06\" }\n\
+             verified: { by: \"human:ravi\", at: \"2026-11-07T10:00:00Z\" }\n---\nB\n",
+        )
+        .unwrap();
+        assert_eq!(c.tags, ["logs", "products"]);
+        let g = c.generated.unwrap();
+        assert_eq!(
+            (g.by.as_str(), g.at.as_str()),
+            ("agent/claude-opus", "2026-11-06")
+        );
+        assert_eq!(c.verified.unwrap().by, "human:ravi");
+    }
+
+    #[test]
+    fn a_tag_is_a_lower_case_word_and_never_a_bare_number() {
+        for tags in ["[2009]", "['Two Words']", "['']"] {
+            let p = errs(&format!(
+                "---\ntype: Concept\ntitle: C\ntags: {tags}\n---\nB\n"
+            ));
+            assert!(has(&p, "tag"), "{tags}: {p:?}");
+        }
+    }
+
+    #[test]
+    fn a_stamp_needs_who_and_an_iso_date() {
+        for stamp in [
+            "{ by: x }",
+            "{ by: '', at: \"2026-11-06\" }",
+            "{ by: x, at: \"yesterday\" }",
+        ] {
+            let p = errs(&format!(
+                "---\ntype: Concept\ntitle: C\ngenerated: {stamp}\n---\nB\n"
+            ));
+            assert!(has(&p, "generated"), "{stamp}: {p:?}");
+        }
+    }
+
+    #[test]
+    fn the_trust_tier_agrees_with_who_verified_the_concept() {
+        let file = |tier: &str, verified: &str| {
+            format!("---\ntype: Concept\ntitle: C\ntrust_tier: {tier}\n{verified}---\nB\n")
+        };
+        let human = "verified: { by: \"human:ravi\", at: \"2026-11-06\" }\n";
+        let model = "verified: { by: \"agent/claude-opus review\", at: \"2026-11-06\" }\n";
+        assert!(parse_concept("c", &file("human-reviewed", human)).is_ok());
+        assert!(parse_concept("c", &file("machine-confirmed", model)).is_ok());
+        assert!(parse_concept("c", &file("unverified", "")).is_ok());
+        for (tier, v) in [
+            ("human-reviewed", ""),
+            ("machine-confirmed", ""),
+            ("machine-confirmed", human),
+            ("human-reviewed", model),
+            ("unverified", model),
+        ] {
+            let p = errs(&file(tier, v));
+            assert!(has(&p, "verified"), "{tier} with {v:?}: {p:?}");
+        }
+    }
+
+    #[test]
+    fn stale_after_and_superseded_at_are_quoted_iso_dates() {
+        let c = parse_concept(
+            "c",
+            "---\ntype: Concept\ntitle: C\nstale_after: \"2027-01-01\"\n---\nB\n",
+        )
+        .unwrap();
+        assert_eq!(c.stale_after.as_deref(), Some("2027-01-01"));
+        let p = errs("---\ntype: Concept\ntitle: C\nstale_after: \"soon\"\n---\nB\n");
+        assert!(has(&p, "stale_after"), "{p:?}");
+        let old = "---\ntype: Concept\ntitle: C\nstatus: superseded\nsuperseded_by: d\nsuperseded_at: \"1993-01-20\"\n---\nB\n";
+        assert_eq!(
+            parse_concept("c", old).unwrap().superseded_at.as_deref(),
+            Some("1993-01-20")
+        );
+        let p = errs("---\ntype: Concept\ntitle: C\nsuperseded_at: \"1993-01-20\"\n---\nB\n");
+        assert!(has(&p, "superseded_at"), "{p:?}");
+        let p = errs(&old.replace("\"1993-01-20\"", "\"1993\""));
+        assert!(has(&p, "superseded_at"), "{p:?}");
+    }
+
+    #[test]
+    fn supersedes_lists_predecessors_and_resolves_slugs() {
+        let new = "---\ntype: Concept\ntitle: New\nsupersedes: [old, /x/older.md]\n---\nB\n";
+        let old =
+            "---\ntype: Concept\ntitle: Old\nstatus: superseded\nsuperseded_by: new\n---\nB\n";
+        let older = "---\ntype: Concept\ntitle: Older\nstatus: superseded\nsuperseded_by: /new.md\n---\nB\n";
+        let dir = bundle_of(&[("new.md", new), ("y/old.md", old), ("x/older.md", older)]);
+        let concepts = read_bundle(dir.path()).unwrap();
+        let n = concepts.iter().find(|c| c.id == "new").unwrap();
+        let got: Vec<&str> = n.supersedes.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(got, ["y/old", "x/older"]);
+        let p = errs("---\ntype: Concept\ntitle: C\nsupersedes: [c]\n---\nB\n");
+        assert!(has(&p, "itself"), "{p:?}");
+        let p = errs("---\ntype: Concept\ntitle: C\nsupersedes: ['Not A Path']\n---\nB\n");
+        assert!(has(&p, "supersedes"), "{p:?}");
+    }
+
+    #[test]
+    fn a_relation_may_carry_a_quoted_date_and_a_citation_as_its_source() {
+        let c = parse_concept(
+            "c",
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, date: \"2019-03-01\", source: 2 }\n---\nB\n\n# Citations\n\n[1] [A](https://a.example)\n[2] [B](https://b.example)\n",
+        )
+        .unwrap();
+        assert_eq!(c.relations[0].date.as_deref(), Some("2019-03-01"));
+        assert_eq!(c.relations[0].source, Some(2));
+        let p = errs(
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, source: 3 }\n---\nB\n\n# Citations\n\n[1] [A](https://a.example)\n",
+        );
+        assert!(has(&p, "source") && has(&p, "[3]"), "{p:?}");
+        let p = errs(
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, date: \"March\" }\n---\nB\n",
+        );
+        assert!(has(&p, "date"), "{p:?}");
+        // The same link with two dates is still one link listed twice.
+        let p = errs(
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, date: \"2019-03-01\" }\n  - { predicate: needs, object: /a.md, date: \"2020-03-01\" }\n---\nB\n",
+        );
+        assert!(has(&p, "twice"), "{p:?}");
+    }
+
+    #[test]
+    fn the_references_folder_holds_mirrored_sources_not_concepts() {
+        let dir = bundle_of(&[("a.md", MIN)]);
+        write(
+            dir.path(),
+            "references/a-paper.md",
+            "no frontmatter, a mirrored page",
+        );
+        write(dir.path(), "references/notes.html", "<p>x</p>");
+        let ids: Vec<String> = read_bundle(dir.path())
+            .unwrap()
+            .into_iter()
+            .map(|c| c.id)
+            .collect();
+        assert_eq!(ids, ["a"]);
+        // Only at the root: a subject folder named references is a folder.
+        write(dir.path(), "x/references/b.md", MIN);
+        write_indexes(dir.path()).unwrap();
+        let ids: Vec<String> = read_bundle(dir.path())
+            .unwrap()
+            .into_iter()
+            .map(|c| c.id)
+            .collect();
+        assert_eq!(ids, ["a", "x/references/b"]);
+    }
+
+    #[test]
+    fn a_superseded_concept_is_listed_with_its_successor() {
+        let old = "---\ntype: Concept\ntitle: Old rule\nstatus: superseded\nsuperseded_by: /b/new.md\n---\nO\n";
+        let new = "---\ntype: Concept\ntitle: New rule\nsupersedes: [old]\n---\nN\n";
+        let dir = bundle_of(&[("a/old.md", old), ("b/new.md", new), ("a/same.md", MIN)]);
+        let a = std::fs::read_to_string(dir.path().join("a/index.md")).unwrap();
+        assert!(
+            a.contains("- [Old rule](/a/old.md) (superseded by [New rule](/b/new.md))\n"),
+            "{a}"
+        );
+        assert!(
+            a.contains("- [T](/a/same.md)\n"),
+            "a current one is unchanged: {a}"
+        );
+        assert!(read_bundle(dir.path()).is_ok());
+        // An index that lists the old concept without its successor is stale.
+        write(
+            dir.path(),
+            "a/index.md",
+            &a.replace(" (superseded by [New rule](/b/new.md))", ""),
+        );
+        let p = problems(dir.path());
+        assert!(
+            p.contains("a/index.md") && p.contains("superseded by") && p.contains("/b/new.md"),
+            "{p}"
         );
     }
 }

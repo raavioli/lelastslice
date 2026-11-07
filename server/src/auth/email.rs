@@ -36,11 +36,11 @@ pub(crate) struct LinkRequest {
     email: String,
 }
 
-/// The rate limit key for a client: the socket peer, or with
-/// `trust_forwarded_for` the last X-Forwarded-For hop (the one our own proxy
-/// appended). IPv6 addresses count by their /64, which one holder usually
+/// The rate limit key for a client: the socket peer, or, when the peer is
+/// one of `TRUSTED_PROXIES`, the rightmost X-Forwarded-For hop that is not
+/// (see `proxy`). IPv6 addresses count by their /64, which one holder usually
 /// has whole; IPv4 mapped addresses count as IPv4.
-fn client_ip(auth: &Auth, headers: &HeaderMap, peer: Option<SocketAddr>) -> IpAddr {
+pub(crate) fn client_ip(auth: &Auth, headers: &HeaderMap, peer: Option<SocketAddr>) -> IpAddr {
     match client_addr(auth, headers, peer) {
         IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
             Some(v4) => IpAddr::V4(v4),
@@ -51,21 +51,8 @@ fn client_ip(auth: &Auth, headers: &HeaderMap, peer: Option<SocketAddr>) -> IpAd
 }
 
 fn client_addr(auth: &Auth, headers: &HeaderMap, peer: Option<SocketAddr>) -> IpAddr {
-    if auth.0.trust_forwarded_for {
-        // Only the very last hop counts; if it does not parse, fall back to
-        // the peer rather than to anything a client could have written.
-        let last_hop = headers
-            .get_all("x-forwarded-for")
-            .iter()
-            .next_back()
-            .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.rsplit(',').next())
-            .and_then(|hop| hop.trim().parse::<IpAddr>().ok());
-        if let Some(ip) = last_hop {
-            return ip;
-        }
-    }
-    peer.map_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED), |p| p.ip())
+    let peer = peer.map_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED), |p| p.ip());
+    super::proxy::forwarded_client(&auth.0.trusted_proxies, headers, peer)
 }
 
 pub(crate) async fn request(

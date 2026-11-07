@@ -9,8 +9,8 @@
 - [F1 score](/evaluation/f1-score.md)
   The harmonic mean of precision and recall: `2PR / (P + R)`.
 - [Precision](/evaluation/precision.md)
-  Of the items flagged positive, the fraction that are truly positive: `TP / (TP
-  \+ FP)`.
+  Of the items flagged positive, the fraction that are truly positive: `TP /
+  (TP + FP)`.
 - [Recall](/evaluation/recall.md)
   Of the truly positive items, the fraction flagged: `TP / (TP + FN)`.
 - [Recall at k](/evaluation/recall-at-k.md)

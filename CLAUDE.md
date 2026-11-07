@@ -33,7 +33,9 @@ workspace.
 
 ## Quality first
 
-- Opus drafts and reviews all course content.
+- Fable drafts the story and its kitchen analogies.
+- Opus drafts and reviews the maths, the fact tickets and every
+  correctness check, and reviews all course content before it lands.
 - Never trade clarity or correctness for cost.
 
 ## Testing

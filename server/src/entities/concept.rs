@@ -3,10 +3,9 @@
 use sea_orm::entity::prelude::*;
 
 /// One concept file of the bundle, as indexed. The generated `search`
-/// tsvector and the empty `embedding` column are not mapped: the database
-/// fills the first and nothing writes the second yet.
+/// tsvector is not mapped: the database fills it.
 #[sea_orm::model]
-#[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
+#[derive(Clone, Debug, PartialEq, DeriveEntityModel)]
 #[sea_orm(table_name = "concept")]
 pub struct Model {
     /// Primary key: the bundle path without `.md`, folder included (`calculus/jacobian`).
@@ -32,6 +31,16 @@ pub struct Model {
     pub bundle_rev: String,
     /// Lower case hex SHA 256 of the whole concept file.
     pub content_hash: String,
+    /// The frontmatter `description`; searched with weight B.
+    pub description: Option<String>,
+    /// The frontmatter `tags`; searched with the title, weight A.
+    pub tags: Vec<String>,
+    /// From this date the concept counts as stale (OKF 5.5).
+    pub stale_after: Option<Date>,
+    /// When a superseded concept was replaced.
+    pub superseded_at: Option<Date>,
+    /// The concept's vector, in the space `concept_vector_space` names.
+    pub embedding: Option<Vec<f32>>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

@@ -43,7 +43,7 @@ Each schema lives in `schemas/` under the same name as the file it checks;
 | File | Purpose |
 | --- | --- |
 | `campus.json` | Every school: slug, title, its optional `place` on the campus grid, and its course slugs in the order the school shows them. Carries `formatVersion`. |
-| `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), seasons in order, and each season's episodes in order. Each episode lists its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
+| `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), seasons in order, and each season's episodes in order. Each episode has its story `title`, its `lesson` (the maths lesson name in plain words, at most 60 characters), and its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
 | `ticket.json` | The episode's verified facts. Each has a stable id, the statement, and the ids of the sources that back it. Every other episode file cites facts by these ids. |
 | `lecture.json` | The episode page: a one line summary; the story as scenes and the notes, each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; and a practice check. |
 | `handout.json` | The cheat sheet: `kitchenPicture`, `mechanism`, `formulaAndCode` and `theCatch`, each citing facts. |
@@ -235,8 +235,18 @@ Each error names its rule.
 26. `figure-prose`: a figure's `alt`, `caption`, axis labels and vector
     labels are printable ASCII with no dash glyph, no double hyphen and no
     hyphen joining two words.
+27. `lesson-prose`: an episode's `lesson` in `course.json` is printable
+    ASCII with no dash glyph, no double hyphen and no hyphen joining two
+    words. The schema holds it to 1 to 60 characters. The check runs even
+    for an episode whose slug is a duplicate.
 
 Parse failures are reported under `json` and schema failures under `schema`.
+
+Every prose text (story titles, the lesson, lecture and handout text)
+must start and end with a visible character, so blank text and stray
+leading or trailing spaces are schema failures. A code listing's `source`
+keeps its indentation and closing newline but must hold a visible
+character.
 
 ## Validate
 
@@ -277,4 +287,6 @@ it drops every key that is not optional, adds a stray key to every object,
 and gives every question the fields of the other kinds. Keep the example
 holding every kind of question, card and figure, or that coverage shrinks.
 `test/figures.test.ts` covers the figure rules and `test/svg.test.ts` the
-SVG checker.
+SVG checker. `test/kit.test.ts` runs that checker over every SVG in the
+illustration kit, `brand/illustrations/kit`, so the kit stays fit to copy
+into a figure.

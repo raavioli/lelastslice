@@ -107,6 +107,7 @@ erDiagram
         text slug PK
         text season_slug FK
         text title
+        text lesson "maths lesson name"
         int position
     }
     source {
@@ -604,7 +605,7 @@ On the device: only the signed in user's id and the device's refresh token.
 | `course` | slug, title, school, order, `formatVersion`, and the git commit it was loaded from | `slug`; `school_slug` to `school` | content |
 | `course_prerequisite` | a course a learner should take first | (`course_slug`, `requires_slug`), both to `course` | content |
 | `season` | slug, title, order in its course | (`course_slug`, `slug`) | content |
-| `episode` | slug, title, season, order in its season | (`course_slug`, `slug`); (`course_slug`, `season_slug`) to `season` | content |
+| `episode` | slug, title, lesson, season, order in its season | (`course_slug`, `slug`); (`course_slug`, `season_slug`) to `season` | content |
 | `source` | an episode's source: kind, title, url, citation | (`course_slug`, `episode_slug`, `id`) | content |
 | `fact` | a verified statement from the episode's `ticket.json` | (`course_slug`, `episode_slug`, `id`) | content |
 | `fact_source` | which sources back which fact | the fact key plus `source_id` | content |
@@ -688,9 +689,10 @@ three in Dexie, synced once accounts exist.
 | `trust_tier` | the tiers and their order | `tier` | seed |
 
 Plain Postgres: a `tsvector` column with a GIN index for full text search, a
-nullable `real[]` column for embeddings later (a `vector` column needs
-pgvector, which the stock `postgres:18` image lacks; the type changes in one
-migration when an embeddings model is chosen), and the 2 hop slice as two
+nullable `real[]` column for embeddings (written by `concepts index` with
+the configured provider, nomic-embed-text v1.5 through Ollama by default,
+and compared in Rust; a `vector` column would need pgvector, which the
+stock `postgres:18` image lacks), and the 2 hop slice as two
 joins over `concept_link` from the seed concepts. OKF tolerates links to
 concepts not yet written, so `to_id` has no foreign key and `resolved` says
 whether it points at a real concept. `status` marks a concept `superseded`

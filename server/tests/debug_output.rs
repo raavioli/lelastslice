@@ -37,7 +37,7 @@ fn config(google: Option<OidcConfig>, apple: Option<AppleConfig>) -> AuthConfig 
     AuthConfig {
         site_origin: "http://localhost:8081".parse().unwrap(),
         cookie_secure: true,
-        trust_forwarded_for: false,
+        trusted_proxies: Vec::new(),
         google,
         apple,
     }
@@ -128,4 +128,19 @@ fn an_email_never_shows_its_body() {
     assert!(shown.contains("<redacted>"), "{shown}");
     assert!(shown.contains("ada@example.com"), "{shown}");
     assert!(shown.contains("Your sign in link"), "{shown}");
+}
+
+#[test]
+fn the_embeddings_api_key_is_redacted() {
+    use lelastslice_server::concepts::embed::EmbedConfig;
+    let c = EmbedConfig::from_lookup(|k| match k {
+        "EMBEDDINGS" => Some("openai_compatible".into()),
+        "EMBEDDINGS_URL" => Some("https://api.example/v1".into()),
+        "EMBEDDINGS_MODEL" => Some("text-embedding-3-small".into()),
+        "EMBEDDINGS_API_KEY" => Some("sk-very-secret-key".into()),
+        _ => None,
+    })
+    .unwrap()
+    .unwrap();
+    assert_hidden(&format!("{c:?}"), "sk-very-secret-key");
 }

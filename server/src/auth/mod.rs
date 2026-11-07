@@ -11,6 +11,8 @@ mod admin;
 mod challenge;
 mod csrf;
 mod email;
+pub mod proxy;
+pub(crate) use email::client_ip;
 mod oauth;
 mod passkey;
 pub(crate) mod session;
@@ -117,9 +119,10 @@ pub struct AuthConfig {
     pub site_origin: Url,
     /// Mark cookies Secure. Only local plain http turns this off.
     pub cookie_secure: bool,
-    /// Take the client IP from the last X-Forwarded-For hop (set when the
-    /// server is reachable only through the proxy that appends it).
-    pub trust_forwarded_for: bool,
+    /// Our own proxies (`TRUSTED_PROXIES`): a request from one of them is
+    /// from its rightmost untrusted X-Forwarded-For hop; any other peer is
+    /// the client, whatever it forwards.
+    pub trusted_proxies: Vec<proxy::ProxyNet>,
     /// Sign in with Google; `None` leaves it off.
     pub google: Option<OidcConfig>,
     /// Sign in with Apple; `None` leaves it off.
@@ -143,7 +146,8 @@ impl AuthConfig {
     }
 
     /// `SITE_ORIGIN` (required), `COOKIE_SECURE` (default true),
-    /// `TRUST_FORWARDED_FOR` (default false); Google is on when both
+    /// `TRUSTED_PROXIES` (default none; `TRUST_FORWARDED_FOR=true` is
+    /// refused); Google is on when both
     /// `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set, Apple when all
     /// of `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
     /// `APPLE_PRIVATE_KEY` are. Setting only some of a provider's variables
@@ -194,7 +198,19 @@ impl AuthConfig {
         Ok(Self {
             site_origin,
             cookie_secure: flag("COOKIE_SECURE", true)?,
-            trust_forwarded_for: flag("TRUST_FORWARDED_FOR", false)?,
+            trusted_proxies: {
+                // The old switch trusted the header from any peer, which a
+                // direct caller could forge; refuse it rather than keep it.
+                if flag("TRUST_FORWARDED_FOR", false)? {
+                    return Err(ConfigError(
+                        "TRUST_FORWARDED_FOR is replaced by TRUSTED_PROXIES: list the proxies' addresses or \
+                         networks, and X-Forwarded-For is read only from them"
+                            .to_owned(),
+                    ));
+                }
+                proxy::parse_list(&get("TRUSTED_PROXIES").unwrap_or_default())
+                    .map_err(|e| ConfigError(format!("TRUSTED_PROXIES: {e}")))?
+            },
             google,
             apple,
         })
@@ -239,7 +255,7 @@ struct Inner {
     /// `site_origin` as a browser writes it in the Origin header.
     origin: String,
     cookie_secure: bool,
-    trust_forwarded_for: bool,
+    trusted_proxies: Vec<proxy::ProxyNet>,
     mailer: Option<Arc<dyn Mailer>>,
     webauthn: Webauthn,
     google: Option<oauth::Provider>,
@@ -282,7 +298,7 @@ impl Auth {
         Ok(Self(Arc::new(Inner {
             origin,
             cookie_secure: config.cookie_secure,
-            trust_forwarded_for: config.trust_forwarded_for,
+            trusted_proxies: config.trusted_proxies,
             mailer,
             webauthn,
             google,

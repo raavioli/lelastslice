@@ -107,6 +107,7 @@ struct CourseFile {
 struct Named {
     slug: String,
     title: String,
+    lesson: String,
 }
 
 #[derive(Deserialize)]
@@ -356,6 +357,7 @@ async fn store_catalogue(
                     season_slug: Set(s.slug.clone()),
                     slug: Set(e.slug.clone()),
                     title: Set(e.title.clone()),
+                    lesson: Set(e.lesson.clone()),
                     position: Set(db_position(dir, ei)?),
                 });
             }
@@ -424,6 +426,7 @@ struct Season {
 struct Episode {
     slug: String,
     title: String,
+    lesson: String,
 }
 
 /// Five queries, whatever the size of the catalogue: schools in campus
@@ -502,6 +505,7 @@ async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
                         .map(|e| Episode {
                             slug: e.slug,
                             title: e.title,
+                            lesson: e.lesson,
                         })
                         .collect(),
                 })
@@ -552,12 +556,34 @@ pub fn app_with_content(
     payments: payments::Payments,
     content: content::Content,
 ) -> Router {
+    app_with_content_and_embeddings(
+        db,
+        auth,
+        payments,
+        content,
+        std::sync::Arc::new(concepts::retrieve::NoEmbeddings),
+    )
+}
+
+/// [`app_with_content`], with `embeddings` scoring concept search's vector
+/// list.
+pub fn app_with_content_and_embeddings(
+    db: DatabaseConnection,
+    auth: auth::Auth,
+    payments: payments::Payments,
+    content: content::Content,
+    embeddings: std::sync::Arc<dyn concepts::retrieve::EmbeddingScorer>,
+) -> Router {
     let router = Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/catalogue", get(catalogue))
         .with_state(db.clone())
         .merge(content::routes(content))
-        .merge(concepts::routes(db.clone()))
+        .merge(concepts::search::routes_with(
+            db.clone(),
+            embeddings,
+            auth.clone(),
+        ))
         .merge(sync::routes(db.clone()))
         .merge(auth::routes(db.clone(), auth.clone()))
         .merge(payments::routes(db, payments));

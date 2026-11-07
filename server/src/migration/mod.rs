@@ -13,6 +13,9 @@ mod m20261104_000003_identity;
 mod m20261105_000004_knowledge_graph;
 mod m20261105_000005_progress_sync;
 mod m20261105_000006_payments;
+mod m20261106_000007_episode_lesson;
+mod m20261106_000008_knowledge_graph_gist;
+mod m20261106_000009_concept_vectors;
 
 /// The ordered list of schema migrations; run it with `Migrator::up` at start up.
 #[derive(Debug)]
@@ -28,6 +31,9 @@ impl MigratorTrait for Migrator {
             Box::new(m20261105_000004_knowledge_graph::Migration),
             Box::new(m20261105_000005_progress_sync::Migration),
             Box::new(m20261105_000006_payments::Migration),
+            Box::new(m20261106_000007_episode_lesson::Migration),
+            Box::new(m20261106_000008_knowledge_graph_gist::Migration),
+            Box::new(m20261106_000009_concept_vectors::Migration),
         ]
     }
 }

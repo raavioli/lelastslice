@@ -24,6 +24,7 @@ export type Target = {
   course?: string // the course this target belongs to
   comingSoon?: boolean
   announce?: string // said when a coming soon target is picked
+  tip?: string // a tooltip for pointer hover and keyboard focus
   // Clicking this opens a floating window: the Notes (with the TA panel focused for the cubicle) or the Course window.
   opens?: { window: 'notes' | 'course'; ta?: boolean }
   visit?: string // once the camera arrives, the app opens this route (the Registrar, a desk folder's part in the Episode window)
@@ -887,7 +888,7 @@ export function channelPart(b: BuildingLayout, index: number, course: Course, se
   const page = (p: Prop) => (p.slug && (p.kind === 'slide' || p.kind === 'sheet' || p.kind === 'cards') ? { visit: pageUrl(schoolSlug, courseSlug, p.slug, PAGE[p.kind]) } : {})
   for (const p of props) {
     const wb = world(p.box)
-    targets.set(p.id, { id: p.id, level: 'item', name: p.name, title: p.title, frame: pad(wb, p.area === 'lecture' ? 0.8 : 0.5), parent: `${b.id}/room/${p.area}`, course: b.id, ...page(p) })
+    targets.set(p.id, { id: p.id, level: 'item', name: p.name, title: p.title, frame: pad(wb, p.area === 'lecture' ? 0.8 : 0.5), parent: `${b.id}/room/${p.area}`, course: b.id, ...(p.tip ? { tip: p.tip } : {}), ...page(p) })
     items.push(item(p.id, wb, propShapes(p, wb), AMP.prop, { hit: p.id, primary: true, channel: index }))
     if (p.kind === 'slide') labels.push({ id: `${p.id}/label`, level: 'item', text: p.title, at: { x: wb.x + wb.w / 2, y: wb.y + wb.d, z: wb.z - 0.12 }, ref: p.id, building: index })
     // The tests are named as soon as the classroom opens: room level labels.

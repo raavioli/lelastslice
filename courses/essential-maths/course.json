@@ -12,6 +12,7 @@
         {
           "slug": "logs-turn-products-into-sums",
           "title": "The Order Book That Ran Out of Zeros",
+          "lesson": "Logarithms turn products into sums",
           "sources": [
             {
               "id": "bh-appendix-a",
@@ -108,6 +109,7 @@
         {
           "slug": "floating-point-and-quantization",
           "title": "The Scale That Rounded the Salt to Nothing",
+          "lesson": "Floating point and quantization",
           "sources": [
             {
               "id": "goldberg-1991",

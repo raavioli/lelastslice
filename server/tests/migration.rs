@@ -78,6 +78,7 @@ async fn migration_creates_the_columns() {
         &["courses", "slug", "text", "NO"],
         &["courses", "title", "text", "NO"],
         &["episodes", "course_slug", "text", "NO"],
+        &["episodes", "lesson", "text", "NO"],
         &["episodes", "position", "integer", "NO"],
         &["episodes", "season_slug", "text", "NO"],
         &["episodes", "slug", "text", "NO"],
@@ -242,4 +243,75 @@ async fn a_prerequisite_row_cannot_name_a_missing_course() {
         )
         .await;
     assert!(err.is_err());
+}
+
+/// How many migrations come before the episode lesson one, counted from its
+/// own place in the list so a later migration needs no edit here.
+fn migrations_before_lesson() -> u32 {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let at = Migrator::migrations()
+        .iter()
+        .position(|m| m.name().ends_with("_episode_lesson"))
+        .unwrap(); // a missing migration is the test failing
+    u32::try_from(at).unwrap()
+}
+
+#[tokio::test]
+async fn the_lesson_migration_fills_old_rows_with_empty_and_drops_the_default() {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let db = TestDb::empty().await;
+    Migrator::up(&db.conn, Some(migrations_before_lesson()))
+        .await
+        .unwrap();
+    // Before the migration the column does not exist yet.
+    assert!(
+        db.conn
+            .execute_unprepared("SELECT lesson FROM episodes")
+            .await
+            .is_err()
+    );
+    db.conn
+        .execute_unprepared(
+            "INSERT INTO schools (slug, title, position) VALUES ('sch', 'School', 0); \
+             INSERT INTO courses (slug, title, school_slug, format_version, position) \
+               VALUES ('crs', 'Course', 'sch', 1, 0); \
+             INSERT INTO seasons (course_slug, slug, title, position) \
+               VALUES ('crs', 'season-1', 'Season', 0); \
+             INSERT INTO episodes (course_slug, season_slug, slug, title, position) \
+               VALUES ('crs', 'season-1', 'old-episode', 'Old', 0);",
+        )
+        .await
+        .unwrap();
+
+    Migrator::up(&db.conn, None).await.unwrap();
+
+    // The row from before survived and its lesson is the empty string.
+    assert_eq!(
+        rows(
+            &db.conn,
+            "SELECT slug::text AS s, lesson::text AS l FROM episodes",
+            &["s", "l"],
+        )
+        .await,
+        strs(&[&["old-episode", ""]])
+    );
+    // The default was dropped: a new row without a lesson is refused.
+    let refused = db
+        .conn
+        .execute_unprepared(
+            "INSERT INTO episodes (course_slug, season_slug, slug, title, position) \
+             VALUES ('crs', 'season-1', 'new-episode', 'New', 1)",
+        )
+        .await;
+    assert!(refused.is_err(), "an episode without a lesson was accepted");
+    assert_eq!(
+        rows(
+            &db.conn,
+            "SELECT coalesce(column_default::text, 'none') AS d FROM information_schema.columns \
+             WHERE table_name = 'episodes' AND column_name = 'lesson'",
+            &["d"],
+        )
+        .await,
+        strs(&[&["none"]])
+    );
 }
