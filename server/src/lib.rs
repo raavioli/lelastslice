@@ -556,12 +556,34 @@ pub fn app_with_content(
     payments: payments::Payments,
     content: content::Content,
 ) -> Router {
+    app_with_content_and_embeddings(
+        db,
+        auth,
+        payments,
+        content,
+        std::sync::Arc::new(concepts::retrieve::NoEmbeddings),
+    )
+}
+
+/// [`app_with_content`], with `embeddings` scoring concept search's vector
+/// list.
+pub fn app_with_content_and_embeddings(
+    db: DatabaseConnection,
+    auth: auth::Auth,
+    payments: payments::Payments,
+    content: content::Content,
+    embeddings: std::sync::Arc<dyn concepts::retrieve::EmbeddingScorer>,
+) -> Router {
     let router = Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route("/api/catalogue", get(catalogue))
         .with_state(db.clone())
         .merge(content::routes(content))
-        .merge(concepts::routes(db.clone()))
+        .merge(concepts::search::routes_with(
+            db.clone(),
+            embeddings,
+            auth.clone(),
+        ))
         .merge(sync::routes(db.clone()))
         .merge(auth::routes(db.clone(), auth.clone()))
         .merge(payments::routes(db, payments));

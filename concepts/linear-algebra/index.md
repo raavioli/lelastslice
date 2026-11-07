@@ -50,8 +50,8 @@
   in squared error.
 - [Rotation matrix](/linear-algebra/rotation-matrix.md)
   The 2 by 2 orthogonal matrix with rows `(cos t, -sin t)` and `(sin t, cos t)`,
-  which turns a vector by angle `t`; turning by `a` and then by `b` turns by `a
-  \+ b`.
+  which turns a vector by angle `t`; turning by `a` and then by `b` turns by
+  `a + b`.
 - [Singular value decomposition](/linear-algebra/singular-value-decomposition.md)
   Every matrix factors as `A = U S V^T` with `U` and `V` orthogonal (each a
   rotation, possibly combined with a reflection) and `S` diagonal, holding the

@@ -31,7 +31,7 @@ fn strs(rows: &[&[&str]]) -> Vec<Vec<String>> {
         .collect()
 }
 
-const TABLES: &str = "('trust_tier','concept','concept_link','concept_episode','concept_citation')";
+const TABLES: &str = "('trust_tier','concept','concept_link','concept_episode','concept_citation','concept_predicate')";
 
 #[tokio::test]
 async fn migration_creates_the_columns() {
@@ -50,13 +50,17 @@ async fn migration_creates_the_columns() {
         &["concept", "body", "text", "NO"],
         &["concept", "bundle_rev", "text", "NO"],
         &["concept", "content_hash", "text", "NO"],
+        &["concept", "description", "text", "YES"],
         &["concept", "embedding", "ARRAY", "YES"],
         &["concept", "id", "text", "NO"],
         &["concept", "search", "tsvector", "YES"],
         &["concept", "slug", "text", "NO"],
+        &["concept", "stale_after", "date", "YES"],
         &["concept", "stale_reason", "text", "YES"],
         &["concept", "status", "text", "NO"],
+        &["concept", "superseded_at", "date", "YES"],
         &["concept", "superseded_by", "text", "YES"],
+        &["concept", "tags", "ARRAY", "NO"],
         &["concept", "title", "text", "NO"],
         &["concept", "trust_tier", "text", "NO"],
         &["concept", "type", "text", "NO"],
@@ -72,10 +76,17 @@ async fn migration_creates_the_columns() {
         &["concept_episode", "course_slug", "text", "NO"],
         &["concept_episode", "episode_slug", "text", "NO"],
         &["concept_episode", "relation", "text", "NO"],
+        &["concept_link", "date", "date", "YES"],
         &["concept_link", "from_id", "text", "NO"],
         &["concept_link", "predicate", "text", "NO"],
         &["concept_link", "resolved", "boolean", "NO"],
+        &["concept_link", "source", "integer", "YES"],
         &["concept_link", "to_id", "text", "NO"],
+        &["concept_predicate", "inverse", "text", "YES"],
+        &["concept_predicate", "meaning", "text", "NO"],
+        &["concept_predicate", "predicate", "text", "NO"],
+        &["concept_predicate", "single", "boolean", "NO"],
+        &["concept_predicate", "weights", "jsonb", "NO"],
         &["trust_tier", "meaning", "text", "NO"],
         &["trust_tier", "rank", "integer", "NO"],
         &["trust_tier", "tier", "text", "NO"],
@@ -194,4 +205,61 @@ async fn constraints_refuse_bad_rows() {
         .execute_unprepared(&insert("unverified", "current", "NULL"))
         .await
         .unwrap();
+}
+
+#[tokio::test]
+async fn the_gist_migration_rolls_back_to_the_first_search_column_and_reapplies() {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let db = TestDb::migrated().await;
+    let names: Vec<String> = Migrator::migrations()
+        .iter()
+        .map(|m| m.name().to_owned())
+        .collect();
+    let at = names
+        .iter()
+        .position(|n| n.ends_with("_knowledge_graph_gist"))
+        .unwrap();
+    let steps = u32::try_from(names.len() - at).unwrap();
+    let columns = "SELECT count(*)::text AS n FROM information_schema.columns \
+                   WHERE table_name = 'concept' AND column_name IN ('description', 'tags')";
+    Migrator::down(&db.conn, Some(steps)).await.unwrap();
+    assert_eq!(rows(&db.conn, columns, &["n"]).await, vec![vec!["0"]]);
+    // The first search column is back and still works.
+    db.conn
+        .execute_unprepared(
+            "INSERT INTO concept (id, type, title, body, trust_tier, status, bundle_rev, content_hash) \
+             VALUES ('a', 'Concept', 'Zebra', 'b', 'unverified', 'current', 'r', 'h')",
+        )
+        .await
+        .unwrap();
+    let hit =
+        "SELECT count(*)::text AS n FROM concept WHERE search @@ to_tsquery('english', 'zebra')";
+    assert_eq!(rows(&db.conn, hit, &["n"]).await, vec![vec!["1"]]);
+    db.conn
+        .execute_unprepared("DELETE FROM concept")
+        .await
+        .unwrap();
+    Migrator::up(&db.conn, None).await.unwrap();
+    assert_eq!(rows(&db.conn, columns, &["n"]).await, vec![vec!["2"]]);
+}
+
+#[tokio::test]
+async fn the_vectors_migration_rolls_back_and_reapplies() {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let db = TestDb::migrated().await;
+    let names: Vec<String> = Migrator::migrations()
+        .iter()
+        .map(|m| m.name().to_owned())
+        .collect();
+    let at = names
+        .iter()
+        .position(|n| n.ends_with("_concept_vectors"))
+        .unwrap();
+    let steps = u32::try_from(names.len() - at).unwrap();
+    let table = "SELECT count(*)::text AS n FROM information_schema.tables WHERE table_name = 'concept_vector_space'";
+    assert_eq!(rows(&db.conn, table, &["n"]).await, vec![vec!["1"]]);
+    Migrator::down(&db.conn, Some(steps)).await.unwrap();
+    assert_eq!(rows(&db.conn, table, &["n"]).await, vec![vec!["0"]]);
+    Migrator::up(&db.conn, None).await.unwrap();
+    assert_eq!(rows(&db.conn, table, &["n"]).await, vec![vec!["1"]]);
 }

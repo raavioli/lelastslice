@@ -19,6 +19,10 @@ pub struct Model {
     pub to_id: String,
     /// Whether `to_id` names a concept that exists.
     pub resolved: bool,
+    /// The date the fact holds from, when the file gives one.
+    pub date: Option<Date>,
+    /// The number of the subject's citation the fact comes from.
+    pub source: Option<i32>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

@@ -40,10 +40,26 @@ fn site_origin_is_required() {
 fn cookies_are_secure_unless_switched_off() {
     let c = AuthConfig::from_lookup(env(&[ORIGIN])).unwrap();
     assert!(c.cookie_secure);
-    assert!(!c.trust_forwarded_for);
+    assert!(c.trusted_proxies.is_empty());
     let c = AuthConfig::from_lookup(env(&[ORIGIN, ("COOKIE_SECURE", "false")])).unwrap();
     assert!(!c.cookie_secure);
     assert!(AuthConfig::from_lookup(env(&[ORIGIN, ("COOKIE_SECURE", "nope")])).is_err());
+}
+
+#[test]
+fn trusted_proxies_are_listed_and_the_old_blanket_switch_is_refused() {
+    let c = AuthConfig::from_lookup(env(&[
+        ORIGIN,
+        ("TRUSTED_PROXIES", "172.30.81.10, 10.0.0.0/8"),
+    ]))
+    .unwrap();
+    assert_eq!(c.trusted_proxies.len(), 2);
+    let e =
+        AuthConfig::from_lookup(env(&[ORIGIN, ("TRUSTED_PROXIES", "10.0.0.0/33")])).unwrap_err();
+    assert!(e.0.starts_with("TRUSTED_PROXIES"), "{e:?}");
+    let e = AuthConfig::from_lookup(env(&[ORIGIN, ("TRUST_FORWARDED_FOR", "true")])).unwrap_err();
+    assert!(e.0.contains("TRUSTED_PROXIES"), "{e:?}");
+    assert!(AuthConfig::from_lookup(env(&[ORIGIN, ("TRUST_FORWARDED_FOR", "false")])).is_ok());
 }
 
 #[test]

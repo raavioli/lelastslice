@@ -196,9 +196,30 @@ async fn a_forged_forwarded_for_does_not_escape_the_ip_limit() {
 }
 
 #[tokio::test]
+async fn a_forwarded_for_header_from_an_untrusted_peer_is_ignored() {
+    let mut config = test_config();
+    config.trusted_proxies = lelastslice_server::auth::proxy::parse_list("172.18.0.5").unwrap();
+    let h = Harness::with_config(config).await;
+    // A direct caller, not our proxy, forging a new address each time: it
+    // is still one client.
+    let mut direct = h.client_from("192.0.2.66");
+    for i in 0..30 {
+        let s = post_link_with_forwarded_for(
+            &mut direct,
+            &format!("f{i}@example.com"),
+            &format!("10.0.0.{i}"),
+        )
+        .await;
+        assert_eq!(s, StatusCode::ACCEPTED);
+    }
+    let s = post_link_with_forwarded_for(&mut direct, "x@example.com", "10.9.9.9").await;
+    assert_eq!(s, StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
 async fn behind_a_trusted_proxy_the_last_forwarded_for_hop_is_the_client() {
     let mut config = test_config();
-    config.trust_forwarded_for = true;
+    config.trusted_proxies = lelastslice_server::auth::proxy::parse_list("172.18.0.5").unwrap();
     let h = Harness::with_config(config).await;
     // Every request reaches us from the proxy's address.
     let mut proxy = h.client_from("172.18.0.5");

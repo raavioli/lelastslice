@@ -12,8 +12,8 @@
   For variables with finite, nonzero variances: covariance divided by the
   product of the two standard deviations, a number from -1 to 1 that measures
   linear association. Independent variables with finite, nonzero variances have
-  zero correlation, but zero correlation does not imply independence: if `X` is
-  \-1, 0 or 1 with equal chance and `Y = X^2`, they are uncorrelated yet `X`
+  zero correlation, but zero correlation does not imply independence: if `X`
+  is -1, 0 or 1 with equal chance and `Y = X^2`, they are uncorrelated yet `X`
   fixes `Y`.
 - [Covariance](/random-variables/covariance.md)
   `Cov(X, Y) = E[(X - E[X]) * (Y - E[Y])]`: positive when the two tend to sit
