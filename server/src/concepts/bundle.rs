@@ -277,9 +277,9 @@ fn boolean_keys(value: &serde_yaml_ng::Value, out: &mut Vec<String>) {
                             "`{s}` is a boolean to a YAML 1.1 reader and is never a key; use `date` for a date"
                         ));
                     }
-                    Value::Bool(b) => out.push(format!(
-                        "the key `{b}` is a boolean; a key must be a word"
-                    )),
+                    Value::Bool(b) => {
+                        out.push(format!("the key `{b}` is a boolean; a key must be a word"));
+                    }
                     _ => {}
                 }
                 boolean_keys(v, out);
@@ -308,7 +308,9 @@ fn looks_like_date(v: &str) -> bool {
     starts_with_date(v)
         && match v.get(10..) {
             Some("") => true,
-            Some(rest) => rest.starts_with(['T', 't', ' ']) && rest.contains(':') && !rest.contains(','),
+            Some(rest) => {
+                rest.starts_with(['T', 't', ' ']) && rest.contains(':') && !rest.contains(',')
+            }
             None => false,
         }
 }
@@ -363,8 +365,17 @@ pub fn is_iso_date(s: &str) -> bool {
 }
 
 /// A `generated` or `verified` value: `{ by, at }`, both non empty, `at` ISO.
-fn parse_stamp(field: &str, value: &serde_yaml_ng::Value, problems: &mut Vec<String>) -> Option<Stamp> {
-    let get = |k: &str| value.get(k).and_then(serde_yaml_ng::Value::as_str).map(str::trim);
+fn parse_stamp(
+    field: &str,
+    value: &serde_yaml_ng::Value,
+    problems: &mut Vec<String>,
+) -> Option<Stamp> {
+    let get = |k: &str| {
+        value
+            .get(k)
+            .and_then(serde_yaml_ng::Value::as_str)
+            .map(str::trim)
+    };
     match (get("by"), get("at")) {
         (Some(by), Some(at)) if !by.is_empty() && is_iso_date(at) => Some(Stamp {
             by: by.to_owned(),
@@ -509,16 +520,19 @@ pub fn parse_concept(id: &str, text: &str) -> Result<Concept, Vec<String>> {
                     date: r.date.as_deref().map(str::trim).map(str::to_owned),
                     source: r.source,
                 };
-                if let Some(d) = rel.date.as_deref().filter(|d| !(d.len() == 10 && is_iso_date(d))) {
+                if let Some(d) = rel
+                    .date
+                    .as_deref()
+                    .filter(|d| !(d.len() == 10 && is_iso_date(d)))
+                {
                     problems.push(format!(
                         "relation {} {}: date `{d}` must be a quoted ISO date such as \"2019-03-01\"",
                         rel.predicate, rel.to_id
                     ));
                 }
-                if relations
-                    .iter()
-                    .any(|x: &Relation| x.predicate == rel.predicate && x.to_id == rel.to_id && x.by_slug == rel.by_slug)
-                {
+                if relations.iter().any(|x: &Relation| {
+                    x.predicate == rel.predicate && x.to_id == rel.to_id && x.by_slug == rel.by_slug
+                }) {
                     problems.push(format!(
                         "relation {} {} is listed twice",
                         rel.predicate, rel.to_id
@@ -590,7 +604,9 @@ pub fn parse_concept(id: &str, text: &str) -> Result<Concept, Vec<String>> {
         if v.len() == 10 && is_iso_date(&v) {
             Some(v)
         } else {
-            problems.push(format!("`{field}` `{v}` must be a quoted ISO date such as \"2027-01-01\""));
+            problems.push(format!(
+                "`{field}` `{v}` must be a quoted ISO date such as \"2027-01-01\""
+            ));
             None
         }
     };
@@ -1140,7 +1156,11 @@ pub(crate) fn wrap_words(text: &str, first: &str, rest: &str) -> Vec<String> {
             let head = words.next().map_or_else(String::new, |w| {
                 // The first word of the first line is after the bullet in a
                 // log, so only a later line, or an index line, can be a marker.
-                if i == 0 && first.starts_with('-') { (*w).to_owned() } else { escape_line_start(w) }
+                if i == 0 && first.starts_with('-') {
+                    (*w).to_owned()
+                } else {
+                    escape_line_start(w)
+                }
             });
             let tail: Vec<&str> = words.copied().collect();
             if tail.is_empty() {
@@ -1191,7 +1211,10 @@ fn successor_note(c: &Concept, concepts: &[Concept]) -> Option<String> {
         .iter()
         .find(|n| n.id == to)
         .map_or(to, |n| n.title.as_str());
-    Some(format!(" (superseded by [{}](/{to}.md))", escape_link_text(title)))
+    Some(format!(
+        " (superseded by [{}](/{to}.md))",
+        escape_link_text(title)
+    ))
 }
 
 /// The index.md text of one folder: its subfolders, then its concepts, each
@@ -1852,7 +1875,10 @@ log(a * b) = log(a) + log(b).\n\
         let undeclared = "---\ntype: Concept\ntitle: A\nrelations:\n  - { predicate: requires, object: /b.md }\n---\nB\n";
         let dir = bundle_of(&[("a.md", undeclared), ("b.md", MIN)]);
         let p = problems(dir.path());
-        assert!(p.contains("a.md") && p.contains("requires") && p.contains("vocabulary"), "{p}");
+        assert!(
+            p.contains("a.md") && p.contains("requires") && p.contains("vocabulary"),
+            "{p}"
+        );
 
         let odd_type = "---\ntype: Recipe\ntitle: A\n---\nB\n";
         let dir = bundle_of(&[("a.md", odd_type)]);
@@ -1870,7 +1896,10 @@ log(a * b) = log(a) + log(b).\n\
         let a = "---\ntype: Concept\ntitle: A\nrelations:\n  - { predicate: illustrated_by, object: /b.md }\n---\nB\n";
         let dir = bundle_of(&[("a.md", a), ("b.md", MIN)]);
         let p = problems(dir.path());
-        assert!(p.contains("illustrated_by") && p.contains("proposed"), "{p}");
+        assert!(
+            p.contains("illustrated_by") && p.contains("proposed"),
+            "{p}"
+        );
     }
 
     #[test]
@@ -1895,14 +1924,24 @@ log(a * b) = log(a) + log(b).\n\
         // Gist 10.1: YAML 1.1 reads these as booleans, so `on: 2009` would
         // silently become the key `true` for some other reader of the bundle.
         for key in ["on", "off", "yes", "no", "y", "n", "On", "NO"] {
-            let p = errs(&format!("---\ntype: Concept\ntitle: C\n{key}: \"2009-07-06\"\n---\nB\n"));
+            let p = errs(&format!(
+                "---\ntype: Concept\ntitle: C\n{key}: \"2009-07-06\"\n---\nB\n"
+            ));
             assert!(has(&p, &format!("`{key}`")), "{key}: {p:?}");
         }
         // Nested inside a relation too.
-        let p = errs("---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, on: \"2009-07-06\" }\n---\nB\n");
+        let p = errs(
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, on: \"2009-07-06\" }\n---\nB\n",
+        );
         assert!(has(&p, "`on`"), "{p:?}");
         // As a value it is only a word.
-        assert!(parse_concept("c", "---\ntype: Concept\ntitle: C\nstale_reason: on hold\n---\nB\n").is_ok());
+        assert!(
+            parse_concept(
+                "c",
+                "---\ntype: Concept\ntitle: C\nstale_reason: on hold\n---\nB\n"
+            )
+            .is_ok()
+        );
     }
 
     #[test]
@@ -1938,7 +1977,11 @@ log(a * b) = log(a) + log(b).\n\
             "made_on: !!str 2026-08-09",
         ] {
             let text = format!("---\ntype: Concept\ntitle: C\n{front}\n---\nB\n");
-            assert!(parse_concept("c", &text).is_ok(), "{front}: {:?}", parse_concept("c", &text).err());
+            assert!(
+                parse_concept("c", &text).is_ok(),
+                "{front}: {:?}",
+                parse_concept("c", &text).err()
+            );
         }
         // And a date hidden behind an anchor, as a key, or on a flow
         // sequence's next line is still found.
@@ -1952,7 +1995,13 @@ log(a * b) = log(a) + log(b).\n\
             assert!(has(&p, "2026-08-09") && has(&p, "quote"), "{front}: {p:?}");
         }
         // The body may hold any date it likes.
-        assert!(parse_concept("c", "---\ntype: Concept\ntitle: C\n---\nOn 2026-08-09 it changed.\n").is_ok());
+        assert!(
+            parse_concept(
+                "c",
+                "---\ntype: Concept\ntitle: C\n---\nOn 2026-08-09 it changed.\n"
+            )
+            .is_ok()
+        );
     }
 
     #[test]
@@ -1966,14 +2015,19 @@ log(a * b) = log(a) + log(b).\n\
         .unwrap();
         assert_eq!(c.tags, ["logs", "products"]);
         let g = c.generated.unwrap();
-        assert_eq!((g.by.as_str(), g.at.as_str()), ("agent/claude-opus", "2026-11-06"));
+        assert_eq!(
+            (g.by.as_str(), g.at.as_str()),
+            ("agent/claude-opus", "2026-11-06")
+        );
         assert_eq!(c.verified.unwrap().by, "human:ravi");
     }
 
     #[test]
     fn a_tag_is_a_lower_case_word_and_never_a_bare_number() {
         for tags in ["[2009]", "['Two Words']", "['']"] {
-            let p = errs(&format!("---\ntype: Concept\ntitle: C\ntags: {tags}\n---\nB\n"));
+            let p = errs(&format!(
+                "---\ntype: Concept\ntitle: C\ntags: {tags}\n---\nB\n"
+            ));
             assert!(has(&p, "tag"), "{tags}: {p:?}");
         }
     }
@@ -1985,7 +2039,9 @@ log(a * b) = log(a) + log(b).\n\
             "{ by: '', at: \"2026-11-06\" }",
             "{ by: x, at: \"yesterday\" }",
         ] {
-            let p = errs(&format!("---\ntype: Concept\ntitle: C\ngenerated: {stamp}\n---\nB\n"));
+            let p = errs(&format!(
+                "---\ntype: Concept\ntitle: C\ngenerated: {stamp}\n---\nB\n"
+            ));
             assert!(has(&p, "generated"), "{stamp}: {p:?}");
         }
     }
@@ -2014,12 +2070,19 @@ log(a * b) = log(a) + log(b).\n\
 
     #[test]
     fn stale_after_and_superseded_at_are_quoted_iso_dates() {
-        let c = parse_concept("c", "---\ntype: Concept\ntitle: C\nstale_after: \"2027-01-01\"\n---\nB\n").unwrap();
+        let c = parse_concept(
+            "c",
+            "---\ntype: Concept\ntitle: C\nstale_after: \"2027-01-01\"\n---\nB\n",
+        )
+        .unwrap();
         assert_eq!(c.stale_after.as_deref(), Some("2027-01-01"));
         let p = errs("---\ntype: Concept\ntitle: C\nstale_after: \"soon\"\n---\nB\n");
         assert!(has(&p, "stale_after"), "{p:?}");
         let old = "---\ntype: Concept\ntitle: C\nstatus: superseded\nsuperseded_by: d\nsuperseded_at: \"1993-01-20\"\n---\nB\n";
-        assert_eq!(parse_concept("c", old).unwrap().superseded_at.as_deref(), Some("1993-01-20"));
+        assert_eq!(
+            parse_concept("c", old).unwrap().superseded_at.as_deref(),
+            Some("1993-01-20")
+        );
         let p = errs("---\ntype: Concept\ntitle: C\nsuperseded_at: \"1993-01-20\"\n---\nB\n");
         assert!(has(&p, "superseded_at"), "{p:?}");
         let p = errs(&old.replace("\"1993-01-20\"", "\"1993\""));
@@ -2029,7 +2092,8 @@ log(a * b) = log(a) + log(b).\n\
     #[test]
     fn supersedes_lists_predecessors_and_resolves_slugs() {
         let new = "---\ntype: Concept\ntitle: New\nsupersedes: [old, /x/older.md]\n---\nB\n";
-        let old = "---\ntype: Concept\ntitle: Old\nstatus: superseded\nsuperseded_by: new\n---\nB\n";
+        let old =
+            "---\ntype: Concept\ntitle: Old\nstatus: superseded\nsuperseded_by: new\n---\nB\n";
         let older = "---\ntype: Concept\ntitle: Older\nstatus: superseded\nsuperseded_by: /new.md\n---\nB\n";
         let dir = bundle_of(&[("new.md", new), ("y/old.md", old), ("x/older.md", older)]);
         let concepts = read_bundle(dir.path()).unwrap();
@@ -2051,26 +2115,44 @@ log(a * b) = log(a) + log(b).\n\
         .unwrap();
         assert_eq!(c.relations[0].date.as_deref(), Some("2019-03-01"));
         assert_eq!(c.relations[0].source, Some(2));
-        let p = errs("---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, source: 3 }\n---\nB\n\n# Citations\n\n[1] [A](https://a.example)\n");
+        let p = errs(
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, source: 3 }\n---\nB\n\n# Citations\n\n[1] [A](https://a.example)\n",
+        );
         assert!(has(&p, "source") && has(&p, "[3]"), "{p:?}");
-        let p = errs("---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, date: \"March\" }\n---\nB\n");
+        let p = errs(
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, date: \"March\" }\n---\nB\n",
+        );
         assert!(has(&p, "date"), "{p:?}");
         // The same link with two dates is still one link listed twice.
-        let p = errs("---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, date: \"2019-03-01\" }\n  - { predicate: needs, object: /a.md, date: \"2020-03-01\" }\n---\nB\n");
+        let p = errs(
+            "---\ntype: Concept\ntitle: C\nrelations:\n  - { predicate: needs, object: /a.md, date: \"2019-03-01\" }\n  - { predicate: needs, object: /a.md, date: \"2020-03-01\" }\n---\nB\n",
+        );
         assert!(has(&p, "twice"), "{p:?}");
     }
 
     #[test]
     fn the_references_folder_holds_mirrored_sources_not_concepts() {
         let dir = bundle_of(&[("a.md", MIN)]);
-        write(dir.path(), "references/a-paper.md", "no frontmatter, a mirrored page");
+        write(
+            dir.path(),
+            "references/a-paper.md",
+            "no frontmatter, a mirrored page",
+        );
         write(dir.path(), "references/notes.html", "<p>x</p>");
-        let ids: Vec<String> = read_bundle(dir.path()).unwrap().into_iter().map(|c| c.id).collect();
+        let ids: Vec<String> = read_bundle(dir.path())
+            .unwrap()
+            .into_iter()
+            .map(|c| c.id)
+            .collect();
         assert_eq!(ids, ["a"]);
         // Only at the root: a subject folder named references is a folder.
         write(dir.path(), "x/references/b.md", MIN);
         write_indexes(dir.path()).unwrap();
-        let ids: Vec<String> = read_bundle(dir.path()).unwrap().into_iter().map(|c| c.id).collect();
+        let ids: Vec<String> = read_bundle(dir.path())
+            .unwrap()
+            .into_iter()
+            .map(|c| c.id)
+            .collect();
         assert_eq!(ids, ["a", "x/references/b"]);
     }
 
@@ -2080,12 +2162,25 @@ log(a * b) = log(a) + log(b).\n\
         let new = "---\ntype: Concept\ntitle: New rule\nsupersedes: [old]\n---\nN\n";
         let dir = bundle_of(&[("a/old.md", old), ("b/new.md", new), ("a/same.md", MIN)]);
         let a = std::fs::read_to_string(dir.path().join("a/index.md")).unwrap();
-        assert!(a.contains("- [Old rule](/a/old.md) (superseded by [New rule](/b/new.md))\n"), "{a}");
-        assert!(a.contains("- [T](/a/same.md)\n"), "a current one is unchanged: {a}");
+        assert!(
+            a.contains("- [Old rule](/a/old.md) (superseded by [New rule](/b/new.md))\n"),
+            "{a}"
+        );
+        assert!(
+            a.contains("- [T](/a/same.md)\n"),
+            "a current one is unchanged: {a}"
+        );
         assert!(read_bundle(dir.path()).is_ok());
         // An index that lists the old concept without its successor is stale.
-        write(dir.path(), "a/index.md", &a.replace(" (superseded by [New rule](/b/new.md))", ""));
+        write(
+            dir.path(),
+            "a/index.md",
+            &a.replace(" (superseded by [New rule](/b/new.md))", ""),
+        );
         let p = problems(dir.path());
-        assert!(p.contains("a/index.md") && p.contains("superseded by") && p.contains("/b/new.md"), "{p}");
+        assert!(
+            p.contains("a/index.md") && p.contains("superseded by") && p.contains("/b/new.md"),
+            "{p}"
+        );
     }
 }

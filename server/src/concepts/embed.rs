@@ -142,8 +142,14 @@ impl EmbedConfig {
     /// # Errors
     ///
     /// Returns [`EmbedConfigError`] naming the variable that is wrong.
-    pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Option<Self>, EmbedConfigError> {
-        let var = |k: &str| get(k).map(|v| v.trim().to_owned()).filter(|v| !v.is_empty());
+    pub fn from_lookup(
+        get: impl Fn(&str) -> Option<String>,
+    ) -> Result<Option<Self>, EmbedConfigError> {
+        let var = |k: &str| {
+            get(k)
+                .map(|v| v.trim().to_owned())
+                .filter(|v| !v.is_empty())
+        };
         let bad = |k: &'static str, why: String| EmbedConfigError::Bad(k, why);
         let kind = match var("EMBEDDINGS").as_deref() {
             None | Some("ollama") => ProviderKind::Ollama,
@@ -160,11 +166,17 @@ impl EmbedConfig {
             (Some(u), _) => u,
             (None, ProviderKind::Ollama) => DEFAULT_OLLAMA_URL.to_owned(),
             (None, ProviderKind::OpenAiCompatible) => {
-                return Err(bad("EMBEDDINGS_URL", "required for openai_compatible".to_owned()));
+                return Err(bad(
+                    "EMBEDDINGS_URL",
+                    "required for openai_compatible".to_owned(),
+                ));
             }
         };
         if !(base_url.starts_with("http://") || base_url.starts_with("https://")) {
-            return Err(bad("EMBEDDINGS_URL", format!("`{base_url}` must start with http:// or https://")));
+            return Err(bad(
+                "EMBEDDINGS_URL",
+                format!("`{base_url}` must start with http:// or https://"),
+            ));
         }
         // A secret in the URL could reach an error message or a log line;
         // the key goes in EMBEDDINGS_API_KEY. The value is not echoed.
@@ -187,7 +199,10 @@ impl EmbedConfig {
             (Some(m), _) => m,
             (None, ProviderKind::Ollama) => DEFAULT_MODEL.to_owned(),
             (None, ProviderKind::OpenAiCompatible) => {
-                return Err(bad("EMBEDDINGS_MODEL", "required for openai_compatible".to_owned()));
+                return Err(bad(
+                    "EMBEDDINGS_MODEL",
+                    "required for openai_compatible".to_owned(),
+                ));
             }
         };
         let positive = |k: &'static str| -> Result<Option<u64>, EmbedConfigError> {
@@ -200,11 +215,14 @@ impl EmbedConfig {
                 })
                 .transpose()
         };
-        let timeout = positive("EMBEDDINGS_TIMEOUT_MS")?.map_or(DEFAULT_TIMEOUT, Duration::from_millis);
-        let index_timeout =
-            positive("EMBEDDINGS_INDEX_TIMEOUT_MS")?.map_or(DEFAULT_INDEX_TIMEOUT, Duration::from_millis);
+        let timeout =
+            positive("EMBEDDINGS_TIMEOUT_MS")?.map_or(DEFAULT_TIMEOUT, Duration::from_millis);
+        let index_timeout = positive("EMBEDDINGS_INDEX_TIMEOUT_MS")?
+            .map_or(DEFAULT_INDEX_TIMEOUT, Duration::from_millis);
         let dimensions = positive("EMBEDDINGS_DIMENSIONS")?
-            .map(|d| usize::try_from(d).map_err(|_| bad("EMBEDDINGS_DIMENSIONS", "too large".to_owned())))
+            .map(|d| {
+                usize::try_from(d).map_err(|_| bad("EMBEDDINGS_DIMENSIONS", "too large".to_owned()))
+            })
             .transpose()?;
         let mut profile = ModelProfile::for_model(&model);
         // An override may set a prefix to nothing, so it reads the raw value.
@@ -219,7 +237,12 @@ impl EmbedConfig {
                 .parse::<f64>()
                 .ok()
                 .filter(|c| *c > 0.0 && *c <= 1.0)
-                .ok_or_else(|| bad("EMBEDDINGS_CONFIDENT_COSINE", format!("`{v}` must be above 0 and at most 1")))?;
+                .ok_or_else(|| {
+                    bad(
+                        "EMBEDDINGS_CONFIDENT_COSINE",
+                        format!("`{v}` must be above 0 and at most 1"),
+                    )
+                })?;
             profile.confident_cosine = Some(bar);
         }
         Ok(Some(Self {
@@ -275,16 +298,25 @@ impl Space {
                 s.model,
                 s.document_prefix,
                 s.query_prefix,
-                s.dimensions.map(|d| format!(", {d} dimensions")).unwrap_or_default()
+                s.dimensions
+                    .map(|d| format!(", {d} dimensions"))
+                    .unwrap_or_default()
             )
         };
-        let dims_differ = matches!((self.dimensions, indexed.dimensions), (Some(a), Some(b)) if a != b);
+        let dims_differ =
+            matches!((self.dimensions, indexed.dimensions), (Some(a), Some(b)) if a != b);
         (self.provider != indexed.provider
             || self.model != indexed.model
             || self.document_prefix != indexed.document_prefix
             || self.query_prefix != indexed.query_prefix
             || dims_differ)
-            .then(|| format!("the index holds vectors of {}, but {} is configured", show(indexed), show(self)))
+            .then(|| {
+                format!(
+                    "the index holds vectors of {}, but {} is configured",
+                    show(indexed),
+                    show(self)
+                )
+            })
     }
 }
 
@@ -315,7 +347,8 @@ pub enum EmbedError {
 }
 
 /// What [`Embedder::embed`] returns: one vector per input, in order.
-pub type Embedded<'a> = Pin<Box<dyn Future<Output = Result<Vec<Vec<f32>>, EmbedError>> + Send + 'a>>;
+pub type Embedded<'a> =
+    Pin<Box<dyn Future<Output = Result<Vec<Vec<f32>>, EmbedError>> + Send + 'a>>;
 
 /// Something that turns texts into vectors.
 pub trait Embedder: Send + Sync + std::fmt::Debug {
@@ -350,9 +383,13 @@ struct OpenAiReply {
 fn parse(kind: ProviderKind, bytes: &[u8]) -> Result<Vec<Vec<f32>>, EmbedError> {
     let bad = |e: serde_json::Error| EmbedError::BadResponse(e.to_string());
     match kind {
-        ProviderKind::Ollama => Ok(serde_json::from_slice::<OllamaReply>(bytes).map_err(bad)?.embeddings),
+        ProviderKind::Ollama => Ok(serde_json::from_slice::<OllamaReply>(bytes)
+            .map_err(bad)?
+            .embeddings),
         ProviderKind::OpenAiCompatible => {
-            let mut data = serde_json::from_slice::<OpenAiReply>(bytes).map_err(bad)?.data;
+            let mut data = serde_json::from_slice::<OpenAiReply>(bytes)
+                .map_err(bad)?
+                .data;
             data.sort_by_key(|d| d.index);
             Ok(data.into_iter().map(|d| d.embedding).collect())
         }
@@ -457,7 +494,10 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     fn env(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
-        let map: HashMap<String, String> = pairs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect();
+        let map: HashMap<String, String> = pairs
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+            .collect();
         move |k| map.get(k).cloned()
     }
 
@@ -469,12 +509,19 @@ mod tests {
         assert_eq!(c.model, DEFAULT_MODEL);
         assert_eq!(c.timeout, DEFAULT_TIMEOUT);
         assert_eq!(c.index_timeout, DEFAULT_INDEX_TIMEOUT);
-        assert!(DEFAULT_INDEX_TIMEOUT >= Duration::from_secs(60), "a cold CPU model takes tens of seconds");
+        assert!(
+            DEFAULT_INDEX_TIMEOUT >= Duration::from_secs(60),
+            "a cold CPU model takes tens of seconds"
+        );
         assert_eq!(c.profile.document_prefix, "search_document: ");
         assert_eq!(c.profile.query_prefix, "search_query: ");
         assert_eq!(c.profile.confident_cosine, Some(NOMIC_CONFIDENT_COSINE));
         assert_eq!(c.api_key, None);
-        assert!(EmbedConfig::from_lookup(env(&[("EMBEDDINGS", "off")])).unwrap().is_none());
+        assert!(
+            EmbedConfig::from_lookup(env(&[("EMBEDDINGS", "off")]))
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]
@@ -494,20 +541,54 @@ mod tests {
         assert_eq!(c.api_key.as_deref(), Some("sk-test"));
         assert_eq!(c.dimensions, Some(256));
         assert_eq!(c.timeout, Duration::from_millis(500));
-        assert_eq!(c.profile, ModelProfile::default(), "no prefixes and no calibrated bar for this model");
+        assert_eq!(
+            c.profile,
+            ModelProfile::default(),
+            "no prefixes and no calibrated bar for this model"
+        );
         for (pairs, var) in [
-            (&[("EMBEDDINGS", "openai_compatible"), ("EMBEDDINGS_MODEL", "m")][..], "EMBEDDINGS_URL"),
-            (&[("EMBEDDINGS", "openai_compatible"), ("EMBEDDINGS_URL", "https://x")][..], "EMBEDDINGS_MODEL"),
+            (
+                &[
+                    ("EMBEDDINGS", "openai_compatible"),
+                    ("EMBEDDINGS_MODEL", "m"),
+                ][..],
+                "EMBEDDINGS_URL",
+            ),
+            (
+                &[
+                    ("EMBEDDINGS", "openai_compatible"),
+                    ("EMBEDDINGS_URL", "https://x"),
+                ][..],
+                "EMBEDDINGS_MODEL",
+            ),
             (&[("EMBEDDINGS", "magic")][..], "EMBEDDINGS"),
-            (&[("EMBEDDINGS_TIMEOUT_MS", "soon")][..], "EMBEDDINGS_TIMEOUT_MS"),
-            (&[("EMBEDDINGS_TIMEOUT_MS", "0")][..], "EMBEDDINGS_TIMEOUT_MS"),
-            (&[("EMBEDDINGS_DIMENSIONS", "0")][..], "EMBEDDINGS_DIMENSIONS"),
+            (
+                &[("EMBEDDINGS_TIMEOUT_MS", "soon")][..],
+                "EMBEDDINGS_TIMEOUT_MS",
+            ),
+            (
+                &[("EMBEDDINGS_TIMEOUT_MS", "0")][..],
+                "EMBEDDINGS_TIMEOUT_MS",
+            ),
+            (
+                &[("EMBEDDINGS_DIMENSIONS", "0")][..],
+                "EMBEDDINGS_DIMENSIONS",
+            ),
             (&[("EMBEDDINGS_URL", "ftp://x")][..], "EMBEDDINGS_URL"),
             // Credentials belong in EMBEDDINGS_API_KEY, never in the URL,
             // where an error message or a log line could carry them.
-            (&[("EMBEDDINGS_URL", "http://user:secret@ollama:11434")][..], "EMBEDDINGS_URL"),
-            (&[("EMBEDDINGS_URL", "https://api.example/v1?key=secret")][..], "EMBEDDINGS_URL"),
-            (&[("EMBEDDINGS_URL", "https://api.example/v1#frag")][..], "EMBEDDINGS_URL"),
+            (
+                &[("EMBEDDINGS_URL", "http://user:secret@ollama:11434")][..],
+                "EMBEDDINGS_URL",
+            ),
+            (
+                &[("EMBEDDINGS_URL", "https://api.example/v1?key=secret")][..],
+                "EMBEDDINGS_URL",
+            ),
+            (
+                &[("EMBEDDINGS_URL", "https://api.example/v1#frag")][..],
+                "EMBEDDINGS_URL",
+            ),
         ] {
             let e = EmbedConfig::from_lookup(env(pairs)).unwrap_err();
             assert!(e.to_string().starts_with(var), "{pairs:?}: {e}");
@@ -518,18 +599,30 @@ mod tests {
     fn the_prefixes_can_be_overridden_by_the_operator() {
         let c = EmbedConfig::from_lookup(env(&[
             ("EMBEDDINGS_MODEL", "mxbai-embed-large"),
-            ("EMBEDDINGS_QUERY_PREFIX", "Represent this sentence for searching relevant passages: "),
+            (
+                "EMBEDDINGS_QUERY_PREFIX",
+                "Represent this sentence for searching relevant passages: ",
+            ),
         ]))
         .unwrap()
         .unwrap();
         assert_eq!(c.profile.document_prefix, "");
-        assert_eq!(c.profile.query_prefix, "Represent this sentence for searching relevant passages: ");
+        assert_eq!(
+            c.profile.query_prefix,
+            "Represent this sentence for searching relevant passages: "
+        );
         assert_eq!(c.profile.confident_cosine, None);
-        let c = EmbedConfig::from_lookup(env(&[("EMBEDDINGS_CONFIDENT_COSINE", "0.8")])).unwrap().unwrap();
+        let c = EmbedConfig::from_lookup(env(&[("EMBEDDINGS_CONFIDENT_COSINE", "0.8")]))
+            .unwrap()
+            .unwrap();
         assert_eq!(c.profile.confident_cosine, Some(0.8));
         for bad in ["0", "1.5", "high"] {
-            let e = EmbedConfig::from_lookup(env(&[("EMBEDDINGS_CONFIDENT_COSINE", bad)])).unwrap_err();
-            assert!(e.to_string().starts_with("EMBEDDINGS_CONFIDENT_COSINE"), "{bad}: {e}");
+            let e =
+                EmbedConfig::from_lookup(env(&[("EMBEDDINGS_CONFIDENT_COSINE", bad)])).unwrap_err();
+            assert!(
+                e.to_string().starts_with("EMBEDDINGS_CONFIDENT_COSINE"),
+                "{bad}: {e}"
+            );
         }
     }
 
@@ -539,7 +632,11 @@ mod tests {
         assert_eq!(a.mismatch(&a), None);
         let mut indexed = a.clone();
         indexed.dimensions = Some(768);
-        assert_eq!(a.mismatch(&indexed), None, "unknown configured dimensions match any");
+        assert_eq!(
+            a.mismatch(&indexed),
+            None,
+            "unknown configured dimensions match any"
+        );
         let mut b = a.clone();
         b.model = "other".into();
         assert!(a.mismatch(&b).unwrap().contains("other"));
@@ -560,7 +657,10 @@ mod tests {
         status: u16,
         reply: &'static str,
         delay: Duration,
-    ) -> (String, Arc<Mutex<Vec<(String, Option<String>, serde_json::Value)>>>) {
+    ) -> (
+        String,
+        Arc<Mutex<Vec<(String, Option<String>, serde_json::Value)>>>,
+    ) {
         use axum::extract::{Request, State};
         use axum::http::StatusCode;
         type Seen = Arc<Mutex<Vec<(String, Option<String>, serde_json::Value)>>>;
@@ -573,8 +673,12 @@ mod tests {
                     .get("authorization")
                     .and_then(|v| v.to_str().ok())
                     .map(str::to_owned);
-                let body = axum::body::to_bytes(req.into_body(), 1 << 20).await.unwrap();
-                seen.lock().unwrap().push((path, auth, serde_json::from_slice(&body).unwrap()));
+                let body = axum::body::to_bytes(req.into_body(), 1 << 20)
+                    .await
+                    .unwrap();
+                seen.lock()
+                    .unwrap()
+                    .push((path, auth, serde_json::from_slice(&body).unwrap()));
                 tokio::time::sleep(delay).await;
                 (StatusCode::from_u16(status).unwrap(), reply)
             })
@@ -586,7 +690,11 @@ mod tests {
     }
 
     fn config(kind: &str, url: &str, extra: &[(&str, &str)]) -> EmbedConfig {
-        let mut pairs = vec![("EMBEDDINGS", kind), ("EMBEDDINGS_URL", url), ("EMBEDDINGS_TIMEOUT_MS", "300")];
+        let mut pairs = vec![
+            ("EMBEDDINGS", kind),
+            ("EMBEDDINGS_URL", url),
+            ("EMBEDDINGS_TIMEOUT_MS", "300"),
+        ];
         if kind == "openai_compatible" {
             pairs.push(("EMBEDDINGS_MODEL", "text-embedding-3-small"));
         }
@@ -596,18 +704,33 @@ mod tests {
 
     #[tokio::test]
     async fn ollama_gets_the_model_the_prefixed_inputs_and_answers_in_order() {
-        let (url, seen) = fake(200, r#"{"model":"nomic-embed-text:v1.5","embeddings":[[1.0,0.0],[0.0,1.0]]}"#, Duration::ZERO).await;
-        let e = HttpEmbedder::new(config("ollama", &url, &[("EMBEDDINGS_DIMENSIONS", "2")])).unwrap();
-        let v = e.embed(&["a".into(), "b".into()], Task::Document).await.unwrap();
+        let (url, seen) = fake(
+            200,
+            r#"{"model":"nomic-embed-text:v1.5","embeddings":[[1.0,0.0],[0.0,1.0]]}"#,
+            Duration::ZERO,
+        )
+        .await;
+        let e =
+            HttpEmbedder::new(config("ollama", &url, &[("EMBEDDINGS_DIMENSIONS", "2")])).unwrap();
+        let v = e
+            .embed(&["a".into(), "b".into()], Task::Document)
+            .await
+            .unwrap();
         assert_eq!(v, [vec![1.0, 0.0], vec![0.0, 1.0]]);
         let (path, auth, body) = seen.lock().unwrap()[0].clone();
         assert_eq!(path, "/api/embed");
         assert_eq!(auth, None);
         assert_eq!(body["model"], "nomic-embed-text:v1.5");
-        assert_eq!(body["input"], serde_json::json!(["search_document: a", "search_document: b"]));
+        assert_eq!(
+            body["input"],
+            serde_json::json!(["search_document: a", "search_document: b"])
+        );
         assert_eq!(body["dimensions"], 2);
         e.embed(&["q".into()], Task::Query).await.unwrap_err();
-        assert_eq!(seen.lock().unwrap()[1].2["input"], serde_json::json!(["search_query: q"]));
+        assert_eq!(
+            seen.lock().unwrap()[1].2["input"],
+            serde_json::json!(["search_query: q"])
+        );
     }
 
     #[tokio::test]
@@ -618,8 +741,16 @@ mod tests {
             Duration::ZERO,
         )
         .await;
-        let e = HttpEmbedder::new(config("openai_compatible", &format!("{url}/v1"), &[("EMBEDDINGS_API_KEY", "sk-test")])).unwrap();
-        let v = e.embed(&["a".into(), "b".into()], Task::Document).await.unwrap();
+        let e = HttpEmbedder::new(config(
+            "openai_compatible",
+            &format!("{url}/v1"),
+            &[("EMBEDDINGS_API_KEY", "sk-test")],
+        ))
+        .unwrap();
+        let v = e
+            .embed(&["a".into(), "b".into()], Task::Document)
+            .await
+            .unwrap();
         assert_eq!(v, [vec![1.0, 0.0], vec![0.0, 1.0]], "sorted by index");
         let (path, auth, body) = seen.lock().unwrap()[0].clone();
         assert_eq!(path, "/v1/embeddings");
@@ -632,13 +763,26 @@ mod tests {
     #[tokio::test]
     async fn documents_get_the_index_timeout_and_questions_the_short_one() {
         let (slow, _) = fake(200, r#"{"embeddings":[[1.0]]}"#, Duration::from_millis(600)).await;
-        let e = HttpEmbedder::new(config("ollama", &slow, &[("EMBEDDINGS_INDEX_TIMEOUT_MS", "3000")])).unwrap();
-        assert_eq!(e.embed(&["a".into()], Task::Document).await, Ok(vec![vec![1.0]]));
+        let e = HttpEmbedder::new(config(
+            "ollama",
+            &slow,
+            &[("EMBEDDINGS_INDEX_TIMEOUT_MS", "3000")],
+        ))
+        .unwrap();
+        assert_eq!(
+            e.embed(&["a".into()], Task::Document).await,
+            Ok(vec![vec![1.0]])
+        );
         assert_eq!(
             e.embed(&["a".into()], Task::Query).await,
             Err(EmbedError::Timeout(Duration::from_millis(300)))
         );
-        let e = HttpEmbedder::new(config("ollama", &slow, &[("EMBEDDINGS_INDEX_TIMEOUT_MS", "100")])).unwrap();
+        let e = HttpEmbedder::new(config(
+            "ollama",
+            &slow,
+            &[("EMBEDDINGS_INDEX_TIMEOUT_MS", "100")],
+        ))
+        .unwrap();
         assert_eq!(
             e.embed(&["a".into()], Task::Document).await,
             Err(EmbedError::Timeout(Duration::from_millis(100)))
@@ -650,8 +794,15 @@ mod tests {
         let (slow, _) = fake(200, r#"{"embeddings":[[1.0]]}"#, Duration::from_secs(5)).await;
         let started = std::time::Instant::now();
         let e = HttpEmbedder::new(config("ollama", &slow, &[])).unwrap();
-        assert!(matches!(e.embed(&["a".into()], Task::Query).await, Err(EmbedError::Timeout(_))));
-        assert!(started.elapsed() < Duration::from_secs(2), "{:?}", started.elapsed());
+        assert!(matches!(
+            e.embed(&["a".into()], Task::Query).await,
+            Err(EmbedError::Timeout(_))
+        ));
+        assert!(
+            started.elapsed() < Duration::from_secs(2),
+            "{:?}",
+            started.elapsed()
+        );
 
         // Nothing listens on port 9 of localhost; the error names no URL.
         let e = HttpEmbedder::new(config("ollama", "http://127.0.0.1:9", &[])).unwrap();
@@ -662,10 +813,16 @@ mod tests {
 
         let (failing, _) = fake(500, "boom", Duration::ZERO).await;
         let e = HttpEmbedder::new(config("ollama", &failing, &[])).unwrap();
-        assert_eq!(e.embed(&["a".into()], Task::Query).await, Err(EmbedError::Status(500)));
+        assert_eq!(
+            e.embed(&["a".into()], Task::Query).await,
+            Err(EmbedError::Status(500))
+        );
 
         let (short, _) = fake(200, r#"{"embeddings":[[1.0]]}"#, Duration::ZERO).await;
         let e = HttpEmbedder::new(config("ollama", &short, &[])).unwrap();
-        assert!(matches!(e.embed(&["a".into(), "b".into()], Task::Query).await, Err(EmbedError::BadResponse(_))));
+        assert!(matches!(
+            e.embed(&["a".into(), "b".into()], Task::Query).await,
+            Err(EmbedError::BadResponse(_))
+        ));
     }
 }

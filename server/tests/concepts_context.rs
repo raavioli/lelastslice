@@ -63,7 +63,9 @@ async fn the_block_has_fact_lines_and_the_seeds_prose_with_trust_and_sources() {
     assert!(t.contains("## Softmax (softmax; trust: unverified)"), "{t}");
     assert!(t.contains("Softmax turns a list of scores"), "{t}");
     assert!(
-        t.contains("[1] Deep Learning, chapter 6 <https://www.deeplearningbook.org/contents/mlp.html>"),
+        t.contains(
+            "[1] Deep Learning, chapter 6 <https://www.deeplearningbook.org/contents/mlp.html>"
+        ),
         "{t}"
     );
     // A fact line per link walked, with the asserting concept's trust and source.
@@ -77,7 +79,10 @@ async fn the_block_has_fact_lines_and_the_seeds_prose_with_trust_and_sources() {
         "{t}"
     );
     // Attention's body says "softmax", so it is a seed too, with its prose.
-    assert!(t.contains("## Attention (attention; trust: unverified; stale since 2026-01-01)"), "{t}");
+    assert!(
+        t.contains("## Attention (attention; trust: unverified; stale since 2026-01-01)"),
+        "{t}"
+    );
     assert_eq!((c.passages, c.facts), (2, 2));
     assert!(t.chars().count() <= 4000);
 }
@@ -168,7 +173,12 @@ async fn a_link_and_its_inverse_are_stated_once() {
         .await
         .unwrap();
     assert_eq!(c.facts, 1, "{}", c.text);
-    assert!(c.text.contains("- Exponential function needed_by Softmax") || c.text.contains("- Softmax needs Exponential function"), "{}", c.text);
+    assert!(
+        c.text.contains("- Exponential function needed_by Softmax")
+            || c.text.contains("- Softmax needs Exponential function"),
+        "{}",
+        c.text
+    );
 }
 
 #[tokio::test]
@@ -188,7 +198,9 @@ async fn a_cut_passage_keeps_its_header_and_its_citations() {
     assert!(t.contains("## Softmax (softmax; trust: unverified)"), "{t}");
     assert!(t.contains(" ...\n"), "the body is cut: {t}");
     assert!(
-        t.contains("[1] Deep Learning, chapter 6 <https://www.deeplearningbook.org/contents/mlp.html>"),
+        t.contains(
+            "[1] Deep Learning, chapter 6 <https://www.deeplearningbook.org/contents/mlp.html>"
+        ),
         "{t}"
     );
 }

@@ -31,17 +31,31 @@ pub struct Written {
 /// Returns a [`BundleError`] when the bundle does not pass the check, a file
 /// cannot be edited, or a written inverse is not there when the bundle is
 /// read back.
-pub fn write_inverses(dir: &Path, only: Option<&BTreeSet<String>>) -> Result<Vec<Written>, BundleError> {
+pub fn write_inverses(
+    dir: &Path,
+    only: Option<&BTreeSet<String>>,
+) -> Result<Vec<Written>, BundleError> {
     let b = load_bundle(dir)?;
     let by_id: BTreeMap<&str, &Concept> = b.concepts.iter().map(|c| (c.id.as_str(), c)).collect();
     let mut missing: BTreeMap<String, Vec<Written>> = BTreeMap::new();
     for c in &b.concepts {
         for r in &c.relations {
-            let Some(inv) = b.vocabulary.predicates.get(&r.predicate).and_then(|p| p.inverse.as_deref()) else {
+            let Some(inv) = b
+                .vocabulary
+                .predicates
+                .get(&r.predicate)
+                .and_then(|p| p.inverse.as_deref())
+            else {
                 continue;
             };
-            let Some(target) = by_id.get(r.to_id.as_str()) else { continue };
-            if target.relations.iter().any(|t| t.predicate == inv && t.to_id == c.id) {
+            let Some(target) = by_id.get(r.to_id.as_str()) else {
+                continue;
+            };
+            if target
+                .relations
+                .iter()
+                .any(|t| t.predicate == inv && t.to_id == c.id)
+            {
                 continue;
             }
             if only.is_some_and(|o| !o.contains(&c.id) && !o.contains(&target.id)) {
@@ -94,12 +108,24 @@ pub fn write_inverses(dir: &Path, only: Option<&BTreeSet<String>>) -> Result<Vec
             let id = w.file.trim_end_matches(".md");
             let object = w.object.trim_start_matches('/').trim_end_matches(".md");
             !after.concepts.iter().any(|c| {
-                c.id == id && c.relations.iter().any(|r| r.predicate == w.predicate && r.to_id == object)
+                c.id == id
+                    && c.relations
+                        .iter()
+                        .any(|r| r.predicate == w.predicate && r.to_id == object)
             })
         })
-        .map(|w| format!("{}: the inverse {} {} was written but does not read back", w.file, w.predicate, w.object))
+        .map(|w| {
+            format!(
+                "{}: the inverse {} {} was written but does not read back",
+                w.file, w.predicate, w.object
+            )
+        })
         .collect();
-    if lost.is_empty() { Ok(written) } else { Err(BundleError { problems: lost }) }
+    if lost.is_empty() {
+        Ok(written)
+    } else {
+        Err(BundleError { problems: lost })
+    }
 }
 
 /// `text` with `lines` added to its frontmatter's `relations` block list, or
@@ -107,7 +133,10 @@ pub fn write_inverses(dir: &Path, only: Option<&BTreeSet<String>>) -> Result<Vec
 /// `None` when the relations are written in any other form.
 fn insert_relations(text: &str, lines: &[String]) -> Option<String> {
     let rest = text.strip_prefix("---\n")?;
-    let end = rest.find("\n---\n").map(|i| i + 1).or_else(|| rest.strip_suffix("---\n").map(str::len))?;
+    let end = rest
+        .find("\n---\n")
+        .map(|i| i + 1)
+        .or_else(|| rest.strip_suffix("---\n").map(str::len))?;
     let (front, after) = rest.split_at(end);
     let mut out: Vec<String> = front.lines().map(str::to_owned).collect();
     let starts = |l: &str| l.starts_with("relations:") || l.starts_with("relations ");
@@ -117,16 +146,25 @@ fn insert_relations(text: &str, lines: &[String]) -> Option<String> {
                 return None;
             }
             let mut last = i;
-            while out.get(last + 1).is_some_and(|l| l.starts_with("  - {") && l.trim_end().ends_with('}')) {
+            while out
+                .get(last + 1)
+                .is_some_and(|l| l.starts_with("  - {") && l.trim_end().ends_with('}'))
+            {
                 last += 1;
             }
-            if out.get(last + 1).is_some_and(|l| l.starts_with(' ') || l.starts_with('-')) {
+            if out
+                .get(last + 1)
+                .is_some_and(|l| l.starts_with(' ') || l.starts_with('-'))
+            {
                 return None;
             }
             last + 1
         }
         None => {
-            let i = out.iter().position(|l| l.starts_with("episodes:")).unwrap_or(out.len());
+            let i = out
+                .iter()
+                .position(|l| l.starts_with("episodes:"))
+                .unwrap_or(out.len());
             out.insert(i, "relations:".to_owned());
             i + 1
         }
@@ -195,7 +233,13 @@ pub fn rebuild_candidates(concepts: &[Concept]) -> Vec<(String, Vec<String>)> {
             let refs: Vec<String> = c
                 .citations
                 .iter()
-                .map(|x| x.url.split(['#', '?']).next().unwrap_or(&x.url).trim_start_matches('/'))
+                .map(|x| {
+                    x.url
+                        .split(['#', '?'])
+                        .next()
+                        .unwrap_or(&x.url)
+                        .trim_start_matches('/')
+                })
                 .filter(|u| u.starts_with(&prefix))
                 .map(str::to_owned)
                 .collect();
@@ -241,8 +285,16 @@ mod tests {
         assert_eq!(
             w,
             [
-                Written { file: "s/b.md".into(), predicate: "needed_by".into(), object: "/a.md".into() },
-                Written { file: "s/b.md".into(), predicate: "needed_by".into(), object: "/c.md".into() },
+                Written {
+                    file: "s/b.md".into(),
+                    predicate: "needed_by".into(),
+                    object: "/a.md".into()
+                },
+                Written {
+                    file: "s/b.md".into(),
+                    predicate: "needed_by".into(),
+                    object: "/c.md".into()
+                },
             ]
         );
         let b = read(dir.path(), "s/b.md");
@@ -291,10 +343,16 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         write(dir.path(), "log.md", "# Log\n\n## 2026-11-06\n");
         append_log(dir.path(), "2026-11-06", "a").unwrap();
-        assert_eq!(read(dir.path(), "log.md"), "# Log\n\n## 2026-11-06\n\n- a\n");
+        assert_eq!(
+            read(dir.path(), "log.md"),
+            "# Log\n\n## 2026-11-06\n\n- a\n"
+        );
         write(dir.path(), "log.md", "# Log\n\n## 2026-11-06\n- old\n");
         append_log(dir.path(), "2026-11-06", "b").unwrap();
-        assert_eq!(read(dir.path(), "log.md"), "# Log\n\n## 2026-11-06\n\n- b\n- old\n");
+        assert_eq!(
+            read(dir.path(), "log.md"),
+            "# Log\n\n## 2026-11-06\n\n- b\n- old\n"
+        );
     }
 
     #[test]
@@ -308,7 +366,14 @@ mod tests {
         assert!(entry[0].starts_with("- word"), "{log}");
         assert!(entry[1..].iter().all(|l| l.starts_with("  word")), "{log}");
         assert!(log.lines().all(|l| l.len() <= 80), "{log}");
-        assert_eq!(entry.join(" ").split_whitespace().filter(|w| *w == "word").count(), 40);
+        assert_eq!(
+            entry
+                .join(" ")
+                .split_whitespace()
+                .filter(|w| *w == "word")
+                .count(),
+            40
+        );
     }
 
     #[test]
@@ -322,16 +387,36 @@ mod tests {
             let log = read(dir.path(), "log.md");
             for line in log.lines().skip(5) {
                 let first = line.trim_start().split(' ').next().unwrap();
-                assert!(!first.starts_with(['-', '+', '*', '#', '>']), "{marker}: {log}");
-                assert!(!first.trim_end_matches(['.', ')']).chars().all(|c| c.is_ascii_digit()), "{marker}: {log}");
+                assert!(
+                    !first.starts_with(['-', '+', '*', '#', '>']),
+                    "{marker}: {log}"
+                );
+                assert!(
+                    !first
+                        .trim_end_matches(['.', ')'])
+                        .chars()
+                        .all(|c| c.is_ascii_digit()),
+                    "{marker}: {log}"
+                );
             }
-            assert!(!log.contains('\\'), "the word before is carried, nothing escaped: {log}");
+            assert!(
+                !log.contains('\\'),
+                "the word before is carried, nothing escaped: {log}"
+            );
             // With one word on the line above there is nothing to carry, so
             // the marker is escaped.
             let dir = tempfile::tempdir().unwrap();
-            append_log(dir.path(), "2026-11-06", &format!("{} {marker} next", "a".repeat(78))).unwrap();
+            append_log(
+                dir.path(),
+                "2026-11-06",
+                &format!("{} {marker} next", "a".repeat(78)),
+            )
+            .unwrap();
             let log = read(dir.path(), "log.md");
-            assert!(log.lines().nth(5).unwrap().starts_with("  \\"), "{marker}: {log}");
+            assert!(
+                log.lines().nth(5).unwrap().starts_with("  \\"),
+                "{marker}: {log}"
+            );
         }
     }
 
@@ -341,6 +426,9 @@ mod tests {
         let web = "---\ntype: Concept\ntitle: W\n---\n\nW.\n\n# Citations\n\n[1] [Web](https://example.org)\n";
         let dir = bundle(&[("m.md", cited), ("w.md", web)]);
         let concepts = load_bundle(dir.path()).unwrap().concepts;
-        assert_eq!(rebuild_candidates(&concepts), [("m".to_owned(), vec!["references/paper.pdf".to_owned()])]);
+        assert_eq!(
+            rebuild_candidates(&concepts),
+            [("m".to_owned(), vec!["references/paper.pdf".to_owned()])]
+        );
     }
 }

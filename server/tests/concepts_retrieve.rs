@@ -59,7 +59,12 @@ fn score(r: &Retrieval, id: &str) -> f64 {
     r.hits
         .iter()
         .find(|h| h.id == id)
-        .unwrap_or_else(|| panic!("{id} not in {:?}", r.hits.iter().map(|h| &h.id).collect::<Vec<_>>()))
+        .unwrap_or_else(|| {
+            panic!(
+                "{id} not in {:?}",
+                r.hits.iter().map(|h| &h.id).collect::<Vec<_>>()
+            )
+        })
         .score
 }
 
@@ -68,9 +73,24 @@ const NEEDS_SOFTMAX: &str = "relations:\n  - { predicate: needs, object: /softma
 
 async fn three() -> TestDb {
     indexed(&[
-        ("softmax", NEEDS_EXP, "Softmax", "Turns scores into probabilities."),
-        ("exponential", "", "Exponential function", "The function e to the x."),
-        ("attention", NEEDS_SOFTMAX, "Attention", "Weights the values."),
+        (
+            "softmax",
+            NEEDS_EXP,
+            "Softmax",
+            "Turns scores into probabilities.",
+        ),
+        (
+            "exponential",
+            "",
+            "Exponential function",
+            "The function e to the x.",
+        ),
+        (
+            "attention",
+            NEEDS_SOFTMAX,
+            "Attention",
+            "Weights the values.",
+        ),
     ])
     .await
 }
@@ -111,8 +131,18 @@ async fn a_definition_question_prefers_prerequisites_and_a_usage_question_depend
 #[tokio::test]
 async fn a_concept_past_its_stale_after_date_is_demoted() {
     let db = indexed(&[
-        ("past", "stale_after: \"2026-11-06\"\n", "Past", "zebra crossing"),
-        ("future", "stale_after: \"2999-01-01\"\n", "Future", "zebra crossing"),
+        (
+            "past",
+            "stale_after: \"2026-11-06\"\n",
+            "Past",
+            "zebra crossing",
+        ),
+        (
+            "future",
+            "stale_after: \"2999-01-01\"\n",
+            "Future",
+            "zebra crossing",
+        ),
     ])
     .await;
     let r = run(&db.conn, &policy(None, "zebra"), "zebra").await;
@@ -122,7 +152,13 @@ async fn a_concept_past_its_stale_after_date_is_demoted() {
     assert!((future - 0.6 / 61.0).abs() < 1e-12, "{future}");
     assert!((past - 0.5 * 0.6 / 62.0).abs() < 1e-12, "{past}");
     assert_eq!(r.hits[0].id, "future");
-    assert!(r.hits.iter().find(|h| h.id == "past").unwrap().is_stale(day("2026-11-06")));
+    assert!(
+        r.hits
+            .iter()
+            .find(|h| h.id == "past")
+            .unwrap()
+            .is_stale(day("2026-11-06"))
+    );
 }
 
 fn superseded_bundle() -> Vec<(&'static str, &'static str, &'static str, &'static str)> {
@@ -134,7 +170,12 @@ fn superseded_bundle() -> Vec<(&'static str, &'static str, &'static str, &'stati
             "Old zebra rule",
             "The rule before 2020.",
         ),
-        ("new-rule", "supersedes: [old-rule]\n", "New zebra rule", "The rule since 2020."),
+        (
+            "new-rule",
+            "supersedes: [old-rule]\n",
+            "New zebra rule",
+            "The rule since 2020.",
+        ),
         (
             "stripe",
             "relations:\n  - { predicate: needs, object: /old-rule.md }\n  - { predicate: needs, object: /plain.md }\n",
@@ -168,7 +209,12 @@ async fn a_historical_question_may_seed_on_the_superseded_concept_itself() {
     assert_eq!(old.hop, 0);
     assert!(old.resolved_from.is_none());
     // A seed is not a hop: the old concept keeps its whole score and seeds first.
-    assert_eq!(r.hits[0].id, "old-rule", "{:?}", r.hits.iter().map(|h| (&h.id, h.score)).collect::<Vec<_>>());
+    assert_eq!(
+        r.hits[0].id,
+        "old-rule",
+        "{:?}",
+        r.hits.iter().map(|h| (&h.id, h.score)).collect::<Vec<_>>()
+    );
 }
 
 #[tokio::test]
@@ -180,13 +226,26 @@ async fn no_seed_is_cut_by_the_hit_limit() {
     let mut rel = String::from("relations:\n");
     for j in 0..40 {
         rel.push_str(&format!("  - {{ predicate: needs, object: /n{j}.md }}\n"));
-        files.push((format!("n{j}"), String::new(), format!("N {j}"), "other".to_owned()));
+        files.push((
+            format!("n{j}"),
+            String::new(),
+            format!("N {j}"),
+            "other".to_owned(),
+        ));
     }
     files.push(("s0".to_owned(), rel, "Zebra".to_owned(), "zebra".to_owned()));
     for i in 1..5 {
-        files.push((format!("s{i}"), String::new(), format!("Seed {i}"), "zebra".to_owned()));
+        files.push((
+            format!("s{i}"),
+            String::new(),
+            format!("Seed {i}"),
+            "zebra".to_owned(),
+        ));
     }
-    let refs: Vec<(&str, &str, &str, &str)> = files.iter().map(|(a, b, c, d)| (a.as_str(), b.as_str(), c.as_str(), d.as_str())).collect();
+    let refs: Vec<(&str, &str, &str, &str)> = files
+        .iter()
+        .map(|(a, b, c, d)| (a.as_str(), b.as_str(), c.as_str(), d.as_str()))
+        .collect();
     let db = indexed(&refs).await;
     let mut p = policy(None, "zebra");
     p.limit = lelastslice_server::concepts::context::CONTEXT_HITS;
@@ -201,10 +260,16 @@ async fn a_hop_onto_a_superseded_concept_is_discounted_not_dropped() {
     let db = indexed(&superseded_bundle()).await;
     let r = run(&db.conn, &policy(None, "stripe"), "stripe").await;
     let (old, plain) = (score(&r, "old-rule"), score(&r, "plain"));
-    assert!((old / plain - SUPERSEDED_FACTOR).abs() < 1e-9, "{old} {plain}");
+    assert!(
+        (old / plain - SUPERSEDED_FACTOR).abs() < 1e-9,
+        "{old} {plain}"
+    );
     // And the walk goes on through it.
     let base = r.hits.iter().find(|h| h.id == "base").unwrap();
-    assert_eq!((base.hop, base.via.as_ref().unwrap().from.as_str()), (2, "old-rule"));
+    assert_eq!(
+        (base.hop, base.via.as_ref().unwrap().from.as_str()),
+        (2, "old-rule")
+    );
 }
 
 const HOUSING: (&str, &str, &str, &str) = (
@@ -284,7 +349,12 @@ async fn the_supersession_walk_is_bounded() {
             } else {
                 String::new()
             };
-            files.push((format!("c{i}"), extra, format!("Rule {i}"), "words".to_owned()));
+            files.push((
+                format!("c{i}"),
+                extra,
+                format!("Rule {i}"),
+                "words".to_owned(),
+            ));
         }
         let refs: Vec<(&str, &str, &str, &str)> = files
             .iter()
@@ -293,7 +363,10 @@ async fn the_supersession_walk_is_bounded() {
         let db = indexed(&refs).await;
         let r = run(&db.conn, &policy(None, "rule 0"), "rule 0").await;
         let end = format!("c{links}");
-        let resolved = r.hits.iter().any(|h| h.id == end && h.resolved_from.as_deref() == Some("c0"));
+        let resolved = r
+            .hits
+            .iter()
+            .any(|h| h.id == end && h.resolved_from.as_deref() == Some("c0"));
         assert_eq!(resolved, resolves, "{links} links");
     }
 }
@@ -314,15 +387,40 @@ async fn a_title_inside_a_longer_matched_title_is_not_an_exact_match() {
         ("swish", "", "Swish", "Swish multiplies by the sigmoid function of its input, a sigmoid function."),
     ])
     .await;
-    let r = run(&db.conn, &policy(None, "Sigmoid function"), "Sigmoid function").await;
-    assert_eq!(r.hits[0].id, "sigmoid-function", "{:?}", r.hits.iter().map(|h| (&h.id, h.score)).collect::<Vec<_>>());
+    let r = run(
+        &db.conn,
+        &policy(None, "Sigmoid function"),
+        "Sigmoid function",
+    )
+    .await;
+    assert_eq!(
+        r.hits[0].id,
+        "sigmoid-function",
+        "{:?}",
+        r.hits.iter().map(|h| (&h.id, h.score)).collect::<Vec<_>>()
+    );
     // Named again on its own, the shorter title counts again.
     let q = "the sigmoid function of a function";
     let both = run(&db.conn, &policy(None, q), q).await;
-    let nested = run(&db.conn, &policy(None, "Sigmoid function"), "Sigmoid function").await;
-    assert!(score(&both, "function") > 2.0 * score(&nested, "function"), "{} {}", score(&both, "function"), score(&nested, "function"));
+    let nested = run(
+        &db.conn,
+        &policy(None, "Sigmoid function"),
+        "Sigmoid function",
+    )
+    .await;
+    assert!(
+        score(&both, "function") > 2.0 * score(&nested, "function"),
+        "{} {}",
+        score(&both, "function"),
+        score(&nested, "function")
+    );
     // Alone, the shorter title still matches.
-    let r = run(&db.conn, &policy(None, "What is a function?"), "What is a function?").await;
+    let r = run(
+        &db.conn,
+        &policy(None, "What is a function?"),
+        "What is a function?",
+    )
+    .await;
     assert_eq!(r.hits[0].id, "function");
     assert!(r.confidence.exact_title);
 }
@@ -333,13 +431,24 @@ async fn in_drop_mode_a_superseded_concepts_vector_does_not_make_retrieval_confi
     let q = "lodgings downtown";
     let mut p = policy(None, q);
     p.superseded = Superseded::Drop;
-    let r = retrieve(&db.conn, q, &p, &Fixed("old-rule", 0.9)).await.unwrap();
-    assert!(r.hits.is_empty(), "{:?}", r.hits.iter().map(|h| &h.id).collect::<Vec<_>>());
+    let r = retrieve(&db.conn, q, &p, &Fixed("old-rule", 0.9))
+        .await
+        .unwrap();
+    assert!(
+        r.hits.is_empty(),
+        "{:?}",
+        r.hits.iter().map(|h| &h.id).collect::<Vec<_>>()
+    );
     assert!(!r.confidence.confident, "{:?}", r.confidence);
-    assert_eq!(r.confidence.cosine, None, "the dropped concept's cosine is not counted");
+    assert_eq!(
+        r.confidence.cosine, None,
+        "the dropped concept's cosine is not counted"
+    );
     // Under the gist's policy it stands in for its successor, so it counts.
     p.superseded = Superseded::Gist;
-    let r = retrieve(&db.conn, q, &p, &Fixed("old-rule", 0.9)).await.unwrap();
+    let r = retrieve(&db.conn, q, &p, &Fixed("old-rule", 0.9))
+        .await
+        .unwrap();
     assert!(r.confidence.confident);
     assert_eq!(r.hits[0].id, "new-rule");
 }

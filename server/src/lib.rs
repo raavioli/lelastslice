@@ -579,7 +579,11 @@ pub fn app_with_content_and_embeddings(
         .route("/api/catalogue", get(catalogue))
         .with_state(db.clone())
         .merge(content::routes(content))
-        .merge(concepts::search::routes_with(db.clone(), embeddings, auth.clone()))
+        .merge(concepts::search::routes_with(
+            db.clone(),
+            embeddings,
+            auth.clone(),
+        ))
         .merge(sync::routes(db.clone()))
         .merge(auth::routes(db.clone(), auth.clone()))
         .merge(payments::routes(db, payments));

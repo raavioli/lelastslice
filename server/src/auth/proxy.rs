@@ -36,11 +36,15 @@ impl ProxyNet {
         };
         match (self.addr, ip) {
             (IpAddr::V4(net), IpAddr::V4(a)) => {
-                let mask = u32::MAX.checked_shl(32 - u32::from(self.prefix)).unwrap_or(0);
+                let mask = u32::MAX
+                    .checked_shl(32 - u32::from(self.prefix))
+                    .unwrap_or(0);
                 u32::from(net) & mask == u32::from(a) & mask
             }
             (IpAddr::V6(net), IpAddr::V6(a)) => {
-                let mask = u128::MAX.checked_shl(128 - u32::from(self.prefix)).unwrap_or(0);
+                let mask = u128::MAX
+                    .checked_shl(128 - u32::from(self.prefix))
+                    .unwrap_or(0);
                 u128::from(net) & mask == u128::from(a) & mask
             }
             _ => false,
@@ -57,7 +61,10 @@ pub fn parse_list(s: &str) -> Result<Vec<ProxyNet>, String> {
     s.split(',')
         .map(str::trim)
         .filter(|e| !e.is_empty())
-        .map(|e| ProxyNet::parse(e).ok_or_else(|| format!("`{e}` is not an address or a network such as 10.0.0.0/8")))
+        .map(|e| {
+            ProxyNet::parse(e)
+                .ok_or_else(|| format!("`{e}` is not an address or a network such as 10.0.0.0/8"))
+        })
         .collect()
 }
 
@@ -119,10 +126,20 @@ mod tests {
         assert!(n[1].contains(ip("10.255.0.1")) && !n[1].contains(ip("11.0.0.1")));
         assert!(n[2].contains(ip("fd12::1")) && !n[2].contains(ip("fe80::1")));
         assert!(nets(" ").is_empty());
-        for bad in ["10.0.0.0/33", "fd00::/129", "nope", "10.0.0.0/x", "10.0.0/8"] {
+        for bad in [
+            "10.0.0.0/33",
+            "fd00::/129",
+            "nope",
+            "10.0.0.0/x",
+            "10.0.0/8",
+        ] {
             assert!(parse_list(bad).is_err(), "{bad}");
         }
-        assert!(ProxyNet::parse("0.0.0.0/0").unwrap().contains(ip("8.8.8.8")));
+        assert!(
+            ProxyNet::parse("0.0.0.0/0")
+                .unwrap()
+                .contains(ip("8.8.8.8"))
+        );
     }
 
     #[test]
@@ -130,7 +147,10 @@ mod tests {
         let trusted = nets("172.30.81.10");
         let mapped = ip("::ffff:172.30.81.10");
         assert!(trusted[0].contains(mapped));
-        assert_eq!(forwarded_client(&trusted, &xff(&["198.51.100.7"]), mapped), ip("198.51.100.7"));
+        assert_eq!(
+            forwarded_client(&trusted, &xff(&["198.51.100.7"]), mapped),
+            ip("198.51.100.7")
+        );
     }
 
     #[test]
@@ -140,7 +160,11 @@ mod tests {
         let trusted = nets("::ffff:172.30.81.10");
         for peer in ["172.30.81.10", "::ffff:172.30.81.10"] {
             assert!(!trusted[0].contains(ip(peer)), "{peer}");
-            assert_eq!(forwarded_client(&trusted, &xff(&["198.51.100.7"]), ip(peer)), ip(peer), "{peer}");
+            assert_eq!(
+                forwarded_client(&trusted, &xff(&["198.51.100.7"]), ip(peer)),
+                ip(peer),
+                "{peer}"
+            );
         }
     }
 
@@ -148,8 +172,15 @@ mod tests {
     fn an_untrusted_peer_is_the_client_whatever_it_forwards() {
         let trusted = nets("172.30.81.10");
         let h = xff(&["203.0.113.9"]);
-        assert_eq!(forwarded_client(&trusted, &h, ip("192.0.2.1")), ip("192.0.2.1"));
-        assert_eq!(forwarded_client(&[], &h, ip("172.30.81.10")), ip("172.30.81.10"), "no proxies, no trust");
+        assert_eq!(
+            forwarded_client(&trusted, &h, ip("192.0.2.1")),
+            ip("192.0.2.1")
+        );
+        assert_eq!(
+            forwarded_client(&[], &h, ip("172.30.81.10")),
+            ip("172.30.81.10"),
+            "no proxies, no trust"
+        );
     }
 
     #[test]
@@ -157,18 +188,31 @@ mod tests {
         let trusted = nets("172.30.81.10, 10.0.0.0/8");
         let proxy = ip("172.30.81.10");
         // A client can prepend anything; only the hop our proxy appended counts.
-        assert_eq!(forwarded_client(&trusted, &xff(&["1.1.1.1, 198.51.100.7"]), proxy), ip("198.51.100.7"));
+        assert_eq!(
+            forwarded_client(&trusted, &xff(&["1.1.1.1, 198.51.100.7"]), proxy),
+            ip("198.51.100.7")
+        );
         // Two of our proxies in a row: skip both.
         assert_eq!(
-            forwarded_client(&trusted, &xff(&["1.1.1.1", "198.51.100.7, 10.1.2.3"]), proxy),
+            forwarded_client(
+                &trusted,
+                &xff(&["1.1.1.1", "198.51.100.7, 10.1.2.3"]),
+                proxy
+            ),
             ip("198.51.100.7")
         );
         // Every hop ours: the leftmost.
-        assert_eq!(forwarded_client(&trusted, &xff(&["10.0.0.9, 10.0.0.8"]), proxy), ip("10.0.0.9"));
+        assert_eq!(
+            forwarded_client(&trusted, &xff(&["10.0.0.9, 10.0.0.8"]), proxy),
+            ip("10.0.0.9")
+        );
         // No header: the proxy itself.
         assert_eq!(forwarded_client(&trusted, &HeaderMap::new(), proxy), proxy);
         // Garbage stops the walk at the last good hop.
-        assert_eq!(forwarded_client(&trusted, &xff(&["198.51.100.7, junk, 10.0.0.2"]), proxy), ip("10.0.0.2"));
+        assert_eq!(
+            forwarded_client(&trusted, &xff(&["198.51.100.7, junk, 10.0.0.2"]), proxy),
+            ip("10.0.0.2")
+        );
         assert_eq!(forwarded_client(&trusted, &xff(&["junk"]), proxy), proxy);
     }
 }

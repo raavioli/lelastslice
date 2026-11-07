@@ -91,7 +91,13 @@ const PHRASES: [(Intent, &[&str]); 5] = [
     ),
     (
         Intent::When,
-        &["when", "what year", "what date", "since when", "how long ago"],
+        &[
+            "when",
+            "what year",
+            "what date",
+            "since when",
+            "how long ago",
+        ],
     ),
     (
         Intent::Entity,
@@ -119,7 +125,10 @@ pub fn detect(question: &str) -> Intent {
         .map(|c| if c.is_alphanumeric() { c } else { ' ' })
         .collect::<String>()
         .to_lowercase();
-    let padded = format!(" {} ", words.split_whitespace().collect::<Vec<_>>().join(" "));
+    let padded = format!(
+        " {} ",
+        words.split_whitespace().collect::<Vec<_>>().join(" ")
+    );
     PHRASES
         .iter()
         .find(|(_, phrases)| phrases.iter().any(|p| padded.contains(&format!(" {p} "))))
@@ -139,9 +148,15 @@ mod tests {
             ("what's machine epsilon", Intent::Entity),
             ("Define cosine similarity", Intent::Entity),
             ("What is the dot product used for?", Intent::Usage),
-            ("Where is the logarithm used in machine learning?", Intent::Usage),
+            (
+                "Where is the logarithm used in machine learning?",
+                Intent::Usage,
+            ),
             ("When was the logarithm invented?", Intent::When),
-            ("What was the definition before it was superseded?", Intent::Historical),
+            (
+                "What was the definition before it was superseded?",
+                Intent::Historical,
+            ),
             ("How was this done historically?", Intent::Historical),
             ("Dot product of two vectors", Intent::General),
             ("", Intent::General),

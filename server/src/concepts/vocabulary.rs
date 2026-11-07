@@ -119,7 +119,9 @@ pub fn parse_vocabulary(text: &str) -> Result<Vocabulary, Vec<String>> {
     let mut problems = Vec::new();
     for (name, meaning) in &raw.types {
         if name.trim().is_empty() || name.trim() != name {
-            problems.push(format!("type `{name}` must be a non empty name with no outer spaces"));
+            problems.push(format!(
+                "type `{name}` must be a non empty name with no outer spaces"
+            ));
         }
         if meaning.trim().is_empty() {
             problems.push(format!("type `{name}` needs a meaning"));
@@ -207,8 +209,11 @@ pub fn read_vocabulary(dir: &Path) -> Result<Vocabulary, Vec<String>> {
             "{VOCABULARY_FILE}: cannot read ({e}); every bundle declares its types and predicates there"
         )]
     })?;
-    parse_vocabulary(&text)
-        .map_err(|ps| ps.into_iter().map(|p| format!("{VOCABULARY_FILE}: {p}")).collect())
+    parse_vocabulary(&text).map_err(|ps| {
+        ps.into_iter()
+            .map(|p| format!("{VOCABULARY_FILE}: {p}"))
+            .collect()
+    })
 }
 
 #[cfg(test)]

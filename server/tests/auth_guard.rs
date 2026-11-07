@@ -204,7 +204,12 @@ async fn a_forwarded_for_header_from_an_untrusted_peer_is_ignored() {
     // is still one client.
     let mut direct = h.client_from("192.0.2.66");
     for i in 0..30 {
-        let s = post_link_with_forwarded_for(&mut direct, &format!("f{i}@example.com"), &format!("10.0.0.{i}")).await;
+        let s = post_link_with_forwarded_for(
+            &mut direct,
+            &format!("f{i}@example.com"),
+            &format!("10.0.0.{i}"),
+        )
+        .await;
         assert_eq!(s, StatusCode::ACCEPTED);
     }
     let s = post_link_with_forwarded_for(&mut direct, "x@example.com", "10.9.9.9").await;

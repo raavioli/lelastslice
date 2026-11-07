@@ -452,14 +452,34 @@ async fn the_gist_fields_and_the_vocabulary_are_indexed() {
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(log.description.as_deref(), Some("The inverse of raising a base to a power."));
+    assert_eq!(
+        log.description.as_deref(),
+        Some("The inverse of raising a base to a power.")
+    );
     assert_eq!(log.tags, ["napier"]);
-    assert_eq!(log.stale_after.map(|d| d.to_string()).as_deref(), Some("2030-01-01"));
-    let old = concept::Entity::find_by_id("old").one(&db.conn).await.unwrap().unwrap();
-    assert_eq!(old.superseded_at.map(|d| d.to_string()).as_deref(), Some("1990-05-01"));
+    assert_eq!(
+        log.stale_after.map(|d| d.to_string()).as_deref(),
+        Some("2030-01-01")
+    );
+    let old = concept::Entity::find_by_id("old")
+        .one(&db.conn)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        old.superseded_at.map(|d| d.to_string()).as_deref(),
+        Some("1990-05-01")
+    );
 
-    let link = concept_link::Entity::find().one(&db.conn).await.unwrap().unwrap();
-    assert_eq!(link.date.map(|d| d.to_string()).as_deref(), Some("1614-01-01"));
+    let link = concept_link::Entity::find()
+        .one(&db.conn)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        link.date.map(|d| d.to_string()).as_deref(),
+        Some("1614-01-01")
+    );
     assert_eq!(link.source, Some(1));
 
     // The description and the tags are searched, as the title and body are.
@@ -492,19 +512,34 @@ async fn drift_reports_every_way_the_index_and_the_files_disagree() {
     let db = TestDb::migrated().await;
     let dir = common::bundle_dir();
     bundle(dir.path());
-    write(dir.path(), "gone.md", "---\ntype: Concept\ntitle: Gone\n---\nG.\n");
+    write(
+        dir.path(),
+        "gone.md",
+        "---\ntype: Concept\ntitle: Gone\n---\nG.\n",
+    );
     index_bundle(&db.conn, dir.path(), "r1").await.unwrap();
     let d = drift(&db.conn, dir.path(), None).await.unwrap();
     assert!(d.is_clean(), "{d:?}");
     assert_eq!(d.indexed_rev.as_deref(), Some("r1"));
 
-    write(dir.path(), "exponential.md", &EXPONENTIAL.replace("e to the x", "exp of x"));
-    write(dir.path(), "new.md", "---\ntype: Concept\ntitle: New\n---\nN.\n");
+    write(
+        dir.path(),
+        "exponential.md",
+        &EXPONENTIAL.replace("e to the x", "exp of x"),
+    );
+    write(
+        dir.path(),
+        "new.md",
+        "---\ntype: Concept\ntitle: New\n---\nN.\n",
+    );
     std::fs::remove_file(dir.path().join("gone.md")).unwrap();
     let _ = write_indexes(dir.path());
     std::fs::write(
         dir.path().join("vocabulary.yaml"),
-        format!("{}  extra:\n    meaning: A new word.\n    weights: {{ general: 1 }}\n", common::TEST_VOCABULARY),
+        format!(
+            "{}  extra:\n    meaning: A new word.\n    weights: {{ general: 1 }}\n",
+            common::TEST_VOCABULARY
+        ),
     )
     .unwrap();
     let d = drift(&db.conn, dir.path(), None).await.unwrap();
@@ -561,7 +596,8 @@ mod vectors {
             Box::pin(async move {
                 let left = self.fails.load(std::sync::atomic::Ordering::SeqCst);
                 if left > 0 {
-                    self.fails.store(left - 1, std::sync::atomic::Ordering::SeqCst);
+                    self.fails
+                        .store(left - 1, std::sync::atomic::Ordering::SeqCst);
                     return Err(EmbedError::Timeout(std::time::Duration::from_secs(1)));
                 }
                 Fake { fail: false }.embed(texts, task).await
@@ -578,10 +614,18 @@ mod vectors {
         let dir = common::bundle_dir();
         bundle(dir.path());
         let once = Flaky { fails: 1.into() };
-        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&once)).await.unwrap();
-        assert_eq!((r.embedded, r.embedding_error.as_deref()), (2, None), "a cold model gets a second try");
+        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&once))
+            .await
+            .unwrap();
+        assert_eq!(
+            (r.embedded, r.embedding_error.as_deref()),
+            (2, None),
+            "a cold model gets a second try"
+        );
         let twice = Flaky { fails: 2.into() };
-        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&twice)).await.unwrap();
+        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&twice))
+            .await
+            .unwrap();
         assert_eq!(r.embedded, 0);
         assert!(r.embedding_error.is_some());
     }
@@ -592,7 +636,13 @@ mod vectors {
 
     impl Embedder for Ragged {
         fn embed<'a>(&'a self, texts: &'a [String], _task: Task) -> Embedded<'a> {
-            Box::pin(async move { Ok(texts.iter().enumerate().map(|(i, _)| vec![1.0; i + 1]).collect()) })
+            Box::pin(async move {
+                Ok(texts
+                    .iter()
+                    .enumerate()
+                    .map(|(i, _)| vec![1.0; i + 1])
+                    .collect())
+            })
         }
         fn space(&self) -> Space {
             Fake { fail: false }.space()
@@ -604,9 +654,16 @@ mod vectors {
         let db = TestDb::migrated().await;
         let dir = common::bundle_dir();
         bundle(dir.path());
-        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&Ragged)).await.unwrap();
+        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&Ragged))
+            .await
+            .unwrap();
         assert_eq!(r.embedded, 0);
-        assert!(r.embedding_error.as_deref().is_some_and(|e| e.contains("mixed")), "{r:?}");
+        assert!(
+            r.embedding_error
+                .as_deref()
+                .is_some_and(|e| e.contains("mixed")),
+            "{r:?}"
+        );
         assert_eq!(space(&db).await, None);
     }
 
@@ -620,19 +677,42 @@ mod vectors {
         let configured = fake.space();
         // A provider is configured but the index has no vectors.
         index_bundle(&db.conn, dir.path(), "r").await.unwrap();
-        let d = drift(&db.conn, dir.path(), Some(&configured)).await.unwrap();
-        assert!(!d.is_clean() && d.vectors.as_deref().is_some_and(|w| w.contains("no vectors")), "{d:?}");
+        let d = drift(&db.conn, dir.path(), Some(&configured))
+            .await
+            .unwrap();
+        assert!(
+            !d.is_clean()
+                && d.vectors
+                    .as_deref()
+                    .is_some_and(|w| w.contains("no vectors")),
+            "{d:?}"
+        );
         // Indexed with it: clean.
-        index_bundle_with(&db.conn, dir.path(), "r", Some(&fake)).await.unwrap();
-        assert!(drift(&db.conn, dir.path(), Some(&configured)).await.unwrap().is_clean());
+        index_bundle_with(&db.conn, dir.path(), "r", Some(&fake))
+            .await
+            .unwrap();
+        assert!(
+            drift(&db.conn, dir.path(), Some(&configured))
+                .await
+                .unwrap()
+                .is_clean()
+        );
         // Another model is configured now.
         let mut other = configured.clone();
         other.model = "other-model".into();
         let d = drift(&db.conn, dir.path(), Some(&other)).await.unwrap();
-        assert!(d.vectors.as_deref().is_some_and(|w| w.contains("other-model")), "{d:?}");
+        assert!(
+            d.vectors
+                .as_deref()
+                .is_some_and(|w| w.contains("other-model")),
+            "{d:?}"
+        );
         // Embeddings turned off, vectors left behind.
         let d = drift(&db.conn, dir.path(), None).await.unwrap();
-        assert!(d.vectors.as_deref().is_some_and(|w| w.contains("off")), "{d:?}");
+        assert!(
+            d.vectors.as_deref().is_some_and(|w| w.contains("off")),
+            "{d:?}"
+        );
     }
 
     /// Embeds like `Fake` (2 dimensions) but says it was configured for 3.
@@ -656,10 +736,14 @@ mod vectors {
         let db = TestDb::migrated().await;
         let dir = common::bundle_dir();
         bundle(dir.path());
-        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&WrongSize)).await.unwrap();
+        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&WrongSize))
+            .await
+            .unwrap();
         assert_eq!(r.embedded, 0);
         assert!(
-            r.embedding_error.as_deref().is_some_and(|e| e.contains("2 dimensions came back, 3 were configured")),
+            r.embedding_error
+                .as_deref()
+                .is_some_and(|e| e.contains("2 dimensions came back, 3 were configured")),
             "{r:?}"
         );
         assert_eq!(space(&db).await, None);
@@ -691,10 +775,22 @@ mod vectors {
         let db = TestDb::migrated().await;
         let dir = common::bundle_dir();
         bundle(dir.path());
-        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&Fake { fail: false })).await.unwrap();
+        let r = index_bundle_with(&db.conn, dir.path(), "r", Some(&Fake { fail: false }))
+            .await
+            .unwrap();
         assert_eq!((r.embedded, r.embedding_error.as_deref()), (2, None));
-        let rows = concept::Entity::find().order_by_asc(concept::Column::Id).all(&db.conn).await.unwrap();
-        assert!(rows.iter().all(|c| c.embedding.as_ref().is_some_and(|v| v.len() == 2 && v[1] == 1.0)), "{rows:?}");
+        let rows = concept::Entity::find()
+            .order_by_asc(concept::Column::Id)
+            .all(&db.conn)
+            .await
+            .unwrap();
+        assert!(
+            rows.iter().all(|c| c
+                .embedding
+                .as_ref()
+                .is_some_and(|v| v.len() == 2 && v[1] == 1.0)),
+            "{rows:?}"
+        );
         assert_eq!(
             space(&db).await,
             Some(SpaceRow {
@@ -713,18 +809,39 @@ mod vectors {
         let db = TestDb::migrated().await;
         let dir = common::bundle_dir();
         bundle(dir.path());
-        index_bundle_with(&db.conn, dir.path(), "r1", Some(&Fake { fail: false })).await.unwrap();
-        let r = index_bundle_with(&db.conn, dir.path(), "r2", Some(&Fake { fail: true })).await.unwrap();
+        index_bundle_with(&db.conn, dir.path(), "r1", Some(&Fake { fail: false }))
+            .await
+            .unwrap();
+        let r = index_bundle_with(&db.conn, dir.path(), "r2", Some(&Fake { fail: true }))
+            .await
+            .unwrap();
         assert_eq!(r.concepts, 2);
         assert_eq!(r.embedded, 0);
-        assert!(r.embedding_error.as_deref().is_some_and(|e| e.contains("down")), "{r:?}");
+        assert!(
+            r.embedding_error
+                .as_deref()
+                .is_some_and(|e| e.contains("down")),
+            "{r:?}"
+        );
         let rows = concept::Entity::find().all(&db.conn).await.unwrap();
-        assert!(rows.iter().all(|c| c.embedding.is_none() && c.bundle_rev == "r2"));
+        assert!(
+            rows.iter()
+                .all(|c| c.embedding.is_none() && c.bundle_rev == "r2")
+        );
         assert_eq!(space(&db).await, None, "no vectors, so no space");
         // And an index run with embeddings off clears them too.
-        index_bundle_with(&db.conn, dir.path(), "r3", Some(&Fake { fail: false })).await.unwrap();
+        index_bundle_with(&db.conn, dir.path(), "r3", Some(&Fake { fail: false }))
+            .await
+            .unwrap();
         index_bundle(&db.conn, dir.path(), "r4").await.unwrap();
         assert_eq!(space(&db).await, None);
-        assert!(concept::Entity::find().all(&db.conn).await.unwrap().iter().all(|c| c.embedding.is_none()));
+        assert!(
+            concept::Entity::find()
+                .all(&db.conn)
+                .await
+                .unwrap()
+                .iter()
+                .all(|c| c.embedding.is_none())
+        );
     }
 }

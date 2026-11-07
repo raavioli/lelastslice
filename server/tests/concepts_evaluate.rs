@@ -19,8 +19,16 @@ async fn indexed() -> TestDb {
     let db = TestDb::migrated().await;
     let dir = common::bundle_dir();
     for (id, title, body) in [
-        ("softmax", "Softmax", "Turns a list of scores into probabilities that sum to one."),
-        ("logit", "Logit", "A raw score before softmax turns scores into probabilities."),
+        (
+            "softmax",
+            "Softmax",
+            "Turns a list of scores into probabilities that sum to one.",
+        ),
+        (
+            "logit",
+            "Logit",
+            "A raw score before softmax turns scores into probabilities.",
+        ),
         ("vector", "Vector", "An ordered list of numbers."),
     ] {
         std::fs::write(
@@ -35,11 +43,19 @@ async fn indexed() -> TestDb {
 }
 
 fn seed(q: &str, id: &str) -> Case {
-    Case { question: q.into(), expect_seed: Some(id.into()), expect_no_match: false }
+    Case {
+        question: q.into(),
+        expect_seed: Some(id.into()),
+        expect_no_match: false,
+    }
 }
 
 fn none(q: &str) -> Case {
-    Case { question: q.into(), expect_seed: None, expect_no_match: true }
+    Case {
+        question: q.into(),
+        expect_seed: None,
+        expect_no_match: true,
+    }
 }
 
 fn today() -> chrono::NaiveDate {
@@ -54,12 +70,17 @@ async fn passing_cases_and_the_canaries_give_a_clean_report() {
         seed("Tell me about a logit", "/logit.md"),
         none("What is a Fourier series?"),
     ];
-    let r = evaluate(&db.conn, &cases, today(), &NoEmbeddings).await.unwrap();
+    let r = evaluate(&db.conn, &cases, today(), &NoEmbeddings)
+        .await
+        .unwrap();
     assert!(r.passed(), "{r:#?}");
     assert_eq!(r.results.len(), cases.len() + CANARIES.len());
     assert_eq!((r.seed_cases, r.seed_hits), (2, 2));
     assert!((r.mrr - 1.0).abs() < 1e-12);
-    assert_eq!((r.no_match_cases, r.no_match_passed), (1 + CANARIES.len(), 1 + CANARIES.len()));
+    assert_eq!(
+        (r.no_match_cases, r.no_match_passed),
+        (1 + CANARIES.len(), 1 + CANARIES.len())
+    );
 }
 
 #[tokio::test]
@@ -73,15 +94,33 @@ async fn a_wrong_first_seed_or_a_confident_off_domain_answer_fails() {
         none("What is softmax?"),
         seed("Where is the ghost?", "ghost"),
     ];
-    let r = evaluate(&db.conn, &cases, today(), &NoEmbeddings).await.unwrap();
+    let r = evaluate(&db.conn, &cases, today(), &NoEmbeddings)
+        .await
+        .unwrap();
     assert!(!r.passed());
-    let failed: Vec<&str> = r.results.iter().filter(|x| !x.passed).map(|x| x.question.as_str()).collect();
-    assert_eq!(failed, ["What is softmax?", "What is softmax?", "Where is the ghost?"]);
+    let failed: Vec<&str> = r
+        .results
+        .iter()
+        .filter(|x| !x.passed)
+        .map(|x| x.question.as_str())
+        .collect();
+    assert_eq!(
+        failed,
+        [
+            "What is softmax?",
+            "What is softmax?",
+            "Where is the ghost?"
+        ]
+    );
     let first = &r.results[0];
     assert_eq!(first.got.as_deref(), Some("softmax"));
     assert_eq!(first.rank, Some(2));
     assert!((r.mrr - 0.5 / 2.0).abs() < 1e-12, "{}", r.mrr);
-    assert!(r.results[2].note.contains("names no concept"), "{:?}", r.results[2]);
+    assert!(
+        r.results[2].note.contains("names no concept"),
+        "{:?}",
+        r.results[2]
+    );
 }
 
 #[tokio::test]
@@ -91,7 +130,11 @@ async fn evaluate_resolves_an_expected_seed_exactly_as_lint_does() {
     let db = TestDb::migrated().await;
     let dir = common::bundle_dir();
     std::fs::create_dir_all(dir.path().join("la")).unwrap();
-    std::fs::write(dir.path().join("la/vector.md"), "---\ntype: Concept\ntitle: Vector\n---\n\nAn ordered list of numbers.\n").unwrap();
+    std::fs::write(
+        dir.path().join("la/vector.md"),
+        "---\ntype: Concept\ntitle: Vector\n---\n\nAn ordered list of numbers.\n",
+    )
+    .unwrap();
     write_indexes(dir.path()).unwrap();
     index_bundle(&db.conn, dir.path(), "r").await.unwrap();
     let concepts = read_concepts(dir.path()).unwrap();
@@ -103,8 +146,14 @@ async fn evaluate_resolves_an_expected_seed_exactly_as_lint_does() {
         ("/ghost.md", None),
     ] {
         assert_eq!(resolve_seed(expect, &concepts), lint_says, "lint, {expect}");
-        let r = evaluate(&db.conn, &[seed("Vector", expect)], today(), &NoEmbeddings).await.unwrap();
-        assert_eq!(r.results[0].expected.as_deref(), lint_says, "evaluate, {expect}");
+        let r = evaluate(&db.conn, &[seed("Vector", expect)], today(), &NoEmbeddings)
+            .await
+            .unwrap();
+        assert_eq!(
+            r.results[0].expected.as_deref(),
+            lint_says,
+            "evaluate, {expect}"
+        );
     }
 }
 
@@ -125,7 +174,11 @@ impl lelastslice_server::concepts::retrieve::EmbeddingScorer for OnceDown {
         Box::pin(async move {
             Ok(Ranked {
                 hits: Vec::new(),
-                status: if n == 0 { VectorStatus::Unavailable("slow".into()) } else { VectorStatus::Used },
+                status: if n == 0 {
+                    VectorStatus::Unavailable("slow".into())
+                } else {
+                    VectorStatus::Used
+                },
                 confident_at: None,
             })
         })
@@ -136,9 +189,18 @@ impl lelastslice_server::concepts::retrieve::EmbeddingScorer for OnceDown {
 async fn a_question_whose_vectors_were_unavailable_is_asked_once_more() {
     let db = indexed().await;
     let scorer = OnceDown::default();
-    let r = evaluate(&db.conn, &[seed("What is softmax?", "softmax")], today(), &scorer).await.unwrap();
+    let r = evaluate(
+        &db.conn,
+        &[seed("What is softmax?", "softmax")],
+        today(),
+        &scorer,
+    )
+    .await
+    .unwrap();
     assert_eq!(r.results[0].vectors, "used", "{:?}", r.results[0]);
     assert!(r.results.iter().all(|x| x.vectors == "used"));
-    assert_eq!(scorer.0.load(std::sync::atomic::Ordering::SeqCst), 1 + r.results.len());
+    assert_eq!(
+        scorer.0.load(std::sync::atomic::Ordering::SeqCst),
+        1 + r.results.len()
+    );
 }
-

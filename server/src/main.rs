@@ -11,8 +11,8 @@ use std::time::Duration;
 use lelastslice_server::auth::{AdminError, Auth, AuthConfig, create_first_admin, purge_expired};
 use lelastslice_server::concepts::bundle::{dangling_links, read_bundle, write_indexes};
 use lelastslice_server::concepts::context::context_for;
-use lelastslice_server::concepts::evaluate::{evaluate, read_cases, write_seed_cases_if_missing};
 use lelastslice_server::concepts::embed::{EmbedConfig, Embedder, HttpEmbedder};
+use lelastslice_server::concepts::evaluate::{evaluate, read_cases, write_seed_cases_if_missing};
 use lelastslice_server::concepts::index::{IndexError, default_rev, drift, index_bundle_with};
 use lelastslice_server::concepts::ingest::{append_log, rebuild_candidates, write_inverses};
 use lelastslice_server::concepts::lint::lint;
@@ -259,9 +259,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     // The server logs to stdout; a one off command's stdout is its result
     // (a context block, a report), so its logs go to stderr.
     if matches!(command, Command::Serve) {
-        tracing_subscriber::fmt().with_writer(std::io::stdout).init();
+        tracing_subscriber::fmt()
+            .with_writer(std::io::stdout)
+            .init();
     } else {
-        tracing_subscriber::fmt().with_writer(std::io::stderr).init();
+        tracing_subscriber::fmt()
+            .with_writer(std::io::stderr)
+            .init();
     }
     match command {
         Command::CreateAdmin(email) => {
@@ -310,7 +314,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 /// The embeddings provider the environment configures (`EMBEDDINGS` and
 /// friends, docs/specs/knowledge-graph.md); `None` when it is off.
-fn embedder_from_env() -> Result<Option<Arc<dyn Embedder>>, Box<dyn std::error::Error + Send + Sync>> {
+fn embedder_from_env() -> Result<Option<Arc<dyn Embedder>>, Box<dyn std::error::Error + Send + Sync>>
+{
     Ok(match EmbedConfig::from_lookup(|k| std::env::var(k).ok())? {
         None => None,
         Some(c) => Some(Arc::new(HttpEmbedder::new(c)?)),
@@ -351,7 +356,10 @@ async fn evaluate_gate(
     // question is not the one that waits for it to load.
     if let Some(e) = embedder {
         let warm = ["warm up".to_owned()];
-        if let Err(why) = e.embed(&warm, lelastslice_server::concepts::embed::Task::Document).await {
+        if let Err(why) = e
+            .embed(&warm, lelastslice_server::concepts::embed::Task::Document)
+            .await
+        {
             err!("warning: warming the embeddings model failed: {why}");
         }
     }
@@ -377,7 +385,10 @@ async fn evaluate_gate(
     for x in &r.results {
         let kind = if x.canary { "canary" } else { "case" };
         if details {
-            let expect = x.expected.as_deref().map_or("nomatch".to_owned(), |e| format!("seed {e}"));
+            let expect = x
+                .expected
+                .as_deref()
+                .map_or("nomatch".to_owned(), |e| format!("seed {e}"));
             out!(
                 "{kind} {} {expect} first {} title {} coverage {} cosine {}: {}",
                 if x.passed { "pass" } else { "FAIL" },
@@ -404,7 +415,10 @@ async fn evaluate_gate(
         if breakdown.is_empty() {
             format!("vectors used for {used} of {total} cases")
         } else {
-            format!("vectors used for {used} of {total} cases ({})", breakdown.join(", "))
+            format!(
+                "vectors used for {used} of {total} cases ({})",
+                breakdown.join(", ")
+            )
         }
     } else {
         "vectors off".to_owned()
@@ -413,7 +427,11 @@ async fn evaluate_gate(
     out!(
         "evaluate: {}, {} cases; {}/{} seeded first with confidence (mean reciprocal rank {:.3}); \
          {}/{} outside the bundle declined; {vector_line}",
-        if r.passed() && !fell_back { "passed" } else { "FAILED" },
+        if r.passed() && !fell_back {
+            "passed"
+        } else {
+            "FAILED"
+        },
         r.results.len(),
         r.seed_hits,
         r.seed_cases,
@@ -444,9 +462,11 @@ async fn concepts(
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let dir = concepts_dir(args);
     let embedder = match cmd {
-        ConceptCmd::Index | ConceptCmd::Ingest | ConceptCmd::Evaluate | ConceptCmd::Query | ConceptCmd::Drift => {
-            embedder_from_env()?
-        }
+        ConceptCmd::Index
+        | ConceptCmd::Ingest
+        | ConceptCmd::Evaluate
+        | ConceptCmd::Query
+        | ConceptCmd::Drift => embedder_from_env()?,
         _ => None,
     };
     let vectors = scorer(embedder.as_ref());
@@ -468,7 +488,10 @@ async fn concepts(
                 out!("wrote {n} index.md files in {}", dir.display());
                 let d = dir.clone();
                 if let Some(k) = blocking(move || write_seed_cases_if_missing(&d)).await?? {
-                    out!("wrote {k} evaluation cases to {}", dir.join("evaluate.json").display());
+                    out!(
+                        "wrote {k} evaluation cases to {}",
+                        dir.join("evaluate.json").display()
+                    );
                 }
             }
             Err(e) => refuse(&e),
@@ -483,10 +506,15 @@ async fn concepts(
                     out!("wrote {}: {} {}", w.file, w.predicate, w.object);
                 }
                 let d = dir.clone();
-                blocking(move || write_indexes(&d)).await?.unwrap_or_else(|e| refuse(&e));
+                blocking(move || write_indexes(&d))
+                    .await?
+                    .unwrap_or_else(|e| refuse(&e));
                 let d = dir.clone();
                 if let Some(k) = blocking(move || write_seed_cases_if_missing(&d)).await?? {
-                    out!("wrote {k} evaluation cases to {}", dir.join("evaluate.json").display());
+                    out!(
+                        "wrote {k} evaluation cases to {}",
+                        dir.join("evaluate.json").display()
+                    );
                 }
             }
             let rev = match args.rev.clone() {
@@ -511,7 +539,12 @@ async fn concepts(
                     match (&embedder, &r.embedding_error) {
                         (Some(e), None) => {
                             let s = e.space();
-                            out!("embedded {} concepts with {} {}", r.embedded, s.provider, s.model);
+                            out!(
+                                "embedded {} concepts with {} {}",
+                                r.embedded,
+                                s.provider,
+                                s.model
+                            );
                         }
                         (Some(_), Some(why)) => {
                             // Embeddings are on and nothing was stored: a
@@ -519,7 +552,11 @@ async fn concepts(
                             err!(
                                 "refused: embeddings are on but no vectors were stored ({why}); the text index \
                                  is rebuilt, search runs on text alone until `concepts index` succeeds{}",
-                                if cmd == ConceptCmd::Ingest { ", and nothing is logged" } else { "" }
+                                if cmd == ConceptCmd::Ingest {
+                                    ", and nothing is logged"
+                                } else {
+                                    ""
+                                }
                             );
                             std::process::exit(1);
                         }
@@ -536,11 +573,19 @@ async fn concepts(
                 err!(
                     "refused: evaluate failed; the index is rebuilt, but the change is not done \
                      until it passes{}",
-                    if cmd == ConceptCmd::Ingest { ", and nothing is logged" } else { "" }
+                    if cmd == ConceptCmd::Ingest {
+                        ", and nothing is logged"
+                    } else {
+                        ""
+                    }
                 );
                 std::process::exit(1);
             }
-            if let Some(message) = args.message.as_deref().filter(|_| cmd == ConceptCmd::Ingest) {
+            if let Some(message) = args
+                .message
+                .as_deref()
+                .filter(|_| cmd == ConceptCmd::Ingest)
+            {
                 let entry = if only.is_empty() {
                     message.to_owned()
                 } else {
@@ -592,7 +637,11 @@ async fn concepts(
                 Err(e @ IndexError::Bundle(_)) => refuse(&e),
                 Err(e) => return Err(e.into()),
             };
-            for (what, ids) in [("added", &d.added), ("removed", &d.removed), ("changed", &d.changed)] {
+            for (what, ids) in [
+                ("added", &d.added),
+                ("removed", &d.removed),
+                ("changed", &d.changed),
+            ] {
                 for id in ids {
                     out!("{what}: {id}");
                 }
@@ -725,10 +774,20 @@ mod tests {
 
     #[test]
     fn the_bundle_commands_take_only_a_dir() {
-        for name in ["check", "reindex", "lint", "evaluate", "drift", "rebuild-candidates"] {
+        for name in [
+            "check",
+            "reindex",
+            "lint",
+            "evaluate",
+            "drift",
+            "rebuild-candidates",
+        ] {
             let (_, a) = concepts(&["concepts", name, "--dir", "b"]).unwrap();
             assert_eq!(a.dir.as_deref(), Some("b"), "{name}");
-            assert!(concepts(&["concepts", name, "--rev", "x"]).is_none(), "{name}");
+            assert!(
+                concepts(&["concepts", name, "--rev", "x"]).is_none(),
+                "{name}"
+            );
             assert!(concepts(&["concepts", name, "stray"]).is_none(), "{name}");
         }
     }
@@ -745,7 +804,10 @@ mod tests {
 
     #[test]
     fn query_takes_a_budget_and_the_question_words() {
-        let (c, a) = concepts(&["concepts", "query", "--budget", "800", "what", "is", "a", "log"]).unwrap();
+        let (c, a) = concepts(&[
+            "concepts", "query", "--budget", "800", "what", "is", "a", "log",
+        ])
+        .unwrap();
         assert_eq!(c, ConceptCmd::Query);
         assert_eq!(a.budget, Some(800));
         assert_eq!(a.words, ["what", "is", "a", "log"]);
@@ -762,7 +824,14 @@ mod tests {
     #[test]
     fn ingest_needs_a_message_and_takes_repeated_only() {
         let (c, a) = concepts(&[
-            "concepts", "ingest", "--message", "m", "--only", "a", "--only", "b",
+            "concepts",
+            "ingest",
+            "--message",
+            "m",
+            "--only",
+            "a",
+            "--only",
+            "b",
         ])
         .unwrap();
         assert_eq!(c, ConceptCmd::Ingest);

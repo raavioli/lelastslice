@@ -48,9 +48,14 @@ fn cookies_are_secure_unless_switched_off() {
 
 #[test]
 fn trusted_proxies_are_listed_and_the_old_blanket_switch_is_refused() {
-    let c = AuthConfig::from_lookup(env(&[ORIGIN, ("TRUSTED_PROXIES", "172.30.81.10, 10.0.0.0/8")])).unwrap();
+    let c = AuthConfig::from_lookup(env(&[
+        ORIGIN,
+        ("TRUSTED_PROXIES", "172.30.81.10, 10.0.0.0/8"),
+    ]))
+    .unwrap();
     assert_eq!(c.trusted_proxies.len(), 2);
-    let e = AuthConfig::from_lookup(env(&[ORIGIN, ("TRUSTED_PROXIES", "10.0.0.0/33")])).unwrap_err();
+    let e =
+        AuthConfig::from_lookup(env(&[ORIGIN, ("TRUSTED_PROXIES", "10.0.0.0/33")])).unwrap_err();
     assert!(e.0.starts_with("TRUSTED_PROXIES"), "{e:?}");
     let e = AuthConfig::from_lookup(env(&[ORIGIN, ("TRUST_FORWARDED_FOR", "true")])).unwrap_err();
     assert!(e.0.contains("TRUSTED_PROXIES"), "{e:?}");

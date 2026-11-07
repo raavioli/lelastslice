@@ -19,7 +19,11 @@ pub struct Case {
     /// The question asked.
     pub question: String,
     /// The concept that must seed first: an id, a root path or a slug.
-    #[serde(rename = "expectSeed", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "expectSeed",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub expect_seed: Option<String>,
     /// True when the bundle must say it has no confident match.
     #[serde(rename = "expectNoMatch", default, skip_serializing_if = "is_false")]
@@ -52,8 +56,8 @@ pub const CANARIES: [&str; 6] = [
 ///
 /// Returns one message per problem.
 pub fn parse_cases(text: &str) -> Result<Vec<Case>, Vec<String>> {
-    let cases: Vec<Case> = serde_json::from_str(text)
-        .map_err(|e| vec![format!("not a JSON array of cases: {e}")])?;
+    let cases: Vec<Case> =
+        serde_json::from_str(text).map_err(|e| vec![format!("not a JSON array of cases: {e}")])?;
     let mut problems = Vec::new();
     for (i, c) in cases.iter().enumerate() {
         if c.question.trim().is_empty() {
@@ -67,7 +71,11 @@ pub fn parse_cases(text: &str) -> Result<Vec<Case>, Vec<String>> {
             ));
         }
     }
-    if problems.is_empty() { Ok(cases) } else { Err(problems) }
+    if problems.is_empty() {
+        Ok(cases)
+    } else {
+        Err(problems)
+    }
 }
 
 /// Read `evaluate.json` from the bundle root: `Ok(None)` when there is none.
@@ -82,9 +90,11 @@ pub fn read_cases(dir: &Path) -> Result<Option<Vec<Case>>, Vec<String>> {
     }
     let text = std::fs::read_to_string(&path)
         .map_err(|e| vec![format!("{CASES_FILE}: cannot read: {e}")])?;
-    parse_cases(&text)
-        .map(Some)
-        .map_err(|ps| ps.into_iter().map(|p| format!("{CASES_FILE}: {p}")).collect())
+    parse_cases(&text).map(Some).map_err(|ps| {
+        ps.into_iter()
+            .map(|p| format!("{CASES_FILE}: {p}"))
+            .collect()
+    })
 }
 
 /// The concept id an `expectSeed` names: an id, `/id.md`, or a unique slug.
@@ -293,8 +303,12 @@ pub async fn evaluate(
                 result.note = format!(
                     "answered with confidence (title {}, coverage {}, cosine {})",
                     r.confidence.exact_title,
-                    r.confidence.coverage.map_or("none".to_owned(), |c| format!("{c:.2}")),
-                    r.confidence.cosine.map_or("none".to_owned(), |c| format!("{c:.2}"))
+                    r.confidence
+                        .coverage
+                        .map_or("none".to_owned(), |c| format!("{c:.2}")),
+                    r.confidence
+                        .cosine
+                        .map_or("none".to_owned(), |c| format!("{c:.2}"))
                 );
             }
         }
@@ -369,7 +383,10 @@ mod tests {
             expect_no_match: false,
         }];
         let text = serde_json::to_string(&c).unwrap();
-        assert_eq!(text, r#"[{"question":"Logarithm","expectSeed":"foundations/logarithm"}]"#);
+        assert_eq!(
+            text,
+            r#"[{"question":"Logarithm","expectSeed":"foundations/logarithm"}]"#
+        );
         assert_eq!(parse_cases(&text).unwrap(), c);
     }
 }

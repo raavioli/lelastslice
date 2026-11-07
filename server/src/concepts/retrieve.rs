@@ -95,12 +95,7 @@ pub trait EmbeddingScorer: Send + Sync {
     /// # Errors
     ///
     /// Returns the [`DbErr`] if the implementation queries the database and that fails.
-    fn rank<'a>(
-        &'a self,
-        db: &'a DatabaseConnection,
-        query: &'a str,
-        limit: usize,
-    ) -> Scored<'a>;
+    fn rank<'a>(&'a self, db: &'a DatabaseConnection, query: &'a str, limit: usize) -> Scored<'a>;
 }
 
 /// No embeddings yet: contributes no ranking.
@@ -179,7 +174,11 @@ impl VectorScorer {
 
     /// A scorer with a cache of `cache` question vectors and at most
     /// `calls` provider calls at once.
-    pub fn with_limits(embedder: std::sync::Arc<dyn super::embed::Embedder>, cache: usize, calls: usize) -> Self {
+    pub fn with_limits(
+        embedder: std::sync::Arc<dyn super::embed::Embedder>,
+        cache: usize,
+        calls: usize,
+    ) -> Self {
         Self {
             embedder,
             cache: std::sync::Arc::new(std::sync::Mutex::new(QueryCache {
@@ -192,7 +191,11 @@ impl VectorScorer {
 
     /// The question's vector: from the cache, or from the provider when a
     /// call slot is free.
-    async fn question_vector(&self, space: &super::embed::Space, query: &str) -> Result<Vec<f32>, String> {
+    async fn question_vector(
+        &self,
+        space: &super::embed::Space,
+        query: &str,
+    ) -> Result<Vec<f32>, String> {
         // The exact question, only its surrounding whitespace trimmed: in
         // maths, case and punctuation carry meaning ("e^-x" is not "e^x").
         let query = query.trim();
@@ -267,13 +270,23 @@ fn cosine(a: &[f32], b: &[f32]) -> f64 {
         na += x * x;
         nb += y * y;
     }
-    if na == 0.0 || nb == 0.0 { 0.0 } else { dot / (na.sqrt() * nb.sqrt()) }
+    if na == 0.0 || nb == 0.0 {
+        0.0
+    } else {
+        dot / (na.sqrt() * nb.sqrt())
+    }
 }
 
 impl EmbeddingScorer for VectorScorer {
     fn rank<'a>(&'a self, db: &'a DatabaseConnection, query: &'a str, limit: usize) -> Scored<'a> {
         Box::pin(async move {
-            let none = |status| Ok(Ranked { hits: Vec::new(), status, confident_at: None });
+            let none = |status| {
+                Ok(Ranked {
+                    hits: Vec::new(),
+                    status,
+                    confident_at: None,
+                })
+            };
             let Some(indexed) = indexed_space(db).await? else {
                 return none(VectorStatus::NotIndexed);
             };
@@ -1012,7 +1025,11 @@ pub async fn retrieve(
     // neighbours can outscore a weak seed, so the seeds are kept first and
     // the rest of the room goes by score.
     // The limit stays a hard cap: past it, the best seeds are kept.
-    let seeds_kept = ranked.iter().filter(|h| h.hop == 0).count().min(policy.limit);
+    let seeds_kept = ranked
+        .iter()
+        .filter(|h| h.hop == 0)
+        .count()
+        .min(policy.limit);
     let room = policy.limit - seeds_kept;
     let (mut seeds, mut others) = (0, 0);
     ranked.retain(|h| {
@@ -1065,25 +1082,41 @@ mod tests {
     }
 
     fn titles(v: &[(&str, &str)]) -> Vec<(String, String)> {
-        v.iter().map(|(i, t)| ((*i).to_owned(), (*t).to_owned())).collect()
+        v.iter()
+            .map(|(i, t)| ((*i).to_owned(), (*t).to_owned()))
+            .collect()
     }
 
     #[test]
     fn a_title_wholly_inside_a_longer_one_is_not_its_own_match() {
         let t = titles(&[("function", "Function"), ("sigmoid", "Sigmoid function")]);
         assert_eq!(title_matches("what is a sigmoid function", &t), ["sigmoid"]);
-        assert_eq!(title_matches("the sigmoid function of a function", &t), ["sigmoid", "function"]);
+        assert_eq!(
+            title_matches("the sigmoid function of a function", &t),
+            ["sigmoid", "function"]
+        );
         assert_eq!(title_matches("what is a function", &t), ["function"]);
     }
 
     #[test]
     fn overlapping_titles_both_keep_their_match() {
-        let t = titles(&[("dot", "Dot product"), ("notation", "Product notation"), ("product", "Product")]);
+        let t = titles(&[
+            ("dot", "Dot product"),
+            ("notation", "Product notation"),
+            ("product", "Product"),
+        ]);
         // Neither two word title holds the other, so both match, whatever
         // their ids; "Product" lies inside both, so it does not.
-        assert_eq!(title_matches("dot product notation", &t), ["notation", "dot"], "longest first");
+        assert_eq!(
+            title_matches("dot product notation", &t),
+            ["notation", "dot"],
+            "longest first"
+        );
         let swapped = titles(&[("a-notation", "Product notation"), ("z-dot", "Dot product")]);
-        assert_eq!(title_matches("dot product notation", &swapped), ["a-notation", "z-dot"]);
+        assert_eq!(
+            title_matches("dot product notation", &swapped),
+            ["a-notation", "z-dot"]
+        );
     }
 
     #[test]

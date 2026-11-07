@@ -101,7 +101,11 @@ fn passage_header(h: &Hit, today: NaiveDate) -> String {
     }
     if let Some(m) = marker(h, today) {
         // The header already names the concept.
-        notes.push(m.strip_prefix(&format!("{} ", h.title)).unwrap_or(&m).to_owned());
+        notes.push(
+            m.strip_prefix(&format!("{} ", h.title))
+                .unwrap_or(&m)
+                .to_owned(),
+        );
     }
     // The id is followed by a semicolon like every other note.
     format!("## {} ({})", h.title, notes.join("; "))
@@ -237,7 +241,10 @@ pub async fn context_for(
     let mut facts: Vec<(f64, String)> = without_inverse_pairs(&r.links, &vocabulary)
         .into_iter()
         .filter_map(|l| {
-            let score = by_id.get(l.from.as_str())?.score.min(by_id.get(l.to.as_str())?.score);
+            let score = by_id
+                .get(l.from.as_str())?
+                .score
+                .min(by_id.get(l.to.as_str())?.score);
             Some((score, fact_line(l, &by_id, &citations, today)?))
         })
         .collect();

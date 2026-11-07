@@ -15,10 +15,10 @@ use axum::http::StatusCode;
 use common::{Harness, TestDb};
 use lelastslice_server::concepts::bundle::write_indexes;
 use lelastslice_server::concepts::index::index_bundle;
+use lelastslice_server::concepts::retrieve::Scored;
 use lelastslice_server::concepts::search::{
     EmbeddingScorer, NoEmbeddings, SearchParams, SearchResponse, search,
 };
-use lelastslice_server::concepts::retrieve::Scored;
 use sea_orm::{ConnectionTrait as _, DatabaseConnection};
 
 /// One concept file. `extra` is more frontmatter lines.
@@ -596,15 +596,29 @@ async fn clients_behind_the_trusted_proxy_get_their_own_search_limit_and_a_forge
     // Two learners through the proxy: separate buckets.
     let mut proxy = h.client_from("172.30.81.10");
     for _ in 0..SEARCH_BURST {
-        assert_eq!(proxy.send(search("198.51.100.7")).await.status, StatusCode::OK);
+        assert_eq!(
+            proxy.send(search("198.51.100.7")).await.status,
+            StatusCode::OK
+        );
     }
-    assert_eq!(proxy.send(search("198.51.100.7")).await.status, StatusCode::TOO_MANY_REQUESTS);
-    assert_eq!(proxy.send(search("198.51.100.8")).await.status, StatusCode::OK);
+    assert_eq!(
+        proxy.send(search("198.51.100.7")).await.status,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+    assert_eq!(
+        proxy.send(search("198.51.100.8")).await.status,
+        StatusCode::OK
+    );
     // A direct caller forging a fresh address each time is one client.
     let mut direct = h.client_from("192.0.2.66");
     for i in 0..SEARCH_BURST {
-        assert_eq!(direct.send(search(&format!("10.0.0.{i}"))).await.status, StatusCode::OK);
+        assert_eq!(
+            direct.send(search(&format!("10.0.0.{i}"))).await.status,
+            StatusCode::OK
+        );
     }
-    assert_eq!(direct.send(search("10.9.9.9")).await.status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(
+        direct.send(search("10.9.9.9")).await.status,
+        StatusCode::TOO_MANY_REQUESTS
+    );
 }
-

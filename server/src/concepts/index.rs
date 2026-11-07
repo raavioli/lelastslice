@@ -10,7 +10,9 @@ use sea_orm::{
 };
 
 use super::bundle::{BundleError, load_bundle};
-use crate::entities::{concept, concept_citation, concept_episode, concept_link, concept_predicate};
+use crate::entities::{
+    concept, concept_citation, concept_episode, concept_link, concept_predicate,
+};
 
 /// What one indexing run stored.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -102,10 +104,14 @@ async fn embed_all(
     }
     let dims = out.first().map_or(0, Vec::len);
     if dims == 0 || out.iter().any(|v| v.len() != dims) {
-        return Err(format!("the provider returned vectors of mixed or zero length (first {dims})"));
+        return Err(format!(
+            "the provider returned vectors of mixed or zero length (first {dims})"
+        ));
     }
     if let Some(want) = e.space().dimensions.filter(|d| *d != dims) {
-        return Err(format!("{dims} dimensions came back, {want} were configured"));
+        return Err(format!(
+            "{dims} dimensions came back, {want} were configured"
+        ));
     }
     Ok(out)
 }
@@ -258,7 +264,8 @@ pub async fn index_bundle_with(
     concept_link::Entity::delete_many().exec(&tx).await?;
     concept::Entity::delete_many().exec(&tx).await?;
     concept_predicate::Entity::delete_many().exec(&tx).await?;
-    tx.execute_unprepared("DELETE FROM concept_vector_space").await?;
+    tx.execute_unprepared("DELETE FROM concept_vector_space")
+        .await?;
     if !predicate_rows.is_empty() {
         concept_predicate::Entity::insert_many(predicate_rows)
             .exec(&tx)
@@ -286,7 +293,10 @@ pub async fn index_bundle_with(
             .exec(&tx)
             .await?;
     }
-    if let (Some(e), Some(dims)) = (embedder, vectors.as_ref().and_then(|v| v.first()).map(Vec::len)) {
+    if let (Some(e), Some(dims)) = (
+        embedder,
+        vectors.as_ref().and_then(|v| v.first()).map(Vec::len),
+    ) {
         let space = e.space();
         tx.execute_raw(sea_orm::Statement::from_sql_and_values(
             sea_orm::DbBackend::Postgres,
@@ -367,7 +377,10 @@ pub async fn drift(
         .into_tuple()
         .all(db)
         .await?;
-    let in_db: BTreeMap<&str, &str> = indexed.iter().map(|(i, h, _)| (i.as_str(), h.as_str())).collect();
+    let in_db: BTreeMap<&str, &str> = indexed
+        .iter()
+        .map(|(i, h, _)| (i.as_str(), h.as_str()))
+        .collect();
     let mut d = Drift {
         indexed_rev: indexed.first().map(|(_, _, r)| r.clone()),
         ..Drift::default()

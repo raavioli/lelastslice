@@ -27,16 +27,24 @@ async fn nomic_through_a_real_ollama_puts_a_paraphrase_nearer_than_a_stranger() 
     let docs = e
         .embed(
             &[
-                "The logarithm turns a product into a sum: log(a * b) = log(a) + log(b).".to_owned(),
+                "The logarithm turns a product into a sum: log(a * b) = log(a) + log(b)."
+                    .to_owned(),
                 "A sourdough loaf needs flour, water, salt and a starter.".to_owned(),
             ],
             Task::Document,
         )
         .await
         .unwrap();
-    assert_eq!(docs[0].len(), 768, "nomic-embed-text v1.5 has 768 dimensions");
+    assert_eq!(
+        docs[0].len(),
+        768,
+        "nomic-embed-text v1.5 has 768 dimensions"
+    );
     let q = e
-        .embed(&["Why does a log change multiplication into addition?".to_owned()], Task::Query)
+        .embed(
+            &["Why does a log change multiplication into addition?".to_owned()],
+            Task::Query,
+        )
         .await
         .unwrap();
     let (near, far) = (cosine(&q[0], &docs[0]), cosine(&q[0], &docs[1]));

@@ -14,11 +14,11 @@ use axum::{Json, Router};
 use sea_orm::{ConnectionTrait as _, DatabaseConnection, DbErr, FromQueryResult};
 use serde::Serialize;
 
+use super::intent::Intent;
 pub use super::retrieve::{
     EmbeddingScorer, HOP_DECAY, MAX_HOPS, MAX_QUERY_CHARS, NoEmbeddings, RRF_K, STALE_FACTOR, Via,
     fuse, query_is_acceptable, title_in_query,
 };
-use super::intent::Intent;
 use super::retrieve::{Policy, Superseded, placeholders, retrieve, stmt, strings};
 
 /// Searches a client may make in a burst before the per minute rate applies.
@@ -336,8 +336,13 @@ pub fn routes(db: DatabaseConnection, auth: crate::auth::Auth) -> Router {
 /// `GET /api/concepts/search`, with `embeddings` scoring the vector list,
 /// limited per client to [`SEARCH_PER_MINUTE`] after a burst of
 /// [`SEARCH_BURST`].
-pub fn routes_with(db: DatabaseConnection, embeddings: Arc<dyn EmbeddingScorer>, auth: crate::auth::Auth) -> Router {
-    let per_minute = std::num::NonZeroU32::new(SEARCH_PER_MINUTE).unwrap_or(std::num::NonZeroU32::MIN);
+pub fn routes_with(
+    db: DatabaseConnection,
+    embeddings: Arc<dyn EmbeddingScorer>,
+    auth: crate::auth::Auth,
+) -> Router {
+    let per_minute =
+        std::num::NonZeroU32::new(SEARCH_PER_MINUTE).unwrap_or(std::num::NonZeroU32::MIN);
     let burst = std::num::NonZeroU32::new(SEARCH_BURST).unwrap_or(std::num::NonZeroU32::MIN);
     let limiter = Arc::new(governor::RateLimiter::keyed(
         governor::Quota::per_minute(per_minute).allow_burst(burst),
