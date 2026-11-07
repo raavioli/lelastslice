@@ -689,9 +689,10 @@ three in Dexie, synced once accounts exist.
 | `trust_tier` | the tiers and their order | `tier` | seed |
 
 Plain Postgres: a `tsvector` column with a GIN index for full text search, a
-nullable `real[]` column for embeddings later (a `vector` column needs
-pgvector, which the stock `postgres:18` image lacks; the type changes in one
-migration when an embeddings model is chosen), and the 2 hop slice as two
+nullable `real[]` column for embeddings (written by `concepts index` with
+the configured provider, nomic-embed-text v1.5 through Ollama by default,
+and compared in Rust; a `vector` column would need pgvector, which the
+stock `postgres:18` image lacks), and the 2 hop slice as two
 joins over `concept_link` from the seed concepts. OKF tolerates links to
 concepts not yet written, so `to_id` has no foreign key and `resolved` says
 whether it points at a real concept. `status` marks a concept `superseded`

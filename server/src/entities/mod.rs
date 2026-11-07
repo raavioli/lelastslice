@@ -12,6 +12,7 @@ pub mod concept;
 pub mod concept_citation;
 pub mod concept_episode;
 pub mod concept_link;
+pub mod concept_predicate;
 pub mod course;
 pub mod course_prerequisite;
 pub mod device;

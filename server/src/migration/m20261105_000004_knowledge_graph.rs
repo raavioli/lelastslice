@@ -5,9 +5,9 @@
 //! in the database. Links, episodes and citations carry no foreign key to
 //! content tables, so an index run can never touch a user row. `to_id` of a
 //! link has no foreign key either: OKF tolerates links to concepts not yet
-//! written, and `resolved` says whether one exists. `embedding` stays empty
-//! until an embeddings model is chosen; it is `real[]` because the stock
-//! postgres image has no pgvector.
+//! written, and `resolved` says whether one exists. `embedding` is `real[]`
+//! because the stock postgres image has no pgvector; `concepts index` fills
+//! it since `m20261106_000009_concept_vectors`.
 
 use sea_orm_migration::prelude::*;
 

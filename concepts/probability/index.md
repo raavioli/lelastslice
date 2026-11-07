@@ -16,8 +16,8 @@
   `P(A given B) = P(A and B) / P(B)` for `P(B) > 0`: the probability of `A` once
   `B` is known to have happened.
 - [Independence](/probability/independence.md)
-  Events `A` and `B` are independent when `P(A and B) = P(A) * P(B)`; when `P(B)
-  > 0` this means learning `B` does not change the probability of `A`.
+  Events `A` and `B` are independent when `P(A and B) = P(A) * P(B)`; when
+  `P(B) > 0` this means learning `B` does not change the probability of `A`.
 - [Law of total probability](/probability/law-of-total-probability.md)
   If events `B_1` to `B_k` split the sample space into parts that do not
   overlap, `P(A)` is the sum over `i` of `P(A given B_i) * P(B_i)`.

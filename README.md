@@ -24,6 +24,29 @@ Stop it with:
 podman compose -f deploy/compose.yaml down
 ```
 
+### Moving a running stack onto the pinned network
+
+The compose file pins its network to `172.30.81.0/24`, so the web
+container's address can be the one `TRUSTED_PROXIES` trusts. A stack
+started before that runs on the old `lelastslice_default` network (on one
+machine, `10.89.2.0/24`), which must go. Recreate the stack:
+
+```sh
+podman compose -f deploy/compose.yaml down
+podman compose -f deploy/compose.yaml up -d --build
+```
+
+`down` keeps the named volumes, `dbdata` (Postgres) and `ollamadata` (the
+pulled embeddings model), so no data and no model download is lost. Do not
+add `-v`, which deletes them.
+
+`up` fails if the host already uses `172.30.81.0/24` for another network.
+Then pick a free `/24` and change three lines of `deploy/compose.yaml`
+together: the `subnet` under `networks.default.ipam.config`, the web
+service's `ipv4_address` (an address in the new subnet, not its `.1`
+gateway), and the server's `TRUSTED_PROXIES`, which must name that same
+address, or every learner shares one rate limit again.
+
 ## Sign in locally
 
 The Registrar's Office (accounts and sign in) lives under `/api/auth` and
@@ -60,13 +83,33 @@ local values.
 | `DATABASE_URL` | Postgres connection URL (required) |
 | `SITE_ORIGIN` | the web app's origin as the browser sees it, such as `http://localhost:8081` (required) |
 | `COOKIE_SECURE` | `true` (default) marks cookies Secure; `false` only for local plain http |
-| `TRUST_FORWARDED_FOR` | `true` takes the client IP from the last `X-Forwarded-For` hop; set it only when the server is reachable through the proxy alone |
+| `TRUSTED_PROXIES` | our own proxies' addresses or networks (comma separated, such as `172.30.81.10` or `10.0.0.0/8`): a request from one of them is keyed by its rightmost X-Forwarded-For hop that is not one of them; any other caller by its own address, whatever it forwards. `TRUST_FORWARDED_FOR=true` is refused |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | the email sender; without `SMTP_HOST`, sign in by email is off. `SMTP_TLS` is `starttls` (default), `tls` or `none` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | turn on Sign in with Google |
 | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | turn on Sign in with Apple (the Services ID, team, key id and the `.p8` key's PEM text) |
+| `EMBEDDINGS` | the embeddings provider for concept search: `ollama` (default), `openai_compatible` for a third party, or `off`. Privacy: with `openai_compatible`, every learner's search question and every concept text is sent to that vendor; the default Ollama keeps them on our own hosts |
+| `EMBEDDINGS_URL`, `EMBEDDINGS_MODEL` | the provider's base URL and model; default `http://ollama:11434` and `nomic-embed-text:v1.5` for Ollama, both required for `openai_compatible` (the URL is the part before `/embeddings`) |
+| `EMBEDDINGS_API_KEY`, `EMBEDDINGS_DIMENSIONS`, `EMBEDDINGS_TIMEOUT_MS` | an optional bearer token (never logged), the dimensions to ask for, and the per question timeout (default 2000); past it, search runs on text alone |
+| `EMBEDDINGS_INDEX_TIMEOUT_MS`, `EMBEDDINGS_CONFIDENT_COSINE` | the per batch timeout at index time (default 120000), and the cosine from which a vector match alone is confident (nomic 0.69; none for other models) |
+| `EMBEDDINGS_DOCUMENT_PREFIX`, `EMBEDDINGS_QUERY_PREFIX` | override the model's task prefixes (nomic's are `search_document:` and `search_query:`, each followed by a space) |
 
 Setting only some of a provider's variables stops the server at startup, so a
 typo cannot quietly switch a provider off.
+
+Concept search is limited per client to 60 searches a minute after a burst
+of 20 (then 429 with `Retry-After`). Question vectors are cached (1024 most
+recent) and at most 4 provider calls run at once; past that a question runs
+on text alone rather than waiting.
+
+Concept vectors are written by `concepts index`, run with the same
+`EMBEDDINGS` settings as the server; `concepts drift` exits 1 when the
+configured model is not the one the index was built with. The local stack
+mounts `concepts/` read only into the server, so with it up:
+
+```sh
+podman compose -f deploy/compose.yaml exec server lelastslice-server concepts index
+podman compose -f deploy/compose.yaml exec server lelastslice-server concepts drift
+```
 
 ## Test it
 

@@ -1,0 +1,34 @@
+# The vocabulary of the concept bundle (docs/specs/knowledge-graph.md,
+# Vocabulary). Every `type` and every relation predicate a concept file uses
+# is declared here first; `lelastslice-server concepts check` refuses one that
+# is not. Coin a word by adding it here with its meaning, in the same change
+# that first uses it.
+#
+# A predicate's `inverse` is what the object asserts back (gist 9.1): when a
+# file gets `needs X`, X gets `needed_by` that file in the same edit.
+# `single: true` means a subject holds one object at most, so two are a
+# contradiction (lint). `weights` scale a link followed for a question of each
+# intent (general, why, when, entity, usage, historical); `general` is the
+# fallback for an intent not listed. The weights are hand set starting values,
+# checked by `concepts evaluate`.
+
+types:
+  Concept: An idea, definition, rule or result of mathematics or computing.
+
+predicates:
+  needs:
+    meaning: The subject cannot be understood without the object first.
+    inverse: needed_by
+    weights: { general: 1.0, why: 1.0, entity: 1.0, usage: 0.4 }
+  needed_by:
+    meaning: The object cannot be understood without the subject first.
+    inverse: needs
+    weights: { general: 0.6, why: 0.4, entity: 0.5, usage: 1.0 }
+
+# Names reserved for a proposal the founder has not accepted. A concept file
+# may not use them yet.
+proposed:
+  illustrated_by: >-
+    The subject is illustrated by a kitchen mapping of one course's story
+    bible. Needs a `course` key and an object outside the bundle; for the
+    story bible lane to define.

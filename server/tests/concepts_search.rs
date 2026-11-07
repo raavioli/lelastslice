@@ -9,9 +9,7 @@
 
 mod common;
 
-use std::future::Future;
 use std::path::Path;
-use std::pin::Pin;
 
 use axum::http::StatusCode;
 use common::{Harness, TestDb};
@@ -20,7 +18,8 @@ use lelastslice_server::concepts::index::index_bundle;
 use lelastslice_server::concepts::search::{
     EmbeddingScorer, NoEmbeddings, SearchParams, SearchResponse, search,
 };
-use sea_orm::{ConnectionTrait as _, DatabaseConnection, DbErr};
+use lelastslice_server::concepts::retrieve::Scored;
+use sea_orm::{ConnectionTrait as _, DatabaseConnection};
 
 /// One concept file. `extra` is more frontmatter lines.
 struct C {
@@ -55,7 +54,7 @@ async fn indexed(concepts: &[C]) -> TestDb {
 }
 
 async fn index(conn: &DatabaseConnection, concepts: &[C]) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = common::bundle_dir();
     for k in concepts {
         let text = format!(
             "---\ntype: Concept\ntitle: {}\n{}---\n\n{}\n",
@@ -266,11 +265,11 @@ async fn a_higher_trust_tier_ranks_above_a_lower_one_on_equal_text() {
         ),
         with(
             c("b-mid", "Same words", "zebra"),
-            "trust_tier: machine-confirmed\n",
+            "trust_tier: machine-confirmed\nverified: { by: \"agent/check\", at: \"2026-11-05\" }\n",
         ),
         with(
             c("c-high", "Same words", "zebra"),
-            "trust_tier: human-reviewed\n",
+            "trust_tier: human-reviewed\nverified: { by: \"human:reviewer\", at: \"2026-11-05\" }\n",
         ),
     ])
     .await;
@@ -346,7 +345,7 @@ async fn superseded_concepts_come_last_when_asked_for_and_name_their_successor()
 #[tokio::test]
 async fn every_result_carries_its_citations_and_episodes() {
     let db = TestDb::migrated().await;
-    let dir = tempfile::tempdir().unwrap();
+    let dir = common::bundle_dir();
     std::fs::write(
         dir.path().join("cited.md"),
         "---\ntype: Concept\ntitle: Cited\nrelations:\n  - { predicate: needs, object: /plain.md }\n\
@@ -405,9 +404,15 @@ impl EmbeddingScorer for Fake {
         _db: &'a DatabaseConnection,
         _query: &'a str,
         _limit: usize,
-    ) -> Pin<Box<dyn Future<Output = Result<Vec<String>, DbErr>> + Send + 'a>> {
-        let v = self.0.iter().map(ToString::to_string).collect();
-        Box::pin(async move { Ok(v) })
+    ) -> Scored<'a> {
+        let hits = self.0.iter().map(|id| (id.to_string(), 0.9)).collect();
+        Box::pin(async move {
+            Ok(lelastslice_server::concepts::retrieve::Ranked {
+                hits,
+                status: lelastslice_server::concepts::retrieve::VectorStatus::Used,
+                confident_at: Some(0.65),
+            })
+        })
     }
 }
 
@@ -570,6 +575,36 @@ async fn an_empty_index_answers_with_no_results_and_no_revision() {
     assert_eq!(r.status, StatusCode::OK);
     assert_eq!(
         r.json(),
-        serde_json::json!({ "query": "anything", "bundle_rev": null, "results": [] })
+        serde_json::json!({ "query": "anything", "bundle_rev": null, "vectors": "off", "results": [] })
     );
 }
+
+#[tokio::test]
+async fn clients_behind_the_trusted_proxy_get_their_own_search_limit_and_a_forger_does_not() {
+    use axum::body::Body;
+    use axum::http::Request;
+    use lelastslice_server::concepts::search::SEARCH_BURST;
+    let mut config = common::test_config();
+    config.trusted_proxies = lelastslice_server::auth::proxy::parse_list("172.30.81.10").unwrap();
+    let h = Harness::with_config(config).await;
+    let search = |xff: &str| {
+        Request::get("/api/concepts/search?q=zebra")
+            .header("x-forwarded-for", xff)
+            .body(Body::empty())
+            .unwrap()
+    };
+    // Two learners through the proxy: separate buckets.
+    let mut proxy = h.client_from("172.30.81.10");
+    for _ in 0..SEARCH_BURST {
+        assert_eq!(proxy.send(search("198.51.100.7")).await.status, StatusCode::OK);
+    }
+    assert_eq!(proxy.send(search("198.51.100.7")).await.status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(proxy.send(search("198.51.100.8")).await.status, StatusCode::OK);
+    // A direct caller forging a fresh address each time is one client.
+    let mut direct = h.client_from("192.0.2.66");
+    for i in 0..SEARCH_BURST {
+        assert_eq!(direct.send(search(&format!("10.0.0.{i}"))).await.status, StatusCode::OK);
+    }
+    assert_eq!(direct.send(search("10.9.9.9")).await.status, StatusCode::TOO_MANY_REQUESTS);
+}
+

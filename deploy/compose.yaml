@@ -27,6 +27,10 @@ services:
       SITE_ORIGIN: http://localhost:8081
       # Plain http on a laptop; never false in production.
       COOKIE_SECURE: "false"
+      # Only the web container's nginx (pinned below) is trusted to say who
+      # the client is in X-Forwarded-For, so each learner gets their own
+      # rate limits; any other caller is keyed by its own address.
+      TRUSTED_PROXIES: 172.30.81.10
       # Sign in links go to Mailpit; read them at http://localhost:8025.
       SMTP_HOST: mail
       SMTP_PORT: "1025"
@@ -35,13 +39,63 @@ services:
       # Google and Apple stay off until their credentials are set:
       # GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, APPLE_CLIENT_ID,
       # APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY.
+      # Concept search embeds questions with nomic-embed-text v1.5 through
+      # the ollama service, so learners' questions stay on our hosts. A
+      # third party provider instead (which then receives every learner's
+      # search question and every concept text): EMBEDDINGS set
+      # to openai_compatible, with EMBEDDINGS_URL (the part before
+      # /embeddings), EMBEDDINGS_MODEL and EMBEDDINGS_API_KEY. Optional:
+      # EMBEDDINGS_DIMENSIONS, EMBEDDINGS_TIMEOUT_MS (per question, default
+      # 2000), EMBEDDINGS_INDEX_TIMEOUT_MS (per batch, default 120000),
+      # EMBEDDINGS_CONFIDENT_COSINE (nomic 0.69),
+      # EMBEDDINGS_DOCUMENT_PREFIX, EMBEDDINGS_QUERY_PREFIX. EMBEDDINGS=off
+      # turns it off. If the provider is down, search runs on text alone.
+      # Vectors are written by `lelastslice-server concepts index`, run with
+      # the same settings; `concepts drift` says when they need a rerun.
+      EMBEDDINGS: ollama
+      EMBEDDINGS_URL: http://ollama:11434
+      EMBEDDINGS_MODEL: nomic-embed-text:v1.5
+      # The concept bundle, mounted read only for `concepts index`.
+      CONCEPTS_DIR: /concepts
+    volumes:
+      - ../concepts:/concepts:ro
     depends_on:
       db:
         condition: service_healthy
       mail:
         condition: service_started
+      # Started, not pulled: the server serves text search while the model
+      # downloads, and uses vectors once it is there.
+      ollama:
+        condition: service_started
     ports:
-      - "8080:8080"
+      # Loopback only: for `pnpm dev` (its proxy targets localhost:8080) and
+      # the README's health check. Learners come through web on 8081.
+      - "127.0.0.1:8080:8080"
+
+  ollama:
+    # Ollama (MIT): serves the embeddings model on 11434, inside this
+    # network only.
+    image: docker.io/ollama/ollama:0.40.15
+    volumes:
+      - ollamadata:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ollama-pull:
+    # One shot: pulls the model into the shared volume, then exits. A pull
+    # already done is a quick check, so it is safe on every start.
+    image: docker.io/ollama/ollama:0.40.15
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "nomic-embed-text:v1.5"]
+    restart: "no"
+    depends_on:
+      ollama:
+        condition: service_healthy
 
   mail:
     # Mailpit (MIT): catches every email the server sends. SMTP on 1025,
@@ -57,10 +111,24 @@ services:
       dockerfile: deploy/web.Dockerfile
     environment:
       NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+    networks:
+      default:
+        # The one address TRUSTED_PROXIES names.
+        ipv4_address: 172.30.81.10
     depends_on:
       - server
     ports:
       - "8081:80"
 
+networks:
+  default:
+    # A fixed subnet, so the web container's address can be pinned and
+    # trusted alone; the gateway (.1), where a host connection to a
+    # published port can come from, is not trusted.
+    ipam:
+      config:
+        - subnet: 172.30.81.0/24
+
 volumes:
   dbdata:
+  ollamadata:
