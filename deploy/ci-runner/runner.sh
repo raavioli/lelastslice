@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The self hosted GitHub Actions runner for raavioli/lelastslice (LLS-17):
-# the official actions/runner image, in a Colima Linux VM on this Mac. Each
+# the official actions/runner image with what ci.yml's jobs need added (the
+# Dockerfile beside this script), in a Colima Linux VM on this Mac. Each
 # container registers ephemeral, takes one job, exits, and a fresh one with a
 # fresh registration token takes its place.
 # Usage: bash deploy/ci-runner/runner.sh up|down|status
@@ -10,14 +11,18 @@ set -u
 REPO=raavioli/lelastslice
 URL="https://github.com/$REPO"
 LABELS=self-hosted,linux,arm64
-IMAGE=ghcr.io/actions/actions-runner:2.338.2
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOCKERFILE="$HERE/Dockerfile"
+# Built in the VM from the Dockerfile; the tag follows its content, so a
+# changed Dockerfile is a new image.
+IMAGE="lls-ci-runner:$(shasum -a 256 "$DOCKERFILE" 2>/dev/null | cut -c1-12)"
 PROFILE=${LLS_CI_PROFILE:-ci}
 CONTAINER="lls-runner-$PROFILE"
 BACKOFF=${LLS_CI_RUNNER_BACKOFF:-30}
 # how often, in seconds, a waiting runner asks again whether the repo is private
 RECHECK=${LLS_CI_RUNNER_RECHECK:-300}
 NAME="lls-$(hostname -s | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9\n' '-')"
-SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
 # The VM sees none of the Mac's folders and forwards none of its ports to the
 # Mac; it does not become the docker context or edit ~/.ssh/config.
 VM_ARGS=(--cpus 4 --memory 8 --disk 60 --vm-type vz --runtime docker
@@ -71,7 +76,7 @@ launch() {
   [ -n "$token" ] || return 1
   gid=$(colima ssh --profile "$PROFILE" -- stat -c %g /var/run/docker.sock) || return 1
   clear_vm
-  printf '%s\n' "$token" | docker run -i --name "$CONTAINER" \
+  printf '%s\n' "$token" | docker run -i --name "$CONTAINER" --pull never \
     --network host \
     -v /var/run/docker.sock:/var/run/docker.sock --group-add "$gid" \
     "$IMAGE" bash -c "$REGISTER_AND_RUN" lls "$URL" "$NAME" "$LABELS" >/dev/null 2>&1 &
@@ -122,7 +127,9 @@ up() {
     say "already up: $NAME"
     return 0
   fi
-  docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull "$IMAGE" >/dev/null || die "cannot pull $IMAGE"
+  # the Dockerfile alone goes to the build, no folder of this Mac
+  [ -f "$DOCKERFILE" ] || die "no $DOCKERFILE"
+  docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build --quiet -t "$IMAGE" - <"$DOCKERFILE" >/dev/null || die "cannot build $IMAGE from $DOCKERFILE"
   nohup bash "$SELF" _supervise "$PROFILE" >>"$(log_file)" 2>&1 </dev/null &
   say "up: $NAME on $REPO, ephemeral, labels $LABELS; log $(log_file)"
 }

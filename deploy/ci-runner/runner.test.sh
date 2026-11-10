@@ -65,11 +65,20 @@ EOF
 
 # docker: records where it was pointed; run keeps what came in on stdin and
 # stands for one job that takes STUB_JOB_SECONDS. The VM's containers are the
-# lines of $STUB_STATE/containers; one named stuck never goes.
+# lines of $STUB_STATE/containers; one named stuck never goes. The VM's images
+# are the lines of $STUB_STATE/images; build adds its -t tag there and keeps
+# the Dockerfile it read on stdin.
 cat >"$stubs/docker" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "docker $* [DOCKER_HOST=${DOCKER_HOST:-}]" >>"$STUB_STATE/calls"
 case "$1" in
+  image)
+    [ "${2:-}" = inspect ] && { grep -qxF -- "${3:-}" "$STUB_STATE/images" || exit 1; } ;;
+  build)
+    args=("$@")
+    for ((i = 0; i < ${#args[@]}; i++)); do [ "${args[i]}" = -t ] && echo "${args[i + 1]}" >>"$STUB_STATE/images"; done
+    [ "${!#}" = - ] && cat >"$STUB_STATE/built.Dockerfile" ;;
+  pull) exit 1 ;;
   run)
     k=$(find "$STUB_STATE" -name 'stdin.*' | wc -l | tr -d ' ')
     cat >"$STUB_STATE/stdin.$k"
@@ -102,6 +111,7 @@ fresh() {
   mkdir -p "$S"
   echo PRIVATE >"$S/visibility"
   : >"$S/containers"
+  : >"$S/images"
   printf '{"total_count":2,"runners":[{"id":42,"name":"%s","status":"online","busy":false},{"id":7,"name":"someone-else","status":"online","busy":false}]}\n' "$NAME" >"$S/runners.json"
 }
 rs() {  # <script> <subcommand>: run it in the current case's world, with no
@@ -179,11 +189,77 @@ case_host_network() {  # job steps reach service ports on localhost
   [[ "$run_line" == *"--group-add 102"* ]] || why "no socket group: $run_line" || return 1
 }
 
-case_image() {  # the official runner image, pinned
+# The tag of the runner image built from the Dockerfile beside <script>:
+# lls-ci-runner: and the first 12 hex digits of the Dockerfile's sha256.
+tag_for() { echo "lls-ci-runner:$(shasum -a 256 "$(dirname "$1")/Dockerfile" | cut -c1-12)"; }
+
+case_image() {  # the runner image is the one built from the Dockerfile, never pulled
   fresh
   up_and_launch "$1" || return 1
   stop_case
-  [[ "$run_line" == *" ghcr.io/actions/actions-runner:2."* ]] || why "image: $run_line" || return 1
+  local tag
+  tag=$(tag_for "$1")
+  [[ "$run_line" == *" --pull never "*" $tag bash -c "* ]] || why "image $tag, --pull never: $run_line" || return 1
+}
+
+case_image_built() {  # up builds the image in the VM from the Dockerfile alone
+  fresh
+  up_and_launch "$1" || return 1
+  stop_case
+  local tag first_build first_run
+  tag=$(tag_for "$1")
+  first_build=$(grep -nF "docker build " "$S/calls" | head -1 | cut -d: -f1)
+  first_run=$(grep -nF "docker run " "$S/calls" | head -1 | cut -d: -f1)
+  [ -n "$first_build" ] || why "no docker build" || return 1
+  [ "$first_build" -lt "$first_run" ] || why "built after the first launch" || return 1
+  grep -F "docker build " "$S/calls" | head -1 | grep -qF -- "-t $tag -" || why "build: $(grep -F "docker build " "$S/calls" | head -1)" || return 1
+  cmp -s "$S/built.Dockerfile" "$(dirname "$1")/Dockerfile" || why "the build read something other than the Dockerfile" || return 1
+  [ "$(count "docker pull")" = 0 ] || why "something was pulled" || return 1
+}
+
+case_image_reused() {  # an image already in the VM is not built again
+  fresh
+  tag_for "$1" >"$S/images"
+  up_and_launch "$1" || return 1
+  stop_case
+  [ "$(count "docker build ")" = 0 ] || why "built again: $(grep -F "docker build " "$S/calls")" || return 1
+}
+
+case_image_follows_dockerfile() {  # a changed Dockerfile is a new image
+  fresh
+  local dir="$scratch/follows-$n"
+  mkdir -p "$dir"
+  cp "$1" "$dir/runner.sh"
+  { cat "$(dirname "$1")/Dockerfile"; echo "# changed"; } >"$dir/Dockerfile"
+  up_and_launch "$dir/runner.sh" || return 1
+  stop_case
+  local old new
+  old=$(tag_for "$1")
+  new=$(tag_for "$dir/runner.sh")
+  [ "$old" != "$new" ] || why "the test's two Dockerfiles have one tag" || return 1
+  [[ "$run_line" == *" $new bash -c "* ]] || why "not the new image $new: $run_line" || return 1
+}
+
+# The Dockerfile beside <script>, read as text.
+df() { cat "$(dirname "$1")/Dockerfile"; }
+
+case_df_base() {  # one base, the official runner image at a pinned release
+  local froms
+  froms=$(df "$1" | grep -E '^FROM ')
+  [ "$(grep -c . <<<"$froms")" = 1 ] || why "FROM lines: $froms" || return 1
+  grep -qxE 'FROM ghcr\.io/actions/actions-runner:[0-9]+\.[0-9]+\.[0-9]+' <<<"$froms" || why "base: $froms" || return 1
+}
+
+case_df_user() {  # the image ends as the runner user, not root
+  [ "$(df "$1" | grep -E '^USER ' | tail -1)" = "USER runner" ] || why "last USER: $(df "$1" | grep -E '^USER ' | tail -1)" || return 1
+}
+
+case_df_checksums() {  # every file it downloads is checked against a pinned sha256
+  local downloads checks
+  downloads=$(df "$1" | grep -cE 'curl ')
+  checks=$(df "$1" | grep -cE 'sha256sum -c')
+  [ "$downloads" -ge 1 ] || why "no download to check" || return 1
+  [ "$downloads" = "$checks" ] || why "$downloads downloads, $checks checks" || return 1
 }
 
 case_token_stdin() {  # the token goes in on stdin, never in an argument
@@ -382,14 +458,19 @@ case_status() {  # status names our runner's GitHub state
 check() {
   if [ -f "$SCRIPT" ] && "$2" "$SCRIPT"; then echo "ok    $1"; else echo "FAIL  $1"; fails=$((fails + 1)); fi
 }
-# control <label> <case> <sed program>: a copy with the rule broken must fail.
+# control <label> <case> <sed program> [file]: a copy with the rule broken
+# must fail. The sed edit applies to runner.sh, or to the Dockerfile when the
+# fourth argument says Dockerfile; the other file is copied as it is.
 control() {
-  local copy="$scratch/control-$((n + 1))/runner.sh"
-  mkdir -p "$(dirname "$copy")"
-  if [ ! -f "$SCRIPT" ] || ! sed -E "$3" "$SCRIPT" >"$copy" || cmp -s "$SCRIPT" "$copy"; then
+  local file=${4:-runner.sh} dir="$scratch/control-$((n + 1))-$RANDOM"
+  local copy="$dir/$file" orig="$here/$file"
+  mkdir -p "$dir"
+  cp "$SCRIPT" "$dir/runner.sh" 2>/dev/null
+  cp "$here/Dockerfile" "$dir/Dockerfile" 2>/dev/null
+  if [ ! -f "$orig" ] || ! sed -E "$3" "$orig" >"$copy" || cmp -s "$orig" "$copy"; then
     echo "FAIL  control: $1 (the edit did not apply)"; fails=$((fails + 1)); return
   fi
-  if "$2" "$copy" >/dev/null; then echo "FAIL  control: $1 (the broken rule went unnoticed)"; fails=$((fails + 1)); else echo "ok    control: $1"; fi
+  if "$2" "$dir/runner.sh" >/dev/null; then echo "FAIL  control: $1 (the broken rule went unnoticed)"; fails=$((fails + 1)); else echo "ok    control: $1"; fi
   stop_case  # a broken copy may have left its supervisor or job behind
 }
 
@@ -406,8 +487,22 @@ check "the labels are exactly self-hosted,linux,arm64" case_labels_only
 control "a label dropped" case_labels_only 's/^LABELS=.*/LABELS=self-hosted,linux/'
 check "host network and the VM's docker socket, with its group" case_host_network
 control "--network host removed" case_host_network 's/ --network host//'
-check "the official runner image, pinned" case_image
-control "another image" case_image 's#^IMAGE=.*#IMAGE=example/runner:latest#'
+check "the runner image is built from the Dockerfile and never pulled" case_image
+control "the official image, not ours" case_image 's#^IMAGE=.*#IMAGE=ghcr.io/actions/actions-runner:2.338.2#'
+control "docker run may pull" case_image 's/ --pull never//'
+check "up builds the image in the VM from the Dockerfile alone, before a launch" case_image_built
+control "no build" case_image_built 's/\|\| docker build /|| true docker build /'
+control "the build gets a context folder, not just the Dockerfile" case_image_built 's/-t "\$IMAGE" - <"\$DOCKERFILE"/-t "$IMAGE" -f "$DOCKERFILE" "$(dirname "$DOCKERFILE")"/'
+check "an image already in the VM is not built again" case_image_reused
+control "no inspect before the build" case_image_reused 's/docker image inspect "\$IMAGE" >\/dev\/null 2>&1 \|\|/false ||/'
+check "a changed Dockerfile is a new image" case_image_follows_dockerfile
+control "a fixed tag" case_image_follows_dockerfile 's#^IMAGE=.*#IMAGE=lls-ci-runner:fixed#'
+check "the Dockerfile has one base: the official runner image, pinned" case_df_base
+control "an unpinned base" case_df_base 's#^FROM (ghcr\.io/actions/actions-runner):.*#FROM \1:latest#' Dockerfile
+check "the image ends as the runner user" case_df_user
+control "the image ends as root" case_df_user '$s/^USER runner$/USER root/' Dockerfile
+check "every download in the Dockerfile is checked against a pinned sha256" case_df_checksums
+control "a download not checked" case_df_checksums '/YQ_SHA256  /s/sha256sum -c -/cat >\/dev\/null/' Dockerfile
 check "the token goes in on stdin, never in an argument or the log" case_token_stdin
 control "the token passed as an argument" case_token_stdin 's/--name "\$CONTAINER"/--name "$CONTAINER" -e "T=$token"/'
 control "the token written to the log" case_token_stdin 's/^  \[ -n "\$token" \] \|\| return 1$/  [ -n "$token" ] || return 1; say "token $token"/'

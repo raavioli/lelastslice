@@ -3,13 +3,15 @@
 GitHub hosted Actions are switched off for cost (LLS-17), so
 `.github/workflows/ci.yml` runs on a self hosted runner here: the official
 [actions/runner](https://github.com/actions/runner) image
-`ghcr.io/actions/actions-runner`, in a Colima Linux VM named `ci`. Every job
-in ci.yml asks for `runs-on: [self-hosted, linux, arm64]`.
+`ghcr.io/actions/actions-runner`, with what the jobs need added, in a Colima
+Linux VM named `ci`. Every job in ci.yml asks for
+`runs-on: [self-hosted, linux, arm64]`.
 
 How it works:
 
 1. `up` starts the VM if it is stopped: 4 CPUs, 8 GiB of memory, a 60 GiB
-   disk, the vz driver, Docker inside.
+   disk, the vz driver, Docker inside. It then builds the runner image in
+   the VM from `deploy/ci-runner/Dockerfile`, unless the VM already has it.
 2. A supervisor process on the Mac fetches a registration token with `gh`
    and starts one runner container in the VM. The container registers as
    `lls-<this host>`, ephemeral, takes one job, deregisters itself and exits.
@@ -50,6 +52,30 @@ copy of the script to prove its test can fail:
 bash deploy/ci-runner/runner.test.sh
 ```
 
+## The image
+
+The official image is the runner alone. GitHub's ubuntu image, which ci.yml
+was written against, also has what its jobs take for granted, so
+`deploy/ci-runner/Dockerfile` adds that and no more:
+
+| Added | Needed by |
+| --- | --- |
+| `build-essential` | `cc`, the linker cargo calls: the server job |
+| `libatomic1` | the node of `actions/setup-node` and the pnpm of `pnpm/action-setup`, which exit 127 without it on arm64 |
+| node 24.22.2, the default on GitHub's ubuntu-26.04 image | `deploy/preview.test.sh` in the server job, which has no setup-node |
+| yq 4.54.1, as on GitHub's image | `ci-local.test.sh` in the tooling job |
+
+The base and each download are pinned, and each download is checked against
+its sha256. The image is built from the Dockerfile alone, with no folder of
+the Mac as context, and tagged `lls-ci-runner:` and the first 12 digits of
+the Dockerfile's sha256, so a changed Dockerfile is a new image: run `down`
+and then `up` to start using it. The runner never pulls an image of that
+name. To check the image in the VM, with a control for each check:
+
+```sh
+bash deploy/ci-runner/image.test.sh
+```
+
 ## Security
 
 A runner executes the code of every pull request it picks up, on this Mac.
@@ -70,7 +96,7 @@ A runner executes the code of every pull request it picks up, on this Mac.
    argument: each is fetched fresh and handed to the container on its
    standard input.
 
-The image is pinned in `runner.sh`. The runner updates itself when GitHub
-requires a newer version, which costs time on every launch until the pin is
-moved to the latest
+The base image is pinned in the Dockerfile. The runner updates itself when
+GitHub requires a newer version, which costs time on every launch until the
+pin is moved to the latest
 [release](https://github.com/actions/runner/releases).
