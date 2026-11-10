@@ -1,10 +1,11 @@
 ---
 id: LLS-19
 title: 'Flaky tests: the /registrar e2e and the concepts vectors 429 burst'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-10 18:15'
-updated_date: '2026-11-10 18:16'
+updated_date: '2026-11-10 18:25'
 labels:
   - tooling
 dependencies: []
