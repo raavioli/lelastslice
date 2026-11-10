@@ -1,10 +1,11 @@
 ---
 id: LLS-17
 title: 'Self hosted CI runner on this Mac: the real ci.yml, no GitHub hosted minutes'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-10 14:03'
+updated_date: '2026-11-10 17:31'
 labels:
   - tooling
 dependencies: []
@@ -21,9 +22,9 @@ Founder rulings 2026-11-10: GitHub hosted CI is switched off (gh workflow disabl
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A start and stop script for the runner, test first, refuses to register against a public repository
-- [ ] #2 One pull request runs all six ci.yml jobs green on the self hosted runner, and 0 GitHub hosted minutes, measured
-- [ ] #3 ci-local.test.sh still passes with the new runs-on
+- [x] #1 A start and stop script for the runner, test first, refuses to register against a public repository
+- [x] #2 One pull request runs all six ci.yml jobs green on the self hosted runner, and 0 GitHub hosted minutes, measured
+- [x] #3 ci-local.test.sh still passes with the new runs-on
 - [ ] #4 doc-1 rule 3 returns to green CI once the runner works
 <!-- AC:END -->
 
@@ -38,3 +39,9 @@ Founder rulings 2026-11-10: GitHub hosted CI is switched off (gh workflow disabl
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #54 landed as 82257ab on 2026-11-10 on the founder merge and push, pinned with --match-head-commit to the tested head 22c9fd5. Run 42852318869: all six ci.yml jobs success on lls-ravis-macbook-pro, billable {} (0 hosted minutes); ci.yml diff is the six runs-on lines only. The official runner image lacked cc, libatomic1, node and yq; deploy/ci-runner/Dockerfile adds them with checksummed downloads. runner.test.sh 65 ok (35 controls), image.test.sh 12 ok. Main push run 42865648086 also runs self hosted. The image fix commit was built test first but not independently reviewed. AC 4 (doc-1 rule 3) moves to LLS-18, which replaces the merge rule with the merge train. Security accepted by the founder: job code can reach services the Mac binds to 127.0.0.1 through the VM gateway.
+<!-- SECTION:FINAL_SUMMARY:END -->
