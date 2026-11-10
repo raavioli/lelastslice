@@ -29,7 +29,10 @@ this repo's own, in `backlog/config.yml`.
    the main checkout: this repo never commits to `main`.
 3. **A board only pull request is merged by Claude.** A pull request that
    changes only files under `backlog/` is merged by Claude as soon as CI
-   passes, without asking (founder ruling 2026-11-10). A pull request that
+   passes, without asking (founder ruling 2026-11-10). While GitHub CI is
+   switched off (founder ruling 2026-11-10, until the self hosted runner of
+   LLS-17 works), "CI passes" means `node .github/scripts/board-check.mjs`
+   passes locally on the pull request's head commit. A pull request that
    changes any other path waits for the founder's "merge and push". Bound,
    proposed with this doc for the founder to accept: a change to this doc or
    to `definition_of_done` in `backlog/config.yml` changes the rules, so it
@@ -63,6 +66,8 @@ this repo's own, in `backlog/config.yml`.
 
 **The board check.** The `board` job in `.github/workflows/ci.yml` runs on
 every pull request and every push to `main` (founder request 2026-11-10).
+GitHub CI is switched off from 2026-11-10 until LLS-17's self hosted runner
+works; meanwhile the same check runs locally before each merge (rule 3).
 It runs `.github/scripts/board-check.mjs`, which fails when:
 
 1. a board file breaks markdownlint;
