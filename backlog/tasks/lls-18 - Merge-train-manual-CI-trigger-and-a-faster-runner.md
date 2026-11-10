@@ -1,14 +1,14 @@
 ---
 id: LLS-18
 title: 'Merge train, manual CI trigger and a faster runner'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-10 17:31'
-updated_date: '2026-11-10 18:16'
+updated_date: '2026-11-10 18:26'
 labels:
   - tooling
-dependencies:
-  - LLS-19
+dependencies: []
 priority: high
 type: feature
 ordinal: 25000
