@@ -1,9 +1,11 @@
 ---
 id: LLS-14
 title: 'Learning log home in this repo, replacing the isogridz wiki clone'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-10 05:39'
+updated_date: '2026-11-10 14:35'
 labels:
   - tooling
   - founder
@@ -21,9 +23,9 @@ Founder ruling 2026-11-10: Le Last Slice carries no isogridz wiki; its learning 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The founder approves the folder and the entry format
+- [x] #1 The founder approves the folder and the entry format
 - [ ] #2 The learning-log skill writes Le Last Slice entries to that folder, with a test that fails on the old clone path
-- [ ] #3 The two owed entries from 2026-11-10 are written there
+- [x] #3 The two owed entries from 2026-11-10 are written there
 <!-- AC:END -->
 
 ## Definition of Done
@@ -37,3 +39,11 @@ Founder ruling 2026-11-10: Le Last Slice carries no isogridz wiki; its learning 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder approved docs/learning-log/ and the entry format on 2026-11-10, from the LLS-16 session (session 16985f6e). The folder holds README.md (layout and fields), mistakes/ and practices/, one shard per session per half, named YYYY-MM-DD-<session id first 8>.md. The two owed entries are in docs/learning-log/mistakes/2026-11-10-lls-14-owed.md, holding only what this ticket recorded; their missing fields say so. Session 16985f6e wrote its own two shards.
+
+Still open: criterion 2, pointing ~/.claude/skills/learning-log/SKILL.md and its where-to-write.test.sh at docs/learning-log/ for Le Last Slice, with a test that fails on the old clone path. That is global config, so the founder approves the edit first. No script derives counts yet.
+<!-- SECTION:NOTES:END -->
