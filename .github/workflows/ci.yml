@@ -7,7 +7,7 @@ on:
 
 jobs:
   server:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, arm64]
     services:
       postgres:
         image: postgres:18
@@ -48,7 +48,7 @@ jobs:
           PREVIEW_TEST_DATABASE_URL: postgres://lelastslice:lelastslice@localhost:5432/lelastslice
 
   web:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, arm64]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -66,7 +66,7 @@ jobs:
       - run: node packages/course-format/src/cli.ts validate courses
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, arm64]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -88,7 +88,7 @@ jobs:
   # The board in backlog/: lint, duplicate ids, statuses and references,
   # on every pull request and every push to main (doc-1).
   board:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, arm64]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -103,7 +103,7 @@ jobs:
   # commit gate, the local CI runner, and Markdown lint over every tracked
   # file (LLS-15).
   tooling:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, arm64]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -116,7 +116,7 @@ jobs:
       - run: git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2
 
   images:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, arm64]
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
