@@ -4,6 +4,7 @@ title: 'Guard main, and check that a board PR touches only backlog/'
 status: To Do
 assignee: []
 created_date: '2026-11-10 05:11'
+updated_date: '2026-11-10 13:39'
 labels:
   - tooling
 dependencies: []
@@ -35,3 +36,9 @@ Nothing guards main in this repo: no git hooks are installed, and GitHub refuses
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-10: the main guard half is done by LLS-15 (PR #49): .githooks/reference-transaction and pre-push, armed with .githooks/arm.sh. What remains here is the CI check that a board/ pull request touches only backlog/.
+<!-- SECTION:NOTES:END -->
