@@ -31,3 +31,14 @@ export function editJson(root: string, rel: string, edit: (doc: any) => void): v
   edit(doc)
   writeFileSync(path, JSON.stringify(doc, null, 2))
 }
+
+// Move episode 2 into a second season of its own (slug given; title
+// "Example season 2"), in course.json and in roadmap.json alike, so a test
+// of another rule does not also trip roadmap-mismatch.
+export function moveEpisode2ToSeason2(root: string, slug = 'season-2'): void {
+  editJson(root, `${COURSE}/course.json`, (d) => {
+    const ep2 = d.seasons[0].episodes.pop()
+    d.seasons.push({ slug, title: 'Example season 2', episodes: [ep2] })
+  })
+  editJson(root, `${COURSE}/roadmap.json`, (d) => d.seasons[1].stops.unshift(d.seasons[0].stops.pop()))
+}

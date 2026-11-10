@@ -253,18 +253,17 @@ question id) and is never already in the right order.
   that part, or brings it to the front showing it; the Course window stays
   open behind it. The mark buttons stay in the Course window, as a quick
   way to record a part without opening it.
-- The classroom: a slide on the lecture screen opens that episode's
-  lecture (founder decision, 2026-11-05), the Cheat sheet folder its cheat
-  sheet and the Flash cards folder its flash cards, each in the Episode
-  window, once the camera has flown there (the same `visit` the
-  Registrar's Office uses). Before, the slides opened nothing and both
-  folders opened the Course window at their episode; that scroll to an
-  episode is removed from the window.
+- The classroom (`classroom.md`): the whiteboard opens today's lecture,
+  a bookmarked Cheat sheet folder on the desk its cheat sheet and a Flash
+  cards folder its flash cards, each in the Episode window, once the
+  camera has flown there (the same `visit` the Registrar's Office uses).
+  The lecture screen is the roadmap and opens the Roadmap window; it has
+  no slides since 2026-11-07.
 - The breadcrumb's Campus link closes the Episode window (the address
   goes back to `/`); its course link opens the Course window in front of
   it.
-- The sample campus at `/demo` has no episode files, so there a slide or a
-  folder only flies the camera to it.
+- The sample campus at `/demo` has no episode files, so there the
+  whiteboard or a folder only flies the camera to it.
 
 ## The desk folder tooltip
 
@@ -274,16 +273,17 @@ campus tells a learner what an episode teaches before they open it.
 - Shown on hover by a mouse or a pen and on keyboard focus that the
   browser calls focus visible; never on touch, where a tap opens the
   folder.
-- The folder's printed label stays "Ep N". The tooltip reads "Ep N:
-  lesson", for example "Ep 1: Logarithms turn products into sums".
+- The folder's printed label is its stop number, "1.1". The tooltip
+  reads "1.1: lesson", for example "1.1: Logarithms turn products into
+  sums".
 - It is `aria-hidden`, because the folder's accessible name already
   carries "lesson ..." and a screen reader must not say it twice. The
   known trade off: a screen reader user who tabs to a folder gets a
   tooltip they cannot perceive, so their first Escape only dismisses it.
 - It is cleared when the camera moves (a wheel, a drag, a flight), when
   the stage is resized, when the pointer or focus leaves the folder that
-  raised it, and when a season picked in the Course window replaces the
-  desks. It is kept inside the stage and wraps long lessons.
+  raised it, and when its folder leaves the desk (its bookmark taken
+  off). It is kept inside the stage and wraps long lessons.
 - Escape dismisses it first, without moving focus and without closing a
   window; the next Escape closes the front window as usual (WCAG 1.4.13).
 

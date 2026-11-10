@@ -15,8 +15,9 @@ import { buildWorld, type Target, type World } from './world'
 const VW = 1280
 const VH = 760
 const layout = buildCampusLayout(campusCatalogue)
-const world = buildWorld(campusCatalogue, layout, {}, campusDone)
 const LARGE = 'ai-engineering/large-course'
+// Two bookmarked folders on the Large Course desk.
+const world = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: { [LARGE]: [{ episode: 's1-e5', part: 'handout' }, { episode: 's1-e5', part: 'deck' }] } })
 const LECTURE = `${LARGE}/room/lecture`
 const DESKS = `${LARGE}/room/desks`
 const TEACHER = `${LARGE}/room/teacher`
@@ -47,8 +48,8 @@ describe('roof and wall fade', () => {
 
 describe('breadcrumb follows the camera', () => {
   it('builds the trail to any target', () => {
-    const slide = `${LARGE}/lecture/s1/s1-e1`
-    expect(trailTo(world.targets, slide)).toEqual(['campus', 'ai-engineering', LARGE, LECTURE, slide])
+    const cards = `${LARGE}/desks/s1/s1-e5/cards`
+    expect(trailTo(world.targets, cards)).toEqual(['campus', 'ai-engineering', LARGE, DESKS, cards])
     expect(trailTo(world.targets, 'campus')).toEqual(['campus'])
   })
 
@@ -60,8 +61,6 @@ describe('breadcrumb follows the camera', () => {
     for (const part of [DESKS, TEACHER, `${LARGE}/room/whiteboard`, `${LARGE}/room/ta`]) expect(trailAt(world.targets, camOn(part), VW, VH), part).toEqual(['campus', 'ai-engineering', LARGE, part])
     const sheet = `${LARGE}/desks/s1/s1-e5/sheet`
     expect(trailAt(world.targets, camOn(sheet, 0.7), VW, VH)).toEqual(['campus', 'ai-engineering', LARGE, DESKS, sheet])
-    const slide = `${LARGE}/lecture/s1/s1-e5`
-    expect(trailAt(world.targets, camOn(slide, 0.7), VW, VH)).toEqual(trailTo(world.targets, slide))
   })
 
   it('climbs back out after a drag to empty ground or a wheel out', () => {
@@ -84,7 +83,7 @@ describe('label level of detail', () => {
 
   it('shows the names of the classroom parts and both tests when a course opens, but not its other items', () => {
     const l = shown(camOn(LARGE))
-    expect(l.filter((x) => x.level === 'room').map((x) => x.text).sort()).toEqual(['Desks', 'Final exam', 'Lecture', 'Season test', 'TA room', 'Tests', 'Whiteboard'])
+    expect(l.filter((x) => x.level === 'room').map((x) => x.text).sort()).toEqual(['Final exam', 'Roadmap', 'Season test', 'TA room', 'Tests', 'Whiteboard', 'Your desk'])
     expect(l.filter((x) => x.level === 'item')).toEqual([])
     expect(l.filter((x) => x.level === 'school')).toEqual([])
   })
@@ -96,21 +95,14 @@ describe('label level of detail', () => {
     expect(l.filter((x) => x.level === 'room').map((x) => x.text)).toContain('Tests')
   })
 
-  it('shows item labels part by part, once that part is big on screen', () => {
-    const items = (id: string) => shown(camOn(id)).filter((x) => x.level === 'item')
-    const lecture = items(LECTURE)
-    expect(lecture.filter((x) => x.id.startsWith(`${LARGE}/lecture/`))).toHaveLength(9)
-    expect(lecture.filter((x) => x.id.startsWith(`${LARGE}/desks/`))).toEqual([])
-    // One label per desk, naming its episode.
-    const desks = items(DESKS)
-    expect(desks.map((x) => x.text).sort()).toEqual(Array.from({ length: 9 }, (_, i) => `S1 E${i + 1}`).sort())
-    expect(desks.filter((x) => x.id.startsWith(`${LARGE}/lecture/`))).toEqual([])
+  it('floats no item labels over the roadmap or the desk: they carry their own text, the folders a tooltip', () => {
+    for (const id of [LECTURE, DESKS]) expect(shown(camOn(id)).filter((x) => x.level === 'item'), id).toEqual([])
+    expect(world.targets.get(`${LARGE}/desks/s1/s1-e5/sheet`)!.tip).toBe('1.5: Maths of S1 E5')
   })
 
   it('marks the focused thing', () => {
-    const slide = `${LARGE}/lecture/s1/s1-e2`
-    const l = shown(camOn(LECTURE), slide)
-    expect(l.filter((x) => x.focus).map((x) => x.id)).toEqual([`${slide}/label`])
+    const l = shown(camOn(LARGE), TEACHER)
+    expect(l.filter((x) => x.focus).map((x) => x.id)).toEqual([`${TEACHER}/label`])
   })
 })
 

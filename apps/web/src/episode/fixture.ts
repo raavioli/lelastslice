@@ -3,12 +3,37 @@
 // server/src/lib.rs build them. fixture.test.ts and server/tests/content.rs
 // check both sides against one golden file. The unit tests feed it files
 // through Vite, the browser tests through node:fs.
-import type { Campus, Course, Deck, Handout, Lecture } from '@lelastslice/course-format/types'
+import type { Campus, Course, Deck, Handout, Lecture, Roadmap as RoadmapFile } from '@lelastslice/course-format/types'
 import type { Catalogue } from '../catalogue'
+import { roadmapOf, type Roadmap } from '../roadmap'
 import type { EpisodeContent, NeedLink } from './api'
 
 export type EpisodeFiles = { lecture: Lecture; handout: Handout; deck: Deck }
-export type CourseFiles = { campus: Campus; courses: Course[]; episode: (course: string, episode: string) => EpisodeFiles }
+// roadmap: the course's roadmap.json, or undefined when it has none.
+export type CourseFiles = { campus: Campus; courses: Course[]; episode: (course: string, episode: string) => EpisodeFiles; roadmap: (course: string) => RoadmapFile | undefined }
+
+/** GET /api/courses/:course/roadmap for these files, as server/src/content.rs builds it; null for a course not listed. */
+export function composeRoadmap(f: CourseFiles, course: string): Roadmap | null {
+  const c = f.courses.find((x) => x.slug === course)
+  if (!c) return null
+  const file = f.roadmap(course)
+  if (!file) return roadmapOf(c)
+  // As the server refuses the load: every season of course.json, and in each its episodes as the first stops, in order.
+  if (file.seasons.length < c.seasons.length) throw new Error(`${course} roadmap: fewer seasons than course.json`)
+  return {
+    seasons: file.seasons.map((s, si) => {
+      const listed = c.seasons[si]?.episodes ?? []
+      const stops = s.stops.map((stop, ei) => {
+        if ('lesson' in stop) return { number: ei + 1, title: stop.title, lesson: stop.lesson, episode: null }
+        const e = listed[ei]
+        if (!e || e.slug !== stop.episode) throw new Error(`${course} roadmap: season ${si + 1} stop ${ei + 1} names ${stop.episode}, not course.json's episode there`)
+        return { number: ei + 1, title: e.title, lesson: e.lesson, episode: e.slug }
+      })
+      if (stops.filter((x) => x.episode !== null).length !== listed.length) throw new Error(`${course} roadmap: season ${si + 1} leaves out a published episode`)
+      return { number: si + 1, title: s.title, room: s.room, stops }
+    }),
+  }
+}
 
 export function composeEpisode(f: CourseFiles, course: string, episode: string): EpisodeContent | null {
   const c = f.courses.find((x) => x.slug === course)

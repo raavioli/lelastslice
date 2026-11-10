@@ -1,22 +1,21 @@
 // Notes with the TA: the learner's notes, bookmarks and reminders for one
 // course, kept on this device for now, beside the TA chat panel (coming soon).
+// A bookmark is a web address, or a cheat sheet or deck bookmarked from the
+// Roadmap window, which links to its page and lies on the classroom desk.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Button } from '../design'
-import { addBookmark, addNote, addReminder, emptyNotes, loadNotes, removeItem, saveNotes, type Kind, type NotesData } from '../notesStore'
-import { allCourses } from './courses'
+import { pageUrl } from '../episode/api'
+import { addBookmark, addNote, addReminder, emptyNotes, removeItem, useNotes, type Bookmark, type Kind, type NotesData } from '../notesStore'
+import { allCourses, type Found } from './courses'
 import { useWindows } from './WindowsProvider'
 
 export function NotesWindow() {
   const w = useWindows()
   const courses = allCourses(w.catalogue)
   const courseId = w.state.notesCourse && courses.some((c) => c.id === w.state.notesCourse) ? w.state.notesCourse : (courses[0]?.id ?? null)
-  const [data, setData] = useState<NotesData>(() => loadNotes(localStorage))
-  const update = (f: (d: NotesData) => NotesData) =>
-    setData((d) => {
-      const n = f(d)
-      saveNotes(n, localStorage)
-      return n
-    })
+  const data = useNotes(w.notes)
+  const update = w.notes.update
   const ta = useRef<HTMLElement>(null)
   const intent = w.state.intent?.id === 'notes' ? w.state.intent : null
   useEffect(() => {
@@ -24,7 +23,8 @@ export function NotesWindow() {
   }, [intent?.nonce, intent?.ta])
 
   const mine = (courseId && data[courseId]) || emptyNotes()
-  const title = courses.find((c) => c.id === courseId)?.course.title
+  const found = courses.find((c) => c.id === courseId)
+  const title = found?.course.title
   return (
     <div className="notes-win">
       <section className="notes-side" aria-label="Your notes">
@@ -50,7 +50,7 @@ export function NotesWindow() {
             </Section>
             <BookmarkSection course={courseId} update={update}>
               {mine.bookmarks.map((b) => (
-                <Row key={b.id} text={b.title} href={b.url} kind="bookmarks" id={b.id} course={courseId} update={update} />
+                <Row key={b.id} {...bookmarkShown(b, found)} kind="bookmarks" id={b.id} course={courseId} update={update} />
               ))}
             </BookmarkSection>
             <ReminderSection course={courseId} update={update}>
@@ -77,10 +77,25 @@ export function NotesWindow() {
 
 type Update = (f: (d: NotesData) => NotesData) => void
 
-function Row({ text, href, kind, id, course, update }: { text: string; href?: string; kind: Kind; id: string; course: string; update: Update }) {
+// A web bookmark opens in a new tab; a folder bookmark links to its part's page, as "Flash cards, 1.4: the lesson".
+// A folder whose episode the course no longer lists has no page, but is listed so it can be taken off.
+function bookmarkShown(b: Bookmark, found: Found | undefined): { text: string; href?: string; to?: string } {
+  if (!('part' in b)) return { text: b.title, href: b.url }
+  const what = b.part === 'handout' ? 'Cheat sheet' : 'Flash cards'
+  for (const [si, s] of (found?.course.seasons ?? []).entries()) {
+    const ei = s.episodes.findIndex((e) => e.slug === b.episode)
+    if (ei < 0) continue
+    return { text: `${what}, ${si + 1}.${ei + 1}: ${s.episodes[ei]!.lesson}`, to: pageUrl(found!.school.slug, found!.course.slug, b.episode, b.part) }
+  }
+  return { text: `${what} of an episode no longer in the course` }
+}
+
+function Row({ text, href, to, kind, id, course, update }: { text: string; href?: string; to?: string; kind: Kind; id: string; course: string; update: Update }) {
   return (
     <li>
-      {href ? (
+      {to ? (
+        <Link to={to}>{text}</Link>
+      ) : href ? (
         <a href={href} target="_blank" rel="noreferrer noopener">
           {text}
         </a>

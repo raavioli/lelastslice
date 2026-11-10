@@ -2,9 +2,11 @@
 //! catalogue lists, read once from the course folder and served whole by
 //! `GET /api/courses/{course}/episodes/{episode}`, and the still figures
 //! they name, served by
-//! `GET /api/courses/{course}/episodes/{episode}/figures/{file}`. Specs:
-//! docs/specs/episode-pages.md, "Content: one endpoint", and
-//! docs/specs/figures.md, "Server".
+//! `GET /api/courses/{course}/episodes/{episode}/figures/{file}`, and each
+//! course's roadmap, every season of its plan and every stop, published or
+//! still to come, served by `GET /api/courses/{course}/roadmap`. Specs:
+//! docs/specs/episode-pages.md, "Content: one endpoint",
+//! docs/specs/figures.md, "Server", and packages/course-format, "Roadmap".
 
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
@@ -18,10 +20,11 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse as _, Response};
 use axum::routing::get;
 use axum::{Json, Router};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
 
-use crate::{CourseFile, LoadError, Loaded, read_courses};
+use crate::{CourseFile, LoadError, Loaded, read_courses, read_versioned};
 
 /// Held per course slug, then per episode slug.
 type ByEpisode<T> = HashMap<String, HashMap<String, T>>;
@@ -29,11 +32,13 @@ type ByEpisode<T> = HashMap<String, HashMap<String, T>>;
 /// Every episode's answer, keyed by course slug then episode slug, each
 /// already serialised, and every still figure an episode names, keyed by
 /// its file name within the episode. Cheap to clone; empty by default,
-/// which serves 404 for every episode and figure.
+/// which serves 404 for every episode and figure. Each course's roadmap is
+/// held the same way, serialised, by course slug.
 #[derive(Clone, Default)]
 pub struct Content {
     episodes: Arc<ByEpisode<Bytes>>,
     figures: Arc<ByEpisode<HashMap<String, Figure>>>,
+    roadmaps: Arc<HashMap<String, Bytes>>,
 }
 
 /// A still figure file as read at startup, with its entity tag.
@@ -76,6 +81,111 @@ impl Content {
     fn figure(&self, course: &str, episode: &str, file: &str) -> Option<Figure> {
         self.figures.get(course)?.get(episode)?.get(file).cloned()
     }
+
+    fn roadmap(&self, course: &str) -> Option<Bytes> {
+        self.roadmaps.get(course).cloned()
+    }
+}
+
+/// A course's `roadmap.json`; the course-format validator checks it in full.
+#[derive(Deserialize)]
+struct RoadmapFile {
+    seasons: Vec<RoadmapSeason>,
+}
+
+#[derive(Deserialize)]
+struct RoadmapSeason {
+    title: String,
+    room: String,
+    stops: Vec<RoadmapStop>,
+}
+
+/// A published stop names its episode; one still to come has its own title
+/// and lesson.
+#[derive(Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum RoadmapStop {
+    Published { episode: String },
+    Coming { title: String, lesson: String },
+}
+
+/// The roadmap answer for one course. Without a `roadmap.json`, the seasons
+/// of `course.json`, each with no room. With one, it must have every season
+/// of `course.json`, and in each, that season's episodes as its first stops
+/// in `course.json` order, or the load is refused. A published stop takes
+/// its title and lesson from `course.json`.
+fn roadmap(course_dir: &Path, c: &CourseFile) -> Result<Value, LoadError> {
+    let published = |e: &crate::Named, n: usize| json!({"number": n, "title": e.title, "lesson": e.lesson, "episode": e.slug});
+    let file = course_dir.join("roadmap.json");
+    if !file.exists() {
+        let seasons: Vec<Value> = c
+            .seasons
+            .iter()
+            .enumerate()
+            .map(|(si, s)| {
+                let stops: Vec<Value> = s
+                    .episodes
+                    .iter()
+                    .enumerate()
+                    .map(|(ei, e)| published(e, ei + 1))
+                    .collect();
+                json!({"number": si + 1, "title": s.title, "room": null, "stops": stops})
+            })
+            .collect();
+        return Ok(json!({ "seasons": seasons }));
+    }
+    let map: RoadmapFile = read_versioned(&file)?;
+    let invalid = |reason: String| LoadError::Invalid {
+        path: file.clone(),
+        reason,
+    };
+    if map.seasons.len() < c.seasons.len() {
+        return Err(invalid(format!(
+            "has {} seasons but course.json has {}",
+            map.seasons.len(),
+            c.seasons.len()
+        )));
+    }
+    let mut seasons = Vec::with_capacity(map.seasons.len());
+    for (si, s) in map.seasons.iter().enumerate() {
+        // The published stops are that season's episodes, in course.json's
+        // order and ahead of every stop still to come, so a stop's number is
+        // its episode's number in course.json.
+        let listed = c.seasons.get(si).map_or(&[][..], |cs| &cs.episodes[..]);
+        let mut stops = Vec::with_capacity(s.stops.len());
+        for (ei, stop) in s.stops.iter().enumerate() {
+            stops.push(match stop {
+                RoadmapStop::Published { episode } => {
+                    let Some(e) = listed.get(ei).filter(|e| &e.slug == episode) else {
+                        return Err(invalid(format!(
+                            "season {} stop {} names episode {episode}, but course.json has {} there",
+                            si + 1,
+                            ei + 1,
+                            listed.get(ei).map_or("no episode", |e| e.slug.as_str())
+                        )));
+                    };
+                    published(e, ei + 1)
+                }
+                RoadmapStop::Coming { title, lesson } => {
+                    json!({"number": ei + 1, "title": title, "lesson": lesson, "episode": null})
+                }
+            });
+        }
+        let shown = s
+            .stops
+            .iter()
+            .filter(|x| matches!(x, RoadmapStop::Published { .. }))
+            .count();
+        if shown != listed.len() {
+            return Err(invalid(format!(
+                "season {} shows {shown} of the {} episodes course.json publishes in it",
+                si + 1,
+                listed.len()
+            )));
+        }
+        seasons.push(json!({"number": si + 1, "title": s.title, "room": s.room, "stops": stops}));
+    }
+    Ok(json!({ "seasons": seasons }))
 }
 
 /// The largest still figure the server holds, as the validator's
@@ -273,6 +383,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
     }
     let mut episodes: ByEpisode<Bytes> = HashMap::new();
     let mut figures: ByEpisode<HashMap<String, Figure>> = HashMap::new();
+    let mut roadmaps: HashMap<String, Bytes> = HashMap::new();
     for (file, c) in &loaded.courses {
         let school = loaded
             .campus
@@ -322,10 +433,13 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
         }
         episodes.insert(c.slug.clone(), held);
         figures.insert(c.slug.clone(), held_figures);
+        let map = roadmap(course_dir, c)?;
+        roadmaps.insert(c.slug.clone(), Bytes::from(map.to_string()));
     }
     Ok(Content {
         episodes: Arc::new(episodes),
         figures: Arc::new(figures),
+        roadmaps: Arc::new(roadmaps),
     })
 }
 
@@ -353,6 +467,13 @@ async fn episode(
     match content.get(&course, &episode) {
         Some(body) => ([(header::CONTENT_TYPE, "application/json")], body).into_response(),
         None => (StatusCode::NOT_FOUND, Json(json!({ "error": "episode" }))).into_response(),
+    }
+}
+
+async fn roadmap_of(State(content): State<Content>, UrlPath(course): UrlPath<String>) -> Response {
+    match content.roadmap(&course) {
+        Some(body) => ([(header::CONTENT_TYPE, "application/json")], body).into_response(),
+        None => (StatusCode::NOT_FOUND, Json(json!({ "error": "roadmap" }))).into_response(),
     }
 }
 
@@ -402,9 +523,11 @@ async fn no_figure() -> Response {
     (StatusCode::NOT_FOUND, Json(json!({ "error": "figure" }))).into_response()
 }
 
-/// The read only content routes: the episodes and their still figures.
+/// The read only content routes: the episodes, their still figures and
+/// each course's roadmap.
 pub fn routes(content: Content) -> Router {
     Router::new()
+        .route("/api/courses/{course}/roadmap", get(roadmap_of))
         .route("/api/courses/{course}/episodes/{episode}", get(episode))
         .route(
             "/api/courses/{course}/episodes/{episode}/figures/{file}",

@@ -9,7 +9,9 @@ import { targetCam, targetView, type ViewRect } from './overlay'
 import { buildWorld, type Target } from './world'
 
 const layout = buildCampusLayout(campusCatalogue)
-const world = buildWorld(campusCatalogue, layout, {}, campusDone)
+// A full desk on the Large Course: eight bookmarked folders, S1 E1 to E4, a cheat sheet and a deck each.
+const FOLDERS = [1, 2, 3, 4].flatMap((e) => (['handout', 'deck'] as const).map((part) => ({ episode: `s1-e${e}`, part })))
+const world = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: { 'ai-engineering/large-course': FOLDERS } })
 const LARGE = 'ai-engineering/large-course'
 // The map's own size (the stage under the toolbar) in a 1280x800 window and a
 // 390x844 phone, as measured in Chromium.
@@ -57,9 +59,9 @@ describe('framing a target on the whole map (no remote, windows float and move)'
     })
 
     it(`still names the framed course, room or item in the breadcrumb (${name})`, () => {
-      // Every slide, cheat sheet, flash card box and test of the course.
+      // Every folder on the desk and both tests of the course.
       const items = family(LARGE).filter((t) => t.level === 'item')
-      expect(items.length).toBe(9 * 3 + 2)
+      expect(items.length).toBe(8 + 2)
       for (const id of [...frames, ...items.map((t) => t.id)]) {
         const t = world.targets.get(id)!
         expect(trailAt(world.targets, targetCam(t, vw, vh), vw, vh, targetView(t, vw, vh)), id).toEqual(trailTo(world.targets, id))

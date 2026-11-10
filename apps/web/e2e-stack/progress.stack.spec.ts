@@ -19,7 +19,7 @@ async function device(browser: Browser) {
   return { context, page: await context.newPage() }
 }
 
-const win = (page: Page, title: string) => page.getByRole('dialog', { name: `Course: ${title}` })
+const win = (page: Page, title: string) => page.getByRole('dialog', { name: `Roadmap: ${title}` })
 const pushed = (page: Page) => page.waitForResponse((r) => r.url().endsWith('/api/sync/push') && r.request().method() === 'POST' && r.status() === 200)
 
 test('progress made on one device appears on a second device after signing in as the same user', async ({ browser }) => {
@@ -31,7 +31,7 @@ test('progress made on one device appears on a second device after signing in as
   await one.page.goto(course.path)
   const w1 = win(one.page, course.title)
   const done = pushed(one.page)
-  await w1.getByRole('button', { name: 'Mark lecture finished, Ep 1' }).click()
+  await w1.getByRole('button', { name: 'Mark lecture finished, 1.1' }).click()
   await expect(w1.getByText(/^Finished \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
   await done
 
@@ -40,8 +40,8 @@ test('progress made on one device appears on a second device after signing in as
   await two.page.goto(course.path)
   const w2 = win(two.page, course.title)
   await expect(w2.getByText(/^Finished \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
-  await expect(w2.getByRole('button', { name: 'Mark lecture finished, Ep 1' })).toHaveCount(0)
-  await expect(w2.getByRole('button', { name: 'Mark lecture finished, Ep 2' })).toBeVisible()
+  await expect(w2.getByRole('button', { name: 'Mark lecture finished, 1.1' })).toHaveCount(0)
+  await expect(w2.getByRole('button', { name: 'Mark lecture finished, 1.2' })).toBeVisible()
 
   await one.context.close()
   await two.context.close()
@@ -52,11 +52,11 @@ test('progress made signed out is kept locally, then merged into the account on 
   const account = await device(browser)
   const course = await pickCourse(account.page)
 
-  // The account already holds Ep 1's lecture, from another device.
+  // The account already holds 1.1's lecture, from another device.
   await signIn(account.page, email)
   await account.page.goto(course.path)
   const done = pushed(account.page)
-  await win(account.page, course.title).getByRole('button', { name: 'Mark lecture finished, Ep 1' }).click()
+  await win(account.page, course.title).getByRole('button', { name: 'Mark lecture finished, 1.1' }).click()
   await done
 
   // A fresh device, never signed in: it works locally and calls no sync endpoint.
@@ -67,13 +67,13 @@ test('progress made signed out is kept locally, then merged into the account on 
   })
   await local.page.goto(course.path)
   const w = win(local.page, course.title)
-  await w.getByRole('button', { name: 'Mark deck done, Ep 2' }).click()
+  await w.getByRole('button', { name: 'Mark deck done, 1.2' }).click()
   await expect(w.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
   await local.page.reload()
   await expect(win(local.page, course.title).getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
   expect(syncCalls).toEqual([])
 
-  // Signing in merges: the device now shows the account's Ep 1 as well ...
+  // Signing in merges: the device now shows the account's 1.1 as well ...
   await signIn(local.page, email)
   await local.page.goto(course.path)
   const merged = win(local.page, course.title)
@@ -102,13 +102,13 @@ test('two learners share one browser: each syncs under their own device, sign ou
   await signIn(one.page, emailA)
   await one.page.goto(course.path)
   const doneA = pushed(one.page)
-  await w().getByRole('button', { name: 'Mark lecture finished, Ep 1' }).click()
+  await w().getByRole('button', { name: 'Mark lecture finished, 1.1' }).click()
   await doneA
 
   // A signs out: the device is cleared, so the next person sees none of it.
   await signOut()
   await one.page.goto(course.path)
-  await expect(w().getByRole('button', { name: 'Mark lecture finished, Ep 1' })).toBeVisible()
+  await expect(w().getByRole('button', { name: 'Mark lecture finished, 1.1' })).toBeVisible()
   await expect(w().getByText(/^Finished /)).toHaveCount(0)
 
   // B, on the same browser, can sync: the push is accepted (200) and the progress round trips.
@@ -116,7 +116,7 @@ test('two learners share one browser: each syncs under their own device, sign ou
   await one.page.goto(course.path)
   await expect(w().getByText(/^Finished /)).toHaveCount(0)
   const doneB = pushed(one.page) // waitForResponse only resolves on a 200
-  await w().getByRole('button', { name: 'Mark deck done, Ep 2' }).click()
+  await w().getByRole('button', { name: 'Mark deck done, 1.2' }).click()
   await doneB
   const other = await device(browser)
   await signIn(other.page, emailB)

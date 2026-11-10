@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Course } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import * as interior from './interior'
-import { AREAS, classroomFurniture, deskLayout, ID, IW, LECTURE_SCREEN as SCREEN, seasonProps, TEACHER_DESK, type Furniture } from './interior'
+import { AREAS, classroomFurniture, classroomProps, ID, IW, LECTURE_SCREEN as SCREEN, MAX_DESK_FOLDERS, roadmapLayout, STUDENT_CHAIR, STUDENT_DESK, TEACHER_DESK, type DeskFolder, type Furniture } from './interior'
+import type { Roadmap } from '../roadmap'
 import { ZS, type Box3 } from './iso'
 
 const EPS = 1e-6
@@ -27,14 +28,13 @@ const withEpisodes = (n: number): Course => ({
   title: 'C',
   seasons: [{ slug: 's1', title: 'Season 1', episodes: Array.from({ length: n }, (_, i) => ({ slug: `e${i + 1}`, title: `S1 E${i + 1}`, lesson: `Lesson ${i + 1}` })) }],
 })
-const SIZES = Array.from({ length: 12 }, (_, i) => i + 1)
 const area = (kind: string) => AREAS.find((a) => a.kind === kind)!
 
 describe('the classroom', () => {
   it('is one room: the lecture front, the desks, the teacher, the whiteboard and the TA cubicle, inside the building and apart', () => {
     expect(AREAS.map((a) => [a.kind, a.title])).toEqual([
-      ['lecture', 'Lecture'],
-      ['desks', 'Desks'],
+      ['lecture', 'Roadmap'],
+      ['desks', 'Your desk'],
       ['teacher', "Teacher's desk"],
       ['whiteboard', 'Whiteboard'],
       ['ta', 'TA room'],
@@ -48,10 +48,10 @@ describe('the classroom', () => {
   it('has no ticket rail, recipe card room, tasting panel or dining room stage', () => {
     const kinds = new Set<string>(AREAS.map((a) => a.kind))
     for (const gone of ['stage', 'tickets', 'cards', 'tasting']) expect(kinds.has(gone), gone).toBe(false)
-    const props = seasonProps(LARGE, large, 0, new Set())
+    const props = classroomProps(LARGE, large, 0, new Set(), [{ episode: 's1-e1', part: 'handout' }])
     expect(props.length).toBeGreaterThan(0)
     for (const p of props) {
-      expect(['slide', 'sheet', 'cards', 'seasontest', 'final'], p.id).toContain(p.kind)
+      expect(['sheet', 'cards', 'seasontest', 'final'], p.id).toContain(p.kind)
       expect(p.name, p.id).not.toMatch(/Score card|Ticket rail|Recipe card box|Tasting panel|Dining room stage|Course final/)
     }
   })
@@ -68,133 +68,91 @@ describe('the classroom', () => {
   })
 })
 
-describe('the desk folders', () => {
-  it('labels each desk folder with its number in the season, and names its episode', () => {
-    const props = seasonProps('x/c', withEpisodes(5), 0, new Set())
-    const folders = props.filter((p) => p.kind === 'sheet' || p.kind === 'cards')
-    expect(folders).toHaveLength(10)
-    for (const p of folders) expect(p.label, p.id).toBe(`Ep ${/e(\d+)$/.exec(p.episode!)![1]}`)
+const furniture = classroomFurniture()
+const piece = (kind: string) => furniture.filter((x) => x.kind === kind)
+const folderList = (n: number, c: Course = withEpisodes(12)): DeskFolder[] =>
+  Array.from({ length: n }, (_, i) => ({ episode: c.seasons[0]!.episodes[Math.floor(i / 2)]!.slug, part: i % 2 ? 'deck' : 'handout' }))
+const foldersOn = (n: number) => classroomProps('x/c', withEpisodes(12), 0, new Set(), folderList(n)).filter((p) => p.kind === 'sheet' || p.kind === 'cards')
+
+describe('the desk: the learner\'s own, one of it', () => {
+  it('is one desk and its chair, in the desk area, off the walls, facing the front', () => {
+    expect(piece('studentdesk').map((x) => x.box)).toEqual([STUDENT_DESK])
+    expect(piece('studentchair').map((x) => x.box)).toEqual([STUDENT_CHAIR])
+    for (const b of [STUDENT_DESK, STUDENT_CHAIR]) {
+      expect(within(b, area('desks').frame)).toBe(true)
+      expect(b.x > 0 && b.y > 0 && b.x + b.w < IW && b.y + b.d < ID).toBe(true)
+    }
+    expect(STUDENT_DESK.w).toBeGreaterThan(STUDENT_DESK.d)
+    expect(STUDENT_DESK.y).toBeGreaterThan(SCREEN.y + SCREEN.d)
+    expect(STUDENT_CHAIR.y).toBeGreaterThanOrEqual(STUDENT_DESK.y + STUDENT_DESK.d)
+    expect(Math.abs(STUDENT_CHAIR.x + STUDENT_CHAIR.w / 2 - (STUDENT_DESK.x + STUDENT_DESK.w / 2))).toBeLessThan(EPS)
+    for (const x of furniture.filter((f) => f.area !== 'desks')) {
+      expect(apart(STUDENT_DESK, x.box) && apart(STUDENT_CHAIR, x.box), x.kind).toBe(true)
+    }
   })
 
-  it('numbers the episodes within their own season, not across the course', () => {
-    const props = seasonProps(LARGE, large, 3, new Set())
-    const sheets = props.filter((p) => p.kind === 'sheet')
-    expect(sheets[0]!.name).toBe(`Cheat sheet: Ep 1, lesson Maths of S4 E1, ${large.seasons[3]!.title}, Large Course`)
-    expect(sheets[sheets.length - 1]!.label).toBe(`Ep ${large.seasons[3]!.episodes.length}`)
+  it('carries a notepad for the notes and a sticky note for the reminders', () => {
+    for (const k of ['notepad', 'sticky']) {
+      expect(piece(k), k).toHaveLength(1)
+      expect(onTop(piece(k)[0]!.box, STUDENT_DESK), k).toBe(true)
+      expect(piece(k)[0]!.area).toBe('desks')
+    }
   })
 
-  it('gives each desk folder a tip naming its episode and lesson, and nothing else', () => {
-    const props = seasonProps(LARGE, large, 3, new Set())
-    const sheets = props.filter((p) => p.kind === 'sheet')
-    const cards = props.filter((p) => p.kind === 'cards')
-    expect(sheets[0]!.tip).toBe('Ep 1: Maths of S4 E1')
-    expect(cards[1]!.tip).toBe('Ep 2: Maths of S4 E2')
-    expect(sheets[0]!.label).toBe('Ep 1')
+  it('holds no folder until the learner bookmarks one: the current season is not laid out on it', () => {
+    expect(foldersOn(0)).toEqual([])
+  })
+
+  it(`lays one folder per bookmark, in the order they were made, at most ${MAX_DESK_FOLDERS}`, () => {
+    for (const n of [1, 3, MAX_DESK_FOLDERS, MAX_DESK_FOLDERS + 3]) {
+      const props = foldersOn(n)
+      const want = folderList(Math.min(n, MAX_DESK_FOLDERS))
+      expect(props.map((p) => [p.slug, p.kind === 'sheet' ? 'handout' : 'deck']), `${n}`).toEqual(want.map((f) => [f.episode, f.part]))
+      for (const p of props) {
+        expect(p.area).toBe('desks')
+        expect(onTop(p.box, STUDENT_DESK), p.id).toBe(true)
+        for (const k of ['notepad', 'sticky']) expect(separated(p.box, piece(k)[0]!.box), `${p.id} x ${k}`).toBe(true)
+      }
+      for (let i = 0; i < props.length; i++) for (let j = i + 1; j < props.length; j++) expect(separated(props[i]!.box, props[j]!.box), `${i} x ${j}`).toBe(true)
+    }
+  })
+
+  it('labels each folder with its stop number and gives it a tip naming the lesson, and nothing else', () => {
+    const props = classroomProps(LARGE, large, 0, new Set(), [{ episode: large.seasons[3]!.episodes[1]!.slug, part: 'deck' }])
+    const [folder] = props.filter((p) => p.kind === 'cards')
+    expect(folder!.label).toBe('4.2')
+    expect(folder!.tip).toBe('4.2: Maths of S4 E2')
+    expect(folder!.name).toBe(`Flash cards: 4.2, lesson Maths of S4 E2, ${large.seasons[3]!.title}, Large Course, bookmarked`)
+    expect(folder!.episode).toBe(`${LARGE}/${large.seasons[3]!.slug}/${large.seasons[3]!.episodes[1]!.slug}`)
     for (const p of props.filter((q) => q.kind !== 'sheet' && q.kind !== 'cards')) expect(p.tip, p.id).toBeUndefined()
   })
 
-  it('makes each folder big enough to read at room zoom, and the two side by side on the desk', () => {
-    const props = seasonProps('x/c', withEpisodes(4), 0, new Set())
-    for (const p of props.filter((q) => q.kind === 'sheet' || q.kind === 'cards')) {
+  it('shows no folder for a bookmark whose episode the course does not list', () => {
+    expect(classroomProps('x/c', withEpisodes(2), 0, new Set(), [{ episode: 'gone', part: 'deck' }]).filter((p) => p.kind === 'cards')).toEqual([])
+  })
+
+  it('marks the folder of a finished episode done', () => {
+    const props = classroomProps('x/c', withEpisodes(2), 0, new Set(['x/c/s1/e2']), [{ episode: 'e1', part: 'handout' }, { episode: 'e2', part: 'handout' }])
+    expect(props.filter((p) => p.done).map((p) => p.name)).toEqual(['Cheat sheet: 1.2, lesson Lesson 2, Season 1, C, bookmarked, done'])
+  })
+
+  it('makes each folder big enough to read at room zoom', () => {
+    for (const p of foldersOn(MAX_DESK_FOLDERS)) {
       expect(p.box.w, p.id).toBeGreaterThanOrEqual(0.85)
       expect(p.box.d, p.id).toBeGreaterThanOrEqual(0.6)
     }
   })
-})
 
-describe('the desks', () => {
-  for (const n of SIZES) {
-    it(`sets one desk per episode, each carrying its own cheat sheet and flash cards (${n} episodes)`, () => {
-      const c = withEpisodes(n)
-      const desks = deskLayout(n)
-      expect(desks).toHaveLength(n)
-      const props = seasonProps('x/c', c, 0, new Set())
-      const sheets = props.filter((p) => p.kind === 'sheet')
-      const cards = props.filter((p) => p.kind === 'cards')
-      const want = c.seasons[0]!.episodes.map((e) => `x/c/s1/${e.slug}`)
-      expect(sheets.map((p) => p.episode)).toEqual(want)
-      expect(cards.map((p) => p.episode)).toEqual(want)
-      expect(sheets.map((p) => p.name)).toEqual(c.seasons[0]!.episodes.map((_, i) => `Cheat sheet: Ep ${i + 1}, lesson Lesson ${i + 1}, Season 1, C`))
-      expect(cards.map((p) => p.name)).toEqual(c.seasons[0]!.episodes.map((_, i) => `Flash cards: Ep ${i + 1}, lesson Lesson ${i + 1}, Season 1, C`))
-      desks.forEach((d, i) => {
-        expect(onTop(sheets[i]!.box, d.desk), `sheet ${i + 1} on desk ${i + 1}`).toBe(true)
-        expect(onTop(cards[i]!.box, d.desk), `cards ${i + 1} on desk ${i + 1}`).toBe(true)
-        expect(separated(sheets[i]!.box, cards[i]!.box)).toBe(true)
-      })
-      expect([...sheets, ...cards].every((p) => p.area === 'desks')).toBe(true)
-    })
-
-    it(`keeps the desks apart and clear of the walls, screen, teacher's desk, whiteboard and TA cubicle (${n} episodes)`, () => {
-      const desks = deskLayout(n)
-      expect(desks).toHaveLength(n)
-      const zone = area('desks').frame
-      const fixed = classroomFurniture()
-      const foot = desks.flatMap((d, i) => [
-        { id: `desk ${i + 1}`, box: d.desk },
-        { id: `chair ${i + 1}`, box: d.chair },
-      ])
-      for (const f of foot) {
-        expect(within(f.box, zone), `${f.id} in the desk area`).toBe(true)
-        expect(f.box.x > 0 && f.box.y > 0 && f.box.x + f.box.w < IW && f.box.y + f.box.d < ID, `${f.id} off the walls`).toBe(true)
-        for (const x of fixed) expect(apart(f.box, x.box), `${f.id} x ${x.kind}`).toBe(true)
-      }
-      for (let i = 0; i < foot.length; i++) for (let j = i + 1; j < foot.length; j++) expect(apart(foot[i]!.box, foot[j]!.box), `${foot[i]!.id} x ${foot[j]!.id}`).toBe(true)
-      // Nothing in the room interpenetrates, so the depth sort stays exact.
-      const props = seasonProps('x/c', withEpisodes(n), 0, new Set())
-      const all = [...fixed.map((f) => ({ id: f.id, box: f.box })), ...foot, ...props.map((p) => ({ id: p.id, box: p.box }))]
-      for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) expect(separated(all[i]!.box, all[j]!.box), `${all[i]!.id} x ${all[j]!.id}`).toBe(true)
-    })
-
-    it(`lays the desks in tidy rows of at most four, each row centred (${n} episodes)`, () => {
-      const desks = deskLayout(n)
-      const zone = area('desks').frame
-      const mid = zone.x + zone.w / 2
-      const rows = new Map<number, Box3[]>()
-      for (const d of desks) rows.set(Math.round(d.desk.y * 1000), [...(rows.get(Math.round(d.desk.y * 1000)) ?? []), d.desk])
-      expect(rows.size).toBe(Math.ceil(n / 4))
-      for (const row of rows.values()) {
-        expect(row.length).toBeLessThanOrEqual(4)
-        const lo = Math.min(...row.map((b) => b.x))
-        const hi = Math.max(...row.map((b) => b.x + b.w))
-        expect(Math.abs((lo + hi) / 2 - mid)).toBeLessThan(1e-6)
-      }
-      // The widest row spreads across the room once it has three desks.
-      const widest = Math.max(...[...rows.values()].map((r) => Math.max(...r.map((b) => b.x + b.w)) - Math.min(...r.map((b) => b.x))))
-      if (n >= 3) expect(widest / zone.w).toBeGreaterThanOrEqual(0.75)
-    })
-
-    it(`turns every desk to face the front, its chair on the student side (${n} episodes)`, () => {
-      expect(deskLayout(n)).toHaveLength(n)
-      for (const d of deskLayout(n)) {
-        expect(d.desk.w).toBeGreaterThan(d.desk.d) // long side across the room
-        expect(d.desk.y).toBeGreaterThan(SCREEN.y + SCREEN.d) // the screen is in front
-        expect(d.chair.y).toBeGreaterThanOrEqual(d.desk.y + d.desk.d) // the chair behind
-        expect(Math.abs(d.chair.x + d.chair.w / 2 - (d.desk.x + d.desk.w / 2))).toBeLessThan(1e-6)
-      }
-    })
-  }
-
-  it('shows only the selected season, for every season of the large course', () => {
-    large.seasons.forEach((season, si) => {
-      const props = seasonProps(LARGE, large, si, new Set())
-      const want = season.episodes.map((e) => `${LARGE}/${season.slug}/${e.slug}`)
-      for (const kind of ['slide', 'sheet', 'cards'] as const) {
-        expect(props.filter((p) => p.kind === kind).map((p) => p.episode), `${season.title} ${kind}`).toEqual(want)
-      }
-    })
-  })
-
-  it('marks every target of a finished episode done', () => {
-    const props = seasonProps(LARGE, large, 0, new Set([`${LARGE}/s1/s1-e2`]))
-    expect(props.filter((p) => p.done).map((p) => p.name)).toEqual(['Lecture: S1 E2, lesson Maths of S1 E2, Large Course, done', 'Cheat sheet: Ep 2, lesson Maths of S1 E2, Season 1, Large Course, done', 'Flash cards: Ep 2, lesson Maths of S1 E2, Season 1, Large Course, done'])
-    const names = props.map((p) => p.name)
-    expect(new Set(names).size).toBe(names.length)
+  it('keeps everything in the room apart, a full desk included, so the depth sort stays exact', () => {
+    const props = classroomProps('x/c', withEpisodes(12), 0, new Set(), folderList(MAX_DESK_FOLDERS))
+    const all = [...furniture.map((f) => ({ id: f.id, box: f.box })), ...props.map((p) => ({ id: p.id, box: p.box }))]
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) expect(separated(all[i]!.box, all[j]!.box), `${all[i]!.id} x ${all[j]!.id}`).toBe(true)
   })
 })
 
 describe("the teacher's desk", () => {
   it('carries the season test for the selected season and the final exam, the same on every channel', () => {
-    const tests = large.seasons.map((_, si) => seasonProps(LARGE, large, si, new Set()))
+    const tests = large.seasons.map((_, si) => classroomProps(LARGE, large, si, new Set(), []))
     tests.forEach((props, si) => {
       const t = props.filter((p) => p.kind === 'seasontest')
       const f = props.filter((p) => p.kind === 'final')
@@ -215,18 +173,45 @@ describe("the teacher's desk", () => {
   })
 })
 
-describe('the lecture screen', () => {
-  for (const n of [1, 9, 12]) {
-    it(`shows the season's lectures as slides on the screen (${n} episodes)`, () => {
-      const slides = seasonProps('x/c', withEpisodes(n), 0, new Set()).filter((p) => p.kind === 'slide')
-      expect(slides).toHaveLength(n)
-      for (const s of slides) {
-        expect(s.area).toBe('lecture')
-        expect(s.box.y).toBeCloseTo(SCREEN.y + SCREEN.d)
-        expect(s.box.x >= SCREEN.x && s.box.x + s.box.w <= SCREEN.x + SCREEN.w && s.box.z >= SCREEN.z && s.box.z + s.box.h <= SCREEN.z + SCREEN.h, s.id).toBe(true)
+// A map with the given number of stops per season, the first season published.
+const mapOf = (counts: number[]): Roadmap => ({
+  seasons: counts.map((n, si) => ({
+    number: si + 1,
+    title: `Season ${si + 1}`,
+    room: `room ${si + 1}`,
+    stops: Array.from({ length: n }, (_, i) => ({ number: i + 1, title: `T${i + 1}`, lesson: `L${i + 1}`, episode: si === 0 ? `e${i + 1}` : null })),
+  })),
+})
+
+describe('the lecture screen: the roadmap', () => {
+  for (const counts of [[2, 5, 3, 6, 3, 6, 7], [1], [12, 1]]) {
+    it(`draws a room per season, left to right, and every stop inside its own room (${counts.join(' ')})`, () => {
+      const l = roadmapLayout(mapOf(counts))
+      expect(l.rooms.map((r) => r.season)).toEqual(counts.map((_, i) => i))
+      const inScreen = (x0: number, x1: number, z0: number, z1: number) => x0 >= SCREEN.x - EPS && x1 <= SCREEN.x + SCREEN.w + EPS && z0 >= SCREEN.z - EPS && z1 <= SCREEN.z + SCREEN.h + EPS
+      l.rooms.forEach((r, i) => {
+        expect(inScreen(r.x0, r.x1, r.z0, r.z1), `room ${i}`).toBe(true)
+        if (i > 0) expect(r.x0).toBeGreaterThan(l.rooms[i - 1]!.x1)
+      })
+      expect(l.stops).toHaveLength(counts.reduce((a, b) => a + b, 0))
+      for (const s of l.stops) {
+        const r = l.rooms[s.season]!
+        expect(s.x0 >= r.x0 - EPS && s.x1 <= r.x1 + EPS && s.z0 >= r.z0 - EPS && s.z1 <= r.z1 + EPS, `${s.season}.${s.index}`).toBe(true)
+        expect(s.x1 - s.x0, `${s.season}.${s.index} size`).toBeGreaterThanOrEqual(0.12)
+      }
+      for (let i = 0; i < l.stops.length; i++) for (let j = i + 1; j < l.stops.length; j++) {
+        const a = l.stops[i]!
+        const b = l.stops[j]!
+        expect(a.x1 <= b.x0 + EPS || b.x1 <= a.x0 + EPS || a.z1 <= b.z0 + EPS || b.z1 <= a.z0 + EPS, `${a.season}.${a.index} x ${b.season}.${b.index}`).toBe(true)
       }
     })
   }
+
+  it('keeps each stop in course order within its room: left to right, then down', () => {
+    const l = roadmapLayout(mapOf([7]))
+    const order = [...l.stops].sort((a, b) => b.z0 - a.z0 || a.x0 - b.x0).map((s) => s.index)
+    expect(order).toEqual([0, 1, 2, 3, 4, 5, 6])
+  })
 })
 
 // ------------------------------------------------------------ the TA cubicle
@@ -273,10 +258,10 @@ function hidden(p: [number, number, number], boxes: Box3[]): boolean {
 }
 // Sample points on the cubicle desk's top that the partitions and the rest of
 // the room hide from the viewer (what rests on the desk is ignored).
-function hiddenDeskPoints(f: Furniture[], n: number): number {
+function hiddenDeskPoints(f: Furniture[]): number {
   const desk = f.find((x) => x.kind === 'tadesk')!.box
   const top = desk.z + desk.h
-  const blockers = [...f.filter((x) => x.kind !== 'tadesk' && x.box.z < top - EPS).map((x) => x.box), ...deskLayout(n).flatMap((d) => [d.desk, d.chair])]
+  const blockers = f.filter((x) => x.kind !== 'tadesk' && x.box.z < top - EPS).map((x) => x.box)
   let count = 0
   for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.2, 0.5, 0.8]) if (hidden([desk.x + desk.w * fx, desk.y + desk.d * fy, top], blockers)) count++
   return count
@@ -309,9 +294,8 @@ describe('the TA cubicle', () => {
   it('keeps its frame inside the room and its floor clear of every desk, the whiteboard, the lecture screen, the platform and the teacher', () => {
     const others = f.filter((x) => x.area !== 'ta')
     for (const t of ta) for (const o of others) expect(apart(t.box, o.box), `${t.kind} x ${o.kind}`).toBe(true)
-    for (const n of SIZES) for (const d of deskLayout(n)) for (const t of ta) expect(apart(t.box, d.desk) && apart(t.box, d.chair), `${t.kind} x desk (${n})`).toBe(true)
     const names = others.map((o) => o.kind)
-    for (const k of ['whiteboard', 'screen', 'platform', 'teacherdesk', 'teacherchair']) expect(names, k).toContain(k)
+    for (const k of ['whiteboard', 'screen', 'platform', 'teacherdesk', 'teacherchair', 'studentdesk', 'studentchair']) expect(names, k).toContain(k)
     for (const t of ta) expect(apart(t.box, area('whiteboard').frame) || t.box.h === 0, t.kind).toBe(true)
   })
 
@@ -326,15 +310,13 @@ describe('the TA cubicle', () => {
     expect(at('tachair').z).toBe(0)
   })
 
-  for (const n of [1, 5, 12]) {
-    it(`leaves the desk in sight over the partitions (${n} episodes)`, () => {
-      expect(hiddenDeskPoints(f, n)).toBe(0)
-    })
-  }
+  it('leaves the desk in sight over the partitions', () => {
+    expect(hiddenDeskPoints(f)).toBe(0)
+  })
 
   it('control: partitions as tall as the wall hide the desk', () => {
     const tall = f.map((x) => (x.kind.startsWith('tapart') ? { ...x, box: { ...x.box, h: 2.6 } } : x))
-    expect(hiddenDeskPoints(tall, 5)).toBeGreaterThan(0)
+    expect(hiddenDeskPoints(tall)).toBeGreaterThan(0)
   })
 
   it('has no door and no wall sign any more', () => {

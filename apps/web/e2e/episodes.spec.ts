@@ -5,6 +5,7 @@
 import { writeFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { campusCatalogue } from '../src/iso/campusFixture'
+import { roadmapOf } from '../src/roadmap'
 import { boxOf, expect, map, realEpisode, serveRealCourses, test, visit, win } from './fixtures'
 
 const SCHOOL = 'mathematics'
@@ -22,6 +23,16 @@ type PartId = keyof typeof PART
 /** The Episode window, by its title: the part and the episode. */
 const epWin = (page: Page, ep: Ep, part: PartId) => win(page, `${PART[part]}: ${TITLE[ep]}`)
 const NOTES = 'Notes with the TA'
+const ROADMAP = 'Roadmap: Essential Maths and Stats'
+const DESK = 'Your desk: notes, reminders and bookmarks, Essential Maths and Stats'
+/** Bookmark folders on a course's desk, before the page loads: the notes store holds them under the course. */
+async function bookmark(page: Page, course: string, marks: { episode: string; part: 'handout' | 'deck' }[]) {
+  const store = { v: 1, courses: { [course]: { notes: [], reminders: [], bookmarks: marks.map((m, i) => ({ id: `b${i + 1}`, ...m })) } } }
+  await page.addInitScript((json) => localStorage.setItem('lls.notes.v1', json), JSON.stringify(store))
+}
+const REAL = `${SCHOOL}/${COURSE}`
+const sheet11 = 'Cheat sheet: 1.1, lesson Logarithms turn products into sums, The Pantry Scales, Essential Maths and Stats, bookmarked'
+const cards12 = 'Flash cards: 1.2, lesson Floating point and quantization, The Pantry Scales, Essential Maths and Stats, bookmarked'
 const SIZES = [
   { name: '1280x800', width: 1280, height: 800 },
   { name: '390x844', width: 390, height: 844 },
@@ -174,7 +185,7 @@ for (const ep of ['1.1', '1.2'] as const) {
 test('with Notes in front of the cheat sheet window, print still holds the sheet alone, on one page', async ({ page, errors }) => {
   void errors
   await open(page, '1.1', 'handout')
-  await visit(page, 'Whiteboard: your notes, bookmarks and reminders, Essential Maths and Stats')
+  await visit(page, DESK)
   await expect(win(page, NOTES)).toHaveClass(/win-front/)
   await expect(epWin(page, '1.1', 'handout')).toBeVisible()
   await page.emulateMedia({ media: 'print' })
@@ -297,12 +308,12 @@ test.describe('the way in', () => {
   test('the Course window opens each part in the Episode window, in front of it', async ({ page, errors }) => {
     void errors
     await page.goto(`/course/${SCHOOL}/${COURSE}`)
-    const w = win(page, 'Course: Essential Maths and Stats')
+    const w = win(page, ROADMAP)
     await expect(w).toBeVisible()
     // The episode list names each lesson under its story title.
     await expect(w.getByText(`Lesson: ${LESSON['1.1']}`)).toBeVisible()
     await expect(w.getByText(`Lesson: ${LESSON['1.2']}`)).toBeVisible()
-    await w.getByRole('link', { name: 'Lecture, Ep 2' }).click()
+    await w.getByRole('link', { name: 'Lecture, 1.2' }).click()
     await expect(page).toHaveURL(new RegExp(`${url('1.2', 'lecture')}$`))
     const ep = epWin(page, '1.2', 'lecture')
     await expect(ep.getByRole('heading', { level: 1, name: TITLE['1.2'] })).toBeVisible()
@@ -315,37 +326,38 @@ test.describe('the way in', () => {
     await expect(page).toHaveURL(new RegExp(`/course/${SCHOOL}/${COURSE}$`))
     await expect(w).toHaveClass(/win-front/)
     await expect(ep).toBeVisible()
-    await w.getByRole('link', { name: 'Flash cards, Ep 2' }).click()
+    await w.getByRole('link', { name: 'Flash cards, 1.2' }).click()
     await expect(epWin(page, '1.2', 'deck')).toHaveClass(/win-front/)
     await expect(page.getByRole('dialog')).toHaveCount(2)
   })
 
-  test('a slide on the lecture screen opens the lecture', async ({ page, errors }) => {
+  test("the whiteboard opens today's lecture", async ({ page, errors }) => {
     void errors
     await page.goto('/')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Essential Maths and Stats')
-    // From the keyboard: the Course window that opened with the course lies over the screen.
-    await page.getByRole('button', { name: `Lecture: ${TITLE['1.2']}, lesson Floating point and quantization, Essential Maths and Stats`, exact: true }).focus()
+    // From the keyboard: the Roadmap window that opened with the course lies over the whiteboard. Nothing is done, so today is 1.1.
+    await page.getByRole('button', { name: `Whiteboard: today's lesson, 1.1, ${LESSON['1.1']}, Essential Maths and Stats`, exact: true }).focus()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(new RegExp(`${url('1.2', 'lecture')}$`))
-    await expect(epWin(page, '1.2', 'lecture').getByRole('heading', { level: 1, name: TITLE['1.2'] })).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`${url('1.1', 'lecture')}$`))
+    await expect(epWin(page, '1.1', 'lecture').getByRole('heading', { level: 1, name: TITLE['1.1'] })).toBeVisible()
     await expect(map(page)).toBeVisible()
   })
 
   test('the desk folders open the cheat sheet and the flash cards', async ({ page, errors }) => {
     void errors
+    await bookmark(page, REAL, [{ episode: EP['1.1'], part: 'handout' }, { episode: EP['1.2'], part: 'deck' }])
     await page.goto('/')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Essential Maths and Stats')
-    await page.getByRole('button', { name: 'Cheat sheet: Ep 1, lesson Logarithms turn products into sums, The Pantry Scales, Essential Maths and Stats', exact: true }).click()
+    await page.getByRole('button', { name: sheet11, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`${url('1.1', 'handout')}$`))
     await expect(epWin(page, '1.1', 'handout').getByRole('heading', { level: 2, name: 'The kitchen picture' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(epWin(page, '1.1', 'handout')).toHaveCount(0)
     await expect(map(page)).toBeVisible()
     // The campus stayed where the camera flew; the next folder is reached from the keyboard.
-    await page.getByRole('button', { name: 'Flash cards: Ep 2, lesson Floating point and quantization, The Pantry Scales, Essential Maths and Stats', exact: true }).focus()
+    await page.getByRole('button', { name: cards12, exact: true }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new RegExp(`${url('1.2', 'deck')}$`))
     await expect(epWin(page, '1.2', 'deck').getByRole('group', { name: `Card 1 of ${CARDS_1_2}, front` })).toBeVisible()
@@ -353,9 +365,12 @@ test.describe('the way in', () => {
 })
 
 test.describe('the lesson tooltip on a desk folder', () => {
-  const sheet1 = (page: Page) => page.getByRole('button', { name: 'Cheat sheet: Ep 1, lesson Logarithms turn products into sums, The Pantry Scales, Essential Maths and Stats', exact: true })
+  const sheet1 = (page: Page) => page.getByRole('button', { name: sheet11, exact: true })
   // aria-hidden: the folder's name already holds the lesson, so only the eye sees the tooltip.
   const tip = (page: Page) => page.getByRole('tooltip', { includeHidden: true })
+  test.beforeEach(async ({ page }) => {
+    await bookmark(page, REAL, [{ episode: EP['1.1'], part: 'handout' }, { episode: EP['1.2'], part: 'deck' }])
+  })
 
   test('appears on pointer hover with the episode number and lesson, and goes when the pointer leaves', async ({ page, errors }) => {
     void errors
@@ -365,7 +380,7 @@ test.describe('the lesson tooltip on a desk folder', () => {
     await expect(tip(page)).toHaveCount(0)
     await sheet1(page).hover()
     await expect(tip(page)).toBeVisible()
-    await expect(tip(page)).toHaveText(`Ep 1: ${LESSON['1.1']}`)
+    await expect(tip(page)).toHaveText(`1.1: ${LESSON['1.1']}`)
     await page.mouse.move(2, 2)
     await expect(tip(page)).toHaveCount(0)
   })
@@ -379,7 +394,7 @@ test.describe('the lesson tooltip on a desk folder', () => {
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')
     await expect(sheet1(page)).toBeFocused()
-    await expect(tip(page)).toHaveText(`Ep 1: ${LESSON['1.1']}`)
+    await expect(tip(page)).toHaveText(`1.1: ${LESSON['1.1']}`)
     await sheet1(page).blur()
     await expect(tip(page)).toHaveCount(0)
   })
@@ -407,10 +422,10 @@ test.describe('the lesson tooltip on a desk folder', () => {
     await page.keyboard.press('Escape')
     await expect(tip(page)).toHaveCount(0)
     await expect(sheet1(page)).toBeFocused()
-    await expect(win(page, 'Course: Essential Maths and Stats')).toBeVisible()
+    await expect(win(page, ROADMAP)).toBeVisible()
     // The next Escape, with no tooltip up, closes the window as before.
     await page.keyboard.press('Escape')
-    await expect(win(page, 'Course: Essential Maths and Stats')).toHaveCount(0)
+    await expect(win(page, ROADMAP)).toHaveCount(0)
   })
 
   test('wraps a long lesson inside its box and stays inside the stage, even for folders at the edges', async ({ page, errors }) => {
@@ -422,20 +437,29 @@ test.describe('the lesson tooltip on a desk folder', () => {
     const season = catalogue.schools.flatMap((sc) => sc.courses).find((c) => c.title === 'Large Course')!.seasons[0]!
     season.episodes.forEach((e) => (e.lesson = long))
     await page.route('**/api/catalogue', (route) => route.fulfill({ json: catalogue }))
+    // The real courses serve no roadmap for the sample courses, so serve each the one the server derives from its seasons.
+    await page.route('**/api/courses/*/roadmap', (route) => {
+      const slug = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!)
+      const c = catalogue.schools.flatMap((sc) => sc.courses).find((x) => x.slug === slug)
+      return route.fulfill(c ? { json: roadmapOf(c) } : { status: 404, json: { error: 'roadmap' } })
+    })
+    // Eight folders, the most a desk holds: the cheat sheets and flash cards of 1.1 to 1.4.
+    const marks = [1, 2, 3, 4].flatMap((n) => (['handout', 'deck'] as const).map((part) => ({ episode: `s1-e${n}`, part })))
+    await bookmark(page, 'ai-engineering/large-course', marks)
     await page.goto('/')
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Large Course')
     await page.keyboard.press('Escape')
-    const folders = page.getByRole('button', { name: /^(Cheat sheet|Flash cards): Ep \d+, lesson /, includeHidden: true })
+    const folders = page.getByRole('button', { name: /^(Cheat sheet|Flash cards): \d+\.\d+, lesson /, includeHidden: true })
     // The folders nearest each side of the stage, by where they sit on screen.
-    const boxes = await folders.evaluateAll((els) => els.map((e, i) => ({ i, ep: /Ep (\d+)/.exec(e.getAttribute('aria-label') ?? '')?.[1], r: e.getBoundingClientRect() })))
+    const boxes = await folders.evaluateAll((els) => els.map((e, i) => ({ i, ep: /: (\d+\.\d+), lesson/.exec(e.getAttribute('aria-label') ?? '')?.[1], r: e.getBoundingClientRect() })))
     const onScreen = boxes.filter((b) => b.r.width > 0 && b.r.left > 0 && b.r.right < 420 && b.r.top > 60 && b.r.bottom < 780)
     expect(onScreen.length).toBeGreaterThan(1)
     const edges = [onScreen.reduce((a, b) => (b.r.left < a.r.left ? b : a)), onScreen.reduce((a, b) => (b.r.right > a.r.right ? b : a))]
     for (const e of edges) {
       await folders.nth(e.i).hover()
       // The tooltip is this folder's own, not the previous one's.
-      await expect(tip(page)).toHaveText(`Ep ${e.ep}: ${long}`)
+      await expect(tip(page)).toHaveText(`${e.ep}: ${long}`)
       const fit = await page.evaluate(() => {
         const t = document.querySelector('.iso .tip')!
         const r = t.getBoundingClientRect()
@@ -455,7 +479,7 @@ test.describe('the lesson tooltip on a desk folder', () => {
     await visit(page, 'Course: Essential Maths and Stats')
     // Close the Course window first, so the folder's window is the only one and hands focus straight back.
     await page.keyboard.press('Escape')
-    await expect(win(page, 'Course: Essential Maths and Stats')).toHaveCount(0)
+    await expect(win(page, ROADMAP)).toHaveCount(0)
     await sheet1(page).focus()
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')
@@ -465,7 +489,7 @@ test.describe('the lesson tooltip on a desk folder', () => {
     await page.keyboard.press('Escape')
     await expect(epWin(page, '1.1', 'handout')).toHaveCount(0)
     await expect(sheet1(page)).toBeFocused()
-    await expect(tip(page)).toHaveText(`Ep 1: ${LESSON['1.1']}`)
+    await expect(tip(page)).toHaveText(`1.1: ${LESSON['1.1']}`)
     await page.keyboard.press('Escape')
     await expect(tip(page)).toHaveCount(0)
     await expect(sheet1(page)).toBeFocused()
@@ -548,7 +572,7 @@ test.describe('the Episode window', () => {
     expect(ep.width).toBeGreaterThan(main.width * 0.6)
     expect(ep.height).toBeGreaterThan(main.height - 40)
     // The classroom's whiteboard opens Notes, from the keyboard: the lecture lies over part of the campus.
-    await visit(page, 'Whiteboard: your notes, bookmarks and reminders, Essential Maths and Stats')
+    await visit(page, DESK)
     await expect(win(page, NOTES)).toBeVisible()
     const notes = await boxOf(page, NOTES)
     expect(notes.x).toBeGreaterThanOrEqual(ep.x + ep.width)
@@ -603,7 +627,7 @@ test('in the window the episode keeps its own heading type: the window rules for
   expect(await style(worked)).toEqual({ size: '20.8px', top: '0px', bottom: '8px' })
   // The window rules still style the other windows' headings (negative control: the scope is not simply gone).
   await page.goto(`/course/${SCHOOL}/${COURSE}`)
-  expect(await style(win(page, 'Course: Essential Maths and Stats').getByRole('heading', { level: 4 }).first())).toMatchObject({ top: '12px', bottom: '4px' })
+  expect(await style(win(page, ROADMAP).getByRole('heading', { level: 4 }).first())).toMatchObject({ top: '12px', bottom: '4px' })
 })
 
 test.describe('the Episode window on a 390x844 phone', () => {

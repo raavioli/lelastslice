@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import { createSeasonStore } from '../seasonStore'
+import type { DeskFolder } from './interior'
 import { IsoCampus, type WindowRequest } from './IsoCampus'
 import { campusTestBudget } from '../test-campus-budget'
 
@@ -51,8 +52,13 @@ afterEach(() => {
 })
 
 const LARGE = 'ai-engineering/large-course'
-type Extra = { seasonStore?: ReturnType<typeof createSeasonStore>; onOpenWindow?: (r: WindowRequest) => void; onVisit?: (path: string) => void }
-const mount = (extra: Extra = {}) => render(<IsoCampus catalogue={campusCatalogue} done={campusDone} {...extra} />)
+// The folders bookmarked onto the Large Course desk: S1 E4 and S1 E5, a cheat sheet and a deck each.
+const FOLDERS: Record<string, DeskFolder[]> = { [LARGE]: [{ episode: 's1-e4', part: 'handout' }, { episode: 's1-e5', part: 'handout' }, { episode: 's1-e5', part: 'deck' }, { episode: 's1-e4', part: 'deck' }] }
+const STOPS = campusCatalogue.schools[0]!.courses[0]!.seasons.reduce((n, x) => n + x.episodes.length, 0)
+// campusDone finished S1 E1 to E3.
+const ROADMAP = `Roadmap: ${STOPS} stops, 3 done, Large Course`
+type Extra = { seasonStore?: ReturnType<typeof createSeasonStore>; onOpenWindow?: (r: WindowRequest) => void; onVisit?: (path: string) => void; folders?: Record<string, DeskFolder[]> }
+const mount = (extra: Extra = {}) => render(<IsoCampus catalogue={campusCatalogue} done={campusDone} folders={FOLDERS} {...extra} />)
 const crumbs = () => screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent
 // The campus items are <g role="button" aria-label>. getByRole would compute the
 // accessible role and name of every node in a map of thousands: seconds under CPU
@@ -121,15 +127,15 @@ describe('IsoCampus', () => {
     const user = await openLarge()
     const roof = btn('Course: Large Course')
     expect(roof).toHaveClass('sel')
-    await user.click(btn('Lecture: S1 E4, lesson Maths of S1 E4, Large Course'))
-    expect(btn('Lecture: S1 E4, lesson Maths of S1 E4, Large Course')).toHaveClass('sel')
+    await user.click(btn('Season test: Season 1, Large Course'))
+    expect(btn('Season test: Season 1, Large Course')).toHaveClass('sel')
     expect(roof).not.toHaveClass('sel')
   })
 
   it('highlights only the picked thing itself, not everything that leads to it', async () => {
     const user = await openLarge()
-    await user.click(btn('Lecture: Season 1, Large Course'))
-    expect(btn('Lecture: Season 1, Large Course')).toHaveClass('sel')
+    await user.click(btn(ROADMAP))
+    expect(btn(ROADMAP)).toHaveClass('sel')
     const platform = document.querySelector('g[data-id^="ai-engineering/large-course/lecture/platform/"]')
     expect(platform).not.toBeNull()
     expect(platform).not.toHaveClass('sel')
@@ -161,29 +167,31 @@ describe('IsoCampus', () => {
 })
 
 describe('the shared selected season', () => {
-  const folders = (s: number) => buttons().filter((b) => new RegExp(`^(Cheat sheet|Flash cards): Ep \\d+, lesson .+, Season ${s}, Large Course`).test(b.getAttribute('aria-label')!)).length
+  const folders = () => buttons().filter((b) => /^(Cheat sheet|Flash cards): \d+\.\d+, lesson .+, bookmarked$/.test(b.getAttribute('aria-label')!)).length
 
-  it('shows Season 1 until a season is picked', async () => {
+  it('shows the Season 1 test until a season is picked, and the whole roadmap', async () => {
     await openLarge()
-    expect(folders(1)).toBe(18)
-    expect(btn('Lecture: Season 1, Large Course')).toBeInTheDocument()
+    expect(btn('Season test: Season 1, Large Course')).toBeInTheDocument()
+    expect(btn(ROADMAP)).toBeInTheDocument()
+    expect(folders()).toBe(4)
   })
 
-  it('shows the season the store holds, one desk per episode, and follows changes', async () => {
+  it('shows the season test the store holds and follows changes, leaving the roadmap and the desk as they are', async () => {
     const store = createSeasonStore()
     await openLarge({ seasonStore: store })
     act(() => store.set(LARGE, 6))
-    expect([folders(7), folders(1)]).toEqual([16, 0])
     expect(btn('Season test: Season 7, Large Course')).toBeInTheDocument()
+    expect(buttons().some((b) => b.getAttribute('aria-label') === 'Season test: Season 1, Large Course')).toBe(false)
+    expect([folders(), btn(ROADMAP) !== undefined]).toEqual([4, true])
     act(() => store.set(LARGE, 0))
-    expect([folders(7), folders(1)]).toEqual([0, 18])
+    expect(btn('Season test: Season 1, Large Course')).toBeInTheDocument()
   })
 
   it('a season picked for another course leaves this classroom alone (negative control)', async () => {
     const store = createSeasonStore()
     await openLarge({ seasonStore: store })
     act(() => store.set('maths/algebra', 1))
-    expect(folders(1)).toBe(18)
+    expect(btn('Season test: Season 1, Large Course')).toBeInTheDocument()
   })
 
   it('flickers the switched classroom for 400 ms, unless the user prefers reduced motion', async () => {
@@ -203,10 +211,10 @@ describe('the shared selected season', () => {
 })
 
 describe('the lesson tooltip on a desk folder', () => {
-  const FOLDER = 'Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course'
-  const OTHER = 'Cheat sheet: Ep 5, lesson Maths of S1 E5, Season 1, Large Course'
-  const TIP = 'Ep 4: Maths of S1 E4'
-  const OTHER_TIP = 'Ep 5: Maths of S1 E5'
+  const FOLDER = 'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked'
+  const OTHER = 'Cheat sheet: 1.5, lesson Maths of S1 E5, Season 1, Large Course, bookmarked'
+  const TIP = '1.4: Maths of S1 E4'
+  const OTHER_TIP = '1.5: Maths of S1 E5'
   // The tooltip is aria-hidden (the folder's name already holds the lesson), so look it up as hidden.
   const tip = () => screen.queryByRole('tooltip', { hidden: true })
   const hover = (name: string, pointerType = 'mouse') => fireEvent.pointerEnter(btn(name), { pointerType })
@@ -350,17 +358,20 @@ describe('the lesson tooltip on a desk folder', () => {
     expect(tip()).toBeNull()
   })
 
-  it('goes when its folder is gone: a season picked elsewhere rebuilds the desks under a resting pointer or focus', async () => {
-    const store = createSeasonStore()
-    await openLarge({ seasonStore: store })
+  it('goes when its folder is gone: a bookmark taken off elsewhere clears the desk under a resting pointer or focus', async () => {
+    const user = userEvent.setup()
+    const view = (folders: Record<string, DeskFolder[]>) => <IsoCampus catalogue={campusCatalogue} done={campusDone} folders={folders} />
+    const without = { [LARGE]: FOLDERS[LARGE]!.slice(1) }
+    const r = render(view(FOLDERS))
+    await user.click(btn('Course: Large Course'))
     hover(FOLDER)
     expect(tip()).toHaveTextContent(TIP)
-    act(() => store.set(LARGE, 1))
+    r.rerender(view(without))
     expect(tip()).toBeNull()
-    act(() => store.set(LARGE, 0))
+    r.rerender(view(FOLDERS))
     act(() => btn(FOLDER).focus())
     expect(tip()).toHaveTextContent(TIP)
-    act(() => store.set(LARGE, 1))
+    r.rerender(view(without))
     expect(tip()).toBeNull()
   })
 
@@ -380,16 +391,16 @@ describe('the lesson tooltip on a desk folder', () => {
     expect(tip()).toBeNull()
   })
 
-  it('keeps the printed Ep label and the accessible name, and other props get no tip', async () => {
+  it('keeps the printed stop number and the accessible name, and other props get no tip', async () => {
     await openLarge()
-    hover('Lecture: S1 E4, lesson Maths of S1 E4, Large Course')
+    hover('Season test: Season 1, Large Course')
     expect(tip()).toBeNull()
     expect(btn(FOLDER).getAttribute('aria-label')).toBe(FOLDER)
     const printed = () => [...btn(FOLDER).querySelectorAll('text')].map((t) => t.textContent)
-    expect(printed()).toContain('Ep 4')
+    expect(printed()).toContain('1.4')
     hover(FOLDER)
     expect(tip()).toHaveTextContent(TIP)
-    expect(printed()).toContain('Ep 4')
+    expect(printed()).toContain('1.4')
     expect(printed()).not.toContain(TIP)
   })
 })
@@ -408,39 +419,42 @@ describe('opening windows from the classroom', () => {
     const visits: string[] = []
     const user = await openLarge({ onOpenWindow: (r) => calls.push(r), onVisit: (p) => visits.push(p) })
     calls.length = 0
-    await user.click(btn('Cheat sheet: Ep 4, lesson Maths of S1 E4, Season 1, Large Course'))
-    await user.click(btn('Flash cards: Ep 5, lesson Maths of S1 E5, Season 1, Large Course'))
+    await user.click(btn('Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked'))
+    await user.click(btn('Flash cards: 1.5, lesson Maths of S1 E5, Season 1, Large Course, bookmarked'))
     expect(visits).toEqual([`/course/${LARGE}/s1-e4/handout`, `/course/${LARGE}/s1-e5/deck`])
     expect(calls).toEqual([])
   })
 
-  it('opens Notes from the whiteboard, and Notes with the TA focused from the cubicle', async () => {
+  it('opens Notes from the desk, Notes with the TA focused from the cubicle, and the roadmap from the screen', async () => {
     const calls: WindowRequest[] = []
     const user = await openLarge({ onOpenWindow: (r) => calls.push(r) })
     calls.length = 0
-    await user.click(btn('Whiteboard: your notes, bookmarks and reminders, Large Course'))
+    await user.click(btn('Your desk: notes, reminders and bookmarks, Large Course'))
     await user.click(btn('TA: opening soon, Large Course'))
+    await user.click(btn(ROADMAP))
     expect(calls).toEqual([
       { window: 'notes', course: LARGE },
       { window: 'notes', course: LARGE, ta: true },
+      { window: 'course', course: LARGE },
     ])
     expect(screen.getByRole('status', { name: 'Announcements' }).textContent).toContain('coming soon')
   })
 
-  it('opens no window for the teacher\'s desk, a slide, or the Back out button (negative control)', async () => {
+  it('opens no window for the teacher\'s desk, a test, today\'s lesson, or the Back out button (negative control)', async () => {
     const calls: WindowRequest[] = []
     const user = await openLarge({ onOpenWindow: (r) => calls.push(r) })
     calls.length = 0
     await user.click(btn("Teacher's desk: tests, Large Course"))
-    await user.click(btn('Lecture: S1 E4, lesson Maths of S1 E4, Large Course'))
+    await user.click(btn('Season test: Season 1, Large Course'))
+    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
     await user.click(screen.getByRole('button', { name: 'Back out' }))
     expect(calls).toEqual([])
   })
 
-  it('visits the lecture page when a slide on the lecture screen is clicked', async () => {
+  it("visits today's lecture when the whiteboard is clicked", async () => {
     const visits: string[] = []
     const user = await openLarge({ onVisit: (p) => visits.push(p) })
-    await user.click(btn('Lecture: S1 E4, lesson Maths of S1 E4, Large Course'))
+    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
     await user.click(btn("Teacher's desk: tests, Large Course"))
     expect(visits).toEqual([`/course/${LARGE}/s1-e4/lecture`])
   })

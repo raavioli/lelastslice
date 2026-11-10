@@ -4,7 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useLocation, useNavigate } from 'react-router'
 import type { Catalogue } from '../catalogue'
 import type { WindowRequest } from '../iso/IsoCampus'
+import { createNotesStore, NOTES_KEY, type NotesStore } from '../notesStore'
+import { fetchRoadmap, type Roadmap } from '../roadmap'
 import { useSeasonStore, type SeasonStore } from '../seasonStore'
+import { allCourses } from './courses'
 import type { Rect, Size } from './geometry'
 import { addressOf, addressShows, frontmost, loadState, reduce, refill, sameEpisode, saveState, WIN_IDS, windowAt, type Action, type EpisodeAt, type WindowsState, type WinId } from './store'
 
@@ -18,6 +21,10 @@ export type WindowsApi = {
   front: WinId | null
   catalogue: Catalogue | null
   seasons: SeasonStore
+  // The learner's notes, reminders and bookmarks: one copy, shared by the Notes window, the Roadmap window and the desk.
+  notes: NotesStore
+  // Each course's roadmap by course id, once the server has sent it; until then a course shows its published seasons.
+  roadmaps: Record<string, Roadmap>
   open: (id: WinId, o?: { course?: string; ta?: boolean }) => void
   openFromCampus: (r: WindowRequest) => void
   close: (id: WinId) => void
@@ -51,6 +58,29 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const seasons = useSeasonStore()
+  const [notes] = useState(() => createNotesStore(localStorage))
+  // Another tab saved its notes: take them, so a change here does not write over them.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === NOTES_KEY || e.key === null) notes.reload()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [notes])
+  const [roadmaps, setRoadmaps] = useState<Record<string, Roadmap>>({})
+  // Every course's roadmap, asked for once the catalogue is known. One that fails or is not found leaves its course on its published seasons.
+  useEffect(() => {
+    let live = true
+    for (const c of allCourses(catalogue)) {
+      fetchRoadmap(c.course.slug).then(
+        (map) => live && map && setRoadmaps((r) => ({ ...r, [c.id]: map })),
+        () => {},
+      )
+    }
+    return () => {
+      live = false
+    }
+  }, [catalogue])
   const [bounds, setBoundsState] = useState(guessBounds)
   const boundsRef = useRef(bounds)
   boundsRef.current = bounds
@@ -134,6 +164,8 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     front: frontmost(state),
     catalogue,
     seasons,
+    notes,
+    roadmaps,
     open: (id, o = {}) => act({ type: 'open', id, bounds: boundsRef.current, ...o }),
     openFromCampus: (r) => act({ type: 'open', id: r.window, bounds: boundsRef.current, course: r.course, ...(r.ta ? { ta: true } : {}) }),
     close: (id) => act({ type: 'close', id }),

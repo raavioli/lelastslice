@@ -33,7 +33,10 @@ it. `sync_cursor` rows do go with their device.
 - `classroom_doc` and `doc_update`: the Yjs canvas is a later slice.
 - `note`, `bookmark`, `reminder` (whiteboard): the ERD defers them to the
   classroom slice, and the notes window today keeps a different shape (a
-  bookmark is a web address, a reminder has no course or episode key).
+  bookmark is a web address or, since the classroom redesign of
+  2026-11-07, a cheat sheet or deck folder; a reminder has no course or
+  episode key). The classroom redesign kept them on the device; their sync
+  is the slice after it (`classroom.md`, "Next").
   Syncing them now would mean inventing the row shapes twice. The protocol
   below names an `entity` per change, so adding them later is a new entity
   and a new merge rule, not a new protocol.

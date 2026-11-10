@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "seasons": [
+    {
+      "title": "Example season 1",
+      "room": "the example room",
+      "stops": [{ "episode": "episode-1" }, { "episode": "episode-2" }]
+    },
+    {
+      "title": "Example season 2",
+      "room": "the room after it",
+      "stops": [{ "title": "An example episode still to come", "lesson": "An example lesson" }]
+    }
+  ]
+}
