@@ -85,6 +85,20 @@ jobs:
           path: apps/web/playwright-report/
           retention-days: 14
 
+  # The board in backlog/: lint, duplicate ids, statuses and references,
+  # on every pull request and every push to main (doc-1).
+  board:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # The versions the board was built and its check tested with.
+      - run: npm install --global backlog.md@1.50.1 markdownlint-cli2@0.24.0
+      - run: bash .github/scripts/board-check.test.sh
+      - run: node .github/scripts/board-check.mjs
+
   images:
     runs-on: ubuntu-latest
     steps:

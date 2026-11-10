@@ -1,0 +1,37 @@
+---
+id: LLS-7
+title: 'Guard main, and check that a board PR touches only backlog/'
+status: To Do
+assignee: []
+created_date: '2026-11-10 05:11'
+labels:
+  - tooling
+dependencies: []
+priority: high
+type: chore
+ordinal: 14000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Nothing guards main in this repo: no git hooks are installed, and GitHub refuses branch protection on this private repo on the free plan (HTTP 403, 2026-11-10). doc-1 rule 3 lets Claude merge a PR that changes only backlog/ files, so that condition needs a mechanism, not only prose.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A local hook refuses a commit on main and a push to main, with a test and a negative control
+- [ ] #2 A CI check fails a board/ branch PR that changes any path outside backlog/
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [ ] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
+- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [ ] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
+- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+<!-- DOD:END -->

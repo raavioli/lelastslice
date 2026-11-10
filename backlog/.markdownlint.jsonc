@@ -1,0 +1,6 @@
+{
+  "extends": "../.markdownlint.jsonc",
+  // The backlog CLI writes each description, criterion and note as one
+  // line, so board files cannot meet a line length. Every other rule holds.
+  "MD013": false
+}

@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// Board check, run by CI on every pull request and every push to main.
+// Usage: node .github/scripts/board-check.mjs [repo root]
+//
+// Fails when any board file breaks markdownlint, when backlog doctor finds a
+// duplicate id, when a ticket has a status the config does not list, or when
+// a dependency or parent names a ticket that is not on the board. The last two
+// are checked here because the backlog CLI and its doctor accept both
+// (measured 2026-11-10 with Backlog.md 1.50.1).
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const root = process.argv[2] ?? process.cwd();
+const problems = [];
+
+function run(command, args) {
+  return spawnSync(command, args, { cwd: root, encoding: "utf8" });
+}
+
+function ran(name, result) {
+  if (result.error) {
+    problems.push(`${name} could not run: ${result.error.message}`);
+    return false;
+  }
+  if (result.status !== 0) {
+    problems.push(`${name} failed:\n${result.stdout}${result.stderr}`);
+    return false;
+  }
+  return true;
+}
+
+ran("markdownlint", run("markdownlint-cli2", ["backlog/**/*.md"]));
+ran("backlog doctor", run("backlog", ["doctor"]));
+
+const config = readFileSync(join(root, "backlog/config.yml"), "utf8");
+const statusLine = config.match(/^statuses:\s*(\[.*\])\s*$/m);
+const statuses = statusLine ? JSON.parse(statusLine[1]) : [];
+if (statuses.length === 0) {
+  problems.push("backlog/config.yml lists no statuses");
+}
+
+// Ids of tickets that left the task list but still count as on the board.
+function idsIn(folder) {
+  const dir = join(root, "backlog", folder);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => readFileSync(join(dir, name), "utf8").match(/^id:\s*(\S+)\s*$/m))
+    .filter(Boolean)
+    .map((match) => match[1].toUpperCase());
+}
+
+const list = run("backlog", ["task", "list", "--json"]);
+let tickets = [];
+if (ran("backlog task list", list)) {
+  const ids = JSON.parse(list.stdout).tasks.map((task) => task.id);
+  for (const id of ids) {
+    const view = run("backlog", ["task", "view", id, "--json"]);
+    if (ran(`backlog task view ${id}`, view)) {
+      tickets.push(JSON.parse(view.stdout).task);
+    }
+  }
+}
+
+const known = new Set([
+  ...tickets.map((ticket) => ticket.id.toUpperCase()),
+  ...idsIn("completed"),
+  ...idsIn("archive/tasks"),
+]);
+
+for (const ticket of tickets) {
+  if (!statuses.includes(ticket.status)) {
+    problems.push(
+      `${ticket.id} has status '${ticket.status}', not one of: ${statuses.join(", ")}`,
+    );
+  }
+  for (const dependency of ticket.dependencies ?? []) {
+    if (!known.has(dependency.toUpperCase())) {
+      problems.push(`${ticket.id} depends on ${dependency}, which is not on the board`);
+    }
+  }
+  const parent = ticket.parentTaskId;
+  if (parent && !known.has(parent.toUpperCase())) {
+    problems.push(`${ticket.id} has parent ${parent}, which is not on the board`);
+  }
+}
+
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`board check: ${problem}`);
+  process.exit(1);
+}
+console.log(`board check passed: ${tickets.length} tickets`);
