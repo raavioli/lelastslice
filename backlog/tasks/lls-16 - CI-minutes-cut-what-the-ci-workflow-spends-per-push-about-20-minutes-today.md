@@ -1,10 +1,11 @@
 ---
 id: LLS-16
 title: 'CI minutes: cut what the ci workflow spends per push, about 20 minutes today'
-status: In Progress
+status: Parked
 assignee:
   - '@claude'
 created_date: '2026-11-10 10:28'
+updated_date: '2026-11-10 14:00'
 labels:
   - tooling
 dependencies: []
@@ -49,3 +50,41 @@ This ticket landed with [skip ci], founder choice 2026-11-10, with the board che
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Approved by the founder 2026-11-10 ("Approve as written").
+
+1. Lever 1, concurrency: one group per pull request branch (github.head_ref, falling back to github.run_id) with cancel-in-progress, so a newer push cancels the older run; each push to main has its own group and is never cancelled, so every merge keeps its board check.
+2. Lever 2, images: on pushes to main and on v tags (a new trigger, no tags yet); on a pull request only when a Dockerfile, deploy/nginx.conf, .dockerignore or the workflow changes. Gives up: a pull request that breaks an image through app code is caught on main, after the merge.
+3. Lever 3, path filters: a changes job runs .github/scripts/ci-changes.sh (our own git diff, no third party action) and each job runs only when its area changed; board always runs. By exclusion: a job is skipped only when every changed file is known not to matter to it, so an unknown path runs everything. Costs one billed minute per run.
+4. Lever 4, a self hosted runner, left: this Mac has no Docker (a shared podman machine, often stopped), e2e installs its browser with apt (Linux only), and a sleeping Mac would leave jobs queued. Revisit if the re-measure falls short.
+5. Not taken: dropping the full suite rerun on merges to main (44 of 96 runs), which would leave two pull requests merged back to back untested together.
+6. Tests first: .github/scripts/ci-changes.test.sh for the gate and the ci.yml wiring, .github/scripts/ci-minutes.test.sh for the minutes count, each rule with a negative control.
+7. LLS-15 lands first; LLS-16 then rebases and extends ci-local to accept a job level if, and gives the tooling job a filter.
+8. Re-measure with .github/scripts/ci-minutes.mjs over the first 10 pushes after the merge, against 19.0 minutes per run (1,821 over 96, reproduced by that script 2026-11-10).
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Built 2026-11-10 on main ce5314f (after LLS-15, PR #49). Changes to the approved plan, each from a review pass or a founder answer:
+
+1. Concurrency groups by pull request number, not head_ref: two forks with the same branch name cannot cancel each other (review pass 1).
+2. On main the gate diffs from the newest main commit whose ci push run succeeded, found with gh and the job token (actions: read), not from the previous push: founder choice 2026-11-10, so a [skip ci] merge or a failed main run stays covered until main is green (review pass 2).
+3. A gated job also runs when the gate job did not succeed, so a failed gate runs everything rather than nothing (review pass 3).
+4. The LLS-15 tooling job stays ungated, like board: it reads every Markdown file, .claude/, .githooks/ and ci.yml, so a filter would save under a minute per run and add a reader list that can drift. Plan item 7 said it would get a filter; it does not.
+5. On main, images build when something the Dockerfiles copy changed, not on every push.
+6. ci-local mirrors the three gate steps, accepts a job condition (it runs every step, so a condition only makes CI run less), and lists GH_TOKEN as CI only.
+
+Found by review and fixed: the brand kit, which packages/course-format/test/kit.test.ts checks, was called unread (pass 1; a drift guard now fails on a test naming an unread folder); renames now list both paths (--no-renames); actionlint and yq, which the hosted runner may lack, are skipped out loud in CI and required locally.
+
+Left: a weekly scheduled run to catch toolchain or base image drift on pushes that skip a job (review pass 3); a PR changing only Cargo.lock or pnpm-lock.yaml builds no image, though the Dockerfiles install from them, so a lock file that breaks an image shows on main. The filter=all on the jobs endpoint in ci-minutes.mjs is unverified: no run of this repo has been re-run.
+
+Parked 2026-11-10. Founder ruling, verbatim: "github ci switched off immediately lets co ordinate with the other window work on the local development til lthen". The ci workflow was disabled the same day (gh workflow disable ci.yml; its state went from active to disabled_manually; gh workflow enable ci.yml reverses it). Local CI is owned by session lelastslice-33 and its own ticket.
+
+The built work is kept uncommitted, on purpose, in .claude/worktrees/lls-16-ci-minutes (branch feat/lls-16-ci-minutes, on main ce5314f): .github/scripts/ci-changes.sh and its test (the gate, 66 cases), .github/scripts/ci-minutes.mjs and its test, the ci.yml wiring, and the ci-local changes (the gate steps mirrored, job conditions accepted, CI_ONLY_ENV). The local CI ticket may take ci-changes.sh and the ci-local job condition change. Do not delete that worktree without asking lelastslice-33. At the park: 23 of 23 local CI steps passed; review passes 1 to 4 each found new defects, all fixed; pass 5 was stopped when CI was switched off, so the review loop did not reach a clean pass. Acceptance criterion 5, the re-measure, is moot while GitHub CI is off.
+
+Learning log entries owed to LLS-14: the reader search missed paths built from join segments (the brand kit, caught by review pass 1); several negative controls were dead (matched the passing wording, or a PATH that still held the tools); the mutation harness exposed four redundant guards, which were removed.
+<!-- SECTION:NOTES:END -->
