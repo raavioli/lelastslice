@@ -1,0 +1,51 @@
+---
+id: LLS-16
+title: 'CI minutes: cut what the ci workflow spends per push, about 20 minutes today'
+status: In Progress
+assignee:
+  - '@claude'
+created_date: '2026-11-10 10:28'
+labels:
+  - tooling
+dependencies: []
+priority: high
+type: chore
+ordinal: 23000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Founder request 2026-11-10: the ci workflow is spending most of the raavioli account allowance of GitHub Actions minutes. Cut it without adding a vendor.
+
+Founder measurement, 2026-11-10, from the isogridz-wiki session (each job start and end from /actions/runs/{id}/jobs, each rounded up to a whole minute, the way GitHub bills; the /timing endpoint reports 0 and cannot measure this): the account has used 1,802 of 2,000 included minutes this cycle, 198 left, reset most likely 2026-12-01. The ci workflow spent 1,821 billable minutes, 87% of the account, over 96 runs and 378 jobs on ubuntu-latest. Average per push: images 6.7 min, e2e 5.7, server 4.4, web 2.9, about 20 minutes. Burst: 688, 559 and 225 minutes on 2026-11-04 to 06, then 202 on 2026-11-10. When minutes run out, jobs stop starting until the reset.
+
+Claude measurement, 2026-11-10, gh run list over the same 96 runs (first run 2026-11-03): 44 were pushes to main, which rerun the full suite after the pull request already ran it, and 52 were pull request pushes. 13 of 96 were superseded by a newer push on the same branch while still running. 8 of 96 changed only docs or backlog/ files and still ran every job; 59 of 96 did not touch the server and 30 of 96 did not touch the web or packages.
+
+Levers the founder named, in order: (1) a concurrency group per branch that cancels a superseded run; (2) build images only on main and on tags; (3) path filters, so a job runs only when its files change; (4) a self hosted runner on the founder Mac for images and e2e. The plan picks among them and is approved by the founder before code (doc-1 rule 5).
+
+Overlap: LLS-15 adds a ci-local runner whose test fails when ci.yml gains a step it does not mirror; a change to the shape of ci.yml must keep that test true.
+
+This ticket landed with [skip ci], founder choice 2026-11-10, with the board check run locally, so that filing it spent no minutes.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The ticket names each lever taken and each lever left, with the reason
+- [ ] #2 A newer push to a branch cancels the ci run still in progress for that branch
+- [ ] #3 Image builds no longer run on every pull request push
+- [ ] #4 A job runs only when files it checks change: a backlog only change runs only the board job, and a change to the workflow itself runs every job
+- [ ] #5 Minutes per push are re-measured after the change the same way, from each job start and end rounded up to a whole minute, over a named count of pushes, and compared with the 20 of 2026-11-10
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [ ] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
+- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [ ] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
+- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+<!-- DOD:END -->
