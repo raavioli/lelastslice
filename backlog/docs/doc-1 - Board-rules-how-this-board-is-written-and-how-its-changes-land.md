@@ -78,12 +78,42 @@ failure, and the same job runs it first. The check lives outside
 **The commit gate.** `.claude/hooks/md-commit-gate.sh` lints the board
 files Claude commits, with the gaps LLS-5.1 lists.
 
+**The main guard.** Two git hooks in `.githooks/` (LLS-15).
+`bash .githooks/arm.sh` copies them into git's default hooks folder in the
+clone's shared git folder, once per clone and again when they change, so
+removing a worktree or moving the clone cannot disarm them. It keeps a hook
+of the same name that is not ours as `<name>.pre-lls`, refuses to replace a
+second one, and fails if any `core.hooksPath`, even an empty one, would
+stop the hooks running in any worktree of the clone.
+
+- `reference-transaction` refuses any move of the local `main` except to
+  the commit of the remote `main` it tracks (`origin` unless
+  `branch.main.remote` says otherwise), so a fork's `main` is refused.
+  Deletes are allowed, because `gc` deletes the loose copy of `main` and
+  refusing a rename onto `main` would lose the renamed branch.
+- `pre-push` refuses any push that changes `main` on any remote.
+
+Git runs them whatever porcelain command or wrapper started the change.
+What still gets past, or is refused:
+
+- a `core.hooksPath` set after arming, including `-c core.hooksPath=` for
+  one command, gets past both; `--no-verify` and the plumbing command
+  `git send-pack` get past `pre-push`. `ci-local` warns about a lasting
+  `core.hooksPath` in the worktree it runs in;
+- the local `main` can move unseen by renaming or copying a branch onto
+  it, by deleting it and recreating it the same way, or by rewriting a
+  remote copy of `main` by hand and fast forwarding to it. `pre-push`
+  still stops each reaching the remote;
+- a clone where `arm.sh` was never run. `ci-local` warns when the hooks
+  are not armed, or the armed copies are stale;
+- `git fetch origin main:main`, and a fast forward from a bare URL, are
+  refused: run `git fetch`, then a fast forward to the remote `main`.
+
 **What is still prose.** Rules 1 to 11 themselves. CI also cannot block a
 merge: GitHub refuses branch protection on this private repo on the free
 plan (measured 2026-11-10, HTTP 403). So "green CI" in rule 3 holds only
-because Claude checks it before merging. Nothing guards `main` locally
-either, since there are no git hooks. A guard on `main`, and a check that a
-`board/` pull request touches only `backlog/`, are LLS-7.
+because Claude checks it before merging. A check that a `board/` pull
+request touches only `backlog/` is LLS-7.
 
 ## What was left out of the isogridz design
 

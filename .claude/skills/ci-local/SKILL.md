@@ -1,0 +1,39 @@
+---
+name: ci-local
+description: Run every step of the Le Last Slice CI (.github/workflows/ci.yml) locally and report pass or fail per step. Use before reporting work done, before opening a pull request, and whenever asked to run all the tests.
+---
+
+# Run CI locally
+
+The runner `.claude/skills/ci-local/ci-local.sh` holds every run step of
+`.github/workflows/ci.yml`, in CI order, and the environment variables CI
+sets, pointed at the local test containers. Its test, `ci-local.test.sh`,
+fails when CI gains a run step or an env variable the runner does not
+mirror. It does not compare services, runner images or conditions, so
+those can still differ from CI.
+
+1. Run the copy in the worktree under test, in the background, because
+   cargo test and Playwright take several minutes. It tests the repo it
+   lives in, whatever directory it is called from:
+   `bash <worktree>/.claude/skills/ci-local/ci-local.sh`
+2. Exit 2 means something is not ready, and the message says what:
+   - the services are down: run `podman machine start isogridz` (shared
+     with other projects, often stopped), then
+     `podman start lls-testdb lelastslice-mail-1`;
+   - a pinned tool version differs from CI: install the pinned version.
+3. Exit 1 means a step failed: the table names it and its log. Read the log
+   and report the failing tests verbatim; never call the run green.
+4. Exit 0 means every step passed. Quote the table in the report.
+5. Uncommitted changes, new or modified, are listed before the run. CI
+   sees only committed files, so each one listed must be committed with
+   the change. A warning that the git hooks are not armed, or are stale,
+   names the command to run: the main checkout's `arm.sh`. Hooks are armed
+   from the main checkout only, never from a feature worktree, whose copies
+   may be older.
+6. When finished, stop Mailpit: `podman stop lelastslice-mail-1`. It
+   listens on every interface until LLS-5.2 lands.
+
+Skipped steps are printed with their reason: the Playwright system
+install and the global npm installs, whose versions the runner checks.
+The images job builds Docker images and has no run step; it is checked by
+CI only, since Docker is not installed here.
