@@ -1,9 +1,11 @@
 ---
 id: LLS-5.6
 title: Triage the 22 low findings from pass 1
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-10 05:11'
+updated_date: '2026-11-10 18:28'
 labels:
   - review
 dependencies: []

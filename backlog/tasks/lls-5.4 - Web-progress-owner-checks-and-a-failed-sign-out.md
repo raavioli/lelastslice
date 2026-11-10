@@ -1,9 +1,11 @@
 ---
 id: LLS-5.4
 title: 'Web: progress owner checks and a failed sign out'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-10 05:10'
+updated_date: '2026-11-10 18:28'
 labels:
   - web
   - review

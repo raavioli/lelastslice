@@ -1,9 +1,11 @@
 ---
 id: LLS-5.2
 title: 'Compose: bind Mailpit and web to localhost'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-10 05:10'
+updated_date: '2026-11-10 18:28'
 labels:
   - deploy
   - review
