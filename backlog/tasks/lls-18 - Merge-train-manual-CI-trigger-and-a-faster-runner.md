@@ -4,10 +4,11 @@ title: 'Merge train, manual CI trigger and a faster runner'
 status: To Do
 assignee: []
 created_date: '2026-11-10 17:31'
-updated_date: '2026-11-10 17:31'
+updated_date: '2026-11-10 18:16'
 labels:
   - tooling
-dependencies: []
+dependencies:
+  - LLS-19
 priority: high
 type: feature
 ordinal: 25000
