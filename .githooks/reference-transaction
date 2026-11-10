@@ -1,0 +1,34 @@
+#!/bin/bash
+# reference-transaction: refuse any move of the local main except to the
+# commit of the remote main it tracks (refs/remotes/<branch.main.remote,
+# else origin>/main), which is how a checkout of main is kept current. git runs this for every ref
+# update, so a commit, merge, pull, cherry-pick, revert, branch -f or
+# update-ref on main all arrive here, whatever command or wrapper started
+# them (LLS-15). Names are compared without case, because on macOS
+# refs/heads/MAIN is the same file as refs/heads/main.
+# Limits: renaming or copying a branch onto main, deleting main, and
+# rewriting a remote copy of main by hand then fast forwarding to it all
+# move the local main unseen. pre-push still stops each reaching the remote.
+# git fetch origin main:main, and a fast forward from a bare URL, are
+# refused; run git fetch, then a fast forward to the remote main.
+# Armed by .githooks/arm.sh. Test: bash .githooks/hooks.test.sh
+[ "${1:-}" = prepared ] || exit 0
+while read -r _old new ref; do
+  [ "$(printf '%s' "$ref" | tr '[:upper:]' '[:lower:]')" = refs/heads/main ] || continue
+  # writing main's own commit back is not a move (pack-refs, gc)
+  current=$(git rev-parse -q --verify refs/heads/main 2>/dev/null)
+  [ -n "$current" ] && [ "$new" = "$current" ] && continue
+  # a delete is not a move. pack-refs and gc delete the loose copy of main,
+  # and a rename or copy onto main starts by deleting it: refusing that would
+  # lose the branch being renamed, which git deletes first. A main made that
+  # way is local only; pre-push stops it reaching the remote.
+  [ -z "${new//0/}" ] && continue
+  # the remote main tracks (origin unless set otherwise), not a fork's main
+  remote=$(git config --get branch.main.remote || echo origin)
+  tip=$(git rev-parse -q --verify "refs/remotes/$remote/main" 2>/dev/null)
+  [ -n "$tip" ] && [ "$new" = "$tip" ] && continue
+  echo "reference-transaction: refused a move of main to $new." >&2
+  echo "main moves only to the remote main it tracks. Branch first, and land work by pull request." >&2
+  exit 1
+done
+exit 0

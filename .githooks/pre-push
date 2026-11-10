@@ -1,0 +1,15 @@
+#!/bin/bash
+# pre-push: refuse any push whose remote target is main, an update or a
+# delete. git hands this hook the remote refs it will update, so HEAD:main,
+# :main, --mirror, refspec globs and wrappers around git all arrive here as
+# refs/heads/main. Work lands on main only through a pull request merged on
+# GitHub (CLAUDE.md "How work lands"; LLS-15).
+# Armed by .githooks/arm.sh. Test: bash .githooks/hooks.test.sh
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    echo "pre-push: refused, this push would change main on $1." >&2
+    echo "Push a branch and merge it by pull request." >&2
+    exit 1
+  fi
+done
+exit 0
