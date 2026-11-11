@@ -1,10 +1,11 @@
 ---
 id: LLS-5.5
 title: 'Web: notes and window state across tabs, and storage that throws'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-10 05:10'
-updated_date: '2026-11-11 06:54'
+updated_date: '2026-11-11 17:47'
 labels:
   - web
 dependencies: []
