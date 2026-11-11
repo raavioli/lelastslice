@@ -115,6 +115,7 @@ jobs:
       - run: bash .github/scripts/guard-tests.test.sh
       - run: bash .github/scripts/guard-tests.sh
       - run: bash .claude/skills/ci-local/ci-local.test.sh
+      - run: bash .claude/skills/ci-local/ci-scope.test.sh
       - run: bash .claude/skills/lls-learning-log/lane.test.sh
       - run: bash .claude/skills/lls-learning-log/counts.test.sh
       - run: bash deploy/compose.test.sh

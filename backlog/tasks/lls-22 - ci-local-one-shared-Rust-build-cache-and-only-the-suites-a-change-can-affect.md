@@ -1,9 +1,10 @@
 ---
 id: LLS-22
 title: 'ci-local: one shared Rust build cache, and only the suites a change can affect'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 06:51'
+updated_date: '2026-11-11 14:38'
 labels:
   - tooling
 dependencies: []
@@ -20,10 +21,10 @@ Founder choice 2026-11-11, after measuring ci-local. One run is 19 or 20 serial 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A second worktree runs clippy and cargo test without a cold compile, measured against the 52 s cold baseline
-- [ ] #2 ci-local on a docs or board only change skips the cargo and e2e steps, and a scope map test with controls proves each mapping
-- [ ] #3 Disk used by Rust build folders across worktrees measured before and after
-- [ ] #4 .vitest/ is gitignored
+- [x] #1 A second worktree runs clippy and cargo test without a cold compile, measured against the 52 s cold baseline
+- [x] #2 ci-local on a docs or board only change skips the cargo and e2e steps, and a scope map test with controls proves each mapping
+- [x] #3 Disk used by Rust build folders across worktrees measured before and after
+- [x] #4 .vitest/ is gitignored
 <!-- AC:END -->
 
 ## Definition of Done
@@ -37,3 +38,9 @@ Founder choice 2026-11-11, after measuring ci-local. One run is 19 or 20 serial 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Shared cargo target: CARGO_TARGET_DIR under the clone git dir (.git/ci-local-target), set by ci-local only. Measured: cold clippy into the empty shared dir 45.2 s; warm clippy 0.33 s; second path (git archive copy) clippy 0.75 s and cargo test --no-run 0.49 s with no recompile; same copy with every .rs touched: clippy 16.2 s, test build 36.0 s. Disk: main target 8.6G before (the only target folder of the 5 checkouts); shared dir 6.7G after; main target left in place. Scope map: .claude/skills/ci-local/ci-scope.sh with ci-scope.test.sh; ci-local --full or CI_LOCAL_FULL=1 forces the full run. A backlog only diff runs board steps plus the Markdown lint.
+<!-- SECTION:NOTES:END -->

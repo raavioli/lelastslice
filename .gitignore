@@ -3,3 +3,4 @@ target/
 scratch/
 .claude/worktrees/
 .DS_Store
+.vitest/
