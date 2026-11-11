@@ -1,7 +1,7 @@
 // The sync client: push what the device has not had accepted, then pull the
 // server's log from the device's cursor. Protocol and rules:
 // docs/specs/synced-progress.md.
-import { ensureCsrf, getMe, postJson } from '../auth/client'
+import { ensureCsrf, getMe, postJson, REQUEST_TIMEOUT_MS } from '../auth/client'
 import { timesOf } from './merge'
 import { StaleSessionError, type ProgressRow, type ProgressStore } from './store'
 
@@ -179,6 +179,9 @@ export function createSyncRunner(run: (userId: string) => Promise<void>, onError
 }
 
 async function defaultPost(path: string, body: unknown): Promise<Response> {
-  await ensureCsrf()
-  return postJson(path, body)
+  // The timer is left to run out: aborting after the body is read does nothing, and until then it bounds the csrf fetch, the headers and the body alike.
+  const stop = new AbortController()
+  setTimeout(() => stop.abort(), REQUEST_TIMEOUT_MS)
+  await ensureCsrf(stop.signal)
+  return postJson(path, body, stop.signal)
 }

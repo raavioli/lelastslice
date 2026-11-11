@@ -1,10 +1,10 @@
 ---
 id: LLS-5.16
 title: 'Web: timeouts on getMe and the sync requests'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-11 06:51'
-updated_date: '2026-11-11 07:09'
+updated_date: '2026-11-11 15:59'
 labels:
   - web
 dependencies: []
@@ -22,7 +22,7 @@ From the LLS-5.4 review, pass 4, pre-existing. getMe (apps/web/src/auth/client.t
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A hung getMe or sync request is aborted after a bounded wait and the runner can start again, shown by a test with a control
+- [x] #1 A hung getMe or sync request is aborted after a bounded wait and the runner can start again, shown by a test with a control
 <!-- AC:END -->
 
 ## Definition of Done
@@ -36,3 +36,9 @@ From the LLS-5.4 review, pass 4, pre-existing. getMe (apps/web/src/auth/client.t
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+getMe, ensureCsrf and each sync POST abort after REQUEST_TIMEOUT_MS (5000 ms, the logout timeout), body reads included; a timed out run clears current so the next sign in syncs. Opus review 2026-11-11: no blocking findings; its 3 fixes (body read test, ensureCsrf bound, getMe comment) are in. Open question for a server ticket: a 500 row push on a slow database may exceed 5 s.
+<!-- SECTION:NOTES:END -->
