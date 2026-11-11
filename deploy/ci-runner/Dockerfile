@@ -25,7 +25,8 @@ RUN curl -fsSLo /tmp/node.tar.xz "https://nodejs.org/dist/v$NODE_VERSION/node-v$
  && rm /tmp/node.tar.xz
 
 # yq, as on GitHub's ubuntu image (4.54.1): ci-local.test.sh in the tooling
-# job reads ci.yml with it.
+# job reads ci.yml with it, and deploy/compose.test.sh reads compose.yaml
+# with it.
 ARG YQ_VERSION=v4.54.1
 ARG YQ_SHA256=189088da0c6429ec5178dfaab1a114805f6cab0b61b165ab236efedf1d57a71b
 RUN curl -fsSLo /usr/local/bin/yq "https://github.com/mikefarah/yq/releases/download/$YQ_VERSION/yq_linux_arm64" \

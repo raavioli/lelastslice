@@ -265,6 +265,68 @@ expect_out "a wrong markdownlint-cli2 version stops the run" "markdownlint-cli2 
 make_stubs 0 1 1.50.1 0.24.0
 expect_out "the database up and Mailpit down stops the run" "is not running" "$P"
 expect_out "the database up and Mailpit down exits 2" "exit=2" "$P"
+expect_out "the hint starts the Colima profile" "colima start --profile testdb" "$P"
+expect_out "the hint starts both containers through the colima-testdb context" "docker --context colima-testdb start lls-testdb lelastslice-mail-1" "$P"
+expect_out "the hint gives the one time run lines, bound to 127.0.0.1" "-p 127.0.0.1:55432:5432" "$P"
+expect_out "the hint binds Mailpit SMTP to 127.0.0.1" "127.0.0.1:1025:1025" "$P"
+expect_out "the hint binds the Mailpit UI to 127.0.0.1" "127.0.0.1:8025:8025" "$P"
+expect_no "the hint names no podman" "podman" "$P"
+expect_no "the hint names no isogridz" "isogridz" "$P"
+# Threat model, as in deploy/compose.test.sh: this guards against ACCIDENTAL
+# exposure in a hint reviewed by PR, not against deliberately obscured text.
+# The hint is normalised (whitespace squeezed), then every publish form is read
+# (-p X, -pX, -p=X, --publish X, --publish=X, and short flags combined before p or P, as in -dp X and -itP); -P, --publish-all and a host
+# network (--network or --net, with a space or =) are flagged.
+hint_findings() {  # <text>: one line per problem; none means loopback only
+  local t ports
+  t=$(printf '%s' "$1" | tr -s '[:space:]' ' ')
+  printf '%s\n' "$t" | grep -oE '(^| )(-[a-zA-Z]*P|--publish-all)( |=|$)' | sed 's/^/flag:/' || true
+  printf '%s\n' "$t" | grep -oiE '(^| )(--network|--net)(=| +)host( |$)' | sed 's/^/host network:/' || true
+  ports=$(printf '%s\n' "$t" | grep -oE '(^| )(-[a-zA-Z]*p|--publish)(=| *)[^ ]*' | sed -E 's/^ ?(-[a-zA-Z]*p|--publish)=? *//')
+  [ -n "$ports" ] || echo 'no published port found'
+  printf '%s\n' "$ports" | grep -v '^$' | grep -v '^127\.0\.0\.1:' | sed 's/^/open port: /' || true
+}
+good_hint='docker run -d --name a -p 127.0.0.1:1025:1025 --publish=127.0.0.1:8025:8025 -p127.0.0.1:55432:5432 img'
+out=$(hint_findings "$good_hint")
+if [ -z "$out" ]; then echo "ok    control: a loopback hint in every publish form is clean"; else echo "FAIL  control: the good hint is flagged: $out"; fails=$((fails + 1)); fi
+# Each bad form names the message that proves its OWN rule fired (after |),
+# so a neighbouring rule cannot carry the control.
+while IFS='|' read -r bad needle; do
+  text="$good_hint $bad"
+  [ -n "$needle" ] || { echo "FAIL  control row has no needle, so it would pass vacuously: '$bad'"; fails=$((fails + 1)); continue; }
+  out=$(hint_findings "$(printf '%b' "$text")")
+  if [[ "$out" == *"$needle"* ]]; then echo "ok    control: $bad is caught ($needle)"; else echo "FAIL  control: $bad not caught as '$needle': $out"; fails=$((fails + 1)); fi
+done <<'BADS'
+-p 1025:1025|open port: 1025:1025
+-p 12700:1025|open port: 12700:1025
+-p1025:1025|open port: 1025:1025
+-p=1025:1025|open port: 1025:1025
+--publish 1025:1025|open port: 1025:1025
+--publish=1025:1025|open port: 1025:1025
+-p\t1025:1025|open port: 1025:1025
+-p\n1025:1025|open port: 1025:1025
+\t-p 1025:1025|open port: 1025:1025
+-dp 1025:1025|open port: 1025:1025
+-dp1025:1025|open port: 1025:1025
+-itp 1025:1025|open port: 1025:1025
+-dP|flag: -dP
+-itP|flag: -itP
+-P|flag: -P
+--publish-all|flag: --publish-all
+--network host|host network:
+--network=host|host network:
+--net host|host network:
+--net=host|host network:
+BADS
+# Normalisation: a tab between -p and a loopback value must read as clean.
+out=$(hint_findings "$(printf 'docker run -p\t127.0.0.1:1:1 img')")
+if [ -z "$out" ]; then echo "ok    control: a tab between -p and a loopback value is clean"; else echo "FAIL  control: a tab before a loopback value is flagged: $out"; fails=$((fails + 1)); fi
+# The no-port guard: a hint with no publish at all is flagged.
+out=$(hint_findings 'docker run -d --name a img')
+if [[ "$out" == *"no published port found"* ]]; then echo "ok    control: a hint with no -p is flagged"; else echo "FAIL  control: a hint with no -p passes: $out"; fails=$((fails + 1)); fi
+hint=$(run_copy "$P")
+out=$(hint_findings "$hint")
+if [ -z "$out" ]; then echo "ok    the hint publishes only on 127.0.0.1 and joins no host network ($(printf '%s\n' "$hint" | grep -oE -- '-p [^ ]+' | wc -l | tr -d ' ') -p arguments)"; else echo "FAIL  the hint is open: $out"; fails=$((fails + 1)); fi
 make_stubs 1 0 1.50.1 0.24.0
 expect_out "the database down and Mailpit up exits 2" "exit=2" "$P"
 ready

@@ -142,12 +142,13 @@ pnpm --filter @lelastslice/web test:e2e:stack
 Server, against a throwaway Postgres and a throwaway Mailpit. Each test
 creates its own database there, runs the migrations on it and drops it
 afterwards, so the role in `DATABASE_URL` needs the right to create databases.
-The mail test sends through Mailpit and reads the message back from its API:
+The mail test sends through Mailpit and reads the message back from its API.
+The block starts Postgres and Mailpit, both reachable from this machine only:
 
 ```sh
-podman run -d --name lelastslice-test-pg -p 5432:5432 \
+podman run -d --name lelastslice-test-pg -p 127.0.0.1:5432:5432 \
   -e POSTGRES_PASSWORD=postgres postgres:18
-podman run -d --name lelastslice-test-mail -p 1025:1025 -p 8025:8025 \
+podman run -d --name lelastslice-test-mail -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 \
   docker.io/axllent/mailpit:v1.33.0
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres \
   MAILPIT_SMTP=localhost:1025 MAILPIT_API=http://localhost:8025 cargo test

@@ -19,9 +19,9 @@ from CI.
    lives in, whatever directory it is called from:
    `bash <worktree>/.claude/skills/ci-local/ci-local.sh`
 2. Exit 2 means something is not ready, and the message says what:
-   - the services are down: run `podman machine start isogridz` (shared
-     with other projects, often stopped), then
-     `podman start lls-testdb lelastslice-mail-1`;
+   - the services are down: the script prints the exact commands to start
+     them, and the one time commands to create them, bound to 127.0.0.1
+     only. Run those; never switch the global docker context;
    - a pinned tool version differs from CI: install the pinned version.
 3. Exit 1 means a step failed: the table names it and its log. Read the log
    and report the failing tests verbatim; never call the run green.
@@ -32,8 +32,9 @@ from CI.
    names the command to run: the main checkout's `arm.sh`. Hooks are armed
    from the main checkout only, never from a feature worktree, whose copies
    may be older.
-6. When finished, stop Mailpit: `podman stop lelastslice-mail-1`. It
-   listens on every interface until LLS-5.2 lands.
+6. When finished, stop Mailpit if you like:
+   `docker --context colima-testdb stop lelastslice-mail-1`. It listens on
+   127.0.0.1 only.
 
 Skipped steps are printed with their reason: the Playwright system
 install and the global npm installs, whose versions the runner checks.
