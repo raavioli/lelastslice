@@ -10,7 +10,8 @@ The runner `.claude/skills/ci-local/ci-local.sh` holds every run step of
 sets, pointed at the local test containers. Its test, `ci-local.test.sh`,
 fails when CI gains a run step or an env variable the runner does not
 mirror. It does not compare services, runner images or conditions, so
-those can still differ from CI.
+those can still differ from CI. CI env the runner does not export, such as
+the job token the ci gate uses, is listed in `CI_ONLY_ENV` with the reason.
 
 1. Run the copy in the worktree under test, in the background, because
    cargo test and Playwright take several minutes. It tests the repo it

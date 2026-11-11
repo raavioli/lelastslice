@@ -3,7 +3,8 @@
 # print a pass or fail table. Exit 0 only when every step passed; 1 when a
 # step failed; 2 when the services or the pinned tools are not ready.
 # Usage: bash .claude/skills/ci-local/ci-local.sh
-#        --list | --list-skipped | --list-skipped-reasons | --list-env  (for the test)
+#        --list | --list-skipped | --list-skipped-reasons | --list-env
+#        | --list-ci-only-env  (for the test)
 # Test: bash .claude/skills/ci-local/ci-local.test.sh fails when STEPS
 # differ from ci.yml's run steps or their order, when a CI env name is not
 # in ENV, or when ci.yml uses a setting this runner cannot mirror. It does
@@ -11,6 +12,9 @@
 set -uo pipefail
 
 STEPS=(
+  "bash .github/scripts/ci-changes.test.sh"
+  "bash .github/scripts/ci-minutes.test.sh"
+  "bash .github/scripts/ci-changes.sh"
   "cargo fmt --check"
   "cargo clippy --all-targets -- -D warnings"
   "cargo test"
@@ -49,11 +53,17 @@ ENV=(
   "MAILPIT_API=http://localhost:8025"
 )
 
+# CI env that is not exported here, with the reason: name|reason.
+CI_ONLY_ENV=(
+  "GH_TOKEN|the job token the gate uses to find the last green main run; run here, the gate sees no CI event, never asks GitHub, and says run everything"
+)
+
 case "${1:-}" in
   --list) printf '%s\n' "${STEPS[@]}"; exit 0 ;;
   --list-skipped) for s in "${SKIPPED[@]}"; do printf '%s\n' "${s%%|*}"; done; exit 0 ;;
   --list-skipped-reasons) printf '%s\n' "${SKIPPED[@]}"; exit 0 ;;
-  --list-env) for e in "${ENV[@]}"; do printf '%s\n' "${e%%=*}"; done; exit 0 ;;
+  --list-env) for e in "${ENV[@]}" "${CI_ONLY_ENV[@]}"; do printf '%s\n' "${e%%[=|]*}"; done; exit 0 ;;
+  --list-ci-only-env) printf '%s\n' "${CI_ONLY_ENV[@]}"; exit 0 ;;
 esac
 
 # the repo this runner lives in, whatever directory it was called from

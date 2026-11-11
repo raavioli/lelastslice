@@ -60,9 +60,11 @@ yq '.jobs.web.steps |= ([.[0], .[1], .[2], .[4], .[3]] + .[5:])' \
 order "two CI steps swapped is caught" differs "$copy"
 
 # Settings the runner cannot mirror: a top level env or defaults, job
-# defaults or conditions, and a run step's working-directory, shell or if.
+# defaults, and a run step's working-directory, shell or if. A job condition
+# is not one of them: the runner runs every step, so a condition can only
+# make CI run less than this does (the LLS-16 gate).
 unmirrored() {  # <workflow file> -> how many such settings it has
-  yq '[.env, .defaults, .jobs[].defaults, .jobs[].if,
+  yq '[.env, .defaults, .jobs[].defaults,
       (.jobs[].steps[] | select(has("run")) | (.["working-directory"], .shell, .if))]
       | map(select(. != null)) | length' "$1"
 }
@@ -82,6 +84,18 @@ ci_env=$(yq '(.jobs[] | select(has("env")) | .env | keys | .[]), (.jobs[].steps[
   "$root/.github/workflows/ci.yml" | sort -u)
 missing=$(comm -23 <(printf '%s\n' "$ci_env") <(bash "$runner" --list-env | sort -u))
 if [ -n "$ci_env" ] && [ -z "$missing" ]; then echo "ok    the runner exports every CI env variable"; else echo "FAIL  CI env not exported by the runner: ${missing:-none found in ci.yml}"; fails=$((fails + 1)); fi
+
+# CI env the runner does not export: each entry gives its reason, and names
+# a variable ci.yml still sets, so the list cannot become a silent hatch.
+bad_only=""
+while IFS= read -r entry; do
+  [ -n "$entry" ] || continue
+  name=${entry%%|*}
+  reason=${entry#*|}
+  if [ "$reason" = "$entry" ] || [ -z "$reason" ]; then bad_only="$bad_only $name(no reason)"; fi
+  printf '%s\n' "$ci_env" | grep -qx "$name" || bad_only="$bad_only $name(not in ci.yml)"
+done < <(bash "$runner" --list-ci-only-env)
+if [ -z "$bad_only" ]; then echo "ok    every CI only env entry has a reason and is set in ci.yml"; else echo "FAIL  CI only env entries:$bad_only"; fails=$((fails + 1)); fi
 
 # The runner itself. Each copy is placed inside a scratch repo at the path
 # the real runner has, and run from /, so the runner must find its own repo
