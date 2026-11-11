@@ -18,7 +18,7 @@
   "additionalProperties": false,
   "$defs": {
     "card": {
-      "description": "An order card carries the steps in the right order instead of a back.",
+      "description": "An order card carries the steps in the right order instead of a back. Any card may carry one figure, shown on both sides.",
       "type": "object",
       "properties": {
         "id": {
@@ -40,6 +40,9 @@
         },
         "back": {
           "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        },
+        "figure": {
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/figure"
         },
         "steps": {
           "type": "array",

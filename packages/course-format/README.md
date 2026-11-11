@@ -24,7 +24,7 @@ course folder can keep its plan and story guide beside the package.
       lecture.json                the episode page
       handout.json                the cheat sheet
       deck.json                   the flash cards
-      figures/<name>.svg          still figures the lecture and handout name
+      figures/<name>.svg          still figures the lecture, handout and deck name
 ```
 
 Episodes sit in one flat `episodes/` folder rather than under their
@@ -85,7 +85,9 @@ A lecture or handout passage can carry one figure under its text, in an
 optional `figure` key: every story scene; the notes of `coldOpen`,
 `theTrick` and `theCatch`; each step of `whatThisReallyIs` and of its
 worked example; `formulaBesideCode`; and every handout block and
-mechanism step. The passage's `facts` cover the figure. The full design
+mechanism step. A flash card in `deck.json` may carry one too. Tests stay
+text: a figure on a test question is refused. The passage's `facts` cover
+the figure. The full design
 is `docs/specs/figures.md`.
 
 A still figure is an SVG file the episode keeps in `figures/`:

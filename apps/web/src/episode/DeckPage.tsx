@@ -6,13 +6,15 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Button } from '../design'
 import { shuffled } from './check'
 import { current, deckReduce, left, startDeck, type DeckAction, type DeckSession } from './deckSession'
+import type { FigureHome } from './api'
+import { Figure } from './Figure'
 import { OrderList } from './OrderList'
 
 const KIND: Record<Card['kind'], string> = { what: 'What', why: 'Why', order: 'Put in order', 'spot-the-mistake': 'Spot the mistake' }
 
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i])
 
-export function DeckPage({ deck }: { deck: Deck }) {
+export function DeckPage({ deck, figures }: { deck: Deck; figures: FigureHome }) {
   const byId = new Map(deck.cards.map((c) => [c.id, c]))
   const [s, setS] = useState<DeckSession>(() => startDeck(deck.cards.map((c) => c.id)))
   const [orders, setOrders] = useState<Record<string, string[]>>({})
@@ -92,6 +94,8 @@ export function DeckPage({ deck }: { deck: Deck }) {
                 ))}
               {c.kind !== 'order' && s.flipped && <p className="card-text card-back">{c.back}</p>}
             </div>
+            {/* Outside the keyed face, so a plot the learner moved stays put when the card flips. */}
+            {c.figure && <Figure key={c.id} figure={c.figure} home={figures} />}
           </div>
           <p className="deck-where">{`Card ${s.at + 1} of ${n}`}</p>
           <div className="deck-moves">

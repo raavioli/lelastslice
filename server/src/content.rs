@@ -406,8 +406,11 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
                 let handout_file = folder.join("handout.json");
                 let lecture = read_object(&lecture_file)?;
                 let handout = read_object(&handout_file)?;
+                let deck_file = folder.join("deck.json");
+                let deck = read_object(&deck_file)?;
                 let mut named = still_figures(&lecture, &lecture_file)?;
                 named.extend(still_figures(&handout, &handout_file)?);
+                named.extend(still_figures(&deck, &deck_file)?);
                 let mut episode_figures = HashMap::new();
                 for name in named {
                     if let Entry::Vacant(slot) = episode_figures.entry(name) {
@@ -425,7 +428,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
                     "episode": {"slug": e.slug, "title": e.title, "lesson": e.lesson, "number": ei + 1},
                     "lecture": lecture,
                     "handout": handout,
-                    "deck": read_object(&folder.join("deck.json"))?,
+                    "deck": deck,
                     "needs": needs,
                 });
                 held.insert(e.slug.clone(), Bytes::from(body.to_string()));

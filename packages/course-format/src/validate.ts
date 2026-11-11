@@ -357,6 +357,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
     const deck = deckPath ? load<Deck>(deckPath, `${at}deck.json`, 'deck', report) : undefined
     if (deck) {
       if (facts) checkFactRefs(deck, '', facts, `${at}deck.json`, report)
+      checkFigures(deck, `${at}deck.json`, figures, report)
       uniqueIds(deck.cards, '/cards', `${at}deck.json`, report)
     }
   }
@@ -626,7 +627,7 @@ function figureFiles(courseDir: string, epDir: string, prefix: string, episode: 
   }
 }
 
-// Every "figure" in a lecture or handout, with its pointer.
+// Every "figure" in a lecture, handout or deck, with its pointer.
 function figuresIn(node: unknown, pointer: string, out: { pointer: string; figure: Figure }[] = []) {
   if (Array.isArray(node)) node.forEach((child, i) => figuresIn(child, `${pointer}/${i}`, out))
   else if (typeof node === 'object' && node !== null) {
@@ -654,7 +655,7 @@ function proseProblem(text: string): string | undefined {
   return undefined
 }
 
-function checkFigures(doc: Lecture | Handout, file: string, files: FigureFiles, report: Report): void {
+function checkFigures(doc: Lecture | Handout | Deck, file: string, files: FigureFiles, report: Report): void {
   for (const { pointer, figure } of figuresIn(doc, '')) {
     const texts: [string, string | undefined][] = [
       ['/alt', figure.alt],

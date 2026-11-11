@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
 import { validatePackage, type Rule } from '../src/index.ts'
-import { EP1, EXAMPLE, copyExample, editJson, removeCopies } from './helpers.ts'
+import { EP1, EXAMPLE, FINAL_TEST, SEASON_TEST, copyExample, editJson, removeCopies } from './helpers.ts'
 
 afterEach(removeCopies)
 
@@ -65,11 +65,60 @@ describe('where a figure may not go', () => {
     expectOnly(root, { rule: 'schema', file: c.file, pointer: c.pointer, message: 'must NOT have additional properties: figure' })
   })
 
-  test('a flash card', () => {
+  test.each([
+    { name: 'a test question', file: SEASON_TEST, pointer: '/questions/0' },
+    { name: 'the final test question', file: FINAL_TEST, pointer: '/questions/0' },
+  ])('$name: tests stay text', (c) => {
     const root = copyExample()
-    const file = `${EP1}/deck.json`
-    editJson(root, file, (d) => (d.cards[0].figure = { kind: 'still', file: 'example-figure.svg', alt: 'Example.' }))
-    expectOnly(root, { rule: 'schema', file, pointer: '/cards/0', message: 'must NOT have additional properties: figure' })
+    editJson(root, c.file, (d) => (d.questions[0].figure = { kind: 'still', file: 'example-figure.svg', alt: 'Example.' }))
+    expectOnly(root, { rule: 'schema', file: c.file, pointer: c.pointer, message: 'must NOT have additional properties: figure' })
+  })
+})
+
+describe('a figure on a flash card', () => {
+  const DECK = `${EP1}/deck.json`
+  const card = (root: string, edit: (c: any) => void, i = 0) => editJson(root, DECK, (d) => edit(d.cards[i]))
+  const FIG = { kind: 'still', file: 'example-figure.svg', alt: 'Example figure.' }
+
+  test('is accepted on every kind of card, still or plot', () => {
+    const root = copyExample()
+    let plotFigure: unknown
+    lecture(root, (d) => (plotFigure = structuredClone(plot(d))))
+    editJson(root, DECK, (d) => {
+      d.cards.forEach((c: any, i: number) => (c.figure = i % 2 ? structuredClone(plotFigure) : { ...FIG }))
+    })
+    expect(validatePackage(root)).toEqual([])
+  })
+
+  test('is optional, and the minimal example validates without one', () => {
+    expect(validatePackage(EXAMPLE)).toEqual([])
+  })
+
+  test('a still figure naming a missing file is refused (figure-file)', () => {
+    const root = copyExample()
+    card(root, (c) => (c.figure = { ...FIG, file: 'nothing-here.svg' }))
+    expectOnly(root, { rule: 'figure-file', file: DECK, pointer: '/cards/0/figure/file', message: 'has no figures/nothing-here.svg' })
+  })
+
+  test('figure text breaks the prose rule (figure-prose)', () => {
+    const root = copyExample()
+    card(root, (c) => (c.figure = { ...FIG, alt: 'Two arrows \u2014 one flavour.' }))
+    expectOnly(root, { rule: 'figure-prose', file: DECK, pointer: '/cards/0/figure/alt', message: 'dash' })
+  })
+
+  test('a plot whose tip is out of range is refused (figure-plot)', () => {
+    const root = copyExample()
+    let bad: any
+    lecture(root, (d) => (bad = structuredClone(plot(d))))
+    bad.vectors[0].x = 99
+    card(root, (c) => (c.figure = bad))
+    expectOnly(root, { rule: 'figure-plot', file: DECK, pointer: '/cards/0/figure/vectors/0', message: 'is outside the plot' })
+  })
+
+  test('an order card keeps its steps and takes a figure', () => {
+    const root = copyExample()
+    card(root, (c) => (c.figure = { ...FIG }), 2)
+    expect(validatePackage(root)).toEqual([])
   })
 })
 

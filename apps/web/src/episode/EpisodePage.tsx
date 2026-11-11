@@ -99,7 +99,7 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
           </ul>
         </section>
       )}
-      {part === 'lecture' ? <LecturePage lecture={e.lecture} figures={home} /> : part === 'handout' ? <HandoutPage handout={e.handout} figures={home} /> : <DeckPage deck={e.deck} />}
+      {part === 'lecture' ? <LecturePage lecture={e.lecture} figures={home} /> : part === 'handout' ? <HandoutPage handout={e.handout} figures={home} /> : <DeckPage deck={e.deck} figures={home} />}
       <MarkPart course={e.course.slug} episode={e.episode.slug} part={part} />
     </div>
   )
