@@ -4,10 +4,9 @@ title: 'Markdown commit gate: close its bypasses, and run it in CI'
 status: To Do
 assignee: []
 created_date: '2026-11-10 05:10'
-updated_date: '2026-11-10 05:12'
+updated_date: '2026-11-11 06:54'
 labels:
   - tooling
-  - review
 dependencies: []
 parent_task_id: LLS-5
 priority: high

@@ -4,7 +4,9 @@ title: 'Campus: cancel a flight on unmount, cap the perf arrays'
 status: To Do
 assignee: []
 created_date: '2026-11-11 05:01'
-labels: []
+updated_date: '2026-11-11 06:54'
+labels:
+  - web
 dependencies: []
 parent_task_id: LLS-5
 priority: low

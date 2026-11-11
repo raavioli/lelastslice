@@ -4,8 +4,8 @@ title: 'Whole repo code review: findings from pass 1, 2026-11-10'
 status: To Do
 assignee: []
 created_date: '2026-11-10 05:10'
-labels:
-  - review
+updated_date: '2026-11-11 06:54'
+labels: []
 dependencies: []
 priority: high
 type: epic

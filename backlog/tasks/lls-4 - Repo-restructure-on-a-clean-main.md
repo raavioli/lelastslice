@@ -4,7 +4,7 @@ title: Repo restructure on a clean main
 status: To Do
 assignee: []
 created_date: '2026-11-10 05:10'
-updated_date: '2026-11-11 05:01'
+updated_date: '2026-11-11 06:53'
 labels:
   - server
   - web
@@ -29,6 +29,7 @@ Founder ruling 2026-11-07: after the classroom PR lands, reorganize the structur
 - [ ] #2 server/src/main.rs split into a cli and a serve module
 - [ ] #3 apps/web/src and apps/web/src/iso grouped by feature with one test suffix
 - [ ] #4 No behaviour change: every CI step passes before and after with the same test counts
+- [ ] #5 CLAUDE.md Layout matches the tree on main and marks planned parts (apps/shell, yrs sync, packages/studio) as planned; the founder approves the CLAUDE.md edit (folded in from LLS-6)
 <!-- AC:END -->
 
 ## Definition of Done

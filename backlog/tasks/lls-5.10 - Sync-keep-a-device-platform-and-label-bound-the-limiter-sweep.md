@@ -4,7 +4,9 @@ title: 'Sync: keep a device platform and label, bound the limiter sweep'
 status: To Do
 assignee: []
 created_date: '2026-11-11 05:00'
-labels: []
+updated_date: '2026-11-11 06:54'
+labels:
+  - server
 dependencies: []
 parent_task_id: LLS-5
 priority: low
