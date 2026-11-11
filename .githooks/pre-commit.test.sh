@@ -147,5 +147,17 @@ common=$(git -C "$A" rev-parse --path-format=absolute --git-common-dir)
 if [ ! -e "$common/hooks/pre-commit.pre-lls" ] && cmp -s "$HOOKS/pre-commit" "$common/hooks/pre-commit"; then echo "ok    arm.sh run twice keeps pre-commit in place"
 else echo "FAIL  arm.sh run twice moved our own pre-commit aside"; fails=$((fails + 1)); fi
 
+# The header and doc-1 name every way a commit lands without this hook, as measured below:
+# cherry-pick and revert commit with no pre-commit run, like rebase and am.
+case_ allowed 'git cherry-pick commits a lint error with no pre-commit run' \
+  "git switch -q -c side && printf '# Doc\n\n$long\n\n$long\n' > doc.md && git add doc.md && git -c core.hooksPath=/dev/null commit -qm side && git switch -q work" 'git cherry-pick side'
+case_ allowed 'git revert commits a lint error with no pre-commit run' \
+  "printf '# Doc\n\nShort.\n' > doc.md && git add doc.md && git -c core.hooksPath=/dev/null commit -qm fix" 'git revert --no-edit HEAD'
+DOC1=$(ls "$HOOKS"/../backlog/docs/doc-1\ -\ *.md)
+for cmd in 'git rebase' 'git am' 'git cherry-pick' 'git revert'; do
+  if grep -qF "$cmd" "$HOOKS/pre-commit" && tr '\n' ' ' < "$DOC1" | sed 's/  */ /g; s/`//g' | grep -qF "$cmd"; then echo "ok    the header and doc-1 name $cmd as not gated"
+  else echo "FAIL  the pre-commit header or doc-1 does not name $cmd as not gated"; fails=$((fails + 1)); fi
+done
+
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit "$fails"

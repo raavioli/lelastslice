@@ -5,8 +5,9 @@
 # Covers: git commit in all its forms. git runs this against the exact index being committed,
 # setting GIT_INDEX_FILE to a temporary index for git commit -a and git commit <path>, so the
 # command text does not matter. Merge commits reach it through .githooks/pre-merge-commit.
-# Not covered: git rebase and git am run no hook that can refuse a commit, so they are not gated
-# locally; the CI tooling job lints every tracked Markdown file and is the backstop.
+# Not covered: git rebase, git am, git cherry-pick and git revert commit without running this hook
+# (measured), so they are not gated locally; the CI tooling job lints every tracked Markdown file
+# and is the backstop.
 # A rename is compared against the old path in HEAD. A symlink is not linted.
 # Fails closed: markdownlint-cli2 missing, a file that cannot be read, or an exit status that
 # counted errors do not explain (a bad config, a crash), refuses the commit. Measured, v0.24.0:

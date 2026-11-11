@@ -104,9 +104,11 @@ failure, and the same job runs it first. The check lives outside
 `.githooks/pre-merge-commit` (LLS-5.1) lint the Markdown a commit carries,
 including board files, against the index git is committing. They cover
 `git commit` in all its forms and merge commits. A commit that adds lint
-errors, or that markdownlint-cli2 cannot lint, is refused. `git rebase` and
-`git am` are not gated locally; the CI tooling job, which lints every tracked
-Markdown file, is the backstop. `bash .githooks/arm.sh` arms the hooks.
+errors, or that markdownlint-cli2 cannot lint, is refused. `git rebase`,
+`git am`, `git cherry-pick` and `git revert` commit without running
+pre-commit, so they are not gated locally; the CI tooling job, which lints
+every tracked Markdown file, is the backstop. `bash .githooks/arm.sh` arms the
+hooks.
 
 **The main guard.** Two git hooks in `.githooks/` (LLS-15).
 `bash .githooks/arm.sh` copies them into git's default hooks folder in the
