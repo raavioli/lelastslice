@@ -70,8 +70,12 @@ workspace.
   joining two words in a sentence.
 - Markdown passes `markdownlint-cli2` with the root `.markdownlint.jsonc`,
   plus a folder's own config where one exists.
-  The commit gate `.claude/hooks/md-commit-gate.sh` blocks a commit that
-  adds lint errors; test it with `bash .claude/hooks/md-commit-gate.test.sh`.
+  The git hooks `.githooks/pre-commit` and `.githooks/pre-merge-commit`
+  refuse a commit or a merge that adds lint errors; arm them with
+  `bash .githooks/arm.sh` and test them with
+  `bash .githooks/pre-commit.test.sh`. Rebase, cherry-pick, revert,
+  `git am` and `--no-verify` skip them; the CI Markdown lint is the
+  backstop.
 
 ## Learning log
 
