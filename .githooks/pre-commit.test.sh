@@ -169,5 +169,10 @@ for cmd in 'git rebase' 'git am' 'git cherry-pick' 'git revert'; do
   else echo "FAIL  the pre-commit header or doc-1 does not name $cmd as not gated"; fails=$((fails + 1)); fi
 done
 
+# --no-verify skips both hooks (measured here), and the header and doc-1 say so and that it is forbidden
+case_ allowed 'git commit --no-verify commits a lint error with no hook run' "printf '# Doc\n\n$long\n\n$long\n' > doc.md; git add doc.md" 'git commit --no-verify -qm x'
+if grep -qF -- '--no-verify' "$HOOKS/pre-commit" && grep -qF -- '--no-verify' "$DOC1"; then echo "ok    the header and doc-1 name --no-verify"
+else echo "FAIL  the pre-commit header or doc-1 does not name --no-verify"; fails=$((fails + 1)); fi
+
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit "$fails"
