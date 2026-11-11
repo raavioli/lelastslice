@@ -1,9 +1,8 @@
 name: ci
 
+# Starts only when a person starts it (LLS-18.1).
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   server:
@@ -86,7 +85,7 @@ jobs:
           retention-days: 14
 
   # The board in backlog/: lint, duplicate ids, statuses and references,
-  # on every pull request and every push to main (doc-1).
+  # when a person starts the workflow (doc-1).
   board:
     runs-on: [self-hosted, linux, arm64]
     steps:

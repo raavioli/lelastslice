@@ -43,6 +43,104 @@ yq '.jobs.web.steps += [{"run": "echo a step the runner does not know"}]' \
   "$root/.github/workflows/ci.yml" >"$copy"
 check "a step added to ci.yml and not mirrored is caught" differs "$copy"
 
+# CI starts only when a person starts it (LLS-18.1). Threat model: an
+# automatic trigger added by accident to a git tracked workflow file in a
+# pull request. Covered: every regular file or symlink directly in the
+# workflows dir whose name ends in .yml or .yaml in any letter case, dot files
+# included; each must have workflow_dispatch as its only trigger, whether `on`
+# is a map, a list or a single name, and a file yq cannot parse counts as
+# bad. So a file with `on: workflow_call` is refused too: workflow_call counts
+# as a trigger other than workflow_dispatch. Not covered: other directories,
+# what a trigger's filters or types say, and FIFOs, device files and symlinks
+# pointing at them (git cannot track them, so a reviewed PR cannot add one).
+wf_dir="$root/.github/workflows"
+triggers() {  # <workflow file>: the trigger names, sorted, comma joined
+  # pipefail in a subshell, so a yq parse error fails the function
+  ( set -o pipefail
+    yq '.on | ((select(tag == "!!map") | keys | .[]), (select(tag == "!!seq") | .[]), (select(tag == "!!str")))' "$1" | sort | paste -sd, - )
+}
+# Prints the files in a workflows dir whose triggers are not exactly
+# workflow_dispatch, and the dir itself when it holds no workflow at all.
+bad_triggers() {  # <workflows dir>
+  local f t n=0
+  while IFS= read -r -d '' f; do
+    n=$((n + 1))
+    if t=$(triggers "$f") && [ "$t" = "workflow_dispatch" ]; then :; else
+      printf '%s: triggers: %s\n' "${f##*/}" "${t:-unreadable}"
+    fi
+  done < <(find "$1" -maxdepth 1 \( -type f -o -type l \) \( -iname '*.yml' -o -iname '*.yaml' \) -print0 | sort -z)
+  [ "$n" -gt 0 ] || echo "$1: no workflow files"
+}
+trigger_check() {  # <label> <want: manual|other> <workflows dir>
+  local out got=manual
+  out=$(bad_triggers "$3")
+  [ -z "$out" ] || got=other
+  if [ "$got" = "$2" ]; then echo "ok    $1"; else echo "FAIL  $1 (wanted $2)"; echo "$out"; fails=$((fails + 1)); fi
+}
+# Fails the test when a control's yq edit did not put the key in the copy,
+# since an empty copy would read as "other" and pass without testing anything.
+made() {  # <label> <file> <yq boolean expression>
+  if [ "$(yq "$3" "$2" 2>/dev/null)" = true ]; then return 0; fi
+  echo "FAIL  $1 (the control copy does not hold the edit, nothing was tested)"; fails=$((fails + 1)); return 1
+}
+trigger_check "every workflow starts only on workflow_dispatch" manual "$wf_dir"
+
+ctl=$(mktemp -d "${TMPDIR:-/tmp}/ci-local-wf.XXXX")
+trap 'rm -rf "$copy" "$scratch" "$ctl"' EXIT
+cp "$wf_dir/ci.yml" "$ctl/ci.yml"
+trigger_check "the control dir with only ci.yml is clean" manual "$ctl"
+yq '.on.pull_request = null' "$wf_dir/ci.yml" >"$ctl/ci.yml"
+made "a pull_request trigger in ci.yml is caught" "$ctl/ci.yml" '.on | has("pull_request")' \
+  && trigger_check "a pull_request trigger in ci.yml is caught" other "$ctl"
+yq '.on.push.branches = ["main"]' "$wf_dir/ci.yml" >"$ctl/ci.yml"
+made "a push trigger in ci.yml is caught" "$ctl/ci.yml" '.on | has("push")' \
+  && trigger_check "a push trigger in ci.yml is caught" other "$ctl"
+cp "$wf_dir/ci.yml" "$ctl/ci.yml"
+printf 'name: auto\non: [push, pull_request]\njobs: {}\n' >"$ctl/auto.yml"
+made "a second workflow with a push trigger is caught" "$ctl/auto.yml" '.on | contains(["push"])' \
+  && trigger_check "a second workflow with a push trigger is caught" other "$ctl"
+rm "$ctl/auto.yml"
+printf 'name: auto\non: push\njobs: {}\n' >"$ctl/auto.yaml"
+made "a .yaml workflow with a push trigger is caught" "$ctl/auto.yaml" '.on == "push"' \
+  && trigger_check "a .yaml workflow with a push trigger is caught" other "$ctl"
+rm "$ctl/auto.yaml"
+printf 'name: auto\non: push\njobs: {}\n' >"$ctl/auto.YML"
+made "an upper case .YML workflow with a push trigger is caught" "$ctl/auto.YML" '.on == "push"' \
+  && trigger_check "an upper case .YML workflow with a push trigger is caught" other "$ctl"
+rm "$ctl/auto.YML"
+printf 'name: auto\non: push\njobs: {}\n' >"$ctl/.hidden.yml"
+made "a dot file workflow with a push trigger is caught" "$ctl/.hidden.yml" '.on == "push"' \
+  && trigger_check "a dot file workflow with a push trigger is caught" other "$ctl"
+rm "$ctl/.hidden.yml"
+# A file yq cannot parse to the end is bad, even when what it printed first
+# looks fine. The guard checks the file really holds the second document.
+printf 'on: workflow_dispatch\n...\non: push\n' >"$ctl/broken.yml"
+if grep -qx 'on: push' "$ctl/broken.yml"; then trigger_check "a workflow yq cannot parse is caught" other "$ctl"
+else echo "FAIL  a workflow yq cannot parse is caught (the control file does not hold the edit)"; fails=$((fails + 1)); fi
+rm "$ctl/broken.yml"
+# A symlinked workflow file counts. The target sits outside the dir.
+printf 'name: auto\non: push\njobs: {}\n' >"$scratch/target.yml"
+ln -s "$scratch/target.yml" "$ctl/auto.yml"
+made "a symlinked workflow with a push trigger is caught" "$ctl/auto.yml" '.on == "push"' \
+  && trigger_check "a symlinked workflow with a push trigger is caught" other "$ctl"
+rm "$ctl/auto.yml"
+# A workflows dir holding no workflow at all is flagged, not read as clean.
+empty=$(mktemp -d "${TMPDIR:-/tmp}/ci-local-empty.XXXX")
+trigger_check "an empty workflows dir is caught" other "$empty"
+rmdir "$empty"
+# A newline in a file name must not split it into two names. Run from /.
+nl=$'a\nb.yml'
+printf 'name: auto\non: push\njobs: {}\n' >"$ctl/$nl"
+made "a workflow with a newline in its name and a push trigger is caught" "$ctl/$nl" '.on == "push"' \
+  && { here_dir=$PWD; cd /; trigger_check "a workflow with a newline in its name and a push trigger is caught" other "$ctl"; cd "$here_dir"; }
+rm "$ctl/$nl"
+# And a clean one with a newline in its name is not flagged: a split name
+# would leave two names that are not files.
+printf 'name: ok\non: workflow_dispatch\njobs: {}\n' >"$ctl/$nl"
+made "a clean workflow with a newline in its name is read whole" "$ctl/$nl" '.on == "workflow_dispatch"' \
+  && { here_dir=$PWD; cd /; trigger_check "a clean workflow with a newline in its name is read whole" manual "$ctl"; cd "$here_dir"; }
+rm "$ctl/$nl"
+
 # The runner runs the steps in CI order: CI's run steps, first occurrence
 # only, skipped ones removed, must equal the runner's list line for line.
 in_order() {  # <workflow file>

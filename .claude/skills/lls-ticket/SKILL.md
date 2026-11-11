@@ -29,7 +29,10 @@ Unless it is already In Progress for `@claude`:
 2. Run `backlog task edit <id> -s "In Progress" -a @claude`, then
    `node .github/scripts/board-check.mjs`.
 3. Commit the `backlog/` path only, push, and open the pull request.
-4. When CI is green, merge it (doc-1 rule 3), confirm the merge is on
+4. When `node .github/scripts/board-check.mjs` passes, run in the pull
+   request's worktree with `git status --short` empty, at the head commit
+   the merge is pinned to with `--match-head-commit`, merge it (doc-1
+   rule 3), confirm the merge is on
    `origin/main`, and remove the worktree and both branches.
 
 ## 3. Ready
@@ -51,7 +54,10 @@ plan is approved.
    docs or chore.
 2. Record the approved plan on the ticket the way every board write
    lands (doc-1 rules 2 and 3): `backlog task edit <id> --plan "..."` on
-   a `board/<id>-plan` branch, merged on green CI.
+   a `board/<id>-plan` branch, merged once
+   `node .github/scripts/board-check.mjs` passes, run in the pull
+   request's worktree with `git status --short` empty, at the head commit
+   the merge is pinned to with `--match-head-commit`.
 3. Delegate with the model named:
    - code to `lls-implementer` (sonnet), passing the worktree path;
    - story to `lls-story-drafter` (fable);
@@ -89,9 +95,52 @@ End the turn.
 
 ## 9. On "merge and push"
 
-1. Merge, and confirm the merge commit is on `origin/main`.
+1. Run the `ci-local` skill (not `ci-local.sh` bare, so its final step
+   runs too) in the pull request's worktree with `git status --short`
+   empty, at the head commit the merge is pinned to with
+   `--match-head-commit`. Exit 0 is the only `ci-local` result that allows
+   a merge, and a pull request touching the image paths below must also
+   prove the images build. Then merge, and confirm the merge commit is on
+   `origin/main`.
+   - Exit 2 (services down, or a wrong tool version): fix the environment
+     per step 2 of `.claude/skills/ci-local/SKILL.md` and rerun. The
+     approved code is unchanged, so the merge goes ahead once it exits 0.
+   - Exit 1 (a step failed): do not merge. The fix is new code. It goes
+     through the review loop (section 6, step 2) and back to the founder
+     as uncommitted work (section 7) before it merges. If the failing
+     step is a test already ticketed as flaky, rerun the `ci-local`
+     skill once and record the rerun in the pull request; a second
+     failure means new code.
+   - Any other code (124, 130, 137, 143, a killed or interrupted run):
+     rerun, and draw no conclusion from it.
+   - `ci-local` cannot prove the Docker images build: it never runs the
+     `images` job, nor the root only `playwright install --with-deps`.
+     A pull request that changes anything the images depend on must prove
+     they build before it merges. Those paths are `Cargo.toml`,
+     `Cargo.lock`, `package.json`, `pnpm-lock.yaml`,
+     `pnpm-workspace.yaml`, `server/`, `apps/web/`,
+     `packages/course-format/`, `courses/`, `deploy/nginx.conf`, the
+     Dockerfiles in `deploy/`, `/.dockerignore`, and the `images` job of
+     `.github/workflows/ci.yml` itself. Until the merge train of LLS-18.2
+     exists, either of these counts, and (a) comes first because the
+     founder has asked for no GitHub CI runs for now:
+     - (a) Build both images on the Colima testdb VM, from the pull
+       request's worktree root with `git status --short` empty, with the
+       context and arguments of the `images` job (context `.`, no build
+       arguments, no push):
+       `docker --context colima-testdb build -f deploy/server.Dockerfile .`
+       and
+       `docker --context colima-testdb build -f deploy/web.Dockerfile .`
+       Both must exit 0.
+     - (b) A started CI run. Once this change is on main, ci.yml runs
+       only when started, so `gh workflow enable ci.yml` is safe. Then
+       `gh workflow run ci.yml --ref <branch>`, and merge only when that
+       run is green.
 2. On a board branch, run
    `backlog task edit <id> -s Done --final-summary "PR #n, landed as <sha>"`.
-3. Merge that board pull request on green CI.
+3. Merge that board pull request once
+   `node .github/scripts/board-check.mjs` passes, run in the pull
+   request's worktree with `git status --short` empty, at the head commit
+   the merge is pinned to with `--match-head-commit` (doc-1 rule 3).
 4. Remove the worktrees and branches.
 5. Update the handover memory.
