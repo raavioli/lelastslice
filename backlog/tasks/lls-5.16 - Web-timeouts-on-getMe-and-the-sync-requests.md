@@ -1,10 +1,10 @@
 ---
 id: LLS-5.16
 title: 'Web: timeouts on getMe and the sync requests'
-status: Done
+status: In Progress
 assignee: []
 created_date: '2026-11-11 06:51'
-updated_date: '2026-11-11 17:44'
+updated_date: '2026-11-11 15:59'
 labels:
   - web
 dependencies: []
