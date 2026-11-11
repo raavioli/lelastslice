@@ -19,8 +19,10 @@ fi
 command -v yq >/dev/null || { echo "pin-check: yq is required and was not found" >&2; exit 2; }
 bad=0
 for f in "${files[@]}"; do
-  # "<line> <value>" for every string uses value in the file, at any depth
-  if ! refs=$(yq '.. | select(tag == "!!map") | select(has("uses")) | .uses | select(tag == "!!str") | (line | tostring) + " " + .' "$f" 2>&1); then
+  # "<line> <value>" for every uses value in the file, at any depth. Aliases
+  # are expanded first, and a value that is not a plain string (a custom or
+  # binary tag) is reported as such, so it fails instead of being skipped.
+  if ! refs=$(yq 'explode(.) | .. | select(tag == "!!map") | select(has("uses")) | .uses | (line | tostring) + " " + (select(tag == "!!str") // ("not-a-plain-string:" + tag))' "$f" 2>&1); then
     echo "pin-check: $f: yq cannot parse this file: $refs" >&2
     bad=$((bad + 1))
     continue

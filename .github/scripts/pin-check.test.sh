@@ -57,6 +57,17 @@ printf 'jobs:\n  a:\n    steps:\n      - {name: x, uses: actions/checkout@%s}\n 
 out=$(bash "$CHECK" "$T/flowok" 2>&1); code=$?
 if [ "$code" = 0 ]; then ok 'a pinned flow mapping, a local one and a comment pass'; else fail "flowok: code $code: $out"; fi
 
+# a uses value that is not a plain string must not be skipped: an alias to an
+# anchored ref, a custom tag, a binary tag (pass 3 review, 2026-11-11)
+mkdir "$T/alias"
+printf 'env: {REF: &u evil/x@v1}\njobs:\n  a:\n    steps:\n      - uses: *u\n' >"$T/alias/ci.yml"
+out=$(bash "$CHECK" "$T/alias" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"evil/x@v1"* ]]; then ok 'a uses: that is an alias to an unpinned ref fails'; else fail "alias: code $code: $out"; fi
+mkdir "$T/tagged"
+printf 'jobs:\n  a:\n    steps:\n      - uses: !foo evil/x@v1\n      - uses: !!binary ZXZpbA==\n' >"$T/tagged/ci.yml"
+out=$(bash "$CHECK" "$T/tagged" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:4"* ]] && [[ "$out" == *"ci.yml:5"* ]]; then ok 'a uses: with a custom or binary tag fails'; else fail "tagged: code $code: $out"; fi
+
 mkdir "$T/quoted"
 printf 'jobs:\n  a:\n    steps:\n      - uses: "actions/checkout@v4"\n' >"$T/quoted/ci.yml"
 out=$(bash "$CHECK" "$T/quoted" 2>&1); code=$?
