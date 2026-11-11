@@ -1,0 +1,39 @@
+---
+id: LLS-22
+title: 'ci-local: one shared Rust build cache, and only the suites a change can affect'
+status: To Do
+assignee: []
+created_date: '2026-11-11 06:51'
+labels:
+  - tooling
+dependencies: []
+priority: high
+type: feature
+ordinal: 40000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Founder choice 2026-11-11, after measuring ci-local. One run is 19 or 20 serial steps, about 548 s on the LLS-18.1 run: e2e 222 s (41%), cargo test 145 s (26%), web unit 71 s (13%), board-check.test.sh 41 s. No CARGO_TARGET_DIR is set, so each worktree compiles Rust from cold and keeps its own target folder: 4.8 to 8.6 GB each, about 30 GB across 5 folders; clippy took 52 s in a fresh worktree against 1 s warm. (1) One shared Rust build cache across worktrees, a shared target dir or sccache. (2) Scope the steps to what a diff can affect, reusing ci-changes.sh from the parked LLS-16 worktree (.claude/worktrees/lls-16-ci-minutes); the merge train full run (LLS-18.2) stays the backstop. Also: .vitest/ is not gitignored, so a stray vitest json reporter file trips the clean tree preflight.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A second worktree runs clippy and cargo test without a cold compile, measured against the 52 s cold baseline
+- [ ] #2 ci-local on a docs or board only change skips the cargo and e2e steps, and a scope map test with controls proves each mapping
+- [ ] #3 Disk used by Rust build folders across worktrees measured before and after
+- [ ] #4 .vitest/ is gitignored
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [ ] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
+- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [ ] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
+- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+<!-- DOD:END -->
