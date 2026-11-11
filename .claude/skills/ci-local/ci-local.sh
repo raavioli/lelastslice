@@ -45,6 +45,7 @@ STEPS=(
   "bash .github/scripts/guard-tests.sh"
   "bash .claude/skills/ci-local/ci-local.test.sh"
   "bash .claude/skills/ci-local/ci-scope.test.sh"
+  "bash .claude/skills/lls-ticket/ff-main.test.sh"
   "bash .claude/skills/lls-learning-log/lane.test.sh"
   "bash .claude/skills/lls-learning-log/counts.test.sh"
   "bash deploy/compose.test.sh"

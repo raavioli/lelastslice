@@ -12,9 +12,10 @@ ends where the founder must act, and goes no further.
 
 ## 1. Read the ticket on main
 
-Fetch and fast forward the main checkout: `git fetch origin`, confirm
-`git branch --show-current` there prints `main`, then
-`git merge --ff-only origin/main` in it. If `ci-local` has warned that
+Fast forward the main checkout with
+`bash .claude/skills/lls-ticket/ff-main.sh` (from any worktree of the
+clone; it fetches, then runs `git merge --ff-only origin/main`, and refuses
+when that checkout is dirty or not on `main`). If `ci-local` has warned that
 the git hooks guarding `main` are not armed or are stale, run
 `bash .githooks/arm.sh` there first. Then run
 `backlog task view $ARGUMENTS --plain`. Stop and tell the founder if the
@@ -33,7 +34,8 @@ Unless it is already In Progress for `@claude`:
    request's worktree with `git status --short` empty, at the head commit
    the merge is pinned to with `--match-head-commit`, merge it (doc-1
    rule 3), confirm the merge is on
-   `origin/main`, and remove the worktree and both branches.
+   `origin/main`, remove the worktree and both branches, then run
+   `bash .claude/skills/lls-ticket/ff-main.sh`.
 
 ## 3. Ready
 
@@ -101,7 +103,9 @@ End the turn.
    `--match-head-commit`. Exit 0 is the only `ci-local` result that allows
    a merge, and a pull request touching the image paths below must also
    prove the images build. Then merge, and confirm the merge commit is on
-   `origin/main`.
+   `origin/main`. End every merge, this one and the board merge in step 3,
+   with `bash .claude/skills/lls-ticket/ff-main.sh`, which fast forwards
+   the main checkout and refuses when it is dirty or not on `main`.
    - Exit 2 (services down, or a wrong tool version): fix the environment
      per step 2 of `.claude/skills/ci-local/SKILL.md` and rerun. The
      approved code is unchanged, so the merge goes ahead once it exits 0.
@@ -141,6 +145,7 @@ End the turn.
 3. Merge that board pull request once
    `node .github/scripts/board-check.mjs` passes, run in the pull
    request's worktree with `git status --short` empty, at the head commit
-   the merge is pinned to with `--match-head-commit` (doc-1 rule 3).
+   the merge is pinned to with `--match-head-commit` (doc-1 rule 3), then
+   run `bash .claude/skills/lls-ticket/ff-main.sh`.
 4. Remove the worktrees and branches.
 5. Update the handover memory.

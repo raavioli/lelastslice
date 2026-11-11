@@ -106,7 +106,7 @@ jobs:
       - run: bash .github/scripts/board-scope.sh
 
   # The repo's own tooling: the git hooks that guard main, the Markdown
-  # commit gate, the local CI runner, the compose file's loopback only port
+  # commit gate, the local CI runner, the main checkout fast forward, the compose file's loopback only port
   # check, and Markdown lint over every tracked file (LLS-15).
   tooling:
     runs-on: [self-hosted, linux, arm64]
@@ -123,6 +123,7 @@ jobs:
       - run: bash .github/scripts/guard-tests.sh
       - run: bash .claude/skills/ci-local/ci-local.test.sh
       - run: bash .claude/skills/ci-local/ci-scope.test.sh
+      - run: bash .claude/skills/lls-ticket/ff-main.test.sh
       - run: bash .claude/skills/lls-learning-log/lane.test.sh
       - run: bash .claude/skills/lls-learning-log/counts.test.sh
       - run: bash deploy/compose.test.sh
