@@ -1,9 +1,10 @@
 ---
 id: LLS-31
 title: 'Web: apply the signed out marks rule from decision-7'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 08:47'
+updated_date: '2026-11-11 16:42'
 labels:
   - web
 dependencies: []
@@ -20,7 +21,7 @@ Held from LLS-5.4 (finding F3): what happens to a mark made while signed out, wi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The rule chosen in decision-7 is implemented test first, with a control, and docs/specs/synced-progress.md states it
+- [x] #1 The rule chosen in decision-7 is implemented test first, with a control, and docs/specs/synced-progress.md states it
 <!-- AC:END -->
 
 ## Definition of Done

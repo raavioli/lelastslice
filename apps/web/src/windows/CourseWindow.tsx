@@ -27,7 +27,7 @@ export function CourseWindow() {
   const notes = useNotes(w.notes)
   const progressStore = useProgressStore()
   const progress = useProgress(progressStore)
-  const { mark, canMark } = useMark()
+  const { mark, canMark, signInPrompt } = useMark()
   // Read the device's saved progress when the window opens; without IndexedDB it simply starts empty.
   useEffect(() => {
     progressStore.load().catch(() => {})
@@ -64,6 +64,9 @@ export function CourseWindow() {
         ))}
       </ul>
       <h4>Roadmap</h4>
+      <p className="win-sub" role="status">
+        {signInPrompt}
+      </p>
       {deskFull && <p className="win-sub">Your desk holds eight folders. Take one off to add another.</p>}
       <ol className="roadmap" aria-label="Roadmap">
         {map.seasons.map((s) => (

@@ -6,9 +6,9 @@ first", on top of the Registrar's Office (`docs/architecture.md`).
 
 ## Goal
 
-A signed in learner's progress follows them across devices. A signed out
-learner keeps working on the device exactly as before, and that local
-progress is merged into the account on sign in.
+A signed in learner's progress follows them across devices. Progress is saved
+only while signed in: a signed out learner who marks something is told to sign
+in, and nothing is kept (decision-7, "Refuse it").
 
 ## Tables built
 
@@ -137,8 +137,8 @@ lost its local cursor can recover from the stored one.
 - Local store: Dexie on IndexedDB (`lls-progress`), as the architecture says:
   a `progress` table keyed by course and episode with a `pending` flag and a
   `rev` counter, and a `meta` table (owner, cursor, one device id per
-  account). Written first, always; the server is never needed to mark
-  progress.
+  account). Written first, always, by a signed in learner; the server is never
+  needed to mark progress.
 - Device ids: one per account on this browser, kept across switches. The
   server ties a device id to the account that first used it (403 for any
   other), so a second account sharing the browser needs its own id; a fresh
@@ -185,12 +185,24 @@ lost its local cursor can recover from the stored one.
   buttons are also off from the start of a sign out until it ends (the learner
   shown as signed out after the clearing, or after the five second wait for it
   ran out, or the logout failed), because a mark made then would stop the
-  clearing. A mark made signed out carries no
-  account and is written as before.
+  clearing.
+- Marks made signed out are refused (decision-7). `mark` needs the signed in
+  account; with none (signed out, even if the device still has an owner left by
+  a failed clear) it writes nothing and throws `SignedOutError`, and the page
+  says "Sign in to save your progress." in a status line (in the Course window
+  and under the mark button on an episode page). The line is always on the
+  page, empty until a mark is refused, and is cleared and set again on each
+  refusal so a screen reader announces it again. A tab whose session went
+  stale (another tab signed out) shows it on its first click too. It is empty
+  again once the learner is signed in. Answers given before the learner
+  notices the prompt are not saved; that cost was accepted. Nothing marked
+  signed out is ever on the device for a later account, so no account can
+  receive another's marks.
 - On sign in as account A:
-  - owner none (progress made before any account, or after an explicit sign
-    out): the rows are claimed by A and pushed, so they merge with whatever
-    A already has;
+  - owner none (a fresh device, or after an explicit sign out): the device
+    becomes A's with a cursor of 0 and A's progress is pulled. Rows found on an
+    ownerless device (left by a version that kept signed out marks) are
+    dropped, not claimed;
   - owner A: normal sync;
   - owner B, another account: B's rows are dropped locally (they live on the
     server) before A's are pulled, so progress never leaks between accounts
@@ -221,13 +233,16 @@ lost its local cursor can recover from the stored one.
   clearing also checks, inside its transaction, that the device still belongs
   to the account that signed out, so a hung sign out that finishes late
   cannot clear the next account. A second sign out while one is running joins
-  it. Work done signed out afterwards has no owner and is claimed by the
-  next sign in. Decided by the founder (2026-11-05): if that last push fails (offline),
-  nothing is cleared. The unpushed marks stay on the device with their
-  account and are pushed at that learner's next sign in there. The trade:
-  until then their dates are visible on that browser to whoever uses it, and
-  if a different account signs in there first, those marks are dropped (see
-  the owner rule above). The client must not clear on merely seeing "signed
+  it. A late `/api/me` answer, including one from a timed out sync, cannot
+  make the device signed in again or adopt the old account: an answer asked
+  for before the sign out is ignored, and a sync that began before it is dead
+  for good (its `alive` check fails after the clearing). Decided by the
+  founder (2026-11-05): if that last push fails (offline), nothing is cleared.
+  The unpushed marks stay on the device with their account and are pushed
+  at that learner's next sign in there. The trade: until then their dates are
+  visible on that browser to whoever uses it, and if a different account
+  signs in there first, those marks are dropped (see the owner rule above).
+  The client must not clear on merely seeing "signed
   out": the page also reports "out" when `/api/me` fails for a moment or the
   30 day session expires, and wiping on those would lose unpushed progress.
 - UI: the Course window shows each episode's three parts (Lecture, Cheat

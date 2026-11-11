@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mergeTimes, type Times } from './merge'
-import { createProgressStore, ProgressDb, StaleSessionError, type ProgressStore } from './store'
+import { createProgressStore, ProgressDb, SignedOutError, StaleSessionError, type ProgressStore } from './store'
 
 let n = 0
 let store: ProgressStore
@@ -35,17 +35,19 @@ describe('marking progress', () => {
   it('records a part with the time, pending, and tells subscribers', async () => {
     let calls = 0
     store.subscribe(() => calls++)
-    await store.mark('math', 'ep1', 'lecture', new Date(T1))
+    await store.adoptUser('u')
+    await store.mark('math', 'ep1', 'lecture', new Date(T1), 'u')
     expect(store.snapshot()['math/ep1']).toEqual({ ...none, lectureDoneAt: T1 })
     expect((await store.pending()).map((r) => `${r.courseSlug}/${r.episodeSlug}`)).toEqual(['math/ep1'])
     expect(calls).toBeGreaterThan(0)
   })
   it('keeps the first time when a part is marked again, and does not turn pending back on', async () => {
-    await store.mark('math', 'ep1', 'handout', new Date(T1))
+    await store.adoptUser('u')
+    await store.mark('math', 'ep1', 'handout', new Date(T1), 'u')
     const [row] = await store.pending()
     await store.confirmPushed([row!])
     expect(await store.pending()).toEqual([])
-    await store.mark('math', 'ep1', 'handout', new Date(T2))
+    await store.mark('math', 'ep1', 'handout', new Date(T2), 'u')
     expect(store.snapshot()['math/ep1']?.handoutSeenAt).toBe(T1)
     expect(await store.pending()).toEqual([])
   })
@@ -56,15 +58,17 @@ describe('marking progress', () => {
     expect(await store.pending()).toEqual([])
     expect(store.snapshot()).toEqual({})
   })
-  it('accepts a mark for the current owner, and with no owner expected', async () => {
+  it('accepts a mark for the current owner', async () => {
     await store.adoptUser('a')
     await store.mark('m', 'e', 'lecture', new Date(T1), 'a')
-    await store.mark('m', 'e', 'deck', new Date(T1))
+    await store.mark('m', 'e', 'deck', new Date(T1), 'a')
     expect(store.snapshot()['m/e']).toEqual({ ...none, lectureDoneAt: T1, deckDoneAt: T1 })
   })
   it('survives a reload: a new store on the same database sees the rows', async () => {
     const db = new ProgressDb('persist')
-    await createProgressStore(db).mark('math', 'ep1', 'deck', new Date(T1))
+    const first = createProgressStore(db)
+    await first.adoptUser('u')
+    await first.mark('math', 'ep1', 'deck', new Date(T1), 'u')
     const again = createProgressStore(new ProgressDb('persist'))
     await again.load()
     expect(again.snapshot()['math/ep1']?.deckDoneAt).toBe(T1)
@@ -78,17 +82,18 @@ describe('local change subscribers', () => {
     store.subscribeLocal(() => local++)
     await store.applyPull('u', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T1 } }], 1)
     expect(local).toBe(0)
-    await store.mark('m', 'e', 'deck', new Date(T1))
+    await store.mark('m', 'e', 'deck', new Date(T1), 'u')
     expect(local).toBe(1)
   })
 })
 
 describe('confirming a push', () => {
   it('clears pending only for rows unchanged since they were pushed', async () => {
-    await store.mark('m', 'a', 'lecture', new Date(T1))
-    await store.mark('m', 'b', 'lecture', new Date(T1))
+    await store.adoptUser('u')
+    await store.mark('m', 'a', 'lecture', new Date(T1), 'u')
+    await store.mark('m', 'b', 'lecture', new Date(T1), 'u')
     const pushed = await store.pending()
-    await store.mark('m', 'b', 'deck', new Date(T2)) // changed while the push was in flight
+    await store.mark('m', 'b', 'deck', new Date(T2), 'u') // changed while the push was in flight
     await store.confirmPushed(pushed)
     expect((await store.pending()).map((r) => r.episodeSlug)).toEqual(['b'])
   })
@@ -103,14 +108,14 @@ describe('applying remote rows', () => {
   })
   it('keeps what only the device has, pending', async () => {
     await store.adoptUser('u')
-    await store.mark('m', 'e', 'deck', new Date(T1))
+    await store.mark('m', 'e', 'deck', new Date(T1), 'u')
     await store.applyPull('u', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T2 } }], 1)
     expect(store.snapshot()['m/e']).toEqual({ ...none, lectureDoneAt: T2, deckDoneAt: T1 })
     expect((await store.pending()).length).toBe(1)
   })
   it('does not move an earlier local time to a later remote one', async () => {
     await store.adoptUser('u')
-    await store.mark('m', 'e', 'lecture', new Date(T1))
+    await store.mark('m', 'e', 'lecture', new Date(T1), 'u')
     await store.applyPull('u', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T2 } }], 1)
     expect(store.snapshot()['m/e']?.lectureDoneAt).toBe(T1)
     expect((await store.pending()).length).toBe(1)
@@ -128,13 +133,6 @@ describe('applying a pulled page for the wrong owner', () => {
 })
 
 describe('adopting a user on sign in', () => {
-  it('claims progress made before any account, and keeps it pending to be pushed', async () => {
-    await store.mark('m', 'e', 'lecture', new Date(T1))
-    expect(await store.adoptUser('user-a')).toBe('claimed')
-    expect(await store.owner()).toBe('user-a')
-    expect(store.snapshot()['m/e']?.lectureDoneAt).toBe(T1)
-    expect((await store.pending()).length).toBe(1)
-  })
   it('does nothing for the same account again', async () => {
     await store.adoptUser('user-a')
     await store.applyPull('user-a', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T1 } }], 7)
@@ -144,7 +142,7 @@ describe('adopting a user on sign in', () => {
   })
   it('drops another account\'s rows and cursor, so progress never leaks between accounts', async () => {
     await store.adoptUser('user-a')
-    await store.mark('m', 'e', 'lecture', new Date(T1))
+    await store.mark('m', 'e', 'lecture', new Date(T1), 'user-a')
     await store.applyPull('user-a', [], 7)
     expect(await store.adoptUser('user-b')).toBe('switched')
     expect(store.snapshot()).toEqual({})
@@ -188,7 +186,7 @@ describe('adopting a user on sign in', () => {
     const p1 = slow.adoptUser('user-b') // reads owner a, then waits
     await new Promise((r) => setTimeout(r, 30))
     const p2 = slow.adoptUser('user-b')
-    const m = slow.mark('m', 'e', 'lecture', new Date(T1))
+    const m = slow.mark('m', 'e', 'lecture', new Date(T1), 'user-b')
     await new Promise((r) => setTimeout(r, 60))
     open()
     await Promise.all([p1, p2, m])
@@ -200,7 +198,7 @@ describe('adopting a user on sign in', () => {
 describe('changes that must belong to the account that asked', () => {
   it('a push confirmation for another owner is refused and leaves the rows pending', async () => {
     await store.adoptUser('user-a')
-    await store.mark('m', 'e', 'lecture', new Date(T1))
+    await store.mark('m', 'e', 'lecture', new Date(T1), 'user-a')
     const rows = await store.pending()
     await expect(store.confirmPushed(rows, 'user-b')).rejects.toBeInstanceOf(StaleSessionError)
     expect((await store.pending()).length).toBe(1)
@@ -238,7 +236,7 @@ describe('signing out', () => {
   })
   it('keeps unpushed rows and the owner rather than lose them', async () => {
     await store.adoptUser('user-a')
-    await store.mark('m', 'e', 'lecture', new Date(T1))
+    await store.mark('m', 'e', 'lecture', new Date(T1), 'user-a')
     expect(await store.clearForSignOut('user-a')).toBe(false)
     expect(store.snapshot()['m/e']?.lectureDoneAt).toBe(T1)
     expect(await store.owner()).toBe('user-a')
@@ -252,12 +250,33 @@ describe('signing out', () => {
     expect(await store.owner()).toBe('user-b')
     expect(await store.cursor()).toBe(4)
   })
-  it('lets work done signed out afterwards be claimed by the next account', async () => {
+  it('refuses a mark made after the sign out, so the next account is handed nothing', async () => {
     await store.adoptUser('user-a')
     await store.clearForSignOut('user-a')
-    await store.mark('m', 'e', 'deck', new Date(T2))
+    await expect(store.mark('m', 'e', 'deck', new Date(T2), 'user-a')).rejects.toBeInstanceOf(StaleSessionError)
+    await expect(store.mark('m', 'e', 'deck', new Date(T2))).rejects.toBeInstanceOf(SignedOutError)
     expect(await store.adoptUser('user-b')).toBe('claimed')
-    expect(store.snapshot()['m/e']?.deckDoneAt).toBe(T2)
-    expect((await store.pending()).length).toBe(1)
+    expect(store.snapshot()).toEqual({})
+    expect(await store.pending()).toEqual([])
+  })
+})
+
+describe('marking while signed out (decision-7: refused)', () => {
+  it.each([['no owner expected', undefined], ['null', null]])('refuses a mark with %s and keeps nothing', async (_name, who) => {
+    await expect(store.mark('m', 'e', 'lecture', new Date(T1), who)).rejects.toBeInstanceOf(SignedOutError)
+    expect(await db.progress.count()).toBe(0)
+    expect(store.snapshot()).toEqual({})
+  })
+  it('refuses it even when the device still has an owner left over from a failed clear', async () => {
+    await store.adoptUser('a')
+    await expect(store.mark('m', 'e', 'lecture', new Date(T1), undefined)).rejects.toBeInstanceOf(SignedOutError)
+    expect(await db.progress.count()).toBe(0)
+  })
+  it('hands the next account no rows that were on an ownerless device', async () => {
+    await db.progress.put({ courseSlug: 'm', episodeSlug: 'e', lectureDoneAt: T1, handoutSeenAt: null, deckDoneAt: null, pending: 1, rev: 1 }) // left by an older version
+    expect(await store.adoptUser('user-a')).toBe('claimed')
+    expect(await db.progress.count()).toBe(0)
+    expect(store.snapshot()).toEqual({})
+    expect(await store.pending()).toEqual([])
   })
 })

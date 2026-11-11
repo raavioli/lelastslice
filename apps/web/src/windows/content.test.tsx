@@ -206,19 +206,17 @@ async function enabled(w: HTMLElement, name: string) {
 describe('recording progress in the Roadmap window', () => {
   const me = { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] }
 
-  it('signed out: marking works locally, shows the date, and survives closing and reopening the window', async () => {
+  it('signed out: a mark is refused, nothing is saved, and the learner is told to sign in', async () => {
     boot(`/course/${LARGE}`)
     const w = await dialog('Roadmap: Large Course')
     const user = userEvent.setup()
+    expect(within(w).getByRole('status')).toBeEmptyDOMElement()
     await user.click(within(w).getByRole('button', { name: 'Mark lecture finished, 1.4' }))
+    await vi.waitFor(() => expect(within(w).getByRole('status')).toHaveTextContent('Sign in to save your progress.'))
     const ep4 = within(w).getByText('1.4: S1 E4').closest('li')!
-    expect(await within(ep4).findByText(/^Finished \d{4}-\d{2}-\d{2}$/)).toBeInTheDocument()
-    expect(within(ep4).queryByRole('button', { name: 'Mark lecture finished, 1.4' })).toBeNull()
-    expect(within(ep4).getByRole('button', { name: 'Mark handout seen, 1.4' })).toBeInTheDocument()
-    await user.click(within(w).getByRole('button', { name: 'Close Roadmap: Large Course' }))
-    await act(() => router.navigate(`/course/${LARGE}`))
-    const again = await dialog('Roadmap: Large Course')
-    expect(await within(within(again).getByText('1.4: S1 E4').closest('li')!).findByText(/^Finished /)).toBeInTheDocument()
+    expect(within(ep4).queryByText(/^Finished /)).toBeNull()
+    expect(within(ep4).getByRole('button', { name: 'Mark lecture finished, 1.4' })).toBeInTheDocument()
+    expect(await new ProgressDb('lls-progress').progress.count()).toBe(0)
     expect(posts.filter((u) => u.startsWith('/api/sync'))).toEqual([])
   })
 
@@ -387,7 +385,10 @@ describe('opening windows from the classroom', () => {
   })
 
   it("the whiteboard moves on to the next lesson once the learner finishes today's", async () => {
-    boot(`/course/${LARGE}`)
+    boot(`/course/${LARGE}`, 1280, (url) => {
+      if (url === '/api/me') return new Response(JSON.stringify({ id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] }), { status: 200 })
+      if (url.startsWith('/api/sync/')) return new Response(null, { status: 503 })
+    })
     const w = await dialog('Roadmap: Large Course')
     const user = userEvent.setup()
     await user.click(await enabled(w, 'Mark lecture finished, 1.1'))

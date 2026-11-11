@@ -2,7 +2,7 @@
 id: decision-7
 title: What happens to progress marked while signed out
 date: '2026-11-11 06:53'
-status: proposed
+status: accepted
 ---
 
 ## Context
@@ -15,7 +15,13 @@ From the LLS-5.4 review, pass 1, pre-existing: a /api/me answer that arrives aft
 
 ## Decision
 
-Open. The founder chooses; the choice is written here and the status set to accepted.
+Refuse it (founder, 2026-11-11). While the learner is signed out, the app
+saves no progress mark and tells the learner to sign in to save progress.
+Nothing marked while signed out is kept on the device for a later account,
+so no account can receive another account's marks on a shared device. The
+cost, accepted: answers given before the learner notices the prompt are not
+saved. The rule covers the late /api/me path too: an answer that arrives
+after a sign out must not make the device signed in again.
 
 ## Consequences
 

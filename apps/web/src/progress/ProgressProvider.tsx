@@ -1,7 +1,7 @@
 // Holds the device's progress store for the app and, while a learner is signed
 // in, keeps it level with the server: on sign in, after a local mark, when the
-// tab regains focus or the network returns, and every minute. Signed out, the
-// store simply works on its own. See docs/specs/synced-progress.md.
+// tab regains focus or the network returns, and every minute. Signed out, no mark
+// is saved (the store refuses it; decision-7). See docs/specs/synced-progress.md.
 //
 // Only an explicit sign out clears the device: AuthContext also says "out"
 // when /api/me fails for a moment or the session expires, and neither may
@@ -21,8 +21,9 @@ const AFTER_MARK_MS = 300
 export type AuthView = { status: 'loading' } | { status: 'out' } | { status: 'in'; userId: string }
 
 /**
- * Whether the device's progress may be shown and added to. Signed out it is
- * local work. Signed in it must first belong to that account: until the
+ * Whether the device's progress may be shown and added to. Signed out there
+ * is nothing to show and a mark is refused by the store, so the buttons stay
+ * usable to show the sign in prompt. Signed in it must first belong to that account: until the
  * store has adopted the signed in user it may still hold another account's
  * rows, and a mark made then would be lost or sent to the wrong account.
  */

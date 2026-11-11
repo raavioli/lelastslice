@@ -47,45 +47,42 @@ test('progress made on one device appears on a second device after signing in as
   await two.context.close()
 })
 
-test('progress made signed out is kept locally, then merged into the account on sign in, both ways', async ({ browser }) => {
+test('marking while signed out saves nothing and asks for a sign in; after signing in a mark is saved and synced', async ({ browser }) => {
   const email = unique()
-  const account = await device(browser)
-  const course = await pickCourse(account.page)
+  const device1 = await device(browser)
+  const course = await pickCourse(device1.page)
 
-  // The account already holds 1.1's lecture, from another device.
-  await signIn(account.page, email)
-  await account.page.goto(course.path)
-  const done = pushed(account.page)
-  await win(account.page, course.title).getByRole('button', { name: 'Mark lecture finished, 1.1' }).click()
-  await done
-
-  // A fresh device, never signed in: it works locally and calls no sync endpoint.
-  const local = await device(browser)
+  // Signed out: the click is refused with a prompt, nothing is shown as done, and no sync endpoint is called.
   const syncCalls: string[] = []
-  local.page.on('request', (r) => {
+  device1.page.on('request', (r) => {
     if (r.url().includes('/api/sync/')) syncCalls.push(r.url())
   })
-  await local.page.goto(course.path)
-  const w = win(local.page, course.title)
+  await device1.page.goto(course.path)
+  const w = win(device1.page, course.title)
   await w.getByRole('button', { name: 'Mark deck done, 1.2' }).click()
-  await expect(w.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
-  await local.page.reload()
-  await expect(win(local.page, course.title).getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
+  await expect(w.getByRole('status')).toHaveText('Sign in to save your progress.')
+  await expect(w.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(0)
+  await device1.page.reload()
+  await expect(win(device1.page, course.title).getByText(/^Done /)).toHaveCount(0)
   expect(syncCalls).toEqual([])
 
-  // Signing in merges: the device now shows the account's 1.1 as well ...
-  await signIn(local.page, email)
-  await local.page.goto(course.path)
-  const merged = win(local.page, course.title)
-  await expect(merged.getByText(/^Finished \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
-  await expect(merged.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
+  // Signed in on the same browser: the mark is saved, pushed, and shows on the account's other device.
+  await signIn(device1.page, email)
+  await device1.page.goto(course.path)
+  const signedIn = win(device1.page, course.title)
+  await expect(signedIn.getByText(/^Done /)).toHaveCount(0) // the refused mark was not kept for this account
+  const done = pushed(device1.page)
+  await signedIn.getByRole('button', { name: 'Mark deck done, 1.2' }).click()
+  await expect(signedIn.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
+  await done
 
-  // ... and the account's other device receives the local deck mark.
-  await account.page.reload()
-  await expect(win(account.page, course.title).getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
+  const device2 = await device(browser)
+  await signIn(device2.page, email)
+  await device2.page.goto(course.path)
+  await expect(win(device2.page, course.title).getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
 
-  await account.context.close()
-  await local.context.close()
+  await device1.context.close()
+  await device2.context.close()
 })
 
 test('two learners share one browser: each syncs under their own device, sign out clears, nothing leaks', async ({ browser }) => {
