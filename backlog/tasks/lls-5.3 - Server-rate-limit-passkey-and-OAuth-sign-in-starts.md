@@ -1,10 +1,10 @@
 ---
 id: LLS-5.3
 title: 'Server: rate limit passkey and OAuth sign in starts'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-10 05:10'
-updated_date: '2026-11-11 06:54'
+updated_date: '2026-11-11 16:31'
 labels:
   - server
 dependencies: []
@@ -22,8 +22,8 @@ Pass 1 finding: POST /api/auth/passkey/login/start (server/src/auth/passkey.rs) 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A test floods each start route and sees it refused past the limit
-- [ ] #2 auth_challenge growth per client is bounded
+- [x] #1 A test floods each start route and sees it refused past the limit
+- [x] #2 auth_challenge growth per client is bounded
 <!-- AC:END -->
 
 ## Definition of Done

@@ -95,12 +95,14 @@ struct IdpState {
     issuer: String,
     grants: Mutex<HashMap<String, Grant>>,
     token_requests: Mutex<Vec<HashMap<String, String>>>,
+    discovery_requests: Mutex<u32>,
 }
 
 #[derive(Clone)]
 struct Idp(Arc<IdpState>);
 
 async fn discovery(State(idp): State<Idp>) -> Json<Value> {
+    *idp.0.discovery_requests.lock().unwrap() += 1;
     let i = &idp.0.issuer;
     Json(json!({
         "issuer": i,
@@ -221,6 +223,9 @@ async fn setup() -> (Harness, Idp) {
 
 /// GET /start and return the authorization request's parameters.
 async fn begin(c: &mut Client, idp: &Idp, provider: &str) -> HashMap<String, String> {
+    // /start only works for a browser that already holds the CSRF cookie, as
+    // one that loaded the registrar page does.
+    c.ensure_csrf().await;
     let r = c.get(&format!("/api/auth/oauth/{provider}/start")).await;
     assert_eq!(
         r.status,
@@ -365,6 +370,7 @@ async fn google_start_sends_state_nonce_and_an_s256_pkce_challenge() {
 async fn only_the_apple_flow_cookie_is_sent_cross_site() {
     let (h, _idp) = setup().await;
     let mut c = h.client();
+    c.ensure_csrf().await;
     let set = c
         .get("/api/auth/oauth/apple/start")
         .await
@@ -655,4 +661,144 @@ async fn each_provider_answers_only_its_own_way() {
         )
         .await;
     assert_eq!(r.status, StatusCode::FORBIDDEN);
+}
+
+/// LLS-5.3: /start is unauthenticated and inserts an `auth_challenge` row each
+/// time, so one client must not be able to flood it. Past the limit it
+/// redirects to the registrar with `error=rate` and inserts nothing, and
+/// another client is unaffected.
+#[tokio::test]
+async fn oauth_start_is_limited_per_client_and_bounds_challenge_rows() {
+    use lelastslice_server::auth::SIGN_IN_STARTS_PER_IP_PER_HOUR;
+    use lelastslice_server::entities::auth_challenge;
+
+    let (h, _idp) = setup().await;
+    let mut flood = h.client_from("198.51.100.9");
+    flood.ensure_csrf().await;
+    let burst = SIGN_IN_STARTS_PER_IP_PER_HOUR.get();
+    let (admitted, refused) = flood
+        .until_refused_with(
+            |_| {
+                Request::get("/api/auth/oauth/google/start")
+                    .body(Body::empty())
+                    .unwrap()
+            },
+            is_rate_refusal,
+            burst,
+            std::time::Duration::from_secs(3600) / burst,
+            std::time::Duration::ZERO,
+        )
+        .await;
+    assert_eq!(refused.status, StatusCode::SEE_OTHER);
+    assert_eq!(refused.location(), "/registrar?error=rate");
+
+    let rows = async |h: &Harness| auth_challenge::Entity::find().count(&h.db.conn).await;
+    assert_eq!(rows(&h).await.unwrap(), admitted.len() as u64);
+    for _ in 0..20 {
+        assert!(is_rate_refusal(
+            &flood.get("/api/auth/oauth/google/start").await
+        ));
+    }
+    assert_eq!(rows(&h).await.unwrap(), admitted.len() as u64);
+
+    // Apple's start shares the OAuth budget; passkey login has its own, so
+    // it still answers; and another client address is unaffected.
+    assert!(is_rate_refusal(
+        &flood.get("/api/auth/oauth/apple/start").await
+    ));
+    let r = flood
+        .post_json("/api/auth/passkey/login/start", json!({}))
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+    let mut other = h.client_from("198.51.100.10");
+    other.ensure_csrf().await;
+    assert_eq!(
+        other.get("/api/auth/oauth/google/start").await.status,
+        StatusCode::SEE_OTHER
+    );
+}
+
+fn is_rate_refusal(r: &common::Resp) -> bool {
+    r.status == StatusCode::SEE_OTHER && r.location() == "/registrar?error=rate"
+}
+
+/// The other direction: a client that has used up its passkey starts can
+/// still start an OAuth sign in.
+#[tokio::test]
+async fn exhausting_passkey_starts_leaves_oauth_start_working() {
+    use lelastslice_server::auth::SIGN_IN_STARTS_PER_IP_PER_HOUR;
+
+    let (h, idp) = setup().await;
+    let mut c = h.client_from("198.51.100.11");
+    let mut last = StatusCode::OK;
+    for _ in 0..=SIGN_IN_STARTS_PER_IP_PER_HOUR.get() {
+        last = c
+            .post_json("/api/auth/passkey/login/start", json!({}))
+            .await
+            .status;
+    }
+    assert_eq!(last, StatusCode::TOO_MANY_REQUESTS);
+    begin(&mut c, &idp, "google").await;
+}
+
+/// LLS-5.3 review: /start is a GET, so the CSRF guard lets a cross site
+/// `<img>` through, and it carries no `lls_csrf` cookie (SameSite=Lax keeps
+/// it off subresource requests). Such a request must spend no budget and
+/// insert no challenge, or any web page could use up a shared address's
+/// starts.
+#[tokio::test]
+async fn cookieless_oauth_starts_spend_no_budget_and_insert_no_challenge() {
+    use lelastslice_server::auth::SIGN_IN_STARTS_PER_IP_PER_HOUR;
+    use lelastslice_server::entities::auth_challenge;
+
+    let (h, idp) = setup().await;
+    let ip = "198.51.100.12";
+    // Each request is a fresh browser: an image tag keeps no cookie.
+    for _ in 0..(SIGN_IN_STARTS_PER_IP_PER_HOUR.get() + 10) {
+        let r = h.client_from(ip).get("/api/auth/oauth/google/start").await;
+        assert_eq!(r.status, StatusCode::SEE_OTHER);
+        assert_eq!(r.location(), "/registrar");
+        assert!(r.set_cookie("lls_oauth").is_none());
+    }
+    assert_eq!(
+        auth_challenge::Entity::find()
+            .count(&h.db.conn)
+            .await
+            .unwrap(),
+        0
+    );
+    // The budget is untouched: passkey and OAuth starts still work.
+    let mut c = h.client_from(ip);
+    let r = c
+        .post_json("/api/auth/passkey/login/start", json!({}))
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+    begin(&mut c, &idp, "apple").await;
+}
+
+/// LLS-5.3 review: a start over its limit must be refused before the
+/// provider's metadata is fetched, or a flood makes the server call out.
+#[tokio::test]
+async fn an_over_limit_oauth_start_fetches_no_provider_metadata() {
+    use lelastslice_server::auth::SIGN_IN_STARTS_PER_IP_PER_HOUR;
+
+    let (h, idp) = setup().await;
+    let mut c = h.client_from("198.51.100.13");
+    c.ensure_csrf().await;
+    // Google's metadata is fetched once and cached; Apple's is not fetched
+    // yet. Both providers share the stub's discovery route.
+    for _ in 0..SIGN_IN_STARTS_PER_IP_PER_HOUR.get() {
+        assert_eq!(
+            c.get("/api/auth/oauth/google/start").await.status,
+            StatusCode::SEE_OTHER
+        );
+    }
+    let before = *idp.0.discovery_requests.lock().unwrap();
+    assert_eq!(before, 1, "google's metadata is cached after one fetch");
+    assert!(is_rate_refusal(&c.get("/api/auth/oauth/apple/start").await));
+    assert_eq!(
+        *idp.0.discovery_requests.lock().unwrap(),
+        before,
+        "a refused start fetched metadata"
+    );
 }

@@ -379,7 +379,28 @@ impl Client {
     /// by a few milliseconds across a refill boundary.
     pub(crate) async fn until_limited_with(
         &mut self,
+        next: impl FnMut(usize) -> Request<Body>,
+        burst: u32,
+        refill: std::time::Duration,
+        pause: std::time::Duration,
+    ) -> (Vec<StatusCode>, Resp) {
+        self.until_refused_with(
+            next,
+            |r| r.status == StatusCode::TOO_MANY_REQUESTS,
+            burst,
+            refill,
+            pause,
+        )
+        .await
+    }
+
+    /// [`Client::until_limited_with`] for a route that refuses some other
+    /// way than 429 (OAuth start redirects): `refused` says which response
+    /// is the refusal.
+    pub(crate) async fn until_refused_with(
+        &mut self,
         mut next: impl FnMut(usize) -> Request<Body>,
+        refused: impl Fn(&Resp) -> bool,
         burst: u32,
         refill: std::time::Duration,
         pause: std::time::Duration,
@@ -394,7 +415,7 @@ impl Client {
                 usize::try_from((started.elapsed() + CLOCK_SKEW).as_nanos() / refill.as_nanos())
                     .unwrap_or(usize::MAX);
             let most = burst as usize + refilled;
-            if r.status == StatusCode::TOO_MANY_REQUESTS {
+            if refused(&r) {
                 assert!(
                     admitted.len() >= burst as usize,
                     "limited after only {} of the burst of {burst}",

@@ -15,6 +15,7 @@
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
+use axum::http::request::Parts;
 use axum::response::{IntoResponse as _, Response};
 use axum_extra::extract::cookie::{Cookie, CookieJar};
 use base64::Engine as _;
@@ -223,7 +224,14 @@ pub(crate) async fn register_finish(
 
 /// POST /api/auth/passkey/login/start: request options for a discoverable
 /// credential.
-pub(crate) async fn login_start(State(s): State<AuthState>, jar: CookieJar) -> Response {
+pub(crate) async fn login_start(
+    State(s): State<AuthState>,
+    parts: Parts,
+    jar: CookieJar,
+) -> Response {
+    if !s.auth.allow_passkey_start(&parts) {
+        return error(StatusCode::TOO_MANY_REQUESTS, "rate_limited");
+    }
     let (options, state) = match s.auth.0.webauthn.start_discoverable_authentication() {
         Ok(v) => v,
         Err(e) => return internal(e),

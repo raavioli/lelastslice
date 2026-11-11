@@ -28,8 +28,9 @@ export async function loginWithPasskey(): Promise<void> {
 }
 
 /** Why a ceremony failed, for a friendly message. */
-export function passkeyFailure(e: unknown): 'cancelled' | 'unsupported' | 'failed' {
+export function passkeyFailure(e: unknown): 'cancelled' | 'unsupported' | 'rate' | 'failed' {
   if (e instanceof Error) {
+    if (/failed with status 429$/.test(e.message)) return 'rate'
     if (e.name === 'NotAllowedError' || e.name === 'AbortError') return 'cancelled'
     if (/not supported/i.test(e.message)) return 'unsupported'
   }
