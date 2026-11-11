@@ -42,7 +42,7 @@ async function answer(res: Response, what: string, userId: string): Promise<unkn
  *
  * Identity is proved before the store is touched: `/api/me` must say the
  * cookie belongs to `userId`, else nothing at all happens (a tab that went
- * stale must not adopt, claim or wipe rows on the strength of old state).
+ * stale must not adopt or wipe rows on the strength of old state).
  * After that every request carries `expectUser`, every answer is checked, and
  * what is confirmed or applied is checked against the store's owner in the
  * same transaction that writes it.
@@ -53,7 +53,7 @@ async function answer(res: Response, what: string, userId: string): Promise<unkn
 export async function syncForUser(store: ProgressStore, userId: string, post: Post = defaultPost, opts: { pageSize?: number; whoami?: WhoAmI; alive?: () => boolean } = {}): Promise<void> {
   const me = await (opts.whoami ?? getMe)()
   if (!me || me.id !== userId) throw new StaleSessionError('the cookie does not belong to the expected account')
-  // Asked before a sign out and answered after it: adopting now would claim the cleared device for the old account.
+  // Asked before a sign out and answered after it: adopting now would hand the cleared device back to the old account.
   if (opts.alive && !opts.alive()) throw new Error('sync abandoned: its owner has gone away')
   // A run still going after its owner (the provider) is gone must not send anything: its request would land on whatever replaced it.
   const send: Post = (path, body) => {

@@ -358,8 +358,9 @@ episode's lecture page, such as
   `PATH` and `SITE_ORIGIN`; Vite only `API_TARGET`, `HOME`, `PATH` and
   `TMPDIR`. So no setting in the shell reaches them: sign in by email (no
   `SMTP_HOST`), Google and Apple stay off, and so does the fake payment
-  provider. Sign in by passkey stays on, for `localhost`, and progress is
-  kept on the device as for any signed out learner.
+  provider. Sign in by passkey stays on, for `localhost`, and a mark made
+  signed out is refused with a prompt to sign in, so sign in first to save
+  progress.
 - The page address is `localhost` rather than `127.0.0.1`, because the
   passkey library refuses an IP address as the site.
 - The folder defaults to the `courses` folder of the checkout the script

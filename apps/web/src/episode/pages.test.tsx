@@ -33,7 +33,7 @@ let router: ReturnType<typeof createMemoryRouter>
 let requests: string[]
 
 /** The app at `path`, with the real episodes served as the server serves them; `edit` changes one before it is served. */
-function boot(path: string, o: { edit?: (e: EpisodeContent) => void; status?: number } = {}) {
+function boot(path: string, o: { edit?: (e: EpisodeContent) => void; status?: number; signedIn?: boolean } = {}) {
   requests = []
   vi.stubGlobal(
     'fetch',
@@ -49,6 +49,9 @@ function boot(path: string, o: { edit?: (e: EpisodeContent) => void; status?: nu
         o.edit?.(copy)
         return new Response(JSON.stringify(copy), { status: 200 })
       }
+      // Signed in, with every sync answered 503, so a mark stays pending on the device.
+      if (o.signedIn && url === '/api/me') return new Response(JSON.stringify({ id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] }), { status: 200 })
+      if (o.signedIn && url.startsWith('/api/sync/')) return new Response(null, { status: 503 })
       return new Response(JSON.stringify({ error: 'signed_out' }), { status: 401 })
     }),
   )
@@ -309,7 +312,7 @@ describe('marking a part done', () => {
     ['deck', 'Mark deck done', 'Deck done on', 'deckDoneAt'],
   ] as const)('the %s page records it in the synced progress store and says when', async (part, button, done, field) => {
     const user = userEvent.setup()
-    boot(`${LOGS}/${part}`)
+    boot(`${LOGS}/${part}`, { signedIn: true })
     await title()
     const b = await screen.findByRole('button', { name: button })
     await vi.waitFor(() => expect(b).toBeEnabled())

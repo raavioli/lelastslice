@@ -99,6 +99,11 @@ class FakeServer {
 let n = 0
 /** Sync as `u`, with the cookie belonging to `as` (default: `u`). */
 const sync = (s: ReturnType<typeof createProgressStore>, u: string, as: string | null = u, o: { pageSize?: number } = {}) => syncForUser(s, u, server.as(as), { whoami: server.whoami(as), ...o })
+/** A mark made by the signed in account `u`: the device is adopted by it first, as a sign in does. */
+const markAs = async (s: ReturnType<typeof createProgressStore>, u: string, course: string, episode: string, part: 'lecture' | 'handout' | 'deck', at: Date) => {
+  await s.adoptUser(u)
+  await s.mark(course, episode, part, at, u)
+}
 const device = () => createProgressStore(new ProgressDb(`sync-${n++}`))
 const T1 = '2026-11-05T10:00:00.000Z'
 const T2 = '2026-11-06T10:00:00.000Z'
@@ -111,7 +116,7 @@ const paths = () => server.calls.map((c) => c.path)
 describe('syncing a device', () => {
   it('pushes pending rows with the account\'s device id, confirms them, then pulls and stores the cursor', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     await sync(a, 'u1')
     const push = server.calls.find((c) => c.path === '/api/sync/push')!
     expect(push.body.deviceId).toBe(await a.deviceId('u1'))
@@ -124,7 +129,7 @@ describe('syncing a device', () => {
 
   it('sends no request once its owner has gone away, even for a run already under way', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     let alive = true
     server.hook = async () => {} // no request may reach the server after the owner is gone
     const run = syncForUser(a, 'u1', server.as('u1'), { whoami: async () => ((alive = false), { id: 'u1' }), alive: () => alive })
@@ -177,22 +182,22 @@ describe('syncing a device', () => {
   it('shows progress made on one device on another signed in as the same user', async () => {
     const a = device()
     const b = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
-    await a.mark('math', 'ep1', 'deck', new Date(T2))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'deck', new Date(T2))
     await sync(a, 'u1')
     await sync(b, 'u1')
     expect(b.snapshot()['math/ep1']).toEqual({ lectureDoneAt: T1, handoutSeenAt: null, deckDoneAt: T2 })
     expect(await b.pending()).toEqual([])
   })
 
-  it('merges local progress into the account on sign in, both ways', async () => {
+  it('merges a device\'s unpushed marks with the account\'s rows on sync, both ways', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     await sync(a, 'u1')
 
-    const b = device() // used signed out before it ever met the account
-    await b.mark('math', 'ep1', 'handout', new Date(T2))
-    await b.mark('math', 'ep2', 'deck', new Date(T2))
+    const b = device() // a second device of the account, with its own unpushed marks
+    await markAs(b, 'u1', 'math', 'ep1', 'handout', new Date(T2))
+    await markAs(b, 'u1', 'math', 'ep2', 'deck', new Date(T2))
     await sync(b, 'u1')
     const merged = { lectureDoneAt: T1, handoutSeenAt: T2, deckDoneAt: null }
     expect(b.snapshot()['math/ep1']).toEqual(merged)
@@ -206,12 +211,12 @@ describe('syncing a device', () => {
 
   it('lets a second account on the same browser sync, with its own device id, and keeps both accounts\' data apart', async () => {
     const shared = device()
-    await shared.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(shared, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     await sync(shared, 'u1')
 
     await sync(shared, 'u2') // switched: u1's rows dropped locally
     expect(shared.snapshot()).toEqual({})
-    await shared.mark('math', 'ep2', 'deck', new Date(T2))
+    await markAs(shared, 'u2', 'math', 'ep2', 'deck', new Date(T2))
     await sync(shared, 'u2')
     expect(await shared.pending()).toEqual([])
     expect(server.rowsOf('u2').get('math/ep2')?.deckDoneAt).toBe(T2)
@@ -228,9 +233,9 @@ describe('syncing a device', () => {
 
   it('does not push a previous account\'s progress to the next one', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     await sync(a, 'u1')
-    await a.mark('math', 'ep2', 'lecture', new Date(T1)) // pending, never pushed
+    await markAs(a, 'u1', 'math', 'ep2', 'lecture', new Date(T1)) // pending, never pushed
     server.calls.length = 0
     await sync(a, 'u2')
     expect(paths()).toEqual(['/api/sync/pull'])
@@ -258,7 +263,7 @@ describe('syncing a device', () => {
 describe('when the push fails', () => {
   it('still pulls, keeps the rows pending and reports the failure; a retry finishes the job', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     server.logOf('u1').push({ seq: 1, entity: 'episode_progress', key: { courseSlug: 'math', episodeSlug: 'ep9' }, op: 'upsert', row: { ...blank, deckDoneAt: T1 }, at: 'x' })
     server.failNext = { status: 500, path: '/api/sync/push' }
     await expect(sync(a, 'u1')).rejects.toThrow(/500/)
@@ -273,7 +278,7 @@ describe('when the push fails', () => {
   it('drops a row the server names in a 400, logs it, and does not retry it forever', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     server.failNext = { status: 400, path: '/api/sync/push', body: { error: 'invalid', index: 0 } }
     await sync(a, 'u1') // does not throw
     expect(err).toHaveBeenCalled()
@@ -284,7 +289,7 @@ describe('when the push fails', () => {
 
   it('treats a 429 as temporary: the rows stay pending', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     server.failNext = { status: 429, path: '/api/sync/push' }
     await expect(sync(a, 'u1')).rejects.toThrow(/429/)
     expect((await a.pending()).length).toBe(1)
@@ -294,7 +299,7 @@ describe('when the push fails', () => {
 describe('when the cookie is not the user the client thinks', () => {
   it('stops on a 409 before anything is applied or confirmed', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     // /api/me said u1, then the cookie changed before the push (a tab switch in between)
     await expect(syncForUser(a, 'u1', server.as('u2'), { whoami: server.whoami('u1') })).rejects.toBeInstanceOf(StaleSessionError)
     expect((await a.pending()).length).toBe(1)
@@ -306,7 +311,7 @@ describe('when the cookie is not the user the client thinks', () => {
     server.lie = 'u2'
     server.logOf('u2').push({ seq: 1, entity: 'episode_progress', key: { courseSlug: 'math', episodeSlug: 'ep9' }, op: 'upsert', row: { ...blank, deckDoneAt: T1 }, at: 'x' })
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     await expect(sync(a, 'u1')).rejects.toBeInstanceOf(StaleSessionError)
     expect((await a.pending()).length).toBe(1) // not confirmed
     expect(a.snapshot()['math/ep9']).toBeUndefined() // nothing from the other account
@@ -315,7 +320,7 @@ describe('when the cookie is not the user the client thinks', () => {
 
   it('stops on a 401: the session is gone', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     await expect(syncForUser(a, 'u1', server.as(null), { whoami: server.whoami('u1') })).rejects.toBeInstanceOf(StaleSessionError)
     expect((await a.pending()).length).toBe(1)
   })
@@ -342,16 +347,15 @@ describe('proving who is signed in before touching the store', () => {
   it('a stale tab that thinks A is signed in cannot wipe B\'s unpushed rows (the cookie is B\'s)', async () => {
     const [tabB, tabA] = twoTabs()
     await tabB.adoptUser('u2')
-    await tabB.mark('math', 'ep1', 'lecture', new Date(T1)) // B's, unpushed
+    await markAs(tabB, 'u2', 'math', 'ep1', 'lecture', new Date(T1)) // B's, unpushed
     await expect(sync(tabA, 'u1', 'u2')).rejects.toBeInstanceOf(StaleSessionError)
     expect(await tabB.owner()).toBe('u2')
     expect((await tabB.pending()).map((r) => r.episodeSlug)).toEqual(['ep1'])
     expect(server.calls).toEqual([]) // nothing was even sent
   })
 
-  it('a stale tab cannot claim signed out marks for A when the cookie is B\'s', async () => {
+  it('a stale tab cannot adopt an ownerless device for A when the cookie is B\'s', async () => {
     const [tabA] = twoTabs()
-    await tabA.mark('math', 'ep1', 'lecture', new Date(T1)) // signed out, no owner
     await expect(sync(tabA, 'u1', 'u2')).rejects.toBeInstanceOf(StaleSessionError)
     expect(await tabA.owner()).toBeNull()
   })
@@ -359,7 +363,7 @@ describe('proving who is signed in before touching the store', () => {
   it('offline, it changes nothing either, and the failure is the network\'s, not a stale session', async () => {
     const [tabB, tabA] = twoTabs()
     await tabB.adoptUser('u2')
-    await tabB.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(tabB, 'u2', 'math', 'ep1', 'lecture', new Date(T1))
     const offline = async () => {
       throw new TypeError('Failed to fetch')
     }
@@ -371,9 +375,10 @@ describe('proving who is signed in before touching the store', () => {
 
   it('a signed out cookie (401 from /api/me) is a stale session and changes nothing', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     await expect(sync(a, 'u1', null)).rejects.toBeInstanceOf(StaleSessionError)
-    expect(await a.owner()).toBeNull()
+    expect(await a.owner()).toBe('u1')
+    expect((await a.pending()).length).toBe(1)
   })
 })
 
@@ -392,7 +397,7 @@ describe('a sync in flight when the device is signed out or changes hands', () =
 
   it('a push confirmed after the owner changed leaves the new owner\'s rows pending', async () => {
     const a = device()
-    await a.mark('math', 'ep1', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'ep1', 'lecture', new Date(T1))
     server.hook = async (path) => {
       if (path === '/api/sync/push') await a.adoptUser('u2') // switched under the push
     }
@@ -413,7 +418,7 @@ describe('a sync in flight when the device is signed out or changes hands', () =
 describe('episodes the server skips', () => {
   it('count as accepted: the row stops being pending and is never resent', async () => {
     const a = device()
-    await a.mark('math', 'gone', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'math', 'gone', 'lecture', new Date(T1))
     server.skipAll = true
     await sync(a, 'u1')
     expect(await a.pending()).toEqual([])
@@ -428,7 +433,7 @@ describe('a refused batch', () => {
   it('drops only the row the server names, and pushes the rest at once', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     const a = device()
-    for (const e of ['ep1', 'ep2', 'ep3', 'ep4', 'ep5']) await a.mark('math', e, 'lecture', new Date(T1))
+    for (const e of ['ep1', 'ep2', 'ep3', 'ep4', 'ep5']) await markAs(a, 'u1', 'math', e, 'lecture', new Date(T1))
     server.rejectEpisode = 'ep4'
     await sync(a, 'u1')
     expect([...server.rowsOf('u1').keys()].sort()).toEqual(['math/ep1', 'math/ep2', 'math/ep3', 'math/ep5'])
@@ -441,7 +446,7 @@ describe('a refused batch', () => {
 
   it('a 400 that names no row is a fault of the whole request: one request, every row stays pending', async () => {
     const a = device()
-    for (const e of ['ep1', 'ep2', 'ep3']) await a.mark('math', e, 'lecture', new Date(T1))
+    for (const e of ['ep1', 'ep2', 'ep3']) await markAs(a, 'u1', 'math', e, 'lecture', new Date(T1))
     server.refuseAll = {}
     await expect(sync(a, 'u1')).rejects.toThrow(/400/)
     expect(paths().filter((p) => p === '/api/sync/push')).toHaveLength(1)
@@ -451,7 +456,7 @@ describe('a refused batch', () => {
   it('caps how many rows one sync may drop; past it the rest stay pending', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     const a = device()
-    for (let i = 0; i < 60; i++) await a.mark('math', `ep${i}`, 'lecture', new Date(T1))
+    for (let i = 0; i < 60; i++) await markAs(a, 'u1', 'math', `ep${i}`, 'lecture', new Date(T1))
     server.refuseAll = { index: 0 } // a server that names a row on every request
     await expect(sync(a, 'u1')).rejects.toThrow(/400/)
     const pushes = paths().filter((p) => p === '/api/sync/push').length
@@ -551,7 +556,7 @@ describe('the default transport', () => {
     const fetchMock = vi.fn(async (url: string) => url === '/api/me' ? Response.json({ id: 'u1', email: 'a@example.com', displayName: null, roles: [], identities: [] }) : Response.json(url.endsWith('push') ? { userId: 'u1', applied: 1, skipped: 0, lastSeq: 1 } : { userId: 'u1', changes: [], lastSeq: 0, more: false }))
     vi.stubGlobal('fetch', fetchMock)
     const a = device()
-    await a.mark('m', 'e', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'm', 'e', 'lecture', new Date(T1))
     await syncForUser(a, 'u1')
     expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(['/api/me', '/api/sync/push', '/api/sync/pull'])
     for (const [, init] of (fetchMock.mock.calls as unknown as [string, RequestInit][]).slice(1)) {
@@ -589,7 +594,7 @@ describe('a sync whose request hangs', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const a = device()
-    await a.mark('m', 'e', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'm', 'e', 'lecture', new Date(T1))
     const errors: unknown[] = []
     const runner = createSyncRunner((u) => syncForUser(a, u), (e) => errors.push(e))
     return { fetchMock, errors, runner, a }
@@ -639,7 +644,7 @@ describe('a sync whose answer stalls part way', () => {
   async function runWith(fetchMock: ReturnType<typeof vi.fn>, sent: string) {
     vi.stubGlobal('fetch', fetchMock)
     const a = device()
-    await a.mark('m', 'e', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'm', 'e', 'lecture', new Date(T1))
     const errors: unknown[] = []
     const runner = createSyncRunner((u) => syncForUser(a, u), (e) => errors.push(e))
     const first = runner.request('u1')
@@ -678,7 +683,7 @@ describe('a sync whose answer stalls part way', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const a = device()
-    await a.mark('m', 'e', 'lecture', new Date(T1))
+    await markAs(a, 'u1', 'm', 'e', 'lecture', new Date(T1))
     const errors: unknown[] = []
     const runner = createSyncRunner((u) => syncForUser(a, u), (e) => errors.push(e))
     const first = runner.request('u1')

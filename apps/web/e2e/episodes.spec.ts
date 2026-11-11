@@ -228,13 +228,17 @@ test('with the Episode window minimised, print is not narrowed to it (negative c
 
 test('the practice check of 1.1 marks an answer at once, and the lecture is marked finished', async ({ page, errors }) => {
   void errors
+  // Progress is saved only while signed in (decision-7), and this test is about the practice check, so the learner is signed in.
+  await page.route('**/api/me', (route) => route.fulfill({ json: { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] } }))
   await open(page, '1.1', 'lecture')
   const check = page.getByRole('region', { name: 'Practice check' })
   const box = check.getByRole('textbox', { name: 'ln(0.5) + ln(0.2) is the natural log of which number?' })
   await box.fill('0.1')
   await box.press('Enter')
   await expect(check.getByRole('status').first()).toHaveText('Right.')
-  await page.getByRole('button', { name: 'Mark lecture finished' }).click()
+  const mark = page.getByRole('button', { name: 'Mark lecture finished' })
+  await expect(mark).toBeEnabled() // enabled once the device belongs to the signed in account
+  await mark.click()
   await expect(page.getByText(/^Lecture finished on \d{4}-\d\d-\d\d$/)).toBeFocused()
 })
 

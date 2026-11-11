@@ -16,11 +16,13 @@ function Grab() {
 }
 const me = { id: 'u1', email: 'a@example.com', displayName: 'A', roles: ['learner'], identities: [] }
 let meCalls: number
+let meSignedOut: boolean
 let logout: () => Response | Promise<Response>
 
 beforeEach(async () => {
   await Dexie.delete('lls-progress')
   meCalls = 0
+  meSignedOut = false
   logout = () => new Response(null, { status: 204 })
   document.cookie = 'lls_csrf=tok; path=/'
   vi.stubGlobal(
@@ -29,6 +31,7 @@ beforeEach(async () => {
       if (url === '/api/auth/logout') return logout()
       if (url === '/api/me') {
         meCalls++
+        if (meSignedOut) return new Response('{"error":"signed_out"}', { status: 401 })
         return new Response(JSON.stringify(me), { status: 200 })
       }
       return new Response('{}', { status: 404 })
@@ -77,6 +80,14 @@ describe('MarkPart, signed in', () => {
     await waitFor(() => expect(meCalls).toBeGreaterThan(before))
     expect(await rows()).toEqual([])
   })
+
+  it('tells the learner to sign in on the first click after another tab signed out', async () => {
+    const button = await mount()
+    meSignedOut = true // the other tab signed out: the cookie is gone
+    await userEvent.click(button)
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Sign in to save your progress.'))
+    expect(await rows()).toEqual([])
+  })
 })
 
 describe('MarkPart during a sign out', () => {
@@ -97,5 +108,59 @@ describe('MarkPart during a sign out', () => {
     })
     expect(auth.state.status).toBe('in')
     expect(button).toBeEnabled()
+  })
+})
+
+describe('MarkPart, signed out (decision-7: refused)', () => {
+  const signedOut = async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"signed_out"}', { status: 401 })))
+    render(
+      <AuthProvider>
+        <Grab />
+        <MarkPart course="c" episode="e" part="lecture" />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(auth.state.status).toBe('out'))
+  }
+  const SAY = 'Sign in to save your progress.'
+
+  it('saves nothing, keeps nothing on the device and tells the learner to sign in', async () => {
+    await signedOut()
+    const button = screen.getByRole('button', { name: 'Mark lecture finished' })
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    await userEvent.click(button)
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(SAY))
+    expect(await rows()).toEqual([])
+    expect(screen.getByRole('button', { name: 'Mark lecture finished' })).toBeInTheDocument()
+  })
+
+  it('has its status line in the page before any click, and says it again on a second refused click', async () => {
+    await signedOut()
+    const line = screen.getByRole('status')
+    const seen: string[] = []
+    new MutationObserver(() => seen.push(line.textContent ?? '')).observe(line, { childList: true, characterData: true, subtree: true })
+    const button = screen.getByRole('button', { name: 'Mark lecture finished' })
+    await userEvent.click(button)
+    await waitFor(() => expect(seen).toEqual([SAY]))
+    await userEvent.click(button)
+    await waitFor(() => expect(seen).toEqual([SAY, '', SAY])) // cleared and set again, so a screen reader announces it again
+    expect(screen.getByRole('status')).toBe(line)
+  })
+
+  it('stops showing the prompt once the learner is signed in', async () => {
+    await signedOut()
+    await userEvent.click(screen.getByRole('button', { name: 'Mark lecture finished' }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(SAY))
+    await ownDevice('u1')
+    act(() => auth.signIn(me))
+    await waitFor(() => expect(auth.state.status).toBe('in'))
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('does not tell a signed in learner to sign in', async () => {
+    await ownDevice('u1')
+    await userEvent.click(await mount())
+    await waitFor(async () => expect(await rows()).toHaveLength(1))
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 })

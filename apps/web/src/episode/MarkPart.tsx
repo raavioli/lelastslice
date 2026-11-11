@@ -11,7 +11,7 @@ import { useMark } from '../progress/useMark'
 export function MarkPart({ course, episode, part }: { course: string; episode: string; part: Part }) {
   const store = useProgressStore()
   const progress = useProgress(store)
-  const { mark, canMark } = useMark()
+  const { mark, canMark, signInPrompt } = useMark()
   // Read the device's saved progress; without IndexedDB it simply starts empty.
   useEffect(() => {
     store.load().catch(() => {})
@@ -47,6 +47,7 @@ export function MarkPart({ course, episode, part }: { course: string; episode: s
           {info.mark}
         </Button>
       )}
+      <p role="status">{at ? '' : signInPrompt}</p>
     </div>
   )
 }

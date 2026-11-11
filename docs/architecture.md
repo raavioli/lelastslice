@@ -93,10 +93,10 @@ fresh model given only the lectures cannot answer it.
   written to Dexie first and pushed to `POST /api/sync/push`, then the device
   pulls the learner's change log from `POST /api/sync/pull`. Per field the
   earliest time wins, so devices agree in any order. A signed out learner
-  keeps working locally; signing in claims that progress for the account, and
-  an explicit sign out pushes once more and, once the logout has succeeded,
-  clears the device (offline, unpushed marks stay until that learner signs in
-  there again).
+  cannot save progress: the app tells them to sign in and keeps nothing
+  (decision-7), and an explicit sign out pushes once more and, once the
+  logout has succeeded, clears the device (offline, unpushed marks stay until
+  that learner signs in there again).
 
 ## Canvas and editor: open decision
 

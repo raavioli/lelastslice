@@ -30,6 +30,13 @@ export class StaleSessionError extends Error {
   }
 }
 
+/** A mark made with nobody signed in: refused, nothing is kept (decision-7). */
+export class SignedOutError extends Error {
+  constructor() {
+    super('Sign in to save progress')
+  }
+}
+
 export type Snapshot = Readonly<Record<string, Times>>
 export type Adopted = 'claimed' | 'same' | 'switched'
 
@@ -94,13 +101,15 @@ export function createProgressStore(db: ProgressDb = new ProgressDb(), hooks: St
 
     /**
      * Record that `part` of an episode happened at `at`; the first time stays.
-     * With `expectOwner` (a string), refused in the same transaction unless the
-     * device still belongs to that account; signed out callers pass nothing.
+     * Needs the signed in account in `expectOwner`: with none, nothing is kept
+     * (SignedOutError); otherwise refused in the same transaction unless the
+     * device still belongs to that account.
      */
     async mark(course: string, episode: string, part: Part, at: Date = new Date(), expectOwner?: string | null) {
+      if (typeof expectOwner !== 'string') throw new SignedOutError()
       const time = normTime(at.toISOString())!
       await db.transaction('rw', db.progress, db.meta, async () => {
-        if (typeof expectOwner === 'string') await checkOwner(expectOwner)
+        await checkOwner(expectOwner)
         const cur = await db.progress.get([course, episode])
         const before: Times = cur ? timesFrom(cur) : { lectureDoneAt: null, handoutSeenAt: null, deckDoneAt: null }
         const merged = mergeTimes(before, { ...{ lectureDoneAt: null, handoutSeenAt: null, deckDoneAt: null }, [FIELD[part]]: time })
@@ -157,9 +166,9 @@ export function createProgressStore(db: ProgressDb = new ProgressDb(), hooks: St
     },
 
     /**
-     * Sign in as `userId`. Progress made before any account is claimed (all of
-     * it pending, to be pushed); the same account changes nothing; another
-     * account's rows and cursor are dropped, so nothing leaks between accounts.
+     * Sign in as `userId`. The same account changes nothing; rows on a device
+     * with no owner (made signed out by an older version) and another
+     * account's rows are dropped with the cursor, so nothing leaks between accounts.
      */
     async adoptUser(userId: string): Promise<Adopted> {
       // One transaction, so two adoptions at once cannot both act on a stale owner.
@@ -167,17 +176,12 @@ export function createProgressStore(db: ProgressDb = new ProgressDb(), hooks: St
         const owner = ((await db.meta.get('owner'))?.value as string | null | undefined) ?? null
         await hooks.afterOwnerRead?.()
         if (owner === userId) return 'same'
-        if (owner === null) {
-          await db.progress.toCollection().modify({ pending: 1 })
-          // A cursor left over from the previous account would hide this account's early entries.
-          await setMeta('cursor', 0)
-          await setMeta('owner', userId)
-          return 'claimed'
-        }
+        // Nothing marked signed out is kept for a later account (decision-7), so an ownerless device's rows go too.
+        // A cursor left over from the previous account would hide this account's early entries.
         await db.progress.clear()
         await setMeta('cursor', 0)
         await setMeta('owner', userId)
-        return 'switched'
+        return owner === null ? 'claimed' : 'switched'
       })
       if (result !== 'same' || !loaded) await load()
       return result
@@ -185,8 +189,7 @@ export function createProgressStore(db: ProgressDb = new ProgressDb(), hooks: St
 
     /**
      * An explicit sign out of `expectOwner`, after one last push: forget the rows, the cursor
-     * and the owner (only while the device still belongs to `expectOwner`), so the next account starts clean and work done signed out
-     * is claimed by it. Unpushed rows are never thrown away: if any remain,
+     * and the owner (only while the device still belongs to `expectOwner`), so the next account starts clean. Unpushed rows are never thrown away: if any remain,
      * nothing is cleared and false is returned.
      */
     async clearForSignOut(expectOwner: string): Promise<boolean> {

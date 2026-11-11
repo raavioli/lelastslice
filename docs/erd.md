@@ -875,10 +875,11 @@ four catalogue tables that exist today:
 6. `sync_cursor`
 
 Progress already lives on the device in this plan, so this slice signs a
-learner in, claims what the device holds, and keeps it the same on every
-device they use. Built 2026-11-05; sign out pushes once more and then clears
-the device, except that offline it keeps unpushed marks until that learner
-signs in there again (founder decision, in the spec).
+learner in, saves their marks only while signed in (a signed out learner is
+told to sign in and nothing is kept; decision-7), and keeps them the same on
+every device they use. Built 2026-11-05; sign out pushes once more and then
+clears the device, except that offline it keeps unpushed marks until that
+learner signs in there again (founder decision, in the spec).
 
 Payments come second: after accounts and synced progress, and before any
 paid content goes live. That slice adds twelve tables:
