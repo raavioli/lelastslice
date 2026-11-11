@@ -36,6 +36,8 @@ STEPS=(
   "pnpm --filter @lelastslice/web test:e2e"
   "bash .github/scripts/board-check.test.sh"
   "node .github/scripts/board-check.mjs"
+  "bash .github/scripts/board-scope.test.sh"
+  "bash .github/scripts/board-scope.sh"
   "bash .githooks/hooks.test.sh"
   "bash .githooks/pre-commit.test.sh"
   "bash .claude/hooks/docker-guard.test.sh"
