@@ -22,6 +22,9 @@ tests.
 - Match what is there: read the neighbouring components, the stylesheet and
   the brand kit in brand/ before adding anything new, and reuse their
   patterns, tokens and tone. Learner facing text is short, plain and kind.
+- Use the project skills: `lls-iso-canvas` for any change to the isometric
+  campus in apps/web/src/iso (and its `shot.sh` to look at what you drew),
+  and `frontend-design` for the visual direction of the UI around it.
 - Accessibility is part of done: every control is reachable and usable by
   keyboard, has an accessible name, and images carry alt text.
 - Follow CLAUDE.md. Prose and UI text you write are ASCII with no dash

@@ -1,10 +1,10 @@
 ---
 id: LLS-36
 title: 'UI skills for the Fable agent: frontend-design and an lls-iso-canvas skill'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-11 16:11'
-updated_date: '2026-11-11 16:20'
+updated_date: '2026-11-11 17:21'
 labels:
   - tooling
 dependencies: []
@@ -24,7 +24,7 @@ Founder decision 2026-11-11. No public skill fits the hand built isometric campu
 - [x] #1 frontend-design is installed under .claude/skills with its licence, unchanged from the anthropics/skills source commit it names
 - [x] #2 lls-iso-canvas describes the iso maths, depth order, hit testing and draw list conventions as the code has them, each claim citing the file
 - [x] #3 lls-iso-canvas gives a screenshot check of the campus at a fixed seed that the agent can run and read
-- [ ] #4 lls-ui-builder names both skills
+- [x] #4 lls-ui-builder names both skills
 <!-- AC:END -->
 
 ## Definition of Done
