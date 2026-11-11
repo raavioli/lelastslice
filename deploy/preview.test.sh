@@ -80,6 +80,61 @@ out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='pos
 if [ "$code" = 1 ] && [[ "$out" == *refused* ]] && [ ! -e "$LOCKS/lls-preview-$hash.lock" ]; then ok 'a start that stops takes over a stale lock and then lets it go'; else fail "lock release: code $code: $out"; fi
 rm -rf "$LOCKS"
 
+# A takeover of a stale lock is atomic: while one start holds the takeover, a
+# second is refused and the stale lock is left alone.
+LOCKS=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-test.XXXXXX")
+mkdir "$LOCKS/lls-preview-$hash.lock"
+sleep 0 & dead=$!
+wait "$dead"
+echo "$dead" >"$LOCKS/lls-preview-$hash.lock/pid"
+mkdir "$LOCKS/lls-preview-$hash.lock.takeover"
+echo $$ >"$LOCKS/lls-preview-$hash.lock.takeover/pid"
+out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"taking over"* ]] && [ -d "$LOCKS/lls-preview-$hash.lock" ] && [ -d "$LOCKS/lls-preview-$hash.lock.takeover" ]; then ok 'a second takeover is refused while the first holds the lock'; else fail "second takeover: code $code: $out"; fi
+rm -rf "$LOCKS"
+
+# ROOT and the courses folder are one line each whatever CDPATH holds: with
+# CDPATH naming the repo root, a relative cd prints the folder it went to.
+out=$(cd "$ROOT" && env -i HOME="$HOME" PATH="$PATH" CDPATH="$ROOT:." bash deploy/preview.sh --plan courses 2>&1); code=$?
+if [ "$code" = 0 ] && [ "$(grep -c '^courses: ' <<<"$out")" = 1 ] && grep -qx "courses: $ROOT/courses" <<<"$out" && [ "$(wc -l <<<"$out")" -le 12 ]; then ok 'ROOT and the courses folder are one line under an exported CDPATH'; else fail "CDPATH: code $code: $out"; fi
+if ! grep -Eq '^[A-Z]+=\$\(cd ' "$SCRIPT"; then ok 'no bare cd in a command substitution'; else fail 'a bare cd remains'; fi
+
+# The preview stops, non zero, when either process it started dies after start.
+# A stand in tree: fake cargo, server, Vite and curl, so nothing real starts.
+fake_preview() { # $1 = which process to kill: server or vite
+  local f out_file pid code i
+  f=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-fake.XXXXXX")
+  mkdir -p "$f/deploy" "$f/bin" "$f/packages/course-format/src" "$f/apps/web/node_modules/.bin" "$f/target/debug" "$f/courses" "$f/tmp"
+  cp "$SCRIPT" "$f/deploy/preview.sh"
+  echo '{}' >"$f/courses/campus.json"
+  echo 'process.exit(0)' >"$f/packages/course-format/src/cli.ts"
+  printf '#!/bin/bash\nif [ "$1" = metadata ]; then echo "{\\"target_directory\\":\\"%s\\"}"; fi\nexit 0\n' "$f/target" >"$f/bin/cargo"
+  printf '#!/bin/bash\nfor a in "$@"; do case "$a" in *catalogue) echo "{\\"schools\\":[]}";; esac; done\nexit 0\n' >"$f/bin/curl"
+  printf '#!/bin/bash\nif [ "$1" = db ]; then exit 0; fi\necho $$ >"%s/server.pid"\nexec sleep 300\n' "$f" >"$f/target/debug/lelastslice-server"
+  printf '#!/bin/bash\necho $$ >"%s/vite.pid"\nexec sleep 300\n' "$f" >"$f/apps/web/node_modules/.bin/vite"
+  chmod +x "$f/bin/cargo" "$f/bin/curl" "$f/target/debug/lelastslice-server" "$f/apps/web/node_modules/.bin/vite"
+  out_file="$f/out"
+  env -i HOME="$HOME" PATH="$f/bin:$PATH" TMPDIR="$f/tmp" bash "$f/deploy/preview.sh" "$f/courses" >"$out_file" 2>&1 &
+  pid=$!
+  for i in $(seq 1 100); do grep -q '^Logs:' "$out_file" 2>/dev/null && break; sleep 0.2; done
+  if ! grep -q '^Logs:' "$out_file"; then echo "did not start: $(cat "$out_file")"; kill "$pid" 2>/dev/null; rm -rf "$f"; return 99; fi
+  # The stand in writes its pid file as it starts; the preview can say Logs: first.
+  for i in $(seq 1 50); do [ -s "$f/$1.pid" ] && break; sleep 0.1; done
+  kill "$(cat "$f/$1.pid")" 2>/dev/null
+  code=99
+  for i in $(seq 1 50); do
+    if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; code=$?; break; fi
+    sleep 0.2
+  done
+  if [ "$code" = 99 ]; then kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; fi
+  rm -rf "$f"
+  return "$code"
+}
+for which in server vite; do
+  out=$(fake_preview "$which"); code=$?
+  if [ "$code" != 0 ] && [ "$code" != 99 ]; then ok "the preview exits non zero when $which is killed after start (code $code)"; else fail "kill $which: code $code: $out"; fi
+done
+
 # With a database to try (CI sets one), the hosts that are taken really connect:
 # db ensure on a database that exists changes nothing.
 if [ -n "${PREVIEW_TEST_DATABASE_URL:-}" ]; then

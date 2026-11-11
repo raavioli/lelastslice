@@ -19,8 +19,10 @@ if [ "${1:-}" = "--plan" ]; then
   PLAN=1
   shift
 fi
-ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-COURSES=$(cd "${1:-$ROOT/courses}" && pwd)
+# CDPATH= : an exported CDPATH makes cd print the folder it found, which would
+# put a second line into these values.
+ROOT=$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+COURSES=$(CDPATH= cd -- "${1:-$ROOT/courses}" && pwd)
 # Never DATABASE_URL: a shell may point it at a shared or production server.
 BASE_URL=${PREVIEW_DATABASE_URL:-postgres://lelastslice:lelastslice@localhost:55432/lelastslice}
 
@@ -43,6 +45,7 @@ lock_holder() {
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then echo "$pid"; fi
 }
 LOCKED=0
+TAKING=0
 DB_MADE=0
 PIDS=()
 cleanup() {
@@ -52,20 +55,42 @@ cleanup() {
   # The catalogue is loaded afresh at every start, so the database holds nothing to keep.
   if [ "$DB_MADE" = 1 ]; then env -i "${SERVER_ENV[@]}" "$SERVER" db drop || true; fi
   if [ "$LOCKED" = 1 ]; then rm -rf "$LOCK_DIR"; fi
+  if [ "$TAKING" = 1 ]; then rm -rf "$LOCK_DIR.takeover"; fi
 }
 if [ "$PLAN" = 0 ]; then
+  trap cleanup EXIT
   if ! mkdir "$LOCK_DIR" 2>/dev/null; then
     holder=$(lock_holder)
     if [ -n "$holder" ]; then
       echo "refused: a preview of $COURSES is already running (pid $holder)" >&2
       exit 1
     fi
+    # Taking over a stale lock is one start at a time: mkdir of the takeover
+    # folder is atomic, so a second start is refused while the first holds it.
+    if ! mkdir "$LOCK_DIR.takeover" 2>/dev/null; then
+      echo "refused: another start is taking over the stale lock of $COURSES; try again" >&2
+      exit 1
+    fi
+    TAKING=1
+    holder=$(lock_holder)
+    if [ -n "$holder" ]; then
+      echo "refused: a preview of $COURSES is already running (pid $holder)" >&2
+      exit 1
+    fi
     rm -rf "$LOCK_DIR"
-    mkdir "$LOCK_DIR"
+    if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+      echo "refused: the lock of $COURSES was taken at the same moment" >&2
+      exit 1
+    fi
+    echo $$ >"$LOCK_DIR/pid"
+    LOCKED=1
+    rm -rf "$LOCK_DIR.takeover"
+    TAKING=0
   fi
-  echo $$ >"$LOCK_DIR/pid"
-  LOCKED=1
-  trap cleanup EXIT
+  if [ "$LOCKED" = 0 ]; then
+    echo $$ >"$LOCK_DIR/pid"
+    LOCKED=1
+  fi
 fi
 
 # The database server must be on this machine, and the URL may carry no query
@@ -206,4 +231,15 @@ curl -fsS "http://127.0.0.1:$API_PORT/api/catalogue" | node -e "
             console.log('  ' + c.slug + ' ' + (si + 1) + '.' + (ei + 1) + ': http://localhost:$WEB_PORT/course/' + school.slug + '/' + c.slug + '/' + e.slug + '/lecture')))
   })"
 echo "Logs: $LOG_DIR. Ctrl+C stops the preview and drops its database."
-wait
+# A bare wait returns 0 when a process dies; watch both, and stop with a
+# non zero exit when either does.
+while :; do
+  for p in "${PIDS[@]}"; do
+    if ! kill -0 "$p" 2>/dev/null; then
+      echo "stopped: the server or Vite died; its log follows" >&2
+      tail -n 40 "$LOG_DIR/server.log" "$LOG_DIR/web.log" >&2
+      exit 1
+    fi
+  done
+  sleep 1
+done
