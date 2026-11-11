@@ -1,0 +1,150 @@
+{
+  "cards": [
+    {
+      "id": "card-vector",
+      "kind": "what",
+      "front": "What is a vector, and how do you picture one?",
+      "back": "An ordered list of n numbers, its entries, one per axis (direction of measurement). Picture an arrow from the origin, the point with every entry 0 ((0, 0) in the plane), to the point the entries give. Order matters: (3, 4) is not (4, 3).",
+      "facts": [
+        "vector"
+      ]
+    },
+    {
+      "id": "card-multiply",
+      "kind": "what",
+      "front": "What does multiplying a vector by a number k do to its arrow?",
+      "back": "Every entry is multiplied by k, and the arrow becomes |k| times as long (|k| is k without its sign). It points the same way if k is positive and the opposite way if k is negative: 3 times (3, 4) is (9, 12).",
+      "facts": [
+        "add-and-multiply"
+      ]
+    },
+    {
+      "id": "card-linear-combination",
+      "kind": "what",
+      "front": "What is a linear combination? Give one that makes (3, 4).",
+      "back": "Vectors multiplied by numbers and added up. 3 times (1, 0) plus 4 times (0, 1) is (3, 4): 3 scoops of tomato plus 4 of cheese.",
+      "facts": [
+        "linear-combination"
+      ]
+    },
+    {
+      "id": "card-dot-product",
+      "kind": "what",
+      "front": "What is the dot product of (3, 4) and (0, 5), and how is it worked out?",
+      "back": "Multiply matching entries and add the products: 3 times 0 + 4 times 5 = 20. The answer is one number, not a vector.",
+      "facts": [
+        "dot-product"
+      ]
+    },
+    {
+      "id": "card-length",
+      "kind": "what",
+      "front": "What is the length, or norm, of a vector, and what is it for (3, 4)?",
+      "back": "The square root of the vector's dot product with itself, sqrt(v . v), the square root of the sum of the squared entries: sqrt(9 + 16) = sqrt(25) = 5, since 5 times 5 is 25.",
+      "facts": [
+        "vector-length"
+      ]
+    },
+    {
+      "id": "card-unit-vector",
+      "kind": "what",
+      "front": "What is a unit vector, and what is the unit vector of (9, 12)?",
+      "back": "A vector of length 1. Divide a nonzero vector by its length to get the unit vector pointing the same way: (9, 12) / 15 = (0.6, 0.8), the same as for (3, 4).",
+      "facts": [
+        "unit-vector"
+      ]
+    },
+    {
+      "id": "card-unit-circle",
+      "kind": "what",
+      "front": "On the unit circle (radius 1, centred at the origin), what are cos t and sin t?",
+      "back": "Turn counterclockwise from (1, 0) by the angle t: the point reached is (cos t, sin t), so cos t is how far across and sin t how far up. cos 0 = 1, cos 90 degrees = 0, cos 180 degrees = -1.",
+      "facts": [
+        "sine-and-cosine"
+      ]
+    },
+    {
+      "id": "card-cosine-similarity",
+      "kind": "what",
+      "front": "What is the cosine similarity of two nonzero vectors, and what values can it take?",
+      "back": "Their dot product divided by the product of their lengths, v . w / (||v|| ||w||), where ||v|| is the length of v: the cosine of the angle between them. It runs from -1 (opposite directions) through 0 (right angles) to 1 (same direction); higher means more alike.",
+      "facts": [
+        "cosine-similarity",
+        "angle-from-dot-product"
+      ]
+    },
+    {
+      "id": "card-distance-fails",
+      "kind": "why",
+      "front": "By straight line distance, why does the personal margherita (3, 4) sit nearer the bianca (0, 5) than the family margherita (9, 12)?",
+      "back": "Distance counts size. The family one is the same recipe tripled, so its point lies far out, 10 away, while the bianca is about 3.16 away. Their directions are identical: cosine 1, against 0.8 for the bianca.",
+      "facts": [
+        "distance-penalises-size",
+        "pizza-cosines"
+      ]
+    },
+    {
+      "id": "card-length-ignored",
+      "kind": "why",
+      "front": "Why does making a recipe vector three times as long leave its cosine similarity unchanged?",
+      "back": "Multiplying a vector by a positive number k multiplies its dot product with any other vector by k, and its length by k, so the two factors of k cancel. Only the direction is left.",
+      "facts": [
+        "length-leaves-cosine"
+      ]
+    },
+    {
+      "id": "card-zero-vector",
+      "kind": "why",
+      "front": "Why has the zero vector (0, 0), a bare base, no cosine similarity with anything?",
+      "back": "Its length is 0, so the formula would divide by 0; the angle is defined for nonzero vectors only. Python raises ZeroDivisionError.",
+      "facts": [
+        "zero-vector"
+      ]
+    },
+    {
+      "id": "card-negative",
+      "kind": "why",
+      "front": "Why can two recipes of amounts never have a negative cosine similarity?",
+      "back": "Amounts are never negative, so every product in the dot product is 0 or more. A negative cosine needs negative entries, as in the recipe changes (3, -4) and (-6, 8), which point opposite ways: cosine -1.",
+      "facts": [
+        "negative-needs-negative-entries"
+      ]
+    },
+    {
+      "id": "card-unit-dot",
+      "kind": "why",
+      "front": "Why does a search that normalizes the query vector and every stored vector need only dot products to score by cosine similarity?",
+      "back": "Cosine similarity divides the dot product by both lengths, and unit vectors have length 1, so for unit vectors the cosine is just the dot product.",
+      "facts": [
+        "unit-vectors-make-cosine-a-dot"
+      ]
+    },
+    {
+      "id": "card-cosine-order",
+      "kind": "order",
+      "front": "Put the steps in order: the cosine similarity of two nonzero vectors, worked out through unit vectors.",
+      "steps": [
+        "Find each vector's length: the square root of the sum of its squared entries",
+        "Divide each vector by its own length, giving two unit vectors",
+        "Multiply the matching entries of the two unit vectors",
+        "Add those products: the sum is the cosine similarity"
+      ],
+      "facts": [
+        "vector-length",
+        "unit-vector",
+        "unit-vectors-make-cosine-a-dot"
+      ]
+    },
+    {
+      "id": "card-spot-sum",
+      "kind": "spot-the-mistake",
+      "front": "A cook works out the cosine similarity of (3, 4) and (0, 5) as 20 / (5 + 5) = 2. What went wrong?",
+      "back": "The lengths were added; they must be multiplied: 20 / (5 times 5) = 0.8. A cosine can never pass 1.",
+      "facts": [
+        "cosine-similarity",
+        "pizza-cosines",
+        "angle-from-dot-product"
+      ]
+    }
+  ]
+}

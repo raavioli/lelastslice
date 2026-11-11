@@ -1,0 +1,144 @@
+{
+  "facts": [
+    {
+      "id": "vector",
+      "statement": "A vector is an ordered list of numbers, its entries (Strang calls them components); a vector of n entries lives in n dimensional space, with one axis, or direction of measurement, per entry. Strang's ZoomNotes, section 1.1: a 3 dimensional vector has 3 components and gives a point in 3 dimensional space; think of an arrow from (0, 0, 0) to that point. OpenStax Calculus Volume 3, section 2.1: in the plane a vector is drawn as an arrow, and a vector in standard position starts at the origin (0, 0). Introduction to Information Retrieval, section 6.3.1, turns each document into a vector with one component for each dictionary term, one axis per term. Because the list is ordered, (3, 4) and (4, 3) are different vectors.",
+      "sources": [
+        "strang-zoomnotes",
+        "openstax-calc3-vectors",
+        "iir-6-3"
+      ]
+    },
+    {
+      "id": "add-and-multiply",
+      "statement": "Two vectors with the same number of entries add entry by entry, and multiplying a vector by a number multiplies every entry by it (Strang's ZoomNotes, section 1.1; OpenStax Calculus Volume 3, section 2.1, component form). Multiplying v by a number k gives a vector |k| times as long as v, pointing the same way when k > 0 and the opposite way when k < 0 (OpenStax, section 2.1, scalar multiplication). Example, computed in python3: 3 times (3, 4) is (9, 12), three times as long and pointing the same way.",
+      "sources": [
+        "strang-zoomnotes",
+        "openstax-calc3-vectors"
+      ]
+    },
+    {
+      "id": "linear-combination",
+      "statement": "A linear combination multiplies vectors by numbers and adds the results, such as cv + dw (Strang's ZoomNotes, section 1.1). With one scoop of tomato as the vector (1, 0) and one scoop of cheese as (0, 1), the recipe (3, 4) is the linear combination 3 times (1, 0) plus 4 times (0, 1), computed in python3. OpenStax Calculus Volume 3, section 2.1, calls (1, 0) and (0, 1) the standard unit vectors i and j and writes plane vectors as combinations of them.",
+      "sources": [
+        "strang-zoomnotes",
+        "openstax-calc3-vectors"
+      ]
+    },
+    {
+      "id": "dot-product",
+      "statement": "The dot product of two vectors with the same number of entries multiplies matching entries and adds the products: v . w = v_1 w_1 + v_2 w_2 + ... + v_n w_n, which is sum_{i=1..n} v_i w_i in the summation notation of episode 1.1 (Strang's ZoomNotes, section 1.2; OpenStax Calculus Volume 3, section 2.3, \"The Dot Product and Its Properties\"; Introduction to Information Retrieval, section 6.3.1, which adds that it is also known as the inner product). The result is a single number, not a vector (OpenStax, section 2.3). Computed in python3: (3, 4) . (0, 5) = 0 + 20 = 20; (3, 4) . (9, 12) = 27 + 48 = 75; (3, 4) . (4, 0) = 12 + 0 = 12; (0, 5) . (4, 0) = 0.",
+      "sources": [
+        "strang-zoomnotes",
+        "openstax-calc3-dot",
+        "iir-6-3"
+      ]
+    },
+    {
+      "id": "vector-length",
+      "statement": "The length of a vector, also called its norm and written ||v||, is the square root of its dot product with itself, sqrt(v . v): the square root of the sum of its squared entries. In the plane this is Pythagoras' theorem (Strang's ZoomNotes, section 1.2, with the example (3, 4): 3^2 + 4^2 = 9 + 16; OpenStax Calculus Volume 3, section 2.1, magnitude). Introduction to Information Retrieval, section 6.3.1, calls it the Euclidean length, and Python's math.hypot returns this Euclidean norm (Python documentation, math module). Computed in python3: ||(3, 4)|| = 5, ||(9, 12)|| = 15, ||(0, 5)|| = 5, ||(4, 0)|| = 4.",
+      "sources": [
+        "strang-zoomnotes",
+        "openstax-calc3-vectors",
+        "iir-6-3",
+        "python-docs"
+      ]
+    },
+    {
+      "id": "distance-penalises-size",
+      "statement": "The straight line distance between the tips of two vectors is the length of their difference, ||v - w||; Python's math.dist returns this Euclidean distance (Python documentation, math module). Introduction to Information Retrieval, section 6.3.1, names its drawback as a similarity measure: two documents with very similar content can have a large vector difference simply because one is much longer, though the relative distributions of their terms are identical. Computed in python3: from (3, 4), the distance to (9, 12) is 10, to (0, 5) about 3.16 (the square root of 10), and to (4, 0) about 4.12 (the square root of 17).",
+      "sources": [
+        "python-docs",
+        "iir-6-3"
+      ]
+    },
+    {
+      "id": "unit-vector",
+      "statement": "A unit vector is a vector of length 1. For a nonzero vector v, dividing it by its length, v / ||v||, gives the unit vector pointing the same way; finding it is called normalization (OpenStax Calculus Volume 3, section 2.1, \"Unit Vectors\"; Introduction to Information Retrieval, section 6.3.1, length normalization). Computed in python3: (3, 4) / 5 = (0.6, 0.8), and (9, 12) / 15 = (0.6, 0.8), the same unit vector.",
+      "sources": [
+        "openstax-calc3-vectors",
+        "iir-6-3"
+      ]
+    },
+    {
+      "id": "sine-and-cosine",
+      "statement": "The unit circle is the circle of radius 1 centred at the origin. Turn from the positive x axis by an angle t, counterclockwise for a positive angle (OpenStax Precalculus 2e, section 5.1: an angle measured counterclockwise is a positive angle, and a full rotation is 360 degrees), and mark the point (x, y) reached on the unit circle: then cos t = x and sin t = y (section 5.2). A quarter turn, 90 degrees, reaches (0, 1), so cos 90 degrees = 0 and sin 90 degrees = 1 (section 5.2, worked example). No turn stays at (1, 0) and a half turn, 180 degrees, reaches (-1, 0), so cos 0 = 1 and cos 180 degrees = -1; checked in python3 with math.cos. OpenStax Calculus Volume 3, section 2.1: a vector v at angle theta from the positive x axis has components (||v|| cos theta, ||v|| sin theta), so the unit vector (0.6, 0.8) sits at the angle whose cosine is 0.6, about 53.13 degrees, computed in python3 with math.acos and math.degrees.",
+      "sources": [
+        "openstax-precalc-angles",
+        "openstax-precalc-unit-circle",
+        "openstax-calc3-vectors",
+        "python-docs"
+      ]
+    },
+    {
+      "id": "angle-from-dot-product",
+      "statement": "For two nonzero vectors, the dot product is the product of their lengths and the cosine of the angle between them, v . w = ||v|| ||w|| cos theta, so cos theta = v . w / (||v|| ||w||), with the angle theta taken from 0 to 180 degrees (Strang's ZoomNotes, section 1.2; OpenStax Calculus Volume 3, section 2.3, \"Using the Dot Product to Find the Angle between Two Vectors\"). Because a cosine is never above 1 or below -1, |v . w| <= ||v|| ||w||, the Schwarz inequality (Strang's ZoomNotes, section 1.2).",
+      "sources": [
+        "strang-zoomnotes",
+        "openstax-calc3-dot"
+      ]
+    },
+    {
+      "id": "cosine-similarity",
+      "statement": "Cosine similarity is that cosine used as a score of how alike two vectors are: sim(d1, d2) = V(d1) . V(d2) / (|V(d1)| |V(d2)|), Introduction to Information Retrieval, equation 6.10, which section 6.3.1 calls the standard way of quantifying the similarity of two documents, used to compensate for the effect of how long each document is. It runs from -1 to 1: 1 when the vectors point the same way, 0 when they are at right angles, and -1 when they point opposite ways (OpenStax Calculus Volume 3, section 2.3). Nonzero vectors are at right angles exactly when their dot product is 0 (OpenStax, section 2.3, Theorem 2.5, Orthogonal Vectors; Strang's ZoomNotes, section 1.2). This follows from the definition: it is a score, not a distance, and a higher value means more alike.",
+      "sources": [
+        "iir-6-3",
+        "openstax-calc3-dot",
+        "strang-zoomnotes"
+      ]
+    },
+    {
+      "id": "pizza-cosines",
+      "statement": "Computed in python3 for the recipes (tomato scoops, cheese scoops): personal margherita (3, 4) against family margherita (9, 12), 75 / (5 times 15) = 1, angle 0; against pizza bianca (0, 5), 20 / (5 times 5) = 0.8, an angle of about 36.87 degrees; against marinara (4, 0), 12 / (5 times 4) = 0.6, about 53.13 degrees; bianca against marinara, 0 / 20 = 0, 90 degrees. Angles from math.degrees(math.acos(...)).",
+      "sources": [
+        "openstax-calc3-dot",
+        "python-docs"
+      ]
+    },
+    {
+      "id": "length-leaves-cosine",
+      "statement": "Multiplying a vector by a positive number k multiplies its dot product with any other vector by k and its length by k, so the cosine between them does not change; multiplying by a negative number flips the cosine's sign. This follows from the definition of the dot product and from ||kv|| = |k| ||v|| (OpenStax Calculus Volume 3, sections 2.1 and 2.3). Checked in python3: (3, 4) and (9, 12) each have cosine 0.8 with (0, 5), and (-3, -4) has -0.8.",
+      "sources": [
+        "openstax-calc3-vectors",
+        "openstax-calc3-dot"
+      ]
+    },
+    {
+      "id": "unit-vectors-make-cosine-a-dot",
+      "statement": "Once both vectors are divided by their lengths, their cosine similarity is simply the dot product of the two unit vectors, Introduction to Information Retrieval, equation 6.11. Section 6.3.1 then finds the documents most like a given one by computing those dot products and picking the highest; section 6.3.2 treats a query as a vector too, turns it into a unit vector, scores each document by the dot product of the two unit vectors, which is their cosine (equation 6.12), and keeps the top scoring documents. Computed in python3: (0.6, 0.8) . (0.6, 0.8) = 1.0.",
+      "sources": [
+        "iir-6-3"
+      ]
+    },
+    {
+      "id": "negative-needs-negative-entries",
+      "statement": "When no entry of either vector is negative, every product in the dot product is 0 or more, so the cosine is between 0 and 1 and the angle is at most 90 degrees; a cosine below 0, an angle wider than a right angle, needs a negative entry. This follows from the definitions (OpenStax Calculus Volume 3, section 2.3: an obtuse angle has a cosine between -1 and 0). Example, computed in python3: the changes (3, -4) and (-6, 8) have dot product -18 - 32 = -50 and lengths 5 and 10, so their cosine is -50 / 50 = -1, exactly -1.0 in floating point too: they point opposite ways.",
+      "sources": [
+        "openstax-calc3-dot"
+      ]
+    },
+    {
+      "id": "zero-vector",
+      "statement": "The zero vector, every entry 0, has length 0. The angle and its cosine are defined for nonzero vectors only (OpenStax Calculus Volume 3, section 2.3), and so is the unit vector (section 2.1): the formula would divide by a length of 0. In Python, dividing by 0.0 raises ZeroDivisionError (Python documentation, \"Built-in Exceptions\"); checked in python3 by computing the cosine of (0, 0) and (3, 4).",
+      "sources": [
+        "openstax-calc3-dot",
+        "openstax-calc3-vectors",
+        "python-exceptions"
+      ]
+    },
+    {
+      "id": "attention-keeps-length",
+      "statement": "In the Transformer of \"Attention Is All You Need\", section 3.2.1, attention computes the dot products of a query with all keys and divides each by sqrt(d_k), where d_k is the number of entries in each query and key, before a softmax. This follows from the definition: the divisor is the same fixed number for every pair, not the vectors' lengths, so doubling a query doubles every one of its scores, while its cosine similarities would not change.",
+      "sources": [
+        "attention-is-all-you-need"
+      ]
+    },
+    {
+      "id": "listings-output",
+      "statement": "Run in python3 (3.9.6): the lecture listing prints 10.0 3.16 on its first line and 1.0 0.8 on its second; the handout listing prints [0.6, 0.8] [0.6, 0.8] and then 1.0. math.hypot(*v) gives the length of v and math.dist the distance between two points (Python documentation, math module).",
+      "sources": [
+        "python-docs"
+      ]
+    }
+  ]
+}

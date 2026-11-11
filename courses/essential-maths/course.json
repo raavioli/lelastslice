@@ -203,6 +203,81 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "season-2",
+      "title": "The Prep Table",
+      "episodes": [
+        {
+          "slug": "vectors-and-cosine-similarity",
+          "title": "Two Pizzas, One Flavour",
+          "sources": [
+            {
+              "id": "strang-zoomnotes",
+              "title": "ZoomNotes for Linear Algebra, Part 1, Basic Ideas of Linear Algebra, sections 1.1 and 1.2",
+              "kind": "primary-source",
+              "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/4d876a9159e32543eb0d73b4d4382f4c_MIT18_06S10ZoomNotes.pdf",
+              "citation": "Gilbert Strang. ZoomNotes for Linear Algebra. \"Wellesley-Cambridge Press\", 2021; the PDF posted with MIT OpenCourseWare 18.06, Linear Algebra, Spring 2010. Part 1, \"Basic Ideas of Linear Algebra\": section 1.1, \"Linear Combinations of Vectors\" (components, a vector as a point or an arrow from the origin, adding vectors, multiplying by numbers, linear combinations cv + dw); section 1.2, whose title names the dot product, the length and the angle in symbols, written here in ASCII as \"Dot Products v . w and Lengths ||v|| and Angles theta\" (the dot product, length squared ||v||^2 = v . v with the example (3, 4), v . w = ||v|| ||w|| cos theta, the Schwarz inequality, v . w = 0 for perpendicular vectors). Strang's Introduction to Linear Algebra, 5th edition, sections 1.1 and 1.2, which the outline names, could not be opened: its website posts only sections 1.3 and 12.1 as samples."
+            },
+            {
+              "id": "openstax-calc3-vectors",
+              "title": "Calculus Volume 3, section 2.1 Vectors in the Plane",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/calculus-volume-3/pages/2-1-vectors-in-the-plane",
+              "citation": "Gilbert Strang and Edwin \"Jed\" Herman. Calculus Volume 3. OpenStax, Houston, Texas, 2016. Section 2.1, \"Vectors in the Plane\": a vector drawn as an arrow whose length is its magnitude; scalar multiplication (kv has |k| times the magnitude of v, the same direction if k > 0 and the opposite direction if k < 0); component form; the magnitude by the Pythagorean theorem; components (||v|| cos theta, ||v|| sin theta) for the angle theta with the positive x axis; \"Unit Vectors\" (magnitude 1; for a nonzero v, v divided by its magnitude, called normalization; the standard unit vectors i = (1, 0) and j = (0, 1))."
+            },
+            {
+              "id": "openstax-calc3-dot",
+              "title": "Calculus Volume 3, section 2.3 The Dot Product",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/calculus-volume-3/pages/2-3-the-dot-product",
+              "citation": "Gilbert Strang and Edwin \"Jed\" Herman. Calculus Volume 3. OpenStax, Houston, Texas, 2016. Section 2.3, \"The Dot Product\": \"The Dot Product and Its Properties\" (the sum of the products of the components; the result is a number, also called the scalar product or inner product); \"Using the Dot Product to Find the Angle between Two Vectors\" (for two nonzero vectors, cos theta = u . v / (||u|| ||v||), with theta from 0 to 180 degrees; cos theta = 1 for the same direction, 0 for a right angle, -1 for a straight angle, between -1 and 0 for an obtuse angle; Theorem 2.5, Orthogonal Vectors: nonzero vectors are orthogonal exactly when u . v = 0)."
+            },
+            {
+              "id": "openstax-precalc-angles",
+              "title": "Precalculus 2e, section 5.1 Angles",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/precalculus-2e/pages/5-1-angles",
+              "citation": "Jay Abramson. Precalculus 2e. OpenStax, Houston, Texas, 2021. Section 5.1, \"Angles\": an angle in standard position starts from the positive x axis; an angle measured counterclockwise from the initial side to the terminal side is a positive angle, one measured clockwise a negative angle; a complete circular rotation contains 360 degrees."
+            },
+            {
+              "id": "openstax-precalc-unit-circle",
+              "title": "Precalculus 2e, section 5.2 Unit Circle: Sine and Cosine Functions",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/precalculus-2e/pages/5-2-unit-circle-sine-and-cosine-functions",
+              "citation": "Jay Abramson. Precalculus 2e. OpenStax, Houston, Texas, 2021. Section 5.2, \"Unit Circle: Sine and Cosine Functions\": the unit circle, centred at the origin with radius 1; for the point (x, y) on it that corresponds to an angle t, cos t = x and sin t = y; the worked example moving 90 degrees counterclockwise from the positive x axis to (0, 1), so cos 90 degrees = 0 and sin 90 degrees = 1."
+            },
+            {
+              "id": "iir-6-3",
+              "title": "Introduction to Information Retrieval, chapter 6, section 6.3 The vector space model for scoring",
+              "kind": "primary-source",
+              "url": "https://web.archive.org/web/2024id_/https://nlp.stanford.edu/IR-book/pdf/06vect.pdf",
+              "citation": "Christopher D. Manning, Prabhakar Raghavan and Hinrich Schutze. Introduction to Information Retrieval. Cambridge University Press, 2008; read in the online edition, (c) 2009 Cambridge UP, chapter 6, \"Scoring, term weighting and the vector space model\", through the Internet Archive's copy of the PDF at the URL given, because nlp.stanford.edu refused connections on 5 November 2026. Section 6.3, \"The vector space model for scoring\": 6.3.1, \"Dot products\" (a document as a vector with one component per dictionary term; the drawback of the magnitude of the vector difference; cosine similarity, equation 6.10; the dot product, also known as the inner product; Euclidean length; length normalization to unit vectors and equation 6.11; finding the most similar documents by the highest dot products); 6.3.2, \"Queries as vectors\" (a query as a vector, scored against each document by cosine, equation 6.12, keeping the top scoring documents)."
+            },
+            {
+              "id": "attention-is-all-you-need",
+              "title": "\"Attention Is All You Need\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1706.03762",
+              "citation": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser and Illia Polosukhin. \"Attention Is All You Need\". NeurIPS 2017; arXiv:1706.03762v7, 2023. Section 3.2.1, \"Scaled Dot-Product Attention\": the dot products of the query with all keys, each divided by sqrt(d_k), where d_k is the dimension of the queries and keys, then a softmax."
+            },
+            {
+              "id": "python-docs",
+              "title": "Python documentation: the math module",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/math.html",
+              "citation": "Python Software Foundation. The Python 3 documentation, library reference, math module: math.hypot(*coordinates) returns the Euclidean norm, sqrt(sum(x**2 for x in coordinates)), the length of the vector from the origin to the point; math.dist(p, q) returns the Euclidean distance between two points of the same dimension; math.acos(x) returns the arc cosine of x in radians, between 0 and pi; math.degrees(x) converts radians to degrees; math.cos(x) returns the cosine of x radians."
+            },
+            {
+              "id": "python-exceptions",
+              "title": "Python documentation: \"Built-in Exceptions\", ZeroDivisionError",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/exceptions.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, \"Built-in Exceptions\": ZeroDivisionError is raised when the second argument of a division or modulo operation is zero."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

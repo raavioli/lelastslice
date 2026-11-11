@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "id": "vectors-dot-product",
+      "kind": "number",
+      "prompt": "The dot product multiplies matching entries and adds the products. What is the dot product of (3, 4) and (0, 5)?",
+      "answer": 20,
+      "tolerance": 0,
+      "episode": "vectors-and-cosine-similarity",
+      "fact": "dot-product"
+    },
+    {
+      "id": "vectors-cosine-zero",
+      "kind": "multiple-choice",
+      "prompt": "Two nonzero vectors have cosine similarity 0. How do they point?",
+      "choices": [
+        "The same way",
+        "At right angles",
+        "Opposite ways"
+      ],
+      "answer": 1,
+      "episode": "vectors-and-cosine-similarity",
+      "fact": "cosine-similarity"
+    },
+    {
+      "id": "vectors-spot-the-line",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook writes a function for the cosine similarity of two nonzero vectors. math.hypot(*v) gives the length of v. Which line goes wrong?",
+      "lines": [
+        "import math",
+        "def cosine(v, w):",
+        "    dot = sum(a * b for a, b in zip(v, w))",
+        "    return dot / (math.hypot(*v) + math.hypot(*w))"
+      ],
+      "answer": 3,
+      "episode": "vectors-and-cosine-similarity",
+      "fact": "cosine-similarity"
+    }
+  ]
+}

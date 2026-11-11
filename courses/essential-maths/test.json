@@ -38,6 +38,19 @@
       "answer": 0,
       "episode": "floating-point-and-quantization",
       "fact": "pinch-rounds-away"
+    },
+    {
+      "id": "vectors-unit-cosine",
+      "kind": "multiple-choice",
+      "prompt": "Suppose the Pantry Ledger normalized every stored recipe to a unit vector, a vector of length 1. For two such stored vectors, what equals their cosine similarity?",
+      "choices": [
+        "Their dot product",
+        "The sum of all their entries",
+        "The straight line distance between their tips"
+      ],
+      "answer": 0,
+      "episode": "vectors-and-cosine-similarity",
+      "fact": "unit-vectors-make-cosine-a-dot"
     }
   ]
 }

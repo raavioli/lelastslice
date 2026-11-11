@@ -155,10 +155,20 @@ and keeps track of where each topping sits.
 - **Sources:**
   - Spine: `02-Linear-Algebra-Basics/01-Vectors-and-Spaces` (sections 2, 5
     and 6).
-  - Primary: Strang, Introduction to Linear Algebra, 5th edition
-    (Wellesley-Cambridge, 2016), sections 1.1 and 1.2; Manning, Raghavan
-    and Schutze, Introduction to Information Retrieval (Cambridge, 2008),
-    chapter 6, section 6.3, the vector space model and cosine scoring.
+  - Primary: Strang, ZoomNotes for Linear Algebra ("Wellesley-Cambridge
+    Press", 2021, posted with MIT OpenCourseWare 18.06), sections 1.1 and
+    1.2; Strang and Herman, Calculus Volume 3 (OpenStax, 2016), sections 2.1
+    and 2.3; Abramson, Precalculus 2e (OpenStax, 2021), sections 5.1, the
+    counterclockwise rule, and 5.2, the unit circle; Manning, Raghavan and
+    Schutze, Introduction to Information Retrieval (Cambridge, 2008),
+    chapter 6, section 6.3, the vector space model and cosine scoring (read
+    in the Internet Archive's copy); Vaswani et al., "Attention Is All You
+    Need", arXiv:1706.03762, section 3.2.1; the Python 3 documentation:
+    `math` and the built in exceptions.
+  - Strang, Introduction to Linear Algebra, 5th edition
+    ("Wellesley-Cambridge Press", 2016), sections 1.1 and 1.2, could not be
+    opened: its website posts only sections 1.3 and 12.1 as samples, so it
+    is not cited.
 
 ### 2.2 The Recipe Converter
 

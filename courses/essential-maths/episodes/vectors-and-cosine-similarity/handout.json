@@ -1,0 +1,94 @@
+{
+  "kitchenPicture": {
+    "text": "The Pantry Ledger, the kitchen's book of recipe cards, stores each recipe as a vector, a list of amounts: (3, 4) is 3 scoops of tomato and 4 of cheese. Drawn as arrows, the family margherita (9, 12) is three times as long as the personal one but points the same way: same proportions, same flavour. Straight line distance puts it 10 from the personal one, farther than the pizza bianca (0, 5) at about 3.16. Cosine similarity, which scores the angle and ignores length, gives the margheritas 1 and the bianca 0.8.",
+    "facts": [
+      "vector",
+      "add-and-multiply",
+      "distance-penalises-size",
+      "cosine-similarity",
+      "pizza-cosines"
+    ]
+  },
+  "mechanism": {
+    "steps": [
+      {
+        "text": "A vector is an ordered list of n numbers, its entries, one axis (direction of measurement) each; draw it as an arrow from the origin, the point with every entry 0 ((0, 0) in the plane). Add vectors entry by entry. Multiplying by k multiplies every entry and makes the arrow |k| times as long (|k| is k without its sign), the same way if k > 0, the opposite way if k < 0. A linear combination multiplies vectors by numbers and adds them: 3 times (1, 0) plus 4 times (0, 1) is (3, 4).",
+        "facts": [
+          "vector",
+          "add-and-multiply",
+          "linear-combination"
+        ]
+      },
+      {
+        "text": "Dot product: multiply matching entries and add, v . w = sum_{i=1..n} v_i w_i (the summation sign of episode 1.1: the sum over i from 1 to n; v_i is the ith entry of v). One number comes out: (3, 4) . (0, 5) = 0 + 20 = 20.",
+        "facts": [
+          "dot-product"
+        ]
+      },
+      {
+        "text": "Length, also called the norm: ||v|| = sqrt(v . v), the square root (the number that times itself gives the value) of the sum of the squared entries. That is Pythagoras' rule: in a triangle with a square corner, a right angle, the long side squared is the sum of the other two sides squared. So ||(3, 4)|| = sqrt(9 + 16) = 5. Vectors subtract entry by entry, (3, 4) - (0, 5) = (3, -1); the distance between two points is the length of their difference, ||v - w||.",
+        "facts": [
+          "vector-length",
+          "distance-penalises-size"
+        ]
+      },
+      {
+        "text": "Unit vector: length 1. Normalizing a nonzero v means dividing it by its length: (3, 4) / 5 = (9, 12) / 15 = (0.6, 0.8).",
+        "facts": [
+          "unit-vector"
+        ]
+      },
+      {
+        "text": "Unit circle: radius 1, centred at the origin. Turning counterclockwise by an angle t from (1, 0) reaches the point (cos t, sin t). cos 0 = 1, cos 90 degrees (a quarter turn, a right angle) = 0, cos 180 degrees = -1.",
+        "facts": [
+          "sine-and-cosine"
+        ]
+      },
+      {
+        "text": "For nonzero v and w at an angle theta (the usual letter for an angle): v . w = ||v|| ||w|| cos theta, so cosine similarity = v . w / (||v|| ||w||), from -1 (opposite) through 0 (right angles) to 1 (same direction). Higher means more alike; it is a score, not a distance. Multiplying either vector by a positive k multiplies its dot product with the other vector by k, and its own length by k; the two cancel.",
+        "facts": [
+          "angle-from-dot-product",
+          "cosine-similarity",
+          "length-leaves-cosine",
+          "pizza-cosines"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "cosine-cheat-sheet.svg",
+          "alt": "From (0, 0), where the axes for tomato and cheese cross, the personal margherita's short red arrow and the family margherita's long green arrow lie on one line, and the bianca's olive arrow points straight up. Beside them: cos theta equals v . w over ||v|| ||w||, the dot product over the product of the two lengths; the margheritas score 1, and the bianca scores 0.8 against the personal margherita.",
+          "caption": "Cosine similarity divides the dot product by both lengths, so the same direction scores 1 whatever the lengths."
+        }
+      },
+      {
+        "text": "For two unit vectors, cosine similarity is just their dot product. A search writes the request as a vector too, the query vector, normalizes it and every stored vector, scores each stored vector by its dot product with the query and keeps the top scorers.",
+        "facts": [
+          "unit-vectors-make-cosine-a-dot"
+        ]
+      }
+    ]
+  },
+  "formulaAndCode": {
+    "formula": {
+      "tex": "\\cos\\theta = \\frac{v \\cdot w}{\\lVert v \\rVert \\, \\lVert w \\rVert} = \\frac{\\sum_{i=1}^{n} v_i w_i}{\\sqrt{\\sum_{i=1}^{n} v_i^2} \\, \\sqrt{\\sum_{i=1}^{n} w_i^2}}"
+    },
+    "code": {
+      "language": "python",
+      "source": "import math\n\ndef unit(v):            # v divided by its length; v must not be all zeros\n    n = math.hypot(*v)  # math.hypot(*v) is the length of v\n    return [x / n for x in v]\n\np, f = unit((3, 4)), unit((9, 12))\nprint(p, f)                              # [0.6, 0.8] [0.6, 0.8]\nprint(sum(a * b for a, b in zip(p, f)))  # cosine as a dot product of unit vectors: 1.0\n"
+    },
+    "facts": [
+      "unit-vector",
+      "unit-vectors-make-cosine-a-dot",
+      "vector-length",
+      "listings-output"
+    ]
+  },
+  "theCatch": {
+    "text": "Cosine ignores length on purpose, so it cannot tell a family pizza from a personal one; compare lengths when size matters. The zero vector (0, 0), a bare base, has length 0 and no angle: the formula divides by 0, and Python raises ZeroDivisionError. Amounts are never negative, so no product in the dot product is negative and their cosines stay from 0 to 1; a negative cosine needs negative entries: the recipe changes (3, -4) and (-6, 8) point opposite ways, cosine -1. Attention, how the Head Chef (the kitchen's language model) weighs each part of an order against the rest (AI Engineering Module 3), divides its dot products by one fixed number, not by lengths, so there length still counts.",
+    "facts": [
+      "length-leaves-cosine",
+      "zero-vector",
+      "negative-needs-negative-entries",
+      "attention-keeps-length"
+    ]
+  }
+}

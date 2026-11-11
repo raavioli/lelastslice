@@ -1,0 +1,465 @@
+{
+  "summary": "Two recipes taste alike when their arrows point the same way; cosine similarity scores the angle between them and ignores their lengths.",
+  "story": {
+    "coldOpen": [
+      {
+        "text": "Saturday lunch. A regular who has had the personal margherita all week brings two friends: \"Same flavour, for the whole table.\" The Head Chef does not know this pizzeria's cards, so it asks the Pantry Ledger, the kitchen's book of recipe cards, which other card is closest to the personal margherita.",
+        "facts": []
+      },
+      {
+        "text": "The ledger keeps each recipe as its amounts: the personal margherita is 3 scoops of tomato and 4 of cheese, written (3, 4); the family margherita is (9, 12); the pizza bianca, cheese and no tomato, is (0, 5). It matches by straight line distance, as between points on a map.",
+        "facts": [
+          "vector",
+          "distance-penalises-size"
+        ]
+      },
+      {
+        "text": "Nearest: the bianca, about 3.16 away. The family margherita, the same recipe made three times over, sits 10 away, last. The table gets a pizza with no tomato.",
+        "facts": [
+          "distance-penalises-size",
+          "add-and-multiply"
+        ]
+      }
+    ],
+    "theTrick": [
+      {
+        "text": "A new cook chalks each recipe on the prep table as an arrow from one corner: tomato scoops along the edge, cheese scoops up. The family margherita's arrow is three times as long, but points exactly the same way. The bianca points straight up.",
+        "facts": [
+          "vector",
+          "add-and-multiply"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "two-margheritas-one-line.svg",
+          "alt": "Arrows drawn from one corner of the prep table, tomato scoops along the bottom, cheese scoops up the side. The personal margherita's short red arrow and the family margherita's green arrow, three times as long, lie on one line. The bianca's olive arrow points straight up, a dashed arc marking the angle between it and the margheritas.",
+          "caption": "Same direction, different lengths: one flavour. The bianca points another way. The dashed arc is the angle between them, scored next."
+        }
+      },
+      {
+        "text": "Flavour lives in the direction, the proportions; the pizza's size lives in the length. So compare directions with a number called the cosine of the angle between two arrows (more in a moment): 1 for the two margheritas, 0.8 for the bianca. Filed this way, the family margherita comes first.",
+        "facts": [
+          "cosine-similarity",
+          "pizza-cosines",
+          "length-leaves-cosine"
+        ]
+      }
+    ],
+    "whatThisReallyIs": [
+      {
+        "text": "A vector is an ordered list of numbers, its entries, one per axis, or direction of measurement: tomato, then cheese, so (3, 4) and (4, 3) differ. Draw it as an arrow from (0, 0). Vectors add entry by entry; multiplying by 3 triples every entry: the arrow grows three times as long, same direction. A linear combination does both: 3 times (1, 0), a scoop of tomato, plus 4 times (0, 1), a scoop of cheese, is (3, 4).",
+        "facts": [
+          "vector",
+          "add-and-multiply",
+          "linear-combination"
+        ]
+      },
+      {
+        "text": "The dot product multiplies matching entries and adds: (3, 4) . (0, 5) = 3 times 0 + 4 times 5 = 20. A vector's length, or norm, is the square root of its dot product with itself, Pythagoras' rule (in a triangle with a square corner, the long side squared is the sum of the other two sides squared): (3, 4) . (3, 4) = 25, and 5 times 5 is 25, so the length is 5. Divided by its length, a nonzero vector becomes a unit vector, length 1, same direction: (0.6, 0.8).",
+        "facts": [
+          "dot-product",
+          "vector-length",
+          "unit-vector"
+        ]
+      },
+      {
+        "text": "The cosine comes from the unit circle, radius 1 around (0, 0). Start at (1, 0) and turn counterclockwise by an angle: you reach the point (cosine, sine) of that angle. No turn: cosine 1. A quarter turn, 90 degrees, a right angle like the triangle's square corner: 0. A half turn, 180 degrees: -1. For two nonzero arrows, the dot product is length times length times the cosine of the angle between them.",
+        "facts": [
+          "sine-and-cosine",
+          "angle-from-dot-product"
+        ]
+      }
+    ],
+    "formulaBesideCode": [
+      {
+        "text": "On the board: cosine similarity, the dot product divided by both lengths. Beside it, Python printing the distances, 10.0 and 3.16, then the cosines, 1.0 and 0.8.",
+        "facts": [
+          "cosine-similarity",
+          "distance-penalises-size",
+          "pizza-cosines",
+          "listings-output"
+        ]
+      }
+    ],
+    "theCatch": [
+      {
+        "text": "Ignoring length is the point and the price: the ledger cannot say which size was ordered.",
+        "facts": [
+          "length-leaves-cosine"
+        ]
+      },
+      {
+        "text": "A bare base, no toppings, is (0, 0): length 0, an arrow pointing nowhere. Its cosine would divide by 0; Python stops with ZeroDivisionError, its error for dividing by zero.",
+        "facts": [
+          "zero-vector"
+        ]
+      },
+      {
+        "text": "Amounts are never negative, so no product in the dot product is negative, and cosines between recipes land from 0 to 1. Changes to a recipe can be negative: three more tomato and four fewer cheese, (3, -4), against the opposite change made twice, (-6, 8), gives cosine -1.",
+        "facts": [
+          "negative-needs-negative-entries"
+        ]
+      }
+    ],
+    "next": [
+      {
+        "text": "Next, the Kitchen Overseer pins up a conversion chart. How does a grid of numbers turn one vector into another?",
+        "facts": []
+      }
+    ]
+  },
+  "notes": {
+    "coldOpen": {
+      "text": "A recipe can be stored as a vector, an ordered list of amounts: (3, 4) for 3 scoops of tomato and 4 of cheese, drawn as an arrow from (0, 0). By straight line distance, the personal margherita (3, 4) is about 3.16 from the pizza bianca (0, 5) but 10 from the family margherita (9, 12), the same recipe tripled.",
+      "facts": [
+        "vector",
+        "distance-penalises-size",
+        "add-and-multiply"
+      ]
+    },
+    "theTrick": {
+      "text": "Compare directions, not positions. Cosine similarity, built from the cosine explained below, scores the angle between two vectors: 1 for the same direction, 0 for right angles, -1 for opposite directions. Multiplying either vector by a positive k multiplies its dot product with the other vector (the sum of the products of matching entries, defined below) by k, and its own length by k; the two cancel. The Pantry Ledger, the kitchen's book of recipe cards, files by this score.",
+      "facts": [
+        "add-and-multiply",
+        "cosine-similarity",
+        "length-leaves-cosine"
+      ]
+    },
+    "whatThisReallyIs": {
+      "steps": [
+        {
+          "text": "A vector is an ordered list of n numbers, its entries. Each entry has its own axis, a direction of measurement, so a vector of n entries lives in n dimensional space. Picture the vector as an arrow from the origin, the point with every entry 0 ((0, 0) in the plane), to the point its entries give.",
+          "facts": [
+            "vector"
+          ]
+        },
+        {
+          "text": "Vectors with the same number of entries add entry by entry. Multiplying by a number k multiplies every entry, 3 times (3, 4) = (9, 12), and makes the arrow |k| times as long (|k| is k without its sign), pointing the same way if k is positive, the opposite way if negative. A linear combination multiplies vectors by numbers and adds the results: 3 times (1, 0) plus 4 times (0, 1) is (3, 4).",
+          "facts": [
+            "add-and-multiply",
+            "linear-combination"
+          ]
+        },
+        {
+          "text": "The dot product multiplies matching entries and adds the products: v . w = v_1 w_1 + v_2 w_2 + ... + v_n w_n, which is sum_{i=1..n} v_i w_i, the sum over i from 1 to n, with the summation sign of episode 1.1, where v_i is the ith entry of v. The answer is one number, not a vector: (3, 4) . (0, 5) = 3 times 0 + 4 times 5 = 20.",
+          "facts": [
+            "dot-product"
+          ]
+        },
+        {
+          "text": "The length of a vector, also called its norm and written ||v||, is sqrt(v . v): the square root (the number that times itself gives the value) of the sum of its squared entries. With two entries this is Pythagoras' rule: in a triangle with a square corner, a right angle, the long side squared is the sum of the other two sides squared. For (3, 4) the other sides are 3 and 4, so ||(3, 4)|| = sqrt(9 + 16) = 5. Vectors subtract entry by entry, (3, 4) - (0, 5) = (3, -1), and the distance between two points is the length of their difference: ||(3, -1)|| = sqrt(10), about 3.16.",
+          "facts": [
+            "vector-length",
+            "distance-penalises-size"
+          ]
+        },
+        {
+          "text": "A unit vector has length 1. Dividing a nonzero vector by its length gives the unit vector pointing the same way; this is called normalizing. (3, 4) / 5 = (0.6, 0.8), and (9, 12) / 15 = (0.6, 0.8): the two margheritas share one unit vector, one flavour profile.",
+          "facts": [
+            "unit-vector"
+          ]
+        },
+        {
+          "text": "Sine and cosine come from the unit circle, the circle of radius 1 around the origin. Start at (1, 0) and turn counterclockwise by an angle t; you reach the point (cos t, sin t): cos t is how far across, sin t how far up. No turn: cos 0 = 1. A quarter turn, 90 degrees (a right angle), reaches (0, 1), so cos 90 degrees = 0. A half turn, 180 degrees, reaches (-1, 0), so cos 180 degrees = -1.",
+          "facts": [
+            "sine-and-cosine"
+          ]
+        },
+        {
+          "text": "For two nonzero vectors at an angle theta (the usual letter for an angle), v . w = ||v|| ||w|| cos theta, with theta from 0 to 180 degrees. So cos theta = v . w / (||v|| ||w||): that is cosine similarity.",
+          "facts": [
+            "angle-from-dot-product",
+            "cosine-similarity"
+          ]
+        },
+        {
+          "text": "For two unit vectors the lengths are 1, so cosine similarity is just the dot product: (0.6, 0.8) . (0.6, 0.8) = 1. Search of this kind normalizes every stored vector and the request (the query vector), then returns the stored vectors with the highest dot products with the query. The Pantry Ledger of AI Engineering Module 0 can work this way.",
+          "facts": [
+            "unit-vectors-make-cosine-a-dot"
+          ]
+        }
+      ],
+      "workedExample": {
+        "problem": "Recipes are vectors of (tomato scoops, cheese scoops): personal margherita p = (3, 4), family margherita f = (9, 12), pizza bianca b = (0, 5) and marinara m = (4, 0) (invented amounts). Rank f, b and m by cosine similarity with p.",
+        "steps": [
+          {
+            "text": "Dot products with p: p . f = 27 + 48 = 75; p . b = 0 + 20 = 20; p . m = 12 + 0 = 12.",
+            "facts": [
+              "dot-product"
+            ]
+          },
+          {
+            "text": "Lengths: ||p|| = sqrt(9 + 16) = 5; ||f|| = sqrt(81 + 144) = 15; ||b|| = 5; ||m|| = 4.",
+            "facts": [
+              "vector-length"
+            ]
+          },
+          {
+            "text": "Cosines: 75 / (5 times 15) = 1; 20 / (5 times 5) = 0.8; 12 / (5 times 4) = 0.6.",
+            "facts": [
+              "pizza-cosines",
+              "angle-from-dot-product",
+              "vector-length",
+              "length-leaves-cosine"
+            ],
+            "figure": {
+              "kind": "vectorPlot",
+              "alt": "A grid of whole scoops, tomato across from 0 to 16 and cheese up from 0 to 12. Four arrows start where the axes cross, at (0, 0): the personal margherita to (3, 4), which you can drag; the family margherita to (9, 12), on the same line and three times as long; the bianca straight up to (0, 5); and the marinara along the tomato axis to (4, 0). Arcs mark the angle from the personal arrow to each of the others, and the readouts give the personal arrow's length and its angle and cosine with each of the other three: 0 degrees and 1 with the family, about 36.9 degrees and 0.8 with the bianca, about 53.1 degrees and 0.6 with the marinara.",
+              "caption": "Stretch the personal arrow along its line: at (6, 8) its length is 10, at (9, 12) it is 15 and lies on top of the family arrow. All the way, the angle with the family stays 0 degrees and the cosines stay 1, 0.8 and 0.6. Off the line the angles change; nearest the line, at (8, 11), the angle with the family is only 0.8 degrees and the cosine still rounds to 1, so watch the angle.",
+              "axes": {
+                "x": {
+                  "label": "tomato (scoops)",
+                  "min": 0,
+                  "max": 16
+                },
+                "y": {
+                  "label": "cheese (scoops)",
+                  "min": 0,
+                  "max": 12
+                },
+                "grid": 1
+              },
+              "vectors": [
+                {
+                  "id": "family",
+                  "label": "family",
+                  "x": 9,
+                  "y": 12,
+                  "colour": "ink",
+                  "draggable": false
+                },
+                {
+                  "id": "bianca",
+                  "label": "bianca",
+                  "x": 0,
+                  "y": 5,
+                  "colour": "olive",
+                  "draggable": false
+                },
+                {
+                  "id": "marinara",
+                  "label": "marinara",
+                  "x": 4,
+                  "y": 0,
+                  "colour": "basil",
+                  "draggable": false
+                },
+                {
+                  "id": "personal",
+                  "label": "personal",
+                  "x": 3,
+                  "y": 4,
+                  "colour": "tomato",
+                  "draggable": true
+                }
+              ],
+              "readouts": [
+                {
+                  "kind": "length",
+                  "of": "personal"
+                },
+                {
+                  "kind": "angle",
+                  "between": [
+                    "personal",
+                    "family"
+                  ]
+                },
+                {
+                  "kind": "cosine",
+                  "between": [
+                    "personal",
+                    "family"
+                  ]
+                },
+                {
+                  "kind": "angle",
+                  "between": [
+                    "personal",
+                    "bianca"
+                  ]
+                },
+                {
+                  "kind": "cosine",
+                  "between": [
+                    "personal",
+                    "bianca"
+                  ]
+                },
+                {
+                  "kind": "angle",
+                  "between": [
+                    "personal",
+                    "marinara"
+                  ]
+                },
+                {
+                  "kind": "cosine",
+                  "between": [
+                    "personal",
+                    "marinara"
+                  ]
+                }
+              ],
+              "arcs": [
+                {
+                  "between": [
+                    "personal",
+                    "family"
+                  ]
+                },
+                {
+                  "between": [
+                    "personal",
+                    "bianca"
+                  ]
+                },
+                {
+                  "between": [
+                    "personal",
+                    "marinara"
+                  ]
+                }
+              ],
+              "snap": true
+            }
+          }
+        ],
+        "answer": "f first (1), then b (0.8), then m (0.6)."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": {
+        "tex": "\\cos\\theta = \\frac{v \\cdot w}{\\lVert v \\rVert \\, \\lVert w \\rVert} = \\frac{\\sum_{i=1}^{n} v_i w_i}{\\sqrt{\\sum_{i=1}^{n} v_i^2} \\, \\sqrt{\\sum_{i=1}^{n} w_i^2}}"
+      },
+      "code": {
+        "language": "python",
+        "source": "import math\n\ndef cosine(v, w):  # cosine similarity of two nonzero vectors\n    dot = sum(a * b for a, b in zip(v, w))          # multiply matching entries, add\n    return dot / (math.hypot(*v) * math.hypot(*w))  # math.hypot(*v) is the length of v\n\npersonal, family, bianca = (3, 4), (9, 12), (0, 5)\nprint(math.dist(personal, family), round(math.dist(personal, bianca), 2))  # math.dist: distance\nprint(cosine(personal, family), cosine(personal, bianca))                  # cosines\n"
+      },
+      "facts": [
+        "cosine-similarity",
+        "vector-length",
+        "distance-penalises-size",
+        "pizza-cosines",
+        "listings-output"
+      ]
+    },
+    "theCatch": {
+      "text": "Cosine cannot tell a family pizza from a personal one; when size matters, compare lengths too. The zero vector (0, 0) has length 0 and no angle: the formula divides by 0, and Python raises ZeroDivisionError, its error for dividing by zero. Amounts are never negative, so no product in the dot product is negative and their cosines stay from 0 to 1; a negative cosine needs negative entries, as in (3, -4) and (-6, 8), cosine -1. By contrast, attention, how the Head Chef (the kitchen's language model) weighs each part of an order against the rest (AI Engineering Module 3), divides dot products by one fixed number, so doubling one of the two vectors doubles the result.",
+      "facts": [
+        "length-leaves-cosine",
+        "zero-vector",
+        "negative-needs-negative-entries",
+        "cosine-similarity",
+        "attention-keeps-length",
+        "angle-from-dot-product"
+      ],
+      "figure": {
+        "kind": "vectorPlot",
+        "alt": "A grid of whole scoops of change, tomato across from -7 to 8 and cheese up from -5 to 9. One arrow, the change, runs from (0, 0), where the axes cross, to (3, -4): three more tomato, four fewer cheese. A second arrow, the opposite change, which you can drag, runs to (-6, 8), straight the other way and twice as long. The readouts give the opposite change's length and the angle and the cosine between the two.",
+        "caption": "Two changes pointing opposite ways: angle 180 degrees, cosine -1, whatever their lengths. Drag the opposite change to (4, 3), at right angles, and the cosine is 0; back along its line, at (-3, 4), it is -1 again. Drag it to (0, 0), no change at all, a zero vector like the bare base: no angle.",
+        "axes": {
+          "x": {
+            "label": "tomato (scoops)",
+            "min": -7,
+            "max": 8
+          },
+          "y": {
+            "label": "cheese (scoops)",
+            "min": -5,
+            "max": 9
+          },
+          "grid": 1
+        },
+        "vectors": [
+          {
+            "id": "change",
+            "label": "change",
+            "x": 3,
+            "y": -4,
+            "colour": "tomato",
+            "draggable": false
+          },
+          {
+            "id": "opposite",
+            "label": "opposite",
+            "x": -6,
+            "y": 8,
+            "colour": "basil",
+            "draggable": true
+          }
+        ],
+        "readouts": [
+          {
+            "kind": "length",
+            "of": "opposite"
+          },
+          {
+            "kind": "angle",
+            "between": [
+              "change",
+              "opposite"
+            ]
+          },
+          {
+            "kind": "cosine",
+            "between": [
+              "change",
+              "opposite"
+            ]
+          }
+        ],
+        "arcs": [
+          {
+            "between": [
+              "change",
+              "opposite"
+            ]
+          }
+        ],
+        "snap": true
+      }
+    },
+    "next": {
+      "text": "Next: The Recipe Converter, on grids of numbers that turn one vector into another."
+    }
+  },
+  "needs": [
+    {
+      "course": "essential-maths",
+      "episode": "logs-turn-products-into-sums"
+    }
+  ],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "number",
+      "prompt": "Recipes are (tomato scoops, cheese scoops). The personal margherita is (3, 4) and the marinara is (4, 0). What is their cosine similarity?",
+      "answer": 0.6,
+      "tolerance": 0.001,
+      "fact": "pizza-cosines"
+    },
+    {
+      "id": "check-2",
+      "kind": "predict-output",
+      "prompt": "math.hypot(*v) gives the length of v. What does this print?",
+      "code": {
+        "language": "python",
+        "source": "import math\n\nv = (9, 12)\nn = math.hypot(*v)\nprint([x / n for x in v])\n"
+      },
+      "answer": "[0.6, 0.8]",
+      "fact": "unit-vector"
+    },
+    {
+      "id": "check-3",
+      "kind": "multiple-choice",
+      "prompt": "Which pair of vectors has cosine similarity -1?",
+      "choices": [
+        "(3, 4) and (9, 12)",
+        "(0, 5) and (4, 0)",
+        "(3, -4) and (-6, 8)"
+      ],
+      "answer": 2,
+      "fact": "negative-needs-negative-entries"
+    }
+  ]
+}

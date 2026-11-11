@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 290" width="320" height="290">
+  <title>Two margherita arrows on one line, the bianca arrow straight up</title>
+  <defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="4" y="4" width="312" height="282" rx="14" fill="#faf6ef" stroke="#2b2b2b" stroke-width="2" filter="url(#wobble)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#wobble)">
+    <path d="M48 262 L290 262" stroke="#5a5650" stroke-width="2"/>
+    <path d="M48 162 L48 26" stroke="#5a5650" stroke-width="2"/>
+    <path d="M80.4 218.8 A54 54 0 0 0 48 208" stroke="#2b2b2b" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M48 262 L210 46" stroke="#3e7c4f" stroke-width="4"/>
+    <path d="M197.5 52.4 L210 46 L207.4 59.7" stroke="#3e7c4f" stroke-width="4"/>
+    <path d="M48 262 L102 190" stroke="#c4472f" stroke-width="7"/>
+    <path d="M89.5 196.4 L102 190 L99.4 203.7" stroke="#c4472f" stroke-width="5"/>
+    <path d="M48 262 L48 172" stroke="#7a7f3a" stroke-width="5"/>
+    <path d="M41.9 184.6 L48 172 L54.1 184.6" stroke="#7a7f3a" stroke-width="5"/>
+  </g>
+  <g font-family="'Patrick Hand', 'Comic Sans MS', cursive" font-size="17" fill="#2b2b2b">
+    <text x="112" y="200">personal</text>
+    <text x="218" y="56">family</text>
+    <text x="56" y="166">bianca</text>
+    <text x="286" y="282" text-anchor="end" font-size="15">tomato</text>
+    <text x="56" y="34" font-size="15">cheese</text>
+  </g>
+</svg>
