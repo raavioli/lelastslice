@@ -99,8 +99,8 @@ jobs:
       - run: node .github/scripts/board-check.mjs
 
   # The repo's own tooling: the git hooks that guard main, the Markdown
-  # commit gate, the local CI runner, and Markdown lint over every tracked
-  # file (LLS-15).
+  # commit gate, the local CI runner, the compose file's loopback only port
+  # check, and Markdown lint over every tracked file (LLS-15).
   tooling:
     runs-on: [self-hosted, linux, arm64]
     steps:
@@ -112,6 +112,7 @@ jobs:
       - run: bash .githooks/hooks.test.sh
       - run: bash .claude/hooks/md-commit-gate.test.sh
       - run: bash .claude/skills/ci-local/ci-local.test.sh
+      - run: bash deploy/compose.test.sh
       - run: git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2
 
   images:

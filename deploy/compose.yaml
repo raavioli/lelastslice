@@ -99,11 +99,12 @@ services:
 
   mail:
     # Mailpit (MIT): catches every email the server sends. SMTP on 1025,
-    # web UI and API on 8025.
+    # web UI and API on 8025. Loopback only: reachable from this machine,
+    # not from the network.
     image: docker.io/axllent/mailpit:v1.33.0
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
   web:
     build:
@@ -118,7 +119,8 @@ services:
     depends_on:
       - server
     ports:
-      - "8081:80"
+      # Loopback only, like the server's 8080 above.
+      - "127.0.0.1:8081:80"
 
 networks:
   default:

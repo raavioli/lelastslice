@@ -29,6 +29,7 @@ STEPS=(
   "bash .githooks/hooks.test.sh"
   "bash .claude/hooks/md-commit-gate.test.sh"
   "bash .claude/skills/ci-local/ci-local.test.sh"
+  "bash deploy/compose.test.sh"
   "git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2"
 )
 
@@ -105,8 +106,11 @@ preflight() {
   reachable() { nc -z localhost "$1" >/dev/null 2>&1; }
   if ! reachable 55432 || ! reachable 1025; then
     echo "ci-local: the test database (55432) or Mailpit (1025) is not running." >&2
-    echo "Start them: podman machine start isogridz; podman start lls-testdb lelastslice-mail-1" >&2
-    echo "Stop Mailpit afterwards: it listens on every interface (LLS-5.2)." >&2
+    echo "Start them: colima start --profile testdb" >&2
+    echo "  then: docker --context colima-testdb start lls-testdb lelastslice-mail-1" >&2
+    echo "Once, to create them (both bound to 127.0.0.1 only):" >&2
+    echo "  docker --context colima-testdb run -d --name lls-testdb -p 127.0.0.1:55432:5432 -e POSTGRES_USER=lelastslice -e POSTGRES_PASSWORD=lelastslice -e POSTGRES_DB=lelastslice postgres:18" >&2
+    echo "  docker --context colima-testdb run -d --name lelastslice-mail-1 -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 docker.io/axllent/mailpit:v1.33.0" >&2
     exit 2
   fi
 
