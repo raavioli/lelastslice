@@ -1,9 +1,10 @@
 ---
 id: LLS-25
 title: 'Board check: refuse tickets that are not code'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 06:55'
+updated_date: '2026-11-11 14:36'
 labels:
   - tooling
 dependencies: []
@@ -20,9 +21,9 @@ Since 2026-11-11 the board holds code tickets only (doc-1): changes to files tha
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 board-check.mjs fails when an open non epic ticket has no area label from web, server, deploy, packages, tooling
-- [ ] #2 board-check.mjs fails when an open ticket carries the founder, decision or review label
-- [ ] #3 Negative control: a planted bad ticket makes the check fail; removed, the check passes
+- [x] #1 board-check.mjs fails when an open non epic ticket has no area label from web, server, deploy, packages, tooling
+- [x] #2 board-check.mjs fails when an open ticket carries the founder, decision or review label
+- [x] #3 Negative control: a planted bad ticket makes the check fail; removed, the check passes
 <!-- AC:END -->
 
 ## Definition of Done
@@ -36,3 +37,9 @@ Since 2026-11-11 the board holds code tickets only (doc-1): changes to files tha
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-11: rules added to .github/scripts/board-check.mjs; tests in board-check.test.sh. No open ticket needed relabelling (all 43 pass).
+<!-- SECTION:NOTES:END -->
