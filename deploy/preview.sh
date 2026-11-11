@@ -43,30 +43,21 @@ LOCK_DIR="${TMPDIR:-/tmp}/lls-preview-$HASH.lock"
 # counts as left behind. A start writes its pid right after its mkdir, so a
 # younger pid less folder is a start in the middle of that, and is live.
 GRACE=5
-age_of() {  # seconds since the folder was last changed; BSD stat, then GNU
-  local m now
-  m=$(stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0)
-  now=$(date +%s)
-  echo $((now - m))
+# mtime_of <folder>: its modification time in epoch seconds, digits only.
+# GNU stat first: on GNU, stat -f is a filesystem report that exits 1 yet still
+# prints. BSD stat rejects -c. Anything that is not all digits is no answer.
+mtime_of() {
+  local m
+  for m in "$(stat -c %Y "$1" 2>/dev/null || true)" "$(stat -f %m "$1" 2>/dev/null || true)"; do
+    case $m in '' | *[!0-9]*) ;; *) echo "$m"; return 0 ;; esac
+  done
+  return 1
 }
-# folder_holder <folder>: the live pid in it, or "starting" for a young folder
-# with no pid yet; nothing when it is stale (dead pid, or no pid for too long).
-folder_holder() {
-  local pid
-  pid=$(cat "$1/pid" 2>/dev/null || true)
-  if [ -n "$pid" ]; then
-    if kill -0 "$pid" 2>/dev/null; then echo "$pid"; fi
-  elif [ -d "$1" ] && [ "$(age_of "$1")" -lt "$GRACE" ]; then
-    echo starting
-  fi
-}
-# A few seconds: how long a folder may exist with no pid in it before it
-# counts as left behind. A start writes its pid right after its mkdir, so a
-# younger pid less folder is a start in the middle of that, and is live.
-GRACE=5
-age_of() {  # seconds since the folder was last changed; BSD stat, then GNU
+# age_of <folder>: seconds since it last changed; 0 when that cannot be read,
+# so an unreadable folder counts as young (live) and is never taken over.
+age_of() {
   local m now
-  m=$(stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0)
+  if ! m=$(mtime_of "$1"); then echo 0; return 0; fi
   now=$(date +%s)
   echo $((now - m))
 }
@@ -111,7 +102,11 @@ if [ "$PLAN" = 0 ]; then
     if mkdir "$LOCK_DIR.takeover" 2>/dev/null; then
       took=1
     elif [ -z "$(folder_holder "$LOCK_DIR.takeover")" ]; then
-      rm -rf "$LOCK_DIR.takeover"
+      # Renamed, not removed in place: of two starts that both judge it dead,
+      # only one mv finds it, and the other cannot delete a fresh folder.
+      if mv "$LOCK_DIR.takeover" "$LOCK_DIR.takeover.dead.$$" 2>/dev/null; then
+        rm -rf "$LOCK_DIR.takeover.dead.$$"
+      fi
       if mkdir "$LOCK_DIR.takeover" 2>/dev/null; then took=1; fi
     fi
     if [ "$took" = 0 ]; then

@@ -138,6 +138,34 @@ out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='pos
 if [ "$code" = 1 ] && [[ "$out" != *"already running"* ]] && [ ! -e "$LOCKS/lls-preview-$hash.lock" ]; then ok 'an old lock with no pid is stale and taken over'; else fail "old pid less lock: code $code: $out"; fi
 rm -rf "$LOCKS"
 
+# GNU stat (the Linux runner) fails on -f but still prints a filesystem report
+# on stdout; the age of a young pid less lock must still be read from -c %Y.
+FAKEBIN=$(mktemp -d "${TMPDIR:-/tmp}/lls-gnustat.XXXXXX")
+cat >"$FAKEBIN/stat" <<'EOS'
+#!/bin/bash
+# stands in for GNU stat: -f is a filesystem report and an error, -c %Y is the epoch
+if [ "$1" = -c ] && [ "$2" = %Y ]; then perl -e 'print((stat $ARGV[0])[9], "\n")' "$3"; exit 0; fi
+printf '  File: "%s"\n    ID: 0 Namelen: 255 Type: ext2/ext3\nBlock size: 4096\n' "$2"
+exit 1
+EOS
+chmod +x "$FAKEBIN/stat"
+LOCKS=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-test.XXXXXX")
+mkdir "$LOCKS/lls-preview-$hash.lock"
+out=$(env -i HOME="$HOME" PATH="$FAKEBIN:$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"already running"* ]] && [ -d "$LOCKS/lls-preview-$hash.lock" ]; then ok 'under GNU style stat a young pid less lock is still live'; else fail "GNU stat young lock: code $code: $out"; fi
+touch -t 202001010000 "$LOCKS/lls-preview-$hash.lock"
+out=$(env -i HOME="$HOME" PATH="$FAKEBIN:$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" != *"already running"* ]] && [ ! -e "$LOCKS/lls-preview-$hash.lock" ]; then ok 'under GNU style stat an old pid less lock is stale'; else fail "GNU stat old lock: code $code: $out"; fi
+rm -rf "$LOCKS" "$FAKEBIN"
+
+# One definition of each lock helper, and a dead takeover folder is renamed to
+# a name only one start can win before it is removed, never removed in place.
+for fn in age_of folder_holder; do
+  n=$(grep -c "^$fn() {" "$SCRIPT")
+  if [ "$n" = 1 ]; then ok "$fn is defined once"; else fail "$fn is defined $n times"; fi
+done
+if grep -q 'mv "$LOCK_DIR.takeover" "$LOCK_DIR.takeover.dead.$$"' "$SCRIPT"; then ok 'a dead takeover folder is renamed away before it is removed'; else fail 'the dead takeover folder is removed in place'; fi
+
 # ROOT and the courses folder are one line each whatever CDPATH holds: with
 # CDPATH naming the repo root, a relative cd prints the folder it went to.
 out=$(cd "$ROOT" && env -i HOME="$HOME" PATH="$PATH" CDPATH="$ROOT:." bash deploy/preview.sh --plan courses 2>&1); code=$?
