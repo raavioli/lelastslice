@@ -103,6 +103,10 @@ r=$(printf '%s\n' "$out" | grep -c '^run '); s=$(printf '%s\n' "$out" | grep -c 
 plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
 printf '%s\n' "$plan" | grep -q '^run .*cargo clippy' && printf '%s\n' "$plan" | grep -q '^skip.*test:e2e' \
   && pass "a server change runs cargo and skips e2e" || fail "server plan wrong"
+# the board branch scope check exists to catch a board branch that changes
+# files outside backlog/, so a change with no backlog file must still run it
+printf '%s\n' "$plan" | grep -q '^run .*board-scope.sh$' && printf '%s\n' "$plan" | grep -q '^run .*board-scope.test.sh$' \
+  && pass "a server change still runs the board branch scope check" || fail "a server change skipped the board branch scope check"
 (cd "$W" && git checkout -q -b boardonly origin/main && echo b >backlog/tasks/t.md && git add backlog && git commit -q -m b)
 plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
 printf '%s\n' "$plan" | grep -q '^run .*board-check.mjs' && ! printf '%s\n' "$plan" | grep '^run ' | grep -qE 'cargo|pnpm|hooks.test|compose' \

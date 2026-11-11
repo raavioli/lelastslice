@@ -69,13 +69,15 @@ ENV=(
   "MAILPIT_API=http://localhost:8025"
 )
 
-# The scope group of a step: server, web, e2e, board, tooling or md. A step
+# The scope group of a step: server, web, e2e, board, tooling, md, or always
+# for a step that must run on every change (the board branch check). A step
 # with no group always runs, so a new CI step is never skipped by accident.
 step_group() {
   case $1 in
     cargo* | "bash deploy/preview.test.sh") echo server ;;
     *test:e2e*) echo e2e ;;
     pnpm* | "node packages/course-format/"*) echo web ;;
+    "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
     "bash .githooks/"* | "bash .claude/"* | "bash .github/scripts/guard-tests"* | "bash deploy/compose.test.sh") echo tooling ;;
     *markdownlint-cli2*) echo md ;;
@@ -129,7 +131,7 @@ fi
 in_scope() {  # <step> -> 0 when it runs; sets skip_reason when not
   local g
   g=$(step_group "$1")
-  if [ -z "$g" ]; then return 0; fi
+  if [ -z "$g" ] || [ "$g" = always ]; then return 0; fi
   case $on in *" $g "*) return 0 ;; esac
   skip_reason="the change touches no $g file"
   return 1
