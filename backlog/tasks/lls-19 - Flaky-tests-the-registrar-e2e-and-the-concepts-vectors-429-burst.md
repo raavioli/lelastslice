@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-10 18:15'
-updated_date: '2026-11-10 18:25'
+updated_date: '2026-11-11 06:51'
 labels:
   - tooling
 dependencies: []
@@ -17,7 +17,7 @@ ordinal: 26000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Two tests fail some runs with unchanged code. (1) apps/web/e2e/windows.spec.ts, "addresses > /registrar opens the campus with the Registration window up": main run 42865648086 (82257ab, self hosted runner) failed at expect(map(page)).toBeVisible(), element not found within 5000ms; PR #54 run 42852318869 passed with the same app code. (2) server/tests/concepts_vectors.rs the_endpoint_limits_each_client_and_says_when_to_retry: got a 429 inside the burst it expects to be allowed, seen once by the LLS-16 session. A flaky suite makes a red merge train (LLS-18) hunt for a pull request that broke nothing, so this lands first.
+Two tests failed some runs with unchanged code. (1) apps/web/e2e/windows.spec.ts, "addresses > /registrar opens the campus with the Registration window up": main run 42865648086 (82257ab, self hosted runner) failed at expect(map(page)).toBeVisible(), element not found within 5000ms; PR #54 run 42852318869 passed with the same app code. Cause: the campus map first render is CPU bound (about 5,900 SVG nodes) on the slow React dev build, and the runner VM shares this Mac. (2) server/tests/concepts_vectors.rs the_endpoint_limits_each_client_and_says_when_to_retry, and the same pattern in concepts_search.rs: the twenty first request of a burst was admitted (left 200, right 429) when the burst took over one second and a token refilled; an earlier note that said a 429 arrived inside the burst had it backwards. A flaky suite makes a red merge train (LLS-18) hunt for a pull request that broke nothing, so this lands first.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

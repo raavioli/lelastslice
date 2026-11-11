@@ -4,7 +4,7 @@ title: 'Merge train script, and doc-1 rule 3 rewritten for it'
 status: To Do
 assignee: []
 created_date: '2026-11-10 18:25'
-updated_date: '2026-11-10 18:26'
+updated_date: '2026-11-11 06:51'
 labels:
   - tooling
 dependencies:
@@ -27,6 +27,8 @@ ordinal: 28000
 - [ ] #1 A train script, test first with controls: build, one CI run, pinned landing, and dropping a breaking PR
 - [ ] #2 Whether GitHub marks each PR merged through the train is measured on a real PR and recorded
 - [ ] #3 doc-1 rule 3 and the merge flow describe the train, approved by the founder
+- [ ] #4 The trigger check of ci-local.test.sh also runs in the pre-push hook, so an automatic trigger cannot reach GitHub
+- [ ] #5 doc-1 (What enforces these today, the board job sentence; rule 3) and backlog/config.yml definition_of_done item 5 no longer say green CI, shown to the founder before commit
 <!-- AC:END -->
 
 ## Definition of Done

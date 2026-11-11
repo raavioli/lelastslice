@@ -4,6 +4,7 @@ title: 'CI: read only token and actions pinned by commit SHA'
 status: To Do
 assignee: []
 created_date: '2026-11-11 05:01'
+updated_date: '2026-11-11 06:51'
 labels:
   - security
 dependencies:
@@ -38,3 +39,9 @@ Triage p13 (raised to medium). ci.yml has no permissions block and every uses: n
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Also from the LLS-5.2 review: the ci.yml service containers publish 5432, 1025 and 8025 on every interface inside the runner VM (runner uses --network host); whether that reaches the Mac LAN depends on colima port forwarding, not verified.
+<!-- SECTION:NOTES:END -->
