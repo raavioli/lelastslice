@@ -21,8 +21,7 @@ function Grab() {
 }
 const me = { id: 'u1', email: 'a@example.com', displayName: 'A', roles: ['learner'], identities: [] }
 let logoutStatus: number
-// /api/me: the first answer is immediate (the page load); later ones wait here until the test releases them.
-let meCalls: number
+// /api/me: while hangMe is set, an ask made once the page knows the account (the sync's) waits here until the test releases it.
 let hangMe: boolean
 let urls: string[]
 let hung: ((r: Response) => void)[]
@@ -32,7 +31,6 @@ beforeEach(async () => {
   seen = []
   await Dexie.delete('lls-progress')
   logoutStatus = 204
-  meCalls = 0
   hung = []
   hangMe = false
   urls = []
@@ -42,7 +40,7 @@ beforeEach(async () => {
     vi.fn(async (url: string) => {
       urls.push(url)
       if (url === '/api/auth/logout') return new Response(null, { status: logoutStatus })
-      if (url === '/api/me') return ++meCalls > 1 && hangMe ? new Promise<Response>((r) => hung.push(r)) : Response.json(me)
+      if (url === '/api/me') return hangMe && auth?.state.status === 'in' ? new Promise<Response>((r) => hung.push(r)) : Response.json(me)
       if (url === '/api/sync/push') return Response.json({ userId: 'u1', applied: 0, skipped: 0, lastSeq: 0 })
       if (url === '/api/sync/pull') return Response.json({ userId: 'u1', changes: [], lastSeq: 0, more: false })
       return new Response('{}', { status: 404 })
@@ -103,11 +101,11 @@ describe('sign out through the providers', () => {
       </AuthProvider>,
     )
     await waitFor(() => expect(store.ownerNow()).toBe('u1'))
-    await waitFor(() => expect(hung).toHaveLength(1)) // the page's sync is waiting on /api/me
+    await waitFor(() => expect(hung.length).toBeGreaterThan(0)) // the page's sync (once per StrictMode mount) is waiting on /api/me
     await act(() => auth.signOut()) // before() gives up waiting after about five seconds; the logout succeeds; the device is cleared
     expect(await store.owner()).toBeNull()
     await act(async () => {
-      hung[0]!(Response.json(me)) // the old sync's /api/me finally answers: u1
+      hung.forEach((r) => r(Response.json(me))) // the old sync's /api/me finally answers: u1
       await new Promise((r) => setTimeout(r, 200))
     })
     expect(await store.owner()).toBeNull()
