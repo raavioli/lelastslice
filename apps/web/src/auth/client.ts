@@ -68,10 +68,10 @@ export async function requestMagicLink(email: string): Promise<MagicLinkResult> 
 }
 
 /** Make sure the lls_csrf cookie exists: the server sets it on any /api response, so ask /api/me once. */
-export async function ensureCsrf(): Promise<void> {
+export async function ensureCsrf(signal?: AbortSignal): Promise<void> {
   if (csrfToken() !== null) return
   try {
-    await fetch('/api/me', { credentials: 'same-origin' })
+    await fetch('/api/me', { credentials: 'same-origin', ...(signal ? { signal } : {}) })
   } catch {
     // The POST that follows will fail loudly if there is still no cookie.
   }
@@ -82,17 +82,30 @@ const isMe = (v: unknown): v is Me => {
   return typeof m === 'object' && m !== null && typeof m.email === 'string' && typeof m.id === 'string' && Array.isArray(m.roles) && Array.isArray(m.identities)
 }
 
-/** GET /api/me: the account, or null when signed out (401). Rejects on any other failure. */
-export async function getMe(): Promise<Me | null> {
-  const res = await fetch('/api/me', { credentials: 'same-origin' })
-  if (res.status === 401) return null
-  if (res.status !== 200) throw new Error(`Account request failed with status ${res.status}`)
-  const body: unknown = await res.json().catch(() => null)
-  return isMe(body) ? body : null
-}
+/** How long a getMe, sync or logout request may take before it counts as failed. */
+export const REQUEST_TIMEOUT_MS = 5000
+/** How long a logout request may take; the same bound as every other request. */
+export const LOGOUT_TIMEOUT_MS = REQUEST_TIMEOUT_MS
 
-/** How long a logout request may take before it counts as failed. */
-export const LOGOUT_TIMEOUT_MS = 5000
+/**
+ * GET /api/me: the account, or null when signed out (401) or when the body
+ * cannot be read or is not an account (including a body read cut off by the
+ * timeout). Rejects on a non 200 status, a network failure, or no answer
+ * within REQUEST_TIMEOUT_MS.
+ */
+export async function getMe(): Promise<Me | null> {
+  const stop = new AbortController()
+  const timer = setTimeout(() => stop.abort(), REQUEST_TIMEOUT_MS)
+  try {
+    const res = await fetch('/api/me', { credentials: 'same-origin', signal: stop.signal })
+    if (res.status === 401) return null
+    if (res.status !== 200) throw new Error(`Account request failed with status ${res.status}`)
+    const body: unknown = await res.json().catch(() => null)
+    return isMe(body) ? body : null
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 /** POST /api/auth/logout; rejects unless the server answers 204, or at once if it does not answer in LOGOUT_TIMEOUT_MS. */
 export async function logout(): Promise<void> {

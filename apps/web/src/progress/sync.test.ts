@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mergeTimes, type Times } from './merge'
 import { createProgressStore, ProgressDb } from './store'
+import { REQUEST_TIMEOUT_MS } from '../auth/client'
 import { createSyncRunner, StaleSessionError, syncForUser, type Post } from './sync'
 
 // A small stand-in for the server's two endpoints with the same rules: one
@@ -558,5 +559,132 @@ describe('the default transport', () => {
       expect(init.credentials).toBe('same-origin')
       expect(init.method).toBe('POST')
     }
+  })
+})
+
+describe('a sync whose request hangs', () => {
+  const ME = { id: 'u1', email: 'a@example.com', displayName: null, roles: [], identities: [] }
+  const hang = (init: RequestInit) => new Promise<Response>((_, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+  beforeEach(() => {
+    // fake-indexeddb schedules with setImmediate, so only the timeout timers are faked.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    document.cookie = 'lls_csrf=tok9; path=/'
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+  })
+
+  /** Hang the first request to `hung`; answer everything else as a healthy server would. */
+  async function runnerWith(hung: string) {
+    let hungOnce = false
+    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      if (url === hung && !hungOnce) {
+        hungOnce = true
+        return hang(init)
+      }
+      if (url === '/api/me') return Response.json(ME)
+      return Response.json(url.endsWith('push') ? { userId: 'u1', applied: 1, skipped: 0, lastSeq: 1 } : { userId: 'u1', changes: [], lastSeq: 0, more: false })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const a = device()
+    await a.mark('m', 'e', 'lecture', new Date(T1))
+    const errors: unknown[] = []
+    const runner = createSyncRunner((u) => syncForUser(a, u), (e) => errors.push(e))
+    return { fetchMock, errors, runner, a }
+  }
+
+  for (const hung of ['/api/me', '/api/sync/push', '/api/sync/pull']) {
+    it(`aborts a hung ${hung} after a bounded wait, and the runner starts again`, async () => {
+      const { fetchMock, errors, runner, a } = await runnerWith(hung)
+      const first = runner.request('u1')
+      // The store runs on real timers; wait until the request to hang has been sent.
+      while (!fetchMock.mock.calls.some((c) => c[0] === hung)) await new Promise((r) => setImmediate(r))
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 100)
+      await first
+      expect(errors).toHaveLength(1)
+      // current was cleared: the next request runs a fresh sync that completes.
+      await runner.request('u1')
+      expect(errors).toHaveLength(1)
+      expect(await a.pending()).toEqual([])
+      expect(fetchMock.mock.calls.filter((c) => c[0] === hung).length).toBeGreaterThanOrEqual(2)
+    })
+  }
+})
+
+describe('a sync whose answer stalls part way', () => {
+  const ME = { id: 'u1', email: 'a@example.com', displayName: null, roles: [], identities: [] }
+  /** A 200 whose body starts and never ends, until the request is aborted. */
+  const stalled = (init: RequestInit) =>
+    new Response(
+      new ReadableStream({
+        start(c) {
+          c.enqueue(new TextEncoder().encode('{"userId":'))
+          init.signal?.addEventListener('abort', () => c.error(new DOMException('aborted', 'AbortError')))
+        },
+      }),
+      { status: 200 },
+    )
+  const hang = (init: RequestInit) => new Promise<Response>((_, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+  })
+
+  async function runWith(fetchMock: ReturnType<typeof vi.fn>, sent: string) {
+    vi.stubGlobal('fetch', fetchMock)
+    const a = device()
+    await a.mark('m', 'e', 'lecture', new Date(T1))
+    const errors: unknown[] = []
+    const runner = createSyncRunner((u) => syncForUser(a, u), (e) => errors.push(e))
+    const first = runner.request('u1')
+    while (!fetchMock.mock.calls.some((c) => c[0] === sent)) await new Promise((r) => setImmediate(r))
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 100)
+    await first
+    return errors
+  }
+
+  it('aborts a push whose body never finishes', async () => {
+    document.cookie = 'lls_csrf=tok9; path=/'
+    let stall = true
+    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      if (url === '/api/me') return Response.json(ME)
+      if (url.endsWith('push') && stall) {
+        stall = false
+        return stalled(init)
+      }
+      return Response.json({ userId: 'u1', changes: [], lastSeq: 0, more: false })
+    })
+    const errors = await runWith(fetchMock, '/api/sync/push')
+    expect(errors).toHaveLength(1)
+  })
+
+  it('aborts the csrf fetch when it hangs, so the request is not left waiting', async () => {
+    document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+    let calls = 0
+    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
+      if (url === '/api/me') {
+        // First call is whoami, second is ensureCsrf (hang); later ones answer.
+        return ++calls === 2 ? hang(init) : Response.json(ME)
+      }
+      // Like a real fetch, refuse a request whose signal has already fired.
+      if (init.signal?.aborted) throw new DOMException('aborted', 'AbortError')
+      return Response.json({ userId: 'u1', applied: 1, skipped: 0, lastSeq: 1, changes: [], more: false })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const a = device()
+    await a.mark('m', 'e', 'lecture', new Date(T1))
+    const errors: unknown[] = []
+    const runner = createSyncRunner((u) => syncForUser(a, u), (e) => errors.push(e))
+    const first = runner.request('u1')
+    while (calls < 2) await new Promise((r) => setImmediate(r))
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 100)
+    await first
+    expect(errors).toHaveLength(1)
   })
 })

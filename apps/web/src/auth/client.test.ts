@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { csrfToken, ensureCsrf, getMe, getProviders, logout, LOGOUT_TIMEOUT_MS, oauthHref, postJson, requestMagicLink, verifyMagicLink, type Provider } from './client'
+import { csrfToken, ensureCsrf, getMe, getProviders, logout, LOGOUT_TIMEOUT_MS, REQUEST_TIMEOUT_MS, oauthHref, postJson, requestMagicLink, verifyMagicLink, type Provider } from './client'
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 const empty = (status: number) => new Response(null, { status })
@@ -241,6 +241,50 @@ describe('logout', () => {
       )
       await vi.advanceTimersByTimeAsync(LOGOUT_TIMEOUT_MS + 100)
       expect(await result).toBe('rejected')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('getMe on a hung network', () => {
+  it('gives up after REQUEST_TIMEOUT_MS instead of waiting for ever', async () => {
+    vi.useFakeTimers()
+    try {
+      fetchMock.mockImplementation((_url: string, init: RequestInit) => new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))))
+      const result = getMe().then(
+        () => 'resolved',
+        () => 'rejected',
+      )
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 100)
+      expect(await result).toBe('rejected')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('stops waiting for a body that never finishes', async () => {
+    vi.useFakeTimers()
+    try {
+      fetchMock.mockImplementation(
+        async (_url: string, init: RequestInit) =>
+          new Response(
+            new ReadableStream({
+              start(c) {
+                c.enqueue(new TextEncoder().encode('{"id":'))
+                init.signal?.addEventListener('abort', () => c.error(new DOMException('aborted', 'AbortError')))
+              },
+            }),
+            { status: 200 },
+          ),
+      )
+      let settled = false
+      const result = getMe().then(
+        (v) => ((settled = true), v),
+        () => ((settled = true), 'rejected'),
+      )
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 100)
+      expect(settled).toBe(true)
+      expect(await result).toBeNull()
     } finally {
       vi.useRealTimers()
     }
