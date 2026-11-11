@@ -69,3 +69,9 @@ workspace.
   plus a folder's own config where one exists.
   The commit gate `.claude/hooks/md-commit-gate.sh` blocks a commit that
   adds lint errors; test it with `bash .claude/hooks/md-commit-gate.test.sh`.
+
+## Learning log
+
+- Log every break and every approach that proved good with the
+  `lls-learning-log` skill, into `docs/learning-log/`; never the global
+  `learning-log` skill or an isogridz wiki clone in this repo.
