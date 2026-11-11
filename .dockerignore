@@ -4,3 +4,4 @@ target
 **/dist
 scratch
 .claude
+**/dist-e2e
