@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { allowConsoleErrors } from '../test-setup'
 import { campusCatalogue } from '../iso/campusFixture'
 import { PLACES } from '../iso/placeSpecs'
 import { routes } from '../routes'
@@ -402,14 +403,14 @@ describe('the campus amenities', () => {
   })
 
   it('a bad percent escape in the address leaves the page standing (the header stays), never a blank screen', async () => {
-    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    // React Router warns about the malformed address on purpose, with console.warn.
+    allowConsoleErrors()
     for (const path of ['/place/%E0', '/course/%E0/algebra']) {
       const view = boot(path)
       expect(await screen.findByRole('banner'), path).toBeInTheDocument()
       expect(screen.queryByRole('dialog'), path).toBeNull()
       view.unmount()
     }
-    quiet.mockRestore()
   })
 
   it('clicking a place on the campus flies there and opens its window; Escape closes it and the address returns to /', async () => {

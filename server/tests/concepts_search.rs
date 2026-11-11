@@ -10,6 +10,7 @@
 mod common;
 
 use std::path::Path;
+use std::time::Duration;
 
 use axum::http::StatusCode;
 use common::{Harness, TestDb};
@@ -583,7 +584,7 @@ async fn an_empty_index_answers_with_no_results_and_no_revision() {
 async fn clients_behind_the_trusted_proxy_get_their_own_search_limit_and_a_forger_does_not() {
     use axum::body::Body;
     use axum::http::Request;
-    use lelastslice_server::concepts::search::SEARCH_BURST;
+    use lelastslice_server::concepts::search::{SEARCH_BURST, SEARCH_PER_MINUTE};
     let mut config = common::test_config();
     config.trusted_proxies = lelastslice_server::auth::proxy::parse_list("172.30.81.10").unwrap();
     let h = Harness::with_config(config).await;
@@ -593,32 +594,40 @@ async fn clients_behind_the_trusted_proxy_get_their_own_search_limit_and_a_forge
             .body(Body::empty())
             .unwrap()
     };
-    // Two learners through the proxy: separate buckets.
+    let refill = common::per_minute_refill(SEARCH_PER_MINUTE);
+    // Two learners through the proxy: separate buckets. Each is limited once
+    // its burst is spent; a slow run may be given a token back on the way.
     let mut proxy = h.client_from("172.30.81.10");
-    for _ in 0..SEARCH_BURST {
-        assert_eq!(
-            proxy.send(search("198.51.100.7")).await.status,
-            StatusCode::OK
-        );
-    }
-    assert_eq!(
-        proxy.send(search("198.51.100.7")).await.status,
-        StatusCode::TOO_MANY_REQUESTS
+    let (admitted, limited) = proxy
+        .until_limited_with(
+            |_| search("198.51.100.7"),
+            SEARCH_BURST,
+            refill,
+            Duration::ZERO,
+        )
+        .await;
+    assert!(
+        admitted.iter().all(|s| *s == StatusCode::OK),
+        "{admitted:?}"
     );
+    assert_eq!(limited.status, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(
         proxy.send(search("198.51.100.8")).await.status,
         StatusCode::OK
     );
     // A direct caller forging a fresh address each time is one client.
     let mut direct = h.client_from("192.0.2.66");
-    for i in 0..SEARCH_BURST {
-        assert_eq!(
-            direct.send(search(&format!("10.0.0.{i}"))).await.status,
-            StatusCode::OK
-        );
-    }
-    assert_eq!(
-        direct.send(search("10.9.9.9")).await.status,
-        StatusCode::TOO_MANY_REQUESTS
+    let (admitted, limited) = direct
+        .until_limited_with(
+            |i| search(&format!("10.0.0.{i}")),
+            SEARCH_BURST,
+            refill,
+            Duration::ZERO,
+        )
+        .await;
+    assert!(
+        admitted.iter().all(|s| *s == StatusCode::OK),
+        "{admitted:?}"
     );
+    assert_eq!(limited.status, StatusCode::TOO_MANY_REQUESTS);
 }

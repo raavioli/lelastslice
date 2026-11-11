@@ -400,7 +400,7 @@ async fn past_the_cap_on_provider_calls_a_question_runs_on_text_at_once() {
 
 #[tokio::test]
 async fn the_endpoint_limits_each_client_and_says_when_to_retry() {
-    use lelastslice_server::concepts::search::SEARCH_BURST;
+    use lelastslice_server::concepts::search::{SEARCH_BURST, SEARCH_PER_MINUTE};
     let url = fake_ollama(Duration::ZERO).await;
     let db = indexed(&url).await;
     let h = Harness::with_embeddings(
@@ -409,13 +409,20 @@ async fn the_endpoint_limits_each_client_and_says_when_to_retry() {
     )
     .await;
     let mut a = h.client_from("198.51.100.7");
-    for _ in 0..SEARCH_BURST {
-        assert_eq!(
-            a.get("/api/concepts/search?q=zebra").await.status,
-            StatusCode::OK
-        );
-    }
-    let limited = a.get("/api/concepts/search?q=zebra").await;
+    // The limiter gives a token back every second, so a burst that takes a
+    // while to answer is limited later than the twenty first request.
+    let (admitted, limited) = a
+        .until_limited(
+            "/api/concepts/search?q=zebra",
+            SEARCH_BURST,
+            common::per_minute_refill(SEARCH_PER_MINUTE),
+            Duration::ZERO,
+        )
+        .await;
+    assert!(
+        admitted.iter().all(|s| *s == StatusCode::OK),
+        "{admitted:?}"
+    );
     assert_eq!(limited.status, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(limited.json()["error"], "rate");
     let retry: u64 = limited.headers["retry-after"]

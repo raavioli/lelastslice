@@ -60,15 +60,15 @@ describe('signOut hooks', () => {
       after: () => void after++,
     })
     let done = false
-    const p = act(async () => {
-      await auth.signOut()
-      done = true
-    })
+    // Not inside its own act: an act left open while the next one starts is what React warns about.
+    const p = auth.signOut().then(() => void (done = true))
     await act(() => vi.advanceTimersByTimeAsync(4000))
     expect(done).toBe(false)
     expect(calls).not.toContain('/api/auth/logout')
-    await act(() => vi.advanceTimersByTimeAsync(1500))
-    await p
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500)
+      await p
+    })
     expect(done).toBe(true)
     expect(calls).toContain('/api/auth/logout')
     expect(after).toBe(1)

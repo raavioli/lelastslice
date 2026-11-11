@@ -250,6 +250,11 @@ impl Harness {
     }
 }
 
+/// How long a limit of `n` a minute takes to give one request back.
+pub(crate) fn per_minute_refill(n: u32) -> std::time::Duration {
+    std::time::Duration::from_secs(60) / n
+}
+
 pub(crate) struct Resp {
     pub status: StatusCode,
     pub headers: HeaderMap,
@@ -337,6 +342,75 @@ impl Client {
     pub(crate) async fn get(&mut self, uri: &str) -> Resp {
         self.send(Request::get(uri).body(Body::empty()).unwrap())
             .await
+    }
+
+    /// Ask for `uri` over and over, `pause` apart, until the endpoint answers
+    /// 429, and return what it let through and that 429; see
+    /// [`Client::until_limited_with`].
+    pub(crate) async fn until_limited(
+        &mut self,
+        uri: &str,
+        burst: u32,
+        refill: std::time::Duration,
+        pause: std::time::Duration,
+    ) -> (Vec<StatusCode>, Resp) {
+        let uri = uri.to_owned();
+        self.until_limited_with(
+            move |_| Request::get(&uri).body(Body::empty()).unwrap(),
+            burst,
+            refill,
+            pause,
+        )
+        .await
+    }
+
+    /// Send `next(i)` (the i'th request, from 0) until the endpoint answers
+    /// 429, `pause` apart, and return what it let through and that 429.
+    ///
+    /// A token bucket admits its burst and then one more request for every
+    /// `refill` that passes, so how many get through depends on how long the
+    /// asking took, and a test that says "the 21st is limited" fails on a
+    /// slow machine. This checks the contract instead: no 429 before `burst`
+    /// were admitted, and never more admitted than `burst` plus one per whole
+    /// `refill` elapsed since the first request. Under one `refill` that is
+    /// exactly `burst`. The only slack is [`CLOCK_SKEW`], counted toward the
+    /// next refill, because the test measures time with `Instant` and the
+    /// limiter with governor's own (quanta) clock, and the two can disagree
+    /// by a few milliseconds across a refill boundary.
+    pub(crate) async fn until_limited_with(
+        &mut self,
+        mut next: impl FnMut(usize) -> Request<Body>,
+        burst: u32,
+        refill: std::time::Duration,
+        pause: std::time::Duration,
+    ) -> (Vec<StatusCode>, Resp) {
+        /// How far the two clocks may disagree.
+        const CLOCK_SKEW: std::time::Duration = std::time::Duration::from_millis(20);
+        let started = std::time::Instant::now();
+        let mut admitted = Vec::new();
+        loop {
+            let r = self.send(next(admitted.len())).await;
+            let refilled =
+                usize::try_from((started.elapsed() + CLOCK_SKEW).as_nanos() / refill.as_nanos())
+                    .unwrap_or(usize::MAX);
+            let most = burst as usize + refilled;
+            if r.status == StatusCode::TOO_MANY_REQUESTS {
+                assert!(
+                    admitted.len() >= burst as usize,
+                    "limited after only {} of the burst of {burst}",
+                    admitted.len()
+                );
+                return (admitted, r);
+            }
+            admitted.push(r.status);
+            assert!(
+                admitted.len() <= most,
+                "{} admitted beyond the burst of {burst} in {:?} (refill every {refill:?})",
+                admitted.len(),
+                started.elapsed()
+            );
+            tokio::time::sleep(pause).await;
+        }
     }
 
     /// Make sure the browser holds the CSRF cookie, as a page load would.
