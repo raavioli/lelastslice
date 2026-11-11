@@ -8,7 +8,7 @@
 # simple command is read past env assignments, env/command/sudo/nohup/time/timeout/nice/xargs
 # wrappers with their own options, bash -c and eval (their string is scanned again), and
 # docker global flags such as --context and -H. Shell keywords before a command (then, do, else,
-# elif, if, while, until, { and !) are skipped, and a wrapper given by path, as in /usr/bin/env, is
+# elif, if, while, until, { and !, function with its name, coproc with an optional name) are skipped, and a wrapper given by path, as in /usr/bin/env, is
 # matched by its name. Text that only sits in quotes, as in
 # echo "docker volume rm x", is an argument and not a command, so it passes.
 # Known limits: this guard catches the forms an agent writes, not a determined bypass. It does not
@@ -76,6 +76,12 @@ check() {
     x=${w[0]}
     # a shell keyword in front of a command is skipped, so the command is read
     case $x in then | do | else | elif | if | while | until | '{' | '!' | '(') w=("${w[@]:1}"); continue ;; esac
+    # function NAME { ...: the name is not a command; coproc [NAME] { ...: neither is NAME
+    if [ "$x" = function ]; then w=("${w[@]:2}"); continue; fi
+    if [ "$x" = coproc ]; then
+      if [ "${#w[@]}" -ge 3 ] && [ "${w[2]}" = '{' ]; then w=("${w[@]:2}"); else w=("${w[@]:1}"); fi
+      continue
+    fi
     # a wrapper given by path is matched by its name
     [[ $x == *=* ]] || x=${x##*/}
     if [[ $x =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then w=("${w[@]:1}")
@@ -92,7 +98,7 @@ check() {
           *) w=("${w[@]:1}") ;;
         esac
       done
-    elif [[ $x == timeout ]]; then   # options, then the duration, then the command
+    elif [[ $x == timeout || $x == gtimeout ]]; then   # options, then the duration, then the command
       w=("${w[@]:1}")
       while [ "${#w[@]}" -gt 0 ] && [[ ${w[0]} == -* ]]; do
         case ${w[0]} in
