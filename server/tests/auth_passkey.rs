@@ -456,3 +456,54 @@ async fn a_body_that_is_not_a_credential_is_400_and_keeps_the_challenge() {
     assert_eq!(r.json(), json!({"error": "credential"}));
     assert!(c.cookie("lls_challenge").is_some());
 }
+
+/// LLS-5.3: login/start is unauthenticated and inserts an `auth_challenge`
+/// row each time, so one client must not be able to flood it. Past the limit
+/// it answers 429 and inserts nothing, and another client is unaffected.
+#[tokio::test]
+async fn passkey_login_start_is_limited_per_client_and_bounds_challenge_rows() {
+    use lelastslice_server::auth::SIGN_IN_STARTS_PER_IP_PER_HOUR;
+    use lelastslice_server::entities::auth_challenge;
+
+    let h = Harness::new().await;
+    let mut flood = h.client_from("198.51.100.9");
+    let csrf = flood.ensure_csrf().await;
+    let (admitted, refused) = flood
+        .until_limited_with(
+            |_| {
+                axum::http::Request::builder()
+                    .method(axum::http::Method::POST)
+                    .uri("/api/auth/passkey/login/start")
+                    .header("content-type", "application/json")
+                    .header("origin", ORIGIN)
+                    .header("x-csrf-token", &csrf)
+                    .body(axum::body::Body::from("{}"))
+                    .unwrap()
+            },
+            SIGN_IN_STARTS_PER_IP_PER_HOUR.get(),
+            std::time::Duration::from_secs(3600) / SIGN_IN_STARTS_PER_IP_PER_HOUR.get(),
+            std::time::Duration::ZERO,
+        )
+        .await;
+    assert_eq!(refused.status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(refused.json(), json!({"error": "rate_limited"}));
+
+    // Every admitted start made one row; the refused ones and a further
+    // flood made none.
+    let rows = async |h: &Harness| auth_challenge::Entity::find().count(&h.db.conn).await;
+    assert_eq!(rows(&h).await.unwrap(), admitted.len() as u64);
+    for _ in 0..20 {
+        let r = flood
+            .post_json("/api/auth/passkey/login/start", json!({}))
+            .await;
+        assert_eq!(r.status, StatusCode::TOO_MANY_REQUESTS);
+    }
+    assert_eq!(rows(&h).await.unwrap(), admitted.len() as u64);
+
+    // The limit is per client address.
+    let mut other = h.client_from("198.51.100.10");
+    let r = other
+        .post_json("/api/auth/passkey/login/start", json!({}))
+        .await;
+    assert_eq!(r.status, StatusCode::OK);
+}

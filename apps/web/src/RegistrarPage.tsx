@@ -17,9 +17,12 @@ const MAGIC_LINK_FAILED = {
   unavailable: 'We could not send the email, try again.',
 }
 
+const TOO_MANY_STARTS = 'Too many sign in attempts from this network. Try again in a few minutes.'
+
 const PASSKEY_FAILED: Record<ReturnType<typeof passkeyFailure>, string> = {
   cancelled: 'The passkey prompt was cancelled. Try again, or use your email.',
   unsupported: 'This browser cannot use passkeys. Use your email instead.',
+  rate: TOO_MANY_STARTS,
   failed: 'That passkey did not work. Try again, or use your email.',
 }
 
@@ -34,6 +37,7 @@ function SignIn() {
   const { refresh } = useAuth()
   const [params] = useSearchParams()
   const linkFailed = params.get('error') === 'link'
+  const tooManyStarts = params.get('error') === 'rate'
   // Until the list arrives only email is offered; a failed request leaves it so.
   const [providers, setProviders] = useState<Provider[]>([{ id: 'email', enabled: true }])
   const [email, setEmail] = useState('')
@@ -90,6 +94,11 @@ function SignIn() {
         {linkFailed && (
           <p role="alert" className="notice notice-bad">
             That sign in link did not work. It may have expired or already been used. Ask for a fresh one below.
+          </p>
+        )}
+        {tooManyStarts && (
+          <p role="alert" className="notice notice-bad">
+            {TOO_MANY_STARTS}
           </p>
         )}
         {problem && (

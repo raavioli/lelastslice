@@ -59,6 +59,19 @@ pub const MAGIC_LINK_MINUTES: i64 = 15;
 pub const MAGIC_LINKS_PER_EMAIL_PER_HOUR: NonZeroU32 = NonZeroU32::new(5).unwrap();
 /// Magic link requests allowed per client IP address per hour.
 pub const MAGIC_LINKS_PER_IP_PER_HOUR: NonZeroU32 = NonZeroU32::new(30).unwrap();
+/// Passkey login starts, and OAuth sign in starts, each allowed this many per
+/// client IP address per hour (burst 120, one more every 30 seconds). The two
+/// routes have a budget each, so a classroom signing in one way never uses up
+/// the other. Every start inserts one `auth_challenge` row, and the purge runs
+/// every 10 minutes, so a row outlives its expiry by up to 10 minutes: a
+/// passkey row (5 minute life) can be held for 15 minutes, an OAuth row (10
+/// minute life) for 20. One client can therefore hold at most 120 + 15 * 2 =
+/// 150 passkey rows and 120 + 20 * 2 = 160 OAuth rows, 310 together; the
+/// ticket's unthrottled script made about 600,000 per purge window. 120 an
+/// hour is twice the 60 that a class of 60 learners signing in at once needs,
+/// where the magic link limit of 30 an hour per IP would turn the 31st
+/// learner behind a campus address away.
+pub const SIGN_IN_STARTS_PER_IP_PER_HOUR: NonZeroU32 = NonZeroU32::new(120).unwrap();
 
 /// An `OpenID` Connect client registered with a provider (Google).
 pub struct OidcConfig {
@@ -262,6 +275,11 @@ struct Inner {
     apple: Option<oauth::Provider>,
     per_email: DefaultKeyedRateLimiter<String>,
     per_ip: DefaultKeyedRateLimiter<IpAddr>,
+    /// Passkey login starts, one budget per client IP (see
+    /// `SIGN_IN_STARTS_PER_IP_PER_HOUR`), apart from the magic link budget.
+    passkey_starts_per_ip: DefaultKeyedRateLimiter<IpAddr>,
+    /// OAuth starts, a budget of their own.
+    oauth_starts_per_ip: DefaultKeyedRateLimiter<IpAddr>,
 }
 
 impl Auth {
@@ -305,6 +323,12 @@ impl Auth {
             apple,
             per_email: RateLimiter::keyed(Quota::per_hour(MAGIC_LINKS_PER_EMAIL_PER_HOUR)),
             per_ip: RateLimiter::keyed(Quota::per_hour(MAGIC_LINKS_PER_IP_PER_HOUR)),
+            passkey_starts_per_ip: RateLimiter::keyed(Quota::per_hour(
+                SIGN_IN_STARTS_PER_IP_PER_HOUR,
+            )),
+            oauth_starts_per_ip: RateLimiter::keyed(Quota::per_hour(
+                SIGN_IN_STARTS_PER_IP_PER_HOUR,
+            )),
         })))
     }
 
@@ -313,6 +337,37 @@ impl Auth {
     pub fn housekeeping(&self) {
         self.0.per_email.retain_recent();
         self.0.per_ip.retain_recent();
+        self.0.passkey_starts_per_ip.retain_recent();
+        self.0.oauth_starts_per_ip.retain_recent();
+    }
+
+    /// The rate limit key of the client that sent `parts`, as the magic link
+    /// limit keys it: the socket peer, or the forwarded address when the peer
+    /// is a trusted proxy (`client_ip`).
+    fn start_key(&self, parts: &axum::http::request::Parts) -> IpAddr {
+        let peer = parts
+            .extensions
+            .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
+            .map(|c| c.0);
+        client_ip(self, &parts.headers, peer)
+    }
+
+    /// Spend one passkey login start for the client that sent `parts`. False
+    /// when it has used them up, and the route must refuse with 429.
+    fn allow_passkey_start(&self, parts: &axum::http::request::Parts) -> bool {
+        self.0
+            .passkey_starts_per_ip
+            .check_key(&self.start_key(parts))
+            .is_ok()
+    }
+
+    /// Spend one OAuth start for the client that sent `parts`. False when it
+    /// has used them up, and the route must redirect with `error=rate`.
+    fn allow_oauth_start(&self, parts: &axum::http::request::Parts) -> bool {
+        self.0
+            .oauth_starts_per_ip
+            .check_key(&self.start_key(parts))
+            .is_ok()
     }
 
     /// A cookie with the deployment's Secure setting, for all of `/`.

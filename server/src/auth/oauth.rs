@@ -14,6 +14,7 @@ use std::time::{Duration as StdDuration, Instant};
 use axum::Form;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
+use axum::http::request::Parts;
 use axum::response::{IntoResponse as _, Redirect, Response};
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use chrono::{Duration, Utc};
@@ -27,8 +28,8 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
 
 use super::{
-    AppleConfig, AuthState, ConfigError, OAUTH_COOKIE, OidcConfig, challenge, error, internal,
-    same_secret, session, users,
+    AppleConfig, AuthState, CSRF_COOKIE, ConfigError, OAUTH_COOKIE, OidcConfig, challenge, error,
+    internal, same_secret, session, users,
 };
 
 const FLOW_MINUTES: i64 = 10;
@@ -196,16 +197,30 @@ fn refused(jar: CookieJar) -> Response {
     (jar, Redirect::to("/registrar?error=oauth")).into_response()
 }
 
-/// GET /api/auth/oauth/{provider}/start: 303 to the provider, or 404 when
+/// GET /api/auth/oauth/{provider}/start: 303 to the provider, 303 to the registrar without the CSRF cookie or past the limit, or 404 when
 /// the provider is not configured.
 pub(crate) async fn start(
     State(s): State<AuthState>,
     Path(name): Path<String>,
+    parts: Parts,
     jar: CookieJar,
 ) -> Response {
     let Some(p) = provider(&s, &name) else {
         return error(StatusCode::NOT_FOUND, "provider_disabled");
     };
+    // The start is a GET, which the CSRF guard lets through, so any web page
+    // can have a visitor's browser send one. SameSite=Lax keeps the `lls_csrf`
+    // cookie off such cross site subresource requests (it rides only on
+    // same site requests and top level navigations), so a request without it
+    // spends no budget and inserts no challenge: it goes back to the
+    // registrar, whose load sets the cookie, and the learner clicks again.
+    if !jar.get(CSRF_COOKIE).is_some_and(|c| !c.value().is_empty()) {
+        return Redirect::to("/registrar").into_response();
+    }
+    // Before the provider metadata fetch and the challenge row.
+    if !s.auth.allow_oauth_start(&parts) {
+        return Redirect::to("/registrar?error=rate").into_response();
+    }
     let md = match p.metadata().await {
         Ok(md) => md,
         Err(e) => {

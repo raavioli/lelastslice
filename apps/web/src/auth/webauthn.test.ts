@@ -97,6 +97,13 @@ describe('passkeyFailure', () => {
     expect(passkeyFailure(new Error('boom'))).toBe('failed')
     expect(passkeyFailure('weird')).toBe('failed')
   })
+  it('calls a refused start (429) rate, so the page can say why', async () => {
+    fetchMock.mockResolvedValueOnce(empty(429))
+    const e = await loginWithPasskey().catch((err: unknown) => err)
+    expect(passkeyFailure(e)).toBe('rate')
+    fetchMock.mockResolvedValueOnce(empty(500))
+    expect(passkeyFailure(await loginWithPasskey().catch((err: unknown) => err))).toBe('failed')
+  })
   it('reports support from the browser', () => {
     expect(passkeysSupported()).toBe(true)
     vi.mocked(browserSupportsWebAuthn).mockReturnValueOnce(false)

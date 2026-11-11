@@ -157,6 +157,16 @@ under AFFiNE's MIT terms.
 - Passkeys use discoverable credentials, so login needs no username.
   Challenges are kept on the server, named by an HttpOnly cookie, single
   use, and a registration is bound to the session that began it.
+- Sign in starts are limited per client IP, the same address the magic link
+  limit uses: passkey login start and OAuth start each allow 120 an hour (a
+  burst of 120, one more every 30 seconds), as separate budgets, because each
+  start inserts an `auth_challenge` row. A passkey start past the limit
+  answers 429; an OAuth start, which is a browser navigation, redirects to
+  `/registrar?error=rate`. An OAuth start that arrives without the `lls_csrf`
+  cookie, as a cross site image tag would send it, redirects to `/registrar`
+  and spends nothing, so a web page cannot use up a shared address's starts.
+  One client holds at most about 310 challenge rows, counting the up to 10
+  minutes an expired row waits for the purge.
 - Roles: everyone signed in is a learner. `user_role` is its own audit log
   (`granted_by`, `granted_at`, `revoked_by`, `revoked_at`); the first admin
   is made once by `lelastslice-server admin create --email`, the only grant

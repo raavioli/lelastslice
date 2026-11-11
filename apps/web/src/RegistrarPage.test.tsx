@@ -122,6 +122,20 @@ describe('/registrar signed out', () => {
     expect(screen.getByLabelText('Email')).toBeInTheDocument()
   })
 
+  it('shows a friendly message for ?error=rate (too many OAuth starts) and keeps the form', async () => {
+    open('/registrar?error=rate')
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Too many sign in attempts from this network. Try again in a few minutes.')
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
+  })
+
+  it('says the same for a passkey start refused with 429', async () => {
+    const { user } = open('/registrar', { onPost: (url) => (url === '/api/auth/passkey/login/start' ? new Response('{"error":"rate_limited"}', { status: 429 }) : undefined) })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Use a passkey' })).toBeEnabled())
+    await user.click(screen.getByRole('button', { name: 'Use a passkey' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many sign in attempts from this network. Try again in a few minutes.')
+  })
+
   it('shows no error without ?error=link', async () => {
     open('/registrar')
     await screen.findByLabelText('Email')
