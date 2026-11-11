@@ -4,7 +4,7 @@ title: 'Campus: a cheaper first render of the campus map'
 status: To Do
 assignee: []
 created_date: '2026-11-11 06:52'
-updated_date: '2026-11-11 07:09'
+updated_date: '2026-11-11 18:14'
 labels:
   - perf
   - web

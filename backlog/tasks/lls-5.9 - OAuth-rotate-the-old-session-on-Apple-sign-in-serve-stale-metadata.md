@@ -1,10 +1,11 @@
 ---
 id: LLS-5.9
 title: 'OAuth: rotate the old session on Apple sign in, serve stale metadata'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-11 05:00'
-updated_date: '2026-11-11 06:54'
+updated_date: '2026-11-11 17:47'
 labels:
   - security
   - server
