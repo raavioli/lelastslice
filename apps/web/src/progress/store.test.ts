@@ -6,8 +6,10 @@ import { createProgressStore, ProgressDb, StaleSessionError, type ProgressStore 
 
 let n = 0
 let store: ProgressStore
+let db: ProgressDb
 beforeEach(() => {
-  store = createProgressStore(new ProgressDb(`test-${n++}`))
+  db = new ProgressDb(`test-${n++}`)
+  store = createProgressStore(db)
 })
 
 const none: Times = { lectureDoneAt: null, handoutSeenAt: null, deckDoneAt: null }
@@ -47,6 +49,19 @@ describe('marking progress', () => {
     expect(store.snapshot()['math/ep1']?.handoutSeenAt).toBe(T1)
     expect(await store.pending()).toEqual([])
   })
+  it('refuses a mark when the device now belongs to another account', async () => {
+    await store.adoptUser('a')
+    await store.adoptUser('b')
+    await expect(store.mark('m', 'e', 'lecture', new Date(T1), 'a')).rejects.toBeInstanceOf(StaleSessionError)
+    expect(await store.pending()).toEqual([])
+    expect(store.snapshot()).toEqual({})
+  })
+  it('accepts a mark for the current owner, and with no owner expected', async () => {
+    await store.adoptUser('a')
+    await store.mark('m', 'e', 'lecture', new Date(T1), 'a')
+    await store.mark('m', 'e', 'deck', new Date(T1))
+    expect(store.snapshot()['m/e']).toEqual({ ...none, lectureDoneAt: T1, deckDoneAt: T1 })
+  })
   it('survives a reload: a new store on the same database sees the rows', async () => {
     const db = new ProgressDb('persist')
     await createProgressStore(db).mark('math', 'ep1', 'deck', new Date(T1))
@@ -58,9 +73,10 @@ describe('marking progress', () => {
 
 describe('local change subscribers', () => {
   it('hear about marks but not about rows applied from the server', async () => {
+    await store.adoptUser('u')
     let local = 0
     store.subscribeLocal(() => local++)
-    await store.applyRemote('m', 'e', { ...none, lectureDoneAt: T1 })
+    await store.applyPull('u', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T1 } }], 1)
     expect(local).toBe(0)
     await store.mark('m', 'e', 'deck', new Date(T1))
     expect(local).toBe(1)
@@ -80,21 +96,34 @@ describe('confirming a push', () => {
 
 describe('applying remote rows', () => {
   it('merges by the rule and leaves nothing pending when the server already has everything', async () => {
-    await store.applyRemote('m', 'e', { ...none, lectureDoneAt: T1 })
+    await store.adoptUser('u')
+    await store.applyPull('u', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T1 } }], 1)
     expect(store.snapshot()['m/e']).toEqual({ ...none, lectureDoneAt: T1 })
     expect(await store.pending()).toEqual([])
   })
   it('keeps what only the device has, pending', async () => {
+    await store.adoptUser('u')
     await store.mark('m', 'e', 'deck', new Date(T1))
-    await store.applyRemote('m', 'e', { ...none, lectureDoneAt: T2 })
+    await store.applyPull('u', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T2 } }], 1)
     expect(store.snapshot()['m/e']).toEqual({ ...none, lectureDoneAt: T2, deckDoneAt: T1 })
     expect((await store.pending()).length).toBe(1)
   })
   it('does not move an earlier local time to a later remote one', async () => {
+    await store.adoptUser('u')
     await store.mark('m', 'e', 'lecture', new Date(T1))
-    await store.applyRemote('m', 'e', { ...none, lectureDoneAt: T2 })
+    await store.applyPull('u', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T2 } }], 1)
     expect(store.snapshot()['m/e']?.lectureDoneAt).toBe(T1)
     expect((await store.pending()).length).toBe(1)
+  })
+})
+
+describe('applying a pulled page for the wrong owner', () => {
+  it('throws StaleSessionError and stores no row and no cursor', async () => {
+    await store.adoptUser('u')
+    await expect(store.applyPull('other', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T1 } }], 5)).rejects.toBeInstanceOf(StaleSessionError)
+    expect(store.snapshot()).toEqual({})
+    expect(await store.pending()).toEqual([])
+    expect(await store.cursor()).toBe(0)
   })
 })
 
@@ -108,8 +137,7 @@ describe('adopting a user on sign in', () => {
   })
   it('does nothing for the same account again', async () => {
     await store.adoptUser('user-a')
-    await store.applyRemote('m', 'e', { ...none, lectureDoneAt: T1 })
-    await store.setCursor(7)
+    await store.applyPull('user-a', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T1 } }], 7)
     expect(await store.adoptUser('user-a')).toBe('same')
     expect(store.snapshot()['m/e']?.lectureDoneAt).toBe(T1)
     expect(await store.cursor()).toBe(7)
@@ -117,7 +145,7 @@ describe('adopting a user on sign in', () => {
   it('drops another account\'s rows and cursor, so progress never leaks between accounts', async () => {
     await store.adoptUser('user-a')
     await store.mark('m', 'e', 'lecture', new Date(T1))
-    await store.setCursor(7)
+    await store.applyPull('user-a', [], 7)
     expect(await store.adoptUser('user-b')).toBe('switched')
     expect(store.snapshot()).toEqual({})
     expect(await store.pending()).toEqual([])
@@ -190,7 +218,7 @@ describe('changes that must belong to the account that asked', () => {
     expect(await store.cursor()).toBe(12)
   })
   it('claiming an ownerless store resets a cursor left over from the previous account', async () => {
-    await store.setCursor(9000)
+    await db.meta.put({ key: 'cursor', value: 9000 }) // left over from before cursors were cleared with the owner
     expect(await store.adoptUser('user-b')).toBe('claimed')
     expect(await store.cursor()).toBe(0)
   })
@@ -200,8 +228,7 @@ describe('signing out', () => {
   it('clears rows, cursor and owner once everything is pushed, and keeps the device ids', async () => {
     await store.adoptUser('user-a')
     const id = await store.deviceId('user-a')
-    await store.applyRemote('m', 'e', { ...none, lectureDoneAt: T1 })
-    await store.setCursor(4)
+    await store.applyPull('user-a', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T1 } }], 4)
     expect(await store.clearForSignOut('user-a')).toBe(true)
     expect(store.snapshot()).toEqual({})
     expect(await store.cursor()).toBe(0)
@@ -219,8 +246,7 @@ describe('signing out', () => {
   it('does nothing if the device now belongs to someone else: a late sign out must not clear the next account', async () => {
     await store.adoptUser('user-a')
     await store.adoptUser('user-b') // B signed in while A's sign out was still hanging
-    await store.applyRemote('m', 'e', { ...none, lectureDoneAt: T1 })
-    await store.setCursor(4)
+    await store.applyPull('user-b', [{ course: 'm', episode: 'e', times: { ...none, lectureDoneAt: T1 } }], 4)
     expect(await store.clearForSignOut('user-a')).toBe(false)
     expect(store.snapshot()['m/e']?.lectureDoneAt).toBe(T1)
     expect(await store.owner()).toBe('user-b')

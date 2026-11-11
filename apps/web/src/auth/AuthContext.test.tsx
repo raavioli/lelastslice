@@ -38,10 +38,153 @@ describe('signOut hooks', () => {
       </AuthProvider>,
     )
     const order: string[] = []
-    auth.onSignOut({ before: async () => void order.push('before'), after: () => void order.push('after') })
+    auth.onSignOut({ before: async () => void order.push('before'), after: async () => void order.push('after') })
     await act(() => auth.signOut())
     expect(order).toEqual(['before', 'after'])
     expect(calls).toContain('/api/auth/logout')
+  })
+
+  it('a failed logout leaves the account signed in, and the hooks are told it did not happen', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => (url === '/api/auth/logout' ? new Response(null, { status: 500 }) : new Response(JSON.stringify(me), { status: 200 }))),
+    )
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    await act(async () => {})
+    expect(auth.state).toEqual({ status: 'in', me })
+    const before = vi.fn(async () => {})
+    const after = vi.fn()
+    auth.onSignOut({ before, after })
+    await act(async () => {
+      await expect(auth.signOut()).rejects.toThrow()
+    })
+    expect(before).toHaveBeenCalledTimes(1)
+    expect(after).toHaveBeenCalledTimes(1)
+    expect(after).toHaveBeenCalledWith(false)
+    expect(auth.state).toEqual({ status: 'in', me })
+  })
+
+  it('tells the hooks the sign out happened when logout succeeds', async () => {
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    const after = vi.fn(async () => {})
+    auth.onSignOut({ before: async () => {}, after })
+    await act(() => auth.signOut())
+    expect(after).toHaveBeenCalledWith(true)
+  })
+
+  it('waits for every hook\'s after step before the state goes out and signingOut clears', async () => {
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    await act(async () => {})
+    expect(auth.state.status).toBe('in')
+    let finish!: () => void
+    auth.onSignOut({ before: async () => {}, after: () => new Promise<void>((r) => (finish = r)) })
+    let done = false
+    await act(async () => {
+      void auth.signOut().then(() => (done = true))
+      await vi.advanceTimersByTimeAsync(100)
+    })
+    expect(calls).toContain('/api/auth/logout') // the logout has happened...
+    expect(auth.state.status).toBe('in') // ...but the learner is not shown as signed out yet
+    expect(auth.signingOut).toBe(true)
+    expect(done).toBe(false)
+    await act(async () => finish())
+    expect(auth.state.status).toBe('out')
+    expect(auth.signingOut).toBe(false)
+    expect(done).toBe(true)
+  })
+
+  it('a /api/me answer that was asked for before the sign out and lands during the after phase does not set the state', async () => {
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    await act(async () => {})
+    expect(auth.state.status).toBe('in')
+    let late!: (r: Response) => void
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => (url === '/api/auth/logout' ? Promise.resolve(new Response(null, { status: 204 })) : new Promise<Response>((r) => (late = r)))),
+    )
+    let finish!: () => void
+    auth.onSignOut({ before: async () => {}, after: () => new Promise<void>((r) => (finish = r)) })
+    let refreshed!: Promise<void>
+    act(() => {
+      refreshed = auth.refresh()
+    })
+    await act(async () => {
+      void auth.signOut()
+      await vi.advanceTimersByTimeAsync(100) // logout has resolved; the after phase is waiting
+    })
+    await act(async () => {
+      late(new Response('{"error":"signed_out"}', { status: 401 }))
+      await refreshed
+    })
+    expect(auth.state.status).toBe('in') // the stale answer did not pre-empt the clearing
+    await act(async () => finish())
+    expect(auth.state.status).toBe('out')
+  })
+
+  it('does not wait for an after step that hangs for more than about five seconds', async () => {
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    await act(async () => {})
+    auth.onSignOut({ before: async () => {}, after: () => new Promise<void>(() => {}) })
+    let done = false
+    await act(async () => {
+      void auth.signOut().then(() => (done = true))
+      await vi.advanceTimersByTimeAsync(4000)
+    })
+    expect(done).toBe(false)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500)
+    })
+    expect(done).toBe(true)
+    expect(auth.state.status).toBe('out')
+    expect(auth.signingOut).toBe(false)
+  })
+
+  it('a logout request that hangs counts as a failed logout: still signed in, the hooks told it did not happen', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) =>
+        url === '/api/auth/logout'
+          ? new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+          : Promise.resolve(new Response(JSON.stringify(me), { status: 200 })),
+      ),
+    )
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    await act(async () => {})
+    const after = vi.fn(async () => {})
+    auth.onSignOut({ before: async () => {}, after })
+    let failed: unknown
+    await act(async () => {
+      void auth.signOut().catch((e) => (failed = e))
+      await vi.advanceTimersByTimeAsync(5500)
+    })
+    expect(failed).toBeDefined()
+    expect(after).toHaveBeenCalledWith(false)
+    expect(auth.state.status).toBe('in')
+    expect(auth.signingOut).toBe(false)
   })
 
   it('a hook that hangs cannot block sign out for more than about five seconds, and its after step still runs', async () => {
@@ -51,13 +194,17 @@ describe('signOut hooks', () => {
       </AuthProvider>,
     )
     let after = 0
+    let afterArg: boolean | undefined
     let signal: AbortSignal | undefined
     auth.onSignOut({
       before: (sig) => {
         signal = sig
         return new Promise<void>(() => {})
       },
-      after: () => void after++,
+      after: async (signedOut) => {
+        after++
+        afterArg = signedOut
+      },
     })
     let done = false
     // Not inside its own act: an act left open while the next one starts is what React warns about.
@@ -72,6 +219,7 @@ describe('signOut hooks', () => {
     expect(done).toBe(true)
     expect(calls).toContain('/api/auth/logout')
     expect(after).toBe(1)
+    expect(afterArg).toBe(true) // the logout itself succeeded
     expect(signal?.aborted).toBe(true) // the hook is told to stand down
   })
 
@@ -82,7 +230,7 @@ describe('signOut hooks', () => {
       </AuthProvider>,
     )
     let signal: AbortSignal | undefined
-    auth.onSignOut({ before: async (sig) => void (signal = sig), after: () => {} })
+    auth.onSignOut({ before: async (sig) => void (signal = sig), after: async () => {} })
     await act(() => auth.signOut())
     expect(signal?.aborted).toBe(false)
   })
@@ -100,7 +248,7 @@ describe('signOut hooks', () => {
         before++
         return new Promise<void>((r) => (release = r))
       },
-      after: () => {},
+      after: async () => {},
     })
     let first!: Promise<void>
     let second!: Promise<void>
@@ -141,6 +289,43 @@ describe('the first /api/me answer', () => {
       </AuthProvider>,
     )
     await act(async () => {})
+    expect(auth.state).toEqual({ status: 'out' })
+  })
+})
+
+describe('refresh', () => {
+  it('does not put an account back after a sign out that happened while /api/me was in flight', async () => {
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    await act(async () => {})
+    expect(auth.state).toEqual({ status: 'in', me })
+    let answer!: (r: Response) => void
+    vi.stubGlobal('fetch', vi.fn((url: string) => (url === '/api/auth/logout' ? Promise.resolve(new Response(null, { status: 204 })) : new Promise<Response>((r) => (answer = r)))))
+    let refreshed!: Promise<void>
+    act(() => {
+      refreshed = auth.refresh()
+    })
+    await act(() => auth.signOut())
+    expect(auth.state).toEqual({ status: 'out' })
+    await act(async () => {
+      answer(new Response(JSON.stringify(me), { status: 200 }))
+      await refreshed
+    })
+    expect(auth.state).toEqual({ status: 'out' })
+  })
+
+  it('still applies its answer when nothing changed meanwhile (negative control)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":"signed_out"}', { status: 401 })))
+    render(
+      <AuthProvider>
+        <Grab />
+      </AuthProvider>,
+    )
+    act(() => auth.signIn(me))
+    await act(() => auth.refresh())
     expect(auth.state).toEqual({ status: 'out' })
   })
 })

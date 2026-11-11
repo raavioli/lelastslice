@@ -132,6 +132,41 @@ describe('syncing a device', () => {
     expect(await a.pending()).toHaveLength(1)
   })
 
+  describe('a pull answer that cannot be trusted', () => {
+    const pullWith = (extra: Record<string, unknown>, pulls: { n: number }): Post => async (path, body) => {
+      if (path === '/api/sync/push') return Response.json({ userId: 'u1', applied: 0, skipped: 0, lastSeq: 0 })
+      pulls.n++
+      void body
+      return Response.json({ userId: 'u1', changes: [], ...extra })
+    }
+    it('stops after one round with an error when more is true but lastSeq does not advance', async () => {
+      const a = device()
+      await a.adoptUser('u1')
+      await a.applyPull('u1', [], 5)
+      const pulls = { n: 0 }
+      await expect(syncForUser(a, 'u1', pullWith({ lastSeq: 5, more: true }, pulls), { whoami: server.whoami('u1') })).rejects.toThrow(/cursor/)
+      expect(pulls.n).toBe(1)
+      expect(await a.cursor()).toBe(5)
+    })
+    it.each([[undefined], ['9'], [null], [Number.NaN], [3]])('never stores %s as the cursor', async (bad) => {
+      const a = device()
+      await a.adoptUser('u1')
+      await a.applyPull('u1', [], 5)
+      const pulls = { n: 0 }
+      await expect(syncForUser(a, 'u1', pullWith({ lastSeq: bad, more: false }, pulls), { whoami: server.whoami('u1') })).rejects.toThrow(/cursor/)
+      expect(pulls.n).toBe(1)
+      expect(await a.cursor()).toBe(5)
+    })
+    it('accepts an empty page that leaves the cursor where it was (negative control)', async () => {
+      const a = device()
+      await a.adoptUser('u1')
+      await a.applyPull('u1', [], 5)
+      const pulls = { n: 0 }
+      await syncForUser(a, 'u1', pullWith({ lastSeq: 5, more: false }, pulls), { whoami: server.whoami('u1') })
+      expect(await a.cursor()).toBe(5)
+    })
+  })
+
   it('does not push when nothing is pending', async () => {
     const a = device()
     await sync(a, 'u1')
@@ -365,8 +400,9 @@ describe('a sync in flight when the device is signed out or changes hands', () =
   })
 
   it('a store claimed after sign out starts its cursor at 0, so the new account pulls its own early entries', async () => {
-    const a = device()
-    await a.setCursor(9000) // left over from the previous account
+    const db = new ProgressDb(`sync-${n++}`)
+    const a = createProgressStore(db)
+    await db.meta.put({ key: 'cursor', value: 9000 }) // left over from the previous account
     server.logOf('u2').push({ seq: ++server.seq, entity: 'episode_progress', key: { courseSlug: 'math', episodeSlug: 'ep1' }, op: 'upsert', row: { ...blank, deckDoneAt: T1 }, at: 'x' })
     await sync(a, 'u2')
     expect(a.snapshot()['math/ep1']?.deckDoneAt).toBe(T1)

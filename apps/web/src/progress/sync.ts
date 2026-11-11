@@ -53,6 +53,8 @@ async function answer(res: Response, what: string, userId: string): Promise<unkn
 export async function syncForUser(store: ProgressStore, userId: string, post: Post = defaultPost, opts: { pageSize?: number; whoami?: WhoAmI; alive?: () => boolean } = {}): Promise<void> {
   const me = await (opts.whoami ?? getMe)()
   if (!me || me.id !== userId) throw new StaleSessionError('the cookie does not belong to the expected account')
+  // Asked before a sign out and answered after it: adopting now would claim the cleared device for the old account.
+  if (opts.alive && !opts.alive()) throw new Error('sync abandoned: its owner has gone away')
   // A run still going after its owner (the provider) is gone must not send anything: its request would land on whatever replaced it.
   const send: Post = (path, body) => {
     if (opts.alive && !opts.alive()) throw new Error('sync abandoned: its owner has gone away')
@@ -110,7 +112,12 @@ export async function syncForUser(store: ProgressStore, userId: string, post: Po
   }
 
   for (;;) {
-    const body = (await answer(await send('/api/sync/pull', { deviceId, expectUser: userId, after: await store.cursor(), limit: opts.pageSize ?? 200 }), 'Progress pull', userId)) as PullBody
+    const after = await store.cursor()
+    const body = (await answer(await send('/api/sync/pull', { deviceId, expectUser: userId, after, limit: opts.pageSize ?? 200 }), 'Progress pull', userId)) as PullBody
+    // A cursor that is not a number, goes backwards, or (with more to come) stands still would be stored or looped on forever.
+    if (typeof body.lastSeq !== 'number' || !Number.isFinite(body.lastSeq) || body.lastSeq < after || (body.more && body.lastSeq <= after)) {
+      throw new Error('Progress pull answered with a cursor that does not advance')
+    }
     const rows = body.changes.flatMap((c) =>
       c.entity === ENTITY && typeof c.key?.courseSlug === 'string' && typeof c.key.episodeSlug === 'string' ? [{ course: c.key.courseSlug, episode: c.key.episodeSlug, times: timesOf(c.row) }] : [],
     )

@@ -1,17 +1,20 @@
-// What an explicit sign out does to the device's progress: wait for the sync
-// in flight, make one last sync while the session still exists, then clear.
+// What an explicit sign out does to the device's progress. Two steps, because
+// the clearing must wait until the server has really ended the session:
+//   lastSync     (before logout): wait for the sync in flight, then make one
+//                last push while the session still exists. Clears nothing.
+//   afterSignOut (after logout):  clear only if logout succeeded; either way
+//                let the sync runner go again.
 // Kept apart from React so its timing can be tested directly.
 
-export type SignOutSteps = {
+export type LastSyncSteps = {
   userId: string | null
   /** Fires when sign out has given up waiting (see SIGN_OUT_WAIT_MS). */
   signal: AbortSignal
   pause: () => Promise<void>
   sync: (userId: string) => Promise<void>
-  clear: (userId: string) => Promise<boolean>
 }
 
-export async function lastSyncAndClear(a: SignOutSteps): Promise<void> {
+export async function lastSync(a: LastSyncSteps): Promise<void> {
   await a.pause()
   if (a.userId === null || a.signal.aborted) return
   try {
@@ -19,7 +22,19 @@ export async function lastSyncAndClear(a: SignOutSteps): Promise<void> {
   } catch {
     // Offline or refused: unpushed rows stay (clearing keeps them).
   }
-  // Sign out stopped waiting for us and went on; by now someone else may be signed in.
-  if (a.signal.aborted) return
-  await a.clear(a.userId)
+}
+
+export type AfterSteps = {
+  userId: string | null
+  clear: (userId: string) => Promise<boolean>
+  resume: () => void
+}
+
+/** A failed logout leaves the learner signed in, so their rows and owner stay. */
+export async function afterSignOut(signedOut: boolean, a: AfterSteps): Promise<void> {
+  try {
+    if (signedOut && a.userId !== null) await a.clear(a.userId)
+  } finally {
+    a.resume()
+  }
 }

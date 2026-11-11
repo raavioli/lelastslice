@@ -4,13 +4,14 @@ import { useEffect, useRef } from 'react'
 import { Button } from '../design'
 import { FIELD, type Part } from '../progress/merge'
 import { localDate, partInfo } from '../progress/parts'
-import { useProgress, useProgressReady, useProgressStore } from '../progress/ProgressProvider'
+import { useProgress, useProgressStore } from '../progress/ProgressProvider'
 import { keyOf } from '../progress/store'
+import { useMark } from '../progress/useMark'
 
 export function MarkPart({ course, episode, part }: { course: string; episode: string; part: Part }) {
   const store = useProgressStore()
   const progress = useProgress(store)
-  const ready = useProgressReady()
+  const { mark, canMark } = useMark()
   // Read the device's saved progress; without IndexedDB it simply starts empty.
   useEffect(() => {
     store.load().catch(() => {})
@@ -35,10 +36,10 @@ export function MarkPart({ course, episode, part }: { course: string; episode: s
       ) : (
         <Button
           primary
-          disabled={!ready}
+          disabled={!canMark}
           onClick={() => {
             marked.current = true
-            store.mark(course, episode, part).catch(() => {
+            mark(course, episode, part).catch(() => {
               marked.current = false
             })
           }}
