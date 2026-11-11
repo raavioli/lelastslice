@@ -5,7 +5,8 @@
 # (also docker-compose). docker compose down -v would delete the local Postgres volume (LLS-28).
 # It reads the hook JSON on stdin and takes .tool_input.command. The command is cut into simple
 # commands at && ; || | & newlines, $( ), backticks and parentheses, quotes are removed, and each
-# simple command is read past env assignments, env/command/sudo style wrappers, bash -c, and
+# simple command is read past env assignments, env/command/sudo/nohup/time/timeout/nice/xargs
+# wrappers with their own options, bash -c and eval (their string is scanned again), and
 # docker global flags such as --context and -H. Text that only sits in quotes, as in
 # echo "docker volume rm x", is an argument and not a command, so it passes.
 # Armed by .claude/settings.json (PreToolUse, matcher Bash). Test: bash .claude/hooks/docker-guard.test.sh
@@ -55,6 +56,7 @@ has_flag() {  # <long flag> <short letter> <words...>: is it among the words, al
   local long=$1 short=$2 w; shift 2
   for w in "$@"; do
     [ "$w" = "$long" ] && return 0
+    if [[ $w == "$long"=* ]]; then case ${w#*=} in false|0|no|off) ;; *) return 0 ;; esac; fi
     [[ $w =~ ^-[a-zA-Z]+$ && $w == *"$short"* ]] && return 0
   done
   return 1
@@ -68,11 +70,40 @@ check() {
   while [ "${#w[@]}" -gt 0 ]; do
     x=${w[0]}
     if [[ $x =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then w=("${w[@]:1}")
-    elif [[ $x == env || $x == command || $x == sudo || $x == doas || $x == nohup || $x == exec || $x == time || $x == builtin || $x == xargs ]]; then
+    elif [[ $x == env || $x == command || $x == sudo || $x == doas || $x == nohup || $x == exec || $x == time || $x == builtin ]]; then
       w=("${w[@]:1}")
       while [ "${#w[@]}" -gt 0 ] && [[ ${w[0]} == -* ]]; do
         if [[ $x == sudo && ${w[0]} =~ ^-[ughpCDRT]$ ]] || [[ $x == env && ${w[0]} == -u ]]; then w=("${w[@]:2}"); else w=("${w[@]:1}"); fi
       done
+    elif [[ $x == xargs ]]; then   # options, some taking a separate argument, then the command
+      w=("${w[@]:1}")
+      while [ "${#w[@]}" -gt 0 ] && [[ ${w[0]} == -* ]]; do
+        case ${w[0]} in
+          -n|-I|-L|-P|-s|-d|-E|-a|-J|-R|-S|--max-args|--max-procs|--max-lines|--max-chars|--delimiter|--arg-file|--eof|--process-slot-var) w=("${w[@]:2}") ;;
+          *) w=("${w[@]:1}") ;;
+        esac
+      done
+    elif [[ $x == timeout ]]; then   # options, then the duration, then the command
+      w=("${w[@]:1}")
+      while [ "${#w[@]}" -gt 0 ] && [[ ${w[0]} == -* ]]; do
+        case ${w[0]} in
+          -s|-k|--signal|--kill-after) w=("${w[@]:2}") ;;
+          *) w=("${w[@]:1}") ;;
+        esac
+      done
+      w=("${w[@]:1}")
+    elif [[ $x == nice ]]; then   # -n N, --adjustment N, or -N
+      w=("${w[@]:1}")
+      while [ "${#w[@]}" -gt 0 ] && [[ ${w[0]} == -* ]]; do
+        case ${w[0]} in
+          -n|--adjustment) w=("${w[@]:2}") ;;
+          *) w=("${w[@]:1}") ;;
+        esac
+      done
+    elif [[ $x == eval ]]; then   # its arguments are joined into one command line of its own
+      local joined="${w[*]:1}"
+      scan "${joined//$SP/ }"
+      return 0
     else break; fi
   done
   [ "${#w[@]}" -gt 0 ] || return 0
