@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Fail when a uses: in a workflow (*.yml or *.yaml, anywhere on a line, flow
-# mappings too) is not pinned to a 40 hex commit SHA, naming
-# the file and line. A tag can be moved to other code; a commit cannot. Local
-# actions (uses: ./...) are exempt. LLS-5.15.
+# Fail when a uses: in a workflow (*.yml or *.yaml) is not pinned to a 40 hex
+# commit SHA, naming the file and line. A tag can be moved to other code; a
+# commit cannot. Local actions (uses: ./...) are exempt. The workflow is parsed
+# with yq (mikefarah, as ci-local.test.sh uses), so every uses key counts
+# wherever YAML puts it: a step, a job level reusable workflow call, a flow
+# mapping, a quoted key, a value on the next line. A file yq cannot parse fails
+# the check. LLS-5.15.
 # Usage: bash .github/scripts/pin-check.sh [WORKFLOW_DIR]   (default .github/workflows)
 # Test:  bash .github/scripts/pin-check.test.sh
 set -euo pipefail
@@ -13,24 +16,23 @@ if [ "${#files[@]}" = 0 ]; then
   echo "pin-check: no workflow files in $DIR" >&2
   exit 2
 fi
+command -v yq >/dev/null || { echo "pin-check: yq is required and was not found" >&2; exit 2; }
 bad=0
 for f in "${files[@]}"; do
-  n=0
-  while IFS= read -r line || [ -n "$line" ]; do
-    n=$((n + 1))
-    # every uses: key on the line, as a list item, a plain key or inside { }; a comment is cut off
-    rest=${line%%[[:space:]]#*}
-    case "$rest" in "#"*) continue ;; esac
-    while [[ "$rest" =~ (^|[^A-Za-z0-9_-])uses:[[:space:]]*[\'\"]?([^][:space:]#,{}\'\"]+) ]]; do
-      ref=${BASH_REMATCH[2]}
-      rest=${rest#*"${BASH_REMATCH[0]}"}
-      case "$ref" in ./*) continue ;; esac
-      if ! [[ "$ref" =~ @[0-9a-f]{40}$ ]]; then
-        echo "pin-check: $f:$n: not pinned to a 40 hex commit SHA: $ref" >&2
-        bad=$((bad + 1))
-      fi
-    done
-  done <"$f"
+  # "<line> <value>" for every string uses value in the file, at any depth
+  if ! refs=$(yq '.. | select(tag == "!!map") | select(has("uses")) | .uses | select(tag == "!!str") | (line | tostring) + " " + .' "$f" 2>&1); then
+    echo "pin-check: $f: yq cannot parse this file: $refs" >&2
+    bad=$((bad + 1))
+    continue
+  fi
+  [ -n "$refs" ] || continue
+  while IFS=' ' read -r n ref; do
+    case "$ref" in ./*) continue ;; esac
+    if ! [[ "$ref" =~ @[0-9a-f]{40}$ ]]; then
+      echo "pin-check: $f:$n: not pinned to a 40 hex commit SHA: $ref" >&2
+      bad=$((bad + 1))
+    fi
+  done <<<"$refs"
 done
 if [ "$bad" != 0 ]; then
   echo "pin-check: $bad unpinned uses:" >&2

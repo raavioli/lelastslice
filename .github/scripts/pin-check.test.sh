@@ -62,6 +62,36 @@ printf 'jobs:\n  a:\n    steps:\n      - uses: "actions/checkout@v4"\n' >"$T/quo
 out=$(bash "$CHECK" "$T/quoted" 2>&1); code=$?
 if [ "$code" = 1 ]; then ok 'a quoted unpinned uses: fails'; else fail "quoted: code $code: $out"; fi
 
+mkdir "$T/nextline"
+printf 'jobs:\n  a:\n    steps:\n      - uses:\n          actions/checkout@v4\n' >"$T/nextline/ci.yml"
+out=$(bash "$CHECK" "$T/nextline" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:5"* ]]; then ok 'a uses: value on the next line fails'; else fail "nextline: code $code: $out"; fi
+
+mkdir "$T/qkey"
+printf 'jobs:\n  a:\n    steps:\n      - "uses": actions/checkout@v4\n' >"$T/qkey/ci.yml"
+out=$(bash "$CHECK" "$T/qkey" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:4"* ]]; then ok 'a quoted "uses" key fails'; else fail "qkey: code $code: $out"; fi
+
+mkdir "$T/spacecolon"
+printf 'jobs:\n  a:\n    steps:\n      - uses : actions/checkout@v4\n' >"$T/spacecolon/ci.yml"
+out=$(bash "$CHECK" "$T/spacecolon" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:4"* ]]; then ok 'a space before the colon fails'; else fail "spacecolon: code $code: $out"; fi
+
+mkdir "$T/reusable"
+printf 'jobs:\n  a:\n    uses: org/repo/.github/workflows/x.yml@main\n' >"$T/reusable/ci.yml"
+out=$(bash "$CHECK" "$T/reusable" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:3"* ]]; then ok 'a job level reusable workflow call fails when unpinned'; else fail "reusable: code $code: $out"; fi
+
+mkdir "$T/runtext"
+printf 'jobs:\n  a:\n    steps:\n      - run: |\n          echo uses: actions/checkout@v4\n' >"$T/runtext/ci.yml"
+out=$(bash "$CHECK" "$T/runtext" 2>&1); code=$?
+if [ "$code" = 0 ]; then ok 'the words uses: inside a run script are not a uses key'; else fail "runtext: code $code: $out"; fi
+
+mkdir "$T/broken"
+printf 'jobs:\n  a: [\n    steps: {{{\n' >"$T/broken/ci.yml"
+out=$(bash "$CHECK" "$T/broken" 2>&1); code=$?
+if [ "$code" != 0 ] && [[ "$out" == *"ci.yml"* ]]; then ok 'a file yq cannot parse fails the check'; else fail "broken: code $code: $out"; fi
+
 mkdir "$T/empty"
 out=$(bash "$CHECK" "$T/empty" 2>&1); code=$?
 if [ "$code" = 2 ]; then ok 'a folder with no workflow is an error, not a pass'; else fail "empty: code $code: $out"; fi
