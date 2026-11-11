@@ -1,11 +1,10 @@
 ---
 id: LLS-23
 title: 'Campus: a cheaper first render of the campus map'
-status: In Progress
-assignee:
-  - '@claude'
+status: To Do
+assignee: []
 created_date: '2026-11-11 06:52'
-updated_date: '2026-11-11 17:47'
+updated_date: '2026-11-11 18:14'
 labels:
   - perf
   - web
