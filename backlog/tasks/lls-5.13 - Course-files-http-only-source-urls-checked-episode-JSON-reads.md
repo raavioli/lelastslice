@@ -4,8 +4,11 @@ title: 'Course files: http only source urls, checked episode JSON reads'
 status: To Do
 assignee: []
 created_date: '2026-11-11 05:01'
+updated_date: '2026-11-11 06:54'
 labels:
   - security
+  - server
+  - packages
 dependencies: []
 parent_task_id: LLS-5
 priority: low

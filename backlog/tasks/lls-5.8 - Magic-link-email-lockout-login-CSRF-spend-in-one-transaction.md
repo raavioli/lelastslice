@@ -4,10 +4,11 @@ title: 'Magic link: email lockout, login CSRF, spend in one transaction'
 status: To Do
 assignee: []
 created_date: '2026-11-11 05:00'
+updated_date: '2026-11-11 06:54'
 labels:
   - security
-dependencies:
-  - LLS-20
+  - server
+dependencies: []
 parent_task_id: LLS-5
 priority: medium
 type: bug
@@ -38,3 +39,9 @@ Triage s2, s4 (raised to medium), s9. Files server/src/auth/email.rs, server/src
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Waits on backlog decision-6 (was LLS-20), the email lockout key and the login CSRF approach.
+<!-- SECTION:NOTES:END -->

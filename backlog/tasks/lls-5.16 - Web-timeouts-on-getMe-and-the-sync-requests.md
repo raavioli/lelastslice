@@ -4,7 +4,9 @@ title: 'Web: timeouts on getMe and the sync requests'
 status: To Do
 assignee: []
 created_date: '2026-11-11 06:51'
-labels: []
+updated_date: '2026-11-11 07:09'
+labels:
+  - web
 dependencies: []
 parent_task_id: LLS-5
 priority: medium

@@ -4,7 +4,9 @@ title: 'preview.sh: atomic lock takeover, watch both processes, ignore CDPATH'
 status: To Do
 assignee: []
 created_date: '2026-11-11 05:01'
-labels: []
+updated_date: '2026-11-11 06:54'
+labels:
+  - deploy
 dependencies: []
 parent_task_id: LLS-5
 priority: low

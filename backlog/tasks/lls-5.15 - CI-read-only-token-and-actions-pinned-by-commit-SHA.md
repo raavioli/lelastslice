@@ -4,9 +4,10 @@ title: 'CI: read only token and actions pinned by commit SHA'
 status: To Do
 assignee: []
 created_date: '2026-11-11 05:01'
-updated_date: '2026-11-11 06:51'
+updated_date: '2026-11-11 07:08'
 labels:
   - security
+  - tooling
 dependencies:
   - LLS-18.1
   - LLS-5.1

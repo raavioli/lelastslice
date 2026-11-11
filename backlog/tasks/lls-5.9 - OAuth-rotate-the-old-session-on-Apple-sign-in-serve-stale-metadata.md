@@ -4,8 +4,10 @@ title: 'OAuth: rotate the old session on Apple sign in, serve stale metadata'
 status: To Do
 assignee: []
 created_date: '2026-11-11 05:00'
+updated_date: '2026-11-11 06:54'
 labels:
   - security
+  - server
 dependencies:
   - LLS-5.3
 parent_task_id: LLS-5

@@ -12,6 +12,14 @@ It is a Backlog.md 1.50.1 board in `backlog/`, with ticket ids `LLS-n`.
 The isogridz wiki board is for wiki work only (founder ruling 2026-11-07,
 wiki commit 808cbe0e, which removed this repo's TASK-289 from it).
 
+It holds code tickets only (founder ruling 2026-11-11). A ticket is code
+when its work changes files that have a test, in one of five areas: `web`,
+`server`, `deploy`, `packages` or `tooling` (CI, scripts and hooks). Every
+open ticket carries at least one of those area labels; an epic that only
+groups subtasks is exempt. Founder decisions, reviews and process work are
+not tickets (rules 8 and 12), and course content lives in its course
+folder.
+
 The design copies the isogridz wiki board: the same statuses (To Do, In
 Progress, Parked, Done), the same types, the same ticket shape and the same
 landing pattern, `board/` branch pull requests. Its Definition of Done is
@@ -20,9 +28,10 @@ this repo's own, in `backlog/config.yml`.
 ## The rules
 
 1. **Write through the CLI.** Create, edit, claim and finish tickets with the
-   `backlog` command, never by hand. The one exception is a document body:
-   `backlog doc create` takes no content, so a doc's body is written by hand
-   below the frontmatter the CLI made.
+   `backlog` command, never by hand. The one exception is a document or
+   decision body: `backlog doc create` and `backlog decision create` take no
+   content, so the body is written by hand below the frontmatter the CLI
+   made.
 2. **A board write happens on a `board/` branch.** Make it in a worktree at
    `.claude/worktrees/board-<slug>` on a branch `board/<slug>`, then push it
    and open its pull request in the same session. Never write the board in
@@ -51,9 +60,16 @@ this repo's own, in `backlog/config.yml`.
 7. **Close with the evidence.** The final summary names the pull request and
    the commit it landed as. Setting the ticket to Done may ride in the code
    pull request; that pull request then waits for the founder like any other.
-8. **The founder's open questions live here.** Anything that needs the
-   founder and is not a pull request review becomes a ticket labelled
-   `founder`, never a chat question that ends with the session.
+8. **The founder's open questions are decision records.** Anything that
+   needs the founder and is not a pull request review becomes a
+   `backlog decision create` record in `backlog/decisions/`, status
+   `proposed`, never a chat question that ends with the session. When the
+   founder chooses, Claude writes the choice into its Decision section and
+   sets its `status` to `accepted`, on a `board/` branch; Backlog.md 1.50.1
+   has no command that edits a decision, so that one field is edited by
+   hand. A code
+   ticket that waits on one names its decision id in its
+   notes.
 9. **Ideas start as drafts.** An idea nobody has accepted yet is a
    `backlog draft create`; it is promoted to a ticket when the founder
    accepts it.
@@ -61,6 +77,10 @@ this repo's own, in `backlog/config.yml`.
     `backlog/completed/`, as its own board pull request.
 11. **The CLI stays off git.** `auto_commit` and `bypass_git_hooks` stay
     false, and no MCP integration is wired.
+12. **Reviews and process are not tickets.** Review is the last step of
+    every code ticket's Definition of Done. A whole repo review pass runs on
+    `main`, records what it read in doc-4, and turns each finding into a bug
+    ticket. A process change with no code is a decision record (rule 8).
 
 ## What enforces these today
 

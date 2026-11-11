@@ -4,8 +4,10 @@ title: 'Campus: a cheaper first render of the campus map'
 status: To Do
 assignee: []
 created_date: '2026-11-11 06:52'
+updated_date: '2026-11-11 07:09'
 labels:
   - perf
+  - web
 dependencies: []
 priority: medium
 type: task
