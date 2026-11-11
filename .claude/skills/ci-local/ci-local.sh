@@ -11,9 +11,6 @@
 # steps; a skipped step is printed with its reason. A path it does not know,
 # or a base it cannot find, runs everything. The merge train full run is the
 # backstop. Test: ci-scope.test.sh.
-# Cargo builds into one target folder under the clone's git dir, shared by
-# every worktree of the clone, so a new worktree compiles no dependency again.
-# Only ci-local sets it; a plain cargo run keeps its own target folder.
 # Test: bash .claude/skills/ci-local/ci-local.test.sh fails when STEPS
 # differ from ci.yml's run steps or their order, when a CI env name is not
 # in ENV, or when ci.yml uses a setting this runner cannot mirror. It does
@@ -96,12 +93,10 @@ esac
 
 full=${CI_LOCAL_FULL:-}
 plan=no
-cargo_target=no
 for arg in "$@"; do
   case $arg in
     --full) full=1 ;;
     --plan) plan=yes ;;
-    --list-cargo-target) cargo_target=yes ;;
     *) echo "ci-local: unknown option $arg" >&2; exit 2 ;;
   esac
 done
@@ -111,11 +106,6 @@ root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || exit 2
 cd "$root" || exit 2
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 
-# One cargo target folder for every worktree of this clone, under the clone's
-# common git dir: cargo compiles the dependencies once, whichever worktree
-# asks. A fixed path in the user's cache would be shared by other clones too.
-export CARGO_TARGET_DIR="$(git rev-parse --path-format=absolute --git-common-dir)/ci-local-target"
-if [ "$cargo_target" = yes ]; then printf '%s\n' "$CARGO_TARGET_DIR"; exit 0; fi
 
 # The groups the change touches. Everything when forced, when the scope map is
 # missing or fails, or when it prints no answer.

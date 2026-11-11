@@ -117,13 +117,12 @@ if ungrouped=$(bash "$runner" --list-ungrouped 2>&1); then
   [ -z "$ungrouped" ] && pass "every step of the runner has a scope group" || fail "steps with no scope group: $ungrouped"
 else fail "--list-ungrouped failed: $ungrouped"; fi
 
-# the shared Rust build cache: ci-local points cargo at one folder per clone
-cache=$(cd "$W" && bash .claude/skills/ci-local/ci-local.sh --list-cargo-target)
-want="$(cd "$W" && git rev-parse --path-format=absolute --git-common-dir)/ci-local-target"
-[ "$cache" = "$want" ] && pass "cargo builds into one target folder under the clone's git dir" || fail "cargo target: want [$want], got [$cache]"
-W2="$scratch/work2"
-(cd "$W" && git worktree add -q "$W2" -b second origin/main)
-cache2=$(cd "$W2" && bash .claude/skills/ci-local/ci-local.sh --list-cargo-target)
-[ -n "$cache2" ] && [ "$cache2" = "$cache" ] && pass "a second worktree gets the same target folder" || fail "second worktree: [$cache2] differs from [$cache]"
+# no shared Rust target folder: with one folder for every worktree, cargo
+# reused test binaries built in another worktree, whose compiled in paths
+# then read that worktree's files (LLS-22, 2026-11-11). Each worktree keeps
+# its own target/, and preview.test.sh finds the server binary there.
+if grep -qE '^[^#]*CARGO_TARGET_DIR' "$W/.claude/skills/ci-local/ci-local.sh"; then
+  fail "ci-local sets CARGO_TARGET_DIR, so worktrees would share test binaries"
+else pass "ci-local leaves CARGO_TARGET_DIR alone, one target folder per worktree"; fi
 
 if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

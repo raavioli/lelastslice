@@ -20,10 +20,10 @@ groups of steps, and the runner prints every skipped step with its reason.
 A docs or board only change skips cargo and Playwright; a path the map does
 not know runs everything. Force the full run with `--full` or
 `CI_LOCAL_FULL=1`, which a merge train run or a pull request check should
-use; `--plan` prints what would run and runs nothing. Cargo builds into one
-target folder under the clone's git dir, shared by every worktree of the
-clone, so a new worktree compiles no dependency again; a plain `cargo` run
-outside ci-local keeps its own `target/`.
+use; `--plan` prints what would run and runs nothing. Each worktree keeps
+its own cargo `target/`: a target folder shared across worktrees let cargo
+reuse test binaries built in another worktree, which then read that
+worktree's files.
 
 1. Run the copy in the worktree under test, in the background, because
    cargo test and Playwright take several minutes. It tests the repo it
