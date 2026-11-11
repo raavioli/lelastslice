@@ -39,11 +39,49 @@ DB_NAME="lls_preview_$HASH"
 # drop it under the first when it stops. A lock left by a preview that is
 # gone (its pid no longer runs) counts as free.
 LOCK_DIR="${TMPDIR:-/tmp}/lls-preview-$HASH.lock"
-lock_holder() {
-  local pid
-  pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
-  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then echo "$pid"; fi
+# A few seconds: how long a folder may exist with no pid in it before it
+# counts as left behind. A start writes its pid right after its mkdir, so a
+# younger pid less folder is a start in the middle of that, and is live.
+GRACE=5
+age_of() {  # seconds since the folder was last changed; BSD stat, then GNU
+  local m now
+  m=$(stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0)
+  now=$(date +%s)
+  echo $((now - m))
 }
+# folder_holder <folder>: the live pid in it, or "starting" for a young folder
+# with no pid yet; nothing when it is stale (dead pid, or no pid for too long).
+folder_holder() {
+  local pid
+  pid=$(cat "$1/pid" 2>/dev/null || true)
+  if [ -n "$pid" ]; then
+    if kill -0 "$pid" 2>/dev/null; then echo "$pid"; fi
+  elif [ -d "$1" ] && [ "$(age_of "$1")" -lt "$GRACE" ]; then
+    echo starting
+  fi
+}
+# A few seconds: how long a folder may exist with no pid in it before it
+# counts as left behind. A start writes its pid right after its mkdir, so a
+# younger pid less folder is a start in the middle of that, and is live.
+GRACE=5
+age_of() {  # seconds since the folder was last changed; BSD stat, then GNU
+  local m now
+  m=$(stat -f %m "$1" 2>/dev/null || stat -c %Y "$1" 2>/dev/null || echo 0)
+  now=$(date +%s)
+  echo $((now - m))
+}
+# folder_holder <folder>: the live pid in it, or "starting" for a young folder
+# with no pid yet; nothing when it is stale (dead pid, or no pid for too long).
+folder_holder() {
+  local pid
+  pid=$(cat "$1/pid" 2>/dev/null || true)
+  if [ -n "$pid" ]; then
+    if kill -0 "$pid" 2>/dev/null; then echo "$pid"; fi
+  elif [ -d "$1" ] && [ "$(age_of "$1")" -lt "$GRACE" ]; then
+    echo starting
+  fi
+}
+lock_holder() { folder_holder "$LOCK_DIR"; }
 LOCKED=0
 TAKING=0
 DB_MADE=0
@@ -67,11 +105,21 @@ if [ "$PLAN" = 0 ]; then
     fi
     # Taking over a stale lock is one start at a time: mkdir of the takeover
     # folder is atomic, so a second start is refused while the first holds it.
-    if ! mkdir "$LOCK_DIR.takeover" 2>/dev/null; then
+    # A takeover folder left by a start that died (its pid is gone, or it never
+    # wrote one and is old) is removed, and the takeover tried once more.
+    took=0
+    if mkdir "$LOCK_DIR.takeover" 2>/dev/null; then
+      took=1
+    elif [ -z "$(folder_holder "$LOCK_DIR.takeover")" ]; then
+      rm -rf "$LOCK_DIR.takeover"
+      if mkdir "$LOCK_DIR.takeover" 2>/dev/null; then took=1; fi
+    fi
+    if [ "$took" = 0 ]; then
       echo "refused: another start is taking over the stale lock of $COURSES; try again" >&2
       exit 1
     fi
     TAKING=1
+    echo $$ >"$LOCK_DIR.takeover/pid"
     holder=$(lock_holder)
     if [ -n "$holder" ]; then
       echo "refused: a preview of $COURSES is already running (pid $holder)" >&2
@@ -165,7 +213,8 @@ if [ "$PLAN" = 1 ]; then
   for kv in "${WEB_ENV[@]}"; do printf ' %s' "${kv%%=*}"; done
   echo
   holder=$(lock_holder)
-  if [ -n "$holder" ]; then echo "lock: held by pid $holder"; else echo "lock: free"; fi
+  if [ "$holder" = starting ]; then echo "lock: held by a start in progress"
+  elif [ -n "$holder" ]; then echo "lock: held by pid $holder"; else echo "lock: free"; fi
   exit 0
 fi
 

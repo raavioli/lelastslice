@@ -93,6 +93,51 @@ out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='pos
 if [ "$code" = 1 ] && [[ "$out" == *"taking over"* ]] && [ -d "$LOCKS/lls-preview-$hash.lock" ] && [ -d "$LOCKS/lls-preview-$hash.lock.takeover" ]; then ok 'a second takeover is refused while the first holds the lock'; else fail "second takeover: code $code: $out"; fi
 rm -rf "$LOCKS"
 
+# A takeover folder left by a start that died blocks nothing: its pid is gone,
+# so the next start removes it, takes the stale lock, and lets both go.
+LOCKS=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-test.XXXXXX")
+mkdir "$LOCKS/lls-preview-$hash.lock"
+sleep 0 & dead=$!
+wait "$dead"
+echo "$dead" >"$LOCKS/lls-preview-$hash.lock/pid"
+mkdir "$LOCKS/lls-preview-$hash.lock.takeover"
+echo "$dead" >"$LOCKS/lls-preview-$hash.lock.takeover/pid"
+out=$(plan TMPDIR="$LOCKS"); code=$?
+if [ "$code" = 0 ] && grep -qx 'lock: free' <<<"$out"; then ok 'the plan calls a lock with a dead takeover free'; else fail "plan, dead takeover: code $code: $out"; fi
+out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" != *"taking over"* ]] && [[ "$out" == *"PREVIEW_DATABASE_URL"* ]] && [ ! -e "$LOCKS/lls-preview-$hash.lock" ] && [ ! -e "$LOCKS/lls-preview-$hash.lock.takeover" ]; then ok 'a takeover folder with a dead pid is removed and the start goes on'; else fail "dead takeover: code $code: $out"; fi
+rm -rf "$LOCKS"
+
+# The same for a takeover folder with no pid at all once it is old.
+LOCKS=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-test.XXXXXX")
+mkdir "$LOCKS/lls-preview-$hash.lock"
+echo "$dead" >"$LOCKS/lls-preview-$hash.lock/pid"
+mkdir "$LOCKS/lls-preview-$hash.lock.takeover"
+touch -t 202001010000 "$LOCKS/lls-preview-$hash.lock.takeover"
+out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" != *"taking over"* ]] && [[ "$out" == *"PREVIEW_DATABASE_URL"* ]] && [ ! -e "$LOCKS/lls-preview-$hash.lock.takeover" ]; then ok 'an old takeover folder with no pid is removed and the start goes on'; else fail "old pid less takeover: code $code: $out"; fi
+rm -rf "$LOCKS"
+
+# A fresh takeover folder with no pid yet is a start in the middle of writing it: refused.
+LOCKS=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-test.XXXXXX")
+mkdir "$LOCKS/lls-preview-$hash.lock"
+echo "$dead" >"$LOCKS/lls-preview-$hash.lock/pid"
+mkdir "$LOCKS/lls-preview-$hash.lock.takeover"
+out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"taking over"* ]] && [ -d "$LOCKS/lls-preview-$hash.lock.takeover" ]; then ok 'a young takeover folder with no pid is refused, not removed'; else fail "young takeover: code $code: $out"; fi
+rm -rf "$LOCKS"
+
+# A fresh lock has no pid for a moment after its mkdir. A second start in that
+# moment must not read it as stale and take it over: young and pid less is live.
+LOCKS=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-test.XXXXXX")
+mkdir "$LOCKS/lls-preview-$hash.lock"
+out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"already running"* ]] && [ -d "$LOCKS/lls-preview-$hash.lock" ]; then ok 'a young lock with no pid yet is treated as live'; else fail "young lock: code $code: $out"; fi
+touch -t 202001010000 "$LOCKS/lls-preview-$hash.lock"
+out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$LOCKS" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" != *"already running"* ]] && [ ! -e "$LOCKS/lls-preview-$hash.lock" ]; then ok 'an old lock with no pid is stale and taken over'; else fail "old pid less lock: code $code: $out"; fi
+rm -rf "$LOCKS"
+
 # ROOT and the courses folder are one line each whatever CDPATH holds: with
 # CDPATH naming the repo root, a relative cd prints the folder it went to.
 out=$(cd "$ROOT" && env -i HOME="$HOME" PATH="$PATH" CDPATH="$ROOT:." bash deploy/preview.sh --plan courses 2>&1); code=$?
