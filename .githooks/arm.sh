@@ -8,6 +8,7 @@
 # if any core.hooksPath, even an empty one, would stop the hooks running in
 # any worktree of the clone.
 # Usage: bash .githooks/arm.sh [repo]   (default: the repo this script is in)
+# Test: bash .githooks/hooks.test.sh
 set -eu
 hooks="$(cd "$(dirname "$0")" && pwd)"
 repo="${1:-$hooks/..}"

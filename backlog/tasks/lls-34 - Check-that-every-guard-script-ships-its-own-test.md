@@ -27,6 +27,12 @@ Every guard in this repo has a test today: .githooks/hooks.test.sh covers pre-pu
 - [x] #4 Negative control: a planted guard with no test makes the check fail; with the plant removed it passes
 <!-- AC:END -->
 
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Review fix: the first version counted a guard as tested when any test file in its folder named it, so deleting .githooks/pre-commit.test.sh still passed while hooks.test.sh mentioned pre-commit. Each guard now declares its own test in its header (a Test line naming a .test.sh file), and the check requires that file to exist, name the guard and hold both kinds of case. No pooling across files.
+<!-- SECTION:NOTES:END -->
+
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug

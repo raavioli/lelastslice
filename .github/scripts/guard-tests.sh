@@ -1,11 +1,14 @@
 #!/bin/bash
 # guard-tests: fail when a guard script ships without its own test (LLS-34). A guard is every
-# file in .githooks/ and .claude/hooks/ that is not a *.test.sh. Each needs a *.test.sh in the
-# same folder that names the guard's file name and holds both kinds of case. Convention: a case
-# is a line that starts, after any indent, with "expect refused " or "expect allowed " (the helper
-# every guard test here defines, as in .githooks/hooks.test.sh), so a mention in a comment
-# does not count. A guard whose test shows only passes, or only refusals, was never shown able
-# to do the other. Names each failing guard on stderr and exits 1; exits 0 when all are covered.
+# file in .githooks/ and .claude/hooks/ that is not a *.test.sh. Each declares its own test in
+# its header with a line "Test: bash <path to a .test.sh>", the path from the repo root. The
+# declared file must exist, name the guard's file name, and hold both kinds of case. Convention:
+# a case is a line that starts, after any indent, with "expect refused " or "expect allowed "
+# (the helper every guard test here defines, as in .githooks/hooks.test.sh), so a mention in a
+# comment does not count. Tests are never pooled: another file that names the guard does not
+# stand in for the declared one. A guard whose test shows only passes, or only refusals, was
+# never shown able to do the other. Names each failing guard on stderr and exits 1; exits 0
+# when all are covered.
 # Usage: bash .github/scripts/guard-tests.sh [repo root]   Test: bash .github/scripts/guard-tests.test.sh
 root=${1:-$(cd "$(dirname "$0")/../.." && pwd)}
 fails=0
@@ -17,18 +20,14 @@ for dir in .githooks .claude/hooks; do
     name=${guard##*/}
     case $name in *.test.sh) continue ;; esac
     total=$((total + 1))
-    named=no; refused=no; allowed=no
-    for t in "$root/$dir"/*.test.sh; do
-      [ -f "$t" ] || continue
-      grep -qF -- "$name" "$t" || continue
-      named=yes
-      grep -qE '^[[:space:]]*expect refused ' "$t" && refused=yes
-      grep -qE '^[[:space:]]*expect allowed ' "$t" && allowed=yes
-    done
-    if [ "$named" = no ]; then echo "guard-tests: $dir/$name has no *.test.sh that names it" >&2; fails=$((fails + 1))
-    elif [ "$refused" = no ]; then echo "guard-tests: $dir/$name has no test with an 'expect refused' case" >&2; fails=$((fails + 1))
-    elif [ "$allowed" = no ]; then echo "guard-tests: $dir/$name has no test with an 'expect allowed' case" >&2; fails=$((fails + 1))
-    fi
+    decl=$(grep -oE 'Test: bash [^[:space:]]+' "$guard" | head -n 1 | sed 's/^Test: bash //')
+    if [ -z "$decl" ]; then echo "guard-tests: $dir/$name declares no test (add a header line 'Test: bash <path>.test.sh')" >&2; fails=$((fails + 1)); continue; fi
+    t="$root/$decl"
+    case $decl in *.test.sh) ;; *) echo "guard-tests: $dir/$name: declared test $decl is not a .test.sh file" >&2; fails=$((fails + 1)); continue ;; esac
+    if [ ! -f "$t" ]; then echo "guard-tests: $dir/$name: declared test $decl does not exist" >&2; fails=$((fails + 1)); continue; fi
+    if ! grep -qF -- "$name" "$t"; then echo "guard-tests: $dir/$name: ${decl##*/} does not name it" >&2; fails=$((fails + 1)); continue; fi
+    if ! grep -qE '^[[:space:]]*expect refused ' "$t"; then echo "guard-tests: $dir/$name has no test with an 'expect refused' case" >&2; fails=$((fails + 1)); continue; fi
+    if ! grep -qE '^[[:space:]]*expect allowed ' "$t"; then echo "guard-tests: $dir/$name has no test with an 'expect allowed' case" >&2; fails=$((fails + 1)); fi
   done
 done
 if [ "$total" -eq 0 ]; then echo "guard-tests: no guard scripts found" >&2; fails=$((fails + 1)); fi

@@ -36,19 +36,34 @@ fresh nocl
 printf '#!/bin/bash\nexit 0\n' > "$T/nocl/.claude/hooks/sneaky-guard.sh"
 verdict 'a .claude/hooks guard with no test' fail "$T/nocl" 'sneaky-guard.sh'
 
+# the guard's own test is deleted, though another test still names the guard: pooling is not allowed
+fresh deleted
+rm "$T/deleted/.githooks/pre-commit.test.sh"
+verdict 'a deleted test that another file still names' fail "$T/deleted" 'pre-commit.test.sh'
+# a guard that declares no test, though a test names it
+fresh nodecl
+printf '#!/bin/bash\nexit 0\n' > "$T/nodecl/.githooks/post-merge"
+printf '#!/bin/bash\n# post-merge\nexpect refused a b c\nexpect allowed d e f\n' > "$T/nodecl/.githooks/post-merge.test.sh"
+verdict 'a guard with no Test: line' fail "$T/nodecl" 'post-merge declares no test'
+
 # a test that exists but does not name the guard
 fresh unnamed
 printf '#!/bin/bash\nexpect refused a b c\nexpect allowed d e f\n' > "$T/unnamed/.githooks/other.test.sh"
-printf '#!/bin/bash\nexit 0\n' > "$T/unnamed/.githooks/post-merge"
-verdict 'a guard that no test names' fail "$T/unnamed" 'post-merge has no *.test.sh that names it'
+printf '#!/bin/bash\n# Test: bash .githooks/other.test.sh\nexit 0\n' > "$T/unnamed/.githooks/post-merge"
+verdict 'a declared test that does not name the guard' fail "$T/unnamed" 'post-merge: other.test.sh does not name it'
+
+# a declared test that does not exist
+fresh missing
+printf '#!/bin/bash\n# Test: bash .githooks/nothere.test.sh\nexit 0\n' > "$T/missing/.githooks/post-merge"
+verdict 'a declared test file that is missing' fail "$T/missing" 'post-merge: declared test .githooks/nothere.test.sh does not exist'
 
 # a test that names the guard but has only allowed cases, or only refused cases
 fresh onlyallowed
-printf '#!/bin/bash\nexit 0\n' > "$T/onlyallowed/.claude/hooks/lenient.sh"
+printf '#!/bin/bash\n# Test: bash .claude/hooks/lenient.test.sh\nexit 0\n' > "$T/onlyallowed/.claude/hooks/lenient.sh"
 printf '#!/bin/bash\n# tests lenient.sh\nexpect allowed one two three\n' > "$T/onlyallowed/.claude/hooks/lenient.test.sh"
 verdict 'a test with only allowed cases' fail "$T/onlyallowed" 'lenient.sh has no test with an'
 fresh onlyrefused
-printf '#!/bin/bash\nexit 1\n' > "$T/onlyrefused/.claude/hooks/strict.sh"
+printf '#!/bin/bash\n# Test: bash .claude/hooks/strict.test.sh\nexit 1\n' > "$T/onlyrefused/.claude/hooks/strict.sh"
 printf '#!/bin/bash\n# tests strict.sh\nexpect refused one two three\n' > "$T/onlyrefused/.claude/hooks/strict.test.sh"
 verdict 'a test with only refused cases' fail "$T/onlyrefused" 'strict.sh has no test with an'
 # the same pair with both kinds passes, so the two cases above fail for the missing kind
@@ -57,7 +72,7 @@ verdict 'a test with both kinds of case' pass "$T/onlyrefused"
 
 # a mention in a comment alone does not make a test: the cases must be real expect lines
 fresh commented
-printf '#!/bin/bash\nexit 0\n' > "$T/commented/.githooks/commit-msg"
+printf '#!/bin/bash\n# Test: bash .githooks/commit-msg.test.sh\nexit 0\n' > "$T/commented/.githooks/commit-msg"
 printf '#!/bin/bash\n# commit-msg\n# expect refused x\nexpect allowed y z w\n' > "$T/commented/.githooks/commit-msg.test.sh"
 verdict 'a refused case that is only a comment' fail "$T/commented" "commit-msg has no test with an 'expect refused'"
 printf '#!/bin/bash\n# commit-msg\nexpect refused x y z\n# expect allowed y\n' > "$T/commented/.githooks/commit-msg.test.sh"
