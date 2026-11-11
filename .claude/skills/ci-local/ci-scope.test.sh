@@ -32,6 +32,7 @@ expect "a web change runs web and e2e, not cargo" "web e2e md" apps/web/src/road
 expect "a course format change runs web and e2e" "web e2e md" packages/course-format/src/validate.ts
 expect "a course change runs server, web and e2e" "server web e2e md" courses/essential-maths/course.json
 expect "a golden fixture runs server and web" "server web e2e md" server/tests/fixtures/episode-sample-2.golden.json
+expect "a deploy change runs server, tooling and Markdown" "server tooling md" deploy/preview.sh
 expect "a git hook change runs the tooling steps only" "tooling md" .githooks/pre-commit
 expect "a board check script runs board and tooling" "board tooling md" .github/scripts/board-check.mjs
 expect "a brand kit SVG runs web, the course format suite reads it" "web md" brand/illustrations/kit/basil.svg
@@ -107,6 +108,10 @@ printf '%s\n' "$plan" | grep -q '^run .*cargo clippy' && printf '%s\n' "$plan" |
 # files outside backlog/, so a change with no backlog file must still run it
 printf '%s\n' "$plan" | grep -q '^run .*board-scope.sh$' && printf '%s\n' "$plan" | grep -q '^run .*board-scope.test.sh$' \
   && pass "a server change still runs the board branch scope check" || fail "a server change skipped the board branch scope check"
+(cd "$W" && git checkout -q -b deploychange origin/main && mkdir -p deploy && echo d >>deploy/preview.sh && git add deploy && git commit -q -am d)
+plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
+printf '%s\n' "$plan" | grep -q '^run .*deploy/preview.test.sh' && printf '%s\n' "$plan" | grep -q '^run .*deploy/compose.test.sh' \
+  && pass "a deploy change runs both preview.test.sh and compose.test.sh" || fail "a deploy change must run preview.test.sh and compose.test.sh"
 (cd "$W" && git checkout -q -b boardonly origin/main && echo b >backlog/tasks/t.md && git add backlog && git commit -q -m b)
 plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
 printf '%s\n' "$plan" | grep -q '^run .*board-check.mjs' && ! printf '%s\n' "$plan" | grep '^run ' | grep -qE 'cargo|pnpm|hooks.test|compose' \
