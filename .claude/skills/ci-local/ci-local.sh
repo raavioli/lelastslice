@@ -38,6 +38,8 @@ STEPS=(
   "node .github/scripts/board-check.mjs"
   "bash .github/scripts/board-scope.test.sh"
   "bash .github/scripts/board-scope.sh"
+  "bash .github/scripts/pin-check.test.sh"
+  "bash .github/scripts/pin-check.sh"
   "bash .githooks/hooks.test.sh"
   "bash .githooks/pre-commit.test.sh"
   "bash .claude/hooks/docker-guard.test.sh"

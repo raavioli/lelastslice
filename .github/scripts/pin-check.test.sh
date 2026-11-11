@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Tests for .github/scripts/pin-check.sh. Run: bash .github/scripts/pin-check.test.sh
+set -u
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CHECK="$HERE/pin-check.sh"
+ROOT="$(cd "$HERE/../.." && pwd)"
+fails=0
+ok() { echo "ok    $1"; }
+fail() { echo "FAIL  $1"; fails=$((fails + 1)); }
+
+T=$(mktemp -d "${TMPDIR:-/tmp}/pin-check-test.XXXXXX")
+trap 'rm -rf "$T"' EXIT
+sha=0123456789abcdef0123456789abcdef01234567
+
+mkdir "$T/tag"
+printf 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v7\n' >"$T/tag/ci.yml"
+out=$(bash "$CHECK" "$T/tag" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:4"* ]]; then ok 'a uses: pinned by tag fails, naming the file and line'; else fail "tag: code $code: $out"; fi
+
+mkdir "$T/sha"
+printf 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@%s # v7\n' "$sha" >"$T/sha/ci.yml"
+out=$(bash "$CHECK" "$T/sha" 2>&1); code=$?
+if [ "$code" = 0 ]; then ok 'a uses: pinned by a 40 hex SHA passes'; else fail "sha: code $code: $out"; fi
+
+mkdir "$T/short"
+printf 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@%s\n' "${sha:0:39}" >"$T/short/ci.yml"
+out=$(bash "$CHECK" "$T/short" 2>&1); code=$?
+if [ "$code" = 1 ]; then ok 'a 39 character ref fails'; else fail "short: code $code: $out"; fi
+
+mkdir "$T/upper"
+printf 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@%s\n' "${sha}0" >"$T/upper/ci.yml"
+out=$(bash "$CHECK" "$T/upper" 2>&1); code=$?
+if [ "$code" = 1 ]; then ok 'a 41 character ref fails'; else fail "long: code $code: $out"; fi
+
+mkdir "$T/local"
+printf 'jobs:\n  a:\n    steps:\n      - uses: ./.github/actions/mine\n      - uses: actions/checkout@%s # v7\n' "$sha" >"$T/local/ci.yml"
+out=$(bash "$CHECK" "$T/local" 2>&1); code=$?
+if [ "$code" = 0 ]; then ok 'a local ./ action is not checked'; else fail "local: code $code: $out"; fi
+
+mkdir "$T/mixed"
+printf 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@%s # v7\n      - uses: actions/setup-node@v7\n' "$sha" >"$T/mixed/ci.yml"
+out=$(bash "$CHECK" "$T/mixed" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:5"* ]] && [[ "$out" != *"ci.yml:4"* ]]; then ok 'only the tag pinned line is named'; else fail "mixed: code $code: $out"; fi
+
+mkdir "$T/empty"
+out=$(bash "$CHECK" "$T/empty" 2>&1); code=$?
+if [ "$code" = 2 ]; then ok 'a folder with no workflow is an error, not a pass'; else fail "empty: code $code: $out"; fi
+
+out=$(cd "$ROOT" && bash "$CHECK" 2>&1); code=$?
+if [ "$code" = 0 ]; then ok 'the real .github/workflows pass'; else fail "real tree: code $code: $out"; fi
+
+if [ "$fails" = 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi
