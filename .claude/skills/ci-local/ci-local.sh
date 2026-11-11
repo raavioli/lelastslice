@@ -27,7 +27,7 @@ STEPS=(
   "bash .github/scripts/board-check.test.sh"
   "node .github/scripts/board-check.mjs"
   "bash .githooks/hooks.test.sh"
-  "bash .claude/hooks/md-commit-gate.test.sh"
+  "bash .githooks/pre-commit.test.sh"
   "bash .claude/skills/ci-local/ci-local.test.sh"
   "bash .claude/skills/lls-learning-log/lane.test.sh"
   "bash .claude/skills/lls-learning-log/counts.test.sh"
@@ -78,7 +78,7 @@ preflight() {
   armed_dir="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
   main_checkout=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
   stale=no
-  for hook in pre-push reference-transaction; do
+  for hook in pre-commit pre-merge-commit pre-push reference-transaction; do
     [ -x "$armed_dir/$hook" ] || stale=yes
     [ -f "$main_checkout/.githooks/$hook" ] && ! cmp -s "$main_checkout/.githooks/$hook" "$armed_dir/$hook" && stale=yes
   done

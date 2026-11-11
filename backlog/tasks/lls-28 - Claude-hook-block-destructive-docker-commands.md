@@ -15,7 +15,7 @@ ordinal: 43000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-docker compose down -v would delete the local Postgres volume, and nothing stops an agent running it. The docker-destructive-guardrails skill is advice only. Add a PreToolUse hook under .claude/hooks that refuses destructive docker commands, including inside compound commands, the way md-commit-gate.sh enforces markdown.
+docker compose down -v would delete the local Postgres volume, and nothing stops an agent running it. The docker-destructive-guardrails skill is advice only. Add a PreToolUse hook under .claude/hooks that refuses destructive docker commands, including inside compound commands, the way the Markdown gate refuses a bad commit, but as a PreToolUse hook.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -1,0 +1,99 @@
+#!/bin/bash
+# pre-commit: lint every Markdown file the commit carries with markdownlint-cli2 (the root config
+# plus any folder config down to the file, each as the index carries them) and refuse the commit
+# when a file has more lint errors than its HEAD version, or a new file has any (LLS-5.1).
+# Covers: git commit in all its forms. git runs this against the exact index being committed,
+# setting GIT_INDEX_FILE to a temporary index for git commit -a and git commit <path>, so the
+# command text does not matter. Merge commits reach it through .githooks/pre-merge-commit.
+# Not covered: git rebase and git am run no hook that can refuse a commit, so they are not gated
+# locally; the CI tooling job lints every tracked Markdown file and is the backstop.
+# A rename is compared against the old path in HEAD. A symlink is not linted.
+# Fails closed: markdownlint-cli2 missing, a file that cannot be read, or an exit status that
+# counted errors do not explain (a bad config, a crash), refuses the commit. Measured, v0.24.0:
+# exit 0 clean, 1 lint errors, 2 an unparseable config.
+# Known limit: a newline in a folder name is not handled; submodules and textconv filters are not
+# considered.
+# Armed by .githooks/arm.sh. Test: bash .githooks/pre-commit.test.sh
+if ! command -v markdownlint-cli2 >/dev/null; then
+  echo "pre-commit: refused, markdownlint-cli2 is not installed, so staged Markdown cannot be linted." >&2
+  echo "Install it (npm install -g markdownlint-cli2), then commit again." >&2
+  exit 1
+fi
+
+# entries: <new path> and <old path in HEAD, empty when the file is new>
+news=(); olds=()
+while IFS= read -r -d '' status; do
+  case "$status" in
+    R*|C*) IFS= read -r -d '' old; IFS= read -r -d '' new ;;
+    *) IFS= read -r -d '' new; old=$new ;;
+  esac
+  case "$new" in *.md|*.markdown) ;; *) continue ;; esac
+  case "$status" in A*|C*) old= ;; esac
+  news+=("$new"); olds+=("$old")
+done < <(git diff --cached -M --name-status -z --diff-filter=ACMRT)
+[ "${#news[@]}" -eq 0 ] && exit 0
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/md-gate.XXXX") || { echo "pre-commit: refused, no temporary folder." >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
+configs=(.markdownlint.jsonc .markdownlint.json .markdownlint.yaml .markdownlint.yml .markdownlint-cli2.jsonc .markdownlint-cli2.yaml)
+ref() { case "$1" in HEAD) printf 'HEAD:%s' "$2" ;; INDEX) printf ':0:%s' "$2" ;; esac; }
+exists() { git cat-file -e "$(ref "$1" "$2")" 2>/dev/null; }  # <HEAD|INDEX> <path>
+blob() { git cat-file blob "$(ref "$1" "$2")"; }
+is_link() {  # <HEAD|INDEX> <path>
+  case "$1" in
+    HEAD) git --literal-pathspecs ls-tree HEAD -- "$2" 2>/dev/null | grep -q '^120000 ' ;;
+    INDEX) git --literal-pathspecs ls-files -s -- "$2" 2>/dev/null | grep -q '^120000 ' ;;
+  esac
+}
+fail() { echo "pre-commit: refused, $*" >&2; return 1; }
+count() {  # <configs from> <content from> <content path> <lint path>: prints the error count
+  # The content is linted at its lint path inside a scratch tree holding the configs from the
+  # repo root down to that folder, so a folder's config and its ignores apply as in the repo.
+  # Returns 1, with the reason on stderr, when it cannot count: an unreadable file, or an exit
+  # status that the counted errors do not explain.
+  local box="$tmp/$1-$2" d p="" c parts=() prefixes=("") seg out rc n
+  d=$(dirname -- "$4")
+  rm -rf "$box"; mkdir -p "$box/$d"
+  [ "$d" != "." ] && IFS=/ read -ra parts <<< "$d"
+  for seg in "${parts[@]}"; do p="${p:+$p/}$seg"; prefixes+=("$p"); done
+  for p in "${prefixes[@]}"; do
+    for c in "${configs[@]}"; do
+      if exists "$1" "${p:+$p/}$c"; then
+        blob "$1" "${p:+$p/}$c" > "$box/${p:+$p/}$c" || { fail "cannot read ${p:+$p/}$c."; return 1; }
+      fi
+    done
+  done
+  exists "$2" "$3" || { fail "cannot read $3 ($2)."; return 1; }
+  blob "$2" "$3" > "$box/$4" || { fail "cannot read $3 ($2)."; return 1; }
+  out=$(cd "$box" && markdownlint-cli2 ":$4" 2>&1); rc=$?
+  n=$(printf '%s\n' "$out" | grep -cE '[[:space:]]MD[0-9]+/')
+  if [ "$rc" -eq 0 ] && [ "$n" -eq 0 ]; then echo 0; return 0; fi
+  if [ "$rc" -eq 1 ] && [ "$n" -gt 0 ]; then echo "$n"; return 0; fi
+  {
+    echo "pre-commit: refused, markdownlint-cli2 exited $rc with $n lint errors counted for $4 ($1 configs)."
+    echo "That is not a lint result (a bad .markdownlint config or a crash). Its output:"
+    printf '%s\n' "$out"
+  } >&2
+  return 1
+}
+bad=""
+for i in "${!news[@]}"; do
+  f=${news[$i]}; old=${olds[$i]}
+  is_link INDEX "$f" && continue
+  after=$(count INDEX INDEX "$f" "$f") || exit 1
+  before=0
+  if [ -n "$old" ] && git cat-file -e "HEAD:$old" 2>/dev/null && ! is_link HEAD "$old"; then
+    before=$(count INDEX HEAD "$old" "$f") || exit 1
+  fi
+  [ "$after" -gt "$before" ] && bad="${bad}  ${f}: ${before} -> ${after} lint errors"$'\n'
+done
+
+if [ -n "$bad" ]; then
+  {
+    echo "pre-commit: refused, this commit adds Markdown lint errors:"
+    printf '%s' "$bad"
+    echo "Fix them (markdownlint-cli2 <file> from the repo root) or keep each file at or below its HEAD count."
+  } >&2
+  exit 1
+fi
+exit 0

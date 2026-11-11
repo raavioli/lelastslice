@@ -1,0 +1,5 @@
+#!/bin/bash
+# pre-merge-commit: a clean git merge runs this hook, not pre-commit, so it runs the same Markdown
+# lint gate on the merge result (LLS-5.1). The pre-commit hook armed next to this one does the work.
+# Armed by .githooks/arm.sh. Test: bash .githooks/pre-commit.test.sh
+exec "$(dirname "$0")/pre-commit" "$@"

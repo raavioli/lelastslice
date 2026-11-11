@@ -100,8 +100,13 @@ thing that catches them. `.github/scripts/board-check.test.sh` proves each
 failure, and the same job runs it first. The check lives outside
 `backlog/`, so a change to it waits for the founder under rule 3.
 
-**The commit gate.** `.claude/hooks/md-commit-gate.sh` lints the board
-files Claude commits, with the gaps LLS-5.1 lists.
+**The commit gate.** The git hooks `.githooks/pre-commit` and
+`.githooks/pre-merge-commit` (LLS-5.1) lint the Markdown a commit carries,
+including board files, against the index git is committing. They cover
+`git commit` in all its forms and merge commits. A commit that adds lint
+errors, or that markdownlint-cli2 cannot lint, is refused. `git rebase` and
+`git am` are not gated locally; the CI tooling job, which lints every tracked
+Markdown file, is the backstop. `bash .githooks/arm.sh` arms the hooks.
 
 **The main guard.** Two git hooks in `.githooks/` (LLS-15).
 `bash .githooks/arm.sh` copies them into git's default hooks folder in the
