@@ -1,11 +1,11 @@
 ---
 id: LLS-24
 title: 'Unit test near its timeout: IsoCampus goes during a flight'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-11 06:52'
-updated_date: '2026-11-11 19:38'
+updated_date: '2026-11-11 19:46'
 labels:
   - tooling
 dependencies: []
