@@ -141,6 +141,16 @@ else echo "FAIL  a branch commit was refused"; fails=$((fails + 1)); fi
 expect refused 'a clean merge whose result adds a lint error (pre-merge-commit)' "$M" 'git merge --no-edit two'
 git -C "$M" merge --abort >/dev/null 2>&1
 
+# a clean merge whose result adds no lint error must be let through, so a
+# pre-merge-commit that refuses every merge does not pass this test
+N="$T/merge-clean"; new_repo "$N"
+printf '{ "MD013": { "line_length": 80 } }\n' > "$N/.markdownlint.jsonc"
+printf '# A\n\nShort.\n' > "$N/a.md"; printf '# B\n\nShort.\n' > "$N/b.md"
+git -C "$N" add .markdownlint.jsonc a.md b.md && git -C "$N" commit -qm base
+git -C "$N" switch -q -c side && printf '# A\n\nShort, edited.\n' > "$N/a.md" && git -C "$N" add a.md && git -C "$N" commit -qm side
+git -C "$N" switch -q work && printf '# B\n\nShort, edited.\n' > "$N/b.md" && git -C "$N" add b.md && git -C "$N" commit -qm work
+expect allowed 'a clean merge whose result adds no lint error (pre-merge-commit)' "$N" 'git merge --no-edit side'
+
 # arming twice must not mistake our own pre-commit for a foreign hook
 A="$T/armed-twice"; new_repo "$A"; bash "$HOOKS/arm.sh" "$A" >/dev/null 2>&1
 common=$(git -C "$A" rev-parse --path-format=absolute --git-common-dir)
