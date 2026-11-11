@@ -7,8 +7,13 @@
 # commands at && ; || | & newlines, $( ), backticks and parentheses, quotes are removed, and each
 # simple command is read past env assignments, env/command/sudo/nohup/time/timeout/nice/xargs
 # wrappers with their own options, bash -c and eval (their string is scanned again), and
-# docker global flags such as --context and -H. Text that only sits in quotes, as in
+# docker global flags such as --context and -H. Shell keywords before a command (then, do, else,
+# elif, if, while, until, { and !) are skipped, and a wrapper given by path, as in /usr/bin/env, is
+# matched by its name. Text that only sits in quotes, as in
 # echo "docker volume rm x", is an argument and not a command, so it passes.
+# Known limits: this guard catches the forms an agent writes, not a determined bypass. It does not
+# read a command piped into a shell (echo "docker volume rm x" | sh), exec -a, env -C or -P, or
+# bash -c given after --, and a variable or alias that expands to docker is not resolved.
 # Armed by .claude/settings.json (PreToolUse, matcher Bash). Test: bash .claude/hooks/docker-guard.test.sh
 command -v jq >/dev/null || { echo "docker-guard: jq is required and was not found" >&2; exit 2; }
 cmd=$(jq -r '.tool_input.command // empty') || exit 2
@@ -69,6 +74,10 @@ check() {
   # leading env assignments and wrappers, with their own options
   while [ "${#w[@]}" -gt 0 ]; do
     x=${w[0]}
+    # a shell keyword in front of a command is skipped, so the command is read
+    case $x in then | do | else | elif | if | while | until | '{' | '!' | '(') w=("${w[@]:1}"); continue ;; esac
+    # a wrapper given by path is matched by its name
+    [[ $x == *=* ]] || x=${x##*/}
     if [[ $x =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then w=("${w[@]:1}")
     elif [[ $x == env || $x == command || $x == sudo || $x == doas || $x == nohup || $x == exec || $x == time || $x == builtin ]]; then
       w=("${w[@]:1}")
