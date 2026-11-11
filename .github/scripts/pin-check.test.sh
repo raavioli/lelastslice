@@ -42,6 +42,26 @@ printf 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@%s # v7\n      -
 out=$(bash "$CHECK" "$T/mixed" 2>&1); code=$?
 if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:5"* ]] && [[ "$out" != *"ci.yml:4"* ]]; then ok 'only the tag pinned line is named'; else fail "mixed: code $code: $out"; fi
 
+mkdir "$T/yaml"
+printf 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v7\n' >"$T/yaml/evil.yaml"
+out=$(bash "$CHECK" "$T/yaml" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"evil.yaml:4"* ]]; then ok 'an unpinned uses: in a .yaml file fails'; else fail "yaml: code $code: $out"; fi
+
+mkdir "$T/flow"
+printf 'jobs:\n  a:\n    steps:\n      - {uses: actions/checkout@v4}\n' >"$T/flow/ci.yml"
+out=$(bash "$CHECK" "$T/flow" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"ci.yml:4"* ]]; then ok 'an unpinned uses: inside a flow mapping fails'; else fail "flow: code $code: $out"; fi
+
+mkdir "$T/flowok"
+printf 'jobs:\n  a:\n    steps:\n      - {name: x, uses: actions/checkout@%s}\n      - {uses: ./local}\n      # - {uses: actions/old@v1}\n' "$sha" >"$T/flowok/ci.yml"
+out=$(bash "$CHECK" "$T/flowok" 2>&1); code=$?
+if [ "$code" = 0 ]; then ok 'a pinned flow mapping, a local one and a comment pass'; else fail "flowok: code $code: $out"; fi
+
+mkdir "$T/quoted"
+printf 'jobs:\n  a:\n    steps:\n      - uses: "actions/checkout@v4"\n' >"$T/quoted/ci.yml"
+out=$(bash "$CHECK" "$T/quoted" 2>&1); code=$?
+if [ "$code" = 1 ]; then ok 'a quoted unpinned uses: fails'; else fail "quoted: code $code: $out"; fi
+
 mkdir "$T/empty"
 out=$(bash "$CHECK" "$T/empty" 2>&1); code=$?
 if [ "$code" = 2 ]; then ok 'a folder with no workflow is an error, not a pass'; else fail "empty: code $code: $out"; fi
