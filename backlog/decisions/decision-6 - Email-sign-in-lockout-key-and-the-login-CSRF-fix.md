@@ -2,7 +2,7 @@
 id: decision-6
 title: Email sign in lockout key and the login CSRF fix
 date: '2026-11-11 06:53'
-status: proposed
+status: accepted
 ---
 
 ## Context
@@ -13,7 +13,17 @@ For LLS-5 subtask A (triage of LLS-5.6, findings s2 and s4). (1) s4: the 5 links
 
 ## Decision
 
-Open. The founder chooses; the choice is written here and the status set to accepted.
+Founder, 2026-11-11.
+
+1. Lockout key (s4): the magic link limit counts per email and client
+   network pair, 5 an hour, keyed like the other limits (socket peer or
+   trusted proxy hop, IPv6 by /64), plus a higher cap per email across all
+   networks (about 20 an hour) so one inbox cannot be flooded. A stranger on
+   another network can no longer keep a learner locked out.
+2. Login CSRF (s2): show and confirm. The link opens a confirm page that
+   shows which email is signing in, and the learner presses a button to sign
+   in. Requesting on one device and opening on another keeps working; the
+   cost is one extra click.
 
 ## Consequences
 
