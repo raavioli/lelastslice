@@ -1,0 +1,3 @@
+// Anthropic frontend-design skill, copied byte for byte (SOURCE.md):
+// its upstream wrapping is kept, so these two rules are off for this folder.
+{ "MD013": false, "MD032": false }
