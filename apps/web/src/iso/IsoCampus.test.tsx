@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import { createSeasonStore } from '../seasonStore'
 import type { DeskFolder } from './interior'
-import { IsoCampus, type WindowRequest } from './IsoCampus'
+import { IsoCampus, MAX_FLIGHT_MS, MIN_FLIGHT_MS, type WindowRequest } from './IsoCampus'
 import { campusTestBudget } from '../test-campus-budget'
 
 // Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
@@ -47,6 +47,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -70,6 +71,16 @@ const btn = (name: string) => {
   if (!hit) throw new Error(`No button named "${name}"`)
   return hit
 }
+
+// The camera flight runs on requestAnimationFrame and performance.now, so those are the only clocks faked;
+// setTimeout stays real so userEvent and waitFor keep working. afterEach puts the real clocks back.
+function flightClock() {
+  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+}
+// Step past the longest flight, plus one frame, so any flight has landed.
+const land = () => act(() => void vi.advanceTimersByTime(MAX_FLIGHT_MS + 17))
+const advance = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+const campus = () => screen.getByRole('group', { name: 'Campus map' })
 
 async function openLarge(extra: Extra = {}) {
   const user = userEvent.setup()
@@ -377,17 +388,27 @@ describe('the lesson tooltip on a desk folder', () => {
 
   it('goes during a flight and stays away until it lands', async () => {
     reduceMotion = false
+    flightClock()
     const user = await openLarge()
-    await waitFor(() => expect(screen.getByRole('group', { name: 'Campus map' })).toHaveAttribute('data-moving', 'false'), { timeout: 5000 })
+    land()
+    expect(campus()).toHaveAttribute('data-moving', 'false')
     hover(FOLDER)
     expect(tip()).not.toBeNull()
     await user.click(screen.getByRole('button', { name: 'Whole campus' }))
-    expect(screen.getByRole('group', { name: 'Campus map' })).toHaveAttribute('data-moving', 'true')
+    // The flight must be on the fake clock, or the steps below would race the real one.
+    expect(vi.getTimerCount()).toBe(1)
+    expect(campus()).toHaveAttribute('data-moving', 'true')
     expect(tip()).toBeNull()
     hover(FOLDER)
     expect(tip()).toBeNull()
+    // Mid flight, short of the minimum duration: still moving, still no tooltip.
+    advance(MIN_FLIGHT_MS / 2)
+    expect(campus()).toHaveAttribute('data-moving', 'true')
+    hover(FOLDER)
+    expect(tip()).toBeNull()
     // Once it lands the stale tooltip must not appear: the camera change dropped it, not only the moving guard.
-    await waitFor(() => expect(screen.getByRole('group', { name: 'Campus map' })).toHaveAttribute('data-moving', 'false'), { timeout: 5000 })
+    land()
+    expect(campus()).toHaveAttribute('data-moving', 'false')
     expect(tip()).toBeNull()
   })
 

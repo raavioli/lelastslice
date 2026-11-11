@@ -24,6 +24,9 @@ declare global {
 }
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+// The camera flight lasts at least MIN_FLIGHT_MS and at most MAX_FLIGHT_MS.
+export const MIN_FLIGHT_MS = 450
+export const MAX_FLIGHT_MS = 2400
 const n3 = (v: number) => Math.round(v * 1000) / 1000
 
 // A click that opens a floating window: Notes (with the TA focused when the
@@ -160,7 +163,7 @@ export function IsoCampus({
         return
       }
       const path = flight(camRef.current, goal, size.vw)
-      const ms = Math.max(450, Math.min(2400, path.length * 520))
+      const ms = Math.max(MIN_FLIGHT_MS, Math.min(MAX_FLIGHT_MS, path.length * 520))
       const start = performance.now()
       let last = start
       setMoving(true)
