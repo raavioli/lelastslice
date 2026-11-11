@@ -61,7 +61,9 @@ plan is approved.
    request's worktree with `git status --short` empty, at the head commit
    the merge is pinned to with `--match-head-commit`.
 3. Delegate with the model named:
-   - code to `lls-implementer` (sonnet), passing the worktree path;
+   - UI, any change to what the learner sees or does in apps/web, to
+     `lls-ui-builder` (fable), passing the worktree path;
+   - other code to `lls-implementer` (sonnet), passing the worktree path;
    - story to `lls-story-drafter` (fable);
    - maths and facts to Opus;
    - test runs to `lls-test-runner` (haiku).
