@@ -7,9 +7,16 @@
 // a dependency or parent names a ticket that is not on the board. The last two
 // are checked here because the backlog CLI and its doctor accept both
 // (measured 2026-11-10 with Backlog.md 1.50.1).
+//
+// The board holds code tickets only (doc-1): an open ticket that is not an
+// epic needs one of the area labels, and no open ticket may carry the
+// founder, decision or review label.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+
+const AREAS = ["web", "server", "deploy", "packages", "tooling"];
+const NOT_CODE = ["founder", "decision", "review"];
 
 const root = process.argv[2] ?? process.cwd();
 const problems = [];
@@ -78,6 +85,15 @@ for (const ticket of tickets) {
   for (const dependency of ticket.dependencies ?? []) {
     if (!known.has(dependency.toUpperCase())) {
       problems.push(`${ticket.id} depends on ${dependency}, which is not on the board`);
+    }
+  }
+  if (ticket.status !== "Done") {
+    const labels = ticket.labels ?? [];
+    if (ticket.type !== "epic" && !labels.some((label) => AREAS.includes(label))) {
+      problems.push(`${ticket.id} has no area label, one of: ${AREAS.join(", ")}`);
+    }
+    for (const label of NOT_CODE.filter((name) => labels.includes(name))) {
+      problems.push(`${ticket.id} carries the ${label} label, which is not code`);
     }
   }
   const parent = ticket.parentTaskId;

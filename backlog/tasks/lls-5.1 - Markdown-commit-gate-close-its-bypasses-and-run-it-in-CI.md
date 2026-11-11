@@ -1,10 +1,10 @@
 ---
 id: LLS-5.1
 title: 'Markdown commit gate: close its bypasses, and run it in CI'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-10 05:10'
-updated_date: '2026-11-11 06:54'
+updated_date: '2026-11-11 14:19'
 labels:
   - tooling
 dependencies: []
@@ -22,9 +22,9 @@ Pass 1 findings on .claude/hooks/md-commit-gate.sh and ci.yml. (1) The file list
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A failing test reproduces each of the three bypasses before the fix
-- [ ] #2 The gate fails closed when markdownlint-cli2 exits with an error it did not count
-- [ ] #3 ci.yml runs markdownlint-cli2 over tracked Markdown and the gate self test
+- [x] #1 A failing test reproduces each of the three bypasses before the fix
+- [x] #2 The gate fails closed when markdownlint-cli2 exits with an error it did not count
+- [x] #3 ci.yml runs markdownlint-cli2 over tracked Markdown and the gate self test
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +38,9 @@ Pass 1 findings on .claude/hooks/md-commit-gate.sh and ci.yml. (1) The file list
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC#3 was already met on main before this work: the ci.yml tooling job ran the gate self test and markdownlint-cli2 over every tracked .md file (LLS-15). Founder chose 2026-11-11 to move the gate to a git pre-commit hook (plus pre-merge-commit for merges). Rebase and git am are not gated locally; the CI lint over tracked Markdown is the backstop. Landed in the tooling stack PR.
+<!-- SECTION:NOTES:END -->

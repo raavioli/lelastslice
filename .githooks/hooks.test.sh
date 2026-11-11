@@ -138,6 +138,8 @@ else echo "FAIL  commit on main with no remote copy of main was allowed"; fails=
 # worktree that armed them or moving the clone cannot disarm them
 common=$(git -C "$R" rev-parse --path-format=absolute --git-common-dir)
 if [ -z "$(git -C "$R" config --get core.hooksPath)" ] \
+  && cmp -s "$HOOKS/pre-commit" "$common/hooks/pre-commit" \
+  && cmp -s "$HOOKS/pre-merge-commit" "$common/hooks/pre-merge-commit" \
   && cmp -s "$HOOKS/pre-push" "$common/hooks/pre-push" \
   && cmp -s "$HOOKS/reference-transaction" "$common/hooks/reference-transaction"; then
   echo "ok    arm.sh copies the hooks into the default hooks folder"

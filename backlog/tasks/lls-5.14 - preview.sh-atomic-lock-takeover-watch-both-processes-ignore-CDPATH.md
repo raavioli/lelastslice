@@ -1,10 +1,10 @@
 ---
 id: LLS-5.14
 title: 'preview.sh: atomic lock takeover, watch both processes, ignore CDPATH'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 05:01'
-updated_date: '2026-11-11 06:54'
+updated_date: '2026-11-11 14:38'
 labels:
   - deploy
 dependencies: []
@@ -22,9 +22,9 @@ Triage p9, p10, p11. Files deploy/preview.sh, deploy/preview.test.sh. Taking ove
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 preview.test.sh shows a second takeover refused while the first holds the lock
-- [ ] #2 A non zero exit when the server is killed after start
-- [ ] #3 ROOT is one line under an exported CDPATH
+- [x] #1 preview.test.sh shows a second takeover refused while the first holds the lock
+- [x] #2 A non zero exit when the server is killed after start
+- [x] #3 ROOT is one line under an exported CDPATH
 <!-- AC:END -->
 
 ## Definition of Done

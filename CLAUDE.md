@@ -34,6 +34,9 @@ workspace.
 ## Quality first
 
 - Fable drafts the story and its kitchen analogies.
+- Fable builds the UI: every change to what the learner sees or does
+  (pages, components, layout, styles, wording, accessibility), through the
+  `lls-ui-builder` agent.
 - Opus drafts and reviews the maths, the fact tickets and every
   correctness check, and reviews all course content before it lands.
 - Never trade clarity or correctness for cost.

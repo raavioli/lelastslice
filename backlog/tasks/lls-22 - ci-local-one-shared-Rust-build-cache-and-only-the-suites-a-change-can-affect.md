@@ -4,6 +4,7 @@ title: 'ci-local: one shared Rust build cache, and only the suites a change can 
 status: To Do
 assignee: []
 created_date: '2026-11-11 06:51'
+updated_date: '2026-11-11 14:54'
 labels:
   - tooling
 dependencies: []
@@ -21,9 +22,9 @@ Founder choice 2026-11-11, after measuring ci-local. One run is 19 or 20 serial 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 A second worktree runs clippy and cargo test without a cold compile, measured against the 52 s cold baseline
-- [ ] #2 ci-local on a docs or board only change skips the cargo and e2e steps, and a scope map test with controls proves each mapping
+- [x] #2 ci-local on a docs or board only change skips the cargo and e2e steps, and a scope map test with controls proves each mapping
 - [ ] #3 Disk used by Rust build folders across worktrees measured before and after
-- [ ] #4 .vitest/ is gitignored
+- [x] #4 .vitest/ is gitignored
 <!-- AC:END -->
 
 ## Definition of Done
@@ -37,3 +38,11 @@ Founder choice 2026-11-11, after measuring ci-local. One run is 19 or 20 serial 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Shared cargo target: CARGO_TARGET_DIR under the clone git dir (.git/ci-local-target), set by ci-local only. Measured: cold clippy into the empty shared dir 45.2 s; warm clippy 0.33 s; second path (git archive copy) clippy 0.75 s and cargo test --no-run 0.49 s with no recompile; same copy with every .rs touched: clippy 16.2 s, test build 36.0 s. Disk: main target 8.6G before (the only target folder of the 5 checkouts); shared dir 6.7G after; main target left in place. Scope map: .claude/skills/ci-local/ci-scope.sh with ci-scope.test.sh; ci-local --full or CI_LOCAL_FULL=1 forces the full run. A backlog only diff runs board steps plus the Markdown lint.
+
+Reopened 2026-11-11 in the tooling stack. The shared CARGO_TARGET_DIR (AC#1) was removed: the full ci-local run showed cargo reusing test binaries built in another copy of the repo, whose compiled in paths (CARGO_MANIFEST_DIR) then read that copy files, so 2 api tests failed reading /private/tmp/lls-copy/courses. A shared cache needs a tool that caches compiler output without sharing the binaries, for example sccache; that is the remaining work for AC#1 and AC#3. AC#2 (scope map) and AC#4 (.vitest/ ignored) are met and landed.
+<!-- SECTION:NOTES:END -->

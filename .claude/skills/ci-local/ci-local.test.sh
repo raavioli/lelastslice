@@ -196,7 +196,7 @@ ready() { make_stubs 0 0 1.50.1 0.24.0; }
 new_repo() {  # <dir>: a scratch repo holding this branch's hooks
   git init -q "$1"
   mkdir -p "$1/.githooks"
-  cp "$root/.githooks/pre-push" "$root/.githooks/reference-transaction" "$root/.githooks/arm.sh" "$1/.githooks/"
+  cp "$root/.githooks/pre-commit" "$root/.githooks/pre-merge-commit" "$root/.githooks/pre-push" "$root/.githooks/reference-transaction" "$root/.githooks/arm.sh" "$1/.githooks/"
 }
 place_runner() {  # <repo> <preflight on|off> <step>...: a runner copy at the real path
   local repo=$1 pre=$2 steps_file st

@@ -1,0 +1,134 @@
+#!/bin/bash
+# Test for ci-scope.sh (the scope map) and for the runner's use of it (LLS-22).
+# Every case that must skip a group sits beside a case that must run it, so a
+# map that always says true, or always false, fails here.
+# Run: bash .claude/skills/ci-local/ci-scope.test.sh
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+scope="$here/ci-scope.sh"
+runner="$here/ci-local.sh"
+fails=0
+pass() { echo "ok    $1"; }
+fail() { echo "FAIL  $1"; fails=$((fails + 1)); }
+
+# classify PATH... -> the groups that run, on one line, in a fixed order
+classify() {
+  printf '%s\n' "$@" | bash "$scope" classify 2>&1 | grep '=true$' | sed 's/=true//' | paste -sd' ' -
+}
+expect() {  # <name> <want groups> <path>...
+  local name=$1 want=$2 got
+  shift 2
+  got=$(classify "$@")
+  if [ "$got" = "$want" ]; then pass "$name"; else fail "$name: want [$want], got [$got]"; fi
+}
+all='server web e2e board tooling md'
+
+expect "a backlog only diff runs only the board steps" "board md" 'backlog/tasks/lls-22 - x.md'
+expect "a backlog doc change runs board, tooling and md (pre-commit.test.sh reads doc-1)" "board tooling md" 'backlog/docs/doc-1 - x.md'
+expect "a docs only diff skips cargo and e2e" "md" docs/architecture.md README.md
+expect "docs plus backlog skip cargo and e2e" "board md" docs/architecture.md 'backlog/tasks/lls-22 - x.md'
+expect "a server change runs cargo and not e2e" "server md" server/src/main.rs
+expect "a Cargo lock change runs cargo" "server md" Cargo.lock
+expect "a web change runs web and e2e, not cargo" "web e2e md" apps/web/src/roadmap.ts
+expect "a course format change runs web and e2e" "web e2e md" packages/course-format/src/validate.ts
+expect "a course change runs server, web and e2e" "server web e2e md" courses/essential-maths/course.json
+expect "a golden fixture runs server and web" "server web e2e md" server/tests/fixtures/episode-sample-2.golden.json
+expect "a deploy change runs server, tooling and Markdown" "server tooling md" deploy/preview.sh
+expect "a git hook change runs the tooling steps only" "tooling md" .githooks/pre-commit
+expect "a board check script runs board and tooling" "board tooling md" .github/scripts/board-check.mjs
+expect "a brand kit SVG runs web, the course format suite reads it" "web md" brand/illustrations/kit/basil.svg
+expect "other brand files run only the Markdown lint" "md" brand/README.md
+expect "a workflow change runs everything" "$all" .github/workflows/ci.yml
+expect "a ci-local change runs everything" "$all" .claude/skills/ci-local/ci-local.sh
+expect "a scope map change runs everything" "$all" .claude/skills/ci-local/ci-scope.sh
+expect "an unknown top level path runs everything (fail safe)" "$all" a-new-folder/thing.txt
+expect "an unknown root file runs everything (fail safe)" "$all" Makefile
+expect "a new app beside the web app runs everything" "$all" apps/shell/src/main.rs
+expect "an empty change list runs everything" "$all"
+expect "one server file among docs files still runs cargo" "server md" docs/a.md server/src/lib.rs
+
+# The changed files: the merge base with origin/main, committed, staged,
+# modified and untracked alike. A scratch clone stands in for the repo.
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/ci-scope-test.XXXX")
+trap 'rm -rf "$scratch"' EXIT
+(
+  cd "$scratch" || exit 1
+  git init -q --bare -b main origin.git
+  git clone -q origin.git work
+  cd work || exit 1
+  git config user.email t@example.com; git config user.name t
+  mkdir -p docs server/src backlog/tasks .claude/skills/ci-local
+  echo a >docs/a.md; echo b >server/src/lib.rs
+  cp "$runner" "$scope" .claude/skills/ci-local/
+  git add -A; git commit -q -m base; git push -q origin main
+  git checkout -q -b topic
+) >/dev/null 2>&1
+W="$scratch/work"
+scoped() { (cd "$W" && bash .claude/skills/ci-local/ci-scope.sh "$@" 2>&1 | grep '=true$' | sed 's/=true//' | paste -sd' ' -); }
+plan_run() { (cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan "$@" 2>&1 | grep '^run ' | wc -l | tr -d ' '); }
+plan_skip() { (cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan "$@" 2>&1 | grep '^skip' | wc -l | tr -d ' '); }
+total=$(bash "$runner" --list | wc -l | tr -d ' ')
+
+# runner and scope are committed on main already, so an untouched topic is an empty diff
+got=$(scoped); [ "$got" = "$all" ] && pass "an empty diff against the merge base runs everything" || fail "empty diff: got [$got]"
+echo x >"$W/docs/new.md"
+got=$(scoped); [ "$got" = "md" ] && pass "an untracked docs file counts, docs only" || fail "untracked docs: got [$got]"
+(cd "$W" && git add docs/new.md && git commit -q -m docs)
+got=$(scoped); [ "$got" = "md" ] && pass "a committed docs file counts against the merge base" || fail "committed docs: got [$got]"
+echo more >>"$W/server/src/lib.rs"
+got=$(scoped); [ "$got" = "server md" ] && pass "a modified server file adds cargo" || fail "modified server: got [$got]"
+(cd "$W" && git commit -q -am server && git checkout -q -b later)
+got=$(scoped); [ "$got" = "server md" ] && pass "the base is the merge base, not the parent branch tip" || fail "merge base: got [$got]"
+# main moves on with a server change: the merge base keeps the branch's own diff
+(cd "$W" && git checkout -q main && echo m >>server/src/lib.rs && git commit -q -am mainmove && git push -q origin main && git checkout -q topic && git fetch -q origin)
+got=$(scoped); [ "$got" = "server md" ] && pass "a change that landed on origin/main is not counted for the branch" || fail "moved main: got [$got]"
+# negative control, no origin/main: the diff base is unknown, so everything runs
+(cd "$W" && git update-ref -d refs/remotes/origin/main)
+got=$(scoped); [ "$got" = "$all" ] && pass "no origin/main runs everything (fail safe)" || fail "no origin/main: got [$got]"
+(cd "$W" && git fetch -q origin)
+
+# The runner: --plan lists run or skip per step without running any.
+(cd "$W" && git checkout -q -b docsonly origin/main && echo d >docs/only.md && git add docs/only.md && git commit -q -m d)
+r=$(plan_run); s=$(plan_skip)
+if [ "$s" -gt 0 ] && [ $((r + s)) -eq "$total" ]; then pass "a docs only diff skips steps and accounts for every step ($r run, $s skipped of $total)"; else fail "docs plan: $r run $s skip of $total"; fi
+plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
+for step in 'cargo clippy' 'cargo test' 'test:e2e' 'web test  ('; do
+  printf '%s\n' "$plan" | grep -q "^skip.*$step" && pass "docs only skips $step" || fail "docs only does not skip $step"
+done
+printf '%s\n' "$plan" | grep -q '^run .*markdownlint-cli2' && pass "docs only still runs the Markdown lint" || fail "docs only skipped the Markdown lint"
+r=$(plan_run --full); s=$(plan_skip --full)
+[ "$s" -eq 0 ] && [ "$r" -eq "$total" ] && pass "--full runs every step" || fail "--full: $r run $s skip"
+out=$(cd / && CI_LOCAL_FULL=1 bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
+r=$(printf '%s\n' "$out" | grep -c '^run '); s=$(printf '%s\n' "$out" | grep -c '^skip')
+[ "$s" -eq 0 ] && [ "$r" -eq "$total" ] && pass "CI_LOCAL_FULL=1 runs every step" || fail "CI_LOCAL_FULL=1: $r run, $s skipped"
+(cd "$W" && git checkout -q -b serverchange origin/main && echo s >>server/src/lib.rs && git commit -q -am s)
+plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
+printf '%s\n' "$plan" | grep -q '^run .*cargo clippy' && printf '%s\n' "$plan" | grep -q '^skip.*test:e2e' \
+  && pass "a server change runs cargo and skips e2e" || fail "server plan wrong"
+# the board branch scope check exists to catch a board branch that changes
+# files outside backlog/, so a change with no backlog file must still run it
+printf '%s\n' "$plan" | grep -q '^run .*board-scope.sh$' && printf '%s\n' "$plan" | grep -q '^run .*board-scope.test.sh$' \
+  && pass "a server change still runs the board branch scope check" || fail "a server change skipped the board branch scope check"
+(cd "$W" && git checkout -q -b deploychange origin/main && mkdir -p deploy && echo d >>deploy/preview.sh && git add deploy && git commit -q -am d)
+plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
+printf '%s\n' "$plan" | grep -q '^run .*deploy/preview.test.sh' && printf '%s\n' "$plan" | grep -q '^run .*deploy/compose.test.sh' \
+  && pass "a deploy change runs both preview.test.sh and compose.test.sh" || fail "a deploy change must run preview.test.sh and compose.test.sh"
+(cd "$W" && git checkout -q -b boardonly origin/main && echo b >backlog/tasks/t.md && git add backlog && git commit -q -m b)
+plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
+printf '%s\n' "$plan" | grep -q '^run .*board-check.mjs' && ! printf '%s\n' "$plan" | grep '^run ' | grep -qE 'cargo|pnpm|hooks.test|compose' \
+  && pass "a backlog only diff runs only the board and lint steps" || fail "board plan wrong"
+# a step with no group always runs, so a new CI step cannot be skipped by accident;
+# the runner says which steps have none, and this test wants none
+if ungrouped=$(bash "$runner" --list-ungrouped 2>&1); then
+  [ -z "$ungrouped" ] && pass "every step of the runner has a scope group" || fail "steps with no scope group: $ungrouped"
+else fail "--list-ungrouped failed: $ungrouped"; fi
+
+# no shared Rust target folder: with one folder for every worktree, cargo
+# reused test binaries built in another worktree, whose compiled in paths
+# then read that worktree's files (LLS-22, 2026-11-11). Each worktree keeps
+# its own target/, and preview.test.sh finds the server binary there.
+if grep -qE '^[^#]*CARGO_TARGET_DIR' "$W/.claude/skills/ci-local/ci-local.sh"; then
+  fail "ci-local sets CARGO_TARGET_DIR, so worktrees would share test binaries"
+else pass "ci-local leaves CARGO_TARGET_DIR alone, one target folder per worktree"; fi
+
+if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

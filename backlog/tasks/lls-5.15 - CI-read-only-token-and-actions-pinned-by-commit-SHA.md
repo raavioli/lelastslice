@@ -1,10 +1,10 @@
 ---
 id: LLS-5.15
 title: 'CI: read only token and actions pinned by commit SHA'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 05:01'
-updated_date: '2026-11-11 07:08'
+updated_date: '2026-11-11 14:39'
 labels:
   - security
   - tooling
@@ -25,8 +25,8 @@ Triage p13 (raised to medium). ci.yml has no permissions block and every uses: n
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 ci.yml declares top level permissions contents read
-- [ ] #2 Every uses: names a 40 hex commit SHA, and a check fails a uses: pinned by tag
+- [x] #1 ci.yml declares top level permissions contents read
+- [x] #2 Every uses: names a 40 hex commit SHA, and a check fails a uses: pinned by tag
 <!-- AC:END -->
 
 ## Definition of Done

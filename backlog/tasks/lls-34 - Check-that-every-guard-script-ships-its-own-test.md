@@ -1,9 +1,10 @@
 ---
 id: LLS-34
 title: Check that every guard script ships its own test
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 13:44'
+updated_date: '2026-11-11 14:23'
 labels:
   - tooling
 dependencies: []
@@ -20,11 +21,17 @@ Every guard in this repo has a test today: .githooks/hooks.test.sh covers pre-pu
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A check lists every guard script under .githooks and .claude/hooks and fails, naming the script, when one has no test that runs it
-- [ ] #2 Each listed test shows at least one refused case and one allowed case for its guard
-- [ ] #3 The check runs in ci.yml and in the ci-local skill
-- [ ] #4 Negative control: a planted guard with no test makes the check fail; with the plant removed it passes
+- [x] #1 A check lists every guard script under .githooks and .claude/hooks and fails, naming the script, when one has no test that runs it
+- [x] #2 Each listed test shows at least one refused case and one allowed case for its guard
+- [x] #3 The check runs in ci.yml and in the ci-local skill
+- [x] #4 Negative control: a planted guard with no test makes the check fail; with the plant removed it passes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Review fix: the first version counted a guard as tested when any test file in its folder named it, so deleting .githooks/pre-commit.test.sh still passed while hooks.test.sh mentioned pre-commit. Each guard now declares its own test in its header (a Test line naming a .test.sh file), and the check requires that file to exist, name the guard and hold both kinds of case. No pooling across files.
+<!-- SECTION:NOTES:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->

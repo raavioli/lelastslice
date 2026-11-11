@@ -79,6 +79,38 @@ f=$(task_file "$dir" lls-5.1)
 sed -i.bak 's/^parent_task_id: LLS-5$/parent_task_id: LLS-98/' "$f" && rm "$f.bak"
 expect "a missing parent fails" fail "LLS-5.1 has parent LLS-98" "$dir"
 
+# The board holds code tickets only (doc-1): an open non epic ticket needs an
+# area label, and no open ticket carries founder, decision or review.
+dir=$(scratch)
+f=$(task_file "$dir" lls-2)
+perl -0pi -e 's/labels:\n  - web\n  - server\n/labels: []\n/' "$f"
+grep -q '^labels: \[\]$' "$f" || { echo "FAIL  the unlabelled case was not built"; failures=$((failures + 1)); }
+expect "an open ticket with no area label fails" fail "LLS-2 has no area label" "$dir"
+
+dir=$(scratch)
+f=$(task_file "$dir" lls-2)
+perl -0pi -e 's/labels:\n  - web\n  - server\n/labels:\n  - process\n/' "$f"
+expect "an open ticket with only a non area label fails" fail "LLS-2 has no area label" "$dir"
+
+for label in founder decision review; do
+  dir=$(scratch)
+  f=$(task_file "$dir" lls-2)
+  perl -0pi -e "s/  - server\n/  - server\n  - $label\n/" "$f"
+  grep -q "^  - $label\$" "$f" || { echo "FAIL  the $label case was not built"; failures=$((failures + 1)); }
+  expect "an open ticket labelled $label fails" fail "LLS-2 carries the $label label" "$dir"
+done
+
+dir=$(scratch)
+f=$(task_file "$dir" lls-2)
+sed -i.bak 's/^status: To Do$/status: Done/' "$f" && rm "$f.bak"
+perl -0pi -e 's/labels:\n  - web\n  - server\n/labels:\n  - founder\n/' "$f"
+expect "a Done ticket is exempt from the label rules" pass "board check passed" "$dir"
+
+dir=$(scratch)
+f=$(task_file "$dir" lls-5)
+grep -q '^labels: \[\]$' "$f" || { echo "FAIL  the epic is not unlabelled, the control is vacuous"; failures=$((failures + 1)); }
+expect "an open epic with no label passes" pass "board check passed" "$dir"
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures failed"
   exit 1

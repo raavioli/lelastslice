@@ -4,6 +4,13 @@
 # step failed; 2 when the services or the pinned tools are not ready.
 # Usage: bash .claude/skills/ci-local/ci-local.sh
 #        --list | --list-skipped | --list-skipped-reasons | --list-env  (for the test)
+#        --full   run every step, whatever the change; so does CI_LOCAL_FULL=1
+#        --plan   print run or skip for each step and run none
+# Scope (LLS-22): only the steps a change can affect run. ci-scope.sh maps the
+# changed files, everything since the merge base with origin/main, to groups of
+# steps; a skipped step is printed with its reason. A path it does not know,
+# or a base it cannot find, runs everything. The merge train full run is the
+# backstop. Test: ci-scope.test.sh.
 # Test: bash .claude/skills/ci-local/ci-local.test.sh fails when STEPS
 # differ from ci.yml's run steps or their order, when a CI env name is not
 # in ENV, or when ci.yml uses a setting this runner cannot mirror. It does
@@ -26,9 +33,18 @@ STEPS=(
   "pnpm --filter @lelastslice/web test:e2e"
   "bash .github/scripts/board-check.test.sh"
   "node .github/scripts/board-check.mjs"
+  "bash .github/scripts/board-scope.test.sh"
+  "bash .github/scripts/board-scope.sh"
+  "bash .github/scripts/pin-check.test.sh"
+  "bash .github/scripts/pin-check.sh"
   "bash .githooks/hooks.test.sh"
-  "bash .claude/hooks/md-commit-gate.test.sh"
+  "bash .githooks/pre-commit.test.sh"
+  "bash .claude/hooks/docker-guard.test.sh"
+  "bash .github/scripts/guard-tests.test.sh"
+  "bash .github/scripts/guard-tests.sh"
   "bash .claude/skills/ci-local/ci-local.test.sh"
+  "bash .claude/skills/ci-local/ci-scope.test.sh"
+  "bash .claude/skills/lls-ticket/ff-main.test.sh"
   "bash .claude/skills/lls-learning-log/lane.test.sh"
   "bash .claude/skills/lls-learning-log/counts.test.sh"
   "bash deploy/compose.test.sh"
@@ -52,17 +68,72 @@ ENV=(
   "MAILPIT_API=http://localhost:8025"
 )
 
+# The scope group of a step: server, web, e2e, board, tooling, md, or always
+# for a step that must run on every change (the board branch check). A step
+# with no group always runs, so a new CI step is never skipped by accident.
+step_group() {
+  case $1 in
+    cargo* | "bash deploy/preview.test.sh") echo server ;;
+    *test:e2e*) echo e2e ;;
+    pnpm* | "node packages/course-format/"*) echo web ;;
+    "bash .github/scripts/board-scope"*) echo always ;;
+    "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
+    "bash .githooks/"* | "bash .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
+    *markdownlint-cli2*) echo md ;;
+  esac
+}
+
 case "${1:-}" in
+  --list-ungrouped) for s in "${STEPS[@]}"; do [ -n "$(step_group "$s")" ] || printf '%s\n' "$s"; done; exit 0 ;;
   --list) printf '%s\n' "${STEPS[@]}"; exit 0 ;;
   --list-skipped) for s in "${SKIPPED[@]}"; do printf '%s\n' "${s%%|*}"; done; exit 0 ;;
   --list-skipped-reasons) printf '%s\n' "${SKIPPED[@]}"; exit 0 ;;
   --list-env) for e in "${ENV[@]}"; do printf '%s\n' "${e%%=*}"; done; exit 0 ;;
 esac
 
+full=${CI_LOCAL_FULL:-}
+plan=no
+for arg in "$@"; do
+  case $arg in
+    --full) full=1 ;;
+    --plan) plan=yes ;;
+    *) echo "ci-local: unknown option $arg" >&2; exit 2 ;;
+  esac
+done
+
 # the repo this runner lives in, whatever directory it was called from
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || exit 2
 cd "$root" || exit 2
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
+
+
+# The groups the change touches. Everything when forced, when the scope map is
+# missing or fails, or when it prints no answer.
+all_groups="server web e2e board tooling md"
+on=" $all_groups "
+scope_note="every step"
+if [ -z "$full" ] && [ -f "$(dirname "$0")/ci-scope.sh" ]; then
+  if scope=$(bash "$(dirname "$0")/ci-scope.sh" 2>/dev/null) && [ -n "$scope" ]; then
+    on=" $(printf '%s\n' "$scope" | sed -n 's/=true$//p' | tr '\n' ' ')"
+    scope_note="groups:${on% }"
+  fi
+elif [ -n "$full" ]; then
+  scope_note="every step (forced)"
+fi
+in_scope() {  # <step> -> 0 when it runs; sets skip_reason when not
+  local g
+  g=$(step_group "$1")
+  if [ -z "$g" ] || [ "$g" = always ]; then return 0; fi
+  case $on in *" $g "*) return 0 ;; esac
+  skip_reason="the change touches no $g file"
+  return 1
+}
+if [ "$plan" = yes ]; then
+  for step in "${STEPS[@]}"; do
+    if in_scope "$step"; then printf 'run   %s\n' "$step"; else printf 'skip  %s  (%s)\n' "$step" "$skip_reason"; fi
+  done
+  exit 0
+fi
 
 # The CI env, exported for every step.
 for e in "${ENV[@]}"; do export "${e?}"; done
@@ -78,7 +149,7 @@ preflight() {
   armed_dir="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
   main_checkout=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
   stale=no
-  for hook in pre-push reference-transaction; do
+  for hook in pre-commit pre-merge-commit pre-push reference-transaction; do
     [ -x "$armed_dir/$hook" ] || stale=yes
     [ -f "$main_checkout/.githooks/$hook" ] && ! cmp -s "$main_checkout/.githooks/$hook" "$armed_dir/$hook" && stale=yes
   done
@@ -129,8 +200,15 @@ logs=$(mktemp -d "${TMPDIR:-/tmp}/ci-local.XXXX")
 failed=0
 rows=()
 n=0
+skipped_here=0
+echo "ci-local: scope, $scope_note"
 for step in "${STEPS[@]}"; do
   n=$((n + 1))
+  if ! in_scope "$step"; then
+    rows+=("skip  -  $step  ($skip_reason)")
+    skipped_here=$((skipped_here + 1))
+    continue
+  fi
   log="$logs/$n.log"
   start=$SECONDS
   bash -c "set -o pipefail; $step" >"$log" 2>&1
@@ -147,8 +225,8 @@ done
 printf '%s\n' "${rows[@]}"
 for s in "${SKIPPED[@]}"; do printf 'skip  %s  (%s)\n' "${s%%|*}" "${s#*|}"; done
 if [ "$failed" -ne 0 ]; then
-  echo "ci-local: $failed of ${#STEPS[@]} steps failed; logs in $logs"
+  echo "ci-local: $failed of $((${#STEPS[@]} - skipped_here)) steps failed ($skipped_here out of scope); logs in $logs"
   exit 1
 fi
 rm -rf "$logs"
-echo "ci-local: all ${#STEPS[@]} steps passed"
+echo "ci-local: all $((${#STEPS[@]} - skipped_here)) steps passed ($skipped_here out of scope)"

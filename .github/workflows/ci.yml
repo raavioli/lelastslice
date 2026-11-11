@@ -4,6 +4,10 @@ name: ci
 on:
   workflow_dispatch:
 
+# The job token reads the repository and nothing else (LLS-5.15).
+permissions:
+  contents: read
+
 jobs:
   server:
     runs-on: [self-hosted, linux, arm64]
@@ -31,11 +35,11 @@ jobs:
       MAILPIT_SMTP: localhost:1025
       MAILPIT_API: http://localhost:8025
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
@@ -49,9 +53,9 @@ jobs:
   web:
     runs-on: [self-hosted, linux, arm64]
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
           cache: pnpm
@@ -67,9 +71,9 @@ jobs:
   e2e:
     runs-on: [self-hosted, linux, arm64]
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
           cache: pnpm
@@ -77,7 +81,7 @@ jobs:
       # Installs the Chromium build that matches the pinned @playwright/test.
       - run: pnpm --filter @lelastslice/web exec playwright install --with-deps chromium
       - run: pnpm --filter @lelastslice/web test:e2e
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: failure()
         with:
           name: playwright-report
@@ -85,33 +89,47 @@ jobs:
           retention-days: 14
 
   # The board in backlog/: lint, duplicate ids, statuses and references,
-  # when a person starts the workflow (doc-1).
+  # and that a board/ branch changes only backlog/, when a person starts
+  # the workflow (doc-1).
   board:
     runs-on: [self-hosted, linux, arm64]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # The whole history, so board-scope.sh can find the merge base with origin/main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
       # The versions the board was built and its check tested with.
       - run: npm install --global backlog.md@1.50.1 markdownlint-cli2@0.24.0
       - run: bash .github/scripts/board-check.test.sh
       - run: node .github/scripts/board-check.mjs
+      # A board/ branch may change only backlog/ (doc-1 rule 3, LLS-7).
+      - run: bash .github/scripts/board-scope.test.sh
+      - run: bash .github/scripts/board-scope.sh
 
   # The repo's own tooling: the git hooks that guard main, the Markdown
-  # commit gate, the local CI runner, the compose file's loopback only port
+  # commit gate, the local CI runner, the main checkout fast forward, the compose file's loopback only port
   # check, and Markdown lint over every tracked file (LLS-15).
   tooling:
     runs-on: [self-hosted, linux, arm64]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
       - run: npm install --global markdownlint-cli2@0.24.0
+      - run: bash .github/scripts/pin-check.test.sh
+      - run: bash .github/scripts/pin-check.sh
       - run: bash .githooks/hooks.test.sh
-      - run: bash .claude/hooks/md-commit-gate.test.sh
+      - run: bash .githooks/pre-commit.test.sh
+      - run: bash .claude/hooks/docker-guard.test.sh
+      - run: bash .github/scripts/guard-tests.test.sh
+      - run: bash .github/scripts/guard-tests.sh
       - run: bash .claude/skills/ci-local/ci-local.test.sh
+      - run: bash .claude/skills/ci-local/ci-scope.test.sh
+      - run: bash .claude/skills/lls-ticket/ff-main.test.sh
       - run: bash .claude/skills/lls-learning-log/lane.test.sh
       - run: bash .claude/skills/lls-learning-log/counts.test.sh
       - run: bash deploy/compose.test.sh
@@ -120,14 +138,14 @@ jobs:
   images:
     runs-on: [self-hosted, linux, arm64]
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: deploy/server.Dockerfile
           push: false
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: deploy/web.Dockerfile

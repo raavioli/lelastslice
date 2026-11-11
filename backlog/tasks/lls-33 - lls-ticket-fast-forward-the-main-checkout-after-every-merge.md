@@ -1,9 +1,10 @@
 ---
 id: LLS-33
 title: 'lls-ticket: fast forward the main checkout after every merge'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 11:14'
+updated_date: '2026-11-11 14:39'
 labels:
   - tooling
 dependencies: []
@@ -20,8 +21,8 @@ Measured 2026-11-11: the main checkout sat 28 commits behind origin/main (a44be5
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 lls-ticket section 9 and the board merge steps end with the fast forward of the main checkout, refused when it is dirty
-- [ ] #2 A test with a control shows the step brings a lagging main checkout to origin/main and leaves a dirty one untouched
+- [x] #1 lls-ticket section 9 and the board merge steps end with the fast forward of the main checkout, refused when it is dirty
+- [x] #2 A test with a control shows the step brings a lagging main checkout to origin/main and leaves a dirty one untouched
 <!-- AC:END -->
 
 ## Definition of Done

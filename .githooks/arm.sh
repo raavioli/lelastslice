@@ -8,14 +8,15 @@
 # if any core.hooksPath, even an empty one, would stop the hooks running in
 # any worktree of the clone.
 # Usage: bash .githooks/arm.sh [repo]   (default: the repo this script is in)
+# Test: bash .githooks/hooks.test.sh
 set -eu
 hooks="$(cd "$(dirname "$0")" && pwd)"
 repo="${1:-$hooks/..}"
 common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
 mkdir -p "$common/hooks"
-for hook in pre-push reference-transaction; do
+for hook in pre-commit pre-merge-commit pre-push reference-transaction; do
   target="$common/hooks/$hook"
-  if [ -f "$target" ] && ! grep -q 'LLS-15' "$target"; then
+  if [ -f "$target" ] && ! grep -q 'Armed by .githooks/arm.sh' "$target"; then
     if [ -e "$target.pre-lls" ]; then
       echo "arm.sh: $target is not ours and $hook.pre-lls is taken; move one aside, then arm again." >&2
       exit 1
@@ -39,4 +40,4 @@ while IFS= read -r line; do
   fi
 done < <(git -C "$repo" worktree list --porcelain)
 [ "$disarmed" -eq 0 ] || exit 1
-echo "armed: $common/hooks/pre-push and reference-transaction"
+echo "armed: $common/hooks/pre-commit, pre-merge-commit, pre-push and reference-transaction"
