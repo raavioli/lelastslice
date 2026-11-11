@@ -111,6 +111,7 @@ jobs:
       - run: npm install --global markdownlint-cli2@0.24.0
       - run: bash .githooks/hooks.test.sh
       - run: bash .githooks/pre-commit.test.sh
+      - run: bash .claude/hooks/docker-guard.test.sh
       - run: bash .claude/skills/ci-local/ci-local.test.sh
       - run: bash .claude/skills/lls-learning-log/lane.test.sh
       - run: bash .claude/skills/lls-learning-log/counts.test.sh

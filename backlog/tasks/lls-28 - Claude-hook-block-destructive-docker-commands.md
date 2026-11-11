@@ -1,9 +1,10 @@
 ---
 id: LLS-28
 title: 'Claude hook: block destructive docker commands'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 06:55'
+updated_date: '2026-11-11 14:22'
 labels:
   - tooling
 dependencies: []
@@ -20,8 +21,8 @@ docker compose down -v would delete the local Postgres volume, and nothing stops
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The hook refuses docker system prune, docker volume rm and prune, docker image prune -a, docker rm -f and docker compose down -v, also inside && ; and $( ) chains
-- [ ] #2 A test script plants each command and sees it refused, and sees a safe docker command allowed
+- [x] #1 The hook refuses docker system prune, docker volume rm and prune, docker image prune -a, docker rm -f and docker compose down -v, also inside && ; and $( ) chains
+- [x] #2 A test script plants each command and sees it refused, and sees a safe docker command allowed
 <!-- AC:END -->
 
 ## Definition of Done

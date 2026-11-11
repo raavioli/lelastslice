@@ -28,6 +28,7 @@ STEPS=(
   "node .github/scripts/board-check.mjs"
   "bash .githooks/hooks.test.sh"
   "bash .githooks/pre-commit.test.sh"
+  "bash .claude/hooks/docker-guard.test.sh"
   "bash .claude/skills/ci-local/ci-local.test.sh"
   "bash .claude/skills/lls-learning-log/lane.test.sh"
   "bash .claude/skills/lls-learning-log/counts.test.sh"
