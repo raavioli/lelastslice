@@ -172,6 +172,21 @@ lost its local cursor can recover from the stored one.
   account starts its cursor at 0.
 - Owner: the store remembers which account its rows belong to (none until
   the first sign in).
+- Server rows reach the device by one path only, `applyPull(owner, rows,
+  lastSeq)`, which checks the owner and stores the rows and the cursor in one
+  transaction. A pulled `lastSeq` that is not a number, goes backwards, or
+  (while the server says there is more) does not advance is an error: the
+  sync stops and the cursor is not stored.
+- A mark made while signed in carries the signed in account, and the store
+  refuses it, inside the same transaction as the write, if the device no
+  longer belongs to that account: a stale tab after another account signed in
+  there, or after another tab signed out and left the device with no owner.
+  The tab then asks `/api/me` again so it learns who is signed in. The mark
+  buttons are also off from the start of a sign out until it ends (the learner
+  shown as signed out after the clearing, or after the five second wait for it
+  ran out, or the logout failed), because a mark made then would stop the
+  clearing. A mark made signed out carries no
+  account and is written as before.
 - On sign in as account A:
   - owner none (progress made before any account, or after an explicit sign
     out): the rows are claimed by A and pushed, so they merge with whatever
@@ -187,10 +202,21 @@ lost its local cursor can recover from the stored one.
   the wrong account.
 - Sign out: only an explicit sign out clears the device. It first pauses the
   sync runner (waiting for a sync already in flight and holding back new
-  ones), makes one last push while the session still exists, then clears
-  the rows, the cursor and the owner (the device ids stay). Sign out waits
-  for all that for at most about five seconds, so a hung request cannot keep
-  the learner signed in; the runner resumes when the attempt ends. When the
+  ones) and makes one last push while the session still exists. Only once
+  the logout request has succeeded does it clear the rows, the cursor and the
+  owner (the device ids stay): the sign out hooks' `after` step is told
+  whether the logout happened, and a failed logout leaves the learner signed
+  in with their rows and owner intact. The learner is shown as signed out only
+  after the clearing has finished, so normally no date of the old account is on
+  screen or on the device by then. Two exceptions: unpushed rows are kept (the
+  offline rule below), and the wait for the clearing is itself bounded at about
+  five seconds, after which the learner is shown as signed out whatever the
+  clearing has done. A logout request that gets no answer in about five seconds
+  counts as failed. Sign out
+  waits for the pause and the
+  last push for at most about five seconds, so a hung request cannot keep
+  the learner signed in; the runner resumes once the clearing has settled, or
+  at once after a failed logout. When the
   wait runs out the hook is told to stand down (an abort signal), and
   clearing also checks, inside its transaction, that the device still belongs
   to the account that signed out, so a hung sign out that finishes late

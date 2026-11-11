@@ -9,7 +9,7 @@
 import { createContext, useContext, useEffect, useRef, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { createProgressStore, type ProgressStore, type Snapshot } from './store'
-import { lastSyncAndClear } from './signOut'
+import { afterSignOut, lastSync } from './signOut'
 import { createSyncRunner, StaleSessionError, syncForUser } from './sync'
 
 type Value = { store: ProgressStore; ready: boolean }
@@ -68,10 +68,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Bumped when a sign out has ended the session and is about to clear the device.
+  const generation = useRef(0)
+
   const runner = useMemo(
     () =>
       createSyncRunner(
-        (u) => syncForUser(store, u, undefined, { alive: () => mounted.current }),
+        (u) => {
+          const started = generation.current
+          // A run that began before a sign out cleared the device is dead for good, however late its answers land.
+          return syncForUser(store, u, undefined, { alive: () => mounted.current && generation.current === started })
+        },
         (e) => {
           // The cookie and our idea of who is signed in disagree: ask again.
           if (e instanceof StaleSessionError) void refresh()
@@ -104,20 +111,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     }
   }, [store, runner, userId])
 
-  // An explicit sign out: one last push while the session still exists, then clear.
-  // The runner is paused first, so the last sync and the clearing are the only things touching the store.
+  // An explicit sign out: one last push while the session still exists; the
+  // clearing waits for the logout to succeed (after(true)). The runner is
+  // paused first, so the last sync and the clearing are the only things touching the store.
   useEffect(
     () =>
       onSignOut({
         before: (signal) =>
-          lastSyncAndClear({
+          lastSync({
             userId,
             signal,
             pause: () => runner.pause(),
-            sync: (u) => syncForUser(store, u),
-            clear: (u) => store.clearForSignOut(u),
+            sync: (u) => syncForUser(store, u, undefined, { alive: () => !signal.aborted }),
           }),
-        after: () => runner.resume(),
+        after: (signedOut) => {
+          if (signedOut) generation.current++
+          return afterSignOut(signedOut, { userId, clear: (u) => store.clearForSignOut(u), resume: () => runner.resume() })
+        },
       }),
     [store, runner, userId, onSignOut],
   )

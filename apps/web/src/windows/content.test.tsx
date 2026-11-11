@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +9,8 @@ import { routes } from '../routes'
 import { stubMapLayout } from '../test-helpers'
 import { NOTES_KEY } from '../notesStore'
 import { campusTestBudget } from '../test-campus-budget'
+import * as storeModule from '../progress/store'
+import { ProgressDb, StaleSessionError } from '../progress/store'
 
 // Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
 campusTestBudget()
@@ -467,5 +469,64 @@ describe('the Notes window', () => {
     expect(within(ta).getByText('TA: coming soon')).toBeInTheDocument()
     expect(within(ta).getByLabelText('Ask the TA')).toBeDisabled()
     expect(within(ta).getByRole('button', { name: 'Send' })).toBeDisabled()
+  })
+})
+
+describe('the Roadmap window marks, signed in', () => {
+  const me = { id: 'u1', email: 'a@example.com', displayName: 'A', roles: ['learner'], identities: [] }
+  let meId = 'u1'
+  const signedIn = (url: string) => {
+    if (url === '/api/me') return new Response(JSON.stringify({ ...me, id: meId }), { status: 200 })
+    if (url === '/api/sync/push') return new Response(JSON.stringify({ userId: 'u1', applied: 0, skipped: 0, lastSeq: 0 }), { status: 200 })
+    if (url === '/api/sync/pull') return new Response(JSON.stringify({ userId: 'u1', changes: [], lastSeq: 0, more: false }), { status: 200 })
+    return serveMap(url)
+  }
+  // Every mark the stores made, as the promises they returned.
+  let marks: Promise<void>[]
+  beforeEach(() => {
+    marks = []
+    const real = storeModule.createProgressStore
+    vi.spyOn(storeModule, 'createProgressStore').mockImplementation((...args) => {
+      const store = real(...args)
+      const mark = store.mark
+      store.mark = (...a) => {
+        const p = mark(...a)
+        marks.push(p)
+        return p
+      }
+      return store
+    })
+  })
+  const rows = () => new ProgressDb('lls-progress').progress.toArray()
+  const owner = () => new ProgressDb('lls-progress').meta.get('owner')
+
+  it('writes the mark when the device belongs to the signed in account', async () => {
+    meId = 'u1'
+    boot(`/course/${LARGE}`, 1280, signedIn)
+    const w = await dialog('Roadmap: Large Course')
+    const mark = await within(w).findByRole('button', { name: 'Mark lecture finished, 1.1' })
+    await waitFor(async () => expect((await owner())?.value).toBe('u1'))
+    await waitFor(() => expect(mark).toBeEnabled())
+    await userEvent.click(mark)
+    await waitFor(async () => expect(await rows()).toHaveLength(1))
+  })
+
+  it('is refused and writes no row when the device now belongs to another account', async () => {
+    meId = 'u1'
+    boot(`/course/${LARGE}`, 1280, signedIn)
+    const w = await dialog('Roadmap: Large Course')
+    const mark = await within(w).findByRole('button', { name: 'Mark lecture finished, 1.1' })
+    await waitFor(async () => expect((await owner())?.value).toBe('u1'))
+    await waitFor(() => expect(mark).toBeEnabled())
+    // Another tab signed in as someone else: the device and the cookie both changed, and this tab has not heard yet.
+    meId = 'other'
+    await new ProgressDb('lls-progress').meta.put({ key: 'owner', value: 'other' })
+    // fireEvent, not userEvent: the click lands at once, before the boot sync still in flight can ask /api/me
+    // again and re-render the tab as the new account. What makes the control deterministic is the next assertion,
+    // that the store's mark rejected: it does not depend on how the page looks afterwards.
+    fireEvent.click(mark)
+    await waitFor(() => expect(marks).toHaveLength(1))
+    await expect(marks[0]).rejects.toBeInstanceOf(StaleSessionError) // the positive sign: the store refused it
+    expect(await rows()).toEqual([])
   })
 })

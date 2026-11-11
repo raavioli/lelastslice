@@ -21,7 +21,7 @@ export function csrfToken(): string | null {
 }
 
 /** POST with the CSRF header and same-origin credentials; the one place a POST is made. */
-export function postJson(path: string, body?: unknown): Promise<Response> {
+export function postJson(path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
   const headers: Record<string, string> = {}
   const token = csrfToken()
   if (token !== null) headers['X-CSRF-Token'] = token
@@ -30,6 +30,7 @@ export function postJson(path: string, body?: unknown): Promise<Response> {
     method: 'POST',
     credentials: 'same-origin',
     headers,
+    ...(signal ? { signal } : {}),
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   })
 }
@@ -90,9 +91,19 @@ export async function getMe(): Promise<Me | null> {
   return isMe(body) ? body : null
 }
 
-/** POST /api/auth/logout; rejects unless the server answers 204. */
+/** How long a logout request may take before it counts as failed. */
+export const LOGOUT_TIMEOUT_MS = 5000
+
+/** POST /api/auth/logout; rejects unless the server answers 204, or at once if it does not answer in LOGOUT_TIMEOUT_MS. */
 export async function logout(): Promise<void> {
-  const res = await postJson('/api/auth/logout')
+  const stop = new AbortController()
+  const timer = setTimeout(() => stop.abort(), LOGOUT_TIMEOUT_MS)
+  let res: Response
+  try {
+    res = await postJson('/api/auth/logout', undefined, stop.signal)
+  } finally {
+    clearTimeout(timer)
+  }
   if (res.status !== 204) throw new Error(`Sign out failed with status ${res.status}`)
 }
 

@@ -92,10 +92,15 @@ export function createProgressStore(db: ProgressDb = new ProgressDb(), hooks: St
       return () => void localSubs.delete(fn)
     },
 
-    /** Record that `part` of an episode happened at `at`; the first time stays. */
-    async mark(course: string, episode: string, part: Part, at: Date = new Date()) {
+    /**
+     * Record that `part` of an episode happened at `at`; the first time stays.
+     * With `expectOwner` (a string), refused in the same transaction unless the
+     * device still belongs to that account; signed out callers pass nothing.
+     */
+    async mark(course: string, episode: string, part: Part, at: Date = new Date(), expectOwner?: string | null) {
       const time = normTime(at.toISOString())!
-      await db.transaction('rw', db.progress, async () => {
+      await db.transaction('rw', db.progress, db.meta, async () => {
+        if (typeof expectOwner === 'string') await checkOwner(expectOwner)
         const cur = await db.progress.get([course, episode])
         const before: Times = cur ? timesFrom(cur) : { lectureDoneAt: null, handoutSeenAt: null, deckDoneAt: null }
         const merged = mergeTimes(before, { ...{ lectureDoneAt: null, handoutSeenAt: null, deckDoneAt: null }, [FIELD[part]]: time })
@@ -123,17 +128,11 @@ export function createProgressStore(db: ProgressDb = new ProgressDb(), hooks: St
       })
     },
 
-    /** Rows from the server's log: merge each in; pending stays only where the device holds more. */
-    async applyBatch(rows: RemoteRow[]) {
-      await db.transaction('rw', db.progress, async () => {
-        await putRemote(rows)
-      })
-      await load()
-    },
     /**
      * One pulled page: its rows and the new cursor, in one transaction that
      * first checks the device still belongs to `owner`, so a page for an
      * account that has since signed out (or been replaced) lands nowhere.
+     * The only way server rows reach the device.
      */
     async applyPull(owner: string, rows: RemoteRow[], lastSeq: number) {
       await db.transaction('rw', db.progress, db.meta, async () => {
@@ -143,13 +142,9 @@ export function createProgressStore(db: ProgressDb = new ProgressDb(), hooks: St
       })
       await load()
     },
-    async applyRemote(course: string, episode: string, times: Times) {
-      await this.applyBatch([{ course, episode, times }])
-    },
 
     owner: () => getMeta<string | null>('owner', null),
     cursor: () => getMeta<number>('cursor', 0),
-    setCursor: (n: number) => setMeta('cursor', n),
 
     /** This device's id for `userId`: one per account, made on first use, because the server ties a device to one account. */
     async deviceId(userId: string) {

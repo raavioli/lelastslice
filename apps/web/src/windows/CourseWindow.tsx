@@ -10,7 +10,8 @@ import { pageUrl } from '../episode/api'
 import { DESK_FOLDERS, deskCount, isFolderBookmarked, toggleFolder, useNotes, type FolderPart } from '../notesStore'
 import { FIELD } from '../progress/merge'
 import { localDate, PARTS } from '../progress/parts'
-import { useProgress, useProgressReady, useProgressStore } from '../progress/ProgressProvider'
+import { useProgress, useProgressStore } from '../progress/ProgressProvider'
+import { useMark } from '../progress/useMark'
 import { roadmapOf } from '../roadmap'
 import { useSeasons } from '../seasonStore'
 import { findCourse } from './courses'
@@ -26,7 +27,7 @@ export function CourseWindow() {
   const notes = useNotes(w.notes)
   const progressStore = useProgressStore()
   const progress = useProgress(progressStore)
-  const ready = useProgressReady()
+  const { mark, canMark } = useMark()
   // Read the device's saved progress when the window opens; without IndexedDB it simply starts empty.
   useEffect(() => {
     progressStore.load().catch(() => {})
@@ -90,7 +91,7 @@ export function CourseWindow() {
                               {at ? (
                                 <em className="done">{`${p.done} ${localDate(at)}`}</em>
                               ) : (
-                                <button type="button" className="mark" disabled={!ready} aria-label={`${p.mark}, ${n}`} onClick={() => progressStore.mark(course.slug, slug, p.part).catch(() => {})}>
+                                <button type="button" className="mark" disabled={!canMark} aria-label={`${p.mark}, ${n}`} onClick={() => mark(course.slug, slug, p.part).catch(() => {})}>
                                   {p.mark}
                                 </button>
                               )}
