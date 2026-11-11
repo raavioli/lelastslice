@@ -9,8 +9,10 @@ The runner `.claude/skills/ci-local/ci-local.sh` holds every run step of
 `.github/workflows/ci.yml`, in CI order, and the environment variables CI
 sets, pointed at the local test containers. Its test, `ci-local.test.sh`,
 fails when CI gains a run step or an env variable the runner does not
-mirror. It does not compare services, runner images or conditions, so
-those can still differ from CI.
+mirror (the drift test), and when ci.yml or any other workflow has a
+trigger other than `workflow_dispatch` (the trigger check). It does not
+compare services, runner images or conditions, so those can still differ
+from CI.
 
 1. Run the copy in the worktree under test, in the background, because
    cargo test and Playwright take several minutes. It tests the repo it
@@ -35,5 +37,7 @@ those can still differ from CI.
 
 Skipped steps are printed with their reason: the Playwright system
 install and the global npm installs, whose versions the runner checks.
-The images job builds Docker images and has no run step; it is checked by
-CI only, since Docker is not installed here.
+The images job builds Docker images and has no run step. `ci-local` itself
+does not build the images; a local build with
+`docker --context colima-testdb build` (lls-ticket rule 9.1 (a)) or a
+started CI run checks them.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Board check, run by CI on every pull request and every push to main.
+// Board check, run by CI when a person starts the workflow.
 // Usage: node .github/scripts/board-check.mjs [repo root]
 //
 // Fails when any board file breaks markdownlint, when backlog doctor finds a
