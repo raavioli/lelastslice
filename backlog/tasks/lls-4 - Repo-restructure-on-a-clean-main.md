@@ -4,12 +4,14 @@ title: Repo restructure on a clean main
 status: To Do
 assignee: []
 created_date: '2026-11-10 05:10'
+updated_date: '2026-11-11 05:01'
 labels:
   - server
   - web
   - tooling
 dependencies:
   - LLS-1
+  - LLS-5.10
 priority: medium
 type: epic
 ordinal: 4000

@@ -1,11 +1,11 @@
 ---
 id: LLS-5.6
 title: Triage the 22 low findings from pass 1
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-10 05:11'
-updated_date: '2026-11-10 18:28'
+updated_date: '2026-11-11 05:01'
 labels:
   - review
 dependencies: []
@@ -25,3 +25,9 @@ Each line becomes its own subtask, is fixed in a sibling ticket, or is parked wi
 <!-- AC:BEGIN -->
 - [ ] #1 Every one of the 22 lines has an outcome: subtask, sibling ticket, or parked with a reason
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Opus triage on origin/main 89b0cfe of the 22 low findings: 18 CONFIRMED, 3 PLAUSIBLE, 1 NOT REPRODUCIBLE. New subtasks: LLS-5.8 magic link (s2, s4, s9; s4 raised to medium; decisions in LLS-20), LLS-5.9 OAuth (s3, s8), LLS-5.10 sync (s6, s7), LLS-5.11 web CSP (w4), LLS-5.12 campus flight (w8, w9), LLS-5.13 course files (p6, p8), LLS-5.14 preview.sh (p9, p10, p11), LLS-5.15 CI pinning (p13, raised to medium). Folded into LLS-5.4: w11, w12. Parked: s5, migrations and catalogue reload unguarded when two instances boot together, one instance today, reopen with the Kubernetes slice or any second replica, fix is a pg advisory lock; w10, fixed by 21fa853, not reproducible; p7, a cycle through a folder name prerequisite cannot validate clean or load; p12, the SVG filter budget, figures are written in the repo and reviewed by PR, reopen if figures arrive without human review.
+<!-- SECTION:FINAL_SUMMARY:END -->

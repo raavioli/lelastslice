@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-10 05:10'
-updated_date: '2026-11-10 18:28'
+updated_date: '2026-11-11 05:01'
 labels:
   - web
   - review
@@ -39,3 +39,9 @@ Pass 1 findings in apps/web/src/progress and auth. (1) store.ts mark() writes a 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Plan approved 2026-11-11 (F1 mark owner check, F2 clear only after logout succeeds, F4 remove applyBatch and applyRemote). Folded from the LLS-5.6 triage: w11, sync.ts loops on body.more and stores lastSeq with no progress check; w12, refresh() in AuthContext sets state with no changes guard, so a late /api/me answer after sign out shows signed in. F3, marks made while signed out, waits on LLS-21, the founder decision.
+<!-- SECTION:NOTES:END -->
