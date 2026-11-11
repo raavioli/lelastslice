@@ -24,6 +24,7 @@ expect() {  # <name> <want groups> <path>...
 all='server web e2e board tooling md'
 
 expect "a backlog only diff runs only the board steps" "board md" 'backlog/tasks/lls-22 - x.md'
+expect "a backlog doc change runs board, tooling and md (pre-commit.test.sh reads doc-1)" "board tooling md" 'backlog/docs/doc-1 - x.md'
 expect "a docs only diff skips cargo and e2e" "md" docs/architecture.md README.md
 expect "docs plus backlog skip cargo and e2e" "board md" docs/architecture.md 'backlog/tasks/lls-22 - x.md'
 expect "a server change runs cargo and not e2e" "server md" server/src/main.rs

@@ -22,6 +22,8 @@ ALL_GROUPS=(server web e2e board tooling md)
 groups_of() {
   case $1 in
     .github/workflows/* | .claude/skills/ci-local/*) echo all ;;
+    # .githooks/pre-commit.test.sh reads doc-1 and checks it names the commits it does not gate
+    backlog/docs/*) echo board tooling md ;;
     backlog/*) echo board md ;;
     docs/*) echo md ;;
     .claude/* | .githooks/* | .gitignore | .markdownlint.jsonc) echo tooling md ;;
