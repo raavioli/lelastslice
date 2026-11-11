@@ -29,6 +29,8 @@ STEPS=(
   "bash .githooks/hooks.test.sh"
   "bash .claude/hooks/md-commit-gate.test.sh"
   "bash .claude/skills/ci-local/ci-local.test.sh"
+  "bash .claude/skills/lls-learning-log/lane.test.sh"
+  "bash .claude/skills/lls-learning-log/counts.test.sh"
   "bash deploy/compose.test.sh"
   "git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2"
 )

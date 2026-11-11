@@ -33,5 +33,16 @@ A practice entry has five fields:
 4. Practice
 5. Evidence
 
-Counts across entries are never typed by hand; there is no script that
-derives them yet.
+Counts across entries are never typed by hand; derive them with
+`bash .claude/skills/lls-learning-log/counts.sh`.
+
+## Writing an entry
+
+Use the `lls-learning-log` skill. Its `lane.sh` gives each session its own
+worktree for its shards. It refuses a lane that would be the main checkout
+and a run from the old isogridz wiki clone (by repo root or working
+directory). Only the top level session runs it and writes shards; a
+subagent reports what to log to its parent session, which writes the shard.
+Call it by its absolute path, so it works from any subfolder; the repo root
+is the parent of the output of
+`git rev-parse --path-format=absolute --git-common-dir`.

@@ -112,6 +112,8 @@ jobs:
       - run: bash .githooks/hooks.test.sh
       - run: bash .claude/hooks/md-commit-gate.test.sh
       - run: bash .claude/skills/ci-local/ci-local.test.sh
+      - run: bash .claude/skills/lls-learning-log/lane.test.sh
+      - run: bash .claude/skills/lls-learning-log/counts.test.sh
       - run: bash deploy/compose.test.sh
       - run: git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2
 
