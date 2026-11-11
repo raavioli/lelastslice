@@ -102,7 +102,7 @@ export type Handout = {
   theCatch: Cited
 }
 
-export type Card = { id: string; front: string; facts: string[] } & (
+export type Card = { id: string; front: string; facts: string[]; figure?: Figure } & (
   | { kind: 'what' | 'why' | 'spot-the-mistake'; back: string }
   | { kind: 'order'; steps: string[] }
 )

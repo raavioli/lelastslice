@@ -1,10 +1,10 @@
 ---
 id: LLS-30
 title: 'Course format: a figure on flash cards, tests stay text'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-11 07:32'
-updated_date: '2026-11-11 07:36'
+updated_date: '2026-11-11 16:32'
 labels:
   - packages
 dependencies: []
@@ -21,9 +21,9 @@ The Essential Maths redraft (courses/essential-maths/docs/work-queue.md item 1, 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The course format types and validator accept an optional figure on a flash card
-- [ ] #2 docs/specs/figures.md lists flash cards among the places a figure goes, and says tests stay text
-- [ ] #3 A figure on a test question is refused by the validator, and a test shows it
+- [x] #1 The course format types and validator accept an optional figure on a flash card
+- [x] #2 docs/specs/figures.md lists flash cards among the places a figure goes, and says tests stay text
+- [x] #3 A figure on a test question is refused by the validator, and a test shows it
 <!-- AC:END -->
 
 ## Definition of Done

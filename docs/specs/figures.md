@@ -10,17 +10,21 @@ the platform and one of each kind to the sample course's episode 2.
 
 ## Where a figure goes
 
-A figure is an optional `figure` key, one figure per passage, on:
+A figure is an optional `figure` key, one figure per passage or card, on:
 
 | File | Passages |
 | --- | --- |
 | `lecture.json` | every story scene; the notes of `coldOpen`, `theTrick` and `theCatch`; each step of `whatThisReallyIs` and of its worked example; `formulaBesideCode` |
 | `handout.json` | `kitchenPicture`, each step of `mechanism`, `formulaAndCode`, `theCatch` |
+| `deck.json` | any flash card, of every kind; the figure shows on both sides of the card |
 
-The figure shows under the passage's text. It states nothing the passage
-does not cite: the passage's `facts` cover it. The `next` note, the deck
-and the tests take no figure: `next` states no fact, a flash card is a
-short prompt, and a test question must be answerable without one.
+The figure shows under the passage's text; on a flash card it shows under
+the card's text, and stays, as it is, when the card is flipped. It states
+nothing the passage does not cite: the passage's `facts` cover it. The
+`next` note and the tests take no figure: `next` states no fact, and tests
+stay text, so a test question must be answerable without one. The schema
+refuses a `figure` key on a test question, in a season test and in the
+final test alike.
 
 ## Kinds
 
@@ -184,7 +188,7 @@ still figure. The server reads the figure files once at startup, in the
 same read as the episode content, and holds them in memory, so a request
 does no file work.
 
-- It walks each lecture and handout for `figure` objects of kind `still`
+- It walks each lecture, handout and deck for `figure` objects of kind `still`
   and loads only the files they name; a file nobody names is never
   served. Any other name, or any figure of another episode, answers 404
   `{"error":"figure"}`.
@@ -276,11 +280,11 @@ the files exactly as written.
   and the focus ring are hidden, the readouts print. Figures print at
   most 8 cm wide and are never split across pages.
 - The pages take the course and episode slugs (`figures`) beside the
-  lecture or handout, to build the figure addresses.
+  lecture, handout or deck, to build the figure addresses.
 
 ## Out of scope
 
-- Figures in flash cards and tests.
+- Figures in tests: tests stay text.
 - Other plot kinds (functions, points, matrices as transforms).
 - A rule against an SVG file in `figures/` that no figure names; the
   server never serves it, so it is harmless.

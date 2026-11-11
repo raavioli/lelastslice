@@ -1,5 +1,5 @@
 //! Still figures, `GET /api/courses/{course}/episodes/{episode}/figures/{file}`:
-//! the SVG files a lecture or handout names, read once with the content and
+//! the SVG files a lecture, handout or deck names, read once with the content and
 //! served with headers that keep them inert (docs/specs/figures.md, "Server").
 
 #![expect(
@@ -360,5 +360,41 @@ async fn a_figure_over_512_kib_is_refused_and_one_of_512_kib_is_not() {
     assert!(
         matches!(&err, LoadError::Invalid { path, reason } if path.ends_with("figures/f.svg") && reason.contains("512 KiB")),
         "{err}"
+    );
+}
+
+/// A flash card may carry a still figure; the deck is read like the lecture
+/// and the handout.
+#[tokio::test]
+async fn a_figure_only_a_flash_card_names_is_served_and_checked() {
+    let tmp = tempfile::tempdir().unwrap();
+    let ep = small_campus(tmp.path());
+    let deck = json!({"cards": [{"id": "c", "kind": "what", "front": "f", "back": "b", "facts": [],
+        "figure": {"kind": "still", "file": "h.svg", "alt": "A."}}]});
+    fs::write(ep.join("deck.json"), deck.to_string()).unwrap();
+    fs::write(ep.join("figures/h.svg"), SVG).unwrap();
+    let router = routes(load_content(tmp.path()).await.unwrap());
+    let (status, headers, body) = get(router, "/api/courses/c1/episodes/e1/figures/h.svg").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        header_of(&headers, &header::CONTENT_TYPE),
+        Some("image/svg+xml")
+    );
+    assert_eq!(body, SVG.as_bytes());
+
+    // The same file checks apply: a card naming a missing file refuses the load.
+    fs::remove_file(ep.join("figures/h.svg")).unwrap();
+    let err = load_content(tmp.path()).await.unwrap_err();
+    assert!(
+        matches!(&err, LoadError::Io { path, .. } if path.ends_with("e1/figures/h.svg")),
+        "{err:?}"
+    );
+    // And a bad name is refused, naming the deck.
+    let deck = json!({"cards": [{"figure": {"kind": "still", "file": "../x.svg", "alt": "A."}}]});
+    fs::write(ep.join("deck.json"), deck.to_string()).unwrap();
+    let err = load_content(tmp.path()).await.unwrap_err();
+    assert!(
+        matches!(&err, LoadError::Invalid { path, .. } if path.ends_with("deck.json")),
+        "{err:?}"
     );
 }

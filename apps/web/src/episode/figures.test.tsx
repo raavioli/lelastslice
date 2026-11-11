@@ -1,9 +1,10 @@
 // Figures under a passage (docs/specs/figures.md, "Web"): a still figure is
 // an image, never markup in the page; a vector plot is drawn by the app,
 // moves with the keyboard and a pointer, and says what it shows.
-import type { StillFigure, VectorPlot } from '@lelastslice/course-format/types'
+import type { Deck, StillFigure, VectorPlot } from '@lelastslice/course-format/types'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DeckPage } from './DeckPage'
 import { Figure } from './Figure'
 import { layout } from './vectors'
 
@@ -220,5 +221,40 @@ describe('a vector plot', () => {
     expect(screen.queryAllByRole('slider')).toEqual([])
     expect(screen.queryByText(/^Drag the dot/)).toBeNull()
     expect(shown('b')).toBe('(2, 3)')
+  })
+})
+
+describe('a figure on a flash card', () => {
+  const deck: Deck = {
+    cards: [
+      { id: 'c1', kind: 'what', front: 'Which arrow is longer?', back: 'The tomato one.', facts: ['f1'], figure: still },
+      { id: 'c2', kind: 'why', front: 'No figure here.', back: 'Plain.', facts: ['f1'] },
+    ],
+  }
+
+  it('shows the figure with the card, front and back, and none on a card without one', () => {
+    render(<DeckPage deck={deck} figures={HOME} />)
+    const card = screen.getByRole('group', { name: /^Card 1 of 2/ })
+    const img = within(card).getByRole('img', { name: still.alt })
+    expect(img).toHaveAttribute('src', '/api/courses/sample/episodes/episode-2/figures/two-arrows.svg')
+    expect(within(card).getByText(still.caption!)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Flip card' }))
+    expect(within(screen.getByRole('group', { name: /back$/ })).getByRole('img', { name: still.alt })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Next card' }))
+    expect(document.querySelectorAll('.flash-card .figure')).toHaveLength(0)
+  })
+
+  it('keeps a moved plot where it is when the card flips', () => {
+    render(<DeckPage deck={{ cards: [{ ...deck.cards[0]!, figure: plot } as Deck['cards'][number]] }} figures={HOME} />)
+    const tip = () => screen.getByRole('slider', { name: 'Tip of b' })
+    fireEvent.keyDown(tip(), { key: 'ArrowRight' })
+    expect(tip()).toHaveAttribute('aria-valuetext', 'x 3, y 3')
+    fireEvent.click(screen.getByRole('button', { name: 'Flip card' }))
+    expect(tip()).toHaveAttribute('aria-valuetext', 'x 3, y 3')
+  })
+
+  it('draws a vector plot on a card', () => {
+    render(<DeckPage deck={{ cards: [{ ...deck.cards[0]!, figure: plot } as Deck['cards'][number]] }} figures={HOME} />)
+    expect(screen.getAllByRole('slider')).toHaveLength(1)
   })
 })

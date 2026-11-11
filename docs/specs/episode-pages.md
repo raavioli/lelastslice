@@ -234,6 +234,8 @@ question id) and is never already in the right order.
   and right, move between cards while the card has focus; Previous and
   Next buttons do the same. A key pressed with Alt, Control or Command,
   or held down so it repeats, is left to the browser.
+- A card may carry a figure (`docs/specs/figures.md`), drawn under its
+  text and kept as it is, a moved plot included, when the card is flipped.
 - When the last card is known, focus moves to the line that says so, and
   after "Start again" to the new first card.
 - An order card's front holds its steps, shuffled as above, to put in
