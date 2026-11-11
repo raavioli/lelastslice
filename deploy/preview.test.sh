@@ -169,7 +169,7 @@ if grep -q 'mv "$LOCK_DIR.takeover" "$LOCK_DIR.takeover.dead.$$"' "$SCRIPT"; the
 # ROOT and the courses folder are one line each whatever CDPATH holds: with
 # CDPATH naming the repo root, a relative cd prints the folder it went to.
 out=$(cd "$ROOT" && env -i HOME="$HOME" PATH="$PATH" CDPATH="$ROOT:." bash deploy/preview.sh --plan courses 2>&1); code=$?
-if [ "$code" = 0 ] && [ "$(grep -c '^courses: ' <<<"$out")" = 1 ] && grep -qx "courses: $ROOT/courses" <<<"$out" && [ "$(wc -l <<<"$out")" -le 12 ]; then ok 'ROOT and the courses folder are one line under an exported CDPATH'; else fail "CDPATH: code $code: $out"; fi
+if [ "$code" = 0 ] && [ "$(grep -c '^courses: ' <<<"$out")" = 1 ] && grep -qx "courses: $(cd -P "$ROOT" && pwd -P)/courses" <<<"$out" && [ "$(wc -l <<<"$out")" -le 12 ]; then ok 'ROOT and the courses folder are one line under an exported CDPATH'; else fail "CDPATH: code $code: $out"; fi
 if ! grep -Eq '^[A-Z]+=\$\(cd ' "$SCRIPT"; then ok 'no bare cd in a command substitution'; else fail 'a bare cd remains'; fi
 
 # The preview stops, non zero, when either process it started dies after start.
