@@ -23,15 +23,30 @@ if ! git rev-parse --verify --quiet origin/main >/dev/null; then
   exit 2
 fi
 
+# The merge base, computed first: with none (an orphan branch, a shallow
+# checkout) the comparison cannot be made, and that is an error, never a pass.
+if ! base=$(git merge-base origin/main HEAD 2>/dev/null) || [ -z "$base" ]; then
+  echo "board scope: no merge base between origin/main and HEAD, cannot compare" >&2
+  exit 2
+fi
+
 # Paths changed since the merge base. No rename detection, so a move lists
-# its old path too. NUL separated, so odd file names cannot split.
+# its old path too. NUL separated, so odd file names cannot split. The diff
+# goes to a file so its own exit status is checked, not lost in a process
+# substitution.
+list=$(mktemp)
+trap 'rm -f "$list"' EXIT
+if ! git diff --name-only --no-renames -z "$base" HEAD >"$list"; then
+  echo "board scope: git diff failed, cannot compare" >&2
+  exit 2
+fi
 outside=()
 while IFS= read -r -d '' path; do
   case "$path" in
     backlog/*) ;;
     *) outside+=("$path") ;;
   esac
-done < <(git diff --name-only --no-renames -z origin/main...HEAD)
+done <"$list"
 
 if [ "${#outside[@]}" -gt 0 ]; then
   echo "board scope: $branch changes paths outside backlog/:" >&2

@@ -99,6 +99,15 @@ git -C "$dir" update-ref -d refs/remotes/origin/main
 change "$dir" board/lls-1 backlog/tasks/new.md
 expect "a missing origin/main is an error, not a pass" fail "origin/main" "$dir"
 
+# An orphan branch shares no history with origin/main, so there is no merge
+# base. That must fail, never pass because the diff itself failed.
+dir=$(scratch)
+git -C "$dir" switch -q --orphan board/orphan
+echo x >"$dir/code.rs"
+git -C "$dir" add code.rs
+git -C "$dir" -c user.email=t@t -c user.name=t -c core.hooksPath=/dev/null commit -q -m orphan
+expect "an orphan board branch with no merge base is an error, not a pass" fail "no merge base" "$dir"
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures failed"
   exit 1
