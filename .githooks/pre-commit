@@ -2,8 +2,9 @@
 # pre-commit: lint every Markdown file the commit carries with markdownlint-cli2 (the root config
 # plus any folder config down to the file, each as the index carries them) and refuse the commit
 # when a file has more lint errors than its HEAD version, or a new file has any (LLS-5.1).
-# Covers: git commit in all its forms except git commit --no-verify, which skips this hook and
-# pre-merge-commit; the working rules forbid it. git runs this against the exact index being committed,
+# Covers: git commit in all its forms except git commit --no-verify (or -n), which skips this
+# hook; git merge --no-verify skips pre-merge-commit the same way. The working rules forbid both.
+# git runs this against the exact index being committed,
 # setting GIT_INDEX_FILE to a temporary index for git commit -a and git commit <path>, so the
 # command text does not matter. Merge commits reach it through .githooks/pre-merge-commit.
 # Not covered: git rebase, git am, git cherry-pick and git revert commit without running this hook

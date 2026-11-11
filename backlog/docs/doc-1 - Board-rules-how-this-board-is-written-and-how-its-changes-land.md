@@ -104,7 +104,9 @@ failure, and the same job runs it first. The check lives outside
 `.githooks/pre-merge-commit` (LLS-5.1) lint the Markdown a commit carries,
 including board files, against the index git is committing. They cover
 `git commit` in all its forms and merge commits, except that
-`--no-verify` skips both hooks; the working rules forbid it. A commit that
+`git commit --no-verify` (or `-n`) skips pre-commit and
+`git merge --no-verify` skips pre-merge-commit; the working rules forbid
+both. A commit that
 adds lint errors, or that markdownlint-cli2 cannot lint, is refused. `git rebase`,
 `git am`, `git cherry-pick` and `git revert` commit without running
 pre-commit, so they are not gated locally; the CI tooling job, which lints
