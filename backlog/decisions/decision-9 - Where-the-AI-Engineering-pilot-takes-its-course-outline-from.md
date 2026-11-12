@@ -2,7 +2,7 @@
 id: decision-9
 title: Where the AI Engineering pilot takes its course outline from
 date: '2026-11-12 05:44'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -26,10 +26,34 @@ three episodes the pilot covers.
 
 ## Decision
 
-Open. To be asked at the start of the next session, before the pilot lane
-starts.
+Decided by the founder on 2026-11-12, by AskUserQuestion, in the session
+that asked it.
+
+1. Source: option (b). The outline is written by hand for the three pilot
+   episodes only, from courses/ai-engineering/docs/show-guide.md and
+   primary sources. Neither the ai-engineering-course README nor
+   `parse-course.mjs` was found anywhere under the founder's ~/dev on
+   2026-11-12, so option (a) was not available that day.
+2. Episodes: one each from Module 0 (The Grand Opening, the six golden
+   words), Module 2 (The Salt Shaker Crisis, gradient descent and
+   backpropagation) and Module 3 (Slicing the Dough, tokenization and
+   attention).
+3. Audience, asked the same day: all three levels in one layered
+   episode. The story and kitchen mechanism carry a beginner with no
+   code, the formula beside code beat serves a programmer, and the notes
+   hold a short "going deeper" for a learner who has met ML. Maths gaps
+   link to Essential Maths episodes. No format change.
+4. Where it shows: only in its lane, with its own school in that lane's
+   courses/campus.json, judged in a lane preview. Nothing reaches the
+   main campus until the founder approves the pilot.
+5. Module 3's episode teaches tokenization with byte pair encoding, not
+   attention. Module 2's episode teaches gradient descent on one weight
+   with the gradient from backpropagation; softmax is left for a later
+   episode (the plan's default, not asked).
 
 ## Consequences
 
-The pilot lane (Fable story, Opus maths and facts) waits on this; the other
-three lanes do not.
+The pilot lane can start. It tests the format across vocabulary, maths and
+architecture, at the cost of a continuous story: the three episodes do not
+run in sequence. The full 20 season, 185 episode outline stays missing; if
+the README arrives later, the hand outline is reconciled against it.

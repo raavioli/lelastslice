@@ -1,10 +1,11 @@
 ---
 id: LLS-23
 title: 'Campus: a cheaper first render of the campus map'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-11 06:52'
-updated_date: '2026-11-11 18:14'
+updated_date: '2026-11-12 11:55'
 labels:
   - perf
   - web
@@ -37,3 +38,9 @@ The cause of LLS-19 flake A. The campus map first commit renders about 5,900 SVG
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Absorbed into LLS-45 (campus on pizza shaped islands), founder ruling 2026-11-12 in session 92616494: the islands on water replace the tree field, and this ticket's node ceiling is an LLS-45 acceptance criterion. Close this ticket when LLS-45 lands with that test.
+<!-- SECTION:NOTES:END -->
