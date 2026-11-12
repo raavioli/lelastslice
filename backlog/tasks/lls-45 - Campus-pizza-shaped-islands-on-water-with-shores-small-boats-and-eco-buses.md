@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-12 11:55'
-updated_date: '2026-11-12 12:03'
+updated_date: '2026-11-12 12:24'
 labels:
   - ui
   - campus
@@ -24,7 +24,7 @@ Founder request 2026-11-12 (session 92616494): the campus is too basic (a pale g
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A still mockup of the new campus is shown to the founder and approved before any component is built
+- [x] #1 A still mockup of the new campus is shown to the founder and approved before any component is built
 - [ ] #2 Each school stands on a pizza shaped island in water, with a shore; small boats on the water and eco buses on the roads
 - [ ] #3 Islands, shores, boats and buses are reusable iso pieces with their own tests, following the lls-iso-canvas depth, pick and randomness rules
 - [ ] #4 The first render SVG node count is measured before and after and stays under a ceiling set from the measurement, guarded by a test (LLS-23)
@@ -48,4 +48,6 @@ Founder request 2026-11-12 (session 92616494): the campus is too basic (a pale g
 
 <!-- SECTION:NOTES:BEGIN -->
 Founder ruling 2026-11-12 (session 92616494): stock isometric pizzeria art (a Shutterstock search the founder shared) is a STYLE REFERENCE ONLY. Fable draws original pieces in our own iso system and brand kit; no stock image is licensed, fetched, traced or committed.
+
+Mockup approved 2026-11-12 (session 92616494): direction A, a whole pie per school. Each school on its own round pizza island; a hub island with the plaza, registrar, library, coffee shop, pizza center, hang out and bus stop; the sports island with stadium and pool; meditation room on a small islet; straight causeways with eco buses; open sea with sailboats, rowing boats and a ferry. Element count measured by Fable in the browser: current live campus 3743, direction A 683 (with every use expanded). Stills: /tmp/lls-mockups/direction-A.png, pieces.png, generator gen.mjs; the lane copies the approved still into the spec in the same PR. Fable noted the build must add colour tokens (sea, deep sea, lawn, leaf highlight, glass), paint islands as ground sheets, use depthSort, widen roads for buses, and a new island layout rule beside the place column and row in courses/campus.json.
 <!-- SECTION:NOTES:END -->
