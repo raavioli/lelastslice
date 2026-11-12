@@ -46,7 +46,14 @@ AskUserQuestion. Subagents cannot ask; questions stay in this thread.
 ## 4. Plan, and stop
 
 Write the plan: the failing tests first, the files to change, and the
-checks that prove it. Put it to the founder and wait. No code before the
+checks that prove it. It also names the docs/specs sections (and
+docs/architecture.md where it applies; for content, the course's docs:
+story-bible.md, visual-spec.md, pipeline.md where the course has them, or
+its own story guide and product rules, such as show-guide.md and
+product.md) that state the behaviour and
+how each changes; for repo tooling (CI, hooks, skills, scripts) the spec
+is the tool's own SKILL.md or script header. Where no spec states it, the
+plan adds the section. Put it to the founder and wait. No code before the
 plan is approved.
 
 ## 5. Build, test first
@@ -64,10 +71,14 @@ plan is approved.
    - UI, any change to what the learner sees or does in apps/web, to
      `lls-ui-builder` (fable), passing the worktree path;
    - other code to `lls-implementer` (sonnet), passing the worktree path;
-   - story to `lls-story-drafter` (fable);
+   - story to `lls-story-drafter` (fable), passing the worktree path;
    - maths and facts to Opus;
    - test runs to `lls-test-runner` (haiku).
 
+   The parent queries context7 for every library the plan touches and
+   puts the answers in the brief. It reads the installed source where
+   context7 is unreachable or lags the installed version, and always for a
+   version specific claim, and it labels each claim with its source.
    Agents do not commit.
 4. Every change starts with a failing test, seen to fail for the right
    reason. Every new rule gets a negative control.
