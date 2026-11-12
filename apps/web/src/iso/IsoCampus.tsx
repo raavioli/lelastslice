@@ -15,7 +15,7 @@ import { Backdrop, FarJungle } from './svg/Backdrop'
 import { SvgDefs, SvgScene, type TipHandler } from './svg/SvgScene'
 import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, roadsPart, type Part } from './world'
 
-// Timings the screenshot script reads back.
+// Build, commit and frame timings, kept on window.__iso for a developer to read in the console.
 type Perf = { buildMs: number[]; commits: { phase: string; ms: number }[]; frames: number[] }
 declare global {
   interface Window {
@@ -27,6 +27,12 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 // The camera flight lasts at least MIN_FLIGHT_MS and at most MAX_FLIGHT_MS.
 export const MIN_FLIGHT_MS = 450
 export const MAX_FLIGHT_MS = 2400
+// window.__iso keeps the newest PERF_CAP samples of each of its three arrays, so a long session cannot grow them.
+export const PERF_CAP = 100
+function record<T>(list: T[], x: T) {
+  list.push(x)
+  if (list.length > PERF_CAP) list.splice(0, list.length - PERF_CAP)
+}
 const n3 = (v: number) => Math.round(v * 1000) / 1000
 
 // A click that opens a floating window: Notes (with the TA focused when the
@@ -35,7 +41,10 @@ export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: b
 
 // onVisit: a target with a route (the Registrar's Office) opens it once the
 // camera has flown there. onOpenWindow: a click on a target that opens a
-// window. seasonStore: which season each course's classroom shows (the Course
+// window. stopToken: read at take off and on every frame of a flight to a target with a route; if
+// it has changed, the flight stops without navigating. The caller makes it change only for a move that must
+// stop a flight (Back or Forward), never for a link or a window closing; the campus does not care what it is.
+// seasonStore: which season each course's classroom shows (the Course
 // window picks); the campus keeps a private one when none is given.
 // done and started: episode ids (school/course/season/episode) finished and begun; roadmaps and folders: by course id, each
 // course's roadmap (its published seasons until it arrives) and the folders the learner bookmarked, which lie on the desk.
@@ -46,6 +55,7 @@ export function IsoCampus({
   roadmaps,
   folders,
   onVisit,
+  stopToken,
   onOpenWindow,
   seasonStore,
 }: {
@@ -55,11 +65,14 @@ export function IsoCampus({
   roadmaps?: Record<string, Roadmap>
   folders?: Record<string, DeskFolder[]>
   onVisit?: (path: string) => void
+  stopToken?: () => string
   onOpenWindow?: (r: WindowRequest) => void
   seasonStore?: SeasonStore
 }) {
   const visitRef = useRef(onVisit)
   visitRef.current = onVisit
+  const tokenRef = useRef(stopToken)
+  tokenRef.current = stopToken
   const openRef = useRef(onOpenWindow)
   openRef.current = onOpenWindow
   const ownStore = useSeasonStore()
@@ -96,7 +109,7 @@ export function IsoCampus({
       return part
     })
     const w = assemble({ ...fixed, channels }, layout.buildings.map((b) => ({ id: b.id, box: b.box })), t0)
-    perf.current.buildMs.push(w.buildMs)
+    record(perf.current.buildMs, w.buildMs)
     return w
   }, [fixed, layout, courses, seasons, done, started, roadmaps, folders])
   // The ground sheet is painted first of all, and the far jungle lies over it, under everything else.
@@ -120,6 +133,14 @@ export function IsoCampus({
   const [switching, setSwitching] = useState<string | null>(null)
   const [announce, setAnnounce] = useState('')
   const anim = useRef<number | null>(null)
+  // False once unmounted, set in a layout effect so it flips before any frame that is due after the commit can run.
+  const mounted = useRef(false)
+  useLayoutEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   useLayoutEffect(() => {
     const el = wrap.current
@@ -146,6 +167,19 @@ export function IsoCampus({
     setMoving(false)
   }
 
+  // After a wheel or drag settles, the breadcrumb follows the camera.
+  const settle = useRef<number | undefined>(undefined)
+  const settleSoon = useCallback(() => {
+    window.clearTimeout(settle.current)
+    settle.current = window.setTimeout(() => {
+      if (!size) return
+      // Judge the view by the part of the map the last flight framed into.
+      const last = world.targets.get(focusRef.current)
+      const view = last ? targetView(last, size.vw, size.vh) : undefined
+      const trail = trailAt(world.targets, camRef.current, size.vw, size.vh, view)
+      setFocus(trail[trail.length - 1]!)
+    }, 160)
+  }, [world, size])
   const flyTo = useCallback(
     (id: string) => {
       const t = world.targets.get(id)
@@ -154,6 +188,10 @@ export function IsoCampus({
       if (t.comingSoon) setAnnounce(t.announce ?? t.name)
       const goal = targetCam(t, size.vw, size.vh)
       if (anim.current !== null) cancelAnimationFrame(anim.current)
+      // The token as the flight takes off; a target with a route does not navigate once it has changed.
+      const at = t.visit ? tokenRef.current?.() : undefined
+      const moved = () => at !== undefined && tokenRef.current?.() !== at
+      // tick has just checked that the campus is mounted and the token unchanged; the reduced motion path runs inside a click.
       const arrive = () => {
         if (t.visit) visitRef.current?.(t.visit)
       }
@@ -168,7 +206,15 @@ export function IsoCampus({
       let last = start
       setMoving(true)
       const tick = (now: number) => {
-        perf.current.frames.push(now - last)
+        if (!mounted.current) return
+        if (moved()) {
+          // The learner pressed Back or Forward: stop where the camera is, and let the breadcrumb follow it.
+          anim.current = null
+          setMoving(false)
+          settleSoon()
+          return
+        }
+        record(perf.current.frames, now - last)
         last = now
         const k = Math.min(1, (now - start) / ms)
         setCam(path.at(ease(k)))
@@ -182,23 +228,18 @@ export function IsoCampus({
       }
       anim.current = requestAnimationFrame(tick)
     },
-    [world, size],
+    [world, size, settleSoon],
   )
 
-  // After a wheel or drag settles, the breadcrumb follows the camera.
-  const settle = useRef<number | undefined>(undefined)
-  const settleSoon = useCallback(() => {
-    window.clearTimeout(settle.current)
-    settle.current = window.setTimeout(() => {
-      if (!size) return
-      // Judge the view by the part of the map the last flight framed into.
-      const last = world.targets.get(focusRef.current)
-      const view = last ? targetView(last, size.vw, size.vh) : undefined
-      const trail = trailAt(world.targets, camRef.current, size.vw, size.vh, view)
-      setFocus(trail[trail.length - 1]!)
-    }, 160)
-  }, [world, size])
   useEffect(() => () => window.clearTimeout(settle.current), [])
+  // Leaving the campus mid flight cancels the frame, so the flight cannot land and navigate afterwards.
+  useEffect(
+    () => () => {
+      if (anim.current !== null) cancelAnimationFrame(anim.current)
+      anim.current = null
+    },
+    [],
+  )
 
   useEffect(() => {
     const svg = svgRef.current
@@ -378,7 +419,7 @@ export function IsoCampus({
       </div>
       <div className="stage" ref={wrap}>
         {size && (
-          <Profiler id="iso" onRender={(_id, phase, ms) => perf.current.commits.push({ phase, ms })}>
+          <Profiler id="iso" onRender={(_id, phase, ms) => record(perf.current.commits, { phase, ms })}>
             <svg
               ref={svgRef}
               role="group"

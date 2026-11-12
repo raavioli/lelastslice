@@ -107,6 +107,11 @@ a detail.
   handlers. `IsoCampus.tsx` `flyTo` then moves the camera; a target with `visit`
   opens its route on arrival, one with `opens` opens a window via
   `onOpenWindow`.
+  Back or Forward during a flight to a target with `visit` stops it without
+  navigating (`IsoCampus` `stopToken`, which `CampusPage` answers from the data
+  router's POP count); a flight to a course building, Whole campus or Back out
+  ignores them. Unmounting `IsoCampus` cancels any pending frame. A link or a
+  window closing does not stop a flight.
 - `Target` (`world.ts`) has `id`, `level`, `name`, `frame` (what the camera
   frames), `parent`, `comingSoon`, `visit`, `opens`.
 - `hitTest` (`hit.ts`) and `pickAt` (`pick.ts`) are NOT used at runtime. They

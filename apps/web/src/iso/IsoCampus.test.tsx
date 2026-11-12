@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import { createSeasonStore } from '../seasonStore'
 import type { DeskFolder } from './interior'
-import { IsoCampus, MAX_FLIGHT_MS, MIN_FLIGHT_MS, type WindowRequest } from './IsoCampus'
+import { IsoCampus, MAX_FLIGHT_MS, MIN_FLIGHT_MS, PERF_CAP, type WindowRequest } from './IsoCampus'
 import { campusTestBudget } from '../test-campus-budget'
 
 // Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
@@ -478,6 +478,126 @@ describe('opening windows from the classroom', () => {
     await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
     await user.click(btn("Teacher's desk: tests, Large Course"))
     expect(visits).toEqual([`/course/${LARGE}/s1-e4/lecture`])
+  })
+
+  it('cancels a flight on unmount: no visit follows, and no frame is left pending', async () => {
+    reduceMotion = false
+    flightClock()
+    const visits: string[] = []
+    const user = userEvent.setup()
+    const view = render(<IsoCampus catalogue={campusCatalogue} done={campusDone} folders={FOLDERS} onVisit={(p) => visits.push(p)} />)
+    await user.click(btn('Course: Large Course'))
+    land()
+    visits.length = 0
+    // Click the whiteboard: it flies to a target that has a visit. Unmount before it lands, with the fake clock still installed.
+    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
+    expect(vi.getTimerCount()).toBe(1)
+    advance(MIN_FLIGHT_MS / 2)
+    expect(visits).toEqual([])
+    view.unmount()
+    expect(vi.getTimerCount()).toBe(0)
+    land()
+    expect(visits).toEqual([])
+  })
+
+  it('keeps the timing arrays to a fixed cap however many flights and rebuilds', async () => {
+    reduceMotion = false
+    flightClock()
+    const view = render(<IsoCampus catalogue={campusCatalogue} done={campusDone} folders={FOLDERS} />)
+    // window.__iso is the component's own arrays: fill them to the cap with marker samples, so that one more
+    // sample of each kind must push the oldest out. A sample that skips the cap grows the array past it.
+    const perf = window.__iso!
+    const SEED = -1
+    perf.buildMs.length = 0
+    perf.frames.length = 0
+    perf.commits.length = 0
+    for (let i = 0; i < PERF_CAP; i++) perf.buildMs.push(SEED), perf.frames.push(SEED), perf.commits.push({ phase: 'seed', ms: SEED })
+    view.rerender(<IsoCampus catalogue={campusCatalogue} done={new Set(campusDone)} folders={FOLDERS} />)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Whole campus' }))
+    land()
+    expect(window.__iso).toBe(perf)
+    expect(perf.buildMs).toHaveLength(PERF_CAP)
+    expect(perf.frames).toHaveLength(PERF_CAP)
+    expect(perf.commits).toHaveLength(PERF_CAP)
+    // The newest samples were kept, the oldest dropped.
+    expect(perf.buildMs.at(-1)).toBeGreaterThanOrEqual(0)
+    expect(perf.frames.at(-1)).toBeGreaterThanOrEqual(0)
+    expect(perf.commits.at(-1)!.phase).not.toBe('seed')
+    expect(perf.commits.filter((c) => c.phase === 'seed').length).toBeLessThan(PERF_CAP)
+    expect(perf.frames.filter((x) => x === SEED).length).toBeLessThan(PERF_CAP)
+    expect(perf.buildMs.filter((x) => x === SEED).length).toBeLessThan(PERF_CAP)
+  })
+
+  it('refuses to land a flight after unmount even when the frame was already due', async () => {
+    reduceMotion = false
+    flightClock()
+    const visits: string[] = []
+    const user = userEvent.setup()
+    const view = render(<IsoCampus catalogue={campusCatalogue} done={campusDone} folders={FOLDERS} onVisit={(p) => visits.push(p)} />)
+    await user.click(btn('Course: Large Course'))
+    land()
+    visits.length = 0
+    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
+    // A frame that fires between the commit and the cleanup cannot be cancelled: stand in for it by making cancel do nothing.
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+    view.unmount()
+    land()
+    expect(visits).toEqual([])
+    // Hygiene: restore the spy here, while the fake clock is still installed.
+    cancel.mockRestore()
+  })
+
+  describe('a flight whose stop token changed under it', () => {
+    const REG = "Registrar's Office"
+    // The token is whatever the caller says counts as a move that must stop a flight (Back or Forward); here a plain counter.
+    const flyAway = async (stopToken: (() => string) | undefined, visits: string[]) => {
+      reduceMotion = false
+      flightClock()
+      const user = userEvent.setup()
+      render(<IsoCampus catalogue={campusCatalogue} done={campusDone} folders={FOLDERS} stopToken={stopToken} onVisit={(p) => visits.push(p)} />)
+      await user.click(btn('Course: Large Course'))
+      land()
+      await user.click(btn(REG))
+      expect(vi.getTimerCount()).toBe(1)
+    }
+
+    it('stops without navigating, and the breadcrumb goes back to where the camera is', async () => {
+      let backs = 0
+      const visits: string[] = []
+      await flyAway(() => String(backs), visits)
+      advance(32)
+      backs++
+      advance(32)
+      expect(vi.getTimerCount()).toBe(0)
+      expect(campus()).toHaveAttribute('data-moving', 'false')
+      land()
+      expect(visits).toEqual([])
+      await waitFor(() => expect(crumbs()).toBe('Campus / AI Engineering / Large Course'))
+    })
+
+    it('stops a flight that is nearly there: no visit', async () => {
+      let backs = 0
+      const visits: string[] = []
+      await flyAway(() => String(backs), visits)
+      advance(MIN_FLIGHT_MS - 20)
+      backs++
+      land()
+      expect(visits).toEqual([])
+    })
+
+    it('visits as before while the token stays put', async () => {
+      const visits: string[] = []
+      await flyAway(() => '0', visits)
+      land()
+      expect(visits).toEqual(['/registrar'])
+    })
+
+    it('visits as before without a stop token', async () => {
+      const visits: string[] = []
+      await flyAway(undefined, visits)
+      land()
+      expect(visits).toEqual(['/registrar'])
+    })
   })
 
   it('keeps the sky plane layer inside the map area, not in the toolbar or the map itself', () => {

@@ -276,6 +276,9 @@ question id) and is never already in the right order.
   a bookmarked Cheat sheet folder on the desk its cheat sheet and a Flash
   cards folder its flash cards, each in the Episode window, once the
   camera has flown there (the same `visit` the Registrar's Office uses).
+  Back or Forward while the camera is flying stops the flight without
+  opening the page, and so does leaving the campus; a link or closing a
+  window does not stop it.
   The lecture screen is the roadmap and opens the Roadmap window; it has
   no slides since 2026-11-07.
 - The breadcrumb's Campus link closes the Episode window (the address

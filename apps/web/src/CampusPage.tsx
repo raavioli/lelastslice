@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { UNSAFE_DataRouterContext, useNavigate } from 'react-router'
 import { fetchCatalogue, type Catalogue } from './catalogue'
 import { IsoCampus } from './iso/IsoCampus'
 import { campusCatalogue, campusDone } from './iso/campusFixture'
@@ -51,6 +51,22 @@ export function LiveCampus() {
 function LiveBody({ load }: { load: Load }) {
   const navigate = useNavigate()
   const windows = useWindows()
+  // The number of Back or Forward moves (POP) so far, counted as the router commits them, ahead of any render. A flight to a page
+  // stops on one; a link, or a window closing, does not. react-router 8.5.1 has no public synchronous read of router state, so
+  // this reads the data router from its UNSAFE context; without a data router `stopToken` is undefined and the guard is off.
+  // A navigation still pending (loaders running) has no known action in router.state, so it counts only once it commits.
+  const router = useContext(UNSAFE_DataRouterContext)?.router
+  const pops = useRef(0)
+  useEffect(() => {
+    if (!router) return
+    let key = router.state.location.key
+    return router.subscribe((state) => {
+      if (state.location.key === key) return
+      key = state.location.key
+      if (state.historyAction === 'POP') pops.current++
+    })
+  }, [router])
+  const stopToken = useMemo(() => (router ? () => String(pops.current) : undefined), [router])
   // The classroom shows the learner's progress (the roadmap's stops, today's lesson) and their bookmarked folders.
   const progressStore = useProgressStore()
   const progress = useProgress(progressStore)
@@ -81,6 +97,7 @@ function LiveBody({ load }: { load: Load }) {
       seasonStore={windows.seasons}
       onOpenWindow={windows.openFromCampus}
       onVisit={(path) => void navigate(path)}
+      stopToken={stopToken}
     />
   )
 }
