@@ -1,4 +1,4 @@
-import { render as rtlRender, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { campusCatalogue } from './iso/campusFixture'
 import { stubMapLayout } from './test-helpers'
+import { MAX_FLIGHT_MS } from './iso/IsoCampus'
 import { campusTestBudget } from './test-campus-budget'
 
 // Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
@@ -56,6 +57,137 @@ describe('LiveCampus', () => {
     render(<LiveCampus />)
     await waitFor(() => expect(screen.getByText(/no schools yet/i)).toBeInTheDocument())
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('LiveCampus, a flight to a page', () => {
+  const REG = "Registrar's Office"
+  // The Registrar window these tests open is saved with the layout; the tests after them must not restore it.
+  afterEach(() => localStorage.clear())
+  const start = async (at: string | string[]) => {
+    // The Registrar window, once a flight opens it, asks the sign in API things this test does not care about.
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/api/catalogue' ? new Response(JSON.stringify(campusCatalogue), { status: 200 }) : new Response('{}', { status: 404 }))))
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }))
+    const router = createMemoryRouter([{ path: '*', Component: LiveCampus }], { initialEntries: [at].flat(), initialIndex: [at].flat().length - 1 })
+    rtlRender(<RouterProvider router={router} />)
+    await map()
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
+    return { router, user: userEvent.setup() }
+  }
+  const fly = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+  const land = () => fly(MAX_FLIGHT_MS + 17)
+  const pick = (name: string) => screen.getByRole('button', { name })
+
+  it('stops without landing on the page when the learner presses Back mid flight', async () => {
+    const { router, user } = await start(['/', '/notes'])
+    try {
+      await user.click(pick(REG))
+      fly(100)
+      // The router moves at once; React renders the move only when this act ends. The flight must not wait for that render.
+      await act(async () => {
+        await router.navigate(-1)
+        vi.advanceTimersByTime(MAX_FLIGHT_MS + 17)
+      })
+      expect(router.state.location.pathname).toBe('/')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('stops without landing on the page when the learner presses Forward mid flight', async () => {
+    const { router, user } = await start(['/', '/notes', '/'])
+    try {
+      await act(async () => {
+        await router.navigate(-1)
+      })
+      expect(router.state.location.pathname).toBe('/notes')
+      await user.click(pick(REG))
+      fly(100)
+      await act(async () => {
+        await router.navigate(1)
+        vi.advanceTimersByTime(MAX_FLIGHT_MS + 17)
+      })
+      expect(router.state.location.pathname).toBe('/')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('lands on the page when a link pushes another address mid flight', async () => {
+    const { router, user } = await start('/notes')
+    try {
+      await user.click(pick(REG))
+      fly(100)
+      await act(async () => {
+        await router.navigate('/')
+        vi.advanceTimersByTime(MAX_FLIGHT_MS + 17)
+      })
+      await waitFor(() => expect(router.state.location.pathname).toBe('/registrar'))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('lands on the page when Escape closes the Notes window mid flight', async () => {
+    const { router, user } = await start('/notes')
+    try {
+      await user.click(pick(REG))
+      fly(100)
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+      land()
+      await waitFor(() => expect(router.state.location.pathname).toBe('/registrar'))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('goes to the page when the learner stays put', async () => {
+    const { router, user } = await start('/notes')
+    try {
+      await user.click(pick(REG))
+      land()
+      expect(router.state.location.pathname).toBe('/registrar')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('lands a second flight started the moment the first one arrived and navigated', async () => {
+    const { router, user } = await start('/')
+    try {
+      await user.click(pick(REG))
+      // The first flight arrives and navigates; the second takes off in the same breath, before React has rendered the move.
+      await act(async () => {
+        vi.advanceTimersByTime(MAX_FLIGHT_MS + 17)
+        fireEvent.click(pick('Library'))
+        vi.advanceTimersByTime(32)
+        // Let React catch up on /registrar while the second flight is in the air: that is not the learner going elsewhere.
+        await new Promise((r) => setTimeout(r, 0))
+        vi.advanceTimersByTime(MAX_FLIGHT_MS + 17)
+      })
+      await waitFor(() => expect(router.state.location.pathname).toBe('/place/library'))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps flying to a course when the click opens its window and so changes the address', async () => {
+    const { router, user } = await start('/')
+    try {
+      await user.click(pick('Course: Large Course'))
+      await waitFor(() => expect(router.state.location.pathname).toBe('/course/ai-engineering/large-course'))
+      await act(async () => {})
+      // A frame later it is still flying: the address change its own click caused is not the learner going elsewhere.
+      fly(32)
+      expect(vi.getTimerCount()).toBe(1)
+      land()
+      await expect(map()).resolves.toHaveAttribute('data-moving', 'false')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
