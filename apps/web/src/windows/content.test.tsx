@@ -8,6 +8,7 @@ import { campusCatalogue } from '../iso/campusFixture'
 import { routes } from '../routes'
 import { stubMapLayout } from '../test-helpers'
 import { NOTES_KEY } from '../notesStore'
+import { resetStandIn } from '../storage'
 import { campusTestBudget } from '../test-campus-budget'
 import * as storeModule from '../progress/store'
 import { ProgressDb, StaleSessionError } from '../progress/store'
@@ -331,7 +332,7 @@ describe('recording progress in the Roadmap window', () => {
     expect(order.lastIndexOf('/api/sync/push')).toBeLessThan(order.indexOf('/api/auth/logout'))
     await act(() => router.navigate(`/course/${LARGE}`))
     const again = await dialog('Roadmap: Large Course')
-    expect(await within(again).findByRole('button', { name: 'Mark lecture finished, 1.3' })).toBeEnabled()
+    await enabled(again, 'Mark lecture finished, 1.3') // the button waits for the progress store, like the first time
     expect(within(again).queryByText(/^Finished /)).toBeNull()
     document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
   })
@@ -463,6 +464,37 @@ describe('the Notes window', () => {
     expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).courses[course].notes.map((n: { text: string }) => n.text)).toEqual(['Written in the other tab', 'Written here'])
   })
 
+  it('shows what an older tab saved under the v1 key, and keeps a note it saved there', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const course = ((await within(w).findByRole('combobox', { name: 'Course' })) as HTMLSelectElement).value
+    act(() => {
+      localStorage.setItem('lls.notes.v1', JSON.stringify({ v: 1, courses: { [course]: { notes: [{ id: 'n1', text: 'Written by the old build', at: '2026-11-07T10:00:00.000Z' }], bookmarks: [], reminders: [] } } }))
+      window.dispatchEvent(new StorageEvent('storage', { key: 'lls.notes.v1' }))
+    })
+    expect(within(w).getByText('Written by the old build')).toBeInTheDocument()
+    // Merged into v2, which holds it now; the v1 blob is left to its writer.
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).courses[course].notes.map((n: { text: string }) => n.text)).toEqual(['Written by the old build'])
+  })
+
+  it('opens with storage blocked (reading localStorage throws): the window renders and a note added lasts the visit', async () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+    try {
+      boot('/notes')
+      const w = await dialog('Notes with the TA')
+      expect(screen.queryByText(/something went wrong/i)).toBeNull()
+      const user = userEvent.setup()
+      await user.type(await within(w).findByLabelText('New note'), 'Kept for this visit')
+      await user.click(within(within(w).getByRole('region', { name: 'Notes' })).getByRole('button', { name: 'Add' }))
+      expect(within(w).getByText('Kept for this visit')).toBeInTheDocument()
+    } finally {
+      vi.restoreAllMocks()
+      resetStandIn() // the substitute held in memory is a module singleton; it must not leak into the next test
+    }
+  })
+
   it('shows the TA panel as a clear coming soon placeholder with nothing to send to', async () => {
     boot('/notes')
     const w = await dialog('Notes with the TA')
@@ -470,6 +502,99 @@ describe('the Notes window', () => {
     expect(within(ta).getByText('TA: coming soon')).toBeInTheDocument()
     expect(within(ta).getByLabelText('Ask the TA')).toBeDisabled()
     expect(within(ta).getByRole('button', { name: 'Send' })).toBeDisabled()
+  })
+
+  it('Escape while typing a note leaves the box and keeps the words; the next Escape closes the window', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const user = userEvent.setup()
+    expect(w).toHaveAccessibleDescription(expect.stringContaining('Escape closes the window you are in. In a box or a list, the first Escape leaves it and keeps your text; the next one closes the window. While a desk folder tooltip shows, the first Escape only dismisses it.'))
+    const box = await within(w).findByLabelText('New note')
+    await user.type(box, 'half a note')
+    expect(box).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+    expect(box).toHaveValue('half a note')
+    // Focus is on the window itself: out of the box, and never dropped on the page body.
+    expect(w).toHaveFocus()
+    expect(where()).toBe('/notes')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(where()).toBe('/')
+  })
+
+  it('Escape leaves every kind of field first: the course list, a one line box, and text edited in place', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const user = userEvent.setup()
+    const inPlace = document.createElement('div')
+    inPlace.setAttribute('contenteditable', 'true')
+    inPlace.tabIndex = 0
+    w.querySelector('.win-body')!.append(inPlace)
+    for (const field of [await within(w).findByRole('combobox', { name: 'Course' }), within(w).getByLabelText('Bookmark title'), inPlace]) {
+      act(() => field.focus())
+      expect(field).toHaveFocus()
+      await user.keyboard('{Escape}')
+      expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+      expect(w).toHaveFocus()
+    }
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+  })
+
+  it.each([
+    ['a tick box', () => Object.assign(document.createElement('input'), { type: 'checkbox' })],
+    ['a radio button', () => Object.assign(document.createElement('input'), { type: 'radio' })],
+    ['a slider', () => Object.assign(document.createElement('input'), { type: 'range' })],
+    ['an input that is a button', () => Object.assign(document.createElement('input'), { type: 'submit' })],
+    [
+      'text marked as not editable',
+      () => {
+        const d = document.createElement('div')
+        d.setAttribute('contenteditable', 'false')
+        d.tabIndex = 0
+        return d
+      },
+    ],
+  ])('Escape from %s closes the window at once: there is no text to keep', async (_name, make) => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    await within(w).findByLabelText('New note')
+    const el = make()
+    w.querySelector('.win-body')!.append(el)
+    act(() => el.focus())
+    expect(el).toHaveFocus()
+    fireEvent.keyDown(el, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+  })
+
+  it.each([
+    ['isComposing', { isComposing: true }],
+    ['key code 229', { keyCode: 229 }],
+  ])('Escape that cancels text still being composed (%s) is left to the keyboard: focus stays in the box and the window stays', async (_name, init) => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const box = await within(w).findByLabelText('New note')
+    act(() => box.focus())
+    const sent = fireEvent.keyDown(box, { key: 'Escape', ...init })
+    expect(box).toHaveFocus()
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+    // Not claimed either: the key is left for the keyboard that is composing.
+    expect(sent).toBe(true)
+    // The same key once composing is over leaves the box as usual.
+    fireEvent.keyDown(box, { key: 'Escape' })
+    expect(w).toHaveFocus()
+  })
+
+  it('Escape from a button in the window closes it at once, as before', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const user = userEvent.setup()
+    await within(w).findByLabelText('New note')
+    const add = within(within(w).getByRole('region', { name: 'Notes' })).getByRole('button', { name: 'Add' })
+    act(() => add.focus())
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
   })
 })
 

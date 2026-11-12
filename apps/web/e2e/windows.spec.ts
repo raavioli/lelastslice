@@ -139,6 +139,162 @@ test.describe('a 1280x800 window', () => {
     await expect(win(page, 'Registration')).toBeVisible()
     await expect(page).toHaveURL(/\/registrar$/)
   })
+
+  test('Escape while typing a note leaves the box, keeps the words and rings the window; the next Escape closes it', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    const notes = win(page, NOTES)
+    const box = notes.getByLabel('New note')
+    await box.click()
+    await page.keyboard.type('half a note')
+    await expect(box).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(notes).toBeVisible()
+    await expect(box).toHaveValue('half a note')
+    // Focus is on the window itself, and it shows: the ring is drawn, not left on the page body.
+    await expect(notes).toBeFocused()
+    expect(await notes.evaluate((e) => e.matches(':focus-visible') && getComputedStyle(e).outlineStyle !== 'none')).toBe(true)
+    await expect(page).toHaveURL(/\/notes$/)
+    await page.keyboard.press('Escape')
+    await expect(notes).toHaveCount(0)
+    await expect(page).toHaveURL(/\/$/)
+  })
+
+  test('Escape on the course list leaves the list first, open or shut, and never closes the window with it', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    const notes = win(page, NOTES)
+    const course = notes.getByRole('combobox', { name: 'Course' })
+    // Shut: the first Escape leaves the list for the window.
+    await course.focus()
+    await page.keyboard.press('Escape')
+    await expect(notes).toBeVisible()
+    await expect(notes).toBeFocused()
+    // Open: Escape shuts the list, and the window stays.
+    await course.focus()
+    await page.keyboard.press('Space')
+    await expect.poll(() => course.evaluate((e) => e.matches(':open'))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => course.evaluate((e) => e.matches(':open'))).toBe(false)
+    await expect(notes).toBeVisible()
+    await expect(notes).toBeFocused()
+    // And from the window, the next Escape closes it.
+    await page.keyboard.press('Escape')
+    await expect(notes).toHaveCount(0)
+  })
+
+  test('focus entering the window behind leaves it behind; Escape leaves its box, then closes that window and not the other', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    const notes = win(page, NOTES)
+    await expect(notes).toBeVisible()
+    await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
+    await expect(win(page, 'Registration')).toBeVisible()
+    expect(await z(page, 'Registration')).toBeGreaterThan(await z(page, NOTES))
+    // Focus arrives without a pointer, as Tab would bring it.
+    const box = notes.getByLabel('New note')
+    await box.focus()
+    await expect(box).toBeFocused()
+    expect(await z(page, 'Registration')).toBeGreaterThan(await z(page, NOTES))
+    await expect(page).toHaveURL(/\/registrar$/)
+    await page.keyboard.press('Escape')
+    await expect(notes).toBeFocused()
+    await expect(win(page, 'Registration')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(notes).toHaveCount(0)
+    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(page).toHaveURL(/\/registrar$/)
+    // Focus is not dropped on the page: it lands on the front window.
+    await expect(win(page, 'Registration')).toBeFocused()
+  })
+
+  // The episode is opened by a link in the Roadmap window, so focus is handed back to that link when the
+  // episode closes, and the window that comes to the front then takes focus into itself. Neither focus move
+  // may bring a window forward on its own: closing is one step in history.
+  for (const how of ['Escape', 'the close button'] as const) {
+    test(`closing a window with ${how} adds one step to history, and one Back reopens it in front`, async ({ page, errors }) => {
+      void errors
+      await serveStandIn(page, 'ai-engineering', 'large-course', 's1-e1')
+      await page.addInitScript(() => {
+        const pushed: string[] = []
+        ;(window as unknown as { pushed: string[] }).pushed = pushed
+        const push = history.pushState.bind(history)
+        history.pushState = (data, unused, url) => {
+          pushed.push(String(url))
+          push(data, unused, url)
+        }
+      })
+      await page.goto('/notes')
+      const notes = win(page, NOTES)
+      await expect(notes).toBeVisible()
+      await page.goto(`/course/${LARGE}`)
+      const course = win(page, COURSE)
+      await expect(course).toBeVisible()
+      await expect(notes).toBeVisible()
+      await course.getByRole('link', { name: 'Lecture, 1.1' }).click()
+      const episode = page.locator('[data-win="episode"]')
+      await expect(episode).toHaveClass(/win-front/)
+      await expect(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
+      // Notes to the front, then the episode again: from the back, Roadmap, Notes, Episode.
+      // The episode window is moved aside first, off the strip of the Notes title bar that the Roadmap leaves showing.
+      await settled(page)
+      const bar = (await episode.getByTestId('titlebar').boundingBox())!
+      await drag(page, { x: bar.x + 30, y: bar.y + bar.height / 2 }, { x: bar.x + 530, y: bar.y + bar.height / 2 + 300 })
+      await notes.click({ position: { x: 100, y: 6 } })
+      await expect(notes).toHaveClass(/win-front/)
+      await episode.click({ position: { x: 100, y: 6 } })
+      await expect(episode).toHaveClass(/win-front/)
+      await expect(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
+      await episode.focus()
+      const before = await page.evaluate(() => ({ length: history.length, pushed: (window as unknown as { pushed: string[] }).pushed.length }))
+      if (how === 'Escape') await page.keyboard.press('Escape')
+      else await episode.getByRole('button', { name: /^Close/ }).click()
+      await expect(episode).toHaveCount(0)
+      await expect(notes).toHaveClass(/win-front/)
+      await expect(page).toHaveURL(/\/notes$/)
+      // Let any late focus move and the navigation it would cause happen before counting.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 100)))))
+      const after = await page.evaluate(() => ({ length: history.length, pushed: (window as unknown as { pushed: string[] }).pushed }))
+      expect(after.pushed.slice(before.pushed)).toEqual(['/notes'])
+      expect(after.length - before.length).toBe(1)
+      await page.goBack()
+      await expect(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
+      await expect(page.locator('[data-win="episode"]')).toHaveClass(/win-front/)
+    })
+  }
+
+  test('Escape from a choice or from text that cannot be edited closes the window at once; text edited in place is left first', async ({ page, errors }) => {
+    void errors
+    // A radio button: nothing typed, so nothing to keep.
+    await page.goto('/place/meditation')
+    const room = win(page, 'Meditation Room')
+    await room.getByRole('radio').first().focus()
+    await page.keyboard.press('Escape')
+    await expect(room).toHaveCount(0)
+    // contenteditable="false" is not a field; contenteditable="true" is.
+    for (const [editable, closes] of [['false', true], ['true', false]] as const) {
+      await page.goto('/notes')
+      const notes = win(page, NOTES)
+      await expect(notes.getByLabel('New note')).toBeVisible()
+      await notes.evaluate((w, v) => {
+        const d = document.createElement('div')
+        d.setAttribute('contenteditable', v)
+        d.tabIndex = 0
+        d.textContent = 'words'
+        d.dataset.testid = 'in-place'
+        w.querySelector('.win-body')!.append(d)
+      }, editable)
+      await notes.getByTestId('in-place').focus()
+      await expect(notes.getByTestId('in-place')).toBeFocused()
+      await page.keyboard.press('Escape')
+      if (closes) await expect(notes).toHaveCount(0)
+      else {
+        await expect(notes).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(notes).toHaveCount(0)
+      }
+    }
+  })
 })
 
 test.describe('addresses', () => {

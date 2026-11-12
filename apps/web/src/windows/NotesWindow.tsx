@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../design'
 import { pageUrl } from '../episode/api'
-import { addBookmark, addNote, addReminder, emptyNotes, removeItem, useNotes, type Bookmark, type Kind, type NotesData } from '../notesStore'
+import { addBookmark, addNote, addReminder, emptyNotes, removeItem, useNotes, visibleBookmarks, type Bookmark, type Kind, type NotesData } from '../notesStore'
 import { allCourses, type Found } from './courses'
 import { useWindows } from './WindowsProvider'
 
@@ -49,7 +49,7 @@ export function NotesWindow() {
               ))}
             </Section>
             <BookmarkSection course={courseId} update={update}>
-              {mine.bookmarks.map((b) => (
+              {visibleBookmarks(mine).map((b) => (
                 <Row key={b.id} {...bookmarkShown(b, found)} kind="bookmarks" id={b.id} course={courseId} update={update} />
               ))}
             </BookmarkSection>

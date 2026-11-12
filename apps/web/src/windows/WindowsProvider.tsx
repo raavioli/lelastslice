@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useLocation, useNavigate } from 'react-router'
 import type { Catalogue } from '../catalogue'
 import type { WindowRequest } from '../iso/IsoCampus'
-import { createNotesStore, NOTES_KEY, type NotesStore } from '../notesStore'
+import { createNotesStore, LEGACY_NOTES_KEY, NOTES_KEY, type NotesStore } from '../notesStore'
+import { safeLocalStorage } from '../storage'
 import { fetchRoadmap, type Roadmap } from '../roadmap'
 import { useSeasonStore, type SeasonStore } from '../seasonStore'
 import { allCourses } from './courses'
@@ -58,11 +59,11 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const seasons = useSeasonStore()
-  const [notes] = useState(() => createNotesStore(localStorage))
+  const [notes] = useState(() => createNotesStore(safeLocalStorage()))
   // Another tab saved its notes: take them, so a change here does not write over them.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === NOTES_KEY || e.key === null) notes.reload()
+      if (e.key === NOTES_KEY || e.key === LEGACY_NOTES_KEY || e.key === null) notes.reload()
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -95,7 +96,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   const initial = useRef<WindowsState | null>(null)
   if (initial.current === null) {
     // A restored Episode window still where it first opened fills today's space, not the one it was saved in.
-    let s = refill(loadState(localStorage), boundsRef.current)
+    let s = refill(loadState(safeLocalStorage()), boundsRef.current)
     const w = windowAt(pathname)
     if (w) s = reduce(s, { type: 'open', id: w.id, bounds: boundsRef.current, ...what(w) })
     initial.current = s
@@ -122,7 +123,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   )
 
   useEffect(() => {
-    saveState(state, localStorage)
+    saveState(state, safeLocalStorage())
   }, [state])
 
   // The address changed (a link, Back, a typed URL): the window follows.

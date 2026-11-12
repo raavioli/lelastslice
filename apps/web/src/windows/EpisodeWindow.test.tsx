@@ -170,6 +170,22 @@ describe('the way in', () => {
     expect(screen.queryByRole('dialog', { name: `Lecture: ${FLOAT_TITLE}` })).toBeNull()
     expect(within(course).getByRole('link', { name: 'Lecture, 1.2' })).toHaveFocus()
   })
+
+  it('closed from behind, it still gives focus back to the link that opened it, not to the front window as a whole', async () => {
+    boot(COURSE)
+    const course = await dialog('Roadmap: Essential Maths and Stats')
+    const user = userEvent.setup()
+    await user.click(within(course).getByRole('link', { name: 'Lecture, 1.1' }))
+    const ep = await dialog(`Lecture: ${LOGS_TITLE}`)
+    await user.pointer({ keys: '[MouseLeft]', target: within(course).getByTestId('titlebar') })
+    expect(Number(course.style.zIndex)).toBeGreaterThan(Number(ep.style.zIndex))
+    // Focus lands in the episode behind, as Tab would bring it.
+    act(() => ep.focus())
+    expect(ep).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: `Lecture: ${LOGS_TITLE}` })).toBeNull()
+    expect(within(course).getByRole('link', { name: 'Lecture, 1.1' })).toHaveFocus()
+  })
 })
 
 describe('beside the other windows', () => {

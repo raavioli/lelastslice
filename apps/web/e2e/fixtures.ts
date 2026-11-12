@@ -67,32 +67,51 @@ export const PROVIDERS = [
   { id: 'apple', enabled: false },
 ]
 
+/**
+ * The answers every page gets from the API unless a test says otherwise. A test that opens a second page of
+ * its own (another tab) calls this on it, since routes belong to one page.
+ */
+export async function stubApi(page: Page) {
+  // The header asks who is signed in on every page; unless a test says otherwise nobody is,
+  // and the real API never gets asked.
+  await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: { error: 'signed_out' } }))
+  // A signed in learner's progress syncs on every page; the server has nothing to say unless a test says otherwise.
+  await page.route('**/api/sync/**', (route) => {
+    let body: { expectUser?: string } = {}
+    try {
+      body = JSON.parse(route.request().postData() ?? '{}')
+    } catch {
+      // A body that is not JSON just gets the default answer.
+    }
+    return route.fulfill({ json: { userId: body.expectUser, applied: 0, skipped: 0, lastSeq: 0, changes: [], more: false } })
+  })
+  // The live campus ('/' and every window address) asks for the catalogue; serve the sample campus unless a test says otherwise.
+  await page.route('**/api/catalogue', (route) => route.fulfill({ json: campusCatalogue }))
+  // Each sample course's roadmap is its published seasons, as the server answers for a course with no roadmap.json.
+  await page.route('**/api/courses/*/roadmap', (route) => {
+    const slug = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!)
+    const c = campusCatalogue.schools.flatMap((s) => s.courses).find((x) => x.slug === slug)
+    return route.fulfill(c ? { json: roadmapOf(c) } : { status: 404, json: { error: 'roadmap' } })
+  })
+  await page.route('**/api/auth/providers', (route) => route.fulfill({ json: PROVIDERS }))
+}
+
+/** Collects a page's console errors and uncaught page errors into `errors`; a test that opens a second page of its own calls this on it too. */
+export function watchErrors(page: Page, errors: string[]) {
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return
+    // A signed out visitor gets 401 from /api/me by design; the browser logs every 4xx.
+    if (m.text().includes('status of 401') && m.location().url.endsWith('/api/me')) return
+    errors.push(m.text())
+  })
+  page.on('pageerror', (e) => errors.push(String(e)))
+}
+
 // Every test runs against the server the config started, and fails on any
 // console error or uncaught page error.
 export const test = base.extend<{ errors: string[] }>({
   page: async ({ page }, use) => {
-    // The header asks who is signed in on every page; unless a test says otherwise nobody is,
-    // and the real API never gets asked.
-    await page.route('**/api/me', (route) => route.fulfill({ status: 401, json: { error: 'signed_out' } }))
-    // A signed in learner's progress syncs on every page; the server has nothing to say unless a test says otherwise.
-    await page.route('**/api/sync/**', (route) => {
-      let body: { expectUser?: string } = {}
-      try {
-        body = JSON.parse(route.request().postData() ?? '{}')
-      } catch {
-        // A body that is not JSON just gets the default answer.
-      }
-      return route.fulfill({ json: { userId: body.expectUser, applied: 0, skipped: 0, lastSeq: 0, changes: [], more: false } })
-    })
-    // The live campus ('/' and every window address) asks for the catalogue; serve the sample campus unless a test says otherwise.
-    await page.route('**/api/catalogue', (route) => route.fulfill({ json: campusCatalogue }))
-    // Each sample course's roadmap is its published seasons, as the server answers for a course with no roadmap.json.
-    await page.route('**/api/courses/*/roadmap', (route) => {
-      const slug = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!)
-      const c = campusCatalogue.schools.flatMap((s) => s.courses).find((x) => x.slug === slug)
-      return route.fulfill(c ? { json: roadmapOf(c) } : { status: 404, json: { error: 'roadmap' } })
-    })
-    await page.route('**/api/auth/providers', (route) => route.fulfill({ json: PROVIDERS }))
+    await stubApi(page)
     await use(page)
   },
   baseURL: async ({}, use) => {
@@ -102,13 +121,7 @@ export const test = base.extend<{ errors: string[] }>({
   },
   errors: async ({ page }, use) => {
     const errors: string[] = []
-    page.on('console', (m) => {
-      if (m.type() !== 'error') return
-      // A signed out visitor gets 401 from /api/me by design; the browser logs every 4xx.
-      if (m.text().includes('status of 401') && m.location().url.endsWith('/api/me')) return
-      errors.push(m.text())
-    })
-    page.on('pageerror', (e) => errors.push(String(e)))
+    watchErrors(page, errors)
     await use(errors)
     expect(errors, 'console and page errors').toEqual([])
   },
