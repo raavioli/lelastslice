@@ -12,7 +12,9 @@ mod common;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
 
 use axum::body::Body;
 use axum::extract::State;
@@ -24,10 +26,11 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use common::{Client, Harness, ORIGIN, test_config};
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation};
 use lelastslice_server::auth::{AppleConfig, AuthConfig, OidcConfig};
-use lelastslice_server::entities::{app_user, auth_identity};
+use lelastslice_server::entities::{app_user, auth_challenge, auth_identity, session};
 use rsa::pkcs1::EncodeRsaPrivateKey as _;
 use rsa::traits::PublicKeyParts as _;
-use sea_orm::{EntityTrait as _, PaginatorTrait as _};
+use sea_orm::sea_query::Expr;
+use sea_orm::{ColumnTrait as _, EntityTrait as _, PaginatorTrait as _, QueryFilter as _};
 use serde_json::{Value, json};
 
 const GOOGLE_CLIENT: &str = "google-client-id";
@@ -90,29 +93,76 @@ struct Grant {
     person: Person,
 }
 
-#[derive(Default)]
 struct IdpState {
     issuer: String,
     grants: Mutex<HashMap<String, Grant>>,
     token_requests: Mutex<Vec<HashMap<String, String>>>,
     discovery_requests: Mutex<u32>,
+    /// Discovery answers 500 while this is set.
+    discovery_fails: AtomicBool,
+    /// Discovery waits for a permit from `gate` while this is set.
+    discovery_gated: AtomicBool,
+    gate: tokio::sync::Semaphore,
+}
+
+impl Idp {
+    fn discovery_count(&self) -> u32 {
+        *self.0.discovery_requests.lock().unwrap()
+    }
+
+    fn fail_discovery(&self, on: bool) {
+        self.0.discovery_fails.store(on, Ordering::SeqCst);
+    }
+
+    fn gate_discovery(&self) {
+        self.0.discovery_gated.store(true, Ordering::SeqCst);
+    }
+
+    fn release_discovery(&self) {
+        self.0.discovery_gated.store(false, Ordering::SeqCst);
+        self.0.gate.add_permits(1000);
+    }
+
+    /// Wait (up to 3 s) until discovery has been asked for `n` times.
+    async fn wait_for_discovery_count(&self, n: u32) {
+        for _ in 0..300 {
+            if self.discovery_count() >= n {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        assert!(
+            self.discovery_count() >= n,
+            "discovery was asked {} times, not {n}",
+            self.discovery_count()
+        );
+    }
 }
 
 #[derive(Clone)]
 struct Idp(Arc<IdpState>);
 
-async fn discovery(State(idp): State<Idp>) -> Json<Value> {
+async fn discovery(State(idp): State<Idp>) -> (StatusCode, Json<Value>) {
     *idp.0.discovery_requests.lock().unwrap() += 1;
+    if idp.0.discovery_gated.load(Ordering::SeqCst) {
+        idp.0.gate.acquire().await.unwrap().forget();
+    }
+    if idp.0.discovery_fails.load(Ordering::SeqCst) {
+        return (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({})));
+    }
     let i = &idp.0.issuer;
-    Json(json!({
-        "issuer": i,
-        "authorization_endpoint": format!("{i}/authorize"),
-        "token_endpoint": format!("{i}/token"),
-        "jwks_uri": format!("{i}/jwks"),
-        "response_types_supported": ["code"],
-        "subject_types_supported": ["public"],
-        "id_token_signing_alg_values_supported": ["RS256"],
-    }))
+    (
+        StatusCode::OK,
+        Json(json!({
+            "issuer": i,
+            "authorization_endpoint": format!("{i}/authorize"),
+            "token_endpoint": format!("{i}/token"),
+            "jwks_uri": format!("{i}/jwks"),
+            "response_types_supported": ["code"],
+            "subject_types_supported": ["public"],
+            "id_token_signing_alg_values_supported": ["RS256"],
+        })),
+    )
 }
 
 async fn jwks() -> Json<Value> {
@@ -187,7 +237,12 @@ async fn start_idp() -> Idp {
     let addr: SocketAddr = listener.local_addr().unwrap();
     let idp = Idp(Arc::new(IdpState {
         issuer: format!("http://{addr}"),
-        ..Default::default()
+        grants: Mutex::default(),
+        token_requests: Mutex::default(),
+        discovery_requests: Mutex::default(),
+        discovery_fails: AtomicBool::new(false),
+        discovery_gated: AtomicBool::new(false),
+        gate: tokio::sync::Semaphore::new(0),
     }));
     let router = Router::new()
         .route("/.well-known/openid-configuration", get(discovery))
@@ -218,6 +273,17 @@ fn config_for(idp: &Idp) -> AuthConfig {
 async fn setup() -> (Harness, Idp) {
     let idp = start_idp().await;
     let h = Harness::with_config(config_for(&idp)).await;
+    (h, idp)
+}
+
+/// Like [`setup`], with the metadata cache lifetimes shortened so a test can
+/// outlive them.
+async fn setup_with_cache(ttl: Duration, max_stale: Duration) -> (Harness, Idp) {
+    let idp = start_idp().await;
+    let mut c = config_for(&idp);
+    c.metadata_ttl = ttl;
+    c.metadata_max_stale = max_stale;
+    let h = Harness::with_config(c).await;
     (h, idp)
 }
 
@@ -266,19 +332,70 @@ async fn google_callback(c: &mut Client, code: &str, state: &str) -> common::Res
     .await
 }
 
-/// Apple's callback: a cross site form POST, with Apple's Origin and no
-/// CSRF header.
+/// Apple's callback as a real browser sends it: a cross site form POST, with
+/// Apple's Origin and no CSRF header. The browser withholds every SameSite=Lax
+/// cookie (the session, the CSRF cookie) from it and sends only the
+/// SameSite=None `lls_oauth`, so that is all this sends. Cookies the answer
+/// sets or clears are applied to the client's full jar.
 async fn apple_callback(c: &mut Client, code: &str, state: &str) -> common::Resp {
-    c.send(
-        Request::builder()
-            .method(Method::POST)
-            .uri("/api/auth/oauth/apple/callback")
-            .header("content-type", "application/x-www-form-urlencoded")
-            .header("origin", "https://appleid.apple.com")
-            .body(Body::from(format!("code={code}&state={state}")))
-            .unwrap(),
-    )
-    .await
+    let full = std::mem::take(&mut c.cookies);
+    c.cookies = full
+        .iter()
+        .filter(|(k, _)| k.as_str() == "lls_oauth")
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    let r = c
+        .send(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/auth/oauth/apple/callback")
+                .header("content-type", "application/x-www-form-urlencoded")
+                .header("origin", "https://appleid.apple.com")
+                .body(Body::from(format!("code={code}&state={state}")))
+                .unwrap(),
+        )
+        .await;
+    let mut merged = full;
+    for v in r.headers.get_all("set-cookie") {
+        let name = v.to_str().unwrap().split('=').next().unwrap().to_owned();
+        match c.cookies.get(&name) {
+            Some(value) => merged.insert(name, value.clone()),
+            None => merged.remove(&name),
+        };
+    }
+    c.cookies = merged;
+    r
+}
+
+/// The whole Apple sign in after the provider approved: the cross site
+/// callback, then the browser follows its 303 with the full jar. Returns the
+/// answer of the second hop.
+async fn apple_sign_in(c: &mut Client, code: &str, state: &str) -> common::Resp {
+    let r = apple_callback(c, code, state).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    let to = r.location().to_owned();
+    c.get(&to).await
+}
+
+const FINISH: &str = "/api/auth/oauth/apple/finish";
+
+async fn sessions(h: &Harness) -> u64 {
+    session::Entity::find().count(&h.db.conn).await.unwrap()
+}
+
+async fn finish_challenges(h: &Harness) -> u64 {
+    auth_challenge::Entity::find()
+        .filter(auth_challenge::Column::Kind.eq("oauth_apple_finish"))
+        .count(&h.db.conn)
+        .await
+        .unwrap()
+}
+
+/// A browser holding only the session cookie `token`.
+fn holding(h: &Harness, token: &str) -> Client {
+    let mut c = h.client();
+    c.cookies.insert("lls_session".into(), token.into());
+    c
 }
 
 fn refused(r: &common::Resp) {
@@ -593,7 +710,7 @@ async fn apple_signs_in_by_form_post_with_a_signed_client_secret() {
     let mut p = person("001234.abcd", "x7@privaterelay.appleid.com");
     p.email_verified = json!("true");
     let code = approve(&idp, &req, p);
-    let r = apple_callback(&mut c, &code, &req["state"]).await;
+    let r = apple_sign_in(&mut c, &code, &req["state"]).await;
     assert_eq!(
         r.status,
         StatusCode::SEE_OTHER,
@@ -685,8 +802,8 @@ async fn oauth_start_is_limited_per_client_and_bounds_challenge_rows() {
             },
             is_rate_refusal,
             burst,
-            std::time::Duration::from_secs(3600) / burst,
-            std::time::Duration::ZERO,
+            Duration::from_secs(3600) / burst,
+            Duration::ZERO,
         )
         .await;
     assert_eq!(refused.status, StatusCode::SEE_OTHER);
@@ -801,4 +918,355 @@ async fn an_over_limit_oauth_start_fetches_no_provider_metadata() {
         before,
         "a refused start fetched metadata"
     );
+}
+
+// ---------------------------------------------------------------------------
+// LLS-5.9: Apple's callback is a cross site POST, so the browser withholds the
+// SameSite=Lax session cookie from it and the old session would survive.
+// The callback therefore hands over to a same site GET that carries it.
+
+/// Sign `email` in by magic link, then through Apple, as one browser.
+async fn apple_flow_after_magic_link(h: &Harness, idp: &Idp, email: &str) -> (Client, String) {
+    let mut c = h.signed_in(email).await;
+    let old = c.cookie("lls_session").unwrap();
+    let req = begin(&mut c, idp, "apple").await;
+    let mut p = person("001234.abcd", email);
+    p.email_verified = json!("true");
+    let code = approve(idp, &req, p);
+    let r = apple_callback(&mut c, &code, &req["state"]).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert_eq!(r.location(), FINISH);
+    (c, old)
+}
+
+#[tokio::test]
+async fn apple_callback_deletes_the_old_session_row() {
+    let (h, idp) = setup().await;
+    let (mut c, old) = apple_flow_after_magic_link(&h, &idp, "grace@example.com").await;
+    // The cross site POST starts no session: the hop does.
+    assert_eq!(sessions(&h).await, 1, "the callback itself made a session");
+    let r = c.get(FINISH).await;
+    assert_eq!(r.status, StatusCode::SEE_OTHER);
+    assert_eq!(r.location(), "/registrar");
+    assert_eq!(sessions(&h).await, 1, "the old session row survived");
+    let new = c.cookie("lls_session").unwrap();
+    assert_ne!(new, old);
+    assert_eq!(
+        holding(&h, &old).get("/api/me").await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(
+        holding(&h, &new).get("/api/me").await.status,
+        StatusCode::OK
+    );
+    assert!(c.cookie("lls_oauth").is_none(), "the finish cookie stayed");
+}
+
+#[tokio::test]
+async fn the_apple_callback_hands_over_with_a_lax_httponly_cookie_and_no_token_in_the_url() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "a@example.com"));
+    let r = apple_callback(&mut c, &code, &req["state"]).await;
+    assert_eq!(r.location(), FINISH);
+    let token = c.cookie("lls_oauth").unwrap();
+    assert!(!r.location().contains(&token));
+    assert!(r.set_cookie("lls_session").is_none());
+    let set = r.set_cookie("lls_oauth").unwrap();
+    for attr in [
+        "HttpOnly",
+        "Secure",
+        "SameSite=Lax",
+        "Path=/api/auth/oauth",
+        "Max-Age=60",
+    ] {
+        assert!(set.contains(attr), "{set}");
+    }
+    assert!(!set.contains("SameSite=None"), "{set}");
+    assert_eq!(finish_challenges(&h).await, 1);
+}
+
+#[tokio::test]
+async fn the_apple_hop_works_only_in_the_browser_that_posted() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "a@example.com"));
+    let r = apple_callback(&mut c, &code, &req["state"]).await;
+    // A victim's browser sent to the constant URL has no finish cookie.
+    let mut other = h.client();
+    refused(&other.get(r.location()).await);
+    assert!(other.cookie("lls_session").is_none());
+    assert_eq!(sessions(&h).await, 0);
+    // The real one still can.
+    assert_eq!(c.get(FINISH).await.location(), "/registrar");
+    assert_eq!(sessions(&h).await, 1);
+}
+
+#[tokio::test]
+async fn the_apple_finish_token_works_once() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "a@example.com"));
+    apple_callback(&mut c, &code, &req["state"]).await;
+    let token = c.cookie("lls_oauth").unwrap();
+    assert_eq!(c.get(FINISH).await.location(), "/registrar");
+    let mut replay = h.client();
+    replay.cookies.insert("lls_oauth".into(), token);
+    refused(&replay.get(FINISH).await);
+    assert!(replay.cookie("lls_session").is_none());
+    assert_eq!(sessions(&h).await, 1);
+}
+
+#[tokio::test]
+async fn an_expired_apple_finish_token_is_refused() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "a@example.com"));
+    apple_callback(&mut c, &code, &req["state"]).await;
+    auth_challenge::Entity::update_many()
+        .col_expr(
+            auth_challenge::Column::ExpiresAt,
+            Expr::value(chrono::Utc::now() - chrono::Duration::seconds(1)),
+        )
+        .filter(auth_challenge::Column::Kind.eq("oauth_apple_finish"))
+        .exec(&h.db.conn)
+        .await
+        .unwrap();
+    refused(&c.get(FINISH).await);
+    assert!(c.cookie("lls_session").is_none());
+    assert_eq!(sessions(&h).await, 0);
+}
+
+#[tokio::test]
+async fn the_apple_finish_token_lives_about_a_minute() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "a@example.com"));
+    apple_callback(&mut c, &code, &req["state"]).await;
+    let row = auth_challenge::Entity::find()
+        .filter(auth_challenge::Column::Kind.eq("oauth_apple_finish"))
+        .one(&h.db.conn)
+        .await
+        .unwrap()
+        .unwrap();
+    let left = row.expires_at - chrono::Utc::now();
+    assert!(
+        left > chrono::Duration::seconds(50) && left <= chrono::Duration::seconds(60),
+        "{left}"
+    );
+}
+
+#[tokio::test]
+async fn a_user_deleted_during_the_apple_hop_is_refused() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "a@example.com"));
+    apple_callback(&mut c, &code, &req["state"]).await;
+    app_user::Entity::update_many()
+        .col_expr(app_user::Column::DeletedAt, Expr::current_timestamp())
+        .exec(&h.db.conn)
+        .await
+        .unwrap();
+    refused(&c.get(FINISH).await);
+    assert!(c.cookie("lls_session").is_none());
+    assert_eq!(sessions(&h).await, 0);
+}
+
+#[tokio::test]
+async fn an_ordinary_apple_flow_cookie_cannot_finish() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    begin(&mut c, &idp, "apple").await;
+    refused(&c.get(FINISH).await);
+    assert!(c.cookie("lls_session").is_none());
+    assert_eq!(sessions(&h).await, 0);
+}
+
+#[tokio::test]
+async fn the_apple_finish_without_a_cookie_is_refused() {
+    let (h, _idp) = setup().await;
+    refused(&h.client().get(FINISH).await);
+}
+
+#[tokio::test]
+async fn an_apple_callback_with_a_wrong_state_makes_no_session_and_no_finish_challenge() {
+    let (h, idp) = setup().await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "a@example.com"));
+    refused(&apple_callback(&mut c, &code, "forged-state-value").await);
+    assert_eq!(sessions(&h).await, 0);
+    assert_eq!(finish_challenges(&h).await, 0);
+    refused(&c.get(FINISH).await);
+}
+
+#[tokio::test]
+async fn google_still_rotates_the_session_in_one_step() {
+    let (h, idp) = setup().await;
+    let mut c = h.signed_in("grace@example.com").await;
+    let old = c.cookie("lls_session").unwrap();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-123", "grace@example.com"));
+    let r = google_callback(&mut c, &code, &req["state"]).await;
+    assert_eq!(r.location(), "/registrar");
+    assert_eq!(sessions(&h).await, 1);
+    assert_eq!(
+        holding(&h, &old).get("/api/me").await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(c.get("/api/me").await.status, StatusCode::OK);
+    assert_eq!(finish_challenges(&h).await, 0);
+}
+
+// ---------------------------------------------------------------------------
+// LLS-5.9: provider metadata is served stale while one background fetch
+// refreshes it.
+
+const SHORT_TTL: Duration = Duration::from_millis(200);
+const A_DAY: Duration = Duration::from_secs(24 * 3600);
+
+/// Let the cache's `SHORT_TTL` run out.
+async fn outlive_ttl() {
+    tokio::time::sleep(SHORT_TTL + Duration::from_millis(150)).await;
+}
+
+#[tokio::test]
+async fn start_serves_stale_metadata_when_discovery_fails_after_the_ttl() {
+    let (h, idp) = setup_with_cache(SHORT_TTL, A_DAY).await;
+    let mut c = h.client();
+    begin(&mut c, &idp, "google").await;
+    assert_eq!(idp.discovery_count(), 1);
+    outlive_ttl().await;
+    idp.fail_discovery(true);
+    // begin asserts the redirect to the provider.
+    begin(&mut c, &idp, "google").await;
+    // The refresh was attempted, and one attempt only: more starts, over a
+    // while, still serve stale and ask the provider nothing more.
+    idp.wait_for_discovery_count(2).await;
+    for _ in 0..30 {
+        begin(&mut c, &idp, "google").await;
+        assert_eq!(idp.discovery_count(), 2);
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+}
+
+#[tokio::test]
+async fn concurrent_starts_do_not_queue_behind_one_discovery() {
+    let (h, idp) = setup_with_cache(SHORT_TTL, A_DAY).await;
+    let mut c = h.client();
+    begin(&mut c, &idp, "google").await;
+    outlive_ttl().await;
+    idp.gate_discovery();
+    let mut tasks = tokio::task::JoinSet::new();
+    for i in 0..8 {
+        let mut client = h.client_from(&format!("203.0.113.{}", 10 + i));
+        let idp = idp.clone();
+        tasks.spawn(async move { begin(&mut client, &idp, "google").await });
+    }
+    // The gate stays shut until all 8 starts have answered, so a start queued
+    // behind the refresh can never answer. The test passes by the starts
+    // finishing, not by their speed; this bound only turns a queued start
+    // into a failure instead of a hang, and is far above any loaded run.
+    let all_answered = tokio::time::timeout(Duration::from_secs(60), async {
+        let mut served = 0;
+        while let Some(done) = tasks.join_next().await {
+            done.unwrap();
+            served += 1;
+        }
+        served
+    })
+    .await;
+    // The refresh is still gated at the provider, and its request is already
+    // on the way: wait for it to arrive rather than assume it has.
+    idp.wait_for_discovery_count(2).await;
+    let count = idp.discovery_count();
+    idp.release_discovery();
+    assert_eq!(
+        all_answered.ok(),
+        Some(8),
+        "some starts queued behind the discovery"
+    );
+    assert_eq!(count, 2, "one refresh, not one per caller");
+}
+
+#[tokio::test]
+async fn a_cold_cache_with_failing_discovery_refuses() {
+    let (h, idp) = setup_with_cache(SHORT_TTL, A_DAY).await;
+    idp.fail_discovery(true);
+    let mut c = h.client();
+    c.ensure_csrf().await;
+    refused(&c.get("/api/auth/oauth/google/start").await);
+}
+
+#[tokio::test]
+async fn concurrent_starts_on_a_cold_cache_share_one_fetch() {
+    let (h, idp) = setup_with_cache(SHORT_TTL, A_DAY).await;
+    idp.gate_discovery();
+    let mut tasks = tokio::task::JoinSet::new();
+    for i in 0..8 {
+        let mut client = h.client_from(&format!("203.0.113.{}", 10 + i));
+        let idp = idp.clone();
+        tasks.spawn(async move { begin(&mut client, &idp, "google").await });
+    }
+    idp.wait_for_discovery_count(1).await;
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    let count = idp.discovery_count();
+    idp.release_discovery();
+    while let Some(done) = tasks.join_next().await {
+        done.unwrap();
+    }
+    assert_eq!(count, 1, "each caller fetched on its own");
+    assert_eq!(idp.discovery_count(), 1);
+}
+
+#[tokio::test]
+async fn stale_metadata_past_the_hard_maximum_is_refused() {
+    let (h, idp) = setup_with_cache(Duration::from_millis(100), Duration::from_millis(400)).await;
+    let mut c = h.client();
+    begin(&mut c, &idp, "google").await;
+    tokio::time::sleep(Duration::from_millis(600)).await;
+    idp.fail_discovery(true);
+    refused(&c.get("/api/auth/oauth/google/start").await);
+}
+
+#[tokio::test]
+async fn a_failed_refresh_backs_off_before_the_next_attempt() {
+    let (h, idp) = setup_with_cache(SHORT_TTL, A_DAY).await;
+    let mut c = h.client();
+    begin(&mut c, &idp, "google").await;
+    outlive_ttl().await;
+    idp.fail_discovery(true);
+    begin(&mut c, &idp, "google").await;
+    idp.wait_for_discovery_count(2).await;
+    // Ask again, over and over, for a full second. If the failed refresh is
+    // still running, these starts find it in flight and start nothing; once
+    // it is over, only the back off stops the next one, and a refresh that
+    // started would reach the provider within milliseconds. So a missing
+    // back off shows as a third request, whenever the first one finished. The
+    // exact "finished, then idle" state is pinned by the unit test
+    // `a_failed_refresh_backs_off_and_starts_nothing_more`.
+    for _ in 0..100 {
+        begin(&mut c, &idp, "google").await;
+        assert_eq!(idp.discovery_count(), 2, "retried inside the back off");
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+}
+
+#[tokio::test]
+async fn a_callback_completes_from_stale_metadata_while_discovery_fails() {
+    let (h, idp) = setup_with_cache(SHORT_TTL, A_DAY).await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-123", "grace@example.com"));
+    outlive_ttl().await;
+    idp.fail_discovery(true);
+    let r = google_callback(&mut c, &code, &req["state"]).await;
+    assert_eq!(r.location(), "/registrar");
+    assert_eq!(c.get("/api/me").await.json()["email"], "grace@example.com");
 }
