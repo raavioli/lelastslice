@@ -1,11 +1,11 @@
 ---
 id: LLS-5.9
 title: 'OAuth: rotate the old session on Apple sign in, serve stale metadata'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-11 05:00'
-updated_date: '2026-11-11 17:47'
+updated_date: '2026-11-12 05:44'
 labels:
   - security
   - server
@@ -25,8 +25,8 @@ Triage s3, s8. Files server/src/auth/oauth.rs, server/src/auth/session.rs. An Ap
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A test with an existing session completes an Apple callback and finds the old session row deleted
-- [ ] #2 With discovery failing after the TTL, start still redirects from stale metadata and concurrent callers do not queue behind one discovery
+- [x] #1 A test with an existing session completes an Apple callback and finds the old session row deleted
+- [x] #2 With discovery failing after the TTL, start still redirects from stale metadata and concurrent callers do not queue behind one discovery
 <!-- AC:END -->
 
 ## Definition of Done
@@ -40,3 +40,9 @@ Triage s3, s8. Files server/src/auth/oauth.rs, server/src/auth/session.rs. An Ap
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Landed in PR #87 (2026-11-12). Apple callback hands over to GET /api/auth/oauth/apple/finish (a top level navigation that carries the Lax session cookie); discovery cached per provider, served stale with one background refresh, 60 s back off, 24 h maximum (founder choice); five Opus security reviews. Not yet exercised with a real Apple sign in: needs Apple settings. Follow up: LLS-42.
+<!-- SECTION:NOTES:END -->
