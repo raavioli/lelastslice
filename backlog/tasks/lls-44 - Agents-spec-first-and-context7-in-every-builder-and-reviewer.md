@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-12 06:11'
-updated_date: '2026-11-12 06:21'
+updated_date: '2026-11-12 06:31'
 labels:
   - tooling
   - agents
@@ -36,3 +36,9 @@ Founder ruling 2026-11-12. The project agents (.claude/agents: lls-implementer, 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Scope, 2026-11-12 (session 92616494): the founder asked for the rules in every builder and reviewer agent in .claude/agents. lane-verifier is not in this repo; it is the user level file ~/.claude/agents/lane-verifier.md, which a repo guard cannot see, so it is out of this ticket. The guard covers every .claude/agents/*.md in the repo, default deny, with lls-test-runner exempt (it runs tests and neither builds nor reviews).
+<!-- SECTION:NOTES:END -->
