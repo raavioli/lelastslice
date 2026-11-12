@@ -1,0 +1,45 @@
+---
+id: LLS-45
+title: 'Campus: pizza shaped islands on water, with shores, small boats and eco buses'
+status: In Progress
+assignee:
+  - '@claude'
+created_date: '2026-11-12 11:55'
+updated_date: '2026-11-12 11:56'
+labels:
+  - ui
+  - campus
+  - web
+dependencies:
+  - LLS-44
+priority: high
+ordinal: 59000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Founder request 2026-11-12 (session 92616494): the campus is too basic (a pale grid field of about a thousand small trees, flat red roofed buildings, plain paths; no water, nothing moving). Rebuild it as schools on pizza shaped islands in water, with shores, small boats on the water and eco buses on the roads, from reusable iso pieces, with richer styling. Style reference: an illustrated university campus map the founder shared (waterfront, varied buildings, named roads, a legend); used for feel only, never copied. Built by Fable through lls-ui-builder with the lls-iso-canvas and frontend-design skills. Absorbs LLS-23 (founder ruling 2026-11-12): the islands on water replace the tree field, and the LLS-23 first render node ceiling is a test this ticket must pass. Fable shows the founder a still mockup before any build.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A still mockup of the new campus is shown to the founder and approved before any component is built
+- [ ] #2 Each school stands on a pizza shaped island in water, with a shore; small boats on the water and eco buses on the roads
+- [ ] #3 Islands, shores, boats and buses are reusable iso pieces with their own tests, following the lls-iso-canvas depth, pick and randomness rules
+- [ ] #4 The first render SVG node count is measured before and after and stays under a ceiling set from the measurement, guarded by a test (LLS-23)
+- [ ] #5 Motion respects reduced motion; every clickable place stays keyboard reachable with an accessible name
+- [ ] #6 Before and after screenshots with the lls-iso-canvas shot.sh are attached to the PR
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [ ] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
+- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [ ] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
+- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+<!-- DOD:END -->
