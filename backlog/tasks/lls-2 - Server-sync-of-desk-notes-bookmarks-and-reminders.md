@@ -1,9 +1,11 @@
 ---
 id: LLS-2
 title: 'Server sync of desk notes, bookmarks and reminders'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-10 05:10'
+updated_date: '2026-11-12 06:21'
 labels:
   - web
   - server

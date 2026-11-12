@@ -2,7 +2,7 @@
 id: decision-9
 title: Where the AI Engineering pilot takes its course outline from
 date: '2026-11-12 05:44'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -26,10 +26,22 @@ three episodes the pilot covers.
 
 ## Decision
 
-Open. To be asked at the start of the next session, before the pilot lane
-starts.
+Decided by the founder on 2026-11-12, by AskUserQuestion, in the session
+that asked it.
+
+1. Source: option (b). The outline is written by hand for the three pilot
+   episodes only, from courses/ai-engineering/docs/show-guide.md and
+   primary sources. Neither the ai-engineering-course README nor
+   `parse-course.mjs` was found anywhere under the founder's ~/dev on
+   2026-11-12, so option (a) was not available that day.
+2. Episodes: one each from Module 0 (The Grand Opening, the six golden
+   words), Module 2 (The Salt Shaker Crisis, gradient descent and
+   backpropagation) and Module 3 (Slicing the Dough, tokenization and
+   attention).
 
 ## Consequences
 
-The pilot lane (Fable story, Opus maths and facts) waits on this; the other
-three lanes do not.
+The pilot lane can start. It tests the format across vocabulary, maths and
+architecture, at the cost of a continuous story: the three episodes do not
+run in sequence. The full 20 season, 185 episode outline stays missing; if
+the README arrives later, the hand outline is reconciled against it.

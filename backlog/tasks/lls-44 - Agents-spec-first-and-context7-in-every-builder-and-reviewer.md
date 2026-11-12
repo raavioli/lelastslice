@@ -1,9 +1,11 @@
 ---
 id: LLS-44
 title: 'Agents: spec first and context7 in every builder and reviewer'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-12 06:11'
+updated_date: '2026-11-12 06:21'
 labels:
   - tooling
   - agents

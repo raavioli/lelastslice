@@ -1,10 +1,11 @@
 ---
 id: LLS-43
 title: 'Windows: Escape can close a window the learner cannot see'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-11 20:14'
-updated_date: '2026-11-11 20:40'
+updated_date: '2026-11-12 06:21'
 labels:
   - web
   - accessibility
