@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-12 11:55'
-updated_date: '2026-11-12 11:56'
+updated_date: '2026-11-12 12:03'
 labels:
   - ui
   - campus
@@ -43,3 +43,9 @@ Founder request 2026-11-12 (session 92616494): the campus is too basic (a pale g
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder ruling 2026-11-12 (session 92616494): stock isometric pizzeria art (a Shutterstock search the founder shared) is a STYLE REFERENCE ONLY. Fable draws original pieces in our own iso system and brand kit; no stock image is licensed, fetched, traced or committed.
+<!-- SECTION:NOTES:END -->
