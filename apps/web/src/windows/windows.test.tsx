@@ -135,6 +135,55 @@ describe('a window', () => {
     expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
     expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
     expect(where()).toBe('/notes')
+    // The window that is now in front takes focus.
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('Escape acts on the window that holds focus when it is not the front one: it leaves a field there, then closes that window, not the other', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    const reg = await dialog('Registration')
+    // Focus lands in the window behind and does not bring it forward, nor move the address.
+    const box = within(notes).getByLabelText('New note')
+    act(() => box.focus())
+    expect(box).toHaveFocus()
+    expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
+    expect(where()).toBe('/registrar')
+    const user = userEvent.setup()
+    await user.keyboard('{Escape}')
+    expect(screen.getAllByRole('dialog')).toHaveLength(2)
+    expect(notes).toHaveFocus()
+    expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+    expect(where()).toBe('/registrar')
+    // Focus is not dropped on the page: it lands on the front window, which a screen reader then names.
+    expect(reg).toHaveFocus()
+  })
+
+  it('Escape with focus in no window closes the front one', async () => {
+    boot('/notes')
+    await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    await dialog('Registration')
+    act(() => (document.activeElement as HTMLElement).blur())
+    expect(document.activeElement).toBe(document.body)
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
+  })
+
+  it('Escape from a session length choice closes the Meditation Room at once: a radio button holds no text to keep', async () => {
+    boot('/place/meditation')
+    const w = await dialog('Meditation Room')
+    const radio = within(w).getAllByRole('radio')[0]!
+    act(() => radio.focus())
+    expect(radio).toHaveFocus()
+    const user = userEvent.setup()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
   })
@@ -185,6 +234,30 @@ describe('a window', () => {
     expect(parseFloat(w.style.width)).toBe(w0 + 16)
     await user.keyboard('{ArrowRight}') // without Alt: nothing moves
     expect(posOf(w)).toEqual([x0 + 16, y0 + 16])
+  })
+
+  it('Alt+arrow moves the window from a session length choice: a radio button has no text for the arrow to move through', async () => {
+    boot('/place/meditation')
+    const w = await dialog('Meditation Room')
+    const radio = within(w).getAllByRole('radio')[0]!
+    act(() => radio.focus())
+    expect(radio).toHaveFocus()
+    const [x0, y0] = posOf(w)
+    const user = userEvent.setup()
+    await user.keyboard('{Alt>}{ArrowRight}{ArrowDown}{/Alt}')
+    expect(posOf(w)).toEqual([x0 + 16, y0 + 16])
+  })
+
+  it('Alt+arrow in the New note box is left to the box: the window stays where it is', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const box = await within(w).findByLabelText('New note')
+    act(() => box.focus())
+    const [x0, y0] = posOf(w)
+    const user = userEvent.setup()
+    await user.keyboard('{Alt>}{ArrowRight}{ArrowDown}{/Alt}')
+    expect(posOf(w)).toEqual([x0, y0])
+    expect(box).toHaveFocus()
   })
 
   it('cycles windows with F6', async () => {

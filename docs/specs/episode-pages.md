@@ -67,10 +67,27 @@ keeps each:
    bookmark it, share it, open it in a new tab, and go back and forward
    between the parts and the campus.
 4. Keys. The window manager's keys are Alt with the arrows (move), Alt and
-   Shift with the arrows (resize), F6 (switch) and Escape (close the front
-   window; while a desk folder tooltip shows, the first Escape only
-   dismisses it, see "The desk folder tooltip"). The deck takes Space,
-   Enter and the arrows only while the card has focus and only with no
+   Shift with the arrows (resize), F6 (switch) and Escape. Escape closes the
+   window that holds focus, or the front window when focus is in no window.
+   From a field in a window, the first Escape only moves focus to that window
+   and keeps what was typed; the next one closes that window. A field is
+   somewhere to type or a list to pick from: a textarea, a select, text
+   edited in place, or an input other than a radio button, a checkbox, a
+   button (button, submit, reset, image), a range, a colour, a file or a
+   hidden input, so Escape from any of those closes the window at once.
+   Escape pressed while text is being composed (an input method) is left to
+   the keyboard. While a desk folder tooltip shows, the first Escape only
+   dismisses it, see "The desk folder tooltip". A press of the pointer on a
+   window brings it to the front, and so do F6, the tray of minimised
+   windows and the tab bar on a phone. Focus that arrives by Tab, by a
+   script, or handed back to an opener does not, so focus handed back to a
+   window behind adds no step to history; Escape still acts on the window
+   that holds focus. When a window closes, focus is handed back to what
+   opened it if that is still on the page; a window that then comes to the
+   front takes focus into itself, and when the opener is gone, focus goes
+   to the front window. With no window left in front and the opener gone,
+   focus stays on the page. The deck takes
+   Space, Enter and the arrows only while the card has focus and only with no
    modifier, so the two never meet: Alt with an arrow on the card moves the
    window and leaves the card where it is.
 
@@ -287,7 +304,10 @@ campus tells a learner what an episode teaches before they open it.
   raised it, and when its folder leaves the desk (its bookmark taken
   off). It is kept inside the stage and wraps long lessons.
 - Escape dismisses it first, without moving focus and without closing a
-  window; the next Escape closes the front window as usual (WCAG 1.4.13).
+  window (WCAG 1.4.13). The next Escape does what Escape does with no
+  tooltip, see "Keys" under "Windows over the campus": from a field it only
+  leaves the field, otherwise it closes the window that holds focus, or the
+  front window when focus is in no window.
 
 ## Look and access
 

@@ -1,12 +1,13 @@
 // The layer the windows float in, over the campus: the windows themselves,
 // the tray of minimised ones, the phone tab bar, and the keys that work
-// across windows (Escape closes the front one, F6 switches).
+// across windows (Escape leaves a field, then closes the window focus is in; F6 switches).
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../design'
 import { placeById } from '../iso/placeSpecs'
 import { PARTS } from '../progress/parts'
 import { CourseWindow } from './CourseWindow'
 import { findCourse } from './courses'
+import { isField } from './field'
 import { EpisodeWindow } from './EpisodeWindow'
 import { NotesWindow } from './NotesWindow'
 import { PlaceWindow } from './PlaceWindow'
@@ -15,6 +16,13 @@ import { TITLES, WIN_IDS, type WinId } from './store'
 import { Window, TAB_H } from './Window'
 import { useWindows } from './WindowsProvider'
 import './windows.css'
+
+/** The open window an element sits in, and which one it is. */
+function windowOf(el: EventTarget | null): { id: WinId; node: HTMLElement } | null {
+  const node = el instanceof HTMLElement ? el.closest<HTMLElement>('.win[data-win]') : null
+  const id = node?.dataset.win as WinId | undefined
+  return node && id && WIN_IDS.includes(id) ? { id, node } : null
+}
 
 export function WindowHost() {
   const w = useWindows()
@@ -39,10 +47,17 @@ export function WindowHost() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const cur = wRef.current
-      const front = cur.frontNow()
-      if (e.key === 'Escape' && !e.defaultPrevented && front) {
+      if (e.key === 'Escape') {
+        // Already spent (a desk folder tooltip took it), or cancelling text still being composed: not ours.
+        if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return
+        // Escape acts on the window focus is in; with focus in no window, on the front one.
+        const held = windowOf(e.target)
+        const id = held?.id ?? cur.frontNow()
+        if (!id) return
         e.preventDefault()
-        cur.close(front)
+        // From a field, the first Escape only leaves the field: focus goes to its window, and what was typed stays.
+        if (held && isField(e.target as Element)) held.node.focus({ preventScroll: true })
+        else cur.close(id)
       } else if (e.key === 'F6' && cur.openCount() > 1) {
         e.preventDefault()
         cur.cycle(e.shiftKey ? -1 : 1)

@@ -2,6 +2,7 @@
 // to minimise, maximise and close it, and grips on its edges and corners.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button, Paper } from '../design'
+import { isField } from './field'
 import { moveRect, resizeRect, type Edge, type Rect } from './geometry'
 import { useWindows } from './WindowsProvider'
 import { TITLES, type WinId } from './store'
@@ -24,13 +25,16 @@ export function Window({ id, title, describedBy, children }: { id: WinId; title?
   const drag = useRef<Drag | null>(null)
   const [live, setLive] = useState<Rect | null>(null)
 
-  // What had focus before the window opened gets it back when the window closes.
+  // What had focus before the window opened gets it back when the window closes. With no opener left to take
+  // it (a window opened by its address, say), focus goes to the front window and is never dropped on the page:
+  // a window closed from behind changes nothing for the front one, so the effect below would not run.
   const opener = useRef<Element | null | undefined>(undefined)
   if (opener.current === undefined) opener.current = document.activeElement
   useEffect(
     () => () => {
       const o = opener.current as HTMLElement | null
       if (o && o !== document.body && o.isConnected && document.activeElement === document.body) o.focus({ preventScroll: true })
+      if (document.activeElement === document.body) document.querySelector<HTMLElement>('.win.win-front:not([hidden])')?.focus({ preventScroll: true })
     },
     [],
   )
@@ -73,12 +77,11 @@ export function Window({ id, title, describedBy, children }: { id: WinId; title?
   }
   const handlers = (kind: Drag['kind']) => ({ onPointerDown: begin(kind), onPointerMove: track, onPointerUp: end, onPointerCancel: end })
 
-  // Alt+arrows move the window, Alt+Shift+arrows resize it (text fields keep their own Alt+arrow).
+  // Alt+arrows move the window, Alt+Shift+arrows resize it (a field keeps its own Alt+arrow; a choice or a button has none).
   const onKeyDown = (e: KeyboardEvent) => {
     const a = ARROWS[e.key]
     if (!e.altKey || !a || fixed || !win.rect) return
-    const t = e.target as HTMLElement
-    if (t.matches('input, textarea, select, [contenteditable]')) return
+    if (isField(e.target as Element)) return
     e.preventDefault()
     const [dx, dy] = [a[0] * KEY_STEP, a[1] * KEY_STEP]
     w.setRect(id, e.shiftKey ? { ...win.rect, w: win.rect.w + dx, h: win.rect.h + dy } : { ...win.rect, x: win.rect.x + dx, y: win.rect.y + dy })
@@ -97,6 +100,7 @@ export function Window({ id, title, describedBy, children }: { id: WinId; title?
       hidden={hidden}
       className={`win win-${id}${isFront ? ' win-front' : ''}${fixed ? ' win-fixed' : ''}`}
       style={{ transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`, width: `${rect.w}px`, height: `${rect.h}px`, zIndex: 10 + Math.max(0, z) }}
+      data-win={id}
       onPointerDownCapture={() => w.focus(id)}
       onKeyDown={onKeyDown}
     >
@@ -120,7 +124,7 @@ export function Window({ id, title, describedBy, children }: { id: WinId; title?
           </div>
         </div>
         <p id={hint} className="sr-only">
-          Alt with the arrow keys moves this window. Alt and Shift with the arrow keys resizes it. F6 switches between windows. Escape closes the front window; while a desk folder tooltip shows, the first Escape only dismisses it.
+          Alt with the arrow keys moves this window. Alt and Shift with the arrow keys resizes it. F6 switches between windows. Escape closes the window you are in. In a box or a list, the first Escape leaves it and keeps your text; the next one closes the window. While a desk folder tooltip shows, the first Escape only dismisses it.
         </p>
         <div className="win-body">{children}</div>
       </Paper>

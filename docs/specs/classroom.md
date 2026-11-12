@@ -64,13 +64,43 @@ desk.
   Until one arrives, or when it fails or is not shaped like a roadmap, the
   course shows its published seasons.
 - Bookmarks: a bookmark is a web address or a folder, `{ id, episode,
-  part }` with part `handout` or `deck`, in the same notes store as before
-  (`lls.notes.v1`, this device only). Old web bookmarks load unchanged.
+  part }` with part `handout` or `deck`, in the notes store (this device
+  only). The store keeps its data under `lls.notes.v2`. The older
+  `lls.notes.v1` blob is read and merged in on every read and never
+  written, so an older build still running in another tab cannot lose
+  anything. Old web bookmarks load unchanged.
   The Notes window, the Roadmap window and the desk share one copy, so a
-  change in one shows in the others at once; when another tab saves, the
-  copy is read again, so a change here does not write over that one. A
-  bookmark whose episode the course no longer lists stays in Notes, so it
-  can be taken off.
+  change in one shows in the others at once. Every write, and every
+  storage event from another tab, first reads storage and merges it into
+  the copy, so a change here does not write over that one. The merge is per
+  item, last writer wins by `updatedAt`. A deletion leaves a tombstone,
+  `{ id, kind, deletedAt }` with kind `note`, `bookmark` or `reminder`,
+  which deletes only an item of its own kind with that id. Tombstones are
+  pruned after 30 days, except one whose id the legacy v1 blob still
+  holds, since that blob is merged forever and the item would otherwise
+  come back.
+  A key this build does not know, at the top of the `lls.notes.v2` blob
+  or on a course in it, is carried through every save unchanged, and so is
+  an unknown field on a note, a bookmark or a reminder, so a later build
+  that keeps format 2 and adds a field (an owner, a server cursor) loses
+  nothing to a tab still on this one. The stored value is taken, since
+  this build never writes such a key and what is stored is the later
+  build's last word. A tombstone is the exception: it is rebuilt as
+  `{ id, kind, deletedAt }`, so a new tombstone field needs a version
+  bump, as does a change in the meaning of an existing field. A corrupt
+  blob is replaced whole and carries nothing into the fresh one.
+  A `lls.notes.v2` blob that is corrupt is copied once to
+  `lls.notes.v2.unreadable` (an existing copy stays) and then replaced, so
+  saving resumes. A blob of a newer format is never written over and is not
+  copied: the notes then live in memory for that visit. A bookmark whose
+  episode the course no longer lists stays in Notes, so it can be taken
+  off. The cap of eight folders is checked on the merged copy after
+  storage is read again, so a second tab is refused at eight. Only two
+  saves that really overlap, which browsers do not rule out across tabs,
+  can end at nine. The desk then drops folders whose episode the course no
+  longer lists and draws the first eight of the rest by `updatedAt`, ties
+  by id, the same eight in every tab; any further folder is listed in
+  Notes and not drawn.
 
 ## Next
 
