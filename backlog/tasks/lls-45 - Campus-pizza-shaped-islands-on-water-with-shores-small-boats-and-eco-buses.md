@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-12 11:55'
-updated_date: '2026-11-12 12:40'
+updated_date: '2026-11-12 12:56'
 labels:
   - ui
   - campus
@@ -30,6 +30,8 @@ Founder request 2026-11-12 (session 92616494): the campus is too basic (a pale g
 - [ ] #4 The first render SVG node count is measured before and after and stays under a ceiling set from the measurement, guarded by a test (LLS-23)
 - [ ] #5 Motion respects reduced motion; every clickable place stays keyboard reachable with an accessible name
 - [ ] #6 Before and after screenshots with the lls-iso-canvas shot.sh are attached to the PR
+- [ ] #7 Adding a school or a course is a data change only (courses/campus.json): no new drawing code; a test adds a school to the fixture and sees its island, bridge and road appear
+- [ ] #8 The slot order (which empty plot the next school takes) is one replaceable rule, ring by ring outward from the plaza by default, with its own unit test
 <!-- AC:END -->
 
 ## Definition of Done
@@ -52,4 +54,6 @@ Founder ruling 2026-11-12 (session 92616494): stock isometric pizzeria art (a Sh
 Mockup approved 2026-11-12 (session 92616494): direction A, a whole pie per school. Each school on its own round pizza island; a hub island with the plaza, registrar, library, coffee shop, pizza center, hang out and bus stop; the sports island with stadium and pool; meditation room on a small islet; straight causeways with eco buses; open sea with sailboats, rowing boats and a ferry. Element count measured by Fable in the browser: current live campus 3743, direction A 683 (with every use expanded). Stills: /tmp/lls-mockups/direction-A.png, pieces.png, generator gen.mjs; the lane copies the approved still into the spec in the same PR. Fable noted the build must add colour tokens (sea, deep sea, lawn, leaf highlight, glass), paint islands as ground sheets, use depthSort, widen roads for buses, and a new island layout rule beside the place column and row in courses/campus.json.
 
 Design revised and re-approved 2026-11-12 (session 92616494): A3 replaces A. Founder asks: crooked islands and roads, like a game isometric map (A2), then jagged and curvy roads (A3). A3 = crooked tile coastlines with the golden crust ring, roads of 102 short straight segments in curves, S bends and kinks, curved stone bridges and a kinked wooden one, buses at 8 headings, lighthouse, docks, fishing boats, buoys. Element count measured by Fable: current live 3743, A3 771. Stills and generator: /tmp/lls-mockups/direction-A3.png, gen-a3.mjs, pieces-A2.png (pieces sheet shows A2 grid roads). Build notes from Fable: per segment depth boxes for bridge rails, mitred segment joins, buses on diagonal headings, islands as ground sheets with a tile lookup for picking.
+
+Design A4 approved 2026-11-12 (session 92616494), replacing A3 (founder: winding roads do not make sense as the campus grows; bridges stay straight; use the camera zoom and let roads extend on a bigger canvas). A4 = A2 crooked tile islands on a lattice of island slots every 64 world units, two straight trunk roads through the plaza running on to empty new school plots and off the canvas, straight bridges, a ring of wooden bridges, three zoom levels from the existing camera (frameCam, frameIn, flight; pan clamp and campus frame must include the future slots; course labels and door details drop out below about 5 px per unit through a zoom band on the scene container). Founder emphasis: easy to expand and change, build reusable pieces. Element counts measured by Fable: current live 3743, A4 far 949, near 1010; island 8, stone bridge span 4, wooden span 6, bus 10. Stills and generator: /tmp/lls-mockups/direction-A4-far.png, -mid.png, -near.png, gen-a4.mjs.
 <!-- SECTION:NOTES:END -->
