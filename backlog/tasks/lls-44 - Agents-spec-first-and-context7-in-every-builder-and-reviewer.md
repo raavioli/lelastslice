@@ -1,11 +1,11 @@
 ---
 id: LLS-44
 title: 'Agents: spec first and context7 in every builder and reviewer'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-12 06:11'
-updated_date: '2026-11-12 06:31'
+updated_date: '2026-11-12 18:57'
 labels:
   - tooling
   - agents
@@ -22,7 +22,7 @@ Founder ruling 2026-11-12. The project agents (.claude/agents: lls-implementer, 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each listed agent definition carries both rules, and a test or guard script checks that every agent definition names context7 and the spec step (negative control: remove one, see it fail)
+- [x] #1 Each listed agent definition carries both rules, and a test or guard script checks that every agent definition names context7 and the spec step (negative control: remove one, see it fail)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -42,3 +42,9 @@ Founder ruling 2026-11-12. The project agents (.claude/agents: lls-implementer, 
 <!-- SECTION:NOTES:BEGIN -->
 Scope, 2026-11-12 (session 92616494): the founder asked for the rules in every builder and reviewer agent in .claude/agents. lane-verifier is not in this repo; it is the user level file ~/.claude/agents/lane-verifier.md, which a repo guard cannot see, so it is out of this ticket. The guard covers every .claude/agents/*.md in the repo, default deny, with lls-test-runner exempt (it runs tests and neither builds nor reviews).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #92, landed as 0d00eb6 on 2026-11-13. Four builder and reviewer agents carry Spec first and Library facts (context7) rules; tools grant mcp__context7__*; lls-ticket SKILL.md puts spec sections in the plan and context7 answers in the brief; .github/scripts/agent-rules.sh (251 test cases) enforces both in ci.yml tooling and ci-local. 15 Opus review passes; 81 of 83 mutants killed.
+<!-- SECTION:FINAL_SUMMARY:END -->
