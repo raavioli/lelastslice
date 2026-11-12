@@ -1,11 +1,11 @@
 ---
 id: LLS-5.12
 title: 'Campus: cancel a flight on unmount, cap the perf arrays'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-11 05:01'
-updated_date: '2026-11-11 19:46'
+updated_date: '2026-11-12 05:44'
 labels:
   - web
 dependencies: []
@@ -23,8 +23,8 @@ Triage w8, w9. File apps/web/src/iso/IsoCampus.tsx. Leaving the campus mid fligh
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Unmounting IsoCampus during a flight to a target with a visit gives no onVisit call afterwards
-- [ ] #2 After many flights, buildMs and frames hold no more than a fixed cap
+- [x] #1 Unmounting IsoCampus during a flight to a target with a visit gives no onVisit call afterwards
+- [x] #2 After many flights, buildMs and frames hold no more than a fixed cap
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +38,9 @@ Triage w8, w9. File apps/web/src/iso/IsoCampus.tsx. Leaving the campus mid fligh
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Landed in PR #89 (2026-11-12). Unmount cancels the flight; Back or Forward mid flight to a visit target stops it without opening the page (founder rule), links and window keys do not; the three window.__iso arrays keep 100 samples; four Opus reviews.
+<!-- SECTION:NOTES:END -->

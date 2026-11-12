@@ -1,11 +1,11 @@
 ---
 id: LLS-5.5
 title: 'Web: notes and window state across tabs, and storage that throws'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-10 05:10'
-updated_date: '2026-11-11 17:47'
+updated_date: '2026-11-12 05:44'
 labels:
   - web
 dependencies: []
@@ -23,8 +23,8 @@ Pass 1 findings. (1) apps/web/src/windows/NotesWindow.tsx reads localStorage onc
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A failing test reproduces each finding before its fix
-- [ ] #2 A note added in one tab survives an add in another tab
+- [x] #1 A failing test reproduces each finding before its fix
+- [x] #2 A note added in one tab survives an add in another tab
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +38,9 @@ Pass 1 findings. (1) apps/web/src/windows/NotesWindow.tsx reads localStorage onc
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Landed in PR #88 (2026-11-12). Notes, bookmarks and reminders in format v2 under lls.notes.v2 with one pure merge (founder: built for LLS-2); safeLocalStorage; Escape leaves a field first (founder choice), acts on the window holding focus; six Opus reviews. Follow ups: LLS-43 (a covered window can hold focus), LLS-41.
+<!-- SECTION:NOTES:END -->
