@@ -1,10 +1,11 @@
 ---
 id: LLS-5.12
 title: 'Campus: cancel a flight on unmount, cap the perf arrays'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-11 05:01'
-updated_date: '2026-11-11 06:54'
+updated_date: '2026-11-11 19:46'
 labels:
   - web
 dependencies: []
