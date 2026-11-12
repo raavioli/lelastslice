@@ -5,10 +5,29 @@
 //! random token in the `HttpOnly` `lls_oauth` cookie and redirects to the
 //! provider. /callback takes that record (once), checks the returned state
 //! against it, exchanges the code with the verifier, and checks the ID
-//! token's signature, issuer, audience, expiry and nonce. Apple answers with
-//! a cross site form POST, so its cookie is SameSite=None (with Secure).
+//! token's signature, issuer, audience, expiry and nonce. Google's callback
+//! is a top level GET and starts the session itself.
+//!
+//! Apple answers with a cross site form POST, so its flow cookie is
+//! SameSite=None (with Secure). For the same reason the browser withholds
+//! the SameSite=Lax `lls_session` cookie from that POST, so the callback
+//! cannot rotate the old session. It stores a one minute
+//! `oauth_apple_finish` challenge naming the user, swaps the `lls_oauth`
+//! cookie for its token (plain Lax), and 303s to the constant
+//! /api/auth/oauth/apple/finish. That redirected GET is a top level
+//! navigation, which carries SameSite=Lax cookies, so it brings
+//! `lls_session`; it takes the challenge once and starts the session, which
+//! deletes the old row. Making `lls_session` SameSite=Strict would break this
+//! rotation, because Strict cookies are withheld after a cross site
+//! navigation. No token is in the URL, so a link cannot sign a victim in as
+//! someone else.
+//!
+//! Provider metadata (discovery document and signing keys) is cached and
+//! served stale while one background fetch refreshes it; see
+//! `MetadataCache`.
 
 use std::collections::HashMap;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration as StdDuration, Instant};
 
 use axum::Form;
@@ -25,7 +44,8 @@ use openidconnect::{
     PkceCodeChallenge, PkceCodeVerifier, RedirectUrl, Scope, TokenResponse as _, reqwest,
 };
 use serde::{Deserialize, Serialize};
-use tokio::sync::Mutex;
+use tokio::sync::watch;
+use uuid::Uuid;
 
 use super::{
     AppleConfig, AuthState, CSRF_COOKIE, ConfigError, OAUTH_COOKIE, OidcConfig, challenge, error,
@@ -33,8 +53,24 @@ use super::{
 };
 
 const FLOW_MINUTES: i64 = 10;
-/// Provider metadata and signing keys are fetched again after this long.
-const METADATA_TTL: StdDuration = StdDuration::from_secs(3600);
+
+/// How long provider metadata is fresh, and how long it may be served stale.
+#[derive(Clone, Copy)]
+pub(crate) struct CacheTimes {
+    pub ttl: StdDuration,
+    pub max_stale: StdDuration,
+}
+
+/// The longest one discovery fetch may take.
+const FETCH_TIMEOUT: StdDuration = StdDuration::from_secs(10);
+/// After a failed refresh, the next attempt waits this long.
+const REFRESH_BACKOFF: StdDuration = StdDuration::from_secs(60);
+/// The challenge kind that carries a verified Apple sign in over the
+/// redirect hop.
+const APPLE_FINISH_KIND: &str = "oauth_apple_finish";
+/// How long the hop may take; it is a single redirect.
+const APPLE_FINISH_SECONDS: i64 = 60;
+const APPLE_FINISH_PATH: &str = "/api/auth/oauth/apple/finish";
 
 pub(crate) fn http_client() -> Result<reqwest::Client, reqwest::Error> {
     reqwest::Client::builder()
@@ -42,6 +78,183 @@ pub(crate) fn http_client() -> Result<reqwest::Client, reqwest::Error> {
         .redirect(reqwest::redirect::Policy::none())
         .timeout(StdDuration::from_secs(10))
         .build()
+}
+
+type FetchResult = Result<CoreProviderMetadata, String>;
+
+#[derive(Default)]
+struct CacheState {
+    /// The last good copy and when it was fetched.
+    entry: Option<(Instant, CoreProviderMetadata)>,
+    /// No refresh is started before this, after a failed one.
+    retry_after: Option<Instant>,
+    /// The fetch in flight, if any; its answer arrives on the channel.
+    in_flight: Option<watch::Receiver<Option<FetchResult>>>,
+}
+
+/// A provider's discovery document and signing keys, served stale while one
+/// background fetch refreshes them.
+///
+/// Fresh: served. Past the TTL: served at once, and exactly one caller starts
+/// a fetch in its own task (bounded by [`FETCH_TIMEOUT`]) that no caller
+/// waits for while the copy is still within the hard maximum; a failure backs
+/// off [`REFRESH_BACKOFF`]. Never fetched, or older than the hard maximum:
+/// callers share one in flight fetch (including a background refresh still
+/// running) and wait for its answer, and a failure refuses them. The state
+/// lock is held only to read or swap it, never across an await or a spawn.
+struct MetadataCache {
+    name: &'static str,
+    issuer: IssuerUrl,
+    http: reqwest::Client,
+    times: CacheTimes,
+    state: Mutex<CacheState>,
+    /// Test seam: the next fetch panics. Not compiled into production.
+    #[cfg(test)]
+    panic_next_fetch: std::sync::atomic::AtomicBool,
+}
+
+/// Clears `in_flight` if the fetch task unwinds before it reports, so a
+/// panic cannot leave every later caller waiting on a dead channel.
+struct FlightGuard(Option<Arc<MetadataCache>>);
+
+impl Drop for FlightGuard {
+    fn drop(&mut self) {
+        if let Some(cache) = self.0.take() {
+            cache.state().in_flight = None;
+        }
+    }
+}
+
+impl MetadataCache {
+    fn new(
+        name: &'static str,
+        issuer: IssuerUrl,
+        http: reqwest::Client,
+        times: CacheTimes,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            name,
+            issuer,
+            http,
+            times,
+            state: Mutex::new(CacheState::default()),
+            #[cfg(test)]
+            panic_next_fetch: std::sync::atomic::AtomicBool::new(false),
+        })
+    }
+
+    fn state(&self) -> std::sync::MutexGuard<'_, CacheState> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    async fn get(self: &Arc<Self>) -> FetchResult {
+        // Decided and recorded under the lock; any task is spawned only after
+        // the lock is released, because a task dropped on this thread runs
+        // its guard, which takes the same lock.
+        let (mut waiting, launch) = {
+            let mut st = self.state();
+            let now = Instant::now();
+            let usable = st
+                .entry
+                .as_ref()
+                .map(|(at, md)| (now.saturating_duration_since(*at), md))
+                .filter(|(age, _)| *age < self.times.max_stale)
+                .map(|(age, md)| (age, md.clone()));
+            match usable {
+                Some((age, md)) => {
+                    let refresh = age >= self.times.ttl
+                        && st.in_flight.is_none()
+                        && st.retry_after.is_none_or(|t| now >= t);
+                    if refresh {
+                        let (_rx, tx) = self.begin_fetch(&mut st);
+                        drop(st);
+                        self.spawn_fetch(tx);
+                    }
+                    return Ok(md);
+                }
+                None => match st.in_flight.clone() {
+                    Some(rx) => (rx, None),
+                    None => {
+                        let (rx, tx) = self.begin_fetch(&mut st);
+                        (rx, Some(tx))
+                    }
+                },
+            }
+        };
+        if let Some(tx) = launch {
+            self.spawn_fetch(tx);
+        }
+        let answer = waiting
+            .wait_for(Option::is_some)
+            .await
+            .map_err(|_| format!("{} discovery was cancelled", self.name))?
+            .clone();
+        answer.unwrap_or_else(|| Err(format!("{} discovery gave no answer", self.name)))
+    }
+
+    /// Record the one fetch as in flight, under the caller's lock. The
+    /// caller then releases the lock and calls [`Self::spawn_fetch`].
+    fn begin_fetch(
+        &self,
+        st: &mut CacheState,
+    ) -> (
+        watch::Receiver<Option<FetchResult>>,
+        watch::Sender<Option<FetchResult>>,
+    ) {
+        let (tx, rx) = watch::channel(None);
+        st.in_flight = Some(rx.clone());
+        (rx, tx)
+    }
+
+    /// Run the recorded fetch in a task of its own so that no caller's
+    /// cancellation stops it. Must be called WITHOUT the state lock held:
+    /// if tokio drops the task inside `spawn` (no runtime, or one that is
+    /// closing), the guard locks the state on this same thread.
+    fn spawn_fetch(self: &Arc<Self>, tx: watch::Sender<Option<FetchResult>>) {
+        let this = Arc::clone(self);
+        // Built before the spawn and moved in, so that a task dropped before
+        // its first poll still clears `in_flight`.
+        let guard = FlightGuard(Some(Arc::clone(self)));
+        tokio::spawn(async move {
+            let mut guard = guard;
+            #[cfg(test)]
+            assert!(
+                !this
+                    .panic_next_fetch
+                    .swap(false, std::sync::atomic::Ordering::SeqCst),
+                "test: the fetch panics"
+            );
+            let fetched = tokio::time::timeout(
+                FETCH_TIMEOUT,
+                CoreProviderMetadata::discover_async(this.issuer.clone(), &this.http),
+            )
+            .await;
+            let answer = match fetched {
+                Ok(Ok(md)) => Ok(md),
+                Ok(Err(e)) => Err(format!("{} discovery failed: {e}", this.name)),
+                Err(_) => Err(format!("{} discovery timed out", this.name)),
+            };
+            {
+                let mut st = this.state();
+                st.in_flight = None;
+                guard.0 = None;
+                match &answer {
+                    Ok(md) => {
+                        st.entry = Some((Instant::now(), md.clone()));
+                        st.retry_after = None;
+                    }
+                    Err(e) => {
+                        tracing::warn!(error = %e, "provider metadata refresh failed");
+                        if st.entry.is_some() {
+                            st.retry_after = Some(Instant::now() + REFRESH_BACKOFF);
+                        }
+                    }
+                }
+            }
+            // Nobody may be waiting any more; that is fine.
+            tx.send_replace(Some(answer));
+        });
+    }
 }
 
 enum Secret {
@@ -60,29 +273,40 @@ pub(crate) struct Provider {
     client_id: ClientId,
     secret: Secret,
     http: reqwest::Client,
-    metadata: Mutex<Option<(Instant, CoreProviderMetadata)>>,
+    metadata: Arc<MetadataCache>,
 }
 
 impl Provider {
-    pub(crate) fn google(c: OidcConfig, http: reqwest::Client) -> Result<Self, ConfigError> {
+    pub(crate) fn google(
+        c: OidcConfig,
+        http: reqwest::Client,
+        times: CacheTimes,
+    ) -> Result<Self, ConfigError> {
+        let issuer =
+            IssuerUrl::new(c.issuer).map_err(|e| ConfigError(format!("GOOGLE_ISSUER: {e}")))?;
         Ok(Self {
             name: "google",
-            issuer: IssuerUrl::new(c.issuer)
-                .map_err(|e| ConfigError(format!("GOOGLE_ISSUER: {e}")))?,
+            metadata: MetadataCache::new("google", issuer.clone(), http.clone(), times),
+            issuer,
             client_id: ClientId::new(c.client_id),
             secret: Secret::Static(ClientSecret::new(c.client_secret)),
             http,
-            metadata: Mutex::new(None),
         })
     }
 
-    pub(crate) fn apple(c: AppleConfig, http: reqwest::Client) -> Result<Self, ConfigError> {
+    pub(crate) fn apple(
+        c: AppleConfig,
+        http: reqwest::Client,
+        times: CacheTimes,
+    ) -> Result<Self, ConfigError> {
         let key = EncodingKey::from_ec_pem(c.private_key_pem.as_bytes())
             .map_err(|e| ConfigError(format!("APPLE_PRIVATE_KEY is not an EC PEM key: {e}")))?;
+        let issuer =
+            IssuerUrl::new(c.issuer).map_err(|e| ConfigError(format!("APPLE_ISSUER: {e}")))?;
         Ok(Self {
             name: "apple",
-            issuer: IssuerUrl::new(c.issuer)
-                .map_err(|e| ConfigError(format!("APPLE_ISSUER: {e}")))?,
+            metadata: MetadataCache::new("apple", issuer.clone(), http.clone(), times),
+            issuer,
             client_id: ClientId::new(c.client_id),
             secret: Secret::Apple {
                 team_id: c.team_id,
@@ -90,22 +314,11 @@ impl Provider {
                 key,
             },
             http,
-            metadata: Mutex::new(None),
         })
     }
 
     async fn metadata(&self) -> Result<CoreProviderMetadata, String> {
-        let mut cached = self.metadata.lock().await;
-        if let Some((at, md)) = cached.as_ref()
-            && at.elapsed() < METADATA_TTL
-        {
-            return Ok(md.clone());
-        }
-        let md = CoreProviderMetadata::discover_async(self.issuer.clone(), &self.http)
-            .await
-            .map_err(|e| format!("{} discovery failed: {e}", self.name))?;
-        *cached = Some((Instant::now(), md.clone()));
-        Ok(md)
+        self.metadata.get().await
     }
 
     fn client_secret(&self) -> Result<ClientSecret, String> {
@@ -303,8 +516,11 @@ pub(crate) async fn callback_form(
     callback(s, name, jar, params).await
 }
 
-/// GET or POST /api/auth/oauth/{provider}/callback: session and 303 to
-/// /registrar, or 303 to /registrar?error=oauth.
+/// GET or POST /api/auth/oauth/{provider}/callback. Google (GET): session and
+/// 303 to /registrar. Apple (a cross site POST that carries no `lls_session`):
+/// no session here; a one minute finish challenge and 303 to
+/// /api/auth/oauth/apple/finish, which starts it. Any refusal: 303 to
+/// /registrar?error=oauth.
 async fn callback(
     s: AuthState,
     name: String,
@@ -367,11 +583,83 @@ async fn callback(
         Ok(None) => return refused(jar),
         Err(e) => return internal(e),
     }
+    if p.name == "apple" {
+        return apple_hop(&s, jar, user.id).await;
+    }
+    sign_in(&s, jar, user.id).await
+}
+
+/// Clear the flow cookie, start the session (which deletes the one the jar
+/// carries) and 303 to the registrar.
+async fn sign_in(s: &AuthState, jar: CookieJar, user_id: Uuid) -> Response {
     let jar = jar.remove(Cookie::build(OAUTH_COOKIE).path("/api/auth/oauth"));
-    match session::start(&s.db, &s.auth, jar, user.id).await {
+    match session::start(&s.db, &s.auth, jar, user_id).await {
         Ok(jar) => (jar, Redirect::to("/registrar")).into_response(),
         Err(e) => internal(e),
     }
+}
+
+/// Apple's callback is a cross site POST, so the browser withholds the
+/// SameSite=Lax session cookie from it, and starting the session here would
+/// leave the browser's old session row alive. Instead, store a one minute
+/// challenge that names the user, swap the flow cookie for its token as a
+/// plain Lax cookie, and send the browser to a constant URL. That GET is a
+/// top level navigation, which carries SameSite=Lax cookies, so it brings
+/// `lls_session` and starts the session (a Strict session cookie would break
+/// this). The token is
+/// never in the URL: a link carrying it would sign a victim in as the
+/// attacker.
+async fn apple_hop(s: &AuthState, jar: CookieJar, user_id: Uuid) -> Response {
+    let token = match challenge::put(
+        &s.db,
+        APPLE_FINISH_KIND,
+        None,
+        serde_json::json!({ "user_id": user_id }),
+        Duration::seconds(APPLE_FINISH_SECONDS),
+    )
+    .await
+    {
+        Ok(t) => t,
+        Err(e) => return internal(e),
+    };
+    let mut cookie = s.auth.cookie(OAUTH_COOKIE, token);
+    cookie.set_http_only(true);
+    cookie.set_path("/api/auth/oauth");
+    cookie.set_max_age(cookie::time::Duration::seconds(APPLE_FINISH_SECONDS));
+    (jar.add(cookie), Redirect::to(APPLE_FINISH_PATH)).into_response()
+}
+
+#[derive(Deserialize)]
+struct Finish {
+    user_id: Uuid,
+}
+
+/// GET /api/auth/oauth/apple/finish: the top level GET end of Apple's sign in.
+/// Takes the finish challenge the `lls_oauth` cookie names (once), and starts
+/// the session with the jar, which now carries `lls_session`. 303 to
+/// /registrar, or to /registrar?error=oauth when the cookie is missing, the
+/// challenge is missing, expired or of another kind, or the user is gone.
+pub(crate) async fn apple_finish(State(s): State<AuthState>, jar: CookieJar) -> Response {
+    if provider(&s, "apple").is_none() {
+        return error(StatusCode::NOT_FOUND, "provider_disabled");
+    }
+    let Some(token) = jar.get(OAUTH_COOKIE).map(|c| c.value().to_owned()) else {
+        return refused(jar);
+    };
+    let taken = match challenge::take(&s.db, &token, APPLE_FINISH_KIND).await {
+        Ok(Some(c)) => c,
+        Ok(None) => return refused(jar),
+        Err(e) => return internal(e),
+    };
+    let Ok(Finish { user_id }) = serde_json::from_value(taken.state) else {
+        return refused(jar);
+    };
+    match users::active_user(&s.db, user_id).await {
+        Ok(Some(_)) => {}
+        Ok(None) => return refused(jar),
+        Err(e) => return internal(e),
+    }
+    sign_in(&s, jar, user_id).await
 }
 
 /// Exchange the code (with the PKCE verifier) and verify the ID token
@@ -404,4 +692,148 @@ async fn exchange(
         claims.email().map(|e| e.as_str().to_owned()),
         claims.email_verified() == Some(true),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::Ordering;
+
+    use super::*;
+
+    fn cold_cache() -> Arc<MetadataCache> {
+        // Port 1 refuses connections at once, so a real fetch fails fast.
+        let http = http_client().unwrap();
+        MetadataCache::new(
+            "test",
+            IssuerUrl::new("http://127.0.0.1:1".to_owned()).unwrap(),
+            http,
+            CacheTimes {
+                ttl: StdDuration::from_secs(60),
+                max_stale: StdDuration::from_secs(600),
+            },
+        )
+    }
+
+    #[tokio::test]
+    async fn a_panicking_fetch_does_not_wedge_later_callers() {
+        let cache = cold_cache();
+        cache.panic_next_fetch.store(true, Ordering::SeqCst);
+        let first = cache.get().await.unwrap_err();
+        assert!(first.contains("cancelled"), "{first}");
+        let second = cache.get().await.unwrap_err();
+        assert!(
+            second.contains("discovery failed"),
+            "a later caller must fetch again, got: {second}"
+        );
+    }
+
+    /// A cache holding a copy that is past its TTL but not its hard maximum,
+    /// whose refresh will fail (port 1 refuses).
+    fn stale_cache() -> Arc<MetadataCache> {
+        let cache = cold_cache();
+        let md: CoreProviderMetadata = serde_json::from_value(serde_json::json!({
+            "issuer": "http://127.0.0.1:1",
+            "authorization_endpoint": "http://127.0.0.1:1/authorize",
+            "jwks_uri": "http://127.0.0.1:1/jwks",
+            "response_types_supported": ["code"],
+            "subject_types_supported": ["public"],
+            "id_token_signing_alg_values_supported": ["RS256"],
+        }))
+        .unwrap();
+        let old = Instant::now()
+            .checked_sub(StdDuration::from_secs(120))
+            .unwrap();
+        cache.state().entry = Some((old, md));
+        cache
+    }
+
+    #[tokio::test]
+    async fn a_failed_refresh_backs_off_and_starts_nothing_more() {
+        let cache = stale_cache();
+        // Past the TTL: served stale, and one refresh starts and fails.
+        cache.get().await.unwrap();
+        // Wait, by the cache's own state, for that refresh to be over.
+        let mut over = false;
+        for _ in 0..500 {
+            if cache.state().in_flight.is_none() {
+                over = true;
+                break;
+            }
+            tokio::time::sleep(StdDuration::from_millis(10)).await;
+        }
+        assert!(over, "the failed refresh never finished");
+        assert!(cache.state().retry_after.is_some(), "no back off was set");
+        // Still stale, but inside the back off: no new refresh starts.
+        for _ in 0..5 {
+            cache.get().await.unwrap();
+            assert!(
+                cache.state().in_flight.is_none(),
+                "a refresh started inside the back off"
+            );
+        }
+    }
+
+    #[test]
+    fn a_fetch_task_dropped_before_its_first_poll_does_not_wedge_the_cache() {
+        let cache = cold_cache();
+        // A runtime whose task never runs: shut down before its first poll.
+        let doomed = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        {
+            let _entered = doomed.enter();
+            let tx = cache.begin_fetch(&mut cache.state()).1;
+            cache.spawn_fetch(tx);
+        }
+        drop(doomed);
+        let later = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let answer = later
+            .block_on(async { tokio::time::timeout(StdDuration::from_secs(20), cache.get()).await })
+            .expect("a later caller hung");
+        let err = answer.unwrap_err();
+        assert!(
+            err.contains("discovery failed"),
+            "a later caller must start a fresh fetch, got: {err}"
+        );
+    }
+
+    /// Polling `get` once with no runtime on the thread makes `tokio::spawn`
+    /// drop the task (and its guard) and panic. That must not deadlock on
+    /// the state lock, and must leave nothing in flight.
+    fn assert_inline_drop_does_not_deadlock(cache: Arc<MetadataCache>) {
+        use std::future::Future as _;
+        use std::panic::{AssertUnwindSafe, catch_unwind};
+        use std::task::{Context, Waker};
+
+        let (done, finished) = std::sync::mpsc::channel();
+        let worker = Arc::clone(&cache);
+        std::thread::spawn(move || {
+            let mut fut = Box::pin(worker.get());
+            let mut cx = Context::from_waker(Waker::noop());
+            let polled = catch_unwind(AssertUnwindSafe(|| fut.as_mut().poll(&mut cx)));
+            let _ = done.send(polled.is_err());
+        });
+        let panicked = finished
+            .recv_timeout(StdDuration::from_secs(2))
+            .expect("deadlock: the guard locked the state while the spawn held it");
+        assert!(panicked, "spawning with no runtime should have panicked");
+        assert!(
+            cache.state().in_flight.is_none(),
+            "the dropped task left a fetch recorded as in flight"
+        );
+    }
+
+    #[test]
+    fn a_cold_spawn_that_drops_the_task_inline_does_not_deadlock() {
+        assert_inline_drop_does_not_deadlock(cold_cache());
+    }
+
+    #[test]
+    fn a_stale_refresh_spawn_that_drops_the_task_inline_does_not_deadlock() {
+        assert_inline_drop_does_not_deadlock(stale_cache());
+    }
 }

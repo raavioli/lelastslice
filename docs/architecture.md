@@ -135,7 +135,25 @@ under AFFiNE's MIT terms.
 - Sessions live on the server: the HttpOnly `lls_session` cookie holds a
   random 32 byte token and the database holds its SHA-256. A session lasts
   30 days, every sign in replaces the browser's old one, and logout deletes
-  it.
+  it. Apple's callback is a cross site POST, which the browser sends without
+  the SameSite=Lax session cookie, so it cannot replace the old session
+  itself: it stores a one minute single use `oauth_apple_finish` challenge,
+  puts its token in the Lax `lls_oauth` cookie, and redirects to the constant
+  `GET /api/auth/oauth/apple/finish`, a top level GET navigation, which
+  carries SameSite=Lax cookies including the session cookie, and starts the
+  new session. Making `lls_session` SameSite=Strict would break this
+  rotation. The token is never in the URL, so a link cannot log
+  a victim in as someone else.
+- Google and Apple discovery documents and signing keys are cached for an
+  hour and served stale while one background fetch refreshes them (no
+  request waits for it while the copy is under 24 hours old). A failed
+  refresh backs off 60 seconds, but only while a copy under 24 hours is
+  being served. With no copy, or a copy past 24 hours, which is no longer
+  served, there is no back off: every sign in start or callback during an
+  outage waits for one shared fetch, the background refresh if one is still
+  running or else a new one, so at most one fetch per provider runs at a
+  time, each for up to 10 seconds, and sign in is refused only if that
+  fetch fails. Google and Apple each keep their own copy.
 - CSRF: every POST, PUT, PATCH and DELETE needs an `Origin` equal to
   `SITE_ORIGIN` and an `X-CSRF-Token` header equal to the readable
   `lls_csrf` cookie, which any response sets when the browser lacks it. The

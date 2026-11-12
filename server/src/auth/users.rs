@@ -78,6 +78,17 @@ pub(crate) async fn user_by_identity(
     Ok(user.map(|u| (identity, u)))
 }
 
+/// The user, unless they are deleted or unknown.
+pub(crate) async fn active_user(
+    db: &impl ConnectionTrait,
+    id: Uuid,
+) -> Result<Option<app_user::Model>, DbErr> {
+    app_user::Entity::find_by_id(id)
+        .filter(app_user::Column::DeletedAt.is_null())
+        .one(db)
+        .await
+}
+
 /// Record that `user_id` signs in with (`provider`, `subject`), now. An
 /// existing identity of the same user is just marked used; one that belongs
 /// to another user is left alone and reported as None.

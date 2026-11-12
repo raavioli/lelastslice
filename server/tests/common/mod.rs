@@ -180,6 +180,8 @@ pub(crate) fn test_config() -> AuthConfig {
         trusted_proxies: Vec::new(),
         google: None,
         apple: None,
+        metadata_ttl: lelastslice_server::auth::DEFAULT_METADATA_TTL,
+        metadata_max_stale: lelastslice_server::auth::DEFAULT_METADATA_MAX_STALE,
     }
 }
 

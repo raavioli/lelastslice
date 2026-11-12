@@ -2,10 +2,13 @@
 //!
 //! Sign in by email magic link, passkey (`WebAuthn`), Google or Apple
 //! (`OpenID` Connect). Every way ends in `session::start`, which rotates the
-//! server side session. Every state changing request passes the CSRF and
-//! Origin guard in `csrf`. Secrets (link tokens, session tokens, CSRF
-//! tokens, challenge state) are never logged, and only their SHA-256 is
-//! stored.
+//! server side session; Apple's cross site POST callback reaches it through
+//! a top level GET hop (`oauth::apple_finish`), which carries SameSite=Lax
+//! cookies, so that the browser sends the session cookie to be replaced
+//! (SameSite=Strict on that cookie would break this). Every state changing
+//! request passes the CSRF and Origin guard in `csrf`. Secrets (link tokens,
+//! session tokens, CSRF tokens, challenge state) are never logged, and only
+//! their SHA-256 is stored.
 
 mod admin;
 mod challenge;
@@ -140,7 +143,23 @@ pub struct AuthConfig {
     pub google: Option<OidcConfig>,
     /// Sign in with Apple; `None` leaves it off.
     pub apple: Option<AppleConfig>,
+    /// How long a provider's discovery document and signing keys count as
+    /// fresh. Past it, one background fetch refreshes them while sign in
+    /// keeps serving the old copy. Defaults to [`DEFAULT_METADATA_TTL`]; the
+    /// tests shorten it.
+    pub metadata_ttl: std::time::Duration,
+    /// How long an old copy may be served while refreshes keep failing,
+    /// counted from its fetch. Past it the copy is not served: callers wait
+    /// for one shared fresh fetch, and sign in with that provider is refused
+    /// only if it fails. Defaults to [`DEFAULT_METADATA_MAX_STALE`].
+    pub metadata_max_stale: std::time::Duration,
 }
+
+/// The default for [`AuthConfig::metadata_ttl`]: one hour.
+pub const DEFAULT_METADATA_TTL: std::time::Duration = std::time::Duration::from_secs(3600);
+/// The default for [`AuthConfig::metadata_max_stale`]: 24 hours.
+pub const DEFAULT_METADATA_MAX_STALE: std::time::Duration =
+    std::time::Duration::from_secs(24 * 3600);
 
 /// The sign in configuration in the environment is incomplete or invalid;
 /// the message says which.
@@ -226,6 +245,8 @@ impl AuthConfig {
             },
             google,
             apple,
+            metadata_ttl: DEFAULT_METADATA_TTL,
+            metadata_max_stale: DEFAULT_METADATA_MAX_STALE,
         })
     }
 }
@@ -305,13 +326,17 @@ impl Auth {
             .and_then(|b| b.rp_name("Le Last Slice").build())
             .map_err(|e| ConfigError(format!("WebAuthn: {e}")))?;
         let http = oauth::http_client().map_err(|e| ConfigError(format!("HTTP client: {e}")))?;
+        let times = oauth::CacheTimes {
+            ttl: config.metadata_ttl,
+            max_stale: config.metadata_max_stale,
+        };
         let google = config
             .google
-            .map(|c| oauth::Provider::google(c, http.clone()))
+            .map(|c| oauth::Provider::google(c, http.clone(), times))
             .transpose()?;
         let apple = config
             .apple
-            .map(|c| oauth::Provider::apple(c, http.clone()))
+            .map(|c| oauth::Provider::apple(c, http.clone(), times))
             .transpose()?;
         Ok(Self(Arc::new(Inner {
             origin,
@@ -451,6 +476,7 @@ pub fn routes(db: DatabaseConnection, auth: Auth) -> Router {
             "/api/auth/oauth/{provider}/callback",
             get(oauth::callback_query).post(oauth::callback_form),
         )
+        .route("/api/auth/oauth/apple/finish", get(oauth::apple_finish))
         .route("/api/auth/logout", post(session::logout))
         .route("/api/me", get(users::me))
         .with_state(AuthState { db, auth })

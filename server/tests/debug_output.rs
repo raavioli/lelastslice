@@ -40,6 +40,8 @@ fn config(google: Option<OidcConfig>, apple: Option<AppleConfig>) -> AuthConfig 
         trusted_proxies: Vec::new(),
         google,
         apple,
+        metadata_ttl: lelastslice_server::auth::DEFAULT_METADATA_TTL,
+        metadata_max_stale: lelastslice_server::auth::DEFAULT_METADATA_MAX_STALE,
     }
 }
 
