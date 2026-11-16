@@ -50,8 +50,12 @@ export function WindowHost() {
       if (e.key === 'Escape') {
         // Already spent (a desk folder tooltip took it), or cancelling text still being composed: not ours.
         if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return
-        // Escape acts on the window focus is in; with focus in no window, on the front one.
-        const held = windowOf(e.target)
+        // Escape acts on the window focus is in; with focus in no window, on the front one. Focus can for a moment
+        // still be in a window behind: a window is drawn in front one step before focus moves into it, and a key can
+        // land in between. That counts as focus in no window: the covered window is left alone, field or not, and
+        // the window the learner sees is the one that closes.
+        let held = windowOf(e.target)
+        if (held && held.id !== cur.frontNow()) held = null // rule: escape-acts-on-front
         const id = held?.id ?? cur.frontNow()
         if (!id) return
         e.preventDefault()
@@ -89,8 +93,11 @@ export function WindowHost() {
   return (
     <div ref={layer} className="win-layer">
       {open.map((id) => (
-        // A new place gets a fresh window, so Escape returns focus to the building that opened this place, not the first one;
-        // so does a new episode, while another part of the same episode shows in the same window.
+        // A new place gets a fresh window, so the window remembers the building that opened this place, not the first one.
+        // A new episode gets a fresh window too, and remembers the link that opened it; another part of the same episode
+        // shows in the same window. Closing gives focus back to what the window remembers only under the close rule in
+        // Window.tsx: a building when no other window is left in front, a link when its window is the one now in front.
+        // Otherwise focus goes to the window now in front.
         <Window key={windowKey(id)} id={id} title={title(id)} describedBy={id === 'episode' ? 'episode-lesson' : undefined}>
           {id === 'registration' ? <RegistrationWindow /> : id === 'notes' ? <NotesWindow /> : id === 'place' ? <PlaceWindow /> : id === 'episode' ? <EpisodeWindow /> : <CourseWindow />}
         </Window>

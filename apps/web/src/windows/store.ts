@@ -44,6 +44,8 @@ export type Action =
   | { type: 'open'; id: WinId; bounds: Size; course?: string; ta?: boolean; place?: string; episode?: EpisodeAt }
   | { type: 'close'; id: WinId }
   | { type: 'focus'; id: WinId }
+  // Keyboard focus arrived in a window behind: the same change as 'focus', but the address follows by a replace (WindowsProvider).
+  | { type: 'raise'; id: WinId }
   | { type: 'minimise'; id: WinId }
   | { type: 'maximise'; id: WinId }
   | { type: 'rect'; id: WinId; rect: Rect; bounds: Size }
@@ -91,6 +93,7 @@ export function reduce(s: WindowsState, a: Action): WindowsState {
     }
     case 'close':
       return s.wins[a.id].open ? { ...patch(s, a.id, { open: false, minimised: false, maximised: false }), order: s.order.filter((x) => x !== a.id) } : s
+    case 'raise': // rule: raise-reduces-as-focus
     case 'focus':
       return s.wins[a.id].open ? { ...patch(s, a.id, { minimised: false }), order: toFront(s.order, a.id) } : s
     case 'minimise':
