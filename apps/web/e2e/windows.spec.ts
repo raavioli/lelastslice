@@ -15,6 +15,50 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
 const titleBar = async (page: Page, name: string) => (await win(page, name).getByTestId('titlebar').boundingBox())!
 const z = (page: Page, name: string) => win(page, name).evaluate((e) => Number(getComputedStyle(e).zIndex))
 
+// A window can be drawn one task before the step that moves focus into it runs (React runs that step after the
+// paint), and a key can land in between. This makes that gap as long as a test needs it. React's scheduler
+// posts its work through setImmediate where one exists; this one holds back whatever is posted while `inGap` (run in
+// the page) says so, until release() lets it all go. held() is how many pieces of work are waiting.
+// A change React draws from a task of its own (a link to the campus closing a window, not a key) runs that step in
+// the same task, unless the drawing used up the scheduler's 5 ms slice: then the step waits for the next task.
+// `slowDraw` stands in for that slow device: the page's clock jumps 50 ms the first time `inGap` holds, so the
+// slice is spent.
+type Gate = { __held: (() => void)[]; __release: () => void; setImmediate: (cb: () => void) => void }
+async function holdTheGap(page: Page, inGap: () => boolean, slowDraw = false) {
+  await page.addInitScript(`(() => {
+    const inGap = ${inGap.toString()}
+    const channel = new MessageChannel()
+    const queue = []
+    channel.port1.onmessage = () => queue.shift()?.()
+    const post = (cb) => {
+      queue.push(cb)
+      channel.port2.postMessage(null)
+    }
+    let open = false
+    window.__held = []
+    if (${slowDraw}) {
+      const now = performance.now.bind(performance)
+      let skew = 0
+      performance.now = () => {
+        if (!skew && !open && inGap()) skew = 50
+        return now() + skew
+      }
+    }
+    window.setImmediate = (cb) => {
+      if (!open && inGap()) window.__held.push(cb)
+      else post(cb)
+    }
+    window.__release = () => {
+      open = true
+      for (const cb of window.__held.splice(0)) post(cb)
+    }
+  })()`)
+  return {
+    held: () => page.evaluate(() => (window as unknown as Gate).__held.length),
+    release: () => page.evaluate(() => (window as unknown as Gate).__release()),
+  }
+}
+
 test.describe('a 1280x800 window', () => {
   test('opens from a click on a course building, moves by its title bar and resizes from its corner', async ({ page, errors }) => {
     void errors
@@ -140,6 +184,183 @@ test.describe('a 1280x800 window', () => {
     await expect(page).toHaveURL(/\/registrar$/)
   })
 
+  // The window a link opened is drawn, its focus step is held, and F6 lands in the gap. The window the learner
+  // just left must not take focus late, come back to the front and rewrite the address (LLS-43).
+  test('F6 pressed before a newly opened window has taken focus still wins: the address, the front window and focus stay with the window F6 chose', async ({ page, errors }) => {
+    void errors
+    const gap = await holdTheGap(page, () => {
+      const reg = document.querySelector('.win-registration')
+      return !!reg && !reg.contains(document.activeElement)
+    })
+    await page.goto('/notes')
+    await expect(win(page, NOTES)).toBeVisible()
+    // The gap opens only when the campus has nothing left over to draw at once: every roadmap has arrived, the
+    // camera is still, and a key has been pressed since. Moving the window by a key does that here, as it does
+    // in the test above.
+    await page.waitForLoadState('networkidle')
+    await settled(page)
+    await page.keyboard.press('Alt+ArrowRight')
+    await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
+    await expect(win(page, 'Registration')).toBeVisible()
+    // The gap is real: Registration is drawn, its focus step is held, and focus is not in it yet.
+    expect(await gap.held()).toBeGreaterThan(0)
+    expect(await win(page, 'Registration').evaluate((e) => e.contains(document.activeElement))).toBe(false)
+    await page.keyboard.press('F6')
+    await gap.release()
+    await expect(page).toHaveURL(/\/notes$/)
+    await expect(win(page, NOTES)).toBeFocused()
+    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Registration'))
+    // Nothing arrives later to undo it, and Escape closes the window F6 chose.
+    await settled(page)
+    await expect(page).toHaveURL(/\/notes$/)
+    await page.keyboard.press('Escape')
+    await expect(win(page, NOTES)).toHaveCount(0)
+    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(page).toHaveURL(/\/registrar$/)
+  })
+
+  // The same gap, and Escape lands in it. A link in the Roadmap opened the Episode window, which is drawn in front
+  // and covers the Roadmap; its focus step is held, so focus is still on the link underneath. Escape must close the
+  // window the learner sees, the Episode, and not the Roadmap they cannot see (LLS-43).
+  test('Escape pressed before a newly opened window has taken focus closes that window, not the covered one that still holds focus', async ({ page, errors }) => {
+    void errors
+    await serveStandIn(page, 'ai-engineering', 'large-course', 's1-e1')
+    const gap = await holdTheGap(page, () => {
+      const episode = document.querySelector('.win-episode')
+      return !!episode && !episode.contains(document.activeElement)
+    })
+    await page.goto(`/course/${LARGE}`)
+    const course = win(page, COURSE)
+    await expect(course).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    await settled(page)
+    await page.keyboard.press('Alt+ArrowRight')
+    const link = course.getByRole('link', { name: 'Lecture, 1.1' })
+    await link.click()
+    const episode = page.locator('[data-win="episode"]')
+    await expect(episode).toHaveClass(/win-front/)
+    // The gap is real: the Episode window is drawn in front, its focus step is held, and focus is still on the
+    // link in the Roadmap, which the Episode window covers.
+    expect(await gap.held()).toBeGreaterThan(0)
+    await expect(link).toBeFocused()
+    expect(
+      await link.evaluate((a) => {
+        const r = a.getBoundingClientRect()
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest<HTMLElement>('.win')?.dataset.win
+      }),
+    ).toBe('episode')
+    await page.keyboard.press('Escape')
+    await gap.release()
+    await expect(episode).toHaveCount(0)
+    await expect(course).toBeVisible()
+    await expect(course).toHaveClass(/win-front/)
+    await expect(page).toHaveURL(new RegExp(`/course/${LARGE}$`))
+    // Nothing arrives later to undo it.
+    await settled(page)
+    await expect(episode).toHaveCount(0)
+    await expect(course).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/course/${LARGE}$`))
+  })
+
+  // The same gap on the way out. The Campus link in the episode closes the Episode window, the Roadmap is drawn in
+  // front, and the step that hands focus on after a close is held (the drawing was slow, see holdTheGap). F6 lands in
+  // the gap and picks Notes. The late step must follow the window in front by then, not the one that was drawn in
+  // front when the episode went: focus on the Roadmap would bring it forward and rewrite the address (LLS-43).
+  // Back to the campus is not this case: the browser's Back draws and hands focus on in one go, with no gap
+  // (measured 2026-11-15: no task and no microtask runs between the window leaving the page and the focus).
+  test('F6 pressed before a closed window has handed focus on still wins: the address, the front window and focus stay with the window F6 chose', async ({ page, errors }) => {
+    void errors
+    await serveStandIn(page, 'ai-engineering', 'large-course', 's1-e1')
+    const gap = await holdTheGap(
+      page,
+      () => {
+        const seen = window as unknown as { __episode?: boolean }
+        const episode = document.querySelector('.win-episode')
+        if (episode) seen.__episode = true
+        return !!seen.__episode && !episode && document.activeElement === document.body
+      },
+      true,
+    )
+    await page.goto('/notes')
+    const notes = win(page, NOTES)
+    await expect(notes).toBeVisible()
+    await page.goto(`/course/${LARGE}`)
+    const course = win(page, COURSE)
+    await expect(course).toBeVisible()
+    await expect(notes).toBeVisible()
+    await course.getByRole('link', { name: 'Lecture, 1.1' }).click()
+    const episode = page.locator('[data-win="episode"]')
+    await expect(episode).toHaveClass(/win-front/)
+    await expect(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
+    await page.waitForLoadState('networkidle')
+    await settled(page)
+    await page.keyboard.press('Alt+ArrowRight')
+    await episode.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Campus' }).click()
+    // The Episode window is gone and the Roadmap is drawn in front; nothing has taken focus yet.
+    await expect(episode).toHaveCount(0)
+    await expect(course).toHaveClass(/win-front/)
+    expect(await gap.held()).toBeGreaterThan(0)
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
+    await page.keyboard.press('F6')
+    await gap.release()
+    await expect(page).toHaveURL(/\/notes$/)
+    await expect(notes).toBeFocused()
+    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, COURSE))
+    // Nothing arrives later to undo it, and Escape closes the window F6 chose.
+    await settled(page)
+    await expect(page).toHaveURL(/\/notes$/)
+    await page.keyboard.press('Escape')
+    await expect(notes).toHaveCount(0)
+    await expect(course).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/course/${LARGE}$`))
+  })
+
+  // The same gap in the Meditation Room. A session ends from a timer, the end is drawn (the drawing was slow, see
+  // holdTheGap), and the step that moves focus to Start is held. F6 lands in the gap and picks Notes. The room is not
+  // drawn again before the late step runs, so the step must ask which window is in front by then: focus on Start
+  // would bring the room forward again and rewrite the address, and F6 would seem to do nothing (LLS-43).
+  test('F6 pressed just as a Meditation Room session ends still wins: the address, the front window and focus stay with the window F6 chose', async ({ page, errors }) => {
+    void errors
+    await page.clock.install()
+    const gap = await holdTheGap(
+      page,
+      () => {
+        const said = document.querySelector('.win-place .breath-phase')?.textContent ?? ''
+        return said.startsWith('Done') && !document.activeElement?.matches('.win-place [data-role="start"]')
+      },
+      true,
+    )
+    await page.goto('/notes')
+    const notes = win(page, NOTES)
+    await expect(notes).toBeVisible()
+    await page.goto('/place/meditation')
+    const room = win(page, 'Meditation Room')
+    await expect(room).toHaveClass(/win-front/)
+    await expect(notes).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    await room.getByRole('radio', { name: '1 minute' }).check()
+    await room.getByRole('button', { name: 'Start' }).click()
+    await expect(room.getByRole('status')).toHaveText('Breathe in')
+    await page.clock.runFor(61000)
+    // The gap is real: the end of the session is drawn in the room in front, and Start has not taken focus yet.
+    await expect(room.getByRole('status')).toHaveText('Done. Take that calm with you.')
+    await expect(room).toHaveClass(/win-front/)
+    expect(await gap.held()).toBeGreaterThan(0)
+    await expect(room.getByRole('button', { name: 'Start' })).not.toBeFocused()
+    await page.keyboard.press('F6')
+    await gap.release()
+    await expect(page).toHaveURL(/\/notes$/)
+    await expect(notes).toBeFocused()
+    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Meditation Room'))
+    // Nothing arrives later to undo it, and Escape closes the window F6 chose.
+    await page.clock.runFor(1000)
+    await expect(page).toHaveURL(/\/notes$/)
+    await page.keyboard.press('Escape')
+    await expect(notes).toHaveCount(0)
+    await expect(room).toBeVisible()
+    await expect(page).toHaveURL(/\/place\/meditation$/)
+  })
+
   test('Escape while typing a note leaves the box, keeps the words and rings the window; the next Escape closes it', async ({ page, errors }) => {
     void errors
     await page.goto('/notes')
@@ -183,7 +404,7 @@ test.describe('a 1280x800 window', () => {
     await expect(notes).toHaveCount(0)
   })
 
-  test('focus entering the window behind leaves it behind; Escape leaves its box, then closes that window and not the other', async ({ page, errors }) => {
+  test('focus entering the window behind brings it forward without a history entry; Escape leaves its box, then closes that window and not the other', async ({ page, errors }) => {
     void errors
     await page.goto('/notes')
     const notes = win(page, NOTES)
@@ -191,12 +412,16 @@ test.describe('a 1280x800 window', () => {
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
     await expect(win(page, 'Registration')).toBeVisible()
     expect(await z(page, 'Registration')).toBeGreaterThan(await z(page, NOTES))
-    // Focus arrives without a pointer, as Tab would bring it.
+    // Focus arrives without a pointer, as a script would bring it.
+    const steps = await page.evaluate(() => history.length)
     const box = notes.getByLabel('New note')
     await box.focus()
     await expect(box).toBeFocused()
-    expect(await z(page, 'Registration')).toBeGreaterThan(await z(page, NOTES))
-    await expect(page).toHaveURL(/\/registrar$/)
+    await expect(notes).toHaveClass(/win-front/)
+    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Registration'))
+    // The address follows by replacing the entry, so history is no longer than it was.
+    await expect(page).toHaveURL(/\/notes$/)
+    expect((await page.evaluate(() => history.length)) - steps).toBe(0)
     await page.keyboard.press('Escape')
     await expect(notes).toBeFocused()
     await expect(win(page, 'Registration')).toBeVisible()
@@ -208,9 +433,90 @@ test.describe('a 1280x800 window', () => {
     await expect(win(page, 'Registration')).toBeFocused()
   })
 
-  // The episode is opened by a link in the Roadmap window, so focus is handed back to that link when the
-  // episode closes, and the window that comes to the front then takes focus into itself. Neither focus move
-  // may bring a window forward on its own: closing is one step in history.
+  test('Tab into a covered window leaves it fully visible, and Escape then closes the window the learner sees', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    const notes = win(page, NOTES)
+    await expect(notes).toBeVisible()
+    await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
+    const registration = win(page, 'Registration')
+    await expect(registration).toBeVisible()
+    // Registration fills the space, so Notes is wholly covered: its centre shows Registration, and its title is dimmed.
+    await registration.getByRole('button', { name: 'Maximise Registration' }).click()
+    await expect(registration.getByRole('button', { name: 'Restore Registration' })).toBeFocused()
+    const topAtCentre = () =>
+      notes.evaluate((e) => {
+        const r = e.getBoundingClientRect()
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest<HTMLElement>('.win')?.dataset.win
+      })
+    const titleOpacity = () => notes.getByRole('heading', { name: NOTES }).evaluate((e) => getComputedStyle(e).opacity)
+    expect(await topAtCentre()).toBe('registration')
+    expect(await titleOpacity()).toBe('0.65')
+    const steps = await page.evaluate(() => history.length)
+    // The Tab key alone, from Registration on through the page, until focus is inside Notes.
+    const inNotes = () => page.evaluate(() => document.activeElement?.closest<HTMLElement>('.win')?.dataset.win === 'notes')
+    for (let i = 0; i < 60 && !(await inNotes()); i++) await page.keyboard.press('Tab')
+    expect(await inNotes()).toBe(true)
+    await expect(notes).toHaveClass(/win-front/)
+    expect(await topAtCentre()).toBe('notes')
+    expect(await titleOpacity()).toBe('1')
+    // What holds focus is itself the top thing where it is drawn.
+    expect(
+      await page.evaluate(() => {
+        const a = document.activeElement!
+        const r = a.getBoundingClientRect()
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+        return a === top || a.contains(top)
+      }),
+    ).toBe(true)
+    await expect(page).toHaveURL(/\/notes$/)
+    expect((await page.evaluate(() => history.length)) - steps).toBe(0)
+    // Focus is on a button, not in a box, so one Escape closes the window in front: Notes, which the learner sees.
+    await page.keyboard.press('Escape')
+    await expect(notes).toHaveCount(0)
+    await expect(registration).toBeVisible()
+    await expect(registration).toBeFocused()
+    await expect(page).toHaveURL(/\/registrar$/)
+  })
+
+  test('closing a window a building opened, with another window still open, gives focus to the window in front and adds one step to history', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    const notes = win(page, NOTES)
+    await expect(notes).toBeVisible()
+    // The building is on the bare campus, not in a window: opened from the keyboard, as it may sit under Notes.
+    const building = page.getByRole('button', { name: 'Library', exact: true })
+    await building.focus()
+    await page.keyboard.press('Enter')
+    const library = win(page, 'Library')
+    await expect(library).toBeVisible()
+    await expect(library).toHaveClass(/win-front/)
+    await expect(page).toHaveURL(/\/place\/library$/)
+    await settled(page)
+    // Focus must not pass through the building on its way: count every time it lands there.
+    await building.evaluate((b) => {
+      const w = window as unknown as { onBuilding: number }
+      w.onBuilding = 0
+      b.addEventListener('focus', () => w.onBuilding++)
+    })
+    const steps = await page.evaluate(() => history.length)
+    await page.keyboard.press('Escape')
+    await expect(library).toHaveCount(0)
+    await expect(notes).toHaveClass(/win-front/)
+    await expect(notes).toBeFocused()
+    await expect(page).toHaveURL(/\/notes$/)
+    // Let any late focus move and the navigation it would cause happen before counting.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 100)))))
+    expect(await page.evaluate(() => (window as unknown as { onBuilding: number }).onBuilding)).toBe(0)
+    expect((await page.evaluate(() => history.length)) - steps).toBe(1)
+    await expect(notes).toBeFocused()
+  })
+
+  // The episode is opened by a link in the Roadmap window, and Notes covers the Roadmap when the episode closes.
+  // Focus goes to what opened a window only when that sits inside the window now in front (or no window is left),
+  // so here it goes to Notes, the window now in front, and never lands on the covered link. Closing is one step in history. Only the count of focus
+  // on the link tells a broken rule apart here: with close always refocusing its opener, focus lands on the link
+  // once and still ends on Notes, in front at /notes with one push (measured 2026-11-13).
   for (const how of ['Escape', 'the close button'] as const) {
     test(`closing a window with ${how} adds one step to history, and one Back reopens it in front`, async ({ page, errors }) => {
       void errors
@@ -246,22 +552,71 @@ test.describe('a 1280x800 window', () => {
       await expect(episode).toHaveClass(/win-front/)
       await expect(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
       await episode.focus()
+      // The link that opened the episode is still on the page, under Notes. Count every time focus lands on it.
+      const link = course.getByRole('link', { name: 'Lecture, 1.1' })
+      await expect(link).toHaveCount(1)
+      await link.evaluate((a) => {
+        const w = window as unknown as { onLink: number }
+        w.onLink = 0
+        a.addEventListener('focus', () => w.onLink++)
+      })
       const before = await page.evaluate(() => ({ length: history.length, pushed: (window as unknown as { pushed: string[] }).pushed.length }))
       if (how === 'Escape') await page.keyboard.press('Escape')
       else await episode.getByRole('button', { name: /^Close/ }).click()
       await expect(episode).toHaveCount(0)
       await expect(notes).toHaveClass(/win-front/)
+      await expect(notes).toBeFocused()
       await expect(page).toHaveURL(/\/notes$/)
       // Let any late focus move and the navigation it would cause happen before counting.
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 100)))))
       const after = await page.evaluate(() => ({ length: history.length, pushed: (window as unknown as { pushed: string[] }).pushed }))
       expect(after.pushed.slice(before.pushed)).toEqual(['/notes'])
       expect(after.length - before.length).toBe(1)
+      expect(await page.evaluate(() => (window as unknown as { onLink: number }).onLink)).toBe(0)
+      await expect(notes).toBeFocused()
+      await expect(course).not.toHaveClass(/win-front/)
       await page.goBack()
       await expect(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
       await expect(page.locator('[data-win="episode"]')).toHaveClass(/win-front/)
     })
   }
+
+  // The spec's count for the other way to close (docs/specs/episode-pages.md, "Windows over the campus", Keys):
+  // the press on the close button of a window behind brings it forward, a step of its own, and then it closes.
+  test('the close button of a window behind adds two steps to history: one as the press brings it forward, one as it closes', async ({ page, errors }) => {
+    void errors
+    await page.addInitScript(() => {
+      const pushed: string[] = []
+      ;(window as unknown as { pushed: string[] }).pushed = pushed
+      const push = history.pushState.bind(history)
+      history.pushState = (data, unused, url) => {
+        pushed.push(String(url))
+        push(data, unused, url)
+      }
+    })
+    await page.goto('/notes')
+    const notes = win(page, NOTES)
+    await expect(notes).toBeVisible()
+    await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
+    const registration = win(page, 'Registration')
+    await expect(registration).toHaveClass(/win-front/)
+    await expect(page).toHaveURL(/\/registrar$/)
+    // Registration is moved aside, off the close button of Notes.
+    await settled(page)
+    const bar = await titleBar(page, 'Registration')
+    await drag(page, { x: bar.x + 30, y: bar.y + bar.height / 2 }, { x: bar.x + 530, y: bar.y + bar.height / 2 + 300 })
+    await expect(registration).toHaveClass(/win-front/)
+    const before = await page.evaluate(() => ({ length: history.length, pushed: (window as unknown as { pushed: string[] }).pushed.length }))
+    await notes.getByRole('button', { name: `Close ${NOTES}` }).click()
+    await expect(notes).toHaveCount(0)
+    await expect(registration).toHaveClass(/win-front/)
+    await expect(page).toHaveURL(/\/registrar$/)
+    // Let any late focus move and the navigation it would cause happen before counting.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 100)))))
+    const after = await page.evaluate(() => ({ length: history.length, pushed: (window as unknown as { pushed: string[] }).pushed }))
+    expect(after.pushed.slice(before.pushed)).toEqual(['/notes', '/registrar'])
+    expect(after.length - before.length).toBe(2)
+  })
 
   test('Escape from a choice or from text that cannot be edited closes the window at once; text edited in place is left first', async ({ page, errors }) => {
     void errors
