@@ -15,7 +15,10 @@ export function PlaceWindow() {
     return (
       <div className="place-win">
         <p className="breath-intro">{place.blurb}</p>
-        <MeditationWindow held={held} />
+        <MeditationWindow
+          held={held}
+          isBehind={() => w.frontNow() !== 'place'} // rule: meditation-asks-live-front
+        />
       </div>
     )
   }

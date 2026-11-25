@@ -1,9 +1,11 @@
 ---
 id: LLS-27
 title: 'Web: accessibility checks with axe in the Playwright suite'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-11 06:55'
+updated_date: '2026-11-16 14:53'
 labels:
   - web
 dependencies: []

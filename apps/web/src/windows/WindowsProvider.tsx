@@ -1,7 +1,7 @@
 // Holds the window manager's state for the campus: which windows are open and
 // where, kept in step with the address bar and with localStorage.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, type NavigateOptions } from 'react-router'
 import type { Catalogue } from '../catalogue'
 import type { WindowRequest } from '../iso/IsoCampus'
 import { createNotesStore, LEGACY_NOTES_KEY, NOTES_KEY, type NotesStore } from '../notesStore'
@@ -30,6 +30,8 @@ export type WindowsApi = {
   openFromCampus: (r: WindowRequest) => void
   close: (id: WinId) => void
   focus: (id: WinId) => void
+  // Keyboard focus arrived in this window: if it is behind, it comes to the front and the address follows without a new step in history.
+  raiseOnFocus: (id: WinId) => void
   minimise: (id: WinId) => void
   toggleMaximise: (id: WinId) => void
   setRect: (id: WinId, r: Rect) => void
@@ -104,9 +106,11 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   const [state, setState] = useState<WindowsState>(initial.current)
   const ref = useRef(state)
 
-  // Every user action goes through here: new state, then the address follows the frontmost window.
+  // Every user action goes through here: new state, then the address follows the frontmost window. The address
+  // follows by a new step in history, except for a raise by keyboard focus, which replaces the step it is on:
+  // Tab through three windows is not three steps back (docs/specs/episode-pages.md, "Windows over the campus", Keys).
   const act = useCallback(
-    (a: Action, follow = true) => {
+    (a: Action, follow = true, replace = false) => {
       const next = reduce(ref.current, a)
       if (next === ref.current) return
       ref.current = next
@@ -116,7 +120,9 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
         const to = f ? addressOf(f, next) : '/'
         pathRef.current = to // the render that follows may be a moment away
         pending.current.push(to)
-        void navigate(to)
+        let how: NavigateOptions | undefined
+        if (replace) how = { replace: true } // rule: raise-replaces
+        void navigate(to, how)
       }
     },
     [navigate],
@@ -172,6 +178,9 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     close: (id) => act({ type: 'close', id }),
     focus: (id) => {
       if (frontmost(ref.current) !== id) act({ type: 'focus', id })
+    },
+    raiseOnFocus: (id) => {
+      if (frontmost(ref.current) !== id) act({ type: 'raise', id }, true, true)
     },
     minimise: (id) => act({ type: 'minimise', id }),
     toggleMaximise: (id) => act({ type: 'maximise', id }, false),
