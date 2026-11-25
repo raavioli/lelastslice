@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-12 11:55'
-updated_date: '2026-11-12 12:56'
+updated_date: '2026-11-15 10:17'
 labels:
   - ui
   - campus
@@ -32,6 +32,7 @@ Founder request 2026-11-12 (session 92616494): the campus is too basic (a pale g
 - [ ] #6 Before and after screenshots with the lls-iso-canvas shot.sh are attached to the PR
 - [ ] #7 Adding a school or a course is a data change only (courses/campus.json): no new drawing code; a test adds a school to the fixture and sees its island, bridge and road appear
 - [ ] #8 The slot order (which empty plot the next school takes) is one replaceable rule, ring by ring outward from the plaza by default, with its own unit test
+- [ ] #9 The whiteboard, lecture screen and desk folder buttons hold the words painted on them in their accessible names (WCAG 2.5.3 Label in Name, axe rule label-content-name-mismatch); their lines in ALLOWED in apps/web/e2e/axe.ts and their rows under Exclusions in doc-6 are removed in the same change
 <!-- AC:END -->
 
 ## Definition of Done
