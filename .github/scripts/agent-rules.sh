@@ -60,7 +60,7 @@
 # The output. One line per checked agent, "ok   <name>" or "FAIL <name>: <reasons>"; an exempt
 # agent prints nothing. Exit 1 on any failure. Most rules are one line ending "# rule: <name>".
 # Usage: bash .github/scripts/agent-rules.sh [repo root]
-# Test:  bash .github/scripts/agent-rules.test.sh
+# Test: bash .github/scripts/agent-rules.test.sh
 root=${1:-$(cd "$(dirname "$0")/../.." && pwd)}
 dir="$root/.claude/agents"
 # Agents that neither build nor review, one reason each.

@@ -171,7 +171,7 @@ describe('the way in', () => {
     expect(within(course).getByRole('link', { name: 'Lecture, 1.2' })).toHaveFocus()
   })
 
-  it('closed from behind, it still gives focus back to the link that opened it, not to the front window as a whole', async () => {
+  it('after a focus raise, it still gives focus back to the link that opened it, not to the front window as a whole', async () => {
     boot(COURSE)
     const course = await dialog('Roadmap: Essential Maths and Stats')
     const user = userEvent.setup()
@@ -179,12 +179,42 @@ describe('the way in', () => {
     const ep = await dialog(`Lecture: ${LOGS_TITLE}`)
     await user.pointer({ keys: '[MouseLeft]', target: within(course).getByTestId('titlebar') })
     expect(Number(course.style.zIndex)).toBeGreaterThan(Number(ep.style.zIndex))
-    // Focus lands in the episode behind, as Tab would bring it.
+    // Focus lands in the episode behind, as Tab would bring it, and that raises the episode: the link sits in the window behind it.
     act(() => ep.focus())
     expect(ep).toHaveFocus()
+    expect(Number(ep.style.zIndex)).toBeGreaterThan(Number(course.style.zIndex))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: `Lecture: ${LOGS_TITLE}` })).toBeNull()
+    // The Roadmap is in front again and the link sits inside it, so the link takes focus.
     expect(within(course).getByRole('link', { name: 'Lecture, 1.1' })).toHaveFocus()
+  })
+
+  it('closed while the window its link sits in is covered, it gives focus to the window now in front, and the covered one stays behind', async () => {
+    boot(COURSE)
+    const course = await dialog('Roadmap: Essential Maths and Stats')
+    const user = userEvent.setup()
+    const link = within(course).getByRole('link', { name: 'Lecture, 1.1' })
+    await user.click(link)
+    const ep = await dialog(`Lecture: ${LOGS_TITLE}`)
+    await act(() => router.navigate('/notes'))
+    const notes = await dialog('Notes with the TA')
+    // From the back: Roadmap, Notes, Episode.
+    await user.pointer({ keys: '[MouseLeft]', target: within(ep).getByTestId('titlebar') })
+    expect(Number(ep.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
+    expect(Number(notes.style.zIndex)).toBeGreaterThan(Number(course.style.zIndex))
+    const kinds: string[] = []
+    const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
+    // Focus must not pass through the covered link on its way: count every time it lands there.
+    let onLink = 0
+    link.addEventListener('focus', () => onLink++)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: `Lecture: ${LOGS_TITLE}` })).toBeNull()
+    await waitFor(() => expect(where()).toBe('/notes'))
+    stop()
+    expect(notes).toHaveFocus()
+    expect(onLink).toBe(0)
+    expect(Number(notes.style.zIndex)).toBeGreaterThan(Number(course.style.zIndex))
+    expect(kinds).toEqual(['PUSH /notes']) // closing is one step in history
   })
 })
 

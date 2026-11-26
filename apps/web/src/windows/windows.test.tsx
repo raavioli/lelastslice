@@ -141,28 +141,139 @@ describe('a window', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('Escape acts on the window that holds focus when it is not the front one: it leaves a field there, then closes that window, not the other', async () => {
+  it('Escape acts on the window focus moved into: focus brings it to the front, Escape leaves a field there, then closes that window, not the other', async () => {
     boot('/notes')
     const notes = await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
     const reg = await dialog('Registration')
-    // Focus lands in the window behind and does not bring it forward, nor move the address.
+    expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
+    // Focus lands in the window behind, as Tab would bring it: the window comes to the front and the address follows.
     const box = within(notes).getByLabelText('New note')
     act(() => box.focus())
     expect(box).toHaveFocus()
-    expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
-    expect(where()).toBe('/registrar')
+    expect(Number(notes.style.zIndex)).toBeGreaterThan(Number(reg.style.zIndex))
+    await waitFor(() => expect(where()).toBe('/notes'))
     const user = userEvent.setup()
     await user.keyboard('{Escape}')
     expect(screen.getAllByRole('dialog')).toHaveLength(2)
     expect(notes).toHaveFocus()
-    expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
+    expect(Number(notes.style.zIndex)).toBeGreaterThan(Number(reg.style.zIndex))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
     expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
     expect(where()).toBe('/registrar')
     // Focus is not dropped on the page: it lands on the front window, which a screen reader then names.
     expect(reg).toHaveFocus()
+  })
+
+  // The memory router never touches window.history, so the measure here is the router's own: the kind of the
+  // navigation the focus caused, and a count of every push. The browser suite measures history.length.
+  it('focus on a window behind raises it and replaces the address: no step is added to history', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    const reg = await dialog('Registration')
+    const kinds: string[] = []
+    const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
+    await act(async () => within(notes).getByRole('button', { name: 'Close Notes with the TA' }).focus())
+    await waitFor(() => expect(where()).toBe('/notes'))
+    stop()
+    expect(notes).toHaveClass('win-front')
+    expect(reg).not.toHaveClass('win-front')
+    expect(router.state.historyAction).toBe('REPLACE')
+    expect(kinds.filter((k) => k.startsWith('PUSH'))).toEqual([])
+    expect(kinds.filter((k) => k.startsWith('REPLACE'))).toEqual(['REPLACE /notes'])
+  })
+
+  // What the replace costs, pinned so it is known and not an accident: the entry that showed Registration in
+  // front now shows Notes, so history reads /notes, /notes and the next Back changes nothing.
+  it('after a focus raise, Back lands on the same address and changes nothing', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    const reg = await dialog('Registration')
+    await act(async () => notes.focus())
+    await waitFor(() => expect(where()).toBe('/notes'))
+    await act(() => router.navigate(-1))
+    expect(router.state.historyAction).toBe('POP')
+    expect(where()).toBe('/notes')
+    expect(screen.getAllByRole('dialog')).toHaveLength(2)
+    expect(notes).toHaveClass('win-front')
+    expect(Number(notes.style.zIndex)).toBeGreaterThan(Number(reg.style.zIndex))
+  })
+
+  // A regression test only: the press has already moved the address when the focus arrives, so the focus has nothing left to do.
+  it('a pointer press and the focus that follows it push one entry between them', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    await dialog('Registration')
+    const kinds: string[] = []
+    const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
+    const box = within(notes).getByLabelText('New note')
+    await act(async () => {
+      fireEvent.pointerDown(box, { pointerId: 1, clientX: 5, clientY: 5, button: 0 })
+      box.focus()
+    })
+    await waitFor(() => expect(where()).toBe('/notes'))
+    stop()
+    expect(kinds).toEqual(['PUSH /notes'])
+  })
+
+  it('closing a window a building opened, with another window still open, gives focus to the window now in front, not to the building', async () => {
+    const user = userEvent.setup()
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    const library = await screen.findByRole('button', { name: 'Library' })
+    await user.click(library)
+    await dialog('Library')
+    const kinds: string[] = []
+    const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
+    // Focus must not pass through the building on its way: count every time it lands there.
+    let onBuilding = 0
+    library.addEventListener('focus', () => onBuilding++)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Library' })).toBeNull()
+    await waitFor(() => expect(where()).toBe('/notes'))
+    stop()
+    expect(notes).toHaveFocus()
+    expect(onBuilding).toBe(0)
+    expect(kinds).toEqual(['PUSH /notes']) // closing is one step in history
+  })
+
+  // The header is never covered by a window, so "the learner can see it" is not the test. The opener takes focus
+  // only inside the window now in front, or with no window left in front; a header link is neither while Notes stays.
+  it('closing a window a header link opened, with another window still open, gives focus to the window now in front, not to the link', async () => {
+    const user = userEvent.setup()
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    const link = within(screen.getByRole('banner')).getByRole('link', { name: 'Sign in' })
+    expect(link.closest('.win-layer')).toBeNull() // outside the windows: nothing can cover it
+    await user.click(link)
+    await dialog('Registration')
+    const kinds: string[] = []
+    const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
+    let onLink = 0
+    link.addEventListener('focus', () => onLink++)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    await waitFor(() => expect(where()).toBe('/notes'))
+    stop()
+    expect(notes, 'focus goes to the window now in front').toHaveFocus()
+    expect(onLink, 'focus never passes through the header link').toBe(0)
+    expect(kinds).toEqual(['PUSH /notes']) // closing is one step in history
+  })
+
+  it('closing the only window a header link opened gives focus back to the link', async () => {
+    const user = userEvent.setup()
+    boot('/')
+    const link = await within(await screen.findByRole('banner')).findByRole('link', { name: 'Sign in' })
+    await user.click(link)
+    await dialog('Registration')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    await waitFor(() => expect(where()).toBe('/'))
+    expect(link, 'with no window left in front, the opener on the page takes focus').toHaveFocus()
   })
 
   it('Escape with focus in no window closes the front one', async () => {
@@ -175,6 +286,45 @@ describe('a window', () => {
     fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
     expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
+  })
+
+  // A window can be drawn in front a moment before focus moves into it, so a key can still arrive from the window
+  // behind (LLS-43). The key is sent to an element there without focusing it, which is what that moment looks like.
+  for (const [from, pick] of [
+    ['a button', (notes: HTMLElement) => within(notes).getByRole('button', { name: 'Close Notes with the TA' })],
+    ['a box', (notes: HTMLElement) => within(notes).getByLabelText('New note')],
+  ] as const) {
+    it(`Escape that arrives from ${from} in a window behind closes the window in front, and leaves the one behind where it is`, async () => {
+      boot('/notes')
+      const notes = await dialog('Notes with the TA')
+      await act(() => router.navigate('/registrar'))
+      const reg = await dialog('Registration')
+      expect(reg).toHaveFocus()
+      expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
+      fireEvent.keyDown(pick(notes), { key: 'Escape' })
+      expect(screen.queryByRole('dialog', { name: 'Registration' }), 'the window in front is the one that closes').toBeNull()
+      expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
+      await waitFor(() => expect(where()).toBe('/notes'))
+    })
+  }
+
+  // Closing the window in front is one step in history. The close button of a window behind is two: the press
+  // brings the window to the front first, which is a step of its own (docs/specs/episode-pages.md, Keys).
+  it('the close button of a window behind adds two steps to history: the press brings it forward, then it closes', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    await act(() => router.navigate('/registrar'))
+    const reg = await dialog('Registration')
+    expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
+    const steps: string[] = []
+    const stop = router.subscribe((s) => steps.push(`${s.historyAction} ${s.location.pathname}`))
+    const user = userEvent.setup()
+    await user.click(within(notes).getByRole('button', { name: 'Close Notes with the TA' }))
+    await waitFor(() => expect(where()).toBe('/registrar'))
+    stop()
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+    expect(steps).toEqual(['PUSH /notes', 'PUSH /registrar'])
   })
 
   it('Escape from a session length choice closes the Meditation Room at once: a radio button holds no text to keep', async () => {
@@ -442,6 +592,40 @@ describe('the campus amenities', () => {
       expect(vi.getTimerCount()).toBeGreaterThan(0)
       act(() => void vi.advanceTimersByTime(1000))
       expect(phase()).toBe('Hold')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  // The session runs on while the Meditation Room is behind another window on a desktop. Its end moves no focus
+  // from there: focus on Start would bring the room to the front and rewrite the address, with no action from the learner.
+  it('a session that ends while Notes covers the Meditation Room leaves Notes in front, the address alone and focus where it was', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    await act(() => router.navigate('/place/meditation'))
+    const room = await dialog('Meditation Room')
+    fireEvent.click(within(room).getByRole('radio', { name: '1 minute' }))
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(within(room).getByRole('button', { name: 'Start' }))
+      // Notes to the front with the pointer, then a press on a bare part of the page: focus is on the body.
+      await act(async () => void fireEvent.pointerDown(within(notes).getByTestId('titlebar'), { pointerId: 1, clientX: 5, clientY: 5, button: 0 }))
+      await act(async () => {})
+      expect(where()).toBe('/notes')
+      expect(notes).toHaveClass('win-front')
+      act(() => (document.activeElement as HTMLElement).blur())
+      expect(document.activeElement).toBe(document.body)
+      const kinds: string[] = []
+      const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
+      act(() => void vi.advanceTimersByTime(60000))
+      await act(async () => {})
+      stop()
+      expect(within(room).getByRole('status').textContent).toBe('Done. Take that calm with you.')
+      expect(notes).toHaveClass('win-front')
+      expect(room).not.toHaveClass('win-front')
+      expect(where()).toBe('/notes')
+      expect(kinds).toEqual([])
+      expect(document.activeElement).toBe(document.body)
     } finally {
       vi.useRealTimers()
     }

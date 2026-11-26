@@ -14,7 +14,8 @@
 # Known limits: this guard catches the forms an agent writes, not a determined bypass. It does not
 # read a command piped into a shell (echo "docker volume rm x" | sh), exec -a, env -C or -P, or
 # bash -c given after --, and a variable or alias that expands to docker is not resolved.
-# Armed by .claude/settings.json (PreToolUse, matcher Bash). Test: bash .claude/hooks/docker-guard.test.sh
+# Armed by .claude/settings.json (PreToolUse, matcher Bash); it sits under pre-tool-use/bash because hooks are
+# grouped in folders by event, then by matcher group. Test: bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh
 command -v jq >/dev/null || { echo "docker-guard: jq is required and was not found" >&2; exit 2; }
 cmd=$(jq -r '.tool_input.command // empty') || exit 2
 SP=$'\x01'   # stands for a space inside one quoted or escaped word

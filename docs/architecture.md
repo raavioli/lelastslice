@@ -105,6 +105,9 @@ fresh model given only the lectures cannot answer it.
   (decision-7), and an explicit sign out pushes once more and, once the
   logout has succeeded, clears the device (offline, unpushed marks stay until
   that learner signs in there again).
+- Browser suite: Playwright runs the built app, and scans every address
+  with axe; a serious or critical accessibility violation fails it
+  (`backlog/docs/specs/doc-6 - LLS-27-Accessibility-checks.md`).
 
 ## Canvas and editor: open decision
 
