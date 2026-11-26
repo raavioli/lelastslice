@@ -203,34 +203,11 @@ rewrites that element. It lives in the `ALLOWED` table of
    that lies on the desk only once it is bookmarked says so, and is
    checked on the campus of Scope item 9.
 
-All eighteen exclusions today are one fault, WCAG 2.5.3 (Label in
-Name), rule `label-content-name-mismatch`, owned by acceptance
-criterion 9 of LLS-45: a button drawn on the campus map paints words
-that its spoken name does not hold, so a learner who speaks the painted
-words to voice control does not reach it. Each selector is
-`.iso svg g.hit[role="button"][data-id="<id>"]`, with the id below.
-
-| Campus | Kind | Ids |
-| --- | --- | --- |
-| live | whiteboard | `sample-school/sample/whiteboard/whiteboard/9`, `mathematics/essential-maths/whiteboard/whiteboard/9` |
-| live | lecture screen | `sample-school/sample/lecture/screen/1`, `mathematics/essential-maths/lecture/screen/1` |
-| live, bookmarked | cheat sheet folder | `mathematics/essential-maths/desks/season-1/logs-turn-products-into-sums/sheet` |
-| live, bookmarked | flash cards folder | `mathematics/essential-maths/desks/season-1/logs-turn-products-into-sums/cards` |
-| sample | whiteboard | `<course>/whiteboard/whiteboard/9` for each of the five courses below |
-| sample | lecture screen | `<course>/lecture/screen/1` for each of the five courses below |
-| sample | cheat sheet folder | `ai-engineering/large-course/desks/s1/s1-e4/sheet` |
-| sample | flash cards folder | `ai-engineering/large-course/desks/s1/s1-e4/cards` |
-
-The five sample courses are `sample/sample-course`,
-`sample/second-course`, `ai-engineering/large-course`, `maths/algebra`
-and `maths/geometry`.
-
-| Kind | What is painted | What the name says | Remove when |
-| --- | --- | --- | --- |
-| whiteboard | "Today's lesson", the lesson, "Open lesson" | "Whiteboard: today's lesson, ..." | the name holds the painted words as painted |
-| lecture screen | "Roadmap" and the season numbers | "Roadmap: 32 stops, 0 done, ..." | the season numbers are hidden from the name, or held in it |
-| cheat sheet folder | the episode number and "Cheat": "1.4 Cheat" on the sample campus, "1.1 Cheat" on the live one | "Cheat sheet: 1.4, ..." | the name holds the painted words, or the paint matches the name |
-| flash cards folder | the episode number and "Cards": "1.4 Cards" on the sample campus, "1.1 Cards" on the live one | "Flash cards: 1.4, ..." | the name holds the painted words, or the paint matches the name |
+The table holds no exclusion today. LLS-45, acceptance criterion 9,
+fixed the spoken names of the campus buttons that painted words their
+name did not hold (WCAG 2.5.3, Label in Name, rule
+`label-content-name-mismatch`), and its eighteen lines and their rows
+here were removed.
 
 ## Negative controls
 
@@ -260,14 +237,18 @@ each that the browser is still on its blank first page.
 4. Of two faults of one rule, the one inside an exclusion passes and the
    one outside it still fails; inside the exclusion, a fault of another
    rule still fails.
-5. A button planted outside the campus drawing, with painted words its
-   name does not hold, still fails under the real `ALLOWED` table.
+5. Given a planted line that names one campus button, that button is
+   excused, and a button planted outside the campus drawing, with
+   painted words its name does not hold, still fails. The line is passed
+   to `violationsFor` as the table; the real `ALLOWED` table is empty
+   and is not the subject.
 6. An exclusion that matches nothing is seen as stale.
-7. Three copies of an excused campus button still fail under the real
-   `ALLOWED` table: one with an id that shares nothing with it, one
-   with the excused id and words in front of it, and one with the
-   excused id and words behind it. So an exclusion compares the whole
-   id: loosening `=` to `$=`, `^=`, `*=` or `|=` fails the suite.
+7. Three copies of a campus button that a planted line excuses still
+   fail: one with an id that shares nothing with it, one with the
+   excused id and words in front of it, and one with the excused id and
+   words behind it, while the button named passes. So an exclusion
+   compares the whole id: loosening `=` to `$=`, `^=`, `*=` or `|=`
+   fails the suite.
 8. An exclusion for one campus excuses nothing on a page that draws
    another campus, or none.
 9. One fault for each tag of the standard is reported: `image-alt`
@@ -277,6 +258,8 @@ each that the browser is still on its blank first page.
 10. An exclusion is reported as having no owner when its ticket is not
     on the board, when its ticket is Done, and when its ticket does not
     name its rule; an open ticket that names the rule owns it.
+    The owner check passes on an empty table, and a planted line whose
+    ticket is missing from `backlog/tasks` is reported.
 11. A run with `button-name` switched off is reported as not running
     it, and the run of the gate is reported as running every rule of
     the standard.
