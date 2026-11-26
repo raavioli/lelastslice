@@ -101,7 +101,7 @@ if [ "$code" = 0 ]; then ok 'the words uses: inside a run script are not a uses 
 mkdir "$T/broken"
 printf 'jobs:\n  a: [\n    steps: {{{\n' >"$T/broken/ci.yml"
 out=$(bash "$CHECK" "$T/broken" 2>&1); code=$?
-if [ "$code" != 0 ] && [[ "$out" == *"ci.yml"* ]]; then ok 'a file yq cannot parse fails the check'; else fail "broken: code $code: $out"; fi
+if [ "$code" != 0 ] && [[ "$out" == *"ci.yml"* ]]; then ok 'unknown shape: a file yq cannot parse fails the check'; else fail "unknown shape: a file yq cannot parse: code $code: $out"; fi
 
 mkdir "$T/empty"
 out=$(bash "$CHECK" "$T/empty" 2>&1); code=$?

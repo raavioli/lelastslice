@@ -1,0 +1,55 @@
+[workspace]
+members = ["server"]
+resolver = "3"
+
+# Lint policy for the whole workspace. See docs/rust-practices.md for the
+# source guide and the enforcement of every rule.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "deny"
+unreachable_pub = "deny"
+elided_lifetimes_in_paths = "deny"
+unused_qualifications = "deny"
+# Every public item carries a doc comment. Rustdoc and clippy share this
+# rustc lint.
+missing_docs = "deny"
+
+[workspace.lints.rustdoc]
+private_intra_doc_links = "deny"
+
+[workspace.lints.clippy]
+# Zero-finding rules, locked in.
+undocumented_unsafe_blocks = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+enum_glob_use = "deny"
+redundant_clone = "deny"
+needless_collect = "deny"
+large_enum_variant = "deny"
+unnecessary_wraps = "deny"
+self_named_module_files = "deny"
+str_to_string = "deny"
+await_holding_lock = "deny"
+unwrap_used = "deny"
+panic = "deny"
+# Rules brought to zero in this change.
+expect_used = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+use_self = "deny"
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+indexing_slicing = "deny"
+wildcard_imports = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+redundant_closure_for_method_calls = "deny"
+semicolon_if_nothing_returned = "deny"
+unused_trait_names = "deny"
+map_unwrap_or = "deny"
+manual_let_else = "deny"
+doc_markdown = "deny"
+cast_possible_wrap = "deny"
+cast_possible_truncation = "deny"
+cast_sign_loss = "deny"

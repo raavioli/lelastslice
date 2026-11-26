@@ -13,7 +13,12 @@
 # refused; run git fetch, then a fast forward to the remote main.
 # Armed by .githooks/arm.sh. Test: bash .githooks/hooks.test.sh
 [ "${1:-}" = prepared ] || exit 0
-while read -r _old new ref; do
+while read -r _old new ref _extra; do
+  # rule: git sends three fields per line; any other shape is not git talking, so it is refused
+  if [ -z "$ref" ] || [ -n "$_extra" ]; then
+    echo "reference-transaction: refused, a line of ref updates this hook cannot parse (three fields expected)." >&2
+    exit 1
+  fi
   [ "$(printf '%s' "$ref" | tr '[:upper:]' '[:lower:]')" = refs/heads/main ] || continue
   # writing main's own commit back is not a move (pack-refs, gc)
   current=$(git rev-parse -q --verify refs/heads/main 2>/dev/null)

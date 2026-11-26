@@ -5,7 +5,12 @@
 # refs/heads/main. Work lands on main only through a pull request merged on
 # GitHub (CLAUDE.md "How work lands"; LLS-15).
 # Armed by .githooks/arm.sh. Test: bash .githooks/hooks.test.sh
-while read -r _local_ref _local_sha remote_ref _remote_sha; do
+while read -r _local_ref _local_sha remote_ref _remote_sha _extra; do
+  # rule: git sends four fields per line; any other shape is not git talking, so it is refused
+  if [ -z "$_remote_sha" ] || [ -n "$_extra" ]; then
+    echo "pre-push: refused, a line of ref updates this hook cannot parse (four fields expected)." >&2
+    exit 1
+  fi
   if [ "$remote_ref" = refs/heads/main ]; then
     echo "pre-push: refused, this push would change main on $1." >&2
     echo "Push a branch and merge it by pull request." >&2

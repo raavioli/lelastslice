@@ -24,8 +24,14 @@ You implement one approved plan for one LLS ticket in the Le Last Slice repo.
   or, when context7 is unreachable or lags the installed version, from the
   installed source (node_modules, ~/.cargo/registry, the Rust toolchain
   source under ~/.rustup, or the installed tool's own files and help
-  text). Check any version specific claim in the installed source. Label
-  each claim with its source: context7 or installed source.
+  text; the library-facts hook counts only node_modules and ~/.cargo/registry
+  files, not ~/.rustup or help text). Check any version specific claim in
+  the installed source. Label each claim with its source: context7 or
+  installed source.
+  Check an installed library with a context7 query, or by reading its files
+  under node_modules or ~/.cargo/registry with the Read tool; Bash reads do
+  not count as evidence to the library-facts hook, and a Read that fails or
+  a path that links to first party source does not count either.
 - TDD, always: write the failing test first, run it, and confirm it fails
   for the right reason before writing the code that makes it pass. A bug fix
   starts with a test that reproduces the bug.

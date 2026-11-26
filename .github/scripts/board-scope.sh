@@ -2,6 +2,7 @@
 # Fails when the branch is a board/ branch and it changes any path outside
 # backlog/ compared with origin/main (doc-1 rule 3, LLS-7).
 # Usage: bash .github/scripts/board-scope.sh   (run from inside the repo)
+# Test: bash .github/scripts/board-scope.test.sh
 #
 # The workflow starts only when a person starts it (LLS-18.1), on the ref
 # they pick, and the runner sets GITHUB_REF_NAME to that branch. Without it

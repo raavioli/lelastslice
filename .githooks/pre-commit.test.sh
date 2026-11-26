@@ -151,6 +151,19 @@ git -C "$N" switch -q -c side && printf '# A\n\nShort, edited.\n' > "$N/a.md" &&
 git -C "$N" switch -q work && printf '# B\n\nShort, edited.\n' > "$N/b.md" && git -C "$N" add b.md && git -C "$N" commit -qm work
 expect allowed 'a clean merge whose result adds no lint error (pre-merge-commit)' "$N" 'git merge --no-edit side'
 
+# unknown shape: a staged config that markdownlint-cli2 cannot parse is refused, by commit and by
+# merge (pre-merge-commit hands the merge result to the same gate)
+(cd "$R" && printf '{ not json' > .markdownlint.jsonc && printf '# D\n\nShorter.\n' > docs/d.md && git add .markdownlint.jsonc docs/d.md)
+expect refused 'unknown shape: a staged config that does not parse (pre-commit)' "$R" 'git commit -qm x'
+reset
+U="$T/merge-unknown"; new_repo "$U"
+printf '{ "MD013": { "line_length": 80 } }\n' > "$U/.markdownlint.jsonc"; printf '# A\n\nShort.\n' > "$U/a.md"; printf '# B\n\nShort.\n' > "$U/b.md"
+git -C "$U" add .markdownlint.jsonc a.md b.md && git -C "$U" commit -qm base
+git -C "$U" switch -q -c side && printf '{ not json' > "$U/.markdownlint.jsonc" && printf '# A\n\nShort, edited.\n' > "$U/a.md" && git -C "$U" add .markdownlint.jsonc a.md && git -C "$U" -c core.hooksPath=/dev/null commit -qm side
+git -C "$U" switch -q work && printf '# B\n\nShort, edited.\n' > "$U/b.md" && git -C "$U" add b.md && git -C "$U" commit -qm work
+expect refused 'unknown shape: a merge result whose config does not parse (pre-merge-commit)' "$U" 'git merge --no-edit side'
+git -C "$U" merge --abort >/dev/null 2>&1
+
 # arming twice must not mistake our own pre-commit for a foreign hook
 A="$T/armed-twice"; new_repo "$A"; bash "$HOOKS/arm.sh" "$A" >/dev/null 2>&1
 common=$(git -C "$A" rev-parse --path-format=absolute --git-common-dir)
