@@ -1,9 +1,9 @@
 #!/bin/bash
-# Test for .claude/hooks/docker-guard.sh (LLS-28). Feeds the hook the JSON Claude Code sends
+# Test for .claude/hooks/pre-tool-use/bash/docker-guard.sh (LLS-28). Feeds the hook the JSON Claude Code sends
 # a PreToolUse hook and asserts on the decision it prints: deny, or nothing at all.
-# Run: bash .claude/hooks/docker-guard.test.sh
+# Run: bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh
 HOOKS="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HOOKS/../.." && pwd)"
+ROOT="$(cd "$HOOKS/../../../.." && pwd)"
 command -v jq >/dev/null || { echo "FAIL  jq is not installed, the hook cannot be tested"; exit 1; }
 fails=0
 
@@ -12,11 +12,21 @@ run_hook() { jq -n --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}' | b
 
 # expect <refused|allowed> <label> <the Bash command the agent would run>
 expect() {
-  local want=$1 label=$2 cmd=$3 out got
-  out=$(run_hook "$cmd")
+  local want=$1 label=$2 cmd=$3 out got status=0
+  if [[ $label == "unknown shape"* ]]; then
+    # an unknown shape case: the third word is the raw stdin, not a command. Refused is a deny
+    # decision, or exit 2 (which Claude Code treats as a block); exit 0 with no decision is let through.
+    out=$(printf '%s' "$cmd" | bash "$HOOKS/docker-guard.sh" 2>/dev/null) || status=$?
+    if [ "$status" -eq 2 ]; then out='{"hookSpecificOutput":{"permissionDecision":"deny"}}'; fi
+  else
+    out=$(run_hook "$cmd")
+  fi
   if [ "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // empty' 2>/dev/null)" = deny ]; then got=refused; else got=allowed; fi
   if [ "$got" = "$want" ]; then echo "ok    $want  $label"; else echo "FAIL  wanted $want, got $got:  $label"; fails=$((fails + 1)); fi
 }
+
+# unknown shape: stdin that is not JSON is refused, never let through
+expect refused 'unknown shape: stdin that is not JSON' 'not json'
 
 # the plain forms
 expect refused 'docker system prune' 'docker system prune'
@@ -134,8 +144,8 @@ expect allowed 'an empty command' ''
 out=$(run_hook 'docker system prune')
 [ "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.hookEventName')" = PreToolUse ] && [ -n "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty')" ] \
   && echo "ok    a denial names PreToolUse and gives a reason" || { echo "FAIL  a denial lacks hookEventName PreToolUse or a reason"; fails=$((fails + 1)); }
-reg=$(jq -r '.hooks.PreToolUse[]? | select(.matcher == "Bash") | .hooks[] | select(.command == "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/docker-guard.sh\"" and .timeout == 10) | .type' "$ROOT/.claude/settings.json" 2>/dev/null)
-[ "$reg" = command ] && echo "ok    settings.json registers the hook for Bash with timeout 10" || { echo "FAIL  settings.json does not register docker-guard.sh as a Bash PreToolUse hook with timeout 10"; fails=$((fails + 1)); }
+reg=$(jq -r '.hooks.PreToolUse[]? | select(.matcher == "Bash") | .hooks[] | select(.command == "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-tool-use/bash/docker-guard.sh\"" and .timeout == 10) | .type' "$ROOT/.claude/settings.json" 2>/dev/null)
+[ "$reg" = command ] && echo "ok    settings.json registers the hook, under pre-tool-use/bash, for Bash with timeout 10" || { echo "FAIL  settings.json does not register docker-guard.sh as a Bash PreToolUse hook with timeout 10"; fails=$((fails + 1)); }
 
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit "$fails"

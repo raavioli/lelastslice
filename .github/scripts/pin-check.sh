@@ -7,7 +7,7 @@
 # mapping, a quoted key, a value on the next line. A file yq cannot parse fails
 # the check. LLS-5.15.
 # Usage: bash .github/scripts/pin-check.sh [WORKFLOW_DIR]   (default .github/workflows)
-# Test:  bash .github/scripts/pin-check.test.sh
+# Test: bash .github/scripts/pin-check.test.sh
 set -euo pipefail
 DIR=${1:-"$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/workflows"}
 files=()

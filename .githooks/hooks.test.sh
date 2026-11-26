@@ -26,7 +26,10 @@ expect() {
   local want=$1 label=$2 cmd=$3 before_l before_r status got
   before_l=$(local_main); before_r=$(remote_main)
   (cd "$R" && bash -c "$cmd") >/dev/null 2>&1; status=$?
-  if [ "$want" = refused ]; then
+  if [ "$want" = refused ] && [[ $label == "unknown shape"* ]]; then
+    # an unknown shape case feeds the guard input it cannot parse: the guard itself must exit non zero
+    if [ "$status" -ne 0 ]; then got=refused; else got="exit 0 (failed open)"; fi
+  elif [ "$want" = refused ]; then
     # refused means main did not move, locally or on the remote
     if [ "$(local_main)" = "$before_l" ] && [ "$(remote_main)" = "$before_r" ]; then got=refused; else got="moved main"; fi
   else
@@ -132,6 +135,20 @@ before=$(git -C "$N" rev-parse main)
 git -C "$N" commit -q --allow-empty -m x 2>/dev/null
 if [ "$(git -C "$N" rev-parse main)" = "$before" ]; then echo "ok    refused  commit on main with no remote copy of main"
 else echo "FAIL  commit on main with no remote copy of main was allowed"; fails=$((fails + 1)); fi
+
+# unknown shape: input a hook cannot parse is refused, never let through. git always sends pre-push
+# four fields per line and reference-transaction three; anything else is not git talking.
+hk="$(git -C "$R" rev-parse --path-format=absolute --git-common-dir)/hooks"
+expect refused 'unknown shape: pre-push given a line with one field' "printf 'garbage\\n' | bash '$hk/pre-push' origin url"
+expect refused 'unknown shape: pre-push given a line with two fields' "printf 'refs/heads/x abc\\n' | bash '$hk/pre-push' origin url"
+expect refused 'unknown shape: reference-transaction given a line with one field' "printf 'garbage\\n' | bash '$hk/reference-transaction' prepared"
+expect refused 'unknown shape: reference-transaction given a line with two fields' "printf 'abc def\\n' | bash '$hk/reference-transaction' prepared"
+expect refused 'unknown shape: arm.sh given a path that is not a repo' "bash '$HOOKS/arm.sh' '$T/not-a-repo'"
+# and the same hooks still let git's own shapes through: no lines at all, and a push to a branch
+expect allowed 'pre-push given no lines' "printf '' | bash '$hk/pre-push' origin url"
+expect allowed 'pre-push given a push to a feature branch line' "printf 'refs/heads/x abc refs/heads/feat/x def\\n' | bash '$hk/pre-push' origin url"
+expect allowed 'reference-transaction given a state other than prepared' "printf 'garbage\\n' | bash '$hk/reference-transaction' committed"
+expect allowed 'reference-transaction given a feature branch update' "printf '0000000000000000000000000000000000000000 abc refs/heads/feat/y\\n' | bash '$hk/reference-transaction' prepared"
 
 # arming: the hooks are copied into git's default hooks folder in the
 # clone's shared git folder, with core.hooksPath unset, so removing the

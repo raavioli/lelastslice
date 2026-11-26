@@ -125,7 +125,7 @@ jobs:
       - run: bash .github/scripts/pin-check.sh
       - run: bash .githooks/hooks.test.sh
       - run: bash .githooks/pre-commit.test.sh
-      - run: bash .claude/hooks/docker-guard.test.sh
+      - run: bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh
       - run: bash .github/scripts/guard-tests.test.sh
       - run: bash .github/scripts/guard-tests.sh
       - run: bash .github/scripts/agent-rules.test.sh
@@ -135,6 +135,9 @@ jobs:
       - run: bash .claude/skills/lls-ticket/ff-main.test.sh
       - run: bash .claude/skills/lls-learning-log/lane.test.sh
       - run: bash .claude/skills/lls-learning-log/counts.test.sh
+      - run: node --test .claude/workflows/test/lane-continue.test.mjs
+      - run: node --test .claude/workflows/test/lane-record.test.mjs
+      - run: bash .claude/workflows/test/snapshot.test.sh
       - run: bash deploy/compose.test.sh
       - run: git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2
 
