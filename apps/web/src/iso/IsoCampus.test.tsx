@@ -57,7 +57,7 @@ const LARGE = 'ai-engineering/large-course'
 const FOLDERS: Record<string, DeskFolder[]> = { [LARGE]: [{ episode: 's1-e4', part: 'handout' }, { episode: 's1-e5', part: 'handout' }, { episode: 's1-e5', part: 'deck' }, { episode: 's1-e4', part: 'deck' }] }
 const STOPS = campusCatalogue.schools[0]!.courses[0]!.seasons.reduce((n, x) => n + x.episodes.length, 0)
 // campusDone finished S1 E1 to E3.
-const ROADMAP = `Roadmap: ${STOPS} stops, 3 done, Large Course`
+const ROADMAP = `Roadmap: ${STOPS} stops, 3 done, seasons 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20, Large Course`
 type Extra = { seasonStore?: ReturnType<typeof createSeasonStore>; onOpenWindow?: (r: WindowRequest) => void; onVisit?: (path: string) => void; folders?: Record<string, DeskFolder[]> }
 const mount = (extra: Extra = {}) => render(<IsoCampus catalogue={campusCatalogue} done={campusDone} folders={FOLDERS} {...extra} />)
 const crumbs = () => screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent
@@ -174,6 +174,125 @@ describe('IsoCampus', () => {
     await openLarge()
     expect(screen.queryByRole('group', { name: 'Seasons remote' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Channel up' })).toBeNull()
+  })
+})
+
+describe('the zoom band', () => {
+  const kits = () => document.querySelectorAll('[data-id$="/kit"]').length
+  const courseNames = () => document.querySelectorAll('.labels .lbl-course').length
+
+  it('starts in the far band at 1280 by 760: no door kit and no course or place name in the DOM, the school names and the 8 plots shown', () => {
+    mount()
+    expect(campus()).toHaveAttribute('data-band', 'far')
+    expect(kits()).toBe(0)
+    expect(courseNames()).toBe(0)
+    expect([...document.querySelectorAll('.labels .lbl-school')].map((t) => t.textContent).sort()).toEqual(['AI Engineering', 'Mathematics', 'Sample School'])
+    expect([...document.querySelectorAll('.labels .lbl-plot')].map((t) => t.textContent)).toEqual(Array.from({ length: 8 }, () => 'new school'))
+    // Left out, not hidden: nothing in the map is hidden with CSS to make the far band.
+    expect(document.querySelector('.iso svg [style*="display: none"], .iso svg [visibility="hidden"]')).toBeNull()
+  })
+
+  it('writes a school name smaller on a small map, 900 by 700, and at the style sheet size at 1280 by 760', () => {
+    const sizes = () => [...document.querySelectorAll<SVGTextElement>('.labels .lbl-school')].map((t) => t.style.fontSize)
+    const first = mount()
+    expect(sizes()).toEqual(['', '', ''])
+    first.unmount()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 900, bottom: 700, width: 900, height: 700, toJSON() {} } as DOMRect)
+    mount()
+    // 18 pixels at 3.5 pixels for each iso unit; this frame is at 2.78, so 14.3.
+    expect(sizes().map((v) => Math.round(parseFloat(v) * 10) / 10)).toEqual([14.3, 14.3, 14.3]) // rule: school-name-drawn-at-its-size
+    expect([...document.querySelectorAll<SVGTextElement>('.labels .lbl-plot')].map((t) => t.style.fontSize)).toEqual(Array.from({ length: 8 }, () => ''))
+  })
+
+  it('crosses to the near band at 5 pixels for each iso unit: the door kit of every hall and the course and place names are drawn, and go again on the way out', () => {
+    mount()
+    const svg = campus()
+    const scale = () => Number(/scale\(([\d.]+)\)/.exec(svg.querySelector('g[transform]')!.getAttribute('transform')!)![1])
+    expect(scale()).toBeLessThan(5)
+    fireEvent.wheel(svg, { deltaY: -200, clientX: 640, clientY: 380 })
+    expect(scale()).toBeGreaterThanOrEqual(5)
+    expect(svg).toHaveAttribute('data-band', 'near')
+    expect(kits()).toBe(5)
+    expect(courseNames()).toBeGreaterThan(0)
+    fireEvent.wheel(svg, { deltaY: 400, clientX: 640, clientY: 380 })
+    expect(scale()).toBeLessThan(5)
+    expect(svg).toHaveAttribute('data-band', 'far')
+    expect(kits()).toBe(0)
+    expect(courseNames()).toBe(0)
+  })
+})
+
+describe('boats and buses', () => {
+  const movers = () => [...document.querySelectorAll<SVGElement>('.iso svg .mover')]
+  const toggle = () => screen.queryByRole('button', { name: 'Pause motion' })
+
+  it('moves each boat and bus by a CSS animation on its own element, 14 in all, and none of them takes the pointer or the keyboard', () => {
+    reduceMotion = false
+    mount()
+    expect(movers()).toHaveLength(14)
+    for (const m of movers()) {
+      expect(m.style.getPropertyValue('--run-x')).toMatch(/^-?[\d.]+px$/)
+      expect(m.style.getPropertyValue('--run-s')).toMatch(/^[\d.]+s$/)
+      expect(m.style.pointerEvents).toBe('none')
+      expect([m.getAttribute('role'), m.getAttribute('tabindex'), m.getAttribute('aria-label')]).toEqual([null, null, null])
+    }
+  })
+
+  it('has a Pause motion toggle beside Whole campus: aria-pressed and data-motion flip on each press, and its text stays the same', async () => {
+    reduceMotion = false
+    const user = userEvent.setup()
+    mount()
+    const b = toggle()!
+    expect(b.previousElementSibling).toHaveTextContent('Whole campus')
+    expect([b.getAttribute('aria-pressed'), campus().getAttribute('data-motion')]).toEqual(['false', 'running'])
+    await user.click(b)
+    expect([b.getAttribute('aria-pressed'), campus().getAttribute('data-motion'), b.textContent]).toEqual(['true', 'paused', 'Pause motion'])
+    // The keyboard works it too.
+    b.focus()
+    await user.keyboard('{Enter}')
+    expect([b.getAttribute('aria-pressed'), campus().getAttribute('data-motion'), b.textContent]).toEqual(['false', 'running', 'Pause motion'])
+  })
+
+  it('under reduced motion nothing moves and the toggle is not shown', () => {
+    reduceMotion = true
+    mount()
+    expect(toggle()).toBeNull()
+    expect(movers()).toHaveLength(0)
+    // The boats and buses are still drawn, each in its still frame.
+    expect(document.querySelectorAll('[data-id^="bus-"]').length).toBe(4)
+  })
+})
+
+describe('an empty plot', () => {
+  it('is a named button for each of the 8 plots; activating plot N writes "New school plot N: coming soon" to the Announcements status region', async () => {
+    const user = userEvent.setup()
+    mount()
+    for (let n = 1; n <= 8; n++) expect(btn(`New school plot ${n}`)).toHaveAttribute('tabindex', '0')
+    await user.click(btn('New school plot 3'))
+    expect(screen.getByRole('status', { name: 'Announcements' })).toHaveTextContent('New school plot 3: coming soon')
+    btn('New school plot 1').focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('status', { name: 'Announcements' })).toHaveTextContent('New school plot 1: coming soon')
+    expect(campus()).toHaveAttribute('data-focus', 'plot:1')
+  })
+})
+
+describe('words painted on the map', () => {
+  it('are drawn beside their button, never inside it, and hidden from assistive technology: a button holds no text its name lacks (WCAG 2.5.3)', () => {
+    mount()
+    const painted = [...document.querySelectorAll('.iso svg text[class^="t-"]')]
+    expect(painted.map((t) => t.textContent)).toEqual(expect.arrayContaining(['Roadmap', "Today's lesson", 'Open lesson', 'Tests']))
+    expect(painted.filter((t) => t.closest('[role="button"]')).map((t) => t.textContent)).toEqual([])
+    for (const t of painted) expect(t.closest('[aria-hidden="true"]'), t.textContent ?? '').not.toBeNull()
+  })
+
+  it('keeps the words of a button with it: they sit right after it, fade and flicker with it, and a click on them goes through to it', () => {
+    mount()
+    const screenBtn = document.querySelector(`[data-id^="${LARGE}/lecture/screen/"][role="button"]`)!
+    const words = screenBtn.nextElementSibling!
+    expect([words.getAttribute('data-words'), words.getAttribute('aria-hidden'), words.getAttribute('data-ch')]).toEqual([screenBtn.getAttribute('data-id'), 'true', screenBtn.getAttribute('data-ch')])
+    expect((words as SVGElement).style.pointerEvents).toBe('none')
+    expect(words.querySelector('text')!.textContent).toBe('Roadmap')
   })
 })
 
@@ -417,7 +536,8 @@ describe('the lesson tooltip on a desk folder', () => {
     hover('Season test: Season 1, Large Course')
     expect(tip()).toBeNull()
     expect(btn(FOLDER).getAttribute('aria-label')).toBe(FOLDER)
-    const printed = () => [...btn(FOLDER).querySelectorAll('text')].map((t) => t.textContent)
+    // The folder's painted words are drawn in the group right after its button (SvgScene).
+    const printed = () => [...btn(FOLDER).nextElementSibling!.querySelectorAll('text')].map((t) => t.textContent)
     expect(printed()).toContain('1.4')
     hover(FOLDER)
     expect(tip()).toHaveTextContent(TIP)
@@ -467,7 +587,7 @@ describe('opening windows from the classroom', () => {
     calls.length = 0
     await user.click(btn("Teacher's desk: tests, Large Course"))
     await user.click(btn('Season test: Season 1, Large Course'))
-    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
+    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Open lesson, Large Course"))
     await user.click(screen.getByRole('button', { name: 'Back out' }))
     expect(calls).toEqual([])
   })
@@ -475,7 +595,7 @@ describe('opening windows from the classroom', () => {
   it("visits today's lecture when the whiteboard is clicked", async () => {
     const visits: string[] = []
     const user = await openLarge({ onVisit: (p) => visits.push(p) })
-    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
+    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Open lesson, Large Course"))
     await user.click(btn("Teacher's desk: tests, Large Course"))
     expect(visits).toEqual([`/course/${LARGE}/s1-e4/lecture`])
   })
@@ -490,7 +610,7 @@ describe('opening windows from the classroom', () => {
     land()
     visits.length = 0
     // Click the whiteboard: it flies to a target that has a visit. Unmount before it lands, with the fake clock still installed.
-    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
+    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Open lesson, Large Course"))
     expect(vi.getTimerCount()).toBe(1)
     advance(MIN_FLIGHT_MS / 2)
     expect(visits).toEqual([])
@@ -537,7 +657,7 @@ describe('opening windows from the classroom', () => {
     await user.click(btn('Course: Large Course'))
     land()
     visits.length = 0
-    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course"))
+    await user.click(btn("Whiteboard: today's lesson, 1.4, Maths of S1 E4, Open lesson, Large Course"))
     // A frame that fires between the commit and the cleanup cannot be cancelled: stand in for it by making cancel do nothing.
     const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
     view.unmount()

@@ -4,7 +4,7 @@
     {
       "slug": "example-school",
       "title": "Example School",
-      "place": { "column": 0, "row": 0, "columns": 4, "rows": 3 },
+      "slot": { "i": -1, "j": 0 },
       "courses": ["example-course"]
     }
   ]

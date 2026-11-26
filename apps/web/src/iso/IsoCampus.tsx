@@ -3,7 +3,7 @@ import type { Catalogue } from '../catalogue'
 import type { Roadmap } from '../roadmap'
 import type { DeskFolder } from './interior'
 import './iso.css'
-import { clampCam, ease, flight, frameCam, MAX_S, MIN_S, type Cam } from './camera'
+import { bandOf, clampCam, ease, flight, frameCam, MAX_S, MIN_S, type Cam } from './camera'
 import { fadeOf, openness } from './fade'
 import { trailAt, trailTo } from './focus'
 import { buildCampusLayout } from './layout'
@@ -11,7 +11,7 @@ import { targetCam, targetView } from './overlay'
 import { visibleLabels } from './labels'
 import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
 import { SkyPlane } from './SkyPlane'
-import { Backdrop, FarJungle } from './svg/Backdrop'
+import { Backdrop } from './svg/Backdrop'
 import { SvgDefs, SvgScene, type TipHandler } from './svg/SvgScene'
 import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, roadsPart, type Part } from './world'
 
@@ -78,14 +78,22 @@ export function IsoCampus({
   const ownStore = useSeasonStore()
   const store = seasonStore ?? ownStore
 
-  // The world: static parts once, each course's channel part per season.
+  const [cam, setCam] = useState<Cam>({ cx: 0, cy: 0, s: 4 })
+  // The zoom band (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md): the far band leaves the near detail out of the draw list. Crossing the split
+  // builds the halls again; a camera move inside one band builds nothing.
+  const band = bandOf(cam.s)
+  // Boats and buses stand still for a learner who asks for reduced motion, and stop where they are while Pause motion is pressed.
+  const still = reducedMotion()
+  const [paused, setPaused] = useState(false)
+
+  // The world: static parts once, the halls once for each zoom band, each course's channel part per season.
   const layout = useMemo(() => buildCampusLayout(catalogue), [catalogue])
-  const groundBox = useMemo(() => ({ x: layout.ground.x0, y: layout.ground.y0, z: 0, w: layout.ground.x1 - layout.ground.x0, d: layout.ground.y1 - layout.ground.y0, h: 0 }), [layout])
+  // The pan clamp keeps the view centre over the campus frame, which holds every island and every empty plot.
+  const groundBox = layout.frame
   const courses = useMemo(() => coursesOf(catalogue, layout), [catalogue, layout])
-  const fixed = useMemo(
-    () => ({ campus: campusPart(catalogue, layout), roads: roadsPart(layout), civic: civicPart(layout), buildings: layout.buildings.map((b, i) => buildingPart(b, i)) }),
-    [catalogue, layout],
-  )
+  const land = useMemo(() => ({ campus: campusPart(catalogue, layout, { reducedMotion: still }), roads: roadsPart(layout), civic: civicPart(layout) }), [catalogue, layout, still])
+  const halls = useMemo(() => layout.buildings.map((b, i) => buildingPart(b, i, band)), [layout, band])
+  const fixed = useMemo(() => ({ ...land, buildings: halls }), [land, halls])
   const seasons = useSeasons(store)
   const channelCache = useRef(new Map<string, Part>())
   const perf = useRef<Perf>({ buildMs: [], commits: [], frames: [] })
@@ -112,9 +120,6 @@ export function IsoCampus({
     record(perf.current.buildMs, w.buildMs)
     return w
   }, [fixed, layout, courses, seasons, done, started, roadmaps, folders])
-  // The ground sheet is painted first of all, and the far jungle lies over it, under everything else.
-  const sheet = useMemo(() => world.items.filter((i) => i.id === 'ground'), [world])
-  const standing = useMemo(() => world.items.filter((i) => i.id !== 'ground'), [world])
   const names = useMemo(() => new Map([...world.targets].map(([id, t]) => [id, t.name])), [world])
   useEffect(() => {
     window.__iso = perf.current
@@ -123,7 +128,6 @@ export function IsoCampus({
   const wrap = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState<{ vw: number; vh: number } | null>(null)
-  const [cam, setCam] = useState<Cam>({ cx: 0, cy: 0, s: 4 })
   const camRef = useRef(cam)
   camRef.current = cam
   const [focus, setFocus] = useState('campus')
@@ -415,6 +419,11 @@ export function IsoCampus({
         <button type="button" onClick={() => flyTo('campus')}>
           Whole campus
         </button>
+        {!still && (
+          <button type="button" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+            Pause motion
+          </button>
+        )}
         <nav aria-label="Breadcrumb">{trail.map((id) => world.targets.get(id)?.title ?? id).join(' / ')}</nav>
       </div>
       <div className="stage" ref={wrap}>
@@ -428,6 +437,8 @@ export function IsoCampus({
               height={size.vh}
               data-moving={moving ? 'true' : 'false'}
               data-focus={focus}
+              data-band={band}
+              data-motion={paused ? 'paused' : 'running'}
               {...(switching ? { 'data-switch': switching } : {})}
               style={vars as React.CSSProperties}
               {...pointer}
@@ -435,14 +446,19 @@ export function IsoCampus({
               {switchIndex >= 0 && <style>{`.iso svg [data-ch="${switchIndex}"] { animation: ch-in 380ms steps(5) both; }`}</style>}
               <SvgDefs items={world.items} s={cam.s} />
               <g transform={`translate(${n3(size.vw / 2 - cam.cx * cam.s)} ${n3(size.vh / 2 - cam.cy * cam.s)}) scale(${n3(cam.s)})`}>
-                <Backdrop cam={cam} vw={size.vw} vh={size.vh} />
-                <SvgScene items={sheet} names={names} selected={focus} onPick={onPick} />
-                <FarJungle cam={cam} vw={size.vw} vh={size.vh} ground={layout.ground} />
-                <SvgScene items={standing} names={names} selected={focus} onPick={onPick} onTip={onTip} />
+                <Backdrop cam={cam} vw={size.vw} vh={size.vh} frame={layout.frame} />
+                <SvgScene items={world.items} names={names} selected={focus} onPick={onPick} onTip={onTip} />
               </g>
               <g className="labels" aria-hidden="true">
                 {labels.map((l) => (
-                  <text key={l.id} x={n3(l.x)} y={n3(l.y)} className={`lbl lbl-${l.level}${l.focus ? ' lbl-focus' : ''}`} textAnchor="middle">
+                  <text
+                    key={l.id}
+                    x={n3(l.x)}
+                    y={n3(l.y)}
+                    className={`lbl lbl-${l.level}${l.focus ? ' lbl-focus' : ''}`}
+                    textAnchor="middle"
+                    {...(l.px ? { style: { fontSize: `${Math.round(l.px * 100) / 100}px` } } : {})} // rule: school-name-drawn-at-its-size
+                  >
                     {l.text}
                   </text>
                 ))}

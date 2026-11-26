@@ -17,6 +17,18 @@ export const C = {
   basilTint: '#d3e4d6',
   doughTint: '#f4e2bd',
   water: '#cfe1e4',
+  // The island campus (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Piece catalogue").
+  sea: '#a3d2da',
+  seaDeep: '#92c7d1',
+  lawn: '#c5deb1',
+  lawnDark: '#aed29f',
+  leaf: '#5fa069',
+  glass: '#bfe3ea',
+  // The A4 look (the same spec, "The A4 look"): a roof's lit slope, its slope toward +x, its far slope; lit brick.
+  roof: '#c4472f', // rule: roof-reds-are-tokens
+  roofSide: '#ac432e',
+  roofShade: '#963f2e',
+  brick: '#d1715d',
 }
 
 // Blend a colour toward ink (t > 0) or toward paper (t < 0).
@@ -53,10 +65,6 @@ export type Faces = { top: Paint; left: Paint; right: Paint }
 
 // Two shades for the side faces: +y ("left") at base, +x ("right") darker.
 export const faces = (base: string, top?: string): Faces => ({ top: top ?? shade(base, -0.35), left: base, right: shade(base, 0.22) })
-
-// The campus grass: a pale green grid. The ground sheet and the backdrop behind
-// the map both paint it, so the two meet without a seam.
-export const GRASS = { pattern: 'grid' as const, a: C.basilTint, b: shade(C.basil, -0.45), cell: 8 }
 
 // The three faces a viewer at +x +y +z sees: +y (left), +x (right), top.
 export function block(b: Box3, f: Faces, opts: { hatch?: boolean; stroke?: Stroke | null } = {}): Shape[] {

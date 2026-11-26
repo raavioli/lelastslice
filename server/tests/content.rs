@@ -237,7 +237,7 @@ async fn an_unknown_course_or_episode_is_not_found() {
 /// all three episode files written.
 fn small_campus(root: &Path) -> PathBuf {
     let campus = json!({"formatVersion": 1, "schools": [
-        {"slug": "sch", "title": "School", "courses": ["c1"]}
+        {"slug": "sch", "title": "School", "slot": {"i": -1, "j": 0}, "courses": ["c1"]}
     ]});
     fs::write(root.join("campus.json"), campus.to_string()).unwrap();
     let course = json!({

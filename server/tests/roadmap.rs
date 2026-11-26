@@ -41,7 +41,7 @@ async fn get(router: Router, uri: &str) -> (StatusCode, Option<String>, Value) {
 /// A campus of one course, c1, with one season of one episode, e1.
 fn small_campus(root: &Path) -> PathBuf {
     let campus = json!({"formatVersion": 1, "schools": [
-        {"slug": "sch", "title": "School", "courses": ["c1"]}
+        {"slug": "sch", "title": "School", "slot": {"i": -1, "j": 0}, "courses": ["c1"]}
     ]});
     fs::write(root.join("campus.json"), campus.to_string()).unwrap();
     let course = json!({

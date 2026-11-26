@@ -2,9 +2,9 @@
 // source of truth; these types mirror them for code that reads a package
 // after validatePackage has passed it.
 
-// A block of tiles on the campus grid: top left tile and footprint.
-export type Place = { column: number; row: number; columns: number; rows: number }
-export type School = { slug: string; title: string; place?: Place; courses: string[] }
+// A slot on the campus lattice (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Lattice and slots").
+export type Slot = { i: number; j: number }
+export type School = { slug: string; title: string; slot?: Slot; courses: string[] }
 export type Campus = { formatVersion: number; schools: School[] }
 
 export type Source = {

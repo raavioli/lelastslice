@@ -52,8 +52,9 @@ test.describe('the campus amenities', () => {
         await settled(page)
         const stage = (await page.locator('.iso .stage').boundingBox())!
         const cam = frameCam(world.targets.get('campus')!.frame, stage.width, stage.height, 1)
-        const at = world.labels.find((l) => l.id === `${p.id}/label`)!.at
-        const q = project(at.x, at.y, at.z)
+        // A point on the place itself: its name stands above it now, so the click goes to the named part of the drawing.
+        const top = world.items.find((i) => i.hit === p.id && i.primary)!.box
+        const q = project(top.x + top.w / 2, top.y + (top.d * 3) / 4, top.z + top.h / 2)
         const x = (q.x - cam.cx) * cam.s + stage.width / 2
         const y = (q.y - cam.cy) * cam.s + stage.height / 2
         expect(x > 0 && x < stage.width && y > 0 && y < stage.height, 'on screen').toBe(true)

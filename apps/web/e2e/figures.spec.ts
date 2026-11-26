@@ -35,7 +35,8 @@ async function open(page: Page, part: Part) {
 async function shot(page: Page, name: string, target: Locator) {
   const dir = process.env.SHOTS_DIR
   if (!dir) return
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+  // Every animation that ends has ended; the campus boats and buses run for ever and are not waited for.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity))
   await target.screenshot({ path: `${dir}/${name}.png` })
 }
 

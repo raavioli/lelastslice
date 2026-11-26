@@ -4,8 +4,11 @@ import { campusCatalogue, campusDone } from './campusFixture'
 import { frameCam } from './camera'
 import { openness } from './fade'
 import { hitTest } from './hit'
+import { project } from './iso'
 import { buildCampusLayout } from './layout'
-import { buildWorld } from './world'
+import { ISLAND_TOP, TILE } from './pieces/ground/island'
+import { buildWorld, roadLanes } from './world'
+import type { Catalogue } from '../catalogue'
 import { pickAt } from './pick'
 
 const layout = buildCampusLayout(campusCatalogue)
@@ -57,18 +60,69 @@ describe('pickAt', () => {
 
   it('picks the roads of the real campus', () => {
     const cam = frameCam(world.targets.get('campus')!.frame, VW, VH, 1)
-    const road = world.items.find((i) => i.hit?.startsWith('road:'))!
-    const line = road.shapes.find((s) => s.kind === 'line')!
-    const pts = line.kind === 'line' ? line.pts : []
-    const mid = Math.floor(pts.length / 4) * 2
-    const x = (pts[mid]! + pts[mid + 2]!) / 2
-    const y = (pts[mid + 1]! + pts[mid + 3]!) / 2
-    const got = at(cam, x, y)
-    // Something drawn in front of the road may legitimately take the click; the
-    // road itself must be pickable somewhere along its length.
-    let found = got === road.hit
-    for (let i = 0; i + 3 < pts.length && !found; i += 2) found = at(cam, (pts[i]! + pts[i + 2]!) / 2, (pts[i + 1]! + pts[i + 3]!) / 2) === road.hit
-    expect(found).toBe(true)
+    const roads = world.items.filter((i) => i.hit?.startsWith('road:'))
+    expect(roads.map((r) => r.hit).sort()).toEqual(layout.roads.map((r) => r.id).sort())
+    expect(roads.length).toBe(3)
+    // Two of the three share the trunk through the plaza, and all three share a stretch by the Mathematics halls: each runs in a lane of its own.
+    for (const road of roads) {
+      // The dashed line down the middle of the road's own lane.
+      const line = road.shapes.filter((s) => s.kind === 'line')[2]!
+      const pts = line.kind === 'line' ? line.pts : []
+      // Something drawn in front of the road may legitimately take the click; the
+      // road itself must be pickable along a fair part of its length.
+      let found = 0
+      for (let i = 0; i + 3 < pts.length; i += 2) if (at(cam, (pts[i]! + pts[i + 2]!) / 2, (pts[i + 1]! + pts[i + 3]!) / 2) === road.hit) found++
+      expect(found / (pts.length / 2), road.id).toBeGreaterThan(0.5)
+    }
+  })
+
+  it('gives a fourth road its own lane where it shares a stretch with the first, so both can be picked there', () => {
+    // Four roads: Algebra to Sample Course is the first, Geometry to Large Course the fourth, and both run up the
+    // trunk from the Mathematics island to the plaza. Counting lanes round the whole list would lay one on the other.
+    const [ai, maths, sample] = campusCatalogue.schools as [Catalogue['schools'][0], Catalogue['schools'][0], Catalogue['schools'][0]]
+    const cat: Catalogue = {
+      schools: [
+        { ...sample, courses: [{ ...sample.courses[0]!, prerequisites: ['algebra'] }, { ...sample.courses[1]!, prerequisites: ['sample-course'] }] },
+        { ...ai, courses: [{ ...ai.courses[0]!, prerequisites: ['algebra', 'geometry'] }] },
+        { ...maths, courses: maths.courses.map(({ prerequisites: _, ...c }) => c) },
+      ],
+    }
+    const l = buildCampusLayout(cat)
+    const w = buildWorld(cat, l, {}, campusDone)
+    expect(l.roads.map((r) => r.id)).toEqual([
+      'road:maths/algebra->sample/sample-course',
+      'road:sample/sample-course->sample/second-course',
+      'road:maths/algebra->ai-engineering/large-course',
+      'road:maths/geometry->ai-engineering/large-course',
+    ])
+    const cam = frameCam(w.targets.get('campus')!.frame, VW, VH, 1)
+    // Across the carriageway of the y trunk, at several places between the plaza and the Mathematics island:
+    // each of the three roads that run there is picked over a fair width of its own (0.5 of a world unit at least).
+    const widest = new Map<string, number>()
+    for (let y = 30; y <= 44; y += 2) {
+      const row = new Map<string, number>()
+      for (let x = -2.4; x <= 2.4; x += 0.05) {
+        const p = project(x, y, ISLAND_TOP)
+        const hit = pickAt(w.items, cam, VW, VH, (p.x - cam.cx) * cam.s + VW / 2, (p.y - cam.cy) * cam.s + VH / 2, [])
+        if (hit) row.set(hit, (row.get(hit) ?? 0) + 1)
+      }
+      for (const [hit, n] of row) widest.set(hit, Math.max(widest.get(hit) ?? 0, n))
+    }
+    for (const i of [0, 2, 3]) expect(widest.get(l.roads[i]!.id) ?? 0, l.roads[i]!.id).toBeGreaterThanOrEqual(10)
+  })
+
+  it('assigns lanes by shared stretch: the lowest lane no earlier road on the same stretch holds', () => {
+    const a: [number, number][] = [[0, 0], [0, 64]]
+    const far: [number, number][] = [[200, 0], [264, 0]]
+    // Roads apart from each other all take the first lane; roads on one stretch take one lane each.
+    expect(roadLanes([a, far, [[300, 300], [300, 364]], [[400, 0], [464, 0]]])).toEqual([0, 0, 0, 0])
+    expect(roadLanes([a, [[0, 10], [0, 30]], [[0, 64], [0, 20], [50, 20]]])).toEqual([0, 1, 2])
+    // Touching at one point, or crossing, is not a shared stretch.
+    expect(roadLanes([a, [[0, 64], [0, 128]], [[-10, 32], [10, 32]]])).toEqual([0, 0, 0])
+    // The fourth in the list shares with the first only: it is not laid on it.
+    expect(roadLanes([a, far, far, [[0, 5], [0, 25]]])).toEqual([0, 0, 1, 1])
+    // A fourth road on one stretch has no lane left: it takes the lane it shares the least length in.
+    expect(roadLanes([a, a, [[0, 0], [0, 10]], [[0, 0], [0, 64]]])).toEqual([0, 1, 2, 2])
   })
 
   it('does not pick a faded roof, and then picks what is behind it', () => {
@@ -84,8 +138,33 @@ describe('pickAt', () => {
     expect(inside).not.toBeNull()
   })
 
-  it('returns null on empty ground', () => {
+  it('returns null on the open sea', () => {
     const cam = { cx: 1e6, cy: 1e6, s: 4 }
     expect(pickAt(world.items, cam, VW, VH, 10, 10, [])).toBeNull()
+  })
+
+  it('picks a school by the land of its island and an empty plot by its own, with no tile looked up', () => {
+    const cam = frameCam(world.targets.get('campus')!.frame, VW, VH, 1)
+    const px = (x: number, y: number, z: number): [number, number] => {
+      const p = project(x, y, z)
+      return [(p.x - cam.cx) * cam.s + VW / 2, (p.y - cam.cy) * cam.s + VH / 2]
+    }
+    for (const isl of layout.islands) {
+      if (!isl.hit) continue
+      // Some lawn or crust tile of the island is bare: a click there picks the island's own target.
+      const got = new Set([...isl.tiles].map((k) => {
+        const [i, j] = k.split(',').map(Number) as [number, number]
+        return pickAt(world.items, cam, VW, VH, ...px(i * TILE, j * TILE, ISLAND_TOP), [])
+      }))
+      expect(got.has(isl.hit), isl.id).toBe(true)
+    }
+    // The hub's land is scenery: a click on its bare lawn picks nothing.
+    const hub = layout.islands.find((i) => i.kind === 'hub')!
+    const picks = [...hub.tiles].map((k) => {
+      const [i, j] = k.split(',').map(Number) as [number, number]
+      return pickAt(world.items, cam, VW, VH, ...px(i * TILE, j * TILE, ISLAND_TOP), [])
+    })
+    expect(picks).toContain(null)
+    expect(picks.filter((p) => p !== null && (p === 'hub' || p.startsWith('plot:')))).toEqual([])
   })
 })

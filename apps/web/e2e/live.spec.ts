@@ -7,6 +7,7 @@ const catalogue = {
     {
       slug: 'mock',
       title: 'Mock School',
+      slot: { i: -1, j: 0 },
       courses: [
         {
           slug: 'mock-course',

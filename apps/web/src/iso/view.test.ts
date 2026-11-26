@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalogue } from '../catalogue'
 import { campusCatalogue, campusDone } from './campusFixture'
-import { frameCam, type Cam } from './camera'
+import { bandOf, frameCam, LOD_FAR, type Cam } from './camera'
 import { fadeOf, openness } from './fade'
 import { trailAt, trailTo } from './focus'
 import { buildCampusLayout } from './layout'
-import { visibleLabels, type ShownLabel } from './labels'
+import { labelPx, visibleLabels, type ShownLabel } from './labels'
+import iso from './iso.css?raw'
+import { ISLAND_TOP } from './pieces/ground/island'
+import { slotCentre } from './slots'
 import { hitTest } from './hit'
-import { project } from './iso'
+import { pickAt } from './pick'
+import { project, screenBounds } from './iso'
+import { NAME_GAP, NAME_HALO, NAME_INK, NAME_MOVES, PLOT_INK, SETTLED_S, faceOf, inkOf, nameBox, widthOf } from './names'
 import { targetCam } from './overlay'
 import { PLACES } from './placeSpecs'
 import { buildWorld, type Target, type World } from './world'
@@ -81,6 +86,48 @@ describe('label level of detail', () => {
     expect(l.filter((x) => x.level === 'room' || x.level === 'item')).toEqual([])
   })
 
+  it('in the far band shows every school name and "new school" at each of the 8 plots, and no course or place name', () => {
+    expect(bandOf(campus.s)).toBe('far')
+    const l = shown(campus)
+    expect(l.filter((x) => x.level === 'plot').map((x) => x.text)).toEqual(Array.from({ length: 8 }, () => 'new school'))
+    expect(l.filter((x) => x.level === 'course')).toEqual([])
+    expect(l.map((x) => x.level).sort().filter((v, i, a) => v !== a[i - 1])).toEqual(['plot', 'school'])
+  })
+
+  it('shows "new school" only while the plot is a fair size on screen, 60 pixels wide at least and below 1.3 of the viewport, and a school name only while it can be written 12 pixels high at least and its island is below 0.7 of the viewport', () => {
+    // The camera looks at the label itself, so only the size rule decides: for a plot, one whose label has no road near it at any scale.
+    const shown = (ref: string, width: number) => {
+      const lab = world.labels.find((x) => x.ref === ref)!
+      const p = project(lab.at.x, lab.at.y, lab.at.z)
+      const w = screenBounds(world.targets.get(ref)!.frame).w
+      const cam = { cx: p.x, cy: p.y, s: width / w }
+      return visibleLabels(world, cam, VW, VH, openAll(cam), '').some((x) => x.id === lab.id)
+    }
+    // Plot 5, on slot (1, 1): no road leaves it down the screen, where its label hangs.
+    const plot = layout.plots[4]!.hit
+    expect(layout.plots[4]!.slot).toEqual({ i: 1, j: 1 })
+    expect(screenBounds(world.targets.get(plot)!.frame).w).toBeCloseTo(112, 5)
+    expect([shown(plot, 59), shown(plot, 61), shown(plot, 1.29 * VW), shown(plot, 1.31 * VW)]).toEqual([false, true, true, false])
+    // A school name is 12 pixels high at 3.5 * 12 / 18 pixels for each iso unit, and smaller below that.
+    const legible = (3.5 * 12) / 18
+    const wide = screenBounds(world.targets.get('maths')!.frame).w
+    expect([shown('maths', 61), shown('maths', (legible - 0.01) * wide), shown('maths', (legible + 0.01) * wide), shown('maths', 0.69 * VW), shown('maths', 0.71 * VW)]).toEqual([false, false, true, true, false]) // rule: school-name-legible-or-left-out
+    // Flying to a plot frames it at 0.9 of the viewport at most, so its label shows there.
+    expect(visibleLabels(world, camOn(plot), VW, VH, openAll(camOn(plot)), '').some((x) => x.id === world.labels.find((l) => l.ref === plot)!.id)).toBe(true)
+  })
+
+  it('from the near band up (5 pixels for each iso unit) shows course and place names too, and still the school names and the plots in view', () => {
+    const near: Cam = { cx: campus.cx, cy: campus.cy, s: LOD_FAR }
+    expect(bandOf(near.s)).toBe('near')
+    const l = shown(near)
+    const names = l.filter((x) => x.level === 'course').map((x) => x.text)
+    expect(names).toEqual(expect.arrayContaining(["Registrar's Office", 'Large Course', 'Algebra', 'Library']))
+    expect(l.filter((x) => x.level === 'school').map((x) => x.text).sort()).toEqual(['AI Engineering', 'Mathematics', 'Sample School'])
+    expect(l.some((x) => x.level === 'plot')).toBe(true)
+    // A hair below the split the names are gone again.
+    expect(shown({ ...near, s: LOD_FAR - 0.01 }).filter((x) => x.level === 'course')).toEqual([])
+  })
+
   it('shows the names of the classroom parts and both tests when a course opens, but not its other items', () => {
     const l = shown(camOn(LARGE))
     expect(l.filter((x) => x.level === 'room').map((x) => x.text).sort()).toEqual(['Final exam', 'Roadmap', 'Season test', 'TA room', 'Tests', 'Whiteboard', 'Your desk'])
@@ -106,11 +153,17 @@ describe('label level of detail', () => {
   })
 })
 
-// Approximate on screen box of a label: font size by level, about half an em per character.
-const FONT: Record<string, number> = { school: 22, course: 19, room: 17, item: 13 }
-function boxOf(l: ShownLabel) {
-  const f = FONT[l.level]!
-  const w = l.text.length * f * 0.5
+// The box of a label on screen: its font size by level, as wide as its font writes it (`widthOf`, whose numbers
+// names.width.test.ts reads from the font files). A school, course or
+// place name is boxed as it is painted: its ink over and under the baseline, tail and halo included (`nameBox`,
+// whose numbers names.ink.test.ts reads from the font). Every camera of these tests is in the near band or shows no
+// school name where the size matters, but for the campus frame, which is far.
+function boxOf(l: ShownLabel, far = false) {
+  const f = l.px ?? labelPx(l.level, far)
+  if (l.level === 'school' || l.level === 'course') return nameBox(l.text, l.x, l.y, f, NAME_HALO)
+  // "new school" is written in the body font: its ink is that font's.
+  if (l.level === 'plot') return nameBox(l.text, l.x, l.y, f, NAME_HALO, PLOT_INK, widthOf(l.text, 'body'))
+  const w = widthOf(l.text, faceOf(l.level)) * f
   return { x0: l.x - w / 2, x1: l.x + w / 2, y0: l.y - f, y1: l.y }
 }
 
@@ -139,24 +192,33 @@ describe('label placement', () => {
 
   // School names sit on their signboards and course names on their roofs; where
   // two would still collide, one moves aside rather than vanishing.
-  const arts = { slug: 'arts', title: 'Arts', courses: [{ slug: 'drawing', title: 'Drawing', seasons: campusCatalogue.schools[1]!.courses[0]!.seasons, prerequisites: ['algebra'] }] }
+  const arts = { slug: 'arts', title: 'Arts', slot: { i: -1, j: -1 }, courses: [{ slug: 'drawing', title: 'Drawing', seasons: campusCatalogue.schools[1]!.courses[0]!.seasons, prerequisites: ['algebra'] }] }
   const labelCases: [string, Catalogue][] = [
     ['3 schools', campusCatalogue],
     ['4 schools', { schools: [...campusCatalogue.schools, arts] }],
   ]
   for (const [name, cat] of labelCases) {
-    it(`shows the Registrar, every amenity, school and course name at the campus frame, none overlapping (${name})`, () => {
+    it(`shows every school name and every plot at the campus frame, and with the built campus in the near band the Registrar, every amenity and every course too, none overlapping (${name})`, () => {
       const w = buildWorld(cat, buildCampusLayout(cat), {}, campusDone)
-      const cam = frameCam(w.targets.get('campus')!.frame, VW, VH, 1)
-      const open = w.buildings.map((b) => openness(b.box, cam, VW, VH))
-      const l = visibleLabels(w, cam, VW, VH, open, 'campus')
-      const want = ["Registrar's Office", ...PLACES.map((p) => p.title), ...cat.schools.flatMap((s) => [s.title, ...s.courses.map((c) => c.title)])]
-      expect(l.map((x) => x.text).sort()).toEqual([...want].sort())
-      for (let i = 0; i < l.length; i++) {
-        for (let j = i + 1; j < l.length; j++) {
-          const a = boxOf(l[i]!)
-          const b = boxOf(l[j]!)
-          expect(a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1, `${l[i]!.text} x ${l[j]!.text}`).toBe(false)
+      const far = frameCam(w.targets.get('campus')!.frame, VW, VH, 1)
+      // The built campus fills a window of 1600 by 1000 at 5 pixels for each iso unit.
+      const [nw, nh] = [1600, 1000]
+      const near: Cam = { cx: far.cx, cy: far.cy, s: LOD_FAR }
+      const schools = cat.schools.map((s) => s.title)
+      const built = ["Registrar's Office", ...PLACES.map((p) => p.title), ...cat.schools.flatMap((s) => s.courses.map((c) => c.title))]
+      for (const [cam, vw, vh, want] of [
+        [far, VW, VH, [...schools, ...Array.from({ length: 8 }, () => 'new school')]],
+        [near, nw, nh, [...schools, ...built]],
+      ] as const) {
+        const open = w.buildings.map((b) => openness(b.box, cam, vw, vh))
+        const l = visibleLabels(w, cam, vw, vh, open, 'campus')
+        expect(l.filter((x) => cam === far || x.level !== 'plot').map((x) => x.text).sort()).toEqual([...want].sort())
+        for (let i = 0; i < l.length; i++) {
+          for (let j = i + 1; j < l.length; j++) {
+            const a = boxOf(l[i]!, cam === far)
+            const b = boxOf(l[j]!, cam === far)
+            expect(a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1, `${l[i]!.text} x ${l[j]!.text}`).toBe(false)
+          }
         }
       }
     })
@@ -171,20 +233,23 @@ describe('label placement', () => {
         ['s', { id: 's', level: 'school', name: 'School: Long School Name', title: 'Long School Name', frame, parent: 'campus' }],
         ['s/c', { id: 's/c', level: 'course', name: 'Course: Course Name', title: 'Course Name', frame, parent: 's' }],
         ['s/d', { id: 's/d', level: 'course', name: 'Course: Other Course', title: 'Other Course', frame, parent: 's' }],
+        ['s/e', { id: 's/e', level: 'course', name: 'Course: Third Course', title: 'Third Course', frame, parent: 's' }],
       ]),
       items: [],
+      ground: 0,
       labels: [
         { id: 's/label', level: 'school', text: 'Long School Name', at, ref: 's', building: -1 },
         { id: 's/c/label', level: 'course', text: 'Course Name', at, ref: 's/c', building: 0 },
         { id: 's/d/label', level: 'course', text: 'Other Course', at, ref: 's/d', building: 1 },
+        { id: 's/e/label', level: 'course', text: 'Third Course', at, ref: 's/e', building: 2 },
       ],
       buildings: [],
       buildMs: 0,
     }
     const cam = frameCam({ ...frame, x: -40, y: -40, w: 100, d: 100 }, VW, VH, 1)
-    const l = visibleLabels(w, cam, VW, VH, [0, 0], 'campus')
-    // Three names on one anchor: the school and one course fit within a line of it; the third would float away, so it waits for a closer view.
-    expect(l.map((x) => x.text).sort()).toEqual(['Course Name', 'Long School Name'])
+    const l = visibleLabels(w, cam, VW, VH, [0, 0, 0], 'campus')
+    // Four names on one anchor: the school, one course a line above it and one a line under it, clear of the tail of its 'g'; the fourth would float away, so it waits for a closer view.
+    expect(l.map((x) => x.text).sort()).toEqual(['Course Name', 'Long School Name', 'Other Course']) // rule: moved-name-clears-a-tail
     for (let i = 0; i < l.length; i++) {
       for (let j = i + 1; j < l.length; j++) {
         const a = boxOf(l[i]!)
@@ -213,3 +278,251 @@ describe('label placement', () => {
     }
   })
 })
+
+// The A4 look of the names (spec, "The A4 look", item 6): a school name larger than a course name, each name by its
+// own thing and on no roof.
+describe('names in the A4 look', () => {
+  const size = (cls: string, band = '') => Number(new RegExp(`${band ? `svg\\[data-band='${band}'\\] ` : '\\.iso '}\\.${cls} \\{[^}]*font-size: (\\d+)px`).exec(iso)?.[1])
+
+  it('writes a school name larger than a course name, in both bands, and the style sheet has the sizes the placement uses', () => {
+    expect([labelPx('school', false), labelPx('school', true), labelPx('course', false), labelPx('plot', true)]).toEqual([23, 18, 16, 13])
+    expect(labelPx('school', true)).toBeGreaterThan(labelPx('course', false)) // rule: school-name-larger
+    expect([size('lbl-school'), size('lbl-school', 'far'), size('lbl-course'), size('lbl-plot')]).toEqual([23, 18, 16, 13])
+  })
+
+  it('writes a school name smaller in step with the map below 3.5 pixels for each iso unit, so it is never larger against the map than where its place was settled', () => {
+    expect([3.95, 3.5, 2.8, 1.75].map((s) => Math.round(labelPx('school', true, s) * 1000) / 1000)).toEqual([18, 18, 14.4, 9]) // rule: school-name-shrinks-with-the-map
+    // Against the map: never more than 18 pixels at 3.5.
+    for (const s of [1, 2, 3, 3.5, 4, 4.99]) expect(labelPx('school', true, s) / s).toBeLessThanOrEqual(18 / 3.5 + 1e-9)
+    // No other name changes with the scale.
+    expect([labelPx('school', false, 5), labelPx('course', false, 5), labelPx('plot', true, 2), labelPx('plot', true, 1)]).toEqual([23, 16, 13, 13])
+    // The label carries its size only where the style sheet's does not hold.
+    const at = (s: number) => visibleLabels(world, { cx: far.cx, cy: far.cy, s }, 1280, 800, world.buildings.map(() => 0), 'campus').filter((x) => x.level === 'school').map((x) => x.px)
+    expect(at(3.95)).toEqual([undefined, undefined, undefined])
+    expect(at(2.8).map((v) => Math.round(v! * 10) / 10)).toEqual([14.4, 14.4, 14.4]) // rule: school-name-carries-its-size
+  })
+
+  it('outlines a name thinly: a halo of 3 pixels, where it was 4', () => {
+    expect(/\.iso \.lbl \{[^}]*stroke-width: (\d+)px/.exec(iso)?.[1]).toBe('3')
+  })
+
+  const far = frameCam(world.targets.get('campus')!.frame, 1280, 800, 1)
+  const hubAt = project(-30, 0, ISLAND_TOP)
+  const frame = world.targets.get('campus')!.frame
+  // The learner's first frame at 1280 by 800, 'far', is 3.95 pixels for each iso unit; a narrower window and a phone start lower.
+  const cams: [string, Cam, number, number][] = [
+    ['far', far, 1280, 800],
+    ['mid', { cx: far.cx, cy: far.cy, s: 5.6 }, 1280, 800],
+    ['near', { cx: hubAt.x, cy: hubAt.y, s: 8.2 }, 1280, 800],
+    ['1024 by 768', frameCam(frame, 1024, 768, 1), 1024, 768],
+    ['a tablet, 820 by 1180', frameCam(frame, 820, 1180, 1), 820, 1180],
+    ['the smallest scale a school name shows at', { cx: far.cx, cy: far.cy, s: 2.34 }, 1280, 800],
+    ['a phone, 390 by 844', frameCam(frame, 390, 844, 1), 390, 844],
+  ]
+  // Every roof and every hall wall, as painted. Smoke, which has no outline, is not a roof.
+  const roofs = world.items.filter((i) => i.id.endsWith('/roof') || /\/wall-f[xy]$/.test(i.id)).map((i) => ({ ...i, shapes: i.shapes.filter((sh) => sh.kind === 'poly' && sh.stroke !== null) }))
+  expect(roofs.length).toBeGreaterThanOrEqual(3 * layout.buildings.length + 4)
+  // The ground a name must not lie over, as painted: the road ground with its roundabouts, every bridge span and
+  // every yellow prerequisite lane. Strokes count, since a lane is a wide line.
+  const blocked = world.items.filter((i) => i.id === 'roads/ground' || i.id.startsWith('road:') || /\/span\/\d+\/(below|far|near)$/.test(i.id)).map((i) => ({ ...i, hit: i.id }))
+  expect(blocked.length).toBeGreaterThanOrEqual(1 + layout.roads.length + 3 * 12)
+  // What of that ground a name lies over: a point every 2 pixels over its box, each asked what is painted there.
+  const groundUnder = (l: ShownLabel, isFar: boolean, cam: Cam, vw: number, vh: number): string[] => {
+    const b = boxOf(l, isFar)
+    const hit = new Set<string>()
+    for (let x = b.x0; x <= b.x1; x += 2) {
+      for (let y = b.y0; y <= b.y1; y += 2) {
+        const id = pickAt(blocked, cam, vw, vh, x, y, [])
+        if (id) hit.add(id.startsWith('road:') ? 'a prerequisite lane' : id === 'roads/ground' ? 'a road or a roundabout' : 'a bridge')
+      }
+    }
+    return [...hit].sort()
+  }
+  // Points over the box of a name: its corners, and a grid between them.
+  const pointsOf = (l: ShownLabel, isFar: boolean): [number, number][] => {
+    const b = boxOf(l, isFar)
+    const out: [number, number][] = []
+    for (let i = 0; i <= 8; i++) for (let j = 0; j <= 3; j++) out.push([b.x0 + ((b.x1 - b.x0) * i) / 8, b.y0 + ((b.y1 - b.y0) * j) / 3])
+    return out
+  }
+
+  it('stands a course or place name over the middle of its building, or a whole number of quarters of its width to one side, all of its width at most, and never leans toward a chimney', () => {
+    const labs = world.labels.filter((q) => q.level === 'course')
+    expect(labs.length).toBeGreaterThan(4)
+    const off = labs.map((lab) => {
+      const box = world.targets.get(lab.ref)!.frame
+      const mid = project(box.x + box.w / 2, box.y + box.d / 2, box.z).x
+      // The settling works with the width of the name as Gochi Hand writes it, on a line of 3.2 iso units.
+      const wide = widthOf(lab.text) * 3.2
+      // A name held by its near end has its middle half its width further on.
+      const at = project(lab.at.x, lab.at.y, lab.at.z).x + ((lab.side ?? 0) * wide) / 2
+      return [lab.text, Math.round((at - mid) / (wide / 4) / 0.001) * 0.001 + 0] as const
+    })
+    const moves = [0, ...NAME_MOVES.near, ...NAME_MOVES.far]
+    expect(off.filter(([, q]) => !moves.includes(q))).toEqual([]) // rule: course-name-over-middle
+    // Over the middle is the rule and to one side the exception.
+    expect(off.filter(([, q]) => q === 0).length).toBeGreaterThan(labs.length / 2)
+  })
+
+  // The places just above a building, as the settling sizes a name: its box for each of `moves`, in quarters of its width.
+  const placesAbove = (lab: World['labels'][number], moves: number[]) => {
+    const box = world.targets.get(lab.ref)!.frame
+    const mid = project(box.x + box.w / 2, box.y + box.d / 2, box.z).x
+    const half = (widthOf(lab.text) * 3.2) / 2
+    let top = Infinity
+    for (const i of world.items.filter((q) => q.hit === lab.ref || q.id.startsWith(`${lab.ref}/`))) {
+      if (/\/(canopy|board|pot)/.test(i.id)) continue
+      for (const sh of i.shapes) if (sh.kind !== 'text' && sh.stroke !== null) for (let k = 1; k < sh.pts.length; k += 2) top = Math.min(top, sh.pts[k]!)
+    }
+    // Its box is its ink, with a halo of 1.5 pixels at 5 pixels for each iso unit. A name with a tail has each place twice: as it is, and higher by the depth of the tail, 0.23 of its line of 3.2 iso units.
+    const tail = (inkOf(lab.text).down - NAME_INK.down) * 3.2
+    return moves.flatMap((q) => (tail > 0 ? [0, tail] : [0]).map((up) => ({ q, ...nameBox(lab.text, mid + (q * half) / 2, top - NAME_GAP - up, 3.2, NAME_HALO / 5) })))
+  }
+  // What stands in the way of a name's box, in iso units: a roof, blocked ground, or a name settled before it.
+  const inTheWay = (lab: World['labels'][number], b: { x0: number; x1: number; y0: number; y1: number }): string => {
+    const at = (x: number, y: number) => hitTest(roofs, x, y) !== null || pickAt(blocked, { cx: 0, cy: 0, s: 1 }, 0, 0, x, y, []) !== null
+    for (let x = b.x0; x <= b.x1 + 1e-9; x += (b.x1 - b.x0) / 64) for (let y = b.y0; y <= b.y1 + 1e-9; y += (b.y1 - b.y0) / 8) if (at(x, y)) return 'roof or road'
+    for (const o of world.labels) {
+      if (o === lab) break
+      if (o.level !== 'school' && o.level !== 'course') continue
+      const p = project(o.at.x, o.at.y, o.at.z)
+      // A school name is settled with the halo it has at the smallest scale it shows at, 12 pixels high: 3.5 * 12 / 18.
+      const [h, line, halo] = o.level === 'school' ? [(widthOf(o.text) * 18) / 2 / SETTLED_S, 18 / SETTLED_S, NAME_HALO / ((SETTLED_S * 12) / 18)] : [(widthOf(o.text) * 3.2) / 2, 3.2, NAME_HALO / 5]
+      const t = nameBox(o.text, p.x + (o.side ?? 0) * h, o.drop ? p.y + line : p.y, line, halo)
+      if (b.x0 < t.x1 && t.x0 < b.x1 && b.y0 < t.y1 && t.y0 < b.y1) return `the name ${o.text}`
+    }
+    return ''
+  }
+
+  it('hangs a course or place name under its building only where every near place above it is taken: over its middle, and a quarter and half its width to each side', () => {
+    const under = world.labels.filter((q) => q.level === 'course' && q.drop)
+    expect(under.map((q) => q.text).sort()).toEqual(['Coffee Shop', 'Geometry', 'Hang Out', 'Pizza Center', 'Second Course', 'Swimming Pool'])
+    const clear: string[] = []
+    for (const lab of under) for (const b of placesAbove(lab, [0, ...NAME_MOVES.near])) if (inTheWay(lab, b) === '') clear.push(`${lab.text} above, ${b.q} quarters aside`)
+    expect(clear).toEqual([]) // rule: course-name-above-before-under
+  })
+
+  it('leaves Geometry and the Pizza Center their names under them, since every place above each, near or far, lies across a roof or over a road', () => {
+    for (const text of ['Geometry', 'Pizza Center']) {
+      const lab = world.labels.find((q) => q.text === text)!
+      expect(lab.drop, text).toBe(true)
+      // Each has a tail, so 9 places twice over.
+      expect(placesAbove(lab, [0, ...NAME_MOVES.near, ...NAME_MOVES.far]).map((b) => inTheWay(lab, b)), text).toEqual(Array(18).fill('roof or road'))
+      // And under its middle, not to one side.
+      const box = world.targets.get(lab.ref)!.frame
+      expect(project(lab.at.x, lab.at.y, lab.at.z).x, text).toBeCloseTo(project(box.x + box.w / 2, box.y + box.d / 2, box.z).x, 6)
+    }
+  })
+
+  it('takes a far move, three quarters or all of its width aside, only where no near place above or under is clear', () => {
+    const moved = world.labels.filter((q) => q.level === 'course' && q.side !== undefined)
+    expect(moved.map((q) => q.text).sort()).toEqual(["Registrar's Office", 'Second Course', 'Stadium'])
+    const clear: string[] = []
+    for (const lab of moved) for (const b of placesAbove(lab, [0, ...NAME_MOVES.near])) if (inTheWay(lab, b) === '') clear.push(`${lab.text} above, ${b.q} quarters aside`)
+    expect(clear).toEqual([]) // rule: course-name-far-moves-last
+  })
+
+  for (const [name, cam, vw, vh] of cams) {
+    const isFar = bandOf(cam.s) === 'far'
+    const shown = () => visibleLabels(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus')
+    const toIso = ([x, y]: [number, number]): [number, number] => [(x - vw / 2) / cam.s + cam.cx, (y - vh / 2) / cam.s + cam.cy]
+
+    it(`lays no school, course or place name across a roof or a hall's wall (${name})`, () => {
+      const l = shown().filter((x) => x.level === 'school' || x.level === 'course')
+      // On a phone's first frame the map is too small for a school name: none shows. "new school" is as large against that map, and shows
+      // at the six plots where it still lies over no road: at plots 7 and 8 it is left out.
+      if (cam.s < 2.33) expect([l.length, ...shown().filter((x) => x.level === 'plot').map((x) => x.id)]).toEqual([0, ...[1, 2, 3, 4, 5, 6].map((k) => `plot:${k}/label`)])
+      else expect(l.length).toBeGreaterThan(2)
+      const across: string[] = []
+      for (const x of l) if (pointsOf(x, isFar).some((p) => hitTest(roofs, ...toIso(p)) !== null)) across.push(x.text)
+      expect(across).toEqual([]) // rule: names-off-the-roofs
+    })
+
+    it(`lays no school, course or place name and no "new school" over a road, a roundabout, a bridge or a prerequisite lane (${name})`, () => {
+      const l = shown().filter((x) => x.level === 'school' || x.level === 'course' || x.level === 'plot')
+      expect(l.some((x) => x.level === 'plot')).toBe(true)
+      const over: string[] = []
+      for (const x of l) for (const g of groundUnder(x, isFar, cam, vw, vh)) over.push(`${x.text} over ${g}`)
+      expect(over).toEqual([]) // rule: names-off-the-roads
+    })
+
+    it(`stands each school name beside its roundabout, not on it, to its right in this campus, between the two roads that leave it there (${name})`, () => {
+      const l = shown().filter((x) => x.level === 'school')
+      for (const x of l) {
+        const d = layout.districts.find((q) => q.title === x.text)!
+        const c = slotCentre(d.slot)
+        const mid = project(c.x, c.y, ISLAND_TOP)
+        // The roundabout, kerb included, is a 2 to 1 ellipse 4.9 world units in radius.
+        const [rx, ry] = [4.9 * Math.SQRT2, (4.9 * Math.SQRT2) / 2]
+        const on = pointsOf(x, isFar).map(toIso).some(([px, py]) => Math.hypot((px - mid.x) / rx, (py - mid.y) / ry) < 1)
+        expect(on, `${x.text} on its roundabout`).toBe(false) // rule: school-name-beside-roundabout
+        // Beside it: the name starts within 21 iso units of the roundabout's middle, at every size it is written, and its line is level with the roundabout.
+        const b = boxOf(x, isFar)
+        const [x0, y0] = toIso([b.x0, b.y0])
+        const [, y1] = toIso([b.x0, b.y1])
+        expect(x0 - mid.x, `${x.text} starts beside its roundabout`).toBeGreaterThan(rx)
+        expect(x0 - mid.x, `${x.text} starts beside its roundabout`).toBeLessThan(21) // rule: side-name-keeps-its-near-end
+        expect([y0 < mid.y, y1 > mid.y], `${x.text} level with its roundabout`).toEqual([true, true])
+      }
+      // Each school name was settled to one side, 20 iso units from the middle of its roundabout: at 16 its ink and halo, which are taller than its em box, do not fit between the two roads.
+      const sides = world.labels.filter((q) => q.level === 'school').map((q) => {
+        const c = slotCentre(layout.districts.find((d) => d.id === q.ref)!.slot)
+        return `${q.text} ${q.side} ${Math.round(project(q.at.x, q.at.y, q.at.z).x - project(c.x, c.y, ISLAND_TOP).x)}`
+      })
+      expect(sides.sort()).toEqual(['AI Engineering 1 20', 'Mathematics 1 20', 'Sample School 1 20']) // rule: school-name-beside-between-roads
+    })
+
+    if (!isFar) {
+      it(`sets each course and place name just above its building, or just under it where a roof stands behind (${name})`, () => {
+        const l = shown().filter((x) => x.level === 'course')
+        expect(l.length).toBeGreaterThan(4)
+        for (const x of l) {
+          const lab = world.labels.find((q) => q.id === x.id)!
+          const mine = world.items.filter((i) => i.hit === lab.ref)
+          let [top, foot, x0, x1] = [Infinity, -Infinity, Infinity, -Infinity]
+          for (const i of mine) {
+            for (const sh of i.shapes) {
+              if (sh.kind === 'text' || sh.stroke === null) continue
+              for (let k = 0; k < sh.pts.length; k += 2) {
+                top = Math.min(top, (sh.pts[k + 1]! - cam.cy) * cam.s + vh / 2)
+                foot = Math.max(foot, (sh.pts[k + 1]! - cam.cy) * cam.s + vh / 2)
+                x0 = Math.min(x0, (sh.pts[k]! - cam.cx) * cam.s + vw / 2)
+                x1 = Math.max(x1, (sh.pts[k]! - cam.cx) * cam.s + vw / 2)
+              }
+            }
+          }
+          const f = labelPx('course', false)
+          if (lab.drop) {
+            // Under it: the top edge of the name is below the lowest painted point of its building, by no more than two lines.
+            expect(x.y - f, `${x.text} under`).toBeGreaterThanOrEqual(foot - 0.5)
+            expect(x.y - f - foot, `${x.text} just under`).toBeLessThanOrEqual(2 * (f + 4))
+          } else {
+            // Above it: the baseline is above the highest painted point of its building, by no more than two lines. A tail may hang
+            // beside the roof, lower than its peak, but never into it: 'lays no school, course or place name across a roof' holds that.
+            expect(x.y, `${x.text} above`).toBeLessThanOrEqual(top + 0.5) // rule: course-name-above-building
+            expect(top - x.y, `${x.text} just above`).toBeLessThanOrEqual(2 * (f + 4))
+          }
+          // And it is by the building: the name's middle is between the building's sides, give or take the name's width.
+          const w = widthOf(x.text) * f
+          expect(x.x, `${x.text} over`).toBeGreaterThanOrEqual(x0 - w - 0.5)
+          expect(x.x, `${x.text} over`).toBeLessThanOrEqual(x1 + w + 0.5)
+        }
+        // How many hang under is not counted here: round the plaza a road runs behind most places. The test above,
+        // 'hangs a course or place name under its building only where every near place above it is taken', holds each one to account.
+      })
+    }
+
+    it(`lays no name over another (${name})`, () => {
+      const l = shown()
+      const clash: string[] = []
+      for (let i = 0; i < l.length; i++) {
+        for (let j = i + 1; j < l.length; j++) {
+          const [a, b] = [boxOf(l[i]!, isFar), boxOf(l[j]!, isFar)]
+          if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) clash.push(`${l[i]!.text} x ${l[j]!.text}`)
+        }
+      }
+      expect(clash).toEqual([])
+    })
+  }
+})
+

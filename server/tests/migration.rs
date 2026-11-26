@@ -1,5 +1,5 @@
 //! The migrations must create the catalogue tables, keys and foreign keys:
-//! the four the old sqlx migration made, plus school order and place, course
+//! the four the old sqlx migration made, plus school order and slot, course
 //! order and the prerequisite table. Checked against `information_schema`.
 
 #![expect(
@@ -83,11 +83,9 @@ async fn migration_creates_the_columns() {
         &["episodes", "season_slug", "text", "NO"],
         &["episodes", "slug", "text", "NO"],
         &["episodes", "title", "text", "NO"],
-        &["schools", "place_column", "integer", "YES"],
-        &["schools", "place_columns", "integer", "YES"],
-        &["schools", "place_row", "integer", "YES"],
-        &["schools", "place_rows", "integer", "YES"],
         &["schools", "position", "integer", "NO"],
+        &["schools", "slot_i", "integer", "YES"],
+        &["schools", "slot_j", "integer", "YES"],
         &["schools", "slug", "text", "NO"],
         &["schools", "title", "text", "NO"],
         &["seasons", "course_slug", "text", "NO"],
@@ -313,5 +311,129 @@ async fn the_lesson_migration_fills_old_rows_with_empty_and_drops_the_default() 
         )
         .await,
         strs(&[&["none"]])
+    );
+}
+
+/// How many migrations come before the school slots one, counted from its
+/// own place in the list so a later migration needs no edit here.
+fn migrations_before_slots() -> u32 {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let at = Migrator::migrations()
+        .iter()
+        .position(|m| m.name().ends_with("_school_slots"))
+        .unwrap(); // a missing migration is the test failing
+    u32::try_from(at).unwrap()
+}
+
+/// How many steps back undo the migration whose name ends with `suffix`:
+/// itself and every migration after it in the list. `Migrator::down` undoes
+/// the newest first, so one step is right only while that migration is last.
+fn steps_back_through(names: &[String], suffix: &str) -> u32 {
+    let at = names.iter().position(|n| n.ends_with(suffix)).unwrap(); // a missing migration is the test failing
+    u32::try_from(names.len() - at).unwrap() // rule: roll-back-through-slots
+}
+
+/// How many steps back undo the school slots migration, so a later migration
+/// needs no edit here.
+fn steps_back_through_slots() -> u32 {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let names: Vec<String> = Migrator::migrations()
+        .iter()
+        .map(|m| m.name().to_owned())
+        .collect();
+    steps_back_through(&names, "_school_slots")
+}
+
+#[test]
+fn rolling_back_through_a_migration_counts_it_and_every_later_one() {
+    let names = |list: &[&str]| list.iter().map(ToString::to_string).collect::<Vec<_>>();
+    // The slots migration last, as today: one step back undoes it.
+    assert_eq!(
+        steps_back_through(&names(&["m1_campus", "m2_school_slots"]), "_school_slots"),
+        1
+    );
+    // With a later migration after it, one step back would undo only that one.
+    assert_eq!(
+        steps_back_through(
+            &names(&["m1_campus", "m2_school_slots", "m3_later", "m4_latest"]),
+            "_school_slots"
+        ),
+        3
+    );
+}
+
+/// The names of the columns of the `schools` table, sorted.
+async fn school_columns(db: &DatabaseConnection) -> Vec<String> {
+    rows(
+        db,
+        "SELECT column_name::text AS c FROM information_schema.columns \
+         WHERE table_schema = 'public' AND table_name = 'schools' ORDER BY 1",
+        &["c"],
+    )
+    .await
+    .into_iter()
+    .filter_map(|r| r.first().cloned())
+    .collect()
+}
+
+#[tokio::test]
+async fn the_slots_migration_swaps_place_for_slot_without_backfill_and_rolls_back() {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let db = TestDb::empty().await;
+    Migrator::up(&db.conn, Some(migrations_before_slots()))
+        .await
+        .unwrap();
+    // Before the migration a school carries a tile place and no slot.
+    db.conn
+        .execute_unprepared(
+            "INSERT INTO schools (slug, title, position, place_column, place_row, place_columns, place_rows) \
+             VALUES ('old', 'Old', 0, 2, 3, 4, 5)",
+        )
+        .await
+        .unwrap();
+
+    Migrator::up(&db.conn, None).await.unwrap();
+
+    // The place columns are gone and the slot columns are in.
+    assert_eq!(
+        school_columns(&db.conn).await,
+        ["position", "slot_i", "slot_j", "slug", "title"]
+    );
+    // The row survived and has no slot: no backfill (the next import writes it).
+    assert_eq!(
+        rows(
+            &db.conn,
+            "SELECT slug::text AS s, coalesce(slot_i::text, 'null') AS i, \
+             coalesce(slot_j::text, 'null') AS j FROM schools",
+            &["s", "i", "j"],
+        )
+        .await,
+        strs(&[&["old", "null", "null"]])
+    );
+
+    // Rolling back through the slots migration, and any later one, brings the place columns back, empty.
+    Migrator::down(&db.conn, Some(steps_back_through_slots()))
+        .await
+        .unwrap();
+    assert_eq!(
+        school_columns(&db.conn).await,
+        [
+            "place_column",
+            "place_columns",
+            "place_row",
+            "place_rows",
+            "position",
+            "slug",
+            "title"
+        ]
+    );
+    assert_eq!(
+        rows(
+            &db.conn,
+            "SELECT slug::text AS s, coalesce(place_column::text, 'null') AS c FROM schools",
+            &["s", "c"],
+        )
+        .await,
+        strs(&[&["old", "null"]])
     );
 }

@@ -2,7 +2,7 @@
 //! episodes. The golden file pins the exact response bytes. It was first
 //! captured from the sqlx implementation (format version 0), and regenerated
 //! for format version 1 only after the tests in api.rs pinned the new
-//! behaviour (campus order, places, prerequisites).
+//! behaviour (campus order, slots, prerequisites).
 
 #![expect(
     clippy::unwrap_used,
