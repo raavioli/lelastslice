@@ -44,6 +44,10 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 check=${BOARD_CHECK:-$here/board-check.mjs}
 mode=${1:-run}
+case "$mode" in
+  run | --controls) ;;
+  *) echo "usage: board-check.test.sh [--controls], not '$mode'" >&2; exit 2 ;;
+esac
 failures=0
 
 # Controls state. SKIP_NTH is the edit to skip in this pass (0 skips none);
@@ -452,6 +456,12 @@ guard_controls() {
     echo "FAIL  control: an ONLY that matches no case did not exit 1 with 'ONLY matched no case'"
     failures=$((failures + 1))
   else echo "ok    control: an ONLY that matches no case exits 1"; fi
+  rc=0
+  bash "$0" --control >/dev/null 2>&1 || rc=$?
+  if [ "$rc" -ne 2 ]; then
+    echo "FAIL  control: a mistyped mode (--control) did not exit 2"
+    failures=$((failures + 1))
+  else echo "ok    control: a mistyped mode exits 2 instead of running the plain suite"; fi
 }
 
 if [ "$mode" = --controls ]; then
