@@ -48,6 +48,10 @@ out=$(node "$TOOL" "$T/f.ts" lane 2>&1); code=$?
 if [ "$code" = 2 ] && same && [[ "$out" == *"usage:"* ]]; then ok 'a run with no check after -- is refused'; else fail "nocheck: code $code: $out"; fi
 
 fresh
+out=$(node "$TOOL" "$T/f.ts" lane --bogus -- true 2>&1); code=$?
+if [ "$code" = 2 ] && same && [[ "$out" == *"usage:"* ]]; then ok 'unknown shape: an argument other than --with TEXT before -- is refused'; else fail "unknown shape: code $code: $out"; fi
+
+fresh
 out=$(node "$TOOL" "$T/f.ts" lane -- sh -c 'kill -TERM $$' 2>&1); code=$?
 if [ "$code" = 2 ] && same && [[ "$out" == *"killed by SIGTERM"* ]] && [[ "$out" != *"control alive"* ]]; then ok 'a check that a signal kills is refused, never a live control, and the file is restored'; else fail "killed: code $code: $out"; fi
 
