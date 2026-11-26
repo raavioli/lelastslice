@@ -1,0 +1,465 @@
+import { Profiler, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { Catalogue } from '../catalogue'
+import type { Roadmap } from '../roadmap'
+import type { DeskFolder } from './interior'
+import './iso.css'
+import { clampCam, ease, flight, frameCam, MAX_S, MIN_S, type Cam } from './camera'
+import { fadeOf, openness } from './fade'
+import { trailAt, trailTo } from './focus'
+import { buildCampusLayout } from './layout'
+import { targetCam, targetView } from './overlay'
+import { visibleLabels } from './labels'
+import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
+import { SkyPlane } from './SkyPlane'
+import { Backdrop, FarJungle } from './svg/Backdrop'
+import { SvgDefs, SvgScene, type TipHandler } from './svg/SvgScene'
+import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, roadsPart, type Part } from './world'
+
+// Build, commit and frame timings, kept on window.__iso for a developer to read in the console.
+type Perf = { buildMs: number[]; commits: { phase: string; ms: number }[]; frames: number[] }
+declare global {
+  interface Window {
+    __iso?: Perf
+  }
+}
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+// The camera flight lasts at least MIN_FLIGHT_MS and at most MAX_FLIGHT_MS.
+export const MIN_FLIGHT_MS = 450
+export const MAX_FLIGHT_MS = 2400
+// window.__iso keeps the newest PERF_CAP samples of each of its three arrays, so a long session cannot grow them.
+export const PERF_CAP = 100
+function record<T>(list: T[], x: T) {
+  list.push(x)
+  if (list.length > PERF_CAP) list.splice(0, list.length - PERF_CAP)
+}
+const n3 = (v: number) => Math.round(v * 1000) / 1000
+
+// A click that opens a floating window: Notes (with the TA focused when the
+// cubicle was clicked) or the Course window.
+export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: boolean }
+
+// onVisit: a target with a route (the Registrar's Office) opens it once the
+// camera has flown there. onOpenWindow: a click on a target that opens a
+// window. stopToken: read at take off and on every frame of a flight to a target with a route; if
+// it has changed, the flight stops without navigating. The caller makes it change only for a move that must
+// stop a flight (Back or Forward), never for a link or a window closing; the campus does not care what it is.
+// seasonStore: which season each course's classroom shows (the Course
+// window picks); the campus keeps a private one when none is given.
+// done and started: episode ids (school/course/season/episode) finished and begun; roadmaps and folders: by course id, each
+// course's roadmap (its published seasons until it arrives) and the folders the learner bookmarked, which lie on the desk.
+export function IsoCampus({
+  catalogue,
+  done,
+  started,
+  roadmaps,
+  folders,
+  onVisit,
+  stopToken,
+  onOpenWindow,
+  seasonStore,
+}: {
+  catalogue: Catalogue
+  done: Set<string>
+  started?: Set<string>
+  roadmaps?: Record<string, Roadmap>
+  folders?: Record<string, DeskFolder[]>
+  onVisit?: (path: string) => void
+  stopToken?: () => string
+  onOpenWindow?: (r: WindowRequest) => void
+  seasonStore?: SeasonStore
+}) {
+  const visitRef = useRef(onVisit)
+  visitRef.current = onVisit
+  const tokenRef = useRef(stopToken)
+  tokenRef.current = stopToken
+  const openRef = useRef(onOpenWindow)
+  openRef.current = onOpenWindow
+  const ownStore = useSeasonStore()
+  const store = seasonStore ?? ownStore
+
+  // The world: static parts once, each course's channel part per season.
+  const layout = useMemo(() => buildCampusLayout(catalogue), [catalogue])
+  const groundBox = useMemo(() => ({ x: layout.ground.x0, y: layout.ground.y0, z: 0, w: layout.ground.x1 - layout.ground.x0, d: layout.ground.y1 - layout.ground.y0, h: 0 }), [layout])
+  const courses = useMemo(() => coursesOf(catalogue, layout), [catalogue, layout])
+  const fixed = useMemo(
+    () => ({ campus: campusPart(catalogue, layout), roads: roadsPart(layout), civic: civicPart(layout), buildings: layout.buildings.map((b, i) => buildingPart(b, i)) }),
+    [catalogue, layout],
+  )
+  const seasons = useSeasons(store)
+  const channelCache = useRef(new Map<string, Part>())
+  const perf = useRef<Perf>({ buildMs: [], commits: [], frames: [] })
+  // Progress, a roadmap or a bookmark changing redraws every classroom; a season picked redraws only its own.
+  const cacheFor = useRef<unknown[]>([])
+  const world = useMemo(() => {
+    const t0 = performance.now()
+    const inputs = [done, started, roadmaps, folders]
+    if (inputs.some((x, k) => x !== cacheFor.current[k])) {
+      channelCache.current.clear()
+      cacheFor.current = inputs
+    }
+    const channels = layout.buildings.map((b, i) => {
+      const s = seasons[b.id] ?? 0
+      const key = `${b.id}:${s}`
+      let part = channelCache.current.get(key)
+      if (!part) {
+        part = channelPart(b, i, courses[i]!, { season: s, done, started: started ?? done, roadmap: roadmaps?.[b.id] ?? null, folders: folders?.[b.id] ?? [] })
+        channelCache.current.set(key, part)
+      }
+      return part
+    })
+    const w = assemble({ ...fixed, channels }, layout.buildings.map((b) => ({ id: b.id, box: b.box })), t0)
+    record(perf.current.buildMs, w.buildMs)
+    return w
+  }, [fixed, layout, courses, seasons, done, started, roadmaps, folders])
+  // The ground sheet is painted first of all, and the far jungle lies over it, under everything else.
+  const sheet = useMemo(() => world.items.filter((i) => i.id === 'ground'), [world])
+  const standing = useMemo(() => world.items.filter((i) => i.id !== 'ground'), [world])
+  const names = useMemo(() => new Map([...world.targets].map(([id, t]) => [id, t.name])), [world])
+  useEffect(() => {
+    window.__iso = perf.current
+  }, [])
+
+  const wrap = useRef<HTMLDivElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const [size, setSize] = useState<{ vw: number; vh: number } | null>(null)
+  const [cam, setCam] = useState<Cam>({ cx: 0, cy: 0, s: 4 })
+  const camRef = useRef(cam)
+  camRef.current = cam
+  const [focus, setFocus] = useState('campus')
+  const focusRef = useRef(focus)
+  focusRef.current = focus
+  const [moving, setMoving] = useState(false)
+  const [switching, setSwitching] = useState<string | null>(null)
+  const [announce, setAnnounce] = useState('')
+  const anim = useRef<number | null>(null)
+  // False once unmounted, set in a layout effect so it flips before any frame that is due after the commit can run.
+  const mounted = useRef(false)
+  useLayoutEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const measure = () => {
+      const b = el.getBoundingClientRect()
+      if (b.width <= 0 || b.height <= 0) return
+      setSize((old) => {
+        if (!old) setCam(frameCam(world.targets.get('campus')!.frame, b.width, b.height, 1))
+        return old && old.vw === b.width && old.vh === b.height ? old : { vw: b.width, vh: b.height }
+      })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+    // The first campus frame only; later rebuilds keep the camera.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const stop = () => {
+    if (anim.current !== null) cancelAnimationFrame(anim.current)
+    anim.current = null
+    setMoving(false)
+  }
+
+  // After a wheel or drag settles, the breadcrumb follows the camera.
+  const settle = useRef<number | undefined>(undefined)
+  const settleSoon = useCallback(() => {
+    window.clearTimeout(settle.current)
+    settle.current = window.setTimeout(() => {
+      if (!size) return
+      // Judge the view by the part of the map the last flight framed into.
+      const last = world.targets.get(focusRef.current)
+      const view = last ? targetView(last, size.vw, size.vh) : undefined
+      const trail = trailAt(world.targets, camRef.current, size.vw, size.vh, view)
+      setFocus(trail[trail.length - 1]!)
+    }, 160)
+  }, [world, size])
+  const flyTo = useCallback(
+    (id: string) => {
+      const t = world.targets.get(id)
+      if (!t || !size) return
+      setFocus(id)
+      if (t.comingSoon) setAnnounce(t.announce ?? t.name)
+      const goal = targetCam(t, size.vw, size.vh)
+      if (anim.current !== null) cancelAnimationFrame(anim.current)
+      // The token as the flight takes off; a target with a route does not navigate once it has changed.
+      const at = t.visit ? tokenRef.current?.() : undefined
+      const moved = () => at !== undefined && tokenRef.current?.() !== at
+      // tick has just checked that the campus is mounted and the token unchanged; the reduced motion path runs inside a click.
+      const arrive = () => {
+        if (t.visit) visitRef.current?.(t.visit)
+      }
+      if (reducedMotion()) {
+        setCam(goal)
+        arrive()
+        return
+      }
+      const path = flight(camRef.current, goal, size.vw)
+      const ms = Math.max(MIN_FLIGHT_MS, Math.min(MAX_FLIGHT_MS, path.length * 520))
+      const start = performance.now()
+      let last = start
+      setMoving(true)
+      const tick = (now: number) => {
+        if (!mounted.current) return
+        if (moved()) {
+          // The learner pressed Back or Forward: stop where the camera is, and let the breadcrumb follow it.
+          anim.current = null
+          setMoving(false)
+          settleSoon()
+          return
+        }
+        record(perf.current.frames, now - last)
+        last = now
+        const k = Math.min(1, (now - start) / ms)
+        setCam(path.at(ease(k)))
+        if (k < 1) anim.current = requestAnimationFrame(tick)
+        else {
+          anim.current = null
+          setCam(goal)
+          setMoving(false)
+          arrive()
+        }
+      }
+      anim.current = requestAnimationFrame(tick)
+    },
+    [world, size, settleSoon],
+  )
+
+  useEffect(() => () => window.clearTimeout(settle.current), [])
+  // Leaving the campus mid flight cancels the frame, so the flight cannot land and navigate afterwards.
+  useEffect(
+    () => () => {
+      if (anim.current !== null) cancelAnimationFrame(anim.current)
+      anim.current = null
+    },
+    [],
+  )
+
+  useEffect(() => {
+    const svg = svgRef.current
+    if (!svg || !size) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      stop()
+      const b = svg.getBoundingClientRect()
+      const mx = e.clientX - b.left - size.vw / 2
+      const my = e.clientY - b.top - size.vh / 2
+      const k = Math.exp(-e.deltaY * 0.0022)
+      const floor = Math.max(MIN_S, frameCam(world.targets.get('campus')!.frame, size.vw, size.vh, 1).s * 0.8)
+      setCam((c) => {
+        const s = Math.max(floor, Math.min(MAX_S, c.s * k))
+        const px = c.cx + mx / c.s
+        const py = c.cy + my / c.s
+        return clampCam({ cx: px - mx / s, cy: py - my / s, s }, groundBox)
+      })
+      settleSoon()
+    }
+    svg.addEventListener('wheel', onWheel, { passive: false })
+    return () => svg.removeEventListener('wheel', onWheel)
+  }, [size, world, settleSoon, groundBox])
+
+  // The lesson tooltip of a desk folder: on pointer hover (a mouse or a pen, never touch) and on
+  // keyboard focus (only what the browser calls focus visible: a tap shows nothing, and neither does
+  // focus handed back to a folder by a window a mouse closed; focus handed back by an Escape close
+  // is focus visible, so the tooltip shows, as it should for a keyboard user). Each trigger keeps its own slot, so a pointer
+  // passing over one folder does not lose the focus tooltip of another; the pointer's shows first.
+  type Tip = { id: string; text: string; x: number; top: number; bottom: number }
+  const [hoverTip, setHoverTip] = useState<Tip | null>(null)
+  const [focusTip, setFocusTip] = useState<Tip | null>(null)
+  const onTip = useCallback<TipHandler>(
+    (id, el, via, pointerType) => {
+      const set = via === 'pointer' ? setHoverTip : setFocusTip
+      if (!el) {
+        set((t) => (t && t.id === id ? null : t))
+        return
+      }
+      const text = world.targets.get(id)?.tip
+      const stage = wrap.current
+      const allowed = via === 'pointer' ? pointerType === 'mouse' || pointerType === 'pen' : el.matches(':focus-visible')
+      if (!text || !stage || !allowed) {
+        set((t) => (t && t.id === id ? null : t))
+        return
+      }
+      const b = el.getBoundingClientRect()
+      const r = stage.getBoundingClientRect()
+      set({ id, text, x: Math.round(b.left + b.width / 2 - r.left), top: Math.round(b.top - r.top), bottom: Math.round(b.bottom - r.top) })
+    },
+    [world],
+  )
+  const tip = hoverTip ?? focusTip
+  const tipRef = useRef<HTMLDivElement>(null)
+  // The camera moving (a wheel, a drag, a flight) or the stage resizing leaves the anchors stale: drop both,
+  // before paint, so no frame shows the tooltip at the old place.
+  useLayoutEffect(() => {
+    setHoverTip(null)
+    setFocusTip(null)
+  }, [cam, size])
+  // A season picked elsewhere rebuilds the desks; React sends no leave or blur to a folder that unmounted,
+  // so drop a tooltip whose folder is no longer in the world.
+  useLayoutEffect(() => {
+    setHoverTip((t) => (t && world.targets.has(t.id) ? t : null))
+    setFocusTip((t) => (t && world.targets.has(t.id) ? t : null))
+  }, [world])
+  // Escape dismisses it and nothing else (WCAG 1.4.13): focus stays, and the key is not passed on to close a window.
+  const tipShown = tip !== null
+  useEffect(() => {
+    if (!tipShown) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      setHoverTip(null)
+      setFocusTip(null)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [tipShown])
+  // Keep it inside the stage: centred on the folder where it fits, below the folder when there is no room above.
+  useLayoutEffect(() => {
+    const el = tipRef.current
+    const stage = wrap.current
+    if (!el || !stage || !tip) return
+    const w = el.offsetWidth
+    const h = el.offsetHeight
+    const PAD = 4
+    el.style.left = `${Math.max(PAD, Math.min(tip.x - w / 2, stage.clientWidth - w - PAD))}px`
+    const above = tip.top - h - 6
+    el.style.top = `${above >= PAD ? above : Math.min(tip.bottom + 6, Math.max(PAD, stage.clientHeight - h - PAD))}px`
+  }, [tip])
+
+  const drag = useRef<{ x: number; y: number; moved: number } | null>(null)
+  const dragged = useRef(false)
+
+  // Drag to pan: the handlers sit on the map's root element.
+  const pointer = {
+    onPointerDown: (e: React.PointerEvent) => {
+      drag.current = { x: e.clientX, y: e.clientY, moved: 0 }
+      dragged.current = false
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const d = drag.current
+      if (!d || e.buttons === 0) return
+      const dx = e.clientX - d.x
+      const dy = e.clientY - d.y
+      d.x = e.clientX
+      d.y = e.clientY
+      d.moved += Math.abs(dx) + Math.abs(dy)
+      if (d.moved > 4 && !dragged.current) {
+        dragged.current = true
+        stop()
+      }
+      if (dragged.current) setCam((c) => clampCam({ ...c, cx: c.cx - dx / c.s, cy: c.cy - dy / c.s }, groundBox))
+    },
+    onPointerUp: () => {
+      if (drag.current && dragged.current) settleSoon()
+      drag.current = null
+    },
+    onPointerLeave: () => {
+      if (drag.current && dragged.current) settleSoon()
+      drag.current = null
+    },
+  }
+
+  const onPick = useCallback(
+    (id: string) => {
+      if (dragged.current) return
+      flyTo(id)
+      const t = world.targets.get(id)
+      if (t?.opens && t.course) openRef.current?.({ window: t.opens.window, course: t.course, ...(t.opens.ta ? { ta: true } : {}) })
+    },
+    [flyTo, world],
+  )
+
+  const trail = trailTo(world.targets, focus)
+
+  // A season picked elsewhere (the Course window) flickers that classroom like
+  // a channel change, unless the user prefers reduced motion.
+  const shown = useRef(seasons)
+  useEffect(() => {
+    const changed = Object.keys(seasons).find((c) => (seasons[c] ?? 0) !== (shown.current[c] ?? 0))
+    shown.current = seasons
+    if (!changed || reducedMotion()) return
+    setSwitching(changed)
+    const t = window.setTimeout(() => setSwitching((c) => (c === changed ? null : c)), 400)
+    return () => window.clearTimeout(t)
+  }, [seasons])
+
+  // Roof and wall fades, as CSS variables, so the scene itself never re-renders for the camera.
+  // Opacity and pointer events only: a faded roof keeps its button in the accessibility tree.
+  const open = useMemo(() => (size ? world.buildings.map((b) => openness(b.box, cam, size.vw, size.vh)) : world.buildings.map(() => 0)), [world, cam, size])
+  const vars: Record<string, string> = {}
+  open.forEach((t, i) => {
+    const roof = fadeOf('roof', t)
+    const front = fadeOf('front', t)
+    vars[`--roof-${i}`] = String(n3(roof.opacity))
+    vars[`--lift-${i}`] = `${n3(-roof.lift)}px`
+    vars[`--roofpe-${i}`] = roof.interactive ? 'auto' : 'none'
+    vars[`--wall-${i}`] = String(n3(front.opacity))
+    vars[`--wallpe-${i}`] = front.interactive ? 'auto' : 'none'
+  })
+
+  const labels = size ? visibleLabels(world, cam, size.vw, size.vh, open, focus) : []
+  const switchIndex = switching ? layout.buildings.findIndex((b) => b.id === switching) : -1
+
+  return (
+    <div className="iso">
+      <div className="toolbar">
+        <button type="button" onClick={() => flyTo(trail[trail.length - 2] ?? 'campus')} disabled={trail.length <= 1}>
+          Back out
+        </button>
+        <button type="button" onClick={() => flyTo('campus')}>
+          Whole campus
+        </button>
+        <nav aria-label="Breadcrumb">{trail.map((id) => world.targets.get(id)?.title ?? id).join(' / ')}</nav>
+      </div>
+      <div className="stage" ref={wrap}>
+        {size && (
+          <Profiler id="iso" onRender={(_id, phase, ms) => record(perf.current.commits, { phase, ms })}>
+            <svg
+              ref={svgRef}
+              role="group"
+              aria-label="Campus map"
+              width={size.vw}
+              height={size.vh}
+              data-moving={moving ? 'true' : 'false'}
+              data-focus={focus}
+              {...(switching ? { 'data-switch': switching } : {})}
+              style={vars as React.CSSProperties}
+              {...pointer}
+            >
+              {switchIndex >= 0 && <style>{`.iso svg [data-ch="${switchIndex}"] { animation: ch-in 380ms steps(5) both; }`}</style>}
+              <SvgDefs items={world.items} s={cam.s} />
+              <g transform={`translate(${n3(size.vw / 2 - cam.cx * cam.s)} ${n3(size.vh / 2 - cam.cy * cam.s)}) scale(${n3(cam.s)})`}>
+                <Backdrop cam={cam} vw={size.vw} vh={size.vh} />
+                <SvgScene items={sheet} names={names} selected={focus} onPick={onPick} />
+                <FarJungle cam={cam} vw={size.vw} vh={size.vh} ground={layout.ground} />
+                <SvgScene items={standing} names={names} selected={focus} onPick={onPick} onTip={onTip} />
+              </g>
+              <g className="labels" aria-hidden="true">
+                {labels.map((l) => (
+                  <text key={l.id} x={n3(l.x)} y={n3(l.y)} className={`lbl lbl-${l.level}${l.focus ? ' lbl-focus' : ''}`} textAnchor="middle">
+                    {l.text}
+                  </text>
+                ))}
+              </g>
+            </svg>
+          </Profiler>
+        )}
+        {tip && !moving && (
+          <div ref={tipRef} role="tooltip" aria-hidden="true" className="tip" style={{ left: tip.x, top: tip.top }}>
+            {tip.text}
+          </div>
+        )}
+        <SkyPlane />
+        <div role="status" aria-label="Announcements" className="sr-only">
+          {announce}
+        </div>
+      </div>
+    </div>
+  )
+}

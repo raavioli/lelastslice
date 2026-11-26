@@ -25,25 +25,43 @@ export function Window({ id, title, describedBy, children }: { id: WinId; title?
   const drag = useRef<Drag | null>(null)
   const [live, setLive] = useState<Rect | null>(null)
 
-  // What had focus before the window opened gets it back when the window closes. With no opener left to take
-  // it (a window opened by its address, say), focus goes to the front window and is never dropped on the page:
-  // a window closed from behind changes nothing for the front one, so the effect below would not run.
+  // When the window closes and takes focus with it, focus goes to what had it before the window opened in two
+  // cases only: the opener is inside the window now in front, or no window is left in front and the opener is on
+  // the page (a campus building, a link in the header). Otherwise it goes to the window now in front. This is not
+  // about what the learner can see: a header link is never covered. An opener in a window behind would bring that
+  // window forward (see onFocusCapture below), so closing would reorder the windows and move the address twice.
+  // An opener outside the windows would hold focus for a moment only, because the window that comes to the front
+  // takes focus into itself (the effect below). Focus is never dropped on the page while a window is in front.
+  // Like the effect below, this can run a moment after the window left the page (a link to the campus closed it and
+  // the drawing was slow), and a key can change the front window in between. So the window in front is the one the
+  // provider says is in front now, not the one that was drawn in front: focus on that one could bring it forward again.
   const opener = useRef<Element | null | undefined>(undefined)
   if (opener.current === undefined) opener.current = document.activeElement
   useEffect(
     () => () => {
+      if (document.activeElement !== document.body) return
       const o = opener.current as HTMLElement | null
-      if (o && o !== document.body && o.isConnected && document.activeElement === document.body) o.focus({ preventScroll: true })
-      if (document.activeElement === document.body) document.querySelector<HTMLElement>('.win.win-front:not([hidden])')?.focus({ preventScroll: true })
+      const id = w.frontNow() // rule: close-focus-follows-live-front
+      const front = id ? document.querySelector<HTMLElement>(`.win[data-win="${id}"]:not([hidden])`) : null
+      let to = front
+      if (o && o !== document.body && o.isConnected && (front ? front.contains(o) : !o.closest('.win'))) to = o // rule: opener-only-in-front-window-or-bare-page
+      to?.focus({ preventScroll: true })
+      // An opener that cannot take focus any more (disabled since, say) leaves it to the front window.
+      if (document.activeElement === document.body) front?.focus({ preventScroll: true })
     },
     [],
   )
 
-  // Focus moves into the window when it opens or comes to the front (unless it is already inside).
+  // Focus moves into the window when it opens or comes to the front (unless it is already inside). This runs a
+  // moment after the render that put the window in front, and a key or a press can change the front window in
+  // between (F6 just after a link opened this one). So it asks which window is in front now: focus taken by a
+  // window that is behind by now would bring it forward again and rewrite the address (onFocusCapture below).
   const nonce = w.state.intent?.id === id ? w.state.intent.nonce : 0
   useEffect(() => {
     const node = el.current
-    if (isFront && !hidden && node && !node.contains(document.activeElement)) node.focus({ preventScroll: true })
+    if (!isFront || hidden || !node || node.contains(document.activeElement)) return
+    if (w.frontNow() !== id) return // rule: focus-only-if-still-front
+    node.focus({ preventScroll: true })
   }, [isFront, hidden, nonce])
 
   const full: Rect = { x: 0, y: 0, w: w.bounds.w, h: w.sheet ? Math.max(0, w.bounds.h - TAB_H) : w.bounds.h }
@@ -102,6 +120,8 @@ export function Window({ id, title, describedBy, children }: { id: WinId; title?
       style={{ transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`, width: `${rect.w}px`, height: `${rect.h}px`, zIndex: 10 + Math.max(0, z) }}
       data-win={id}
       onPointerDownCapture={() => w.focus(id)}
+      // Focus that arrives by Tab or by a script brings the window forward: what holds focus is never covered (WCAG 2.4.11).
+      onFocusCapture={() => w.raiseOnFocus(id)} // rule: raise-on-focus
       onKeyDown={onKeyDown}
     >
       <Paper tape className="win-paper">

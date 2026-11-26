@@ -35,6 +35,16 @@ describe('window state', () => {
     expect(frontmost(s)).toBe('notes')
   })
 
+  it('a raise (keyboard focus arriving in a window behind) changes what focusing changes: that window is in front', () => {
+    s = reduce(s, { type: 'open', id: 'notes', bounds: B })
+    s = reduce(s, { type: 'open', id: 'course', bounds: B })
+    const raised = reduce(s, { type: 'raise', id: 'notes' })
+    expect(frontmost(raised)).toBe('notes')
+    expect(raised).toEqual(reduce(s, { type: 'focus', id: 'notes' }))
+    // A window that is not open is not raised.
+    expect(reduce(s, { type: 'raise', id: 'registration' })).toBe(s)
+  })
+
   it('closing removes it from the front; the next one is frontmost', () => {
     s = reduce(s, { type: 'open', id: 'notes', bounds: B })
     s = reduce(s, { type: 'open', id: 'course', bounds: B })

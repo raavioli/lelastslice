@@ -30,6 +30,16 @@ function courseFiles(): CourseFiles {
   }
 }
 export const realEpisode = (course: string, episode: string) => composeEpisode(courseFiles(), course, episode)
+/** The real catalogue, as the server composes it from the courses folder. */
+export const realCatalogue = () => composeCatalogue(courseFiles())
+
+// The repository's board, where the open tickets live; a ticket swept to backlog/completed is not here.
+const TASKS = fileURLToPath(new URL('../../../backlog/tasks/', import.meta.url))
+/** What the board holds for a ticket such as LLS-45: its file, or null when backlog/tasks has none. */
+export function ticketFile(ticket: string): string | null {
+  const name = readdirSync(TASKS).find((f) => f.toLowerCase().startsWith(`${ticket.toLowerCase()} - `))
+  return name ? readFileSync(join(TASKS, name), 'utf8') : null
+}
 
 /** Serve the real catalogue, every real episode and the still figures they name, as the server would. */
 export async function serveRealCourses(page: Page) {

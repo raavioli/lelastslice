@@ -54,7 +54,9 @@ function useReducedMotion(): boolean {
 }
 
 // held: the window is out of sight (minimised, or behind another sheet on a phone); the session waits like it does for a hidden tab.
-export function MeditationWindow({ held = false }: { held?: boolean }) {
+// isBehind: asked when a session starts or ends, it says whether another window is in front of this one at that
+// moment. On a desktop the session runs on there, but it moves no focus.
+export function MeditationWindow({ held = false, isBehind }: { held?: boolean; isBehind?: () => boolean }) {
   const reduced = useReducedMotion()
   const [minutes, setMinutes] = useState<number>(3)
   const [status, setStatus] = useState<Status>('idle')
@@ -102,10 +104,18 @@ export function MeditationWindow({ held = false }: { held?: boolean }) {
   }, [])
 
   // The button that was just pressed disables itself, so focus moves to the one that is now live, unless the user is elsewhere.
+  // Behind another window the user is elsewhere even with focus on the page: focus here would bring this window
+  // to the front and rewrite the address with no action from them (docs/specs/episode-pages.md, "Windows over the campus", Keys).
+  // This runs a moment after the change is drawn, and a key can change the front window in between (F6 just as a
+  // session ends), with no new drawing of this room before it runs. So it asks which window is in front now; what
+  // was true when the room was last drawn can be stale.
   const lastStatus = useRef(status)
+  const behindNow = useRef(isBehind)
+  behindNow.current = isBehind
   useEffect(() => {
     if (lastStatus.current === status) return
     lastStatus.current = status
+    if (behindNow.current?.()) return // rule: no-script-focus-behind
     const el = document.activeElement
     if (el && el !== document.body && !root.current?.contains(el)) return
     root.current?.querySelector<HTMLButtonElement>(`[data-role="${status === 'running' ? 'stop' : 'start'}"]`)?.focus()

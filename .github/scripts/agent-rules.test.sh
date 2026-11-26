@@ -291,7 +291,7 @@ setline nbsp lls-two '^disallowedTools:' "disallowedTools: Edit,$(printf '\302\2
 verdict 'a no break space before a token' fail "$T/nbsp" "lls-two: file holds a byte outside printable ASCII at line 6"
 fresh braces
 setline braces lls-one '^tools:' 'tools: { mcp__context7__* }'
-verdict 'tools as a YAML mapping' fail "$T/braces" "lls-one: tools value is outside the strict list form"
+verdict 'unknown shape: tools as a YAML mapping' fail "$T/braces" "lls-one: tools value is outside the strict list form"
 fresh brackets
 setline brackets lls-one '^tools:' 'tools: [Bash, mcp__context7__*]'
 verdict 'tools as a flow list' fail "$T/brackets" "lls-one: tools value is outside the strict list form"

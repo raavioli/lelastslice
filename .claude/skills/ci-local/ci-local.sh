@@ -39,7 +39,7 @@ STEPS=(
   "bash .github/scripts/pin-check.sh"
   "bash .githooks/hooks.test.sh"
   "bash .githooks/pre-commit.test.sh"
-  "bash .claude/hooks/docker-guard.test.sh"
+  "bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh"
   "bash .github/scripts/guard-tests.test.sh"
   "bash .github/scripts/guard-tests.sh"
   "bash .github/scripts/agent-rules.test.sh"
@@ -49,6 +49,9 @@ STEPS=(
   "bash .claude/skills/lls-ticket/ff-main.test.sh"
   "bash .claude/skills/lls-learning-log/lane.test.sh"
   "bash .claude/skills/lls-learning-log/counts.test.sh"
+  "node --test .claude/workflows/test/lane-continue.test.mjs"
+  "node --test .claude/workflows/test/lane-record.test.mjs"
+  "bash .claude/workflows/test/snapshot.test.sh"
   "bash deploy/compose.test.sh"
   "git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2"
 )
@@ -80,7 +83,7 @@ step_group() {
     pnpm* | "node packages/course-format/"*) echo web ;;
     "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
-    "bash .githooks/"* | "bash .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
+    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
     *markdownlint-cli2*) echo md ;;
   esac
 }

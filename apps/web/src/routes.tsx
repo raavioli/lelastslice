@@ -1,9 +1,8 @@
 import type { RouteObject } from 'react-router'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { Layout } from './AppLayout'
-import { PLACES } from './iso/placeSpecs'
-import { PARTS } from './progress/parts'
 import { ErrorPage, NotFound, RootError } from './pages'
+import { CAMPUS_PATHS, DEMO_PATH, NOT_FOUND_PATH } from './routePaths'
 
 // The campus component draws everything for these addresses; the child routes only claim the paths.
 const NoPage = () => null
@@ -26,14 +25,15 @@ export function makeRoutes(extra: RouteObject[] = []): RouteObject[] {
             // The campus and its windows: one component serves every address
             // that opens a window, so the campus stays mounted between them.
             // An episode's lecture, handout or deck opens in the Episode window
-            // (docs/specs/episode-pages.md); any other part is not found.
+            // (docs/specs/episode-pages.md); any other part is not found. The addresses
+            // live in routePaths.ts, which the accessibility scan reads too.
             {
               Component: LiveCampus,
-              children: ['', 'registrar', 'registrar/confirm', 'notes', 'course/:school/:course', ...PARTS.map((p) => `course/:school/:course/:episode/${p.part}`), ...PLACES.map((p) => `place/${p.id}`)].map((path) => (path === '' ? { index: true, Component: NoPage } : { path, Component: NoPage })),
+              children: CAMPUS_PATHS.map((path) => (path === '' ? { index: true, Component: NoPage } : { path, Component: NoPage })),
             },
-            { path: 'demo', Component: DemoCampus },
+            { path: DEMO_PATH, Component: DemoCampus },
             ...extra,
-            { path: '*', Component: NotFound },
+            { path: NOT_FOUND_PATH, Component: NotFound },
           ],
         },
       ],

@@ -141,6 +141,24 @@ describe('the guided breath', () => {
     other.remove()
   })
 
+  // In a window behind another, focus put on Start would bring that window forward with no action from the learner.
+  it('leaves focus on the page when the session ends in a window behind another (negative control: in front, Start takes it)', () => {
+    for (const behind of [true, false]) {
+      const view = render(<MeditationWindow />)
+      fireEvent.click(screen.getByRole('radio', { name: '1 minute' }))
+      start()
+      view.rerender(<MeditationWindow isBehind={() => behind} />)
+      // A press on a bare part of the page: focus is on the body.
+      act(() => (document.activeElement as HTMLElement).blur())
+      expect(document.activeElement).toBe(document.body)
+      tick(60000)
+      expect(phase()).toBe('Done. Take that calm with you.')
+      if (behind) expect(document.activeElement).toBe(document.body)
+      else expect(screen.getByRole('button', { name: 'Start' })).toHaveFocus()
+      view.unmount()
+    }
+  })
+
   it('a double click on Start starts one session, not two and not a restart', () => {
     render(<MeditationWindow />)
     const btn = screen.getByRole('button', { name: 'Start' })
@@ -281,6 +299,32 @@ describe('the guided breath', () => {
     expect(phase()).toBe('Breathe in')
     tick(1)
     expect(phase()).toBe('Hold')
+  })
+
+  // Which window is in front can change while a session runs, so the room asks again when the session ends and
+  // does not keep the answer it got when the session started (LLS-43). The end of a session draws the room again
+  // before the step that moves focus runs, so this test cannot tell asking in that step apart from asking while
+  // drawing. The gap between the two is guarded in the browser: e2e/windows.spec.ts, "F6 pressed just as a
+  // Meditation Room session ends".
+  it('asks whether it is behind again when the session ends, and does not keep the answer from when it started (negative control: still in front, Start takes focus)', () => {
+    for (const leaves of [true, false]) {
+      let behind = false
+      const asked = vi.fn(() => behind)
+      const view = render(<MeditationWindow isBehind={asked} />)
+      fireEvent.click(screen.getByRole('radio', { name: '1 minute' }))
+      start()
+      act(() => (document.activeElement as HTMLElement).blur())
+      expect(document.activeElement).toBe(document.body)
+      // Another window comes to the front while the session runs.
+      behind = leaves
+      const askedAtStart = asked.mock.calls.length
+      tick(60000)
+      expect(phase()).toBe('Done. Take that calm with you.')
+      if (leaves) expect(document.activeElement).toBe(document.body)
+      else expect(screen.getByRole('button', { name: 'Start' })).toHaveFocus()
+      expect(asked.mock.calls.length, 'asked again after the front window changed').toBeGreaterThan(askedAtStart)
+      view.unmount()
+    }
   })
 
   it('a held window (minimised, or behind another sheet) pauses with a visible Paused, and resumes when released', () => {

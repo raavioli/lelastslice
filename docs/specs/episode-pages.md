@@ -70,7 +70,14 @@ keeps each:
    Shift with the arrows (resize), F6 (switch) and Escape. Escape closes the
    window that holds focus, or the front window when focus is in no window.
    From a field in a window, the first Escape only moves focus to that window
-   and keeps what was typed; the next one closes that window. A field is
+   and keeps what was typed; the next one closes that window. Focus can for
+   a moment still be in a window behind: a window that opens or comes to the
+   front is drawn one step before focus moves into it, and Escape can land
+   in between. That counts as focus in no window, so Escape closes the
+   front window at once, from a field too, and leaves the window behind
+   alone: a learner who follows a link in the Roadmap and presses Escape
+   straight away closes the episode they see, not the Roadmap under it.
+   A field is
    somewhere to type or a list to pick from: a textarea, a select, text
    edited in place, or an input other than a radio button, a checkbox, a
    button (button, submit, reset, image), a range, a colour, a file or a
@@ -79,14 +86,57 @@ keeps each:
    the keyboard. While a desk folder tooltip shows, the first Escape only
    dismisses it, see "The desk folder tooltip". A press of the pointer on a
    window brings it to the front, and so do F6, the tray of minimised
-   windows and the tab bar on a phone. Focus that arrives by Tab, by a
-   script, or handed back to an opener does not, so focus handed back to a
-   window behind adds no step to history; Escape still acts on the window
-   that holds focus. When a window closes, focus is handed back to what
-   opened it if that is still on the page; a window that then comes to the
-   front takes focus into itself, and when the opener is gone, focus goes
-   to the front window. With no window left in front and the opener gone,
-   focus stays on the page. The deck takes
+   windows and the tab bar on a phone; each of those adds a step to
+   history. Focus that arrives in a window behind by Tab or by a script
+   brings that window to the front too, so focus can sit in a covered window
+   for a moment while a window is drawn, as described above, but never stays
+   there (WCAG 2.4.11, Focus Not Obscured). Escape acts on a window the
+   learner can see, and the dimmed title of a window behind
+   is never the title of the window in use. That raise replaces the address
+   and adds no step to history. What it costs: the entry it replaces showed
+   the window that was in front, so the next Back can land on the same
+   address and change nothing. A window behind should not take focus by a
+   script of its own, because that would bring it forward and rewrite the
+   address with no action from the learner. The window manager's own
+   step that moves focus into a window when it opens or comes to the
+   front keeps to this as well. That step can run a moment after the
+   window is drawn, and a key or a press can change the front window in
+   between. So the step asks which window is in front at the moment it
+   runs, and does nothing for a window that is no longer the one: F6
+   pressed just after a link opened a window leaves the window F6 chose
+   in front, with focus and the address. The step that hands focus on
+   when a window closes keeps to this as well: it can run a moment after
+   the window left the page (a link to the campus closed it and the
+   drawing was slow), so it too asks which window is in front at the
+   moment it runs, and F6 pressed in between leaves the window F6 chose
+   in front, with focus and the address. The Meditation Room keeps to
+   this: when a session ends while another window is in front, the room
+   moves no focus, stays behind and leaves the address alone. Its step
+   also runs a moment after the end of the session is drawn, so it asks
+   which window is in front at the moment it runs: F6 pressed just as a
+   session ends leaves the window F6 chose in front, with focus and the
+   address. One known gap remains: marking a part of an episode done
+   moves focus to the line
+   that says so once the mark is saved, so a learner who switches to
+   another window before the save finishes sees the Episode window come
+   back in front. When a window closes, focus goes to what
+   opened it in two cases only: the opener is inside the window now in
+   front, or no window is left in front and the opener is still on the
+   page. Otherwise focus goes to the window now in front. That covers
+   three openers. An opener inside a window behind would bring that window
+   forward and reorder the windows. A campus building and a link in the
+   header sit outside the windows, and the header link stays in plain
+   sight, but a window that comes to the front takes focus into itself, so
+   focus put on either would only pass through it on the way to that
+   window. Focus goes straight to the window instead. What it costs: a
+   learner who opened a window from the header while another window was
+   open does not land back on the header link, which is a step away from
+   the WAI-ARIA dialog pattern's return to the invoking element. With no
+   window left in front and the opener gone, focus stays on the page.
+   Closing the window in front adds exactly one step to history, whichever
+   of these takes focus. A press on the close button of a window behind
+   first brings that window to the front, which is a step of its own, so
+   closing a window that way adds two. The deck takes
    Space, Enter and the arrows only while the card has focus and only with no
    modifier, so the two never meet: Alt with an arrow on the card moves the
    window and leaves the card where it is.
@@ -309,8 +359,8 @@ campus tells a learner what an episode teaches before they open it.
 - Escape dismisses it first, without moving focus and without closing a
   window (WCAG 1.4.13). The next Escape does what Escape does with no
   tooltip, see "Keys" under "Windows over the campus": from a field it only
-  leaves the field, otherwise it closes the window that holds focus, or the
-  front window when focus is in no window.
+  leaves the field, otherwise it closes the window that holds focus when
+  that is the front one, or else the front window.
 
 ## Look and access
 
