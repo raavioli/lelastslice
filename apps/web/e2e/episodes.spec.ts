@@ -64,7 +64,8 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true })
 }
 
-const settledAnimations = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+// Every animation that ends has ended. The campus boats and buses behind the windows run for ever (iso.css mover-run), so one that never ends is not waited for.
+const settledAnimations = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity))
 
 /** Every formula on the page drew as KaTeX, with real size, and none fell back to its source. */
 async function formulasDrawn(page: Page) {
@@ -341,7 +342,7 @@ test.describe('the way in', () => {
     await expect(map(page)).toBeVisible()
     await visit(page, 'Course: Essential Maths and Stats')
     // From the keyboard: the Roadmap window that opened with the course lies over the whiteboard. Nothing is done, so today is 1.1.
-    await page.getByRole('button', { name: `Whiteboard: today's lesson, 1.1, ${LESSON['1.1']}, Essential Maths and Stats`, exact: true }).focus()
+    await page.getByRole('button', { name: `Whiteboard: today's lesson, 1.1, ${LESSON['1.1']}, Open lesson, Essential Maths and Stats`, exact: true }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(new RegExp(`${url('1.1', 'lecture')}$`))
     await expect(epWin(page, '1.1', 'lecture').getByRole('heading', { level: 1, name: TITLE['1.1'] })).toBeVisible()

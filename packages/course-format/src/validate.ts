@@ -21,8 +21,9 @@ export type Rule =
   | 'unlisted-course'
   | 'school-mismatch'
   | 'folder-slug'
-  | 'campus-place'
-  | 'place-overlap'
+  | 'campus-slot'
+  | 'slot-duplicate'
+  | 'slot-reserved'
   | 'unknown-prerequisite'
   | 'self-prerequisite'
   | 'prerequisite-cycle'
@@ -212,31 +213,33 @@ function checkCampus(dir: string, report: Report): Campus | undefined {
     if (seen.has(s.slug)) report(file, `/schools/${i}/slug`, 'duplicate-slug', `school slug ${s.slug} is used twice`)
     seen.add(s.slug)
   })
-  const placed = campus.schools.filter((s) => s.place !== undefined).length
-  if (placed > 0 && placed < campus.schools.length) {
-    campus.schools.forEach((s, i) => {
-      if (!s.place) {
-        report(file, `/schools/${i}`, 'campus-place', `school ${s.slug} has no place; give a place to every school or none`)
-      }
-    })
-  }
-  checkPlaceOverlaps(campus, file, report)
+  checkSlots(campus, file, report)
   return campus
 }
 
-// Two schools' tile blocks must not share a tile; blocks that only touch
-// along an edge are fine. Each overlap is reported once, on the later school.
-function checkPlaceOverlaps(campus: Campus, file: string, report: Report): void {
+// The slots held by islands that are not schools (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md,
+// "Lattice and slots"): the hub and the sports island.
+const RESERVED_SLOTS: readonly { i: number; j: number; holder: string }[] = [
+  { i: 0, j: 0, holder: 'hub' },
+  { i: 1, j: 0, holder: 'sports island' },
+]
+
+// Every school has a slot, no two share one, and none takes a reserved slot.
+// A duplicate is reported once, on the later school.
+function checkSlots(campus: Campus, file: string, report: Report): void {
   campus.schools.forEach((s, i) => {
-    const p = s.place
-    if (!p) return
+    const slot = s.slot
+    if (!slot) {
+      report(file, `/schools/${i}`, 'campus-slot', `school ${s.slug} has no slot; give a slot to every school`) // rule: campus-slot
+      return
+    }
+    const reserved = RESERVED_SLOTS.find((r) => r.i === slot.i && r.j === slot.j)
+    if (reserved) {
+      report(file, `/schools/${i}/slot`, 'slot-reserved', `school ${s.slug} is on ${slot.i}, ${slot.j}, the slot of the ${reserved.holder}`) // rule: slot-reserved
+    }
     for (const o of campus.schools.slice(0, i)) {
-      const q = o.place
-      if (!q) continue
-      const shareColumns = p.column < q.column + q.columns && q.column < p.column + p.columns
-      const shareRows = p.row < q.row + q.rows && q.row < p.row + p.rows
-      if (shareColumns && shareRows) {
-        report(file, `/schools/${i}/place`, 'place-overlap', `school ${s.slug} shares tiles with school ${o.slug}`)
+      if (o.slot && o.slot.i === slot.i && o.slot.j === slot.j) {
+        report(file, `/schools/${i}/slot`, 'slot-duplicate', `school ${s.slug} shares slot ${slot.i}, ${slot.j} with school ${o.slug}`) // rule: slot-duplicate
       }
     }
   })

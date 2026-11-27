@@ -10,6 +10,7 @@
   box-shadow: var(--shadow-paper);
 }
 .iso button:disabled { opacity: 0.45; cursor: default; }
+.iso button[aria-pressed='true'] { background: var(--cheese); }
 .iso button:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .iso .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 .iso .tip { position: absolute; pointer-events: none; z-index: 3; width: max-content; max-width: min(22rem, calc(100% - 8px)); box-sizing: border-box; padding: 0.25rem 0.6rem; border-radius: 6px; background: var(--ink, #222); color: var(--paper, #fff); font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
@@ -33,16 +34,32 @@
 
 .iso .lbl {
   font-family: var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--paper-light);
-  stroke-width: 4px; stroke-linejoin: round; pointer-events: none;
+  stroke-width: 3px; stroke-linejoin: round; pointer-events: none;
 }
-.iso .lbl-school { font-family: var(--font-display); font-size: 22px; }
-.iso .lbl-course { font-family: var(--font-display); font-size: 19px; }
+/* A school name is larger than a course name, as the A4 stills have them (labels.ts labelPx holds the same sizes). */
+.iso .lbl-school { font-family: var(--font-display); font-size: 23px; }
+.iso svg[data-band='far'] .lbl-school { font-size: 18px; }
+.iso .lbl-course { font-family: var(--font-display); font-size: 16px; }
 .iso .lbl-room { font-family: var(--font-display); font-size: 17px; }
-.iso .lbl-item { font-size: 13px; stroke-width: 3px; }
+.iso .lbl-item { font-size: 13px; }
+.iso .lbl-plot { font-size: 13px; fill: var(--ink-soft); }
 .iso .lbl-focus { stroke: var(--cheese); stroke-width: 9px; }
+
+/* Boats and buses: each runs from its still frame to the end of its run, fades out there and fades in again at its
+   start, so it never backs up. The run and its time come from the draw list (SvgScene), and "Pause motion" stops
+   every one where it is. */
+.iso svg .mover { animation: mover-run var(--run-s) linear infinite; will-change: transform; }
+.iso svg[data-motion='paused'] .mover { animation-play-state: paused; }
+@keyframes mover-run {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(var(--run-x), var(--run-y)); opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .iso svg [data-ch] { animation: none !important; }
+  .iso svg .mover { animation: none !important; }
 }
 
 /* Sky advertising: a plane tows a banner over the map now and then. Pure

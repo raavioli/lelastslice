@@ -160,7 +160,7 @@ podman rm -f lelastslice-test-pg lelastslice-test-mail
 The server loads `courses/campus.json` and every `courses/*/course.json` at
 startup, all of format version 1 (any other version is refused, naming the
 file). `campus.json` sets the order of schools and of the courses in each, and
-each school's optional tile place; a course lists its prerequisites. Check
+each school's slot on the campus lattice; a course lists its prerequisites. Check
 them with:
 
 ```sh

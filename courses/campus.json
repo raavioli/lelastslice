@@ -4,11 +4,9 @@
     {
       "slug": "sample-school",
       "title": "Sample School",
-      "place": {
-        "column": 0,
-        "row": 0,
-        "columns": 4,
-        "rows": 3
+      "slot": {
+        "i": -1,
+        "j": 0
       },
       "courses": [
         "sample"
@@ -17,11 +15,9 @@
     {
       "slug": "mathematics",
       "title": "Mathematics",
-      "place": {
-        "column": 4,
-        "row": 0,
-        "columns": 4,
-        "rows": 3
+      "slot": {
+        "i": 0,
+        "j": 1
       },
       "courses": [
         "essential-maths"

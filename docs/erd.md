@@ -82,7 +82,8 @@ erDiagram
         text slug PK
         text title
         int position "order in campus.json"
-        jsonb place "x, y, w, h or null"
+        int slot_i "lattice slot, null until imported"
+        int slot_j "lattice slot, null until imported"
     }
     course {
         text slug PK
@@ -601,7 +602,7 @@ On the device: only the signed in user's id and the device's refresh token.
 
 | Table | Holds | Keys | Origin |
 | --- | --- | --- | --- |
-| `school` | slug, title, order and optional `place` rectangle from `campus.json` | `slug` | content |
+| `school` | slug, title, order and `slot` (`slot_i`, `slot_j`, its place on the campus lattice) from `campus.json` | `slug` | content |
 | `course` | slug, title, school, order, `formatVersion`, and the git commit it was loaded from | `slug`; `school_slug` to `school` | content |
 | `course_prerequisite` | a course a learner should take first | (`course_slug`, `requires_slug`), both to `course` | content |
 | `season` | slug, title, order in its course | (`course_slug`, `slug`) | content |
@@ -610,13 +611,15 @@ On the device: only the signed in user's id and the device's refresh token.
 | `fact` | a verified statement from the episode's `ticket.json` | (`course_slug`, `episode_slug`, `id`) | content |
 | `fact_source` | which sources back which fact | the fact key plus `source_id` | content |
 
-The first four exist today, without `school.position`, `school.place`,
-`course.position` and `course.content_rev`, which this adds. Prerequisites
-are not in course format version 1 yet: they live only in the web app's
-`Course` type in `apps/web/src/catalogue.ts` and its fixture
-`apps/web/src/iso/campusFixture.ts`. Loading them means adding an optional
-`prerequisites` list of course slugs to `course.json` first. On the device:
-a cached copy of the catalogue for offline use, replaced on each fetch.
+The first five exist today. `school` has `position`, and migration 000010
+gave it `slot_i` and `slot_j` in place of the four `place_` columns; both
+are null only in a database not imported since that migration. `course`
+has `position` and `format_version`; `course.content_rev`, the git commit,
+is still to add. Prerequisites are in course format version 1:
+`course.json` carries `prerequisites`, a list of course slugs with `[]`
+for none, and the import loads them into `course_prerequisite`. `source`,
+`fact` and `fact_source` are not built yet. On the device: a cached copy
+of the catalogue for offline use, replaced on each fetch.
 
 ## Content
 

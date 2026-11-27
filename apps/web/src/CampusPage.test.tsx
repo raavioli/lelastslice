@@ -192,14 +192,14 @@ describe('LiveCampus, a flight to a page', () => {
 })
 
 // The exact shape GET /api/catalogue serves for format version 1: schools in
-// campus order, `place` on a school when campus.json gives one, and
+// campus order, `slot` on every school (campus.json always gives one), and
 // `prerequisites` on every course.
 const apiCatalogue = {
   schools: [
     {
       slug: 'base-school',
       title: 'Base School',
-      place: { column: -3, row: -4, columns: 4, rows: 3 },
+      slot: { i: -1, j: 0 },
       courses: [
         { slug: 'base', title: 'Base', prerequisites: [], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }] },
       ],
@@ -207,6 +207,7 @@ const apiCatalogue = {
     {
       slug: 'upper-school',
       title: 'Upper School',
+      slot: { i: 0, j: -1 },
       courses: [
         { slug: 'mid', title: 'Mid', prerequisites: ['base'], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }] },
         { slug: 'top', title: 'Top', prerequisites: ['base', 'mid'], seasons: [{ slug: 's1', title: 'S1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }] },
@@ -257,7 +258,7 @@ describe('DemoCampus', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Course: Large Course' }))
     await user.click(screen.getByRole('button', { name: 'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked' }))
-    await user.click(screen.getByRole('button', { name: "Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course" }))
+    await user.click(screen.getByRole('button', { name: "Whiteboard: today's lesson, 1.4, Maths of S1 E4, Open lesson, Large Course" }))
     expect(router.state.location.pathname).toBe('/demo')
     // The Registrar's Office still opens its page (negative control: visits still work).
     await user.click(screen.getByRole('button', { name: "Registrar's Office" }))

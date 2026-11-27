@@ -108,9 +108,9 @@ test.describe('axe', () => {
     void errors
     const ids = await bookmarkedCampus(page)
     await expectNoSeriousViolations(page, { label: '/, with two folders bookmarked', campus: 'live' })
-    // The lines that say they need a bookmark are the folders this scan lays down, and no others.
-    const named = ALLOWED.filter((a) => a.state === 'bookmarked').map((a) => a.selector)
-    expect(named.sort(), 'the exclusions marked bookmarked name the two folders bookmarked here').toEqual(ids.map((id) => `.iso svg g.hit[role="button"][data-id="${id}"]`).sort())
+    // A line that says it needs a bookmark names a folder this scan lays down, and no other (none today: the table is empty).
+    const laid = ids.map((id) => button(id))
+    expect(ALLOWED.filter((a) => a.state === 'bookmarked' && !laid.includes(a.selector)).map((a) => a.selector), 'a bookmarked exclusion names a folder bookmarked here').toEqual([])
   })
 
   test('axe: /registrar, signed in', async ({ page, errors }) => {
@@ -365,41 +365,50 @@ test.describe('controls', () => {
     expect(found.map((f) => `${f.rule} at ${f.target}`), 'the same rule outside the element still fails').toEqual(['image-alt at img', 'link-name at #lls-link-outside'])
   })
 
-  test('control: the real ALLOWED table excuses nothing outside the campus drawing', async ({ page }) => {
-    const rule = 'label-content-name-mismatch'
-    expect(ALLOWED.filter((a) => a.rule === rule).length, 'this control is about the label rule, which the table names').toBeGreaterThan(0)
+  /** A button on the live campus map, as the drawing makes one (a g.hit with a role and a data-id), painting "Open lesson" and named "Close". */
+  const plantCampusButtons = (page: Page, ids: string[]) =>
+    page.evaluate((all) => {
+      const svg = document.querySelector('.iso svg')!
+      const NS = 'http://www.w3.org/2000/svg'
+      for (const id of all) {
+        const g = document.createElementNS(NS, 'g')
+        g.setAttribute('class', 'hit')
+        g.setAttribute('role', 'button')
+        g.setAttribute('tabindex', '0')
+        g.setAttribute('aria-label', 'Close')
+        g.setAttribute('data-id', id)
+        const text = document.createElementNS(NS, 'text')
+        text.textContent = 'Open lesson'
+        g.append(text)
+        svg.append(g)
+      }
+    }, ids)
+  const RULE_LABEL = 'label-content-name-mismatch'
+  const NAMED = 'planted/course/whiteboard/whiteboard/9'
+  const planted = (id: string): Allowed => ({ rule: RULE_LABEL, selector: button(id), ticket: 'LLS-0', campus: 'live' })
+  const dataIds = (page: Page, found: { target: string }[]) => Promise.all(found.map((f) => page.evaluate((t) => document.querySelector(t)?.getAttribute('data-id') ?? t, f.target)))
+
+  test('control: a planted ALLOWED line excuses the one campus button it names, and a button outside the drawing still fails', async ({ page }) => {
     await page.goto('/')
     await expect(map(page)).toBeVisible()
     await settled(page)
+    await plantCampusButtons(page, [NAMED])
     await plant(page, '<button id="lls-button" type="button" aria-label="Close">Open lesson</button>')
-    expect((await violationsFor(page, { label: 'control', campus: 'live' })).map((f) => `${f.rule} at ${f.target}`), 'the planted button fails, and the campus buttons the table names do not').toEqual([`${rule} at #lls-button`])
+    const found = await violationsFor(page, { label: 'control', campus: 'live' }, [planted(NAMED)])
+    expect(found.map((f) => `${f.rule} at ${f.target}`), 'the planted button outside the drawing fails, and the campus button the line names does not').toEqual([`${RULE_LABEL} at #lls-button`])
+    expect((await violationsFor(page, { label: 'control', campus: 'live' }, [])).length, 'with no line, the named campus button fails too').toBe(2)
   })
 
-  test('control: a campus button the table does not name still fails', async ({ page }) => {
-    const rule = 'label-content-name-mismatch'
+  test('control: a campus button a planted ALLOWED line does not name still fails', async ({ page }) => {
     await page.goto('/')
     await expect(map(page)).toBeVisible()
     await settled(page)
-    // Copies of an excused whiteboard, as another course would draw it: same paint, same kind of name, another id.
-    // One id shares nothing with the excused one; one is the excused id with words in front (a course at x-sample-school/sample),
-    // one is the excused id with words behind. A selector that compared a part of the id would excuse one of the last two.
-    const copied = await page.evaluate(() => {
-      const board = document.querySelector('.iso svg g.hit[role="button"][data-id$="/whiteboard/whiteboard/9"]')
-      const id = board?.getAttribute('data-id')
-      if (!board || !id) return null
-      const ids = ['other-school/other/whiteboard/whiteboard/9', `x-${id}`, `${id}-2`]
-      for (const other of ids) {
-        const copy = board.cloneNode(true) as Element
-        copy.setAttribute('data-id', other)
-        board.after(copy)
-      }
-      return { id, ids }
-    })
-    if (!copied) throw new Error('the live campus should draw a whiteboard to copy')
-    expect(ALLOWED.some((a) => a.campus === 'live' && a.selector.includes(`"${copied.id}"`)), `the whiteboard copied, ${copied.id}, is one the table excuses`).toBe(true)
-    const found = await violationsFor(page, { label: 'control', campus: 'live' })
-    const ids = await Promise.all(found.map(async (f) => `${f.rule} at ${await page.evaluate((t) => document.querySelector(t)?.getAttribute('data-id'), f.target)}`))
-    expect(ids.sort(), 'an exclusion names one button by its whole id, so every copy fails and the buttons named do not').toEqual(copied.ids.map((id) => `${rule} at ${id}`).sort())
+    // Copies of the excused button: same paint and name, another id. One id shares nothing with the excused one; one is the
+    // excused id with words in front, one is the excused id with words behind. A selector that compared a part of the id would excuse one.
+    const copies = ['other-school/other/whiteboard/whiteboard/9', `x-${NAMED}`, `${NAMED}-2`]
+    await plantCampusButtons(page, [NAMED, ...copies])
+    const found = await violationsFor(page, { label: 'control', campus: 'live' }, [planted(NAMED)])
+    expect((await dataIds(page, found)).sort(), 'an exclusion names one button by its whole id, so every copy fails and the button named does not').toEqual([...copies].sort())
   })
 
   test('control: an exclusion for one campus excuses nothing on another', async ({ page }) => {
@@ -477,8 +486,12 @@ test.describe('the owners of exclusions', () => {
   })
 
   test('every exclusion is owned by an open ticket that names its fault', () => {
-    expect(ALLOWED.length, 'the table holds exclusions to own').toBeGreaterThan(0)
     expect(unowned(ALLOWED, ticketFile), 'exclusions in e2e/axe.ts with no open ticket that records the fault').toEqual([])
+  })
+
+  test('control: a planted exclusion whose ticket is missing from backlog/tasks is unowned', () => {
+    const planted: Allowed[] = [{ rule: RULE, selector: '#lls-inside', ticket: 'LLS-99999', campus: 'demo' }]
+    expect(unowned(planted, ticketFile), 'read from the real board, which holds no such ticket').toEqual(['LLS-99999: no ticket in backlog/tasks'])
   })
 
   test('control: an exclusion whose ticket is not on the board is unowned', () => {

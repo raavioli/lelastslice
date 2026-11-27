@@ -30,6 +30,15 @@ expect_fail "a URL without http(s) is refused, exit 2" 2 "must start with http" 
 expect_fail "an unreachable URL fails with a clear message, exit 1" 1 "cannot reach http://127.0.0.1:1/demo" http://127.0.0.1:1 "$tmp/a.png"
 [ ! -e "$tmp/a.png" ] && ok "a failed run leaves no PNG" || bad "a failed run left a PNG"
 
+# Every docs path SKILL.md cites in backticks is in the repo: the skill sends its reader to the spec and the approved stills.
+root="$(cd "$here/../../.." && pwd)"
+cited=0
+while IFS= read -r path; do
+  cited=$((cited + 1))
+  if [ -e "$root/$path" ]; then ok "SKILL.md cites a path that exists: $path"; else bad "SKILL.md cites a path that does not exist: $path"; fi
+done < <(tr '\n' ' ' <"$here/SKILL.md" | tr -s ' ' | grep -oE '`(docs|backlog/docs)/[^`]*`' | tr -d '`' | sed 's:/$::' | sort -u)
+if [ "$cited" -ge 2 ]; then ok "SKILL.md cites the spec and the stills ($cited docs paths)"; else bad "SKILL.md cites the spec and the stills (found $cited docs paths)"; fi
+
 if [ -n "${LLS_SHOT_PREVIEW:-}" ] && curl -fs -o /dev/null --max-time 5 "$LLS_SHOT_PREVIEW/demo"; then
   bash "$shot" "$LLS_SHOT_PREVIEW" "$tmp/one.png" >/dev/null 2>&1 && bash "$shot" "$LLS_SHOT_PREVIEW" "$tmp/two.png" >/dev/null 2>&1
   size="$(wc -c <"$tmp/one.png" 2>/dev/null || echo 0)"

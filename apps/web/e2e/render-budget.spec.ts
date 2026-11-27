@@ -1,0 +1,46 @@
+import { expect, map, test } from './fixtures'
+
+// The render budget (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Render budget"; LLS-45 AC4, which absorbs LLS-23's node ceiling).
+// What is counted: DOM nodes, every element inside the SVG named "Campus map", on /demo at 1280 by 800 with reduced
+// motion, once the map is visible. The first render is in the far zoom band, so near detail is not in the count:
+// it is not drawn.
+const SELECTOR = '[aria-label="Campus map"] *'
+// Measured on 2026-11-13 on the lane's build: 3097 elements. The ceiling leaves under 2 in 100 of room: a new school
+// adds its island, its halls and their classrooms, and that is a reason to measure again and move the ceiling, with the count.
+// Measured again on 2026-11-17, after the look pass: 3054 elements. The ceiling did not move.
+const CEILING = 3150
+
+test.use({ viewport: { width: 1280, height: 800 } })
+
+test('first render stays under the SVG element ceiling', async ({ page, errors }) => {
+  void errors
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/demo')
+  await expect(map(page)).toBeVisible()
+  await expect(map(page)).toHaveAttribute('data-band', 'far')
+  const count = await page.locator(SELECTOR).count()
+  console.log(`render budget: ${count} elements match ${SELECTOR} on /demo, the ceiling is ${CEILING}`)
+  expect(count, 'elements inside the campus SVG').toBeLessThanOrEqual(CEILING)
+  // Near detail is left out of the far band, not hidden in it.
+  expect(await page.locator('[aria-label="Campus map"] [data-id$="/kit"]').count()).toBe(0)
+  expect(await page.locator('[aria-label="Campus map"] .lbl-course').count()).toBe(0)
+})
+
+// The instrument, checked: one more element in the map is one more in the count, and the near band, which draws
+// the door kits and the course and place names, counts more than the far band.
+test('control: the count sees an added element, and the near band counts more than the far band', async ({ page, errors }) => {
+  void errors
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/demo')
+  await expect(map(page)).toBeVisible()
+  const far = await page.locator(SELECTOR).count()
+  await page.evaluate(() => document.querySelector('[aria-label="Campus map"]')!.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')))
+  expect(await page.locator(SELECTOR).count()).toBe(far + 1)
+  const b = (await map(page).boundingBox())!
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await page.mouse.wheel(0, -200)
+  await expect(map(page)).toHaveAttribute('data-band', 'near')
+  const near = await page.locator(SELECTOR).count()
+  expect(await page.locator('[aria-label="Campus map"] [data-id$="/kit"]').count()).toBe(5)
+  expect(near).toBeGreaterThan(far + 1)
+})

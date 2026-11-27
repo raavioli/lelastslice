@@ -20,6 +20,7 @@ const eps = (prefix: string, n: number) =>
 const sample: School = {
   slug: 'sample',
   title: 'Sample School',
+  slot: { i: -1, j: 0 },
   courses: [
     {
       slug: 'sample-course',
@@ -42,6 +43,7 @@ export const campusCatalogue: Catalogue = {
     {
       slug: 'ai-engineering',
       title: 'AI Engineering',
+      slot: { i: 0, j: -1 },
       courses: [
         {
           slug: 'large-course',
@@ -54,6 +56,7 @@ export const campusCatalogue: Catalogue = {
     {
       slug: 'maths',
       title: 'Mathematics',
+      slot: { i: 0, j: 1 },
       courses: [
         { slug: 'algebra', title: 'Algebra', seasons: seasons(3, (s) => [4, 3, 2][s - 1]!) },
         { slug: 'geometry', title: 'Geometry', seasons: seasons(2, (s) => [3, 4][s - 1]!), prerequisites: ['algebra'] },

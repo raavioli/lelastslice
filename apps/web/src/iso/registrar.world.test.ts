@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
-import { frameCam } from './camera'
+import { bandOf, frameCam, LOD_FAR } from './camera'
 import { compareBoxes } from './depth'
 import { trailTo } from './focus'
-import { screenBounds, type Box3 } from './iso'
-import { visibleLabels } from './labels'
+import { project, screenBounds, type Box3 } from './iso'
+import { labelPx, visibleLabels } from './labels'
 import { BD, BW, buildCampusLayout, WALL_H } from './layout'
 import { targetCam } from './overlay'
+import { faceOf, widthOf } from './names'
 import { buildWorld } from './world'
 
 const layout = buildCampusLayout(campusCatalogue)
@@ -48,28 +49,38 @@ describe('the Registrar in the world', () => {
     }
   })
 
-  it('labels the roof with its name by the course label rules', () => {
+  it('sets its name just above its clock tower, by the course label rules', () => {
     const l = world.labels.find((x) => x.id === 'registrar/label')!
     expect([l.text, l.level, l.ref, l.building]).toEqual(["Registrar's Office", 'course', 'registrar', -1])
-    const roof = world.items.find((i) => i.id === 'registrar/roof')!.box
-    expect(within(l.at.x, roof.x, roof.x + roof.w) && within(l.at.y, roof.y, roof.y + roof.d) && within(l.at.z, roof.z, roof.z + roof.h)).toBe(true)
+    const ys = mine.flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' || s.stroke === null ? [] : s.pts.filter((_, k) => k % 2 === 1))))
+    const at = project(l.at.x, l.at.y, l.at.z)
+    expect(l.drop).toBeUndefined()
+    expect(Math.min(...ys) - at.y).toBeCloseTo(0.7, 6)
+    const mid = project(layout.registrar.box.x + 10, layout.registrar.box.y + 7, layout.registrar.box.z)
+    // The road to AI Engineering runs behind the clock tower, so the name stands to one side of it: all of its width at most.
+    // It is held by its near end, which is half its width from the middle of the building at most.
+    expect(l.side).toBe(1)
+    expect(Math.abs(at.x - mid.x)).toBeLessThanOrEqual((widthOf("Registrar's Office") * 3.2) / 2 + 1e-6)
   })
 
-  it('shows its label on the campus frame at desktop size, and on a phone once the camera has flown to it', () => {
+  it('leaves its label out of the far band, shows it from the near band up, and on a phone once the camera has flown to it', () => {
     const desk = frameCam(world.targets.get('campus')!.frame, 1280, 700, 1)
-    expect(visibleLabels(world, desk, 1280, 700, world.buildings.map(() => 0), 'campus').map((s) => s.id)).toContain('registrar/label')
+    expect(desk.s).toBeLessThan(LOD_FAR)
+    expect(visibleLabels(world, desk, 1280, 700, world.buildings.map(() => 0), 'campus').map((s) => s.id)).not.toContain('registrar/label')
+    const c = screenBounds(layout.registrar.box)
+    const near = { cx: c.x + c.w / 2, cy: c.y + c.h / 2, s: LOD_FAR }
+    expect(visibleLabels(world, near, 1280, 700, world.buildings.map(() => 0), 'campus').map((s) => s.id)).toContain('registrar/label')
     const cam = targetCam(world.targets.get('registrar')!, 390, 700)
     expect(visibleLabels(world, cam, 390, 700, world.buildings.map(() => 0), 'registrar').map((s) => s.id)).toContain('registrar/label')
   })
 
   it('keeps every school and course name inside the viewport with a 10 px margin, so none touches or is cut off at the edge', () => {
-    const FONT: Record<string, number> = { school: 22, course: 19 }
     for (const [vw, vh] of [[1280, 700], [390, 700], [320, 600]] as const) {
       const cam = frameCam(world.targets.get('campus')!.frame, vw, vh, 1)
       const shown = visibleLabels(world, cam, vw, vh, world.buildings.map(() => 0), 'campus')
       expect(shown.length).toBeGreaterThan(0)
       for (const l of shown) {
-        const w = l.text.length * FONT[l.level]! * 0.5 + 6
+        const w = widthOf(l.text, faceOf(l.level)) * labelPx(l.level, bandOf(cam.s) === 'far') + 6
         expect(l.x - w / 2, `${l.text} at ${vw}`).toBeGreaterThanOrEqual(9.5)
         expect(l.x + w / 2, `${l.text} at ${vw}`).toBeLessThanOrEqual(vw - 9.5)
       }
@@ -77,9 +88,10 @@ describe('the Registrar in the world', () => {
   })
 
   it('is inside the campus frame, so the whole-campus view shows it', () => {
-    const f = world.targets.get('campus')!.frame
-    const b = layout.registrar.box
-    expect(f.x <= b.x && f.y <= b.y && f.x + f.w >= b.x + b.w && f.y + f.d >= b.y + b.d).toBe(true)
+    // The frame is fitted to the screen, so it is its screen bounds that hold the office.
+    const f = screenBounds(world.targets.get('campus')!.frame)
+    const b = screenBounds(layout.registrar.box)
+    expect(f.x <= b.x && f.y <= b.y && f.x + f.w >= b.x + b.w && f.y + f.h >= b.y + b.h).toBe(true)
   })
 
   it('is painted in depth order against everything it overlaps on screen', () => {

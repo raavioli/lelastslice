@@ -76,20 +76,62 @@ struct CampusFile {
     schools: Vec<SchoolFile>,
 }
 
+/// A school of `campus.json`. Its slot is required and no other key is
+/// read, so a file from before the slots (with `place`, or with no slot) is
+/// refused by name instead of storing a school the campus cannot draw. A
+/// slot the campus cannot draw is refused too, by `slot_refusal`.
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)] // rule: import-refuses-unknown-school-key
 struct SchoolFile {
     slug: String,
     title: String,
-    place: Option<PlaceFile>,
+    slot: SlotFile, // rule: import-requires-slot
     courses: Vec<String>,
 }
 
-#[derive(Deserialize, Serialize, Clone, Copy)]
-struct PlaceFile {
-    column: i32,
-    row: i32,
-    columns: i32,
-    rows: i32,
+/// A school's slot on the campus lattice, as in `campus.json` and the catalogue API.
+#[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq)]
+struct SlotFile {
+    i: i32,
+    j: i32,
+}
+
+/// The slots held by islands that are not schools, each with its holder
+/// (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Lattice and slots"). The same list as
+/// `RESERVED_SLOTS` in the course-format validator.
+const RESERVED_SLOTS: [(SlotFile, &str); 2] = [
+    (SlotFile { i: 0, j: 0 }, "hub"),
+    (SlotFile { i: 1, j: 0 }, "sports island"),
+];
+
+/// Why the school at `index` cannot keep its slot, if it cannot: the slot
+/// is reserved, or a school earlier in the list holds it. The campus
+/// refuses to lay out either, so the import does too. The wording is that
+/// of the validator rules `slot-reserved` and `slot-duplicate`.
+fn slot_refusal(schools: &[SchoolFile], index: usize) -> Option<String> {
+    let s = schools.get(index)?;
+    let SlotFile { i, j } = s.slot;
+    let reserved = RESERVED_SLOTS
+        .iter()
+        .find(|(slot, _)| *slot == s.slot)
+        .map(|(_, holder)| format!("school {} is on {i}, {j}, the slot of the {holder}", s.slug));
+    let shared = schools
+        .iter()
+        .take(index)
+        .find(|o| o.slot == s.slot)
+        .map(|o| {
+            format!(
+                "school {} shares slot {i}, {j} with school {}",
+                s.slug, o.slug
+            )
+        });
+    [
+        reserved, // rule: import-refuses-reserved-slot
+        shared,   // rule: import-refuses-shared-slot
+    ]
+    .into_iter()
+    .flatten()
+    .next()
 }
 
 #[derive(Deserialize)]
@@ -156,8 +198,9 @@ struct Loaded {
 
 /// campus.json and every `<dir>/*/course.json` (folders without one are
 /// skipped), checked against each other: a course names a school the campus
-/// has and that lists it, the campus lists only courses that exist, and
-/// every prerequisite is a course. The course-format validator does the full
+/// has and that lists it, the campus lists only courses that exist, every
+/// prerequisite is a course, and every school has a slot of its own that is
+/// not reserved. The course-format validator does the full
 /// check (including loops); this keeps the rows consistent.
 fn read_courses(dir: &Path) -> Result<Loaded, LoadError> {
     let io = |path: &Path| {
@@ -188,6 +231,11 @@ fn read_courses(dir: &Path) -> Result<Loaded, LoadError> {
         path: path.to_path_buf(),
         reason,
     };
+    for index in 0..campus.schools.len() {
+        if let Some(reason) = slot_refusal(&campus.schools, index) {
+            return Err(invalid(&campus_path, reason));
+        }
+    }
     for (file, c) in &courses {
         let Some(school) = campus.schools.iter().find(|s| s.slug == c.school) else {
             return Err(invalid(
@@ -312,10 +360,8 @@ async fn store_catalogue(
                 slug: Set(s.slug.clone()),
                 title: Set(s.title.clone()),
                 position: Set(db_position(dir, i)?),
-                place_column: Set(s.place.map(|p| p.column)),
-                place_row: Set(s.place.map(|p| p.row)),
-                place_columns: Set(s.place.map(|p| p.columns)),
-                place_rows: Set(s.place.map(|p| p.rows)),
+                slot_i: Set(Some(s.slot.i)),
+                slot_j: Set(Some(s.slot.j)),
             })
         })
         .collect::<Result<_, LoadError>>()?;
@@ -403,7 +449,7 @@ struct School {
     slug: String,
     title: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    place: Option<PlaceFile>,
+    slot: Option<SlotFile>,
     courses: Vec<Course>,
 }
 
@@ -481,13 +527,8 @@ async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
 
     let mut out = Catalogue::default();
     for (s, school_courses) in schools.into_iter().zip(grouped) {
-        let place = match (s.place_column, s.place_row, s.place_columns, s.place_rows) {
-            (Some(column), Some(row), Some(columns), Some(rows)) => Some(PlaceFile {
-                column,
-                row,
-                columns,
-                rows,
-            }),
+        let slot = match (s.slot_i, s.slot_j) {
+            (Some(i), Some(j)) => Some(SlotFile { i, j }),
             _ => None,
         };
         let mut courses_out = Vec::new();
@@ -520,7 +561,7 @@ async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
         out.schools.push(School {
             slug: s.slug,
             title: s.title,
-            place,
+            slot,
             courses: courses_out,
         });
     }

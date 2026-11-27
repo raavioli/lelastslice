@@ -61,8 +61,11 @@ fn campus(schools: Value) -> Value {
     json!({"formatVersion": 1, "schools": schools})
 }
 
+/// A school with a slot of its own: every school of `campus.json` carries one, and no two share it.
 fn school(slug: &str, title: &str, courses: &[&str]) -> Value {
-    json!({"slug": slug, "title": title, "courses": courses})
+    static NEXT: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(1);
+    let i = -NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    json!({"slug": slug, "title": title, "slot": {"i": i, "j": 0}, "courses": courses})
 }
 
 fn course_with(slug: &str, title: &str, school: &str, prerequisites: &[&str]) -> String {
@@ -98,7 +101,7 @@ async fn real_catalogue_is_served_exactly() {
     let expected = json!({"schools": [{
         "slug": "sample-school",
         "title": "Sample School",
-        "place": {"column": 0, "row": 0, "columns": 4, "rows": 3},
+        "slot": {"i": -1, "j": 0},
         "courses": [{
             "slug": "sample",
             "title": "Sample Course",
@@ -116,7 +119,7 @@ async fn real_catalogue_is_served_exactly() {
     }, {
         "slug": "mathematics",
         "title": "Mathematics",
-        "place": {"column": 4, "row": 0, "columns": 4, "rows": 3},
+        "slot": {"i": 0, "j": 1},
         "courses": [{
             "slug": "essential-maths",
             "title": "Essential Maths and Stats",
@@ -189,25 +192,107 @@ async fn schools_follow_campus_order_not_title_order() {
 }
 
 #[tokio::test]
-async fn school_place_is_served_when_given_and_absent_when_not() {
+async fn school_slot_is_served_when_set_and_absent_while_the_columns_are_null() {
+    use sea_orm::ConnectionTrait as _;
     let db = TestDb::migrated().await;
     let pool = db.conn.clone();
     let tmp = tempfile::tempdir().unwrap();
-    let mut placed = school("s1", "One", &["c1"]);
-    placed["place"] = json!({"column": -2, "row": 3, "columns": 4, "rows": 2});
-    write_campus(
-        tmp.path(),
-        &campus(json!([placed, school("s2", "Two", &["c2"])])),
-    );
+    let mut one = school("s1", "One", &["c1"]);
+    one["slot"] = json!({"i": -2, "j": 3});
+    let mut two = school("s2", "Two", &["c2"]);
+    two["slot"] = json!({"i": 0, "j": -1});
+    write_campus(tmp.path(), &campus(json!([one, two])));
     write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
     write_course(tmp.path(), "y", &simple_course("c2", "C2", "s2"));
     load_courses(&pool, tmp.path()).await.unwrap();
+    // A database not imported since the slots migration: the school is there, its slot columns are null.
+    pool.execute_unprepared("UPDATE schools SET slot_i = NULL, slot_j = NULL WHERE slug = 's2'")
+        .await
+        .unwrap();
     let cat = catalogue(&pool).await;
-    assert_eq!(
-        cat["schools"][0]["place"],
-        json!({"column": -2, "row": 3, "columns": 4, "rows": 2})
+    assert_eq!(cat["schools"][0]["slot"], json!({"i": -2, "j": 3}));
+    assert!(cat["schools"][1].get("slot").is_none(), "{cat}");
+    // The old key is gone for good.
+    assert!(cat["schools"][0].get("place").is_none(), "{cat}");
+}
+
+#[tokio::test]
+async fn a_school_without_a_slot_is_refused_and_the_file_named() {
+    let db = TestDb::migrated().await;
+    let tmp = tempfile::tempdir().unwrap();
+    let mut bare = school("s1", "One", &["c1"]);
+    bare.as_object_mut().unwrap().remove("slot");
+    write_campus(tmp.path(), &campus(json!([bare])));
+    write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
+    let err = load_courses(&db.conn, tmp.path())
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("campus.json"), "{err}");
+    assert!(err.contains("missing field `slot`"), "{err}");
+}
+
+#[tokio::test]
+async fn a_school_with_the_old_place_key_is_refused_and_the_key_named() {
+    let db = TestDb::migrated().await;
+    let tmp = tempfile::tempdir().unwrap();
+    let mut old = school("s1", "One", &["c1"]);
+    old["place"] = json!({"column": 0, "row": 0, "columns": 2, "rows": 2});
+    write_campus(tmp.path(), &campus(json!([old])));
+    write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
+    let err = load_courses(&db.conn, tmp.path())
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("campus.json"), "{err}");
+    assert!(err.contains("unknown field `place`"), "{err}");
+}
+
+#[tokio::test]
+async fn two_schools_on_one_slot_are_refused_and_both_named() {
+    let db = TestDb::migrated().await;
+    let tmp = tempfile::tempdir().unwrap();
+    let mut one = school("s1", "One", &["c1"]);
+    one["slot"] = json!({"i": -2, "j": 3});
+    let mut two = school("s2", "Two", &["c2"]);
+    two["slot"] = json!({"i": -2, "j": 3});
+    write_campus(tmp.path(), &campus(json!([one, two])));
+    write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
+    write_course(tmp.path(), "y", &simple_course("c2", "C2", "s2"));
+    let err = load_courses(&db.conn, tmp.path())
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("campus.json"), "{err}");
+    assert!(
+        err.contains("school s2 shares slot -2, 3 with school s1"),
+        "{err}"
     );
-    assert!(cat["schools"][1].get("place").is_none(), "{cat}");
+    // Nothing is stored.
+    assert_eq!(catalogue(&db.conn).await["schools"], json!([]));
+}
+
+#[tokio::test]
+async fn a_school_on_a_reserved_slot_is_refused_and_the_holder_named() {
+    for (i, holder) in [(0, "hub"), (1, "sports island")] {
+        let db = TestDb::migrated().await;
+        let tmp = tempfile::tempdir().unwrap();
+        let mut taken = school("s1", "One", &["c1"]);
+        taken["slot"] = json!({"i": i, "j": 0});
+        write_campus(tmp.path(), &campus(json!([taken])));
+        write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
+        let err = load_courses(&db.conn, tmp.path())
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("campus.json"), "{err}");
+        assert!(
+            err.contains(&format!("school s1 is on {i}, 0, the slot of the {holder}")),
+            "{err}"
+        );
+        // Nothing is stored.
+        assert_eq!(catalogue(&db.conn).await["schools"], json!([]));
+    }
 }
 
 #[tokio::test]

@@ -11,7 +11,7 @@ import { EXAMPLE, copyExample, editJson, removeCopies } from './helpers.ts'
 afterEach(removeCopies)
 
 // The only optional keys in format 1, a figure and its own optional keys among them.
-const OPTIONAL = new Set(['place', 'url', 'citation', 'timeLimitMinutes', 'figure', 'caption', 'readouts', 'arcs', 'snap'])
+const OPTIONAL = new Set(['slot', 'url', 'citation', 'timeLimitMinutes', 'figure', 'caption', 'readouts', 'arcs', 'snap'])
 
 const FILES = [
   'campus.json',

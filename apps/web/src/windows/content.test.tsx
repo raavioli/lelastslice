@@ -352,13 +352,13 @@ describe('opening windows from the classroom', () => {
     const user = userEvent.setup()
     await user.click(await btn('Course: Large Course'))
     await user.click(await btn('Close Roadmap: Large Course'))
-    await user.click(await btn(`Roadmap: ${STOPS} stops, 0 done, Large Course`))
+    await user.click(await btn(`Roadmap: ${STOPS} stops, 0 done, seasons 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20, Large Course`))
     expect(await dialog('Roadmap: Large Course')).toBeInTheDocument()
   })
 
-  it('a served roadmap adds its stops still to come to the screen', async () => {
+  it('a served roadmap adds its stops still to come to the screen, and its extra season to the name', async () => {
     boot('/', 1280, serveMap)
-    expect(await btn(`Roadmap: ${STOPS + 1} stops, 0 done, Large Course`)).toBeInTheDocument()
+    expect(await btn(`Roadmap: ${STOPS + 1} stops, 0 done, seasons 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21, Large Course`)).toBeInTheDocument()
   })
 
   it.each([
@@ -381,7 +381,7 @@ describe('opening windows from the classroom', () => {
     boot('/')
     const user = userEvent.setup()
     await user.click(await btn('Course: Large Course'))
-    await user.click(await btn("Whiteboard: today's lesson, 1.1, Maths of S1 E1, Large Course"))
+    await user.click(await btn("Whiteboard: today's lesson, 1.1, Maths of S1 E1, Open lesson, Large Course"))
     await vi.waitFor(() => expect(where()).toBe(`/course/${LARGE}/s1-e1/lecture`))
   })
 
@@ -394,8 +394,8 @@ describe('opening windows from the classroom', () => {
     const user = userEvent.setup()
     await user.click(await enabled(w, 'Mark lecture finished, 1.1'))
     await user.click(await enabled(w, 'Mark deck done, 1.1'))
-    expect(await btn("Whiteboard: today's lesson, 1.2, Maths of S1 E2, Large Course")).toBeInTheDocument()
-    expect(await btn(`Roadmap: ${STOPS} stops, 1 done, Large Course`)).toBeInTheDocument()
+    expect(await btn("Whiteboard: today's lesson, 1.2, Maths of S1 E2, Open lesson, Large Course")).toBeInTheDocument()
+    expect(await btn(`Roadmap: ${STOPS} stops, 1 done, seasons 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20, Large Course`)).toBeInTheDocument()
   })
 
   it('the desk opens Notes; the TA cubicle opens Notes with the TA panel focused', async () => {

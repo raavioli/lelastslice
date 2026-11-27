@@ -18,7 +18,11 @@ Only the steps a change can affect run (LLS-22). `ci-scope.sh` maps the
 files changed since the merge base with origin/main, committed or not, to
 groups of steps, and the runner prints every skipped step with its reason.
 A docs or board only change skips cargo and Playwright; a path the map does
-not know runs everything. Force the full run with `--full` or
+not know runs everything. The lint of the lines tagged `// rule:`
+(`rule-control.mjs lint`) has its own group, `rules`: it reads `apps`,
+`packages` and `server`, so a change under `apps/web`, `packages` or
+`server` runs it, as does a change to `.github/scripts`, where the lint
+lives (LLS-45). Force the full run with `--full` or
 `CI_LOCAL_FULL=1`, which a merge train run or a pull request check should
 use; `--plan` prints what would run and runs nothing. Each worktree keeps
 its own cargo `target/`: a target folder shared across worktrees let cargo
