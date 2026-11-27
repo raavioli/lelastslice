@@ -2,96 +2,125 @@ import { describe, expect, it } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import type { Catalogue } from '../catalogue'
 import { buildCampusLayout } from './layout'
-import type { Box3 } from './iso'
-import { GRASS } from './shapes'
-import { buildWorld, campusPart } from './world'
+import { MAX_ISLAND_TREES } from './pieces/ground/islandTrees'
+import { tileAt, tileKey } from './pieces/ground/island'
+import { slotOrder } from './slots'
+import { buildWorld } from './world'
 import { campusTestBudget } from '../test-campus-budget'
 
-// Builds campuses of 30 schools: about 1 s idle per build, several times that under load.
+// Builds a campus of 30 schools.
 campusTestBudget()
 
 const layout = buildCampusLayout(campusCatalogue)
 const world = buildWorld(campusCatalogue, layout, {}, campusDone)
+const far = buildWorld(campusCatalogue, layout, {}, campusDone, { band: 'far' })
+const isTree = (id: string) => id.startsWith('tree/')
 
-describe('the ground in the draw list', () => {
-  it('is painted before everything else, which is what lets the far jungle lie right over it', () => {
-    expect(world.items[0]!.id).toBe('ground')
+// Thirty schools, one to four courses each, on the first thirty slots in slot order.
+const SLOTS = slotOrder(5)
+const big: Catalogue = {
+  schools: Array.from({ length: 30 }, (_, i) => ({
+    slug: `s${i}`,
+    title: `School ${i}`,
+    slot: SLOTS[i]!,
+    courses: Array.from({ length: 1 + (i % 4) }, (_, j) => ({
+      slug: `c${i}-${j}`,
+      title: `Course ${i}-${j}`,
+      seasons: [{ slug: 's1', title: 'Season 1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }],
+    })),
+  })),
+}
+
+describe('the sea in the draw list', () => {
+  it('has no ground sheet of grass and no wild tree: the sea is the backdrop, and land is islands', () => {
+    expect(world.items.find((i) => i.id === 'ground')).toBeUndefined()
+    expect(world.items.filter((i) => i.id.startsWith('tree-'))).toEqual([])
+    // Nothing of the old districts and parks: no lawn, hedge, gate or signboard of a school, no bench, no notice board.
+    const gone = layout.districts.flatMap((d) => [`${d.id}/lawn`, `${d.id}/gate`, `${d.id}/sign`, `${d.id}/hedge-0`])
+    expect(world.items.filter((i) => gone.includes(i.id) || /^(bench|notice|park)/.test(i.id))).toEqual([])
   })
 
-  it('is one flat sheet of grass over the whole ground: no side faces, no outline, so it melts into the backdrop', () => {
-    const ground = world.items.find((i) => i.id === 'ground')!
-    expect(ground.shapes).toHaveLength(1)
-    const [sheet] = ground.shapes
-    expect(sheet).toMatchObject({ kind: 'poly', fill: GRASS, stroke: null })
-    const xs = (sheet as { pts: number[] }).pts.filter((_, i) => i % 2 === 0)
-    const g = layout.ground
-    // The sheet's corners project to the ground's screen bounds (jitter moves them a fraction of a unit).
-    expect(Math.min(...xs)).toBeCloseTo(g.x0 - g.y1, 0)
-    expect(Math.max(...xs)).toBeCloseTo(g.x1 - g.y0, 0)
-  })
-})
-
-describe('trees in the draw list', () => {
-  const trees = world.items.filter((i) => i.id.startsWith('tree-'))
-
-  it('draws one item per tree in the layout, and no more than the ceiling', () => {
-    expect(trees).toHaveLength(layout.decor.filter((k) => k.kind === 'tree').length)
-    expect(trees.length).toBeLessThanOrEqual(450)
-    expect(trees.length).toBeLessThanOrEqual(1200)
-  })
-
-  it('keeps the whole draw list under its ceiling', () => {
-    expect(world.items.length).toBeLessThanOrEqual(1700)
-  })
-
-  it('stands no tree on a label anchor: signboards, course names, roads and places keep their ground', () => {
-    const boxes = layout.decor.filter((k) => k.kind === 'tree').map((k) => k.box)
-    expect(world.labels.length).toBeGreaterThan(0)
-    for (const l of world.labels) {
-      for (const b of boxes) {
-        const inside = l.at.x >= b.x - 0.5 && l.at.x <= b.x + b.w + 0.5 && l.at.y >= b.y - 0.5 && l.at.y <= b.y + b.d + 0.5
-        expect(inside, `${l.id} under a tree at ${b.x},${b.y}`).toBe(false)
-      }
-    }
+  it('paints the ground sheets before everything that stands', () => {
+    expect(world.ground).toBeGreaterThan(0)
+    expect(world.items[0]!.id.startsWith('shore/')).toBe(true)
   })
 })
 
-describe('the tree cap, at the world level', () => {
-  it('draws at most 1200 trees (1000 scattered, a few dozen a park) however many schools there are', () => {
-    const big: Catalogue = {
-      schools: Array.from({ length: 30 }, (_, i) => ({
-        slug: `s${i}`,
-        title: `School ${i}`,
-        courses: Array.from({ length: 1 + (i % 4) }, (_, j) => ({
-          slug: `c${i}-${j}`,
-          title: `Course ${i}-${j}`,
-          seasons: [{ slug: 's1', title: 'Season 1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }],
-        })),
-      })),
-    }
+describe('island trees in the draw list', () => {
+  const trees = world.items.filter((i) => isTree(i.id))
+
+  it('stay under their cap of 60, on the demo campus and on a campus of 30 schools', () => {
+    expect(MAX_ISLAND_TREES).toBe(60)
+    expect(trees.length).toBeGreaterThan(10)
+    expect(trees.length).toBeLessThanOrEqual(MAX_ISLAND_TREES)
     const lay = buildCampusLayout(big)
-    const wide = lay.decor.filter((k) => k.kind === 'tree').length
-    const drawn = campusPart(big, lay).items.filter((i) => i.id.startsWith('tree-')).length
-    expect(wide, 'trees in the layout, the cap reached').toBeGreaterThanOrEqual(1000) // 1643 without the cap
-    expect(drawn).toBe(wide)
-    expect(drawn).toBeLessThanOrEqual(1200)
+    const w = buildWorld(big, lay, {}, new Set())
+    expect(lay.districts).toHaveLength(30)
+    // The cap binds: the big campus has land for many more.
+    expect(w.items.filter((i) => isTree(i.id))).toHaveLength(MAX_ISLAND_TREES)
   })
-})
 
-describe('label footprints', () => {
-  // A label's footprint is the box of the thing it names: the signboard, the roof's building, the civic building. No tree box may overlap it.
-  it('is clear of every tree box, and every label sits on such a box', () => {
-    const trees = layout.decor.filter((k) => k.kind === 'tree').map((k) => k.box)
-    const stands: { id: string; box: Box3 }[] = [
-      ...layout.districts.map((d) => ({ id: `${d.id}/sign`, box: d.sign })),
-      ...layout.buildings.map((b) => ({ id: b.id, box: b.box })),
-      ...layout.civics.map((c) => ({ id: c.id, box: c.box })),
-    ]
-    const touches = (a: Box3, b: Box3) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d
-    for (const l of world.labels) {
-      const on = stands.filter((i) => l.at.x >= i.box.x && l.at.x <= i.box.x + i.box.w && l.at.y >= i.box.y && l.at.y <= i.box.y + i.box.d)
-      expect(on.length, `${l.id} sits on a sign, building or civic building`).toBeGreaterThan(0)
-      for (const i of on) for (const t of trees) expect(touches(i.box, t), `${l.id}: ${i.id} under a tree at ${t.x},${t.y}`).toBe(false)
+  // The A4 look (spec, "The A4 look", item 5). Before this pass the demo campus held 6 groves and clusters and 30 palms.
+  it('are mostly round groves and clusters, on every island that has room: 25 at least on the demo campus, 3 at least on each island but the islet', () => {
+    const round = trees.filter((t) => t.shapes.length === 4)
+    expect(round.length).toBeGreaterThanOrEqual(25) // rule: demo-campus-groves
+    expect(trees.length - round.length).toBeLessThanOrEqual(round.length / 2)
+    for (const isl of layout.islands.filter((i) => i.kind !== 'plot')) {
+      const on = round.filter((t) => isl.tiles.has(tileKey(...tileAt(t.box.x + t.box.w / 2, t.box.y + t.box.d / 2))))
+      expect(on.length, isl.id).toBeGreaterThanOrEqual(isl.kind === 'islet' ? 1 : 3)
+    }
+  })
+
+  it('are kept, when the cap binds, for the schools first in slot order, whatever order the catalogue lists the schools in', () => {
+    const treesOf = (cat: Catalogue) => buildWorld(cat, buildCampusLayout(cat), {}, new Set()).items.filter((i) => isTree(i.id)).map((i) => i.id)
+    const listed = treesOf(big)
+    const backwards = treesOf({ schools: [...big.schools].reverse() })
+    expect(listed).toHaveLength(MAX_ISLAND_TREES)
+    expect([...backwards].sort()).toEqual([...listed].sort())
+  })
+
+  it('stand on island land only, never on an empty plot, and are scenery', () => {
+    const land = new Set(layout.islands.filter((i) => i.kind !== 'plot').flatMap((i) => [...i.tiles]))
+    for (const t of trees) {
+      const [x, y] = [t.box.x + t.box.w / 2, t.box.y + t.box.d / 2]
+      expect(land.has(tileKey(...tileAt(x, y))), t.id).toBe(true)
+      expect(t.inert, t.id).toBe(true)
+    }
+  })
+
+  it('stand on no building, no road and no label anchor', () => {
+    const feet = [...layout.buildings, ...layout.civics].map((b) => b.box)
+    for (const t of trees) {
+      const [x, y] = [t.box.x + t.box.w / 2, t.box.y + t.box.d / 2]
+      for (const b of feet) expect(x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.d, `${t.id} on a building`).toBe(false)
+      for (const r of layout.network.roads) {
+        const [across, along] = r.axis === 'x' ? [y, x] : [x, y]
+        expect(Math.abs(across - r.at) < 4.6 && along > r.from && along < r.to, `${t.id} on ${r.id}`).toBe(false)
+      }
+      for (const l of world.labels) expect(Math.abs(l.at.x - x) < 0.5 && Math.abs(l.at.y - y) < 0.5, `${l.id} under ${t.id}`).toBe(false)
     }
   })
 })
+
+// Measured on 2026-11-13 with the demo fixture and no bookmarked folder: 394 items in the near band and 389 in the far band, of which 35 are ground sheets.
+// The ceilings leave room for a few bookmarked folders, not for a new kind of scenery.
+// Measured again on 2026-11-17, after the look pass: 395 and 390, one more tree. The ceilings did not move.
+describe('the draw list ceilings', () => {
+  it('keeps the whole draw list of the demo campus under its ceiling, in each band', () => {
+    expect(world.items.length).toBeLessThanOrEqual(NEAR_CEILING)
+    expect(far.items.length).toBeLessThanOrEqual(FAR_CEILING)
+    expect(far.items.length).toBeLessThan(world.items.length)
+  })
+
+  it('grows with a school by its island and its halls only: boats, buses, trees and waves do not grow', () => {
+    const lay = buildCampusLayout(big)
+    const w = buildWorld(big, lay, {}, new Set())
+    const count = (items: typeof w.items, re: RegExp) => items.filter((i) => re.test(i.id)).length
+    for (const re of [/^bus-/, /^(sail-boat|row-boat|fishing-boat|ferry)-/, /^waves$/, /^lighthouse/, /^dock\//, /^buoy\//]) {
+      expect(count(w.items, re), String(re)).toBeLessThanOrEqual(count(world.items, re))
+    }
+  })
+})
+
+const NEAR_CEILING = 400
+const FAR_CEILING = 395

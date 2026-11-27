@@ -21,21 +21,21 @@ expect() {  # <name> <want groups> <path>...
   got=$(classify "$@")
   if [ "$got" = "$want" ]; then pass "$name"; else fail "$name: want [$want], got [$got]"; fi
 }
-all='server web e2e board tooling md'
+all='server web e2e board tooling rules md'
 
 expect "a backlog only diff runs only the board steps" "board md" 'backlog/tasks/lls-22 - x.md'
 expect "a backlog doc change runs board, tooling and md (pre-commit.test.sh reads doc-1)" "board tooling md" 'backlog/docs/doc-1 - x.md'
 expect "a docs only diff skips cargo and e2e" "md" docs/architecture.md README.md
 expect "docs plus backlog skip cargo and e2e" "board md" docs/architecture.md 'backlog/tasks/lls-22 - x.md'
-expect "a server change runs cargo and not e2e" "server md" server/src/main.rs
-expect "a Cargo lock change runs cargo" "server md" Cargo.lock
-expect "a web change runs web and e2e, not cargo" "web e2e md" apps/web/src/roadmap.ts
-expect "a course format change runs web and e2e" "web e2e md" packages/course-format/src/validate.ts
+expect "a server change runs cargo and not e2e" "server rules md" server/src/main.rs
+expect "a Cargo lock change runs cargo, and not the rule line lint (it holds no rule line)" "server md" Cargo.lock
+expect "a web change runs web and e2e, not cargo" "web e2e rules md" apps/web/src/roadmap.ts
+expect "a course format change runs web and e2e" "web e2e rules md" packages/course-format/src/validate.ts
 expect "a course change runs server, web and e2e" "server web e2e md" courses/essential-maths/course.json
-expect "a golden fixture runs server and web" "server web e2e md" server/tests/fixtures/episode-sample-2.golden.json
+expect "a golden fixture runs server and web" "server web e2e rules md" server/tests/fixtures/episode-sample-2.golden.json
 expect "a deploy change runs server, tooling and Markdown" "server tooling md" deploy/preview.sh
 expect "a git hook change runs the tooling steps only" "tooling md" .githooks/pre-commit
-expect "a board check script runs board and tooling" "board tooling md" .github/scripts/board-check.mjs
+expect "a board check script runs board and tooling" "board tooling rules md" .github/scripts/board-check.mjs
 expect "the vitest only check runs web, tooling and md" "web tooling md" .github/scripts/only-check.sh
 expect "a brand kit SVG runs web, the course format suite reads it" "web md" brand/illustrations/kit/basil.svg
 expect "other brand files run only the Markdown lint" "md" brand/README.md
@@ -46,7 +46,7 @@ expect "an unknown top level path runs everything (fail safe)" "$all" a-new-fold
 expect "an unknown root file runs everything (fail safe)" "$all" Makefile
 expect "a new app beside the web app runs everything" "$all" apps/shell/src/main.rs
 expect "an empty change list runs everything" "$all"
-expect "one server file among docs files still runs cargo" "server md" docs/a.md server/src/lib.rs
+expect "one server file among docs files still runs cargo" "server rules md" docs/a.md server/src/lib.rs
 
 # The changed files: the merge base with origin/main, committed, staged,
 # modified and untracked alike. A scratch clone stands in for the repo.
@@ -77,12 +77,12 @@ got=$(scoped); [ "$got" = "md" ] && pass "an untracked docs file counts, docs on
 (cd "$W" && git add docs/new.md && git commit -q -m docs)
 got=$(scoped); [ "$got" = "md" ] && pass "a committed docs file counts against the merge base" || fail "committed docs: got [$got]"
 echo more >>"$W/server/src/lib.rs"
-got=$(scoped); [ "$got" = "server md" ] && pass "a modified server file adds cargo" || fail "modified server: got [$got]"
+got=$(scoped); [ "$got" = "server rules md" ] && pass "a modified server file adds cargo" || fail "modified server: got [$got]"
 (cd "$W" && git commit -q -am server && git checkout -q -b later)
-got=$(scoped); [ "$got" = "server md" ] && pass "the base is the merge base, not the parent branch tip" || fail "merge base: got [$got]"
+got=$(scoped); [ "$got" = "server rules md" ] && pass "the base is the merge base, not the parent branch tip" || fail "merge base: got [$got]"
 # main moves on with a server change: the merge base keeps the branch's own diff
 (cd "$W" && git checkout -q main && echo m >>server/src/lib.rs && git commit -q -am mainmove && git push -q origin main && git checkout -q topic && git fetch -q origin)
-got=$(scoped); [ "$got" = "server md" ] && pass "a change that landed on origin/main is not counted for the branch" || fail "moved main: got [$got]"
+got=$(scoped); [ "$got" = "server rules md" ] && pass "a change that landed on origin/main is not counted for the branch" || fail "moved main: got [$got]"
 # negative control, no origin/main: the diff base is unknown, so everything runs
 (cd "$W" && git update-ref -d refs/remotes/origin/main)
 got=$(scoped); [ "$got" = "$all" ] && pass "no origin/main runs everything (fail safe)" || fail "no origin/main: got [$got]"
@@ -110,6 +110,18 @@ printf '%s\n' "$plan" | grep -q '^run .*cargo clippy' && printf '%s\n' "$plan" |
 # files outside backlog/, so a change with no backlog file must still run it
 printf '%s\n' "$plan" | grep -q '^run .*board-scope.sh$' && printf '%s\n' "$plan" | grep -q '^run .*board-scope.test.sh$' \
   && pass "a server change still runs the board branch scope check" || fail "a server change skipped the board branch scope check"
+# the rule line lint reads apps, packages and server, so a change there runs it (LLS-45);
+# the docs only plan above is its pair, and must skip it
+lint_step='node .github/scripts/rule-control.mjs lint'
+printf '%s\n' "$plan" | grep -q "^run .*$lint_step" && pass "a server only change runs the rule line lint" || fail "a server only change skipped the rule line lint"
+printf '%s\n' "$plan" | grep -q '^skip.*rule-control.test.sh' && pass "a server only change skips the test of the rule control tool" || fail "a server only change ran rule-control.test.sh"
+(cd "$W" && git checkout -q -b webchange origin/main && mkdir -p apps/web/src/iso && echo w >apps/web/src/iso/world.ts && git add apps && git commit -q -m w)
+plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
+printf '%s\n' "$plan" | grep -q "^run .*$lint_step" && printf '%s\n' "$plan" | grep -q '^skip.*hooks.test.sh' \
+  && pass "an apps/web only change runs the rule line lint, and skips the hook tests" || fail "an apps/web only change must run the rule line lint and skip the hook tests"
+(cd "$W" && git checkout -q docsonly)
+plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
+printf '%s\n' "$plan" | grep -q "^skip.*$lint_step" && pass "a docs only change skips the rule line lint" || fail "a docs only change ran the rule line lint"
 (cd "$W" && git checkout -q -b deploychange origin/main && mkdir -p deploy && echo d >>deploy/preview.sh && git add deploy && git commit -q -am d)
 plan=$(cd / && bash "$W/.claude/skills/ci-local/ci-local.sh" --plan 2>&1)
 printf '%s\n' "$plan" | grep -q '^run .*deploy/preview.test.sh' && printf '%s\n' "$plan" | grep -q '^run .*deploy/compose.test.sh' \

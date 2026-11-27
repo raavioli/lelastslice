@@ -3,8 +3,7 @@
 // re-renders only the items that changed.
 import { memo, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { patternId, type DrawItem, type Paint, type Shape, type Stroke } from '../drawlist'
-import { GRASS } from '../shapes'
-import { BackdropDefs } from './Backdrop'
+import { runOffset, type Mover } from '../pieces/movers/mover'
 
 const n3 = (v: number) => Math.round(v * 1000) / 1000
 const pointsOf = (pts: number[]) => {
@@ -40,11 +39,20 @@ function ShapeEl({ s }: { s: Shape }) {
     )
   }
   if (s.kind === 'line') return <polyline points={pointsOf(s.pts)} fill="none" {...strokeProps(s.stroke)} />
+  // Painted words are part of the picture: the accessible names carry them, so assistive technology skips the paint.
   return (
-    <text transform={`matrix(${s.m.map(n3).join(' ')})`} fontSize={s.size} fill={s.fill} className={`t-${s.font}`}>
+    <text aria-hidden="true" transform={`matrix(${s.m.map(n3).join(' ')})`} fontSize={s.size} fill={s.fill} className={`t-${s.font}`}>
       {s.text}
     </text>
   )
+}
+
+// A boat or a bus that runs: its own element is moved by a CSS animation (iso.css), from its still frame to the end of its run.
+function runStyle(item: DrawItem): CSSProperties | undefined {
+  const run = (item as Mover).run
+  if (!run) return undefined
+  const by = runOffset(run)
+  return { '--run-x': `${n3(by.x)}px`, '--run-y': `${n3(by.y)}px`, '--run-s': `${n3(run.seconds)}s` } as CSSProperties
 }
 
 // onTip: a target was hovered or focused (the element it sits on), or left (null).
@@ -63,15 +71,23 @@ const Item = memo(function Item({ item, name, sel, onPick, onTip }: ItemProps) {
         } as unknown as CSSProperties)
       : ({ opacity: `var(--wall-${f.building})`, pointerEvents: `var(--wallpe-${f.building})` } as unknown as CSSProperties)
     : undefined
-  const shapes = item.shapes.map((s, i) => <ShapeEl key={i} s={s} />)
   const chProps = item.channel !== undefined ? { 'data-ch': String(item.channel) } : {}
   if (!item.hit) {
+    const run = runStyle(item)
     return (
-      <g data-id={item.id} style={item.inert ? { ...style, pointerEvents: 'none' } : style} {...chProps}>
-        {shapes}
+      <g data-id={item.id} {...(run ? { className: 'mover' } : {})} style={item.inert ? { ...style, ...run, pointerEvents: 'none' } : style} {...chProps}>
+        {item.shapes.map((s, i) => (
+          <ShapeEl key={i} s={s} />
+        ))}
       </g>
     )
   }
+  // A named button holds no painted words (WCAG 2.5.3, Label in Name): they are drawn in a group of their own right after it,
+  // which fades and flickers with it and lets a click through to it.
+  const named = item.primary === true && name !== undefined
+  let words: Shape[] = []
+  if (named) words = item.shapes.filter((s) => s.kind === 'text') // rule: no-words-inside-a-button
+  const shapes = item.shapes.filter((s) => !words.includes(s)).map((s, i) => <ShapeEl key={i} s={s} />)
   const hit = item.hit
   const click = (e: MouseEvent) => {
     e.stopPropagation()
@@ -84,8 +100,8 @@ const Item = memo(function Item({ item, name, sel, onPick, onTip }: ItemProps) {
     }
   }
   const cls = `hit${sel ? ' sel' : ''}`
-  if (item.primary && name) {
-    return (
+  if (named) {
+    const button = (
       <g
         data-id={item.id}
         className={cls}
@@ -107,6 +123,17 @@ const Item = memo(function Item({ item, name, sel, onPick, onTip }: ItemProps) {
       >
         {shapes}
       </g>
+    )
+    if (words.length === 0) return button
+    return (
+      <>
+        {button}
+        <g data-words={item.id} aria-hidden="true" style={{ ...style, pointerEvents: 'none' }} {...chProps}>
+          {words.map((s, i) => (
+            <ShapeEl key={i} s={s} />
+          ))}
+        </g>
+      </>
     )
   }
   return (
@@ -140,8 +167,7 @@ export const SvgScene = memo(function SvgScene({
 
 // Patterns used by the draw list, and the hatch, which stays a fixed screen density.
 export function SvgDefs({ items, s }: { items: DrawItem[]; s: number }) {
-  // The backdrop paints the grass whether or not the draw list holds the ground.
-  const seen = new Map<string, Exclude<Paint, string>>([[patternId(GRASS), GRASS]])
+  const seen = new Map<string, Exclude<Paint, string>>()
   for (const it of items) {
     for (const sh of it.shapes) if (sh.kind === 'poly' && sh.fill && typeof sh.fill !== 'string') seen.set(patternId(sh.fill), sh.fill)
   }
@@ -151,7 +177,6 @@ export function SvgDefs({ items, s }: { items: DrawItem[]; s: number }) {
       <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform={`scale(${n3(1 / s)}) rotate(40)`}>
         <line x1="0" y1="0" x2="0" y2="6" stroke="#2b2b2b" strokeWidth="1" opacity="0.32" />
       </pattern>
-      <BackdropDefs />
       {[...seen].map(([id, p]) =>
         p.pattern === 'checker' ? (
           <pattern key={id} id={id} patternUnits="userSpaceOnUse" width={2 * p.cell} height={2 * p.cell} patternTransform={iso}>

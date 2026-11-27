@@ -2,7 +2,8 @@
 # The scope map for ci-local (LLS-22): which groups of CI steps a change can
 # affect. Groups: server (cargo, the preview test), web (the pnpm steps and
 # the course validation), e2e (Playwright), board (board-check), tooling (the
-# hook, guard and runner tests) and md (the Markdown lint).
+# hook, guard and runner tests), rules (the lint of the lines tagged "// rule:",
+# which reads apps, packages and server, LLS-45) and md (the Markdown lint).
 #
 #   ci-scope.sh classify   reads changed paths, one per line, on stdin
 #   ci-scope.sh            finds the changed files of the repo it is run in:
@@ -15,7 +16,7 @@
 # unknown means everything. Test: ci-scope.test.sh.
 set -uo pipefail
 
-ALL_GROUPS=(server web e2e board tooling md)
+ALL_GROUPS=(server web e2e board tooling rules md)
 
 # The groups one path touches, space separated; "all" for a path that runs
 # everything (the workflow, the runner and this map, or an unlisted path).
@@ -28,16 +29,19 @@ groups_of() {
     docs/*) echo md ;;
     .claude/* | .githooks/* | .gitignore | .markdownlint.jsonc) echo tooling md ;;
     .github/scripts/only-check*) echo web tooling md ;;
-    .github/scripts/*) echo board tooling md ;;
+    # rule-control.mjs, the rule line lint itself, lives here
+    .github/scripts/*) echo board tooling rules md ;;
     # the course format suite checks every SVG of the kit
     brand/illustrations/kit/*) echo web md ;;
     brand/*) echo md ;;
     # the golden fixtures are checked by the server and by the web suite
-    server/tests/fixtures/*) echo server web e2e md ;;
-    server/* | Cargo.toml | Cargo.lock | concepts/*) echo server md ;;
+    server/tests/fixtures/*) echo server web e2e rules md ;;
+    server/*) echo server rules md ;; # // rule: rule-lint-runs-on-server-change
+    Cargo.toml | Cargo.lock | concepts/*) echo server md ;;
     deploy/*) echo server tooling md ;;
     courses/*) echo server web e2e md ;;
-    apps/web/* | packages/* | package.json | pnpm-lock.yaml | pnpm-workspace.yaml) echo web e2e md ;;
+    apps/web/* | packages/*) echo web e2e rules md ;; # // rule: rule-lint-runs-on-web-change
+    package.json | pnpm-lock.yaml | pnpm-workspace.yaml) echo web e2e md ;;
     # any other folder is unknown; a root Markdown file is only linted
     */*) echo all ;;
     *.md) echo md ;;

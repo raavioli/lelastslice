@@ -1,5 +1,12 @@
 # Product
 
+Related pages: [Catalog](outline.md), [Curriculum design](curriculum-design.md),
+[Coverage map](coverage.md), [MATH 101 design](math-101.md), [Show
+guide](show-guide.md), [First structure review](structure-review.md), [Essential
+Maths outline](../../essential-maths/docs/outline.md), [Story
+bible](../../essential-maths/docs/story-bible.md),
+[decision-18](../../../backlog/decisions/decision-18%20-%20The-AI-Engineering-course-is-designed-again-from-scratch-with-maths-in-both-courses.md).
+
 The AI Engineering Course, told through the Le Last Slice pizzeria. Shape
 reference for the website: fanout.sh (roadmap, curriculum sidebar, lesson
 pages, progress). Only the shape is borrowed, never its content.

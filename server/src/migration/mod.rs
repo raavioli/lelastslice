@@ -16,6 +16,7 @@ mod m20261105_000006_payments;
 mod m20261106_000007_episode_lesson;
 mod m20261106_000008_knowledge_graph_gist;
 mod m20261106_000009_concept_vectors;
+mod m20261113_000010_school_slots;
 
 /// The ordered list of schema migrations; run it with `Migrator::up` at start up.
 #[derive(Debug)]
@@ -34,6 +35,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261106_000007_episode_lesson::Migration),
             Box::new(m20261106_000008_knowledge_graph_gist::Migration),
             Box::new(m20261106_000009_concept_vectors::Migration),
+            Box::new(m20261113_000010_school_slots::Migration),
         ]
     }
 }

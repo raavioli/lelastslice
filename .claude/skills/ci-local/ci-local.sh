@@ -49,6 +49,8 @@ STEPS=(
   "bash .github/scripts/guard-tests.sh"
   "bash .github/scripts/agent-rules.test.sh"
   "bash .github/scripts/agent-rules.sh"
+  "bash .github/scripts/rule-control.test.sh"
+  "node .github/scripts/rule-control.mjs lint"
   "bash .claude/skills/ci-local/ci-local.test.sh"
   "bash .claude/skills/ci-local/ci-scope.test.sh"
   "bash .claude/skills/lls-ticket/ff-main.test.sh"
@@ -78,7 +80,7 @@ ENV=(
   "MAILPIT_API=http://localhost:8025"
 )
 
-# The scope group of a step: server, web, e2e, board, tooling, md, or always
+# The scope group of a step: server, web, e2e, board, tooling, rules, md, or always
 # for a step that must run on every change (the board branch check). A step
 # with no group always runs, so a new CI step is never skipped by accident.
 step_group() {
@@ -88,7 +90,9 @@ step_group() {
     pnpm* | "node packages/course-format/"* | "bash .github/scripts/only-check"*) echo web ;;
     "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
-    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
+    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
+    # the lint reads every rule line under apps, packages and server, so it runs when they change
+    "node .github/scripts/rule-control.mjs lint") echo rules ;; # // rule: rule-lint-step-in-rules-group
     *markdownlint-cli2*) echo md ;;
   esac
 }
@@ -119,7 +123,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 
 # The groups the change touches. Everything when forced, when the scope map is
 # missing or fails, or when it prints no answer.
-all_groups="server web e2e board tooling md"
+all_groups="server web e2e board tooling rules md"
 on=" $all_groups "
 scope_note="every step"
 if [ -z "$full" ] && [ -f "$(dirname "$0")/ci-scope.sh" ]; then

@@ -51,7 +51,11 @@ A course folder publishes a course package; the app loads only packages that
 pass the validator in `packages/course-format`.
 
 - `courses/campus.json`: the schools in order, each with its courses in
-  order and an optional place on the campus tile grid.
+  order and its slot on the campus lattice, `{ i, j }`. Every school has
+  one; slots (0, 0) and (1, 0) are reserved for the hub and the sports
+  island (spec doc-5, "Lattice and slots"). In the database the slot is
+  two nullable columns, empty until the first import after the migration
+  (spec doc-5, "Data and server").
 - `course.json`: seasons and episodes in order, each with its sources, and
   the course's prerequisites (other course slugs; the validator rejects
   unknown slugs and cycles).
@@ -74,8 +78,12 @@ fresh model given only the lectures cannot answer it.
 
 ## Front end
 
-- Campus map: one zoomable canvas, from campus to school to course to
-  lecture.
+- Campus map: one zoomable map drawn in SVG, from campus to school to
+  course to lecture. The campus is a group of crooked pizza islands in a
+  sea: a hub island with the plaza, one island for each school at its
+  lattice slot, straight trunk roads and bridges between them, and empty
+  plots where the next schools go. Adding a school or a course is a data
+  change only. Spec: [LLS-45 Campus on pizza islands](../backlog/docs/specs/doc-5%20-%20LLS-45-Campus-on-pizza-islands.md).
 - Lecture, handout and deck: one floating window per episode over the
   campus, with the three as tabs (founder decision, 2026-11-05), at their
   own addresses; a full height sheet on a phone, in the Le Last Slice hand

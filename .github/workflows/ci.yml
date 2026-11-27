@@ -137,6 +137,9 @@ jobs:
       - run: bash .github/scripts/guard-tests.sh
       - run: bash .github/scripts/agent-rules.test.sh
       - run: bash .github/scripts/agent-rules.sh
+      # The negative control runner, and its lint over every line tagged // rule: (LLS-45).
+      - run: bash .github/scripts/rule-control.test.sh
+      - run: node .github/scripts/rule-control.mjs lint
       - run: bash .claude/skills/ci-local/ci-local.test.sh
       - run: bash .claude/skills/ci-local/ci-scope.test.sh
       - run: bash .claude/skills/lls-ticket/ff-main.test.sh

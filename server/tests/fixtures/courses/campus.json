@@ -4,11 +4,9 @@
     {
       "slug": "sch-a",
       "title": "Zeta School",
-      "place": {
-        "column": -3,
-        "row": -4,
-        "columns": 4,
-        "rows": 3
+      "slot": {
+        "i": -1,
+        "j": 0
       },
       "courses": [
         "middle-course"
@@ -17,11 +15,9 @@
     {
       "slug": "sch-b",
       "title": "Alpha School",
-      "place": {
-        "column": 2,
-        "row": -1,
-        "columns": 5,
-        "rows": 4
+      "slot": {
+        "i": 0,
+        "j": -1
       },
       "courses": [
         "zebra-course",

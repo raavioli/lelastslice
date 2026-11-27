@@ -46,36 +46,10 @@ const LABEL = 'label-content-name-mismatch'
 /** One button drawn on the campus map, by its whole id: never a part of an id, so a new course or desk is not excused. */
 export const button = (id: string) => `.iso svg g.hit[role="button"][data-id="${id}"]` // rule: allowed-whole-id
 
-// Each of these is a button drawn on the campus map whose painted words are not in its spoken name
-// (WCAG 2.5.3, Label in Name). The campus drawing is being rewritten by LLS-45, whose acceptance criterion 9
-// owns the fix and deletes these lines. accessibility.spec.ts fails when a line is no longer needed (the stale
-// check), and when the ticket named is off the board, Done, or silent about the rule (the owner check).
-export const ALLOWED: Allowed[] = [
-  // LLS-45: a whiteboard paints "Today's lesson", the lesson and "Open lesson"; its name starts "Whiteboard: today's lesson, ...".
-  { rule: LABEL, selector: button('sample-school/sample/whiteboard/whiteboard/9'), ticket: 'LLS-45', campus: 'live' }, // rule: allowed-live-sample-whiteboard
-  { rule: LABEL, selector: button('mathematics/essential-maths/whiteboard/whiteboard/9'), ticket: 'LLS-45', campus: 'live' }, // rule: allowed-live-essential-maths-whiteboard
-  { rule: LABEL, selector: button('sample/sample-course/whiteboard/whiteboard/9'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-sample-course-whiteboard
-  { rule: LABEL, selector: button('sample/second-course/whiteboard/whiteboard/9'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-second-course-whiteboard
-  { rule: LABEL, selector: button('ai-engineering/large-course/whiteboard/whiteboard/9'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-large-course-whiteboard
-  { rule: LABEL, selector: button('maths/algebra/whiteboard/whiteboard/9'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-algebra-whiteboard
-  { rule: LABEL, selector: button('maths/geometry/whiteboard/whiteboard/9'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-geometry-whiteboard
-  // LLS-45: a lecture screen paints "Roadmap" and the season numbers; its name is "Roadmap: 32 stops, 0 done, ...".
-  { rule: LABEL, selector: button('sample-school/sample/lecture/screen/1'), ticket: 'LLS-45', campus: 'live' }, // rule: allowed-live-sample-screen
-  { rule: LABEL, selector: button('mathematics/essential-maths/lecture/screen/1'), ticket: 'LLS-45', campus: 'live' }, // rule: allowed-live-essential-maths-screen
-  { rule: LABEL, selector: button('sample/sample-course/lecture/screen/1'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-sample-course-screen
-  { rule: LABEL, selector: button('sample/second-course/lecture/screen/1'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-second-course-screen
-  { rule: LABEL, selector: button('ai-engineering/large-course/lecture/screen/1'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-large-course-screen
-  { rule: LABEL, selector: button('maths/algebra/lecture/screen/1'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-algebra-screen
-  { rule: LABEL, selector: button('maths/geometry/lecture/screen/1'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-geometry-screen
-  // LLS-45: a bookmarked cheat sheet folder on a desk paints "1.4 Cheat"; its name starts "Cheat sheet: 1.4, ...".
-  { rule: LABEL, selector: button('ai-engineering/large-course/desks/s1/s1-e4/sheet'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-large-course-desk-sheet
-  // LLS-45: a bookmarked flash cards folder on a desk paints "1.4 Cards"; its name starts "Flash cards: 1.4, ...".
-  { rule: LABEL, selector: button('ai-engineering/large-course/desks/s1/s1-e4/cards'), ticket: 'LLS-45', campus: 'demo' }, // rule: allowed-demo-large-course-desk-cards
-  // LLS-45: the same two folders on the live campus, once a learner has bookmarked them; they paint "1.1 Cheat" and "1.1 Cards".
-  // Only the one episode the scan bookmarks is excused: a folder of any other episode has another id, and fails.
-  { rule: LABEL, selector: button('mathematics/essential-maths/desks/season-1/logs-turn-products-into-sums/sheet'), ticket: 'LLS-45', campus: 'live', state: 'bookmarked' }, // rule: allowed-live-essential-maths-desk-sheet
-  { rule: LABEL, selector: button('mathematics/essential-maths/desks/season-1/logs-turn-products-into-sums/cards'), ticket: 'LLS-45', campus: 'live', state: 'bookmarked' }, // rule: allowed-live-essential-maths-desk-cards
-]
+// One line per rule excused on one campus button while a ticket rewrites it (spec, "Exclusions"). The table is empty today:
+// LLS-45 fixed the button names behind the 18 lines it held. accessibility.spec.ts fails when a line is no longer needed (the
+// stale check), and when the ticket named is off the board, Done, or silent about the rule (the owner check).
+export const ALLOWED: Allowed[] = []
 
 /** The whole of a selector that button makes: one campus button, its id compared whole, and nothing before or after it. */
 const ONE_BUTTON = /^\.iso svg g\.hit\[role="button"\]\[data-id="[^"]+"\]$/

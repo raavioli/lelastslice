@@ -10,20 +10,28 @@
 // drawing serves both.
 import { ink, type DrawItem, type Paint, type Shape, type Stroke } from './drawlist'
 import { project, ZS, type Box3 } from './iso'
-import { jitterShapes } from './jitter'
 import type { CivicLayout } from './layout'
-import { block, C, disc, faceRect, faces, faceText, line, poly, shade } from './shapes'
+import { buildingNameSpots } from './names'
+import { block as hatchedBlock, C, disc, faceRect, faces, faceText, line, poly, shade, type Faces } from './shapes'
 import type { Label, Part, Target } from './world'
 
 const STAND = 0.05
 const WALL_H = 3.6 // the civic building height, as layout.ts has it
-const AMP = { big: 0.22, mid: 0.12, small: 0.05 }
+// A place is drawn as the A4 stills draw it: crisp outlines with no wobble, and every face one flat colour with no
+// hatching (spec, "The A4 look", items 2 and 3).
+const block = (b: Box3, f: Faces, opts: { stroke?: Stroke | null } = {}): Shape[] => hatchedBlock(b, f, { ...opts, hatch: false }) // rule: place-faces-flat
 const WATER = '#8fc3dd' // pool water: the one blue on the campus
 // A civic label shows from this screen width of its building; the smallest, the Coffee Shop, is 24 px wide on a phone's whole campus view.
 export const CIVIC_LABEL_PX = 20
 const WOOD = shade(C.dough, 0.18)
+// The Library's roof, as the stills have it: stone, lighter on the face toward +y.
+const STONE: Faces = { top: shade(C.paper, 0.12), left: C.paperLight, right: shade(C.paper, 0.1) }
+// A roof in the reds of the stills: its top, its face toward +y, its face toward +x.
+const RED: Faces = { top: C.roofSide, left: C.roof, right: C.roofShade } // rule: place-roofs-in-roof-reds
+const THIN = ink(0.8)
 
 type V3 = [number, number, number]
+const r3 = (n: number) => Math.round(n * 1000) / 1000
 
 class Frame {
   readonly lu: number
@@ -84,11 +92,11 @@ class Frame {
   }
 }
 
-type Made = { id: string; box: Box3; shapes: Shape[]; amp: number; primary?: boolean }
+type Made = { id: string; box: Box3; shapes: Shape[]; primary?: boolean }
 
 // ---------------------------------------------------------------- library
 
-// A hall with a flat red roof and a green dome, and a columned portico under a
+// A stone hall with a flat stone roof and a green dome, and a columned portico under a
 // pediment, reached by three steps.
 function library(f: Frame): Made[] {
   const { lu, lv } = f
@@ -102,10 +110,10 @@ function library(f: Frame): Made[] {
   const z0 = STAND + 0.4
   const stone = { top: C.paperLight, left: shade(C.dough, 0.05), right: shade(C.dough, 0.25) }
   const slab = f.box(0, 0, STAND, lu, slabD, 0.4)
-  out.push({ id: 'slab', box: slab, shapes: block(slab, stone), amp: AMP.big })
+  out.push({ id: 'slab', box: slab, shapes: block(slab, stone) })
   for (let k = 0; k < 3; k++) {
     const b = f.box(mid - PW + 0.4, slabD + k * 0.8, STAND, 2 * PW - 0.8, 0.8, 0.4 - 0.13 * k)
-    out.push({ id: `step-${k}`, box: b, shapes: block(b, stone), amp: AMP.mid })
+    out.push({ id: `step-${k}`, box: b, shapes: block(b, stone) })
   }
   const body = f.box(0, 0, z0, lu, bodyD, WALL_H - z0)
   const shapes = block(body, { top: C.paperLight, left: C.doughTint, right: shade(C.doughTint, 0.15) })
@@ -115,21 +123,21 @@ function library(f: Frame): Made[] {
   // Tall windows either side of the portico, a shelf of books across each.
   for (const s of [-1, 1]) {
     for (let u = mid + s * (PW + 1.9); u > 1 && u < lu - 1; u += s * 2.6) {
-      shapes.push(f.face(u - 0.7, u + 0.7, z0 + 0.7, z0 + 2.3, C.basilTint, ink(0.8), bodyD))
+      shapes.push(f.face(u - 0.7, u + 0.7, z0 + 0.7, z0 + 2.3, C.glass, ink(0.8), bodyD)) // rule: place-windows-glass
       shapes.push(f.face(u - 0.7, u + 0.7, z0 + 1.5, z0 + 1.56, C.tomato, null, bodyD))
     }
   }
   for (let k = 0; k < 3; k++) {
     const v = ((k + 0.5) * bodyD) / 3
-    shapes.push(f.side(v - 0.6, v + 0.6, z0 + 0.7, z0 + 2.3, C.basilTint))
+    shapes.push(f.side(v - 0.6, v + 0.6, z0 + 0.7, z0 + 2.3, C.glass))
     shapes.push(f.side(v - 0.6, v + 0.6, z0 + 1.5, z0 + 1.56, C.tomato, null))
   }
-  out.push({ id: 'body', box: body, shapes, amp: AMP.big })
+  out.push({ id: 'body', box: body, shapes })
   const COLS = 4
   for (let k = 0; k < COLS; k++) {
     const u = mid - PW + 0.6 + ((2 * PW - 1.2 - 0.9) * k) / (COLS - 1)
     const col = f.box(u, bodyD + PORT_D - 1.1, z0, 0.9, 0.9, WALL_H - z0)
-    out.push({ id: `column-${k}`, box: col, shapes: block(col, faces(C.paperLight), { hatch: false }), amp: AMP.mid })
+    out.push({ id: `column-${k}`, box: col, shapes: block(col, faces(C.paperLight)) })
   }
   // The pediment over the columns: a gable whose triangle faces the door.
   const PH = 2.0
@@ -142,15 +150,14 @@ function library(f: Frame): Made[] {
     id: 'pediment',
     box: ped,
     shapes: [
-      poly([f.pt(uvis, bodyD, WALL_H), f.pt(uvis, pv1, WALL_H), f.pt(mid, pv1, WALL_H + PH), f.pt(mid, bodyD, WALL_H + PH)], f.sideU === 0 ? C.tomato : shade(C.tomato, 0.25)),
+      poly([f.pt(uvis, bodyD, WALL_H), f.pt(uvis, pv1, WALL_H), f.pt(mid, pv1, WALL_H + PH), f.pt(mid, bodyD, WALL_H + PH)], f.sideU === 0 ? STONE.left : STONE.right),
       poly([f.pt(pu0, pv1, WALL_H), f.pt(pu1, pv1, WALL_H), f.pt(mid, pv1, WALL_H + PH)], C.doughTint, ink()),
-      f.ring(mid, WALL_H + PH * 0.34, 0.42, C.basilTint, ink(0.8), pv1),
+      f.ring(mid, WALL_H + PH * 0.34, 0.42, C.glass, ink(0.8), pv1),
     ],
-    amp: AMP.mid,
   })
   // The flat roof over the hall, the building's named button at campus zoom.
   const roof = f.box(-0.3, -0.3, WALL_H, lu + 0.6, bodyD + 0.3, 0.5)
-  out.push({ id: 'roof', box: roof, shapes: block(roof, { top: shade(C.tomato, 0.2), left: C.tomato, right: shade(C.tomato, 0.22) }), amp: AMP.big, primary: true })
+  out.push({ id: 'roof', box: roof, shapes: block(roof, STONE), primary: true }) // rule: library-roof-stone
   // A drum and dome on the roof.
   const DR = 2.4
   const dz = WALL_H + 0.5
@@ -161,12 +168,12 @@ function library(f: Frame): Made[] {
   const dome: number[] = []
   for (let i = 0; i <= 20; i++) {
     const a = (Math.PI * i) / 20
-    dome.push(top.x + R * Math.cos(a), top.y - R * 0.95 * Math.sin(a))
+    dome.push(r3(top.x + R * Math.cos(a)), r3(top.y - R * 0.95 * Math.sin(a)))
   }
   const domeShape: Shape = { kind: 'poly', pts: dome, fill: shade(C.basil, -0.15), stroke: ink(1) }
-  const rib: Shape = { kind: 'line', pts: [top.x, top.y, top.x, top.y - R * 0.95], stroke: ink(0.7) }
+  const rib: Shape = { kind: 'line', pts: [r3(top.x), r3(top.y), r3(top.x), r3(top.y - R * 0.95)], stroke: ink(0.7) }
   const dh = (R * 0.95) / ZS + 0.2
-  out.push({ id: 'dome', box: { ...drum, h: 1.0 + dh }, shapes: [...block(drum, { top: C.paperLight, left: C.doughTint, right: shade(C.doughTint, 0.15) }), domeShape, rib], amp: AMP.mid })
+  out.push({ id: 'dome', box: { ...drum, h: 1.0 + dh }, shapes: [...block(drum, { top: C.paperLight, left: C.doughTint, right: shade(C.doughTint, 0.15) }), domeShape, rib] })
   return out
 }
 
@@ -211,7 +218,7 @@ function stadium(f: Frame): Made[] {
     poly(Array.from({ length: 18 }, (_, i) => P(W * 0.4 * Math.cos((2 * Math.PI * i) / 18), W * 0.4 * Math.sin((2 * Math.PI * i) / 18))), null, white),
   ]
   for (const e of [-1, 1]) pitchShapes.push(line([P(e * L, -W * 0.18, 0), P(e * L, -W * 0.18, 1.1), P(e * L, W * 0.18, 1.1), P(e * L, W * 0.18, 0)], ink(1.2)))
-  out.push({ id: 'pitch', box: pitch, shapes: pitchShapes, amp: AMP.small })
+  out.push({ id: 'pitch', box: pitch, shapes: pitchShapes })
 
   // The bowl: far tiers first (seen from inside), then the near wall and rim.
   const quad = (r0: V3[], r1: V3[], i: number, fill: string, stroke = ink(0.7)): Shape => poly([r0[i]!, r0[(i + 1) % N]!, r1[(i + 1) % N]!, r1[i]!], fill, stroke)
@@ -240,16 +247,16 @@ function stadium(f: Frame): Made[] {
   }
   for (const c of sorted.slice(2)) shapes.push(...tower(...c))
   const bowl = f.box(0, 0, STAND + 0.02, lu, bv, 7.0 - STAND - 0.02)
-  out.push({ id: 'bowl', box: bowl, shapes, amp: AMP.big, primary: true })
+  out.push({ id: 'bowl', box: bowl, shapes, primary: true })
 
   // The entrance gate in the forecourt, with the name across it.
   const gu = Math.min(3.4, lu / 2 - 1)
   const gate = f.box(cu - gu, lv - 1.8, STAND, 2 * gu, 0.8, 3.6)
   const gs: Shape[] = []
-  for (const s of [-1, 1]) gs.push(...block(f.box(cu + s * gu - (s < 0 ? 0 : 0.7), lv - 1.8, STAND, 0.7, 0.8, 2.6), faces(C.olive), { hatch: false }))
-  gs.push(...block(f.box(cu - gu, lv - 1.8, STAND + 2.6, 2 * gu, 0.8, 1.0), { top: C.paperLight, left: C.tomato, right: shade(C.tomato, 0.22) }))
+  for (const s of [-1, 1]) gs.push(...block(f.box(cu + s * gu - (s < 0 ? 0 : 0.7), lv - 1.8, STAND, 0.7, 0.8, 2.6), faces(C.olive)))
+  gs.push(...block(f.box(cu - gu, lv - 1.8, STAND + 2.6, 2 * gu, 0.8, 1.0), { top: C.paperLight, left: C.roof, right: C.roofShade }))
   gs.push(f.text(cu - gu + 0.7, STAND + 2.85, 'Stadium', 0.52, C.paperLight, lv - 1.0))
-  out.push({ id: 'gate', box: gate, shapes: gs, amp: AMP.mid })
+  out.push({ id: 'gate', box: gate, shapes: gs })
   return out
 }
 
@@ -259,14 +266,14 @@ function pool(f: Frame): Made[] {
   const { lu, lv } = f
   const out: Made[] = []
   const deck = f.box(0, 0, STAND, lu, lv, 0.3)
-  out.push({ id: 'deck', box: deck, shapes: block(deck, { top: { pattern: 'checker', a: C.paperLight, b: C.doughTint, cell: 1 }, left: shade(C.dough, 0.05), right: shade(C.dough, 0.25) }), amp: AMP.big, primary: true })
+  out.push({ id: 'deck', box: deck, shapes: block(deck, { top: { pattern: 'checker', a: C.paperLight, b: C.doughTint, cell: 1 }, left: shade(C.dough, 0.05), right: shade(C.dough, 0.25) }), primary: true })
   const z = STAND + 0.3
   const wu0 = 1.6
   const wu1 = lu - 1.6
   const wv0 = 2.6
   const wv1 = lv - 4.2
   const water = f.box(wu0, wv0, z, wu1 - wu0, wv1 - wv0, 0.14)
-  out.push({ id: 'water', box: water, shapes: block(water, { top: { pattern: 'grid', a: WATER, b: shade(WATER, 0.3), cell: 1 }, left: shade(C.paperLight, 0), right: shade(C.paperLight, 0.12) }), amp: AMP.mid })
+  out.push({ id: 'water', box: water, shapes: block(water, { top: { pattern: 'grid', a: WATER, b: shade(WATER, 0.3), cell: 1 }, left: shade(C.paperLight, 0), right: shade(C.paperLight, 0.12) }) })
   const zl = z + 0.14
   const LANES = 4
   for (let k = 1; k <= LANES - 1; k++) {
@@ -274,15 +281,15 @@ function pool(f: Frame): Made[] {
     const pts: V3[] = [f.pt(wu0 + 0.15, v, zl + 0.02), f.pt(wu1 - 0.15, v, zl + 0.02)]
     const shapes: Shape[] = [line(pts, ink(1.1))]
     for (let i = 0; i < 9; i++) shapes.push(f.disc(wu0 + 0.7 + ((wu1 - wu0 - 1.4) * i) / 8, v, zl + 0.02, 0.17, i % 2 === 0 ? C.tomato : C.paperLight, ink(0.6)))
-    out.push({ id: `lane-${k - 1}`, box: f.box(wu0 + 0.1, v - 0.2, zl, wu1 - wu0 - 0.2, 0.4, 0.06), shapes, amp: AMP.small })
+    out.push({ id: `lane-${k - 1}`, box: f.box(wu0 + 0.1, v - 0.2, zl, wu1 - wu0 - 0.2, 0.4, 0.06), shapes })
   }
   // The diving board at the back, a ladder at the side.
   const board = f.box(lu / 2 - 0.5, 0.3, z, 1, 2.0, 0.5)
-  out.push({ id: 'board', box: board, shapes: [...block(board, faces(C.olive), { hatch: false }), f.flat(lu / 2 - 0.5, 0.3, lu / 2 + 0.5, 2.3, z + 0.5, C.cheese, ink(0.8))], amp: AMP.small })
+  out.push({ id: 'board', box: board, shapes: [...block(board, faces(C.olive)), f.flat(lu / 2 - 0.5, 0.3, lu / 2 + 0.5, 2.3, z + 0.5, C.cheese, ink(0.8))] })
   // Loungers and a parasol on the front apron, and a sign.
   for (let k = 0; k < 2; k++) {
     const b = f.box(1.2 + k * 3, lv - 2.6, z, 1.1, 2.2, 0.35)
-    out.push({ id: `lounger-${k}`, box: b, shapes: [...block(b, faces(k ? C.cheese : C.tomatoTint), { hatch: false }), f.flat(1.2 + k * 3 + 0.1, lv - 2.5, 1.2 + k * 3 + 1.0, lv - 1.2, z + 0.35, C.paperLight, ink(0.6))], amp: AMP.small })
+    out.push({ id: `lounger-${k}`, box: b, shapes: [...block(b, faces(k ? C.cheese : C.tomatoTint)), f.flat(1.2 + k * 3 + 0.1, lv - 2.5, 1.2 + k * 3 + 1.0, lv - 1.2, z + 0.35, C.paperLight, ink(0.6))] })
   }
   const para = f.box(lu - 5.2, lv - 3.0, z, 2.2, 2.2, 2.8)
   const pu = lu - 4.1
@@ -292,14 +299,12 @@ function pool(f: Frame): Made[] {
     id: 'umbrella',
     box: para,
     shapes: [line([f.pt(pu, pv, z), f.pt(pu, pv, z + 2.8)], ink(1.4)), poly(canopy, C.tomato, ink(0.9)), poly([f.pt(pu, pv, z + 2.8), canopy[0]!, canopy[3]!], C.paperLight, ink(0.7)), poly([f.pt(pu, pv, z + 2.8), canopy[6]!, canopy[9]!], C.paperLight, ink(0.7))],
-    amp: AMP.small,
   })
   const sign = f.box(lu - 2.6, lv - 1.0, z, 2.2, 0.4, 1.7)
   out.push({
     id: 'sign',
     box: sign,
-    shapes: [...block(sign, faces(C.olive), { hatch: false }), f.face(lu - 2.5, lu - 0.5, z + 0.5, z + 1.5, C.paperLight, ink(0.8), lv - 0.6), f.text(lu - 2.3, z + 0.82, 'Pool', 0.5, C.ink, lv - 0.6)],
-    amp: AMP.small,
+    shapes: [...block(sign, faces(C.olive)), f.face(lu - 2.5, lu - 0.5, z + 0.5, z + 1.5, C.paperLight, ink(0.8), lv - 0.6), f.text(lu - 2.3, z + 0.82, 'Pool', 0.5, C.ink, lv - 0.6)],
   })
   return out
 }
@@ -312,7 +317,7 @@ function hangout(f: Frame): Made[] {
   const deck = f.box(0, 0, STAND, lu, lv, 0.35)
   const dshapes = block(deck, { top: WOOD, left: shade(WOOD, 0.2), right: shade(WOOD, 0.4) })
   for (let k = 1; k < lu; k++) dshapes.push(line([f.pt(k, 0, STAND + 0.35), f.pt(k, lv, STAND + 0.35)], ink(0.4)))
-  out.push({ id: 'deck', box: deck, shapes: dshapes, amp: AMP.big, primary: true })
+  out.push({ id: 'deck', box: deck, shapes: dshapes, primary: true })
   const z = STAND + 0.35
   // Four benches round a low table, and a beanbag or two.
   const bench = (id: string, u: number, v: number, du: number, dv: number, backAt: 'back' | 'front' | 'left' | 'right'): Made => {
@@ -323,8 +328,7 @@ function hangout(f: Frame): Made[] {
     return {
       id,
       box: f.box(u, v, z, du, dv, 1.4),
-      shapes: [...legs.flatMap((l) => block(l, faces(C.inkSoft), { hatch: false })), ...block(seat, faces(C.dough)), ...block(back, faces(C.olive))],
-      amp: AMP.small,
+      shapes: [...legs.flatMap((l) => block(l, faces(C.inkSoft))), ...block(seat, faces(C.dough)), ...block(back, faces(C.olive))],
     }
   }
   const cu = lu / 2
@@ -334,13 +338,13 @@ function hangout(f: Frame): Made[] {
   out.push(bench('bench-2', 1.2, cv - 1.3, 1.3, 2.6, 'left'))
   out.push(bench('bench-3', lu - 2.5, cv - 1.3, 1.3, 2.6, 'right'))
   const table = f.box(cu - 1.0, cv - 0.8, z, 2, 1.6, 0.7)
-  out.push({ id: 'table', box: table, shapes: [...block({ ...table, h: 0.6, d: table.d, w: table.w }, faces(C.dough)), f.disc(cu, cv, z + 0.7, 0.45, C.paperLight, ink(0.6))], amp: AMP.small })
+  out.push({ id: 'table', box: table, shapes: [...block({ ...table, h: 0.6, d: table.d, w: table.w }, faces(C.dough)), f.disc(cu, cv, z + 0.7, 0.45, C.paperLight, ink(0.6))] })
   // String lights: four posts and a ring of cord with bulbs.
   const POST = 3.5
   const pc: [number, number][] = [[0.6, 0.6], [lu - 0.9, 0.6], [0.6, lv - 0.9], [lu - 0.9, lv - 0.9]]
   pc.forEach(([u, v], k) => {
     const b = f.box(u, v, z, 0.3, 0.3, POST)
-    out.push({ id: `post-${k}`, box: b, shapes: block(b, faces(C.olive), { hatch: false }), amp: AMP.small })
+    out.push({ id: `post-${k}`, box: b, shapes: block(b, faces(C.olive)) })
   })
   const top = z + POST
   const ends = pc.map(([u, v]) => [u + 0.15, v + 0.15] as [number, number])
@@ -359,13 +363,12 @@ function hangout(f: Frame): Made[] {
       ls.push(f.disc(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, top - SAG * Math.sin(Math.PI * t) - 0.12, 0.13, (i + ci) % 4 === 1 ? C.cheese : (i + ci) % 4 === 3 ? C.tomatoTint : C.paperLight, ink(0.5)))
     }
   })
-  out.push({ id: 'lights', box: f.box(0.4, 0.4, top, lu - 0.8, lv - 0.8, 0.2), shapes: ls, amp: AMP.small })
+  out.push({ id: 'lights', box: f.box(0.4, 0.4, top, lu - 0.8, lv - 0.8, 0.2), shapes: ls })
   const sign = f.box(lu - 4.6, lv - 0.7, z, 3.6, 0.35, 1.4)
   out.push({
     id: 'sign',
     box: sign,
-    shapes: [...block(sign, faces(C.olive), { hatch: false }), f.face(lu - 4.5, lu - 1.1, z + 0.35, z + 1.3, C.paperLight, ink(0.8), lv - 0.35), f.text(lu - 4.3, z + 0.62, 'Hang Out', 0.5, C.ink, lv - 0.35)],
-    amp: AMP.small,
+    shapes: [...block(sign, faces(C.olive)), f.face(lu - 4.5, lu - 1.1, z + 0.35, z + 1.3, C.paperLight, ink(0.8), lv - 0.35), f.text(lu - 4.3, z + 0.62, 'Hang Out', 0.5, C.ink, lv - 0.35)],
   })
   return out
 }
@@ -384,17 +387,20 @@ function shop(f: Frame, kind: 'pizza' | 'coffee'): Made[] {
   const body = f.box(0, 0, STAND, lu, bodyD, BODY_TOP - STAND)
   const mid = lu / 2
   const shapes = block(body, { top: C.paperLight, left: wall, right: shade(wall, 0.15) })
-  shapes.push(f.face(mid - 0.8, mid + 0.8, STAND, STAND + 2.0, pizza ? C.tomatoTint : C.basilTint, ink(0.8), bodyD))
+  // A brick base under the windows, on the door face and on the side the viewer sees, as the halls have.
+  shapes.push(f.face(0, lu, STAND, STAND + 0.7, f.shadeOf(0, 1, C.brick), THIN, bodyD)) // rule: place-brick-base
+  shapes.push(f.side(0, bodyD, STAND, STAND + 0.7, f.shadeOf(f.sideU === 0 ? -1 : 1, 0, C.brick), THIN))
+  shapes.push(f.face(mid - 0.8, mid + 0.8, STAND, STAND + 2.0, shade(pizza ? C.roof : C.basil, 0.25), ink(0.8), bodyD))
   shapes.push(f.disc(mid + 0.45, bodyD, STAND + 1.0, 0.07, C.cheese, ink(0.5)))
-  for (const s of [-1, 1]) shapes.push(f.face(mid + s * 2.3 - 0.8, mid + s * 2.3 + 0.8, STAND + 0.7, STAND + 1.8, C.basilTint, ink(0.8), bodyD))
+  for (const s of [-1, 1]) shapes.push(f.face(mid + s * 2.3 - 0.8, mid + s * 2.3 + 0.8, STAND + 0.7, STAND + 1.8, C.glass, ink(0.8), bodyD))
   const name = pizza ? 'Pizza Center' : 'Coffee Shop'
   shapes.push(f.face(1.0, lu - 1.0, 2.5, 3.1, C.paperLight, ink(0.8), bodyD))
   shapes.push(f.text(mid - name.length * 0.13, 2.62, name, 0.46, C.ink, bodyD))
   for (let k = 0; k < 2; k++) {
     const v = ((k + 0.5) * bodyD) / 2
-    shapes.push(f.side(v - 0.7, v + 0.7, STAND + 0.8, STAND + 2.0, C.basilTint))
+    shapes.push(f.side(v - 0.7, v + 0.7, STAND + 0.8, STAND + 2.0, C.glass))
   }
-  out.push({ id: 'body', box: body, shapes, amp: AMP.big })
+  out.push({ id: 'body', box: body, shapes })
 
   // The awning: a striped slope from the wall out over the door, with a scalloped edge.
   const A_OUT = FRONT - 0.2
@@ -408,10 +414,10 @@ function shop(f: Frame, kind: 'pizza' | 'coffee'): Made[] {
     aw.push(poly([f.pt(u0, bodyD, 2.4), f.pt(u0 + sw, bodyD, 2.4), f.pt(u0 + sw, bodyD + A_OUT, 1.75), f.pt(u0, bodyD + A_OUT, 1.75)], col, ink(0.7)))
     aw.push(poly([f.pt(u0, bodyD + A_OUT, 1.75), f.pt(u0 + sw, bodyD + A_OUT, 1.75), f.pt(u0 + sw / 2, bodyD + A_OUT, 1.45)], col, ink(0.7)))
   }
-  out.push({ id: 'awning', box: awn, shapes: aw, amp: AMP.mid })
+  out.push({ id: 'awning', box: awn, shapes: aw })
 
   const roof = f.box(-0.3, -0.3, BODY_TOP, lu + 0.6, bodyD + 0.6, WALL_H + 0.4 - BODY_TOP)
-  out.push({ id: 'roof', box: roof, shapes: block(roof, { top: pizza ? shade(C.tomato, 0.25) : shade(C.basil, 0.1), left: pizza ? C.tomato : C.basil, right: pizza ? shade(C.tomato, 0.25) : shade(C.basil, 0.25) }), amp: AMP.mid, primary: true })
+  out.push({ id: 'roof', box: roof, shapes: block(roof, pizza ? RED : { top: shade(C.basil, 0.1), left: C.basil, right: shade(C.basil, 0.25) }), primary: true })
 
   // The sign on the roof, at the front edge: a pizza, or a cup.
   const SZ = WALL_H + 0.4
@@ -421,7 +427,7 @@ function shop(f: Frame, kind: 'pizza' | 'coffee'): Made[] {
   const sb = f.box(su - R - 0.2, sv - 0.1, SZ, 2 * R + 0.4, 0.4, 2 * R + 0.9)
   const ss: Shape[] = []
   const cz = SZ + 0.9 + R
-  for (const s of [-1, 1]) ss.push(...block(f.box(su + s * (R * 0.55) - 0.1, sv, SZ, 0.2, 0.2, 0.9), faces(C.olive), { hatch: false }))
+  for (const s of [-1, 1]) ss.push(...block(f.box(su + s * (R * 0.55) - 0.1, sv, SZ, 0.2, 0.2, 0.9), faces(C.olive)))
   if (pizza) {
     ss.push(f.ring(su, cz, R, C.dough, ink(1.1), sv + 0.1))
     ss.push(f.ring(su, cz, R * 0.82, C.cheese, ink(0.7), sv + 0.12))
@@ -440,7 +446,7 @@ function shop(f: Frame, kind: 'pizza' | 'coffee'): Made[] {
       ss.push(line(list, ink(0.9)))
     }
   }
-  out.push({ id: 'sign', box: sb, shapes: ss, amp: AMP.small })
+  out.push({ id: 'sign', box: sb, shapes: ss })
   return out
 }
 
@@ -453,7 +459,7 @@ function meditation(f: Frame): Made[] {
   const { lu, lv } = f
   const out: Made[] = []
   const grass = f.box(0, 0, STAND, lu, lv, 0.3)
-  out.push({ id: 'garden', box: grass, shapes: block(grass, { top: C.basilTint, left: shade(C.basil, -0.1), right: shade(C.basil, 0.15) }), amp: AMP.big, primary: true })
+  out.push({ id: 'garden', box: grass, shapes: block(grass, { top: C.basilTint, left: shade(C.basil, -0.1), right: shade(C.basil, 0.15) }), primary: true })
   const z = STAND + 0.3
 
   // The pond: a stone rim, then the water a little above it, like the pool's.
@@ -462,23 +468,23 @@ function meditation(f: Frame): Made[] {
   const pv0 = 5.2
   const pv1 = lv - 1.6
   const rim = f.box(pu0 - 0.35, pv0 - 0.35, z, pu1 - pu0 + 0.7, pv1 - pv0 + 0.7, 0.16)
-  out.push({ id: 'rim', box: rim, shapes: block(rim, faces(C.doughTint), { hatch: false }), amp: AMP.small })
+  out.push({ id: 'rim', box: rim, shapes: block(rim, faces(C.doughTint)) })
   const water = f.box(pu0, pv0, z + 0.16, pu1 - pu0, pv1 - pv0, 0.06)
-  out.push({ id: 'pond', box: water, shapes: block(water, { top: { pattern: 'grid', a: WATER, b: shade(WATER, 0.3), cell: 1.4 }, left: shade(WATER, 0.1), right: shade(WATER, 0.3) }), amp: AMP.mid })
+  out.push({ id: 'pond', box: water, shapes: block(water, { top: { pattern: 'grid', a: WATER, b: shade(WATER, 0.3), cell: 1.4 }, left: shade(WATER, 0.1), right: shade(WATER, 0.3) }) })
   const zw = z + 0.22
   // Lily pads, a cheese flower on the second, and two ripples.
   const pads: [number, number, number][] = [[2.6, 7.6, 0.55], [5.6, 9.2, 0.45], [4.4, 6.6, 0.4]]
   pads.forEach(([u, v, r], k) => {
     const shapes: Shape[] = [f.disc(u, v, zw + 0.02, r, C.basil, ink(0.6))]
     if (k === 1) shapes.push(f.disc(u, v, zw + 0.06, 0.16, C.cheese, ink(0.5)))
-    out.push({ id: `pad-${k}`, box: f.box(u - r, v - r, zw, 2 * r, 2 * r, 0.08), shapes, amp: AMP.small })
+    out.push({ id: `pad-${k}`, box: f.box(u - r, v - r, zw, 2 * r, 2 * r, 0.08), shapes })
   })
-  out.push({ id: 'ripple-0', box: f.box(1.8, 10.0, zw, 2.4, 0.6, 0.04), shapes: [line([f.pt(1.9, 10.3, zw + 0.02), f.pt(2.6, 10.1, zw + 0.02), f.pt(3.3, 10.4, zw + 0.02), f.pt(4.0, 10.2, zw + 0.02)], ink(0.5))], amp: AMP.small })
-  out.push({ id: 'ripple-1', box: f.box(6.0, 6.5, zw, 0.8, 0.4, 0.04), shapes: [line([f.pt(6.1, 6.6, zw + 0.02), f.pt(6.7, 6.8, zw + 0.02)], ink(0.5))], amp: AMP.small })
+  out.push({ id: 'ripple-0', box: f.box(1.8, 10.0, zw, 2.4, 0.6, 0.04), shapes: [line([f.pt(1.9, 10.3, zw + 0.02), f.pt(2.6, 10.1, zw + 0.02), f.pt(3.3, 10.4, zw + 0.02), f.pt(4.0, 10.2, zw + 0.02)], ink(0.5))] })
+  out.push({ id: 'ripple-1', box: f.box(6.0, 6.5, zw, 0.8, 0.4, 0.04), shapes: [line([f.pt(6.1, 6.6, zw + 0.02), f.pt(6.7, 6.8, zw + 0.02)], ink(0.5))] })
   // Stepping stones from the pond's edge towards the pavilion.
   const stones: [number, number][] = [[9.0, 8.2], [10.2, 7.0], [11.2, 6.0]]
   stones.forEach(([u, v], k) => {
-    out.push({ id: `stone-${k}`, box: f.box(u - 0.5, v - 0.4, z, 1, 0.8, 0.08), shapes: [f.disc(u, v, z + 0.08, 0.5, C.doughTint, ink(0.7))], amp: AMP.small })
+    out.push({ id: `stone-${k}`, box: f.box(u - 0.5, v - 0.4, z, 1, 0.8, 0.08), shapes: [f.disc(u, v, z + 0.08, 0.5, C.doughTint, ink(0.7))] })
   })
 
   // The pavilion: a low floor, four posts, a roof with a cap, a cushion to sit on.
@@ -487,30 +493,29 @@ function meditation(f: Frame): Made[] {
   const fw = 5.6
   const fd = 4.6
   const floor = f.box(fu, fv, z, fw, fd, 0.25)
-  out.push({ id: 'floor', box: floor, shapes: block(floor, { top: WOOD, left: shade(WOOD, 0.2), right: shade(WOOD, 0.4) }), amp: AMP.small })
+  out.push({ id: 'floor', box: floor, shapes: block(floor, { top: WOOD, left: shade(WOOD, 0.2), right: shade(WOOD, 0.4) }) })
   const pz = z + 0.25
   const PH = 2.5
   const posts: [number, number][] = [[fu + 0.3, fv + 0.3], [fu + fw - 0.6, fv + 0.3], [fu + 0.3, fv + fd - 0.6], [fu + fw - 0.6, fv + fd - 0.6]]
   posts.forEach(([u, v], k) => {
     const b = f.box(u, v, pz, 0.3, 0.3, PH)
-    out.push({ id: `post-${k}`, box: b, shapes: block(b, faces(C.olive), { hatch: false }), amp: AMP.small })
+    out.push({ id: `post-${k}`, box: b, shapes: block(b, faces(C.olive)) })
   })
   const rz = pz + PH
   const roof = f.box(fu - 0.5, fv - 0.5, rz, fw + 1, fd + 1, 0.45)
-  out.push({ id: 'roof', box: roof, shapes: block(roof, { top: shade(C.basil, -0.2), left: C.basil, right: shade(C.basil, 0.25) }), amp: AMP.mid })
+  out.push({ id: 'roof', box: roof, shapes: block(roof, { top: shade(C.basil, -0.2), left: C.basil, right: shade(C.basil, 0.25) }) })
   const cap = f.box(fu + fw / 2 - 1.2, fv + fd / 2 - 1.0, rz + 0.45, 2.4, 2.0, 0.5)
-  out.push({ id: 'cap', box: cap, shapes: block(cap, { top: shade(C.basil, -0.35), left: shade(C.basil, 0.05), right: shade(C.basil, 0.3) }), amp: AMP.small })
+  out.push({ id: 'cap', box: cap, shapes: block(cap, { top: shade(C.basil, -0.35), left: shade(C.basil, 0.05), right: shade(C.basil, 0.3) }) })
   const cu = fu + fw / 2
   const cv = fv + fd / 2 + 0.2
-  out.push({ id: 'cushion', box: f.box(cu - 0.6, cv - 0.5, pz, 1.2, 1.0, 0.18), shapes: [f.disc(cu, cv, pz + 0.18, 0.62, C.tomatoTint, ink(0.7)), f.disc(cu, cv, pz + 0.2, 0.3, C.doughTint, ink(0.4))], amp: AMP.small })
+  out.push({ id: 'cushion', box: f.box(cu - 0.6, cv - 0.5, pz, 1.2, 1.0, 0.18), shapes: [f.disc(cu, cv, pz + 0.18, 0.62, C.tomatoTint, ink(0.7)), f.disc(cu, cv, pz + 0.2, 0.3, C.doughTint, ink(0.4))] })
 
   // A sign by the path, at the front.
   const sign = f.box(lu - 6.4, lv - 1.0, z, 5.4, 0.4, 1.7)
   out.push({
     id: 'sign',
     box: sign,
-    shapes: [...block(sign, faces(C.olive), { hatch: false }), f.face(lu - 6.3, lu - 1.1, z + 0.5, z + 1.5, C.paperLight, ink(0.8), lv - 0.6), f.text(lu - 5.9, z + 0.82, 'Meditation', 0.5, C.ink, lv - 0.6)],
-    amp: AMP.small,
+    shapes: [...block(sign, faces(C.olive)), f.face(lu - 6.3, lu - 1.1, z + 0.5, z + 1.5, C.paperLight, ink(0.8), lv - 0.6), f.text(lu - 5.9, z + 0.82, 'Meditation', 0.5, C.ink, lv - 0.6)],
   })
   return out
 }
@@ -535,11 +540,10 @@ export function placePart(c: CivicLayout): Part {
   const items: DrawItem[] = made.map((m) => ({
     id: `${c.id}/${m.id}`,
     box: m.box,
-    shapes: jitterShapes(m.shapes, m.amp),
+    shapes: m.shapes, // rule: place-outlines-crisp
     hit: c.id,
     ...(m.primary ? { primary: true } : {}),
   }))
-  const top = made.find((m) => m.primary)!.box
   const targets = new Map<string, Target>()
   targets.set(c.id, { id: c.id, level: 'civic', name: c.title, title: c.title, frame: c.box, parent: 'campus', visit: `/place/${c.id}` })
   const labels: Label[] = [
@@ -547,7 +551,8 @@ export function placePart(c: CivicLayout): Part {
       id: `${c.id}/label`,
       level: 'course',
       text: c.title,
-      at: { x: top.x + top.w / 2, y: top.y + (top.d * 3) / 4, z: top.z + top.h / 2 },
+      at: { x: c.box.x + c.box.w / 2, y: c.box.y + c.box.d / 2, z: c.box.z },
+      spots: buildingNameSpots(items, c.box, c.title),
       ref: c.id,
       building: -1,
       minPx: CIVIC_LABEL_PX,

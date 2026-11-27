@@ -37,7 +37,7 @@ const COURSE = /^(?!Prerequisite road).*Large Course/
 
 // The classroom's parts and the buttons each one is for (the part and its props).
 const ROOM_BUTTONS: [string | RegExp, RegExp][] = [
-  [/^Roadmap: \d+ stops, \d+ done, Large Course$/, /^(Roadmap: \d+ stops, \d+ done|Whiteboard: .*), Large Course$/],
+  [/^Roadmap: \d+ stops, \d+ done, seasons [\d ]+, Large Course$/, /^(Roadmap: \d+ stops, \d+ done, seasons [\d ]+|Whiteboard: .*), Large Course$/],
   ['Your desk: notes, reminders and bookmarks, Large Course', /^(Your desk: notes, reminders and bookmarks, Large Course|Cheat sheet: .*Large Course|Flash cards: .*Large Course)/],
   ["Teacher's desk: tests, Large Course", /^(Teacher's desk: tests, Large Course|Season test: .*Large Course|Final exam: Large Course)/],
 ]
@@ -92,8 +92,8 @@ test.describe('a 1280x800 window', () => {
     const names = course.map((c) => c.name)
     const want: (string | RegExp)[] = [
       'TA: opening soon, Large Course',
-      "Whiteboard: today's lesson, 1.4, Maths of S1 E4, Large Course",
-      /^Roadmap: \d+ stops, \d+ done, Large Course$/,
+      "Whiteboard: today's lesson, 1.4, Maths of S1 E4, Open lesson, Large Course",
+      /^Roadmap: \d+ stops, \d+ done, seasons [\d ]+, Large Course$/,
       'Your desk: notes, reminders and bookmarks, Large Course',
       'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked',
       'Flash cards: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked',

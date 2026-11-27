@@ -1,6 +1,6 @@
 ---
 name: lls-iso-canvas
-description: Use for any change to the isometric campus in apps/web/src/iso, whether the SVG scene, camera, depth order, hit testing and picking, labels, fade, layout or the grass backdrop. Gives the projection maths, units, depth rule, click path, draw list and randomness conventions as the code has them, the tests that guard each, and a fixed viewport screenshot check.
+description: Use for any change to the isometric campus in apps/web/src/iso, whether the SVG scene, camera, depth order, hit testing and picking, labels, fade, layout, the island pieces or the sea backdrop. Gives the projection maths, units, depth rule, click path, draw list and randomness conventions as the code has them, the tests that guard each, and a fixed viewport screenshot check.
 ---
 
 # LLS isometric campus
@@ -9,6 +9,9 @@ Written from the code in `apps/web/src/iso`. Every claim names its file and
 function, never a line.
 Where the code does not say, this skill says so. Read the file before relying on
 a detail.
+The island campus is specified in
+`backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md`; where this
+skill and that spec differ on behaviour, the spec wins and this skill is fixed.
 
 ## What it is
 
@@ -16,12 +19,24 @@ a detail.
   library
   (`IsoCampus.test.tsx`, "draws the SVG campus whatever the URL asks";
   `e2e/renderer.spec.ts`).
-- Pipeline: catalogue -> `buildCampusLayout` (`layout.ts`) -> parts from
-  `world.ts`
-  (`campusPart`, `roadsPart`, `civicPart`, `buildingPart`, `channelPart`) ->
-  `assemble` (`world.ts`)
+- Pipeline: catalogue -> `buildCampusLayout` (`layout.ts`), which puts each
+  school on the island at its lattice slot -> parts from `world.ts`
+  (`campusPart`, `roadsPart`, `civicPart`, `buildingPart`, `channelPart`),
+  which assemble the pieces of `pieces/` -> `assemble` (`world.ts`)
   -> a `World` with `targets`, `items` in painter's order, `labels` ->
   `SvgScene` (`svg/SvgScene.tsx`).
+- The lattice: one island slot every 64 world units along x and along y.
+  A school's slot comes from its data (`slot: { i, j }` in `campus.json`).
+  `slots.ts` holds `slotOrder`, the one replaceable rule for which empty
+  slot the next school takes; the empty plots drawn are the first slots in
+  that order no school holds. Slots (0, 0), the hub, and (1, 0), the sports
+  island, are reserved.
+- The pieces: each island, shore, tree, dock, road, bridge span, signpost,
+  boat, bus and hall is one module under `pieces/` (`pieces/ground`,
+  `pieces/roads`, `pieces/movers`), a pure function from its inputs to draw
+  list items, with its own test file. The spec's piece catalogue gives each
+  piece its count of shapes. Adding a school or a course is a data change
+  only: write no drawing code for one school.
 - `IsoCampus.tsx` owns the camera state, the fly animation, wheel and drag, and
   the fade CSS variables.
   `places.ts` builds the amenities; `placeSpecs.ts` is their data; `interior.ts`
@@ -45,8 +60,13 @@ a detail.
   `WALL_H = 3.6`, `ROAD_W = 2.5`.
 - Draw list coordinates are iso units. Pixels: `px = (p - cam.c) * cam.s +
   viewport / 2` (`drawlist.ts` header; `pick.ts` `pickAt` inverts it).
-- Flat ground decals use thin z slices (`Z_LAWN`, `Z_WALK`, `Z_PLAZA`, `Z_ROAD`
-  in `world.ts`) so boxes never interpenetrate. Keep that when adding a decal.
+- Everything that stands on land stands on the island top, 1.5 world units
+  above the water (`ISLAND_TOP` in `pieces/ground/island.ts`). Classrooms, the
+  Registrar's Office and the amenities are drawn as if their ground were at
+  z = 0 and then raised by `raise` in `world.ts`.
+- A flat thing on the water or on the island top is a ground sheet (see "Draw
+  list"), not a thin z slice among the standing boxes. Make a new decal a
+  ground sheet.
 - Pattern paints (`Paint` in `drawlist.ts`) are in world units, mapped to iso
   with the matrix `[1 0.5 -1 0.5 0 0]`.
 
@@ -57,13 +77,23 @@ a detail.
 - `frameCam` and `frameIn` fit a world box (`fill` default 0.86) into the
   viewport or a part of it. `targetCam` (`overlay.ts`) frames a target with fill
   1 (campus), 0.7 (item), 0.9 (other), over the whole map.
-- `clampCam` keeps the camera centre over the ground's screen bounds;
-  `backdrop.iso.test.tsx` checks it after a long drag.
+- The campus frame covers every island shown, the empty plots of the
+  future slots included, fitted to their projected bounds and not to one
+  world box around them. `clampCam` keeps the camera centre over that
+  frame; `backdrop.iso.test.tsx` checks it after a long drag.
+- The zoom band is `far` while `s` is below `LOD_FAR`, 5 pixels per iso
+  unit, and `near` from there up. In the far band the near detail is not
+  in the DOM, and it is never hidden with CSS: the door kit of every hall
+  is left out of `world.items`, and course names and place names, which
+  are `world.labels` and not draw list items, are left out by
+  `visibleLabels` (`labels.ts`). The map element carries the band as
+  `data-band`.
 - `flight` is the van Wijk and Nuij smooth zoom path; `ease` shapes time.
   `IsoCampus.tsx` `flyTo` takes 450 to 2400 ms, and jumps at once under
   `prefers-reduced-motion`.
-- The first frame is `frameCam(campus frame, vw, vh, 1)`, set once in a layout
-  effect (`IsoCampus.tsx`). Later world rebuilds keep the camera.
+- The first frame fits the campus frame with fill 1, set once in a layout
+  effect (`IsoCampus.tsx`). Later world rebuilds keep the camera. At 1280
+  by 800 with the demo fixture it is in the far band.
 
 ## Depth order (`depth.ts`)
 
@@ -75,11 +105,14 @@ a detail.
 - `depthSort(boxes)` returns indices back to front: edges only between pairs
   whose `screenBounds` overlap (swept along screen x), a topological order, ties
   and cycles broken by centre depth with a min heap.
-- `assemble` sorts every item's `box` once. So an item's `box` must truly bound
-  what it paints, or it sorts wrongly.
+- `assemble` paints the ground sheets first, in their own fixed order, and
+  sorts the `box` of every other item once. So the `box` of an item that
+  stands must truly bound what it paints, or it sorts wrongly. `World.ground`
+  is the number of ground sheets at the front of `World.items`.
 - Tests: `depth.test.ts` ("is independent of input order", "beats a naive centre
-  depth sort where that sort is wrong"). The ground sheet is painted first
-  (`fullcanvas.world.test.ts`).
+  depth sort where that sort is wrong"). The ground sheets are painted first,
+  and no two boxes of what stands share volume (`world.test.ts`, "paints the
+  ground sheets first", "has no interpenetrating boxes among what stands").
 
 ## Draw list (`drawlist.ts`, `shapes.ts`, `svg/SvgScene.tsx`)
 
@@ -97,7 +130,38 @@ a detail.
 - `inert: true` is scenery: `pointer-events: none`, a click goes through.
   `channel` ties an item to a course's selected season (`data-ch`).
 - `AMP` in `world.ts` is the wobble amplitude per kind of thing; `item()` in
-  `world.ts` applies `jitterShapes`.
+  `world.ts` applies `jitterShapes`. What stands outside is drawn crisp, with
+  no wobble and no hatching: the halls (`HALL_AMP` 0), the places, the
+  Registrar's Office, the plaza, its fountain and its lamps (`CRISP` in
+  `world.ts`). The islands, the roads and the classroom inside a hall keep
+  their wobble (the spec, "The A4 look", item 2).
+- Ground sheets are flat and painted before everything that stands, in this
+  order: shores, waves, a dock that runs away from the viewer, island land,
+  the road ground, prerequisite roads (each in its own lane), the plaza's
+  paving (`SHEET_ORDER` in `world.ts`). A part hands them over as
+  `Part.sheets`. They are not depth sorted, because an island's box is the
+  rectangle round its crooked coast. A school island's land carries its school's
+  `hit`, and an empty plot's land its plot's; it is picked as every item
+  is (see "From a click to a place"), with no tile lookup. Shores, and
+  the land of the hub, the sports island and the islet, are `inert`.
+- A bridge span is three items, each with its own depth box: the below
+  item (girder, piers, a wooden span's plank deck), whose box stops at
+  the island top; the far rail; and the near rail. None of the three
+  boxes overlaps the box of a bus on the span, so `depthSort` puts the
+  bus after the below item and the far rail and before the near rail by
+  a separating axis, never by centre depth
+  (`pieces/roads/bridgeDepth.test.ts`).
+- Boats and buses are `inert` scenery. They move by a CSS transform on
+  their own element only; a frame of motion rebuilds no draw list and
+  renders nothing in React. A mover's `box` bounds its whole run; a bus
+  box stays between the kerbs and above the island top, so it overlaps
+  no static item's box. Under
+  `prefers-reduced-motion` each stands in its still frame, which is its
+  place in the draw list.
+- The render budget counts DOM nodes inside the "Campus map" SVG on the
+  first render (`e2e/render-budget.spec.ts`). Every shape and every item
+  `<g>` counts, so check a piece's count against the spec's catalogue
+  before adding a shape.
 
 ## From a click to a place
 
@@ -121,18 +185,57 @@ a detail.
   - `pickAt`: CSS pixel to iso point, then the frontmost painted shape decides,
     strokes included (a road is a wide line), items without `hit` block the
     click like a DOM element would, and faded parts that are no longer
-    `clickable` are skipped.
+    `clickable` are skipped. It does not know `inert`: scenery blocks the
+    click in `pickAt`, though in the DOM a click goes through it.
 - Fade (`fade.ts`): `openness` (0 roof on to 1 dollhouse) comes from how much of
   the view a building fills; `fadeOf('roof' | 'front', t)` gives opacity, lift
   and `interactive`. `IsoCampus.tsx` writes `--roof-N`, `--roofpe-N`,
   `--wall-N`, `--wallpe-N` CSS variables that `SvgScene` reads, so pointer
   events follow the fade.
+- Words painted on the map are `text` shapes. `SvgScene` hides each from
+  assistive technology, and draws the words of a named button in a group of
+  their own right after the button (`data-words`), never inside it, so a
+  button holds no text that its name lacks (WCAG 2.5.3). A new painted
+  phrase on a named item goes into that item's accessible name too, whole
+  and in order (`world.test.ts`, "holds each phrase painted on a named
+  button in its name, as one unbroken run").
 - Breadcrumb: `trailAt` (`focus.ts`) descends while a child fills at least
   `FILL` 0.6 of the view; `under` tests whether the view centre's line of sight
   crosses a frame. Roads are reached only by clicking.
 - Labels (`labels.ts`): `visibleLabels` applies a rule per level (school,
-  course, room, item) from screen width and openness, then `declutter` moves or
-  drops names that collide, never far from their anchor.
+  plot, course, room, item) from screen width, openness and the zoom band,
+  then `declutter` moves or drops names that collide, never far from their
+  anchor. `labelPx` holds the sizes, the same as `iso.css`.
+- Where a name stands (`names.ts`): a course or place name just above its
+  building, or just under it where a roof or a road is in the way; a school
+  name beside its roundabout, to one side, between two roads; the "new
+  school" of an empty plot hanging under its plot, at its shore
+  (`plotNameSpots`, boxed with `PLOT_INK`, settled last and for
+  `PLOT_SETTLED_S`). Each part
+  offers its places, best first (`Label.spots`), and `assemble` settles on
+  one with `settleNames`, against the roofs and the blocked ground as
+  painted, so `world.labels` carry one anchor each. The box of a name
+  is the name as painted too, not its em box: `nameBox` gives its ink
+  from the baseline (`NAME_INK`, with a tail only where `inkOf` finds
+  a letter that has one) and its halo (`NAME_HALO`). Use `nameBox` for
+  every new check of a name; `names.ink.test.ts` holds its numbers to
+  the installed Gochi Hand file. The width of a name is measured as
+  well: `widthOf` sums the advance widths of its characters from
+  `NAME_ADVANCE`, a table read from the installed Gochi Hand and
+  Patrick Hand files (`faceOf` gives the font of a level), which
+  `names.width.test.ts` holds to those files. Never size a name by its
+  count of letters. Blocked ground is every
+  road, roundabout, bridge and prerequisite lane (`nameMasses`); `declutter`
+  asks the same check at run time for every place it tries, after it has
+  moved a school, course or plot name 10 pixels inside every edge of the
+  view (`EDGE_MARGIN`; a course name moved too far is left out, and so is
+  a name too wide to be whole between the side margins). A label with
+  `drop` hangs under its anchor. A label with `side` is held by one end:
+  it starts at its anchor (1) or ends there (-1). A place is settled for
+  the size a name has against the map at `SETTLED_S`, 3.5 pixels for each
+  iso unit; below that `labelPx` writes a school name smaller, in step with
+  the map, and under 12 pixels `visibleLabels` leaves it out, so the place
+  holds in every viewport.
 - Tests: `hit.test.ts`, `pick.test.ts` (including "picks the roads of the real
   campus"), `view.test.ts` (fade, breadcrumb, label level of detail),
   `world.test.ts` and `view.test.ts` (they call `pickAt` and `hitTest` on the
@@ -141,21 +244,24 @@ a detail.
 ## Randomness and seeds
 
 - There is no seed to set and no `Math.random` in `apps/web/src/iso` outside
-  tests (searched on 2026-11-11). The picture is a pure function of the
+  tests (searched again on 2026-11-13). The picture is a pure function of the
   catalogue, progress, season choices and viewport.
 - Wobble (`jitter.ts`): `hash3(a, b, c)` is an integer hash into [0, 1). Each
   vertex is nudged by a hash of its quantised iso coordinates, and each edge by
   a hash of its canonical (sorted) endpoints, so a shared edge wobbles
   identically in both faces. Applied once when the draw list is built
-  (`jitterShapes` via `item()` in `world.ts`; `places.ts` calls it directly),
-  never per frame.
-- Other fixed hashes: `treeHash` in `layout.ts` scatters wild trees
-  (`MAX_WILD_TREES` 1000); `tree()` in `world.ts` derives a radius from
-  position; `svg/Backdrop.tsx` seeds one tile of far jungle with `hash3`;
-  `SkyPlane.tsx` `wobble` takes an integer seed per polygon.
-- Layout is deterministic too: amenities pick spots by shortest route, ties to
-  the back of the campus (`layout.ts`), and `places.layout.test.ts` ("is
-  deterministic") compares two builds.
+  (`jitterShapes` via `item()` in `world.ts`), never per frame. `places.ts`
+  and the halls apply none.
+- Other fixed hashes: an island's crooked coast and its trees come from
+  `hash3` or another pure hash of tile position (`pieces/ground`), each
+  island its share of one tree for every 21 tiles, at most 60 island trees
+  in the world however many schools there are;
+  `SkyPlane.tsx` `wobble` takes an integer seed per polygon. The wild tree
+  field and its jungle edge are gone.
+- Layout is deterministic too: the Registrar and each amenity stand on a fixed
+  lot of the hub or the sports island (`CIVIC_LOTS` in `layout.ts`), the
+  Meditation Room on the islet, whose site is `isletSite` (`slots.ts`), and
+  `places.layout.test.ts` ("is deterministic") compares two builds.
 - Tests: `jitter.test.ts` ("is deterministic", "wobbles a shared edge
   identically in both shapes", "keeps every point within the amplitude"). New
   randomness must come from `hash3` or an equivalent pure hash of position,
@@ -163,6 +269,8 @@ a detail.
 - Not deterministic: the sky plane's timed pass (`SkyPlane.tsx`, first at 6 s)
   and the page footer tagline (`tagline.ts` `pickTagline` uses `Math.random`).
   Neither is inside the map element.
+- Boats and buses move on the wall clock, by CSS only. Their still frame is
+  deterministic, and it is what reduced motion and `shot.sh` show.
 
 ## How tests check each
 
@@ -171,11 +279,15 @@ a detail.
 | Projection, round trips, bounds | `iso.test.ts` |
 | Depth | `depth.test.ts` |
 | Camera clamp | `camera.test.ts`, `backdrop.iso.test.tsx` |
-| Layout: no overlaps, roads, hedges, parks | `layout.test.ts`, `spacing.layout.test.ts`, `places.layout.test.ts`, `registrar.layout.test.ts` |
+| Layout: slots, islands, the gap rule, halls, roads, places | `layout.test.ts`, `spacing.layout.test.ts`, `places.layout.test.ts`, `registrar.layout.test.ts` |
 | Draw list per feature | `world.test.ts`, `places.world.test.ts`, `registrar.world.test.ts`, `fullcanvas.world.test.ts` |
 | DOM render | `IsoCampus.test.tsx`, `places.iso.test.tsx`, `registrar.iso.test.tsx`, `backdrop.iso.test.tsx`, `SkyPlane.test.tsx` |
-| Fade, breadcrumb, labels | `view.test.ts`, `overlay.test.ts` |
+| Fade, breadcrumb, labels, where a name stands | `view.test.ts`, `overlay.test.ts` |
 | Palette | `tokens.test.ts` |
+| Slot order | `slots.test.ts` |
+| Each piece: count, depth, pick, determinism, reduced motion | one test beside each module in `pieces/ground`, `pieces/roads`, `pieces/movers`, through `pieces/harness.ts`; `pieces/harness.test.ts` |
+| A new school is a data change | `addschool.world.test.ts` |
+| Render budget, draw list ceilings | `e2e/render-budget.spec.ts`, `fullcanvas.world.test.ts` |
 
 - Run from `apps/web`: `pnpm test` (vitest, jsdom, `src/test-setup.ts`) and
   `pnpm typecheck`. Browser suite: `pnpm test:e2e` (Playwright, `e2e/*.spec.ts`,
@@ -184,7 +296,41 @@ a detail.
   directly; pure logic is tested with no DOM. Counts and ceilings are measured,
   not timed (`places.layout.test.ts`, `fullcanvas.world.test.ts`).
 - Every new rule needs a negative control (CLAUDE.md): break it, see its test
-  fail, restore it.
+  fail, restore it. The line that carries a rule ends with the comment
+  `// rule: <name>`, so the control can be run again at any time with
+  `.github/scripts/rule-control.mjs`, whose header is the full reference. It
+  deletes that one line, or with `--with` puts a broken line in its place,
+  runs the check you give it, puts the file back, and exits 0 when the check
+  failed, 1 when it still passed (a dead control), and 2 when it refused: the
+  rule tags no line or two, or a signal killed the check, so an interrupted
+  run is never a live control. Read the output: the failure must be an
+  assertion of the rule's own test. A missing name, or a `PARSE_ERROR` with
+  suites that did not load and no test failed, is a broken build and proves
+  nothing.
+- Deleting the line works only where the file still builds without it. Where
+  the rule line is a declaration, or the `if` that heads an `else if` chain,
+  give the broken line with `--with`. The school name rule heads such a
+  chain in `labels.ts`, so its control widens the upper bound, and the
+  school bounds assertion of `view.test.ts` fails: a school name 0.71 of
+  the viewport wide shows, where the test expects it hidden (measured
+  2026-11-15).
+
+  ```bash
+  cd apps/web
+  node ../../.github/scripts/rule-control.mjs src/iso/labels.ts school-name-fair-size --with "    if (l.level === 'school') show = px >= MIN_SCHOOL_PX && width < 0.8 * vw" -- pnpm exec vitest run src/iso
+  ```
+
+- The broken value lives on the command line and never in the code:
+  `rule-control.mjs lint` (run in CI, and by ci-local whenever `apps/web`,
+  `packages` or `server` change) fails a rule line that overwrites a value
+  declared just above it and never read.
+
+  ```bash
+  node ../../.github/scripts/rule-control.mjs src/iso/world.ts road-lane-by-shared-stretch --with 'const lane = i % LANES' -- pnpm exec vitest run src/iso/pick.test.ts
+  ```
+
+- Do not delete or merge away a `// rule:` line as redundant: each one is
+  guarded by a test, and its name is how that test is shown to bite.
 
 ## Screenshot check
 
@@ -199,15 +345,18 @@ bash .claude/skills/lls-iso-canvas/shot.sh http://localhost:5173 /tmp/campus.png
 Then read the PNG with the Read tool and look at it. What `shot.sh` fixes:
 viewport 1280 by 800, scale 1, `prefers-reduced-motion: reduce` (no sky plane,
 no flights), fonts loaded, and the screenshot cut to the "Campus map" element so
-the random footer tagline is out. Measured on 2026-11-11 against a preview:
-repeated shots were byte equal.
+the random footer tagline is out. Measured on 2026-11-13 against a preview of
+the island campus: two shots were byte equal.
 
 - It needs a running app (`pnpm dev` or a preview) and the repo's Playwright in
   `apps/web/node_modules`; set `LLS_WEB_DIR` to another `apps/web` that has it.
   It installs nothing.
-- It shows the first camera frame only. To see a zoomed or opened building,
-  write a one off Playwright script that clicks the building, as
-  `e2e/campus.spec.ts` does.
+- It shows the first camera frame only, which is the far zoom level. For
+  the mid and near levels, or an opened building, write a one off
+  Playwright script that zooms with the wheel or clicks the building, as
+  `e2e/campus.spec.ts` does. Compare all three levels with the approved
+  stills in `backlog/docs/specs/doc-5/` (`direction-A4-far.png`,
+  `direction-A4-mid.png`, `direction-A4-near.png`).
 - Its own test: `bash .claude/skills/lls-iso-canvas/shot.test.sh` (set
   `LLS_SHOT_PREVIEW` to a running URL to include the real shot and byte equality
   checks).

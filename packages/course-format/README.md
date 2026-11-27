@@ -13,7 +13,7 @@ course folder can keep its plan and story guide beside the package.
 
 ```text
 <campus>/
-  campus.json                     schools, their tile place, course order
+  campus.json                     schools, their lattice slot, course order
   <course>/                       folder name is the course slug
     course.json                   prerequisites, seasons and episodes in order, sources
     roadmap.json                  optional: every season of the plan, its stops to come
@@ -43,7 +43,7 @@ Each schema lives in `schemas/` under the same name as the file it checks;
 
 | File | Purpose |
 | --- | --- |
-| `campus.json` | Every school: slug, title, its optional `place` on the campus grid, and its course slugs in the order the school shows them. Carries `formatVersion`. |
+| `campus.json` | Every school: slug, title, its `slot` on the campus lattice, and its course slugs in the order the school shows them. Carries `formatVersion`. |
 | `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), seasons in order, and each season's episodes in order. Each episode has its story `title`, its `lesson` (the maths lesson name in plain words, at most 60 characters), and its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
 | `ticket.json` | The episode's verified facts. Each has a stable id, the statement, and the ids of the sources that back it. Every other episode file cites facts by these ids. |
 | `lecture.json` | The episode page: a one line summary; the story as scenes and the notes, each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; and a practice check. |
@@ -154,20 +154,24 @@ readouts follow:
 axis labels and the vector labels follow the prose rule: printable
 ASCII, no dash glyph, no double hyphen, no hyphen joining two words.
 
-## Campus grid
+## Campus slots
 
-A school's `place` is a block of tiles on the campus grid:
-`{ column, row, columns, rows }`. `column` and `row` are integers giving the
-top left tile (`column` grows rightwards, `row` downwards, and either may be
-negative); `columns` and `rows` are the footprint in tiles, whole numbers of
-1 or more. The grid has no unit in pixels or SVG; the app decides how big a
-tile is drawn. Two schools may not share a tile (rule `place-overlap`);
-blocks that only touch along an edge are fine.
+The campus is a lattice of island slots (spec doc-5, "Lattice and
+slots"). A school's `slot` is its place on that lattice: `{ i, j }`,
+two whole numbers, either of which may be negative. The lattice has no unit
+in pixels or SVG; the app decides how far apart two slots are drawn.
 
-Places are optional, all or nothing: either every school has a `place` or
-none does. A client that ignores places lays the campus out itself, schools
-in `campus.json` order. Courses inside a school are always laid out by the
-app, in the school's `courses` order.
+Every school has a `slot` (rule `campus-slot`). The schema leaves the
+key optional, so that this rule, and not the schema, reports a school
+without one: a schema failure stops the campus rules from running, and
+a key the schema required would only ever be reported as `schema`. Two
+schools may not share
+one (rule `slot-duplicate`). Two slots are reserved for islands that are
+not schools, and no school may take them (rule `slot-reserved`): `0, 0`,
+the hub, and `1, 0`, the sports island.
+
+The app draws each school on the island at its slot. Courses inside a
+school are always laid out by the app, in the school's `courses` order.
 
 ## Prerequisites
 
@@ -207,7 +211,8 @@ Each error names its rule.
 10. `unlisted-course`: that school lists the course.
 11. `school-mismatch`: no other school lists it instead.
 12. `folder-slug`: in a campus folder, a course folder's name is its slug.
-13. `campus-place`: every school has a `place`, or none does.
+13. `campus-slot`: every school has a `slot`. The schema does not require
+    the key; this rule does. Reported on the school.
 14. `unknown-needs`: every `needs` link names a course and an episode in it.
     A single course package checks only links into itself.
 15. `answer-range`: a `multiple-choice` or `spot-the-mistake` answer points
@@ -217,8 +222,8 @@ Each error names its rule.
     slug cannot leave files the app never loads.
 17. `missing-test`: every season in `course.json` has its
     `seasons/<season>/test.json`, and the course has its final `test.json`.
-18. `place-overlap`: no two schools' tile places share a tile. Reported on
-    the later school's `place`.
+18. `slot-duplicate`: no two schools share a slot. Reported on the later
+    school's `slot`.
 19. `unknown-prerequisite`: every prerequisite names a course of the campus.
     A single course package cannot see the campus and skips this check.
 20. `self-prerequisite`: no course lists itself as a prerequisite.
@@ -262,6 +267,8 @@ Each error names its rule.
     every stop still to come, so a stop has one number, such as 1.3, on the
     map and in `course.json`. Seasons past the last one in `course.json`
     hold only stops still to come.
+29. `slot-reserved`: no school's `slot` is `0, 0` (the hub) or `1, 0` (the
+    sports island). Reported on the school's `slot`.
 
 Parse failures are reported under `json` and schema failures under `schema`.
 

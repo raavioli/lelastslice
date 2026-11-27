@@ -4,11 +4,11 @@ export type Season = { slug: string; title: string; episodes: Episode[] }
 // prerequisites: slugs of the courses a learner should take first. Course
 // slugs are unique across the whole catalogue.
 export type Course = { slug: string; title: string; seasons: Season[]; prerequisites?: string[] }
-// place: the school's tile block from campus.json, served when the campus
-// gives one. The campus layout does not use it yet: it places districts
-// around the plaza by school order (see layout.test.ts, "ignores place").
-export type Place = { column: number; row: number; columns: number; rows: number }
-export type School = { slug: string; title: string; place?: Place; courses: Course[] }
+// slot: the school's slot on the campus lattice from campus.json (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md,
+// "Lattice and slots"). The server serves it when the school has one; campus.json
+// always gives one, so it is absent only before the first import after the slots migration.
+export type Slot = { i: number; j: number }
+export type School = { slug: string; title: string; slot?: Slot; courses: Course[] }
 export type Catalogue = { schools: School[] }
 
 // GET /api/catalogue; rejects on a network error or a non 200 answer.

@@ -25,6 +25,19 @@
   --dough-tint: #f4e2bd;
   --tape: rgb(232 192 125 / 0.75);
 
+  /* The island campus (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Piece catalogue") */
+  --sea: #a3d2da;
+  --sea-deep: #92c7d1;
+  --lawn: #c5deb1;
+  --lawn-dark: #aed29f;
+  --leaf: #5fa069;
+  --glass: #bfe3ea;
+  /* The A4 look: the roof reds and the brick, as measured on the stills (the same spec, "The A4 look") */
+  --roof: #c4472f;
+  --roof-side: #ac432e;
+  --roof-shade: #963f2e;
+  --brick: #d1715d;
+
   /* Fonts */
   --font-body: 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;
   --font-display: 'Gochi Hand', 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;

@@ -153,7 +153,7 @@ fn smtp_is_off_without_a_host_and_needs_a_sender_with_one() {
 fn courses_dir(root: &std::path::Path, slugs: &[&str]) {
     std::fs::write(
         root.join("campus.json"),
-        serde_json::json!({"formatVersion": 1, "schools": [{"slug": "s", "title": "S", "courses": slugs}]})
+        serde_json::json!({"formatVersion": 1, "schools": [{"slug": "s", "title": "S", "slot": {"i": -1, "j": 0}, "courses": slugs}]})
             .to_string(),
     )
     .unwrap();
