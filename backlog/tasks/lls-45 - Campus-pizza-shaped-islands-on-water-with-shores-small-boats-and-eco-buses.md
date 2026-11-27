@@ -1,11 +1,11 @@
 ---
 id: LLS-45
 title: 'Campus: pizza shaped islands on water, with shores, small boats and eco buses'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
-created_date: '2026-11-12 11:55'
-updated_date: '2026-11-15 10:17'
+created_date: '2026-11-12T11:55:00Z'
+updated_date: '2026-11-27T14:38:23Z'
 labels:
   - ui
   - campus

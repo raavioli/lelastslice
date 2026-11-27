@@ -1,9 +1,10 @@
 ---
 id: LLS-55
 title: Pin Rust in one rust-toolchain.toml and check CI and the Dockerfile agree
-status: In Progress
+status: Done
 assignee: []
-created_date: '2026-11-27 03:41'
+created_date: '2026-11-27T03:41:00Z'
+updated_date: '2026-11-27T14:38:25Z'
 labels:
   - tooling
 dependencies: []

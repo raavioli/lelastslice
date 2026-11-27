@@ -1,10 +1,11 @@
 ---
 id: LLS-48
 title: Board check tests depend on live ticket state
-status: In Progress
+status: Done
 assignee:
   - '@claude'
-created_date: '2026-11-15 08:13'
+created_date: '2026-11-15T08:13:00Z'
+updated_date: '2026-11-27T14:38:24Z'
 labels:
   - tooling
 dependencies: []
