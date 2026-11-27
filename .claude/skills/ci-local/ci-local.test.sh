@@ -192,7 +192,7 @@ make_stubs() {  # <db up 0|1> <mail up 0|1> <backlog version> <markdownlint-cli2
   printf '#!/bin/sh\necho "markdownlint-cli2 v%s (markdownlint v0.42.0)"\n' "$4" >"$stubs/markdownlint-cli2"
   chmod +x "$stubs/nc" "$stubs/backlog" "$stubs/markdownlint-cli2"
 }
-ready() { make_stubs 0 0 1.50.1 0.24.0; }
+ready() { make_stubs 0 0 1.57.4 0.24.0; }
 new_repo() {  # <dir>: a scratch repo holding this branch's hooks
   git init -q "$1"
   mkdir -p "$1/.githooks"
@@ -258,11 +258,25 @@ verdict "steps run in the runner's own repo, called from elsewhere" 0 "test \"\$
 P="$scratch/preflight-repo"; new_repo "$P"
 place_runner "$P" on true
 make_stubs 0 0 9.9.9 0.24.0
-expect_out "a wrong backlog.md version stops the run" "backlog.md is 9.9.9 here; CI pins 1.50.1." "$P"
+expect_out "a wrong backlog.md version stops the run" "backlog.md is 9.9.9 here; CI pins 1.57.4." "$P"
 expect_out "a wrong backlog.md version exits 2" "exit=2" "$P"
-make_stubs 0 0 1.50.1 9.9.9
+make_stubs 0 0 1.57.4 9.9.9
 expect_out "a wrong markdownlint-cli2 version stops the run" "markdownlint-cli2 is 9.9.9 here; CI pins 0.24.0." "$P"
-make_stubs 0 1 1.50.1 0.24.0
+# The Rust toolchain rust-toolchain.toml pins must be installed (rustup toolchain list,
+# here a stand-in named by CI_LOCAL_RUSTUP); a repo with no such file is not asked.
+make_stubs 0 0 1.57.4 0.24.0
+printf '#!/bin/sh\nprintf "%%s\\n" "stable-aarch64-apple-darwin (default)" "$STUB_TOOLCHAINS"\n' >"$stubs/rustup"
+chmod +x "$stubs/rustup"
+printf '[toolchain]\nchannel = "1.99.1"\n' >"$P/rust-toolchain.toml"
+expect_out "a pinned Rust toolchain that is not installed stops the run" "Rust toolchain 1.99.1 pinned in rust-toolchain.toml is not installed" "$P" CI_LOCAL_RUSTUP="$stubs/rustup" STUB_TOOLCHAINS=1.98.0-aarch64-apple-darwin
+expect_out "a missing Rust toolchain exits 2" "exit=2" "$P" CI_LOCAL_RUSTUP="$stubs/rustup" STUB_TOOLCHAINS=1.98.0-aarch64-apple-darwin
+expect_out "the hint installs the pinned toolchain" "rustup toolchain install 1.99.1" "$P" CI_LOCAL_RUSTUP="$stubs/rustup" STUB_TOOLCHAINS=1.98.0-aarch64-apple-darwin
+expect_no "an installed pinned Rust toolchain is accepted" "is not installed" "$P" CI_LOCAL_RUSTUP="$stubs/rustup" STUB_TOOLCHAINS="1.99.1-aarch64-apple-darwin (active)"
+expect_no "a toolchain named with its host triple is accepted" "is not installed" "$P" CI_LOCAL_RUSTUP="$stubs/rustup" STUB_TOOLCHAINS=1.99.1-aarch64-apple-darwin
+expect_out "1.99.10 does not satisfy a 1.99.1 pin" "is not installed" "$P" CI_LOCAL_RUSTUP="$stubs/rustup" STUB_TOOLCHAINS=1.99.10-aarch64-apple-darwin
+expect_out "a rustup that cannot run stops the run" "rustup toolchain list failed" "$P" CI_LOCAL_RUSTUP="$stubs/no-such-rustup"
+rm "$P/rust-toolchain.toml"
+make_stubs 0 1 1.57.4 0.24.0
 expect_out "the database up and Mailpit down stops the run" "is not running" "$P"
 expect_out "the database up and Mailpit down exits 2" "exit=2" "$P"
 expect_out "the hint starts the Colima profile" "colima start --profile testdb" "$P"
@@ -327,7 +341,7 @@ if [[ "$out" == *"no published port found"* ]]; then echo "ok    control: a hint
 hint=$(run_copy "$P")
 out=$(hint_findings "$hint")
 if [ -z "$out" ]; then echo "ok    the hint publishes only on 127.0.0.1 and joins no host network ($(printf '%s\n' "$hint" | grep -oE -- '-p [^ ]+' | wc -l | tr -d ' ') -p arguments)"; else echo "FAIL  the hint is open: $out"; fails=$((fails + 1)); fi
-make_stubs 1 0 1.50.1 0.24.0
+make_stubs 1 0 1.57.4 0.24.0
 expect_out "the database down and Mailpit up exits 2" "exit=2" "$P"
 ready
 expect_out "with tools and services ready, the steps run" "exit=0" "$P"

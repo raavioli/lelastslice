@@ -1,0 +1,7 @@
+# The one Rust pin (LLS-55). .github/workflows/ci.yml's toolchain step and the
+# rust image in deploy/server.Dockerfile name the same version; the check
+# .github/scripts/rust-pin-check.sh fails when they differ. To move it, change
+# all three together.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]

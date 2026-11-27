@@ -28,6 +28,7 @@ groups_of() {
     backlog/*) echo board md ;;
     docs/*) echo md ;;
     .claude/* | .githooks/* | .gitignore | .markdownlint.jsonc) echo tooling md ;;
+    .github/scripts/only-check*) echo web tooling md ;;
     # rule-control.mjs, the rule line lint itself, lives here
     .github/scripts/*) echo board tooling rules md ;;
     # the course format suite checks every SVG of the kit

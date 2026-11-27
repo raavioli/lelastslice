@@ -108,6 +108,9 @@ fresh model given only the lectures cannot answer it.
 - Browser suite: Playwright runs the built app, and scans every address
   with axe; a serious or critical accessibility violation fails it
   (`backlog/docs/specs/doc-6 - LLS-27-Accessibility-checks.md`).
+- A focused test (`test.only`, `it.only`) fails every runner, locally as in CI:
+  both Playwright configs set `forbidOnly` and vitest sets `allowOnly: false`
+  (LLS-54).
 
 ## Canvas and editor: open decision
 
@@ -268,6 +271,10 @@ Spec: [specs/knowledge-graph.md](specs/knowledge-graph.md). Tables in
   because everything is already an image, that is a deploy change.
 - Apps: CI builds the Tauri bundles for each platform; app store
   submission comes later.
+- Rust is pinned in one file, `rust-toolchain.toml`, to an exact version. CI's
+  toolchain step and the rust image of `deploy/server.Dockerfile` name the
+  same version, and `.github/scripts/rust-pin-check.sh` fails when the three
+  disagree (LLS-55).
 
 ## Licences
 

@@ -25,6 +25,8 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   globalTeardown: './e2e/global-teardown.ts',
   fullyParallel: false,
+  // A focused test (test.only) fails the run everywhere, not only under CI (LLS-54).
+  forbidOnly: true,
   workers: 1,
   // CI also writes the HTML report (playwright-report/) that the e2e job uploads on failure.
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

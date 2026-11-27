@@ -6,6 +6,8 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: 'e2e-stack',
   fullyParallel: false,
+  // A focused test (test.only) fails the run everywhere, not only under CI (LLS-54).
+  forbidOnly: true,
   workers: 1,
   reporter: 'list',
   timeout: 60_000,

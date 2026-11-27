@@ -8,7 +8,7 @@ created_date: '2026-11-10 05:08'
 ## What this board is
 
 The Le Last Slice board holds every ticket for this repo, and only this repo.
-It is a Backlog.md 1.50.1 board in `backlog/`, with ticket ids `LLS-n`.
+It is a Backlog.md 1.57.4 board in `backlog/`, with ticket ids `LLS-n`.
 The isogridz wiki board is for wiki work only (founder ruling 2026-11-07,
 wiki commit 808cbe0e, which removed this repo's TASK-289 from it).
 
@@ -65,16 +65,16 @@ this repo's own, in `backlog/config.yml`.
    `backlog decision create` record in `backlog/decisions/`, status
    `proposed`, never a chat question that ends with the session. When the
    founder chooses, Claude writes the choice into its Decision section and
-   sets its `status` to `accepted`, on a `board/` branch; Backlog.md 1.50.1
-   has no command that edits a decision, so that one field is edited by
-   hand. A code
+   sets its `status` to `accepted`, on a `board/` branch, with
+   `backlog decision edit <id> -s accepted` (Backlog.md 1.54 added it). A code
    ticket that waits on one names its decision id in its
    notes.
 9. **Ideas start as drafts.** An idea nobody has accepted yet is a
    `backlog draft create`; it is promoted to a ticket when the founder
    accepts it.
 10. **Done tickets are swept.** `backlog cleanup` moves Done tickets to
-    `backlog/completed/`, as its own board pull request.
+    `backlog/archive/tasks/` (Backlog.md 1.54 replaced `backlog/completed/`; old
+    files there stay readable), as its own board pull request.
 11. **The CLI stays off git.** `auto_commit` and `bypass_git_hooks` stay
     false, and no MCP integration is wired.
 12. **Reviews and process are not tickets.** Review is the last step of
@@ -84,8 +84,10 @@ this repo's own, in `backlog/config.yml`.
 
 ## What enforces these today
 
-**The board check.** The `board` job in `.github/workflows/ci.yml` runs on
-every pull request and every push to `main` (founder request 2026-11-10).
+**The board check.** The `board` job in `.github/workflows/ci.yml` runs
+only when a person starts the workflow by hand: `workflow_dispatch` is the
+only trigger in `ci.yml` (LLS-18.1). The founder's request of 2026-11-10 was
+every pull request and every push to `main`; that is not what runs today.
 GitHub CI is switched off from 2026-11-10 until LLS-17's self hosted runner
 works; meanwhile the same check runs locally before each merge (rule 3).
 It runs `.github/scripts/board-check.mjs`, which fails when:

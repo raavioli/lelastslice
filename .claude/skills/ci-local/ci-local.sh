@@ -11,6 +11,7 @@
 # steps; a skipped step is printed with its reason. A path it does not know,
 # or a base it cannot find, runs everything. The merge train full run is the
 # backstop. Test: ci-scope.test.sh.
+# The preflight also needs the Rust toolchain of rust-toolchain.toml installed.
 # Test: bash .claude/skills/ci-local/ci-local.test.sh fails when STEPS
 # differ from ci.yml's run steps or their order, when a CI env name is not
 # in ENV, or when ci.yml uses a setting this runner cannot mirror. It does
@@ -30,6 +31,8 @@ STEPS=(
   "pnpm --filter @lelastslice/course-format typecheck"
   "pnpm --filter @lelastslice/course-format validate examples/minimal"
   "node packages/course-format/src/cli.ts validate courses"
+  "bash .github/scripts/only-check.test.sh"
+  "bash .github/scripts/only-check.sh"
   "pnpm --filter @lelastslice/web test:e2e"
   "bash .github/scripts/board-check.test.sh"
   "node .github/scripts/board-check.mjs"
@@ -37,6 +40,8 @@ STEPS=(
   "bash .github/scripts/board-scope.sh"
   "bash .github/scripts/pin-check.test.sh"
   "bash .github/scripts/pin-check.sh"
+  "bash .github/scripts/rust-pin-check.test.sh"
+  "bash .github/scripts/rust-pin-check.sh"
   "bash .githooks/hooks.test.sh"
   "bash .githooks/pre-commit.test.sh"
   "bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh"
@@ -61,7 +66,7 @@ STEPS=(
 # step|reason
 SKIPPED=(
   "pnpm --filter @lelastslice/web exec playwright install --with-deps chromium|installs system packages as root; the local Chromium is installed once by hand"
-  "npm install --global backlog.md@1.50.1 markdownlint-cli2@0.24.0|installed on this machine; the pinned versions are checked before the run"
+  "npm install --global backlog.md@1.57.4 markdownlint-cli2@0.24.0|installed on this machine; the pinned versions are checked before the run"
   "npm install --global markdownlint-cli2@0.24.0|installed on this machine; the pinned version is checked before the run"
 )
 
@@ -82,10 +87,10 @@ step_group() {
   case $1 in
     cargo* | "bash deploy/preview.test.sh") echo server ;;
     *test:e2e*) echo e2e ;;
-    pnpm* | "node packages/course-format/"*) echo web ;;
+    pnpm* | "node packages/course-format/"* | "bash .github/scripts/only-check"*) echo web ;;
     "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
-    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
+    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
     # the lint reads every rule line under apps, packages and server, so it runs when they change
     "node .github/scripts/rule-control.mjs lint") echo rules ;; # // rule: rule-lint-step-in-rules-group
     *markdownlint-cli2*) echo md ;;
@@ -166,6 +171,23 @@ preflight() {
   git config --get core.hooksPath >/dev/null && stale=yes
   if [ "$stale" = yes ]; then
     echo "ci-local: the git hooks that guard main are not armed, or are stale; run: bash $main_checkout/.githooks/arm.sh"
+  fi
+
+  # The Rust toolchain rust-toolchain.toml pins must be installed, or cargo
+  # would try to download it mid run. CI_LOCAL_RUSTUP names the rustup to ask
+  # (the test's stand-in); a repo with no such file is not asked.
+  if [ -f "$root/rust-toolchain.toml" ]; then
+    rust_pin=$(sed -n 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$root/rust-toolchain.toml" | head -n1)
+    if [ -n "$rust_pin" ]; then
+      if ! rust_have=$("${CI_LOCAL_RUSTUP:-rustup}" toolchain list 2>&1); then
+        echo "ci-local: rustup toolchain list failed; install rustup (it pins Rust in rust-toolchain.toml): $rust_have" >&2
+        exit 2
+      fi
+      if ! printf '%s\n' "$rust_have" | grep -qE "^${rust_pin//./\\.}(-| |\$)"; then
+        echo "ci-local: the Rust toolchain $rust_pin pinned in rust-toolchain.toml is not installed; run: rustup toolchain install $rust_pin --profile minimal -c rustfmt -c clippy" >&2
+        exit 2
+      fi
+    fi
   fi
 
   # The pinned tool versions in the skipped installs must match this machine.

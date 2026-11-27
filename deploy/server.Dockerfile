@@ -1,6 +1,6 @@
 # Build context: repo root. Migrations are Rust code (sea-orm-migration) and
 # queries are built at run time by SeaORM, so no database is needed to build.
-FROM rust:1.99-slim-trixie AS build
+FROM rust:1.99.1-slim-trixie AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY server ./server
