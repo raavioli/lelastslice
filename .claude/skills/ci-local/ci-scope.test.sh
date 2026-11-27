@@ -36,6 +36,7 @@ expect "a golden fixture runs server and web" "server web e2e md" server/tests/f
 expect "a deploy change runs server, tooling and Markdown" "server tooling md" deploy/preview.sh
 expect "a git hook change runs the tooling steps only" "tooling md" .githooks/pre-commit
 expect "a board check script runs board and tooling" "board tooling md" .github/scripts/board-check.mjs
+expect "the vitest only check runs web, tooling and md" "web tooling md" .github/scripts/only-check.sh
 expect "a brand kit SVG runs web, the course format suite reads it" "web md" brand/illustrations/kit/basil.svg
 expect "other brand files run only the Markdown lint" "md" brand/README.md
 expect "a workflow change runs everything" "$all" .github/workflows/ci.yml

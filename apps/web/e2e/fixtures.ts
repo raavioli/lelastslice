@@ -33,7 +33,7 @@ export const realEpisode = (course: string, episode: string) => composeEpisode(c
 /** The real catalogue, as the server composes it from the courses folder. */
 export const realCatalogue = () => composeCatalogue(courseFiles())
 
-// The repository's board, where the open tickets live; a ticket swept to backlog/completed is not here.
+// The repository's board, where the open tickets live; a ticket swept to backlog/archive/tasks (Backlog.md 1.54; older sweeps sit in backlog/completed) is not here.
 const TASKS = fileURLToPath(new URL('../../../backlog/tasks/', import.meta.url))
 /** What the board holds for a ticket such as LLS-45: its file, or null when backlog/tasks has none. */
 export function ticketFile(ticket: string): string | null {

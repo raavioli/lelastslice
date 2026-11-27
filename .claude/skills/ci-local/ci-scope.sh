@@ -27,6 +27,7 @@ groups_of() {
     backlog/*) echo board md ;;
     docs/*) echo md ;;
     .claude/* | .githooks/* | .gitignore | .markdownlint.jsonc) echo tooling md ;;
+    .github/scripts/only-check*) echo web tooling md ;;
     .github/scripts/*) echo board tooling md ;;
     # the course format suite checks every SVG of the kit
     brand/illustrations/kit/*) echo web md ;;

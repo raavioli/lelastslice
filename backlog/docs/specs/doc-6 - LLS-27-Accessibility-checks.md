@@ -190,7 +190,7 @@ rewrites that element. It lives in the `ALLOWED` table of
    `apps/web/src/windows`, and only while a ticket that rewrites the
    element is open and records the fault. A test reads the ticket each
    line names from `backlog/tasks` and fails, naming the ticket, when
-   it is not there (a Done ticket swept to `backlog/completed` is not),
+   it is not there (a Done ticket swept to `backlog/archive/tasks`, or to `backlog/completed` before Backlog.md 1.54, is not),
    when its status is Done, or when its text does not hold the id of
    the axe rule. So a ticket cannot close, or drop the fault from its
    scope, while its lines stay.

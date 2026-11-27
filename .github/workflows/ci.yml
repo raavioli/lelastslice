@@ -36,8 +36,10 @@ jobs:
       MAILPIT_API: http://localhost:8025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # commit "toolchain: stable" of its stable branch; the toolchain input below overrides that default
         with:
+          # The same version as rust-toolchain.toml and deploy/server.Dockerfile (rust-pin-check.sh).
+          toolchain: 1.99.1
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo fmt --check
@@ -67,6 +69,9 @@ jobs:
       - run: pnpm --filter @lelastslice/course-format typecheck
       - run: pnpm --filter @lelastslice/course-format validate examples/minimal
       - run: node packages/course-format/src/cli.ts validate courses
+      # Every vitest runner refuses a focused test (it.only), CI or not (LLS-54).
+      - run: bash .github/scripts/only-check.test.sh
+      - run: bash .github/scripts/only-check.sh
 
   e2e:
     runs-on: [self-hosted, linux, arm64]
@@ -102,7 +107,7 @@ jobs:
         with:
           node-version: 26
       # The versions the board was built and its check tested with.
-      - run: npm install --global backlog.md@1.50.1 markdownlint-cli2@0.24.0
+      - run: npm install --global backlog.md@1.57.4 markdownlint-cli2@0.24.0
       - run: bash .github/scripts/board-check.test.sh
       - run: node .github/scripts/board-check.mjs
       # A board/ branch may change only backlog/ (doc-1 rule 3, LLS-7).
@@ -123,6 +128,8 @@ jobs:
       - run: npm install --global markdownlint-cli2@0.24.0
       - run: bash .github/scripts/pin-check.test.sh
       - run: bash .github/scripts/pin-check.sh
+      - run: bash .github/scripts/rust-pin-check.test.sh
+      - run: bash .github/scripts/rust-pin-check.sh
       - run: bash .githooks/hooks.test.sh
       - run: bash .githooks/pre-commit.test.sh
       - run: bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh

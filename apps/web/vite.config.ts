@@ -13,6 +13,8 @@ export default defineConfig({
     },
   },
   test: {
+    // A focused test (it.only) fails the run everywhere, not only under CI (LLS-54).
+    allowOnly: false,
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
     // Let the token tests read tokens.css and iso.css as text (?raw); other CSS stays stubbed.
