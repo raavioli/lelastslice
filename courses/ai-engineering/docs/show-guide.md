@@ -1,5 +1,12 @@
 # Show guide
 
+Related pages: [Catalog](outline.md), [Curriculum design](curriculum-design.md),
+[Coverage map](coverage.md), [MATH 101 design](math-101.md),
+[Product](product.md), [First structure review](structure-review.md), [Essential
+Maths outline](../../essential-maths/docs/outline.md), [Story
+bible](../../essential-maths/docs/story-bible.md),
+[decision-18](../../../backlog/decisions/decision-18%20-%20The-AI-Engineering-course-is-designed-again-from-scratch-with-maths-in-both-courses.md).
+
 The founder's guide to the show (2026-10-31): the story reference every
 episode is drafted from. The text is the founder's, cleaned to plain ASCII.
 Factual fixes are listed at the end and win over the text above them.
