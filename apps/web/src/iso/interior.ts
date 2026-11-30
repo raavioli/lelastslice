@@ -1,4 +1,4 @@
-import type { Course } from '../catalogue'
+import { hasEpisodes, testSeason, type Course } from '../catalogue'
 import { DESK_FOLDERS, type FolderBookmark } from '../notesStore'
 import type { Roadmap, RoadmapStop } from '../roadmap'
 import type { Box3 } from './iso'
@@ -185,8 +185,10 @@ export type DeskFolder = Pick<FolderBookmark, 'episode' | 'part'>
 /**
  * The clickable things that change: the learner's bookmarked folders on the
  * desk (the first eight, in the order they were made; one whose episode the
- * course does not list is skipped), and on the teacher's desk the selected
- * season's test and the course's final exam.
+ * course does not list is skipped), and on the teacher's desk only what
+ * exists: the test of season `season`, or of the last published season when
+ * that one is not published (testSeason), and the course's final exam. A
+ * course with no published episode has neither.
  */
 export function classroomProps(courseId: string, course: Course, season: number, done: Set<string>, folders: DeskFolder[]): Prop[] {
   const out: Prop[] = []
@@ -219,9 +221,10 @@ export function classroomProps(courseId: string, course: Course, season: number,
     })
   })
 
-  // The teacher's desk: the season test and the course's final exam.
-  const s = course.seasons[season]
+  // The teacher's desk: the season test and the course's final exam. Only what exists is drawn: a season
+  // with no episode has no test, and a course with none has no final exam (docs/specs/classroom.md, "A planned course").
+  const s = course.seasons[testSeason(course, season)]
   if (s) out.push({ id: `${courseId}/teacher/test/${s.slug}`, area: 'teacher', kind: 'seasontest', title: 'Season test', name: `Season test: ${s.title}, ${course.title}`, done: false, box: SEASON_TEST })
-  out.push({ id: `${courseId}/teacher/final`, area: 'teacher', kind: 'final', title: 'Final exam', name: `Final exam: ${course.title}`, done: false, box: FINAL_EXAM })
+  if (hasEpisodes(course)) out.push({ id: `${courseId}/teacher/final`, area: 'teacher', kind: 'final', title: 'Final exam', name: `Final exam: ${course.title}`, done: false, box: FINAL_EXAM }) // rule: final-exam-needs-an-episode
   return out
 }

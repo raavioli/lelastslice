@@ -680,7 +680,6 @@ const constraintCases: ConstraintCase[] = [
   { name: 'a prerequisite that is not a slug', file: `${COURSE}/course.json`, edit: (d) => (d.prerequisites = ['Not A Slug']), pointer: '/prerequisites/0', message: 'must match pattern' },
   { name: 'a campus with no schools', file: 'campus.json', edit: (d) => (d.schools = []), pointer: '/schools', message: 'must NOT have fewer than 1 items' },
   { name: 'a course with no seasons', file: `${COURSE}/course.json`, edit: (d) => (d.seasons = []), pointer: '/seasons', message: 'must NOT have fewer than 1 items' },
-  { name: 'a season with no episodes', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes = []), pointer: '/seasons/0/episodes', message: 'must NOT have fewer than 1 items' },
   { name: 'an episode with no sources', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes[0].sources = []), pointer: '/seasons/0/episodes/0/sources', message: 'must NOT have fewer than 1 items' },
   { name: 'an empty lesson name', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes[0].lesson = ''), pointer: '/seasons/0/episodes/0/lesson', message: 'must NOT have fewer than 1 characters' },
   { name: 'a lesson name over 60 characters', file: `${COURSE}/course.json`, edit: (d) => (d.seasons[0].episodes[0].lesson = 'x'.repeat(61)), pointer: '/seasons/0/episodes/0/lesson', message: 'must NOT have more than 60 characters' },
