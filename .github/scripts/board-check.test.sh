@@ -29,7 +29,8 @@
 # label passes. The fixture cases that pass are of four kinds: an open epic
 # needs no area label (once per open status), a Done ticket is exempt from the
 # label rules, each area label is accepted, and a long line is allowed as on
-# the real board.
+# the real board. The content label also has its own pinned case, not read
+# from AREAS, so removing it from the repo board-check.mjs fails (LLS-60).
 #
 # --controls is the negative control per edit: for each case it skips the
 # edit number k in turn (every k), and asserts the guard right after that edit
@@ -383,8 +384,8 @@ cases() {
   absent LLS-98 "$dir"
   expect "a missing parent fails" fail "LLS-9001 has parent LLS-98" "$dir" "" "has no area label"
 
-  # The board holds code tickets only (doc-1): an open non epic ticket needs an
-  # area label, and no open ticket carries founder, decision or review.
+  # doc-1 board rules: an open non epic ticket needs an area label, and no
+  # open ticket carries founder, decision or review.
   for status in "${open_statuses[@]}"; do
     dir=$(scratch)
     fixture "$dir" "$status"
@@ -400,7 +401,7 @@ cases() {
       dir=$(scratch)
       fixture "$dir" "$status"
       pin_list "$f" labels server "$label"
-      expect "a $status ticket labelled $label fails" fail "LLS-9001 carries the $label label" "$dir"
+      expect "a $status ticket labelled $label fails" fail "LLS-9001 carries the $label label, which marks work that is not a ticket (doc-1)" "$dir"
     done
 
     dir=$(scratch)
@@ -416,6 +417,13 @@ cases() {
     pin_list "$f" labels "$area"
     expect "an open feature labelled $area passes" pass "$passed" "$dir"
   done
+
+  # Pinned, not read from AREAS: the content label is a founder ruling
+  # (2026-11-25, LLS-60), so dropping it from board-check.mjs must fail here.
+  dir=$(scratch)
+  fixture "$dir"
+  pin_list "$f" labels content
+  expect "an open content ticket labelled content alone passes" pass "$passed" "$dir"
 
   dir=$(scratch)
   fixture "$dir" Done

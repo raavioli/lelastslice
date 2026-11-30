@@ -4,6 +4,7 @@ title: Board check rules that no test covers yet
 status: To Do
 assignee: []
 created_date: '2026-11-27T14:39:20Z'
+updated_date: '2026-11-27T18:04:24Z'
 labels:
   - tooling
 dependencies: []
@@ -15,7 +16,7 @@ ordinal: 72000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Listed in LLS-48's notes as out of scope there: rules in .github/scripts/board-check.mjs with no case that fails when the rule is removed or narrowed. Ids under backlog/archive/tasks and backlog/completed counting as on the board; dependency and parent checks applying to Done tickets; the founder, decision and review label ban applying to epics; the scope of the markdownlint run; the check that config lists statuses.
+Listed in LLS-48's notes as out of scope there: rules in .github/scripts/board-check.mjs with no case that fails when the rule is removed or narrowed. Ids under backlog/archive/tasks and backlog/completed counting as on the board; dependency and parent checks applying to Done tickets; the founder, decision and review label ban applying to epics; the scope of the markdownlint run; the check that config lists statuses. Added 2026-11-27 from the Cursor review of LLS-60: ids under backlog/drafts not counting as on the board, so a dependency or parent that names a draft fails (the CLI writes both: task create --dep on a draft id, and task demote of a parent).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
