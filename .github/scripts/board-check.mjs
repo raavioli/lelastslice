@@ -3,21 +3,23 @@
 // Usage: node .github/scripts/board-check.mjs [repo root]
 //
 // Fails when any board file breaks markdownlint, when backlog doctor finds a
-// duplicate id, when a ticket has a status the config does not list, or when
-// a dependency or parent names a ticket that is not on the board. The last two
-// are checked here because the backlog CLI and its doctor accept both
-// (measured 2026-11-10 with Backlog.md 1.50.1; the check and its test pass
-// unchanged with 1.57.4, measured 2026-11-27, LLS-56).
+// problem (such as a duplicate id), when a ticket has a status the config
+// does not list, when a dependency or parent names a ticket that is not on
+// the board, when an open ticket that is not an epic has no area label, or
+// when an open ticket carries the founder, decision or review label.
+// Backlog.md 1.57.4 refuses some unknown statuses, dependencies and parents
+// when the CLI writes a ticket, but not on every route, and its task list
+// and doctor accept a file that has them; nothing in the CLI checks labels
+// (measured 2026-11-27, LLS-60).
 //
-// The board holds code tickets only (doc-1): an open ticket that is not an
-// epic needs one of the area labels, and no open ticket may carry the
-// founder, decision or review label.
+// The board holds code tickets and course content tickets (doc-1). The
+// content area is the founder ruling of 2026-11-25 (LLS-60).
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const AREAS = ["web", "server", "deploy", "packages", "tooling"];
-const NOT_CODE = ["founder", "decision", "review"];
+const AREAS = ["web", "server", "deploy", "packages", "tooling", "content"];
+const NOT_TICKETS = ["founder", "decision", "review"];
 
 const root = process.argv[2] ?? process.cwd();
 const problems = [];
@@ -93,8 +95,8 @@ for (const ticket of tickets) {
     if (ticket.type !== "epic" && !labels.some((label) => AREAS.includes(label))) {
       problems.push(`${ticket.id} has no area label, one of: ${AREAS.join(", ")}`);
     }
-    for (const label of NOT_CODE.filter((name) => labels.includes(name))) {
-      problems.push(`${ticket.id} carries the ${label} label, which is not code`);
+    for (const label of NOT_TICKETS.filter((name) => labels.includes(name))) {
+      problems.push(`${ticket.id} carries the ${label} label, which marks work that is not a ticket (doc-1)`);
     }
   }
   const parent = ticket.parentTaskId;

@@ -6,10 +6,9 @@ created_date: '2026-11-11 06:53'
 ---
 
 This replaces board ticket LLS-5.7 (whole repo review, passes 2 and 3).
-Since 2026-11-11 the board holds code tickets only (doc-1), so a review
-pass is not a ticket. A pass is run on `main`, and each finding it makes
-becomes a bug ticket under LLS-5, the way LLS-5.6 produced LLS-5.8 to
-LLS-5.15.
+Since 2026-11-11 a review pass is not a ticket (doc-1 rule 12). A pass is
+run on `main`, and each finding it makes becomes a bug ticket under
+LLS-5, the way LLS-5.6 produced LLS-5.8 to LLS-5.15.
 
 ## What pass 1 did not cover
 

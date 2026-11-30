@@ -12,13 +12,18 @@ It is a Backlog.md 1.57.4 board in `backlog/`, with ticket ids `LLS-n`.
 The isogridz wiki board is for wiki work only (founder ruling 2026-11-07,
 wiki commit 808cbe0e, which removed this repo's TASK-289 from it).
 
-It holds code tickets only (founder ruling 2026-11-11). A ticket is code
-when its work changes files that have a test, in one of five areas: `web`,
-`server`, `deploy`, `packages` or `tooling` (CI, scripts and hooks). Every
-open ticket carries at least one of those area labels; an epic that only
-groups subtasks is exempt. Founder decisions, reviews and process work are
-not tickets (rules 8 and 12), and course content lives in its course
-folder.
+It holds code tickets (founder ruling 2026-11-11) and course content
+tickets (founder ruling 2026-11-25, LLS-60). A ticket is code when its
+work changes files that have a test, in one of five areas: `web`,
+`server`, `deploy`, `packages` or `tooling` (CI, scripts and hooks). A
+course content ticket is work on a course under `courses/` and carries
+the sixth area label, `content`; the content itself still lives in its
+course folder, and so does each episode's `ticket.json` of verified
+facts, which is not a board ticket. Every open ticket carries at least one
+of those six area labels; an epic that only groups subtasks is exempt.
+Founder decisions, reviews and process work are not tickets (rules 8 and
+12), and no open ticket carries the `founder`, `decision` or `review`
+label.
 
 The design copies the isogridz wiki board: the same statuses (To Do, In
 Progress, Parked, Done), the same types, the same ticket shape and the same
@@ -93,14 +98,22 @@ works; meanwhile the same check runs locally before each merge (rule 3).
 It runs `.github/scripts/board-check.mjs`, which fails when:
 
 1. a board file breaks markdownlint;
-2. `backlog doctor` finds a duplicate id;
+2. `backlog doctor` finds a problem, such as a duplicate id;
 3. a ticket has a status `backlog/config.yml` does not list;
-4. a dependency or parent names a ticket that is not on the board.
+4. a dependency or parent names a ticket that is not on the board;
+5. an open ticket that is not an epic has none of the six area labels;
+6. an open ticket carries the `founder`, `decision` or `review` label.
 
-The CLI and its doctor accept checks 3 and 4, so the board check is the only
-thing that catches them. `.github/scripts/board-check.test.sh` proves each
-failure, and the same job runs it first. The check lives outside
-`backlog/`, so a change to it waits for the founder under rule 3.
+The backlog CLI refuses some of problems 3 and 4 when it writes a ticket,
+but not on every route, and its task list and its doctor accept a board file
+that has them; nothing in the CLI checks labels. Once one of problems 3 to 6
+is in a board file, the board check is the only thing that catches it
+(measured 2026-11-27 with Backlog.md 1.57.4, LLS-60).
+`.github/scripts/board-check.test.sh` proves each failure, and the same job
+runs it first. The `board` job also runs `.github/scripts/board-scope.sh`
+and its test, which fail when a `board/` branch changes a path outside
+`backlog/` (rule 3, LLS-7). Both checks live outside `backlog/`, so a change
+to them waits for the founder under rule 3.
 
 **The commit gate.** The git hooks `.githooks/pre-commit` and
 `.githooks/pre-merge-commit` (LLS-5.1) lint the Markdown a commit carries,
@@ -149,8 +162,7 @@ What still gets past, or is refused:
 **What is still prose.** Rules 1 to 11 themselves. CI also cannot block a
 merge: GitHub refuses branch protection on this private repo on the free
 plan (measured 2026-11-10, HTTP 403). So "green CI" in rule 3 holds only
-because Claude checks it before merging. A check that a `board/` pull
-request touches only `backlog/` is LLS-7.
+because Claude checks it before merging.
 
 ## What was left out of the isogridz design
 
