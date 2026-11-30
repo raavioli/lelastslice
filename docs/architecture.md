@@ -16,7 +16,7 @@ phones. It hosts many courses, each in its own folder under `courses/`.
 | Lecture | one episode: the story, notes, worked example, practice check |
 | Handout | the episode's cheat sheet page; prints to one page |
 | Study deck | the episode's flash cards: flip, mark known, review again |
-| Practice test | a test per season and a final per course: timed or untimed, scored, every wrong answer linked to the lecture that teaches it |
+| Practice test | a test per published season and a final once any episode is published: timed or untimed, scored, every wrong answer linked to the lecture that teaches it |
 | Classroom | the learner's own canvas for a course: notes, sketches, pinned lectures, handouts and cards |
 
 ## One repo
@@ -61,7 +61,8 @@ pass the validator in `packages/course-format`.
   unknown slugs and cycles).
 - Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
   notes, practice check), the handout, the deck, and their assets.
-- Per season and per course: a practice test bank. Every question carries
+- Per published season, and per course once any episode is published: a
+  practice test bank. Every question carries
   its answer, the episode it comes from and the ticket fact it rests on.
   Question kinds: multiple choice, a number within a tolerance, put the
   steps in order, spot the mistake, and predict the output of a short code
@@ -88,7 +89,7 @@ fresh model given only the lectures cannot answer it.
   campus, with the three as tabs (founder decision, 2026-11-05), at their
   own addresses; a full height sheet on a phone, in the Le Last Slice hand
   drawn look.
-- Practice tests: pick a season or the final, answer, see the score, then
+- Practice tests: pick a published season or the final, answer, see the score, then
   review each miss with a link to its lecture. Scores and history stay on
   the device, beside the classroom.
 - Progress and scores on the device use Dexie on IndexedDB (Dexie 4.4.7,

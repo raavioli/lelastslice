@@ -24,8 +24,8 @@ reminders follow in slices 2 and 3.
 | --- | --- | --- |
 | Lecture screen ("Roadmap") | a header, one room per season left to right, a square per stop: done is filled with a tick, started is half filled, open is empty, a stop still to come is a short bar | opens the Roadmap window |
 | Your desk | a notepad (notes), a sticky note (reminders) and up to eight bookmarked folders, four to a row, each printed with its stop number, such as "1.2" | the desk opens Notes; a folder opens its cheat sheet or flash cards in the Episode window |
-| Whiteboard | "Today's lesson", the stop number, the lesson and an "Open lesson" button; once every published stop is done, a line saying so | opens today's lecture; once all are done, the Roadmap window |
-| Teacher's desk | the season test of the season picked in the Roadmap window, and the final exam | as before |
+| Whiteboard | "Today's lesson", the stop number, the lesson and an "Open lesson" button; once every published stop is done, a line saying so; while no stop is published, "Coming soon" | opens today's lecture; once all are done, or while none is published, the Roadmap window |
+| Teacher's desk | the season test of the season picked in the Roadmap window, and the final exam; only what exists: no season test for a season with no episode, no final exam for a course with none, and then no word "tests" on the desk ("A planned course", item 4) | as before |
 | TA cubicle | unchanged | Notes with the TA panel focused |
 
 A stop is done once its lecture and its deck are, and started once any
@@ -47,24 +47,111 @@ is full, and the toggles of folders not on it are off until one is
 taken off. A stop still to come shows its title and lesson and "Coming
 soon", with nothing to open.
 The season list above it now picks only the season test on the teacher's
-desk.
+desk. It lists only the seasons that have a published episode, since a
+season with none has no test; a course with no published episode has no
+season list and no heading for it ("A planned course", item 1).
+
+## A planned course
+
+A planned course has a folder and a plan and no published episode yet
+(LLS-62; `packages/course-format`, "Planned courses"). The catalogue lists
+it in its school with its seasons, each with no episode, and its roadmap
+has every stop still to come, `episode: null`. The campus shows it like
+any other course, and nothing in it opens a lesson:
+
+1. The Roadmap window lists every season and every stop with its title,
+   its lesson and "Coming soon". No stop has a link, a mark button or a
+   "Bookmark" toggle. There is no season test to pick: the window shows
+   no "Season test on the teacher's desk" heading and no season list, so
+   "0 episodes" is never shown.
+2. The lecture screen draws one room per season and every stop as the
+   short bar of a stop still to come. Its name counts them, such as
+   "Roadmap: 5 stops, 0 done, seasons 1 2, course".
+3. No stop is today's lesson. The whiteboard shows "Today's lesson" and
+   "Coming soon" with no stop number, no lesson and no "Open lesson"
+   button; its name is "Whiteboard: today's lesson, coming soon, course",
+   and activating it opens the Roadmap window. The rule is that no stop
+   on the course's map is published, so it also holds before the roadmap
+   arrives.
+4. The desk has no folders, since there is no cheat sheet or deck to
+   bookmark. The teacher's desk is drawn and can be visited, and it
+   holds no season test and no final exam, since neither exists yet.
+   So it does not say "tests": its name is "Teacher's desk, course",
+   its front carries no plate and no word, only the trim band every
+   teacher's desk has, and no label floats over it. A course with any
+   published episode keeps the name "Teacher's desk: tests, course",
+   the plate with "Tests" painted on it and the "Tests" label.
+5. Until the roadmap arrives, or when it fails, the map is the catalogue's
+   seasons, which name no stop of a planned season. The Roadmap window
+   then shows "Coming soon" under each such season in place of an empty
+   list, and the lecture screen draws its room empty.
+
+A course can be mixed: some seasons published, others planned, and a
+published season can end in stops still to come. The published stops
+behave as in any course and the rest as above. The whiteboard names the
+first published stop not done; once those are done it says every
+published lesson is done, and not "Coming soon", since the course has
+published lessons. Its season list names only its published seasons, and
+the teacher's desk holds the final exam and the season test of the
+published season picked.
+
+A course publishes its seasons in plan order (founder ruling 2026-11-30):
+the validator refuses a published season after a planned one
+(`packages/course-format`, "Planned courses"), so the published seasons
+of a mixed course always come first and its first season is never a
+planned one. The earlier rule for a planned first season, that the desk
+and the list showed the first published season in its place, is removed:
+valid data cannot reach it.
+
+`testSeason` in `apps/web/src/catalogue.ts` turns the index the season
+store holds into the season whose test is shown. It clamps the held index
+to the last published season, and gives -1 for a course with no published
+season. The Roadmap window and the teacher's desk both read it, so they
+always agree.
+
+A planned course is the -1 case, and it is reached in normal use: the
+store holds 0 for a course nobody has picked for, season 1 of a planned
+course is a planned season, and -1 is what hides the season list with its
+heading (item 1) and leaves the teacher's desk with no season test
+(item 4).
+
+For a course with published seasons the clamp changes nothing in the
+running app. The store starts at 0, the first season, which is published
+since seasons publish in plan order. Its only writer is `pick` in
+`apps/web/src/windows/CourseWindow.tsx`, and the season list offers
+published seasons alone, so `pick` writes only published indexes. A held
+index past the published ones is reached only by writing the store
+directly, as `apps/web/src/windows/plannedSeason.test.tsx` does: a later,
+planned season, or an index past the last season. The teacher's desk and
+the season list then both show the last published season, so the desk is
+never empty and exactly one season in the list is pressed, the one whose
+test is on the desk. Pressing the season already pressed changes nothing,
+so the classroom is not redrawn and does not flicker.
 
 ## Data
 
-- `roadmap.json`, optional, beside `course.json`: every season and its
-  stops (`packages/course-format`, "Roadmap"; rule `roadmap-mismatch`).
+- `roadmap.json`, beside `course.json`: every season and its stops
+  (`packages/course-format`, "Roadmap"; rule `roadmap-mismatch`). It is
+  optional only while every season has a published episode; a course
+  with a season that has none must have one, naming that season's stops
+  (rule `planned-season-no-stops`).
 - `GET /api/courses/{course}/roadmap`, read once at start beside the
   episode content (`server/src/content.rs`). A published stop carries its
   `course.json` title, lesson and slug; a stop still to come has
-  `episode: null`. Without a `roadmap.json` the answer is the published
-  seasons, with `room: null`. The load is refused unless the map has
+  `episode: null`. Without a `roadmap.json` the answer is every season
+  of `course.json` with `room: null`, each with its published episodes
+  as its stops, so a season with no episode has no stops. The load is
+  refused unless the map has
   every season of `course.json` and, in each, that season's episodes as
   its first stops in `course.json` order, as the validator's
   `roadmap-mismatch` rule also requires. So a stop's number, such as
   1.3, is the same on the map, on the desk and in the episode pages.
 - The web app asks for every course's roadmap once the catalogue loads.
   Until one arrives, or when it fails or is not shaped like a roadmap, the
-  course shows its published seasons.
+  course shows every season of the catalogue with its published episodes
+  as its stops (`roadmapOf` in `apps/web/src/roadmap.ts`); a season with
+  no published episode then has no stops and shows "Coming soon" ("A
+  planned course", item 5).
 - Bookmarks: a bookmark is a web address or a folder, `{ id, episode,
   part }` with part `handout` or `deck`, in the notes store (this device
   only until slice 2 of `backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md`

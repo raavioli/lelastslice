@@ -210,6 +210,18 @@ of `COURSES_DIR` as the catalogue, and keeps them in memory:
   `handout.json` and `deck.json`, each a JSON object; otherwise the server
   refuses to start and names the file, as the catalogue load does. The
   full checks stay with the validator in `packages/course-format`.
+- A planned course, whose seasons list no episode yet (see "Planned
+  courses" in `packages/course-format/README.md`), loads like any other:
+  the catalogue lists it in its school with its seasons and an empty
+  `episodes` list each, and a request for any of its episodes answers 404
+  (`{"error": "episode"}`), as for any episode the server does not hold.
+  Its roadmap answers every stop of `roadmap.json` as still to come
+  (`episode` null); without a `roadmap.json` it answers each season with
+  `"stops": []` and no room. The server reads no `test.json` of any course.
+  Seasons are published in plan order (validator rule
+  `season-out-of-order`), so in a part planned course the seasons with
+  episodes come first; the server keeps each episode and stop in its own
+  season whatever the order and does not check this rule itself.
 - Because slugs become file paths, the server also refuses a course,
   season or episode slug that is not a plain slug (lower case letters and
   digits in groups joined by single hyphens), and a course whose folder is

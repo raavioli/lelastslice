@@ -11,6 +11,21 @@ export type Slot = { i: number; j: number }
 export type School = { slug: string; title: string; slot?: Slot; courses: Course[] }
 export type Catalogue = { schools: School[] }
 
+/** Whether the course has a published episode. One with none has no final exam yet (docs/specs/classroom.md, "A planned course"). */
+export const hasEpisodes = (course: Course): boolean => course.seasons.some((s) => s.episodes.length > 0)
+
+/**
+ * The season whose test the teacher's desk shows and the Roadmap window presses: the season held as picked,
+ * clamped to the last published season; -1 when no season is published, since a season with no episode has no
+ * test. A course publishes its seasons in plan order (the validator refuses a published season after a planned
+ * one), so the published seasons are the first ones and an index that is not published lies after them: a
+ * later, planned season, or a stale index past the last season (docs/specs/classroom.md, "A planned course").
+ */
+export function testSeason(course: Course, picked: number): number {
+  const published = course.seasons.filter((s) => s.episodes.length > 0).length
+  return Math.min(picked, published - 1) // rule: season-test-needs-an-episode
+}
+
 // GET /api/catalogue; rejects on a network error or a non 200 answer.
 export async function fetchCatalogue(): Promise<Catalogue> {
   const res = await fetch('/api/catalogue')
