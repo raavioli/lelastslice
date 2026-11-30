@@ -2,7 +2,9 @@
 
 Status: spec for the classroom redesign lane, TASK-289, 2026-11-07. It
 records the founder's decisions of 2026-11-07 and what this lane built.
-Syncing notes, bookmarks and reminders to the account is the next slice.
+Notes sync to the account (`backlog/docs/specs/doc-7 -
+LLS-2-Synced-desk-notes.md`, LLS-2 slice 1); bookmarks and
+reminders follow in slices 2 and 3.
 
 ## Founder decisions, 2026-11-07
 
@@ -65,10 +67,14 @@ desk.
   course shows its published seasons.
 - Bookmarks: a bookmark is a web address or a folder, `{ id, episode,
   part }` with part `handout` or `deck`, in the notes store (this device
-  only). The store keeps its data under `lls.notes.v2`. The older
-  `lls.notes.v1` blob is read and merged in on every read and never
-  written, so an older build still running in another tab cannot lose
-  anything. Old web bookmarks load unchanged.
+  only until slice 2 of `backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md`
+  lands). The store keeps its data
+  under `lls.notes.v2`. The older
+  `lls.notes.v1` blob is read and merged in on every read and is
+  rewritten only at the sign out wipe and at an account switch, without
+  its notes, so an older build still running in another tab cannot lose
+  anything else. Old web
+  bookmarks load unchanged.
   The Notes window, the Roadmap window and the desk share one copy, so a
   change in one shows in the others at once. Every write, and every
   storage event from another tab, first reads storage and merges it into
@@ -82,16 +88,22 @@ desk.
   A key this build does not know, at the top of the `lls.notes.v2` blob
   or on a course in it, is carried through every save unchanged, and so is
   an unknown field on a note, a bookmark or a reminder, so a later build
-  that keeps format 2 and adds a field (an owner, a server cursor) loses
-  nothing to a tab still on this one. The stored value is taken, since
+  that keeps the format and adds a field loses nothing to a tab still on
+  this one. Format 3 (LLS-2,
+  `backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md` section 5) is that
+  kind of
+  later build: it adds the sync keys `epoch`, `owner`, `cursor`, `pushed`
+  and `refused` at the top, and a build that knows only format 2 treats
+  format 3 as newer and never writes it. The stored value is taken, since
   this build never writes such a key and what is stored is the later
   build's last word. A tombstone is the exception: it is rebuilt as
   `{ id, kind, deletedAt }`, so a new tombstone field needs a version
   bump, as does a change in the meaning of an existing field. A corrupt
   blob is replaced whole and carries nothing into the fresh one.
   A `lls.notes.v2` blob that is corrupt is copied once to
-  `lls.notes.v2.unreadable` (an existing copy stays) and then replaced, so
-  saving resumes. A blob of a newer format is never written over and is not
+  `lls.notes.v2.unreadable` (an existing copy stays, and it survives sign
+  out) and then replaced, so saving resumes. A blob of a newer format is
+  never written over and is not
   copied: the notes then live in memory for that visit. A bookmark whose
   episode the course no longer lists stays in Notes, so it can be taken
   off. The cap of eight folders is checked on the merged copy after
@@ -104,9 +116,9 @@ desk.
 
 ## Next
 
-- Sync notes, bookmarks and reminders to the account: the `note`,
-  `bookmark` and `reminder` rows of `docs/erd.md`, a new sync entity and
-  its merge rule (`synced-progress.md`, "Decided out of this lane").
+- Sync bookmarks and reminders to the account, slices 2 and 3 of
+  `backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md`. Sign out wipes only
+  the notes until they land.
 - The rest of `roadmap.md`: the arrows between stops, the threads, the
   doors between rooms, "review due" and the window title "Roadmap: 4.3
   of 32".

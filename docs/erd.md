@@ -279,13 +279,13 @@ erDiagram
 
     %% Whiteboard
     note {
-        uuid id PK
-        uuid user_id FK
-        text course_slug
-        text episode_slug "optional"
-        text body
+        text id PK "client id, not a UUID"
+        uuid user_id PK, FK
+        text course_key PK "school/course"
+        text text "blank while deleted"
+        text at "when made, as sent"
         timestamptz updated_at
-        timestamptz deleted_at
+        timestamptz deleted_at "tombstone"
     }
     bookmark {
         uuid id PK
@@ -310,10 +310,8 @@ erDiagram
     app_user ||--o{ note : writes
     app_user ||--o{ bookmark : keeps
     app_user ||--o{ reminder : sets
-    course ||..o{ note : "named by"
     course ||..o{ bookmark : "named by"
     course ||..o{ reminder : "named by"
-    episode |o..o{ note : "named by"
     episode |o..o{ bookmark : "named by"
     episode |o..o{ reminder : "named by"
 
@@ -433,7 +431,7 @@ erDiagram
     }
     sync_cursor {
         uuid device_id PK, FK
-        text stream PK "records, or a classroom doc id"
+        text stream PK "records, note, or a classroom doc id"
         bigint last_seq
     }
     classroom_doc {
@@ -672,14 +670,17 @@ stored. The other tables here wait for the practice tests.
 
 | Table | Holds | Keys | Origin |
 | --- | --- | --- | --- |
-| `note` | a note's text | `id` UUID; user, course, optional episode | user |
+| `note` | a note's text (built 2026-11-13, `backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md`) | (`user_id`, `course_key`, `id`); `id` is text, `course_key` is `school/course` | user |
 | `bookmark` | a pinned lecture, handout, card or question | `id` UUID; user, course, optional episode | user |
 | `reminder` | a reminder with a due time and a done time | `id` UUID; user, course, optional episode | user |
 
 Each carries `deleted_at` instead of being deleted, so a delete made offline
 syncs like any other change. The classroom canvas is a separate thing: a
-Yjs document per learner per course, stored under Sync. On the device: all
-three in Dexie, synced once accounts exist.
+Yjs document per learner per course, stored under Sync. Notes are kept on the
+device in the `lls.notes.v2` localStorage blob and sync per
+backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md; bookmarks and reminders
+share that blob until
+slices 2 and 3 land.
 
 ## Knowledge graph
 

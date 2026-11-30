@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useLocation, useNavigate, type NavigateOptions } from 'react-router'
 import type { Catalogue } from '../catalogue'
 import type { WindowRequest } from '../iso/IsoCampus'
+import { useNotesStore } from '../notes-sync/NotesSyncProvider'
 import { createNotesStore, LEGACY_NOTES_KEY, NOTES_KEY, type NotesStore } from '../notesStore'
 import { safeLocalStorage } from '../storage'
 import { fetchRoadmap, type Roadmap } from '../roadmap'
@@ -61,7 +62,10 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const seasons = useSeasonStore()
-  const [notes] = useState(() => createNotesStore(safeLocalStorage()))
+  // The layout's store when there is one (it is synced and wiped at sign out); a private one when the windows run alone.
+  const shared = useNotesStore()
+  const [own] = useState(() => (shared ? null : createNotesStore(safeLocalStorage())))
+  const notes = shared ?? own!
   // Another tab saved its notes: take them, so a change here does not write over them.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {

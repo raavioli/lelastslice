@@ -19,6 +19,7 @@ pub mod device;
 pub mod episode;
 pub mod episode_progress;
 pub mod magic_link_token;
+pub mod note;
 pub mod passkey_credential;
 pub mod role;
 pub mod school;
