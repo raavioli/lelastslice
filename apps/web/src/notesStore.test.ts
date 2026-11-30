@@ -3,7 +3,7 @@ import { vi } from 'vitest'
 import { classroomProps } from './iso/interior'
 import { addBookmark, addNote, addReminder, createNotesStore, DESK_FOLDERS, deskCount, deskFolders, emptyNotes, folderBookmarks, isFolderBookmarked, loadNotes, mergeNotes, NOTES_KEY, removeItem, saveNotes, toggleFolder, type NotesData } from './notesStore'
 
-// The key an older build wrote its v1 blob under; this build reads it and never writes it.
+// The key an older build wrote its v1 blob under; this build reads it and writes it only in the notes wipe, without the notes.
 const V1 = 'lls.notes.v1'
 beforeEach(() => localStorage.clear())
 
@@ -272,7 +272,7 @@ describe('loading: a bad item or course costs only itself, and the old format mo
     for (const x of [...c.bookmarks, ...c.reminders]) expect(x.updatedAt).toBe('1970-01-01T00:00:00.000Z')
     // Written once as v2 under its own key; the v1 blob is left exactly as it was.
     const raw = JSON.parse(localStorage.getItem(NOTES_KEY)!)
-    expect(raw.v).toBe(2)
+    expect(raw.v).toBe(3)
     expect(raw.courses['a/b'].notes[0].id).toBe('n1')
     expect(raw.courses['a/b'].tombstones).toEqual([])
     expect(JSON.parse(localStorage.getItem(V1)!)).toEqual(v1)
@@ -512,17 +512,17 @@ describe('storage the store shares with an older build and with a newer one', ()
     store.reload()
     expect(texts(store.snapshot())).toEqual(['v1 note', 'v2 note'])
     expect(texts(loadNotes(localStorage))).toEqual(['v1 note', 'v2 note'])
-    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).v).toBe(2)
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).v).toBe(3)
     // A deletion in v2 beats the same item still in the v1 blob.
     store.update((d) => removeItem(d, 'a/b', 'notes', id))
     store.reload()
     expect(texts(store.snapshot())).toEqual(['v1 note'])
-    // The v1 key is never written by this build.
+    // Saving never writes the v1 key (only the notes wipe rewrites it).
     expect(JSON.parse(localStorage.getItem(V1)!).courses['a/b'].notes.map((n: { id: string }) => n.id)).toEqual(['old'])
   })
 
   it('never writes over a blob of a newer format: it keeps working in memory', () => {
-    const v3 = JSON.stringify({ v: 3, courses: { 'a/b': { future: true } } })
+    const v3 = JSON.stringify({ v: 4, courses: { 'a/b': { future: true } } })
     localStorage.setItem(NOTES_KEY, v3)
     const store = tab()
     store.update((d) => addNote(d, 'a/b', 'in memory'))
@@ -570,7 +570,7 @@ describe('a deletion beats an item dated ahead of this clock', () => {
   })
 })
 
-// A v1 blob as an older build wrote it: it never grows tombstones, and this build never writes it.
+// A v1 blob as an older build wrote it: it never grows tombstones, and this build writes it only in the notes wipe.
 const v1Blob = () => ({
   v: 1,
   courses: {
@@ -623,14 +623,14 @@ describe('a v2 blob this code cannot read', () => {
     expect(ids(store.snapshot())).toEqual(['b1', 'n1', 'r1'])
     store.update((d) => addNote(d, 'a/b', 'new'))
     store.update((d) => removeItem(d, 'a/b', 'notes', 'n1'))
-    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).v).toBe(2)
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).v).toBe(3)
     expect(texts(loadNotes(localStorage))).toEqual(['new'])
     expect(texts(tab().snapshot())).toEqual(['new'])
     // A second unreadable blob does not replace the first backup.
     localStorage.setItem(NOTES_KEY, 'second junk')
     store.update((d) => addNote(d, 'a/b', 'again'))
     expect(localStorage.getItem(UNREADABLE)).toBe('{nope')
-    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).v).toBe(2)
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).v).toBe(3)
     expect(texts(loadNotes(localStorage))).toEqual(['new', 'again'])
   })
 
@@ -640,7 +640,7 @@ describe('a v2 blob this code cannot read', () => {
     store.update((d) => addNote(d, 'a/b', 'saved'))
     expect(localStorage.getItem(UNREADABLE)).toBe('{"v":"2","owner":"u9","courses":{}}')
     const saved = JSON.parse(localStorage.getItem(NOTES_KEY)!)
-    expect(saved.v).toBe(2)
+    expect(saved.v).toBe(3)
     expect(saved).not.toHaveProperty('owner')
   })
 
@@ -653,7 +653,7 @@ describe('a v2 blob this code cannot read', () => {
   })
 
   it('is not backed up or overwritten when it is a newer format (a newer build owns it)', () => {
-    const v3 = JSON.stringify({ v: 3, courses: {} })
+    const v3 = JSON.stringify({ v: 4, courses: {} })
     localStorage.setItem(NOTES_KEY, v3)
     const store = tab()
     store.update((d) => addNote(d, 'a/b', 'in memory'))
@@ -767,5 +767,263 @@ describe('deskFolders: the same order in every tab, cut by the desk', () => {
     const d = { 'a/b': { ...emptyNotes(), bookmarks: nine } }
     const drawn = classroomProps('a/b', course, 0, new Set(), deskFolders(d)['a/b']!).filter((p) => p.kind === 'cards')
     expect(drawn.map((p) => p.slug)).toEqual('bcdefghi'.split('').map((x) => `e-${x}`))
+  })
+})
+
+// LLS-2: the wipe at sign out, and the sync state the blob carries (backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md, section 5).
+describe('the epoch: a wipe against another open tab', () => {
+  const texts = (s: ReturnType<typeof tab>) => Object.values(s.snapshot()).flatMap((c) => c.notes.map((n) => n.text))
+  it('a_tab_holding_pre_wipe_notes_cannot_save_them_back', () => {
+    const a = tab()
+    a.update((d) => addNote(d, 'a/b', 'before the wipe'))
+    const b = tab()
+    expect(texts(b)).toEqual(['before the wipe'])
+    a.clear()
+    // Tab B still holds the note in memory and now saves something else: the old note must not come back.
+    b.update((d) => addNote(d, 'a/b', 'after the wipe'))
+    expect(texts(b)).toEqual(['after the wipe'])
+    expect(JSON.stringify(JSON.parse(localStorage.getItem(NOTES_KEY)!))).not.toContain('before the wipe')
+    a.reload()
+    expect(texts(a)).toEqual(['after the wipe'])
+  })
+  it('a tab that adopts a newer epoch keeps the notes written after the wipe', () => {
+    const a = tab()
+    a.update((d) => addNote(d, 'a/b', 'before'))
+    const b = tab()
+    a.clear()
+    a.update((d) => addNote(d, 'a/b', 'signed out note'))
+    // Tab B never heard of the wipe (back/forward cache) and now saves a bookmark.
+    b.update((d) => addBookmark(d, 'a/b', 'link', 'https://x.org'))
+    expect(JSON.stringify(JSON.parse(localStorage.getItem(NOTES_KEY)!))).toContain('signed out note')
+    expect(JSON.stringify(JSON.parse(localStorage.getItem(NOTES_KEY)!))).not.toContain('before')
+    expect(texts(b)).toEqual(['signed out note'])
+  })
+  it('clear on a freshly loaded corrupt blob keeps one copy of it', () => {
+    localStorage.setItem(NOTES_KEY, '{not json')
+    const a = tab()
+    a.clear()
+    expect(localStorage.getItem('lls.notes.v2.unreadable')).toBe('{not json')
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).epoch).toBe(1)
+  })
+  it('a reload after another tab wiped adopts the wipe', () => {
+    const a = tab()
+    a.update((d) => addNote(d, 'a/b', 'x'))
+    const b = tab()
+    a.clear()
+    b.reload()
+    expect(b.snapshot()).toEqual({})
+    expect(b.meta().epoch).toBe(a.meta().epoch)
+  })
+  it('clear writes a higher epoch and a v2 blob without notes, rewrites the v1 blob without its notes, and keeps the unreadable backup', () => {
+    localStorage.setItem(V1, JSON.stringify({ v: 1, courses: { 'a/b': { notes: [{ id: 'o', text: 'v1 note', at: '2026-01-01T00:00:00.000Z' }], bookmarks: [{ id: 'bm', title: 't', url: 'https://x.org' }], reminders: [] } } }))
+    localStorage.setItem('lls.notes.v2.unreadable', 'old text')
+    const a = tab()
+    a.update((d) => addNote(d, 'a/b', 'x'))
+    a.clear()
+    const v1 = JSON.parse(localStorage.getItem(V1)!)
+    expect(v1.courses['a/b'].notes).toEqual([]) // rule: wipe-rewrites-v1-without-notes
+    expect(v1.courses['a/b'].bookmarks.map((b: { id: string }) => b.id)).toEqual(['bm'])
+    expect(localStorage.getItem('lls.notes.v2.unreadable')).toBe('old text')
+    const saved = JSON.parse(localStorage.getItem(NOTES_KEY)!)
+    expect(JSON.stringify(saved)).not.toContain('"x"')
+    expect(saved.epoch).toBe(1)
+    expect(a.meta()).toEqual({ epoch: 1, owner: null, cursor: 0, pushed: {}, refused: {} })
+  })
+  it('clear drops every course\'s notes and note tombstones and keeps bookmarks, reminders and their tombstones', () => {
+    const a = tab()
+    a.update((d) => {
+      let x = addNote(d, 'a/b', 'gone')
+      x = addNote(x, 'a/b', 'deleted')
+      x = removeItem(x, 'a/b', 'notes', x['a/b']!.notes[1]!.id)
+      x = addBookmark(x, 'a/b', 'link', 'https://x.org')
+      x = addReminder(x, 'a/b', 'remind', '2026-12-01T10:00:00.000Z')
+      x = addBookmark(x, 'a/b', 'dead link', 'https://y.org')
+      x = removeItem(x, 'a/b', 'bookmarks', x['a/b']!.bookmarks[1]!.id)
+      return addNote(x, 'c/d', 'only a note')
+    })
+    a.clear()
+    for (const s of [a.snapshot(), tab().snapshot()]) {
+      expect(Object.keys(s)).toEqual(['a/b']) // a course left with nothing is not kept
+      expect(s['a/b']!.notes).toEqual([])
+      expect(s['a/b']!.bookmarks.map((b) => (b as { title: string }).title)).toEqual(['link'])
+      expect(s['a/b']!.reminders.map((r) => r.text)).toEqual(['remind'])
+      expect(s['a/b']!.tombstones.map((t) => t.kind)).toEqual(['bookmark'])
+    }
+  })
+  it('a_format_2_only_store_cannot_write_over_a_wiped_blob', () => {
+    const a = tab()
+    a.update((d) => addNote(d, 'a/b', 'x'))
+    a.clear()
+    // A build that knows only format 2 treats a higher v as protected and never writes it (readKey: v > FORMAT).
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).v).toBeGreaterThan(2) // rule: format-3
+    a.update((d) => addNote(d, 'a/b', 'y'))
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).v).toBeGreaterThan(2)
+  })
+  it('still reads a v2 blob an earlier build wrote', () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 2, courses: { 'a/b': { notes: [{ id: 'n', text: 'old build', at: 'T', updatedAt: '2026-01-01T00:00:00.000Z' }], bookmarks: [], reminders: [], tombstones: [] } } }))
+    expect(texts(tab())).toEqual(['old build'])
+  })
+  it('clear tells subscribers', () => {
+    const a = tab()
+    a.update((d) => addNote(d, 'a/b', 'x'))
+    const seen = vi.fn()
+    a.subscribe(seen)
+    a.clear()
+    expect(seen).toHaveBeenCalledTimes(1)
+  })
+  it('a change made for an older epoch is refused', () => {
+    const a = tab()
+    a.clear()
+    expect(a.update((d) => addNote(d, 'a/b', 'late'), 0)).toBe(false)
+    expect(a.setMeta((m) => ({ ...m, cursor: 9 }), 0)).toBe(false)
+    expect(a.snapshot()).toEqual({})
+    expect(a.meta().cursor).toBe(0)
+  })
+  it('a refused setMeta still adopts the stored epoch: its notes are merged, nothing is written', () => {
+    const a = tab()
+    const b = tab()
+    a.clear()
+    a.update((d) => addNote(d, 'a/b', 'written after the wipe'))
+    const stored = localStorage.getItem(NOTES_KEY)
+    expect(b.setMeta((m) => ({ ...m, cursor: 9 }), 0)).toBe(false)
+    expect(JSON.stringify(b.snapshot())).toContain('written after the wipe')
+    expect(localStorage.getItem(NOTES_KEY)).toBe(stored)
+  })
+})
+
+describe('the sync state in the blob', () => {
+  it('is saved and read back by another tab', () => {
+    const a = tab()
+    a.setMeta((m) => ({ ...m, owner: 'u1', cursor: 7, pushed: { 'a/b/n1': 'T1' } }))
+    expect(tab().meta()).toEqual({ epoch: 0, owner: 'u1', cursor: 7, pushed: { 'a/b/n1': 'T1' }, refused: {} })
+  })
+  it('keeps the larger cursor within one epoch', () => {
+    const a = tab()
+    const b = tab()
+    a.setMeta((m) => ({ ...m, cursor: 9 }))
+    b.setMeta((m) => ({ ...m, cursor: 4 }))
+    expect(b.meta().cursor).toBe(9)
+    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!).cursor).toBe(9)
+  })
+  it('keeps the later stamp per key of the pushed map', () => {
+    const a = tab()
+    const b = tab()
+    a.setMeta((m) => ({ ...m, pushed: { x: 'T2', y: 'T1' } }))
+    b.setMeta((m) => ({ ...m, pushed: { x: 'T1', z: 'T3' } }))
+    expect(b.meta().pushed).toEqual({ x: 'T2', y: 'T1', z: 'T3' })
+  })
+  it('takes the owner a tab has set when the stored blob has none, and the stored one otherwise', () => {
+    const a = tab()
+    const b = tab()
+    a.setMeta((m) => ({ ...m, owner: 'u1' }))
+    b.setMeta((m) => ({ ...m, owner: 'u2' }))
+    expect(b.meta().owner).toBe('u1')
+  })
+  it('the higher epoch wins whole: owner, cursor and pushed of the older epoch are dropped', () => {
+    const a = tab()
+    a.setMeta((m) => ({ ...m, owner: 'u1', cursor: 5, pushed: { k: 'T' } }))
+    const b = tab()
+    b.clear()
+    a.setMeta((m) => ({ ...m, cursor: 99 }))
+    expect(a.meta()).toEqual({ epoch: 1, owner: null, cursor: 0, pushed: {}, refused: {} })
+  })
+  it('keeps a refused change until a later stamp of that note is confirmed, and merges the set across tabs', () => {
+    const a = tab()
+    const b = tab()
+    a.setMeta((m) => ({ ...m, refused: { 'a/b/n1': 'T2' } }))
+    b.setMeta((m) => ({ ...m, refused: { ...m.refused, 'a/b/n2': 'T1' } }))
+    expect(b.meta().refused).toEqual({ 'a/b/n1': 'T2', 'a/b/n2': 'T1' })
+    // A later stamp confirmed for n1 makes the refusal history: it drops out and does not come back from the other tab.
+    b.setMeta((m) => ({ ...m, pushed: { ...m.pushed, 'a/b/n1': 'T3' } }))
+    a.reload()
+    expect(a.meta().refused).toEqual({ 'a/b/n2': 'T1' }) // rule: refused-ends-when-confirmed
+  })
+  it('a blob with no sync keys has the default state, and a save writes no empty keys', () => {
+    const a = tab()
+    a.update((d) => addNote(d, 'a/b', 'x'))
+    const saved = JSON.parse(localStorage.getItem(NOTES_KEY)!)
+    expect(Object.keys(saved).sort()).toEqual(['courses', 'v'])
+    expect(a.meta()).toEqual({ epoch: 0, owner: null, cursor: 0, pushed: {}, refused: {} })
+  })
+})
+
+describe('a wipe whose write failed', () => {
+  it('does not bring the old notes or the old owner back at the next save', () => {
+    const a = tab()
+    a.setMeta((m) => ({ ...m, owner: 'u1', cursor: 5 }))
+    a.update((d) => addNote(d, 'a/b', 'old text'))
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('quota')
+    })
+    a.clear()
+    set.mockRestore()
+    expect(a.meta().epoch).toBe(1)
+    a.update((d) => addNote(d, 'c/d', 'new text'))
+    const saved = JSON.parse(localStorage.getItem(NOTES_KEY)!)
+    expect(JSON.stringify(saved)).not.toContain('old text')
+    expect(saved.owner).toBeUndefined()
+    expect(saved.cursor).toBeUndefined()
+    expect(saved.epoch).toBe(1)
+  })
+})
+
+describe('an old tombstone the server has not confirmed is never aged out', () => {
+  const OLD = new Date(Date.now() - 40 * 86_400_000).toISOString()
+  const blob = (extra: Record<string, unknown>) =>
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 3, courses: { 'a/b': { notes: [], bookmarks: [], reminders: [], tombstones: [{ id: 'n1', kind: 'note', deletedAt: OLD }] } }, ...extra }))
+  const held = () => tab().snapshot()['a/b']?.tombstones.length ?? 0
+  it('is kept while the device has an owner and the delete is not confirmed', () => {
+    blob({ owner: 'u1' })
+    expect(held()).toBe(1) // rule: unconfirmed-tombstone-kept
+  })
+  it('is dropped once the server confirmed that delete', () => {
+    blob({ owner: 'u1', pushed: { 'a/b/n1': OLD } })
+    expect(held()).toBe(0)
+  })
+  it('is dropped on a device with no owner (nothing to confirm)', () => {
+    blob({})
+    expect(held()).toBe(0)
+  })
+  it('is kept through a save by the store too', () => {
+    blob({ owner: 'u1' })
+    const a = tab()
+    a.update((d) => addNote(d, 'a/b', 'x'))
+    expect(tab().snapshot()['a/b']?.tombstones.length).toBe(1)
+  })
+})
+
+describe('the notes store announces a change of owner', () => {
+  it('tells subscribeOwner listeners when a claim, a wipe or another tab changes the owner, and not when only a note changes', () => {
+    const a = createNotesStore(localStorage)
+    let heard = 0
+    const off = a.subscribeOwner(() => heard++)
+    a.update((d) => addNote(d, 'a/b', 'x'))
+    a.setMeta((m) => ({ ...m, cursor: 3 }))
+    expect(heard).toBe(0)
+    a.setMeta((m) => ({ ...m, owner: 'u1' }))
+    expect(heard).toBe(1) // rule: owner-change-is-announced
+    a.clear()
+    expect(heard).toBe(2) // rule: wipe-announces-owner
+    // Another tab claims the device; this one hears of it when it reads storage.
+    createNotesStore(localStorage).setMeta((m) => ({ ...m, owner: 'u2' }))
+    a.reload()
+    expect(a.meta().owner).toBe('u2')
+    expect(heard).toBe(3)
+    off()
+    a.clear()
+    expect(heard).toBe(3)
+  })
+  it('a refused call that adopts another tab\'s wipe and claim announces the new owner', () => {
+    const a = createNotesStore(localStorage)
+    a.setMeta((m) => ({ ...m, owner: 'u1' }))
+    const b = createNotesStore(localStorage)
+    b.clear()
+    b.setMeta((m) => ({ ...m, owner: 'u2' }))
+    let heard = 0
+    a.subscribeOwner(() => heard++)
+    // The call names the epoch a held before the wipe, so it is refused; it still takes what storage holds.
+    expect(a.setMeta((m) => ({ ...m, cursor: 9 }), 0)).toBe(false)
+    expect(a.meta().owner).toBe('u2')
+    expect(heard).toBe(1)
   })
 })

@@ -1,0 +1,195 @@
+{
+  "about": "Shared by server/tests/note_sync.rs and apps/web/src/notes-sync/merge.test.ts. Each case merges row a with row b (in both orders) and must give expect. Rows are the wire form of backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md section 1. No clock input.",
+  "courseKey": "isogridz/math",
+  "cases": [
+    {
+      "name": "the later updatedAt wins",
+      "a": {
+        "text": "one",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:00:00.000Z",
+        "deletedAt": null
+      },
+      "b": {
+        "text": "two",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "expect": {
+        "text": "two",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      }
+    },
+    {
+      "name": "a tie on updatedAt goes to the smaller text",
+      "a": {
+        "text": "b",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "b": {
+        "text": "a",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "expect": {
+        "text": "a",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      }
+    },
+    {
+      "name": "a tie where only at differs goes to the smaller canonical text, which starts with at",
+      "a": {
+        "text": "same",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "b": {
+        "text": "same",
+        "at": "2026-11-12T09:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "expect": {
+        "text": "same",
+        "at": "2026-11-12T09:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      }
+    },
+    {
+      "name": "an astral character sorts before U+FF5E in UTF-16 order, though after it in UTF-8 byte order",
+      "a": {
+        "text": "😀",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "b": {
+        "text": "～",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "expect": {
+        "text": "😀",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      }
+    },
+    {
+      "name": "a tombstone beats a live item with an equal updatedAt",
+      "a": {
+        "text": "kept?",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "b": {
+        "text": null,
+        "at": null,
+        "updatedAt": null,
+        "deletedAt": "2026-11-12T10:05:00.000Z"
+      },
+      "expect": {
+        "text": null,
+        "at": null,
+        "updatedAt": null,
+        "deletedAt": "2026-11-12T10:05:00.000Z"
+      }
+    },
+    {
+      "name": "a tombstone beats an earlier live item",
+      "a": {
+        "text": "old",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:01:00.000Z",
+        "deletedAt": null
+      },
+      "b": {
+        "text": null,
+        "at": null,
+        "updatedAt": null,
+        "deletedAt": "2026-11-12T10:05:00.000Z"
+      },
+      "expect": {
+        "text": null,
+        "at": null,
+        "updatedAt": null,
+        "deletedAt": "2026-11-12T10:05:00.000Z"
+      }
+    },
+    {
+      "name": "a later edit survives an older tombstone, which is kept beside it",
+      "a": {
+        "text": "edited later",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:09:00.000Z",
+        "deletedAt": null
+      },
+      "b": {
+        "text": null,
+        "at": null,
+        "updatedAt": null,
+        "deletedAt": "2026-11-12T10:05:00.000Z"
+      },
+      "expect": {
+        "text": "edited later",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:09:00.000Z",
+        "deletedAt": "2026-11-12T10:05:00.000Z"
+      }
+    },
+    {
+      "name": "of two tombstones the later wins",
+      "a": {
+        "text": null,
+        "at": null,
+        "updatedAt": null,
+        "deletedAt": "2026-11-12T10:05:00.000Z"
+      },
+      "b": {
+        "text": null,
+        "at": null,
+        "updatedAt": null,
+        "deletedAt": "2026-11-12T10:07:00.000Z"
+      },
+      "expect": {
+        "text": null,
+        "at": null,
+        "updatedAt": null,
+        "deletedAt": "2026-11-12T10:07:00.000Z"
+      }
+    },
+    {
+      "name": "a newline is compared as its escape, so a space sorts before it, on both sides",
+      "a": {
+        "text": "say \"hi\"\n",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "b": {
+        "text": "say \"hi\" ",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      },
+      "expect": {
+        "text": "say \"hi\" ",
+        "at": "2026-11-12T10:00:00.000Z",
+        "updatedAt": "2026-11-12T10:05:00.000Z",
+        "deletedAt": null
+      }
+    }
+  ]
+}

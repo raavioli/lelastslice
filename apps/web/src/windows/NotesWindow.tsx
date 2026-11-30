@@ -2,12 +2,13 @@
 // course, kept on this device for now, beside the TA chat panel (coming soon).
 // A bookmark is a web address, or a cheat sheet or deck bookmarked from the
 // Roadmap window, which links to its page and lies on the classroom desk.
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../design'
 import { pageUrl } from '../episode/api'
 import { addBookmark, addNote, addReminder, emptyNotes, removeItem, useNotes, visibleBookmarks, type Bookmark, type Kind, type NotesData } from '../notesStore'
 import { allCourses, type Found } from './courses'
+import { useNotesOwner, useNotesReady } from '../notes-sync/NotesSyncProvider'
 import { useWindows } from './WindowsProvider'
 
 export function NotesWindow() {
@@ -23,6 +24,12 @@ export function NotesWindow() {
   }, [intent?.nonce, intent?.ta])
 
   const mine = (courseId && data[courseId]) || emptyNotes()
+  // While the device's notes belong to another account, no note is shown and none is taken (doc-7 section 5).
+  // Bookmarks and reminders are not gated: an account switch keeps them on the device.
+  const ready = useNotesReady()
+  const owner = useNotesOwner()
+  let notes = mine.notes
+  if (!ready) notes = [] // rule: unready-shows-no-notes
   const found = courses.find((c) => c.id === courseId)
   const title = found?.course.title
   return (
@@ -43,8 +50,18 @@ export function NotesWindow() {
         )}
         {courseId ? (
           <>
-            <Section title="Notes" kind="notes" course={courseId} update={update} label="New note" multiline add={(d, t) => addNote(d, courseId, t)}>
-              {mine.notes.map((n) => (
+            <Section
+              title="Notes"
+              kind="notes"
+              course={courseId}
+              update={update}
+              label="New note"
+              multiline
+              add={(d, t) => addNote(d, courseId, t)}
+              disabled={!ready} // rule: unready-disables-note-controls
+              owner={owner}
+            >
+              {notes.map((n) => (
                 <Row key={n.id} text={n.text} kind="notes" id={n.id} course={courseId} update={update} />
               ))}
             </Section>
@@ -109,23 +126,63 @@ function Row({ text, href, to, kind, id, course, update }: { text: string; href?
   )
 }
 
-function Section({ title, label, multiline, add, update, children }: { title: string; kind: Kind; course: string; label: string; multiline?: boolean; add: (d: NotesData, text: string) => NotesData; update: Update; children: React.ReactNode }) {
+function Section({ title, label, multiline, add, update, disabled = false, owner = null, children }: { title: string; kind: Kind; course: string; label: string; multiline?: boolean; add: (d: NotesData, text: string) => NotesData; update: Update; disabled?: boolean; owner?: string | null; children: React.ReactNode }) {
   const [text, setText] = useState('')
+  // The words typed and not yet added are one account's too (doc-7 section 5): they go when the gate closes, and when
+  // the device stops belonging to the account it belonged to (a wipe, here or in another tab), gate or no gate.
+  // Before the browser paints, so they are never shown beside the next account.
+  const section = useRef<HTMLElement>(null)
+  // Whether focus is in this section (the list or the form). A control disabled or removed while it holds focus sends
+  // no blur, so this still says so then. It also stays set while the learner is in another tab or window: that sends
+  // blur with no element taking focus, and the control still holds the page's focus for their return.
+  const inside = useRef(false)
+  const was = useRef({ disabled, owner })
+  // A layout effect, not a plain effect: the words must go before the browser paints them beside the next account,
+  // and the focus check must run before the browser moves focus off a disabled control by itself.
+  useLayoutEffect(() => {
+    const before = was.current
+    was.current = { disabled, owner }
+    const closed = disabled && !before.disabled
+    const left = before.owner !== null && owner !== before.owner
+    if (closed) setText('') // rule: gate-close-clears-draft
+    if (left) setText('') // rule: owner-leaving-clears-draft
+    if (!closed && !left) return
+    // Focus that was in this section and is now on a control that is disabled or gone (a remove button of a list
+    // just emptied) goes to the window, as Escape from a box does, never to the page. Focus on a usable control stays.
+    const node = section.current
+    const at = document.activeElement
+    const lost = !at || at === document.body || (!!node?.contains(at) && at.matches(':disabled'))
+    if (inside.current && lost) node?.closest<HTMLElement>('.win')?.focus({ preventScroll: true }) // rule: lost-focus-stays-in-window
+    inside.current = !!node?.contains(document.activeElement) // rule: focus-move-resets-inside
+  }, [disabled, owner])
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (disabled) return // rule: unready-refuses-note-submit
     update((d) => add(d, text))
     setText('')
   }
   return (
-    <section className="notes-section" aria-label={title}>
+    <section
+      ref={section}
+      className="notes-section"
+      aria-label={title}
+      onFocus={() => (inside.current = true)}
+      onBlur={(e) => {
+        // Only a move to an element outside the section clears the flag. The inside test is for the reader: a move
+        // between two controls of the section is followed by a focus event here, which sets the flag again anyway.
+        if (e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) inside.current = false // rule: only-a-real-move-out-clears-inside
+      }}
+    >
       <h3>{title}</h3>
       <ul>{children}</ul>
       <form onSubmit={submit}>
         <label>
           {label}
-          {multiline ? <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} /> : <input value={text} onChange={(e) => setText(e.target.value)} />}
+          {multiline ? <textarea rows={2} value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} /> : <input value={text} disabled={disabled} onChange={(e) => setText(e.target.value)} />}
         </label>
-        <Button type="submit">Add</Button>
+        <Button type="submit" disabled={disabled}>
+          Add
+        </Button>
       </form>
     </section>
   )

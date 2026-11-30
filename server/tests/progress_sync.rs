@@ -364,7 +364,7 @@ async fn a_bad_push_is_refused_whole() {
         json!({ "lectureDoneAt": "2026-11-05T10:00:00.000Z" }),
     );
     let bads = [
-        json!({ "entity": "note", "key": { "courseSlug": "math", "episodeSlug": "ep1" }, "row": {} }),
+        json!({ "entity": "nope", "key": { "courseSlug": "math", "episodeSlug": "ep1" }, "row": {} }),
         change("", "ep1", json!({})),
         change("math", &"x".repeat(201), json!({})),
         change("math", "ep1", json!({ "lectureDoneAt": "yesterday" })),

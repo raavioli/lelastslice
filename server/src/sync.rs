@@ -1,10 +1,12 @@
-//! Synced progress: `POST /api/sync/push` and `POST /api/sync/pull`.
+//! Synced progress and desk notes: `POST /api/sync/push` and `POST /api/sync/pull`.
 //!
 //! The protocol, the merge rule and the limits are in
-//! docs/specs/synced-progress.md. Every handler starts from the session's
+//! docs/specs/synced-progress.md; the `note` entity (merge rule, caps, stream
+//! per entity) is in backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md. Every handler starts from the session's
 //! user and filters every query by it; no request carries a user id. The
 //! CSRF and Origin guard (`auth::protect`) covers both POSTs.
 
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::num::NonZeroU32;
 use std::sync::Arc;
@@ -16,7 +18,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
 use axum_extra::extract::cookie::CookieJar;
-use chrono::{DateTime, SecondsFormat, Utc};
+use chrono::{DateTime, Duration, SecondsFormat, Utc};
 use governor::clock::Clock;
 use governor::middleware::RateLimitingMiddleware;
 use governor::state::keyed::DefaultKeyedStateStore;
@@ -24,15 +26,15 @@ use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{ActiveModelTrait as _, ColumnTrait as _, DbErr, EntityTrait as _, QueryFilter as _};
 use sea_orm::{
-    ConnectionTrait, DatabaseConnection, DatabaseTransaction, QueryOrder as _, QuerySelect as _,
-    Set, TransactionTrait as _,
+    ConnectionTrait, DatabaseConnection, DatabaseTransaction, PaginatorTrait as _, QueryOrder as _,
+    QuerySelect as _, Set, TransactionTrait as _,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::auth::current_session;
-use crate::entities::{change_log, device, episode, episode_progress, sync_cursor};
+use crate::entities::{change_log, device, episode, episode_progress, note, sync_cursor};
 
 const MAX_CHANGES: usize = 500;
 const DEFAULT_PAGE: u64 = 200;
@@ -46,6 +48,23 @@ const BURST: NonZeroU32 = NonZeroU32::new(150).unwrap();
 const PLATFORMS: [&str; 6] = ["web", "macos", "windows", "linux", "ios", "android"];
 const ENTITY: &str = "episode_progress";
 const STREAM: &str = "records";
+const NOTE: &str = "note";
+/// The `sync_cursor` stream and the `change_log` entity a pull reads: the
+/// server derives the stream from the entity and never trusts one from the
+/// client, so one runner cannot move another's cursor on the same device.
+fn stream_of(entity: &str) -> Option<&'static str> {
+    match entity {
+        ENTITY => Some(STREAM),
+        NOTE => Some(NOTE),
+        _ => None,
+    }
+}
+/// Live notes an account may hold (backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md, section 3).
+const MAX_LIVE_NOTES: u64 = 2000;
+const MAX_NOTE_TEXT: usize = 20_000;
+const MAX_NOTE_AT: usize = 64;
+/// A note dated further ahead than this is refused at push time.
+const MAX_AHEAD_DAYS: i64 = 1;
 /// The first half of the two integer advisory lock key a user's pushes take.
 /// Postgres keeps the two integer form apart from the single bigint form the
 /// payments code uses (`hashtextextended`), so the two can never share a lock.
@@ -104,6 +123,8 @@ enum SyncError {
     Invalid,
     /// One change of a push is refused; the answer names it.
     InvalidAt(usize),
+    /// The change at this index would take the live note count over the cap.
+    OverCap(usize),
     Device,
     Rate,
     WrongUser,
@@ -125,6 +146,13 @@ impl IntoResponse for SyncError {
                 return (
                     StatusCode::BAD_REQUEST,
                     Json(json!({ "error": "invalid", "index": index })),
+                )
+                    .into_response();
+            }
+            Self::OverCap(index) => {
+                return (
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({ "error": "over_cap", "index": index })),
                 )
                     .into_response();
             }
@@ -222,8 +250,8 @@ fn web() -> String {
 #[derive(Deserialize)]
 struct ChangeIn {
     entity: String,
-    key: KeyIn,
-    row: RowIn,
+    key: Value,
+    row: Value,
 }
 
 #[derive(Deserialize)]
@@ -244,13 +272,119 @@ struct RowIn {
     deck_done_at: Option<String>,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct NoteKeyIn {
+    course_key: String,
+    id: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct NoteRowIn {
+    #[serde(default)]
+    text: Option<String>,
+    #[serde(default)]
+    at: Option<String>,
+    #[serde(default)]
+    updated_at: Option<String>,
+    #[serde(default)]
+    deleted_at: Option<String>,
+}
+
 /// A change that has passed validation.
-struct Valid {
-    course: String,
-    episode: String,
-    lecture: Option<DateTime<Utc>>,
-    handout: Option<DateTime<Utc>>,
-    deck: Option<DateTime<Utc>>,
+enum Valid {
+    Progress {
+        course: String,
+        episode: String,
+        lecture: Option<DateTime<Utc>>,
+        handout: Option<DateTime<Utc>>,
+        deck: Option<DateTime<Utc>>,
+    },
+    Note {
+        course_key: String,
+        id: String,
+        state: NoteState,
+    },
+}
+
+/// The live half of a note: its text, when it was made (as sent) and its `updatedAt`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct LiveNote {
+    text: String,
+    at: String,
+    updated: DateTime<Utc>,
+}
+
+/// What is known of one note: an optional live item and an optional tombstone time.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+struct NoteState {
+    live: Option<LiveNote>,
+    deleted: Option<DateTime<Utc>>,
+}
+
+impl NoteState {
+    /// Drop a live item that a tombstone is not earlier than.
+    fn normal(mut self) -> Self {
+        if let (Some(l), Some(d)) = (&self.live, self.deleted)
+            && l.updated <= d
+        {
+            self.live = None;
+        }
+        self
+    }
+
+    fn from_row(r: &note::Model) -> Self {
+        Self {
+            live: r
+                .deleted_at
+                .is_none_or(|d| r.updated_at > d)
+                .then(|| LiveNote {
+                    text: r.text.clone(),
+                    at: r.at.clone(),
+                    updated: r.updated_at,
+                }),
+            deleted: r.deleted_at,
+        }
+    }
+}
+
+/// The item as JavaScript `JSON.stringify` writes it with its keys sorted: the
+/// text a tie on `updatedAt` is broken by (backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md, section 2).
+fn canonical(id: &str, l: &LiveNote) -> String {
+    json!({ "at": l.at, "id": id, "text": l.text, "updatedAt": show(Some(l.updated)) }).to_string()
+}
+
+/// Of two live items: the later `updatedAt`; on a tie the smaller canonical
+/// text in UTF-16 code unit order (what JavaScript `<=` does; Rust's own string
+/// order is by bytes, which disagrees for an astral character against
+/// U+E000 to U+FFFF).
+fn later_note<'a>(id: &str, a: &'a LiveNote, b: &'a LiveNote) -> &'a LiveNote {
+    match a.updated.cmp(&b.updated) {
+        Ordering::Greater => a,
+        Ordering::Less => b,
+        Ordering::Equal => {
+            let order = canonical(id, a)
+                .encode_utf16()
+                .cmp(canonical(id, b).encode_utf16()); // rule: note-tie-utf16
+            if order == Ordering::Greater { b } else { a }
+        }
+    }
+}
+
+/// The merge rule for a note: commutative, associative and idempotent, and it
+/// reads no clock.
+fn merge_note(id: &str, a: &NoteState, b: &NoteState) -> NoteState {
+    let live = match (&a.live, &b.live) {
+        (Some(x), Some(y)) => Some(later_note(id, x, y).clone()),
+        (Some(x), None) | (None, Some(x)) => Some(x.clone()),
+        (None, None) => None,
+    };
+    NoteState {
+        live,
+        deleted: a.deleted.max(b.deleted),
+    }
+    .normal()
 }
 
 /// The catalogue's slug pattern, `^[a-z0-9]+(-[a-z0-9]+)*$`, up to 200 characters.
@@ -271,28 +405,92 @@ fn validate(req: &PushReq) -> Result<Vec<Valid>, SyncError> {
     {
         return Err(SyncError::Invalid);
     }
+    let now = Utc::now();
     req.changes
         .iter()
         .enumerate()
-        .map(|(i, c)| {
-            if c.entity != ENTITY || !slug_ok(&c.key.course_slug) || !slug_ok(&c.key.episode_slug) {
-                return Err(SyncError::InvalidAt(i));
-            }
-            let opt = |s: &Option<String>| {
-                s.as_deref()
-                    .map(parse_time)
-                    .transpose()
-                    .map_err(|_| SyncError::InvalidAt(i))
-            };
-            Ok(Valid {
-                course: c.key.course_slug.clone(),
-                episode: c.key.episode_slug.clone(),
-                lecture: opt(&c.row.lecture_done_at)?,
-                handout: opt(&c.row.handout_seen_at)?,
-                deck: opt(&c.row.deck_done_at)?,
-            })
+        .map(|(i, c)| match c.entity.as_str() {
+            ENTITY => validate_progress(i, c),
+            NOTE => validate_note(i, c, now),
+            _ => Err(SyncError::InvalidAt(i)),
         })
         .collect()
+}
+
+fn validate_progress(i: usize, c: &ChangeIn) -> Result<Valid, SyncError> {
+    let bad = |_| SyncError::InvalidAt(i);
+    let key: KeyIn = serde_json::from_value(c.key.clone()).map_err(bad)?;
+    let row: RowIn = serde_json::from_value(c.row.clone()).map_err(bad)?;
+    if !slug_ok(&key.course_slug) || !slug_ok(&key.episode_slug) {
+        return Err(SyncError::InvalidAt(i));
+    }
+    let opt = |s: &Option<String>| {
+        s.as_deref()
+            .map(parse_time)
+            .transpose()
+            .map_err(|_| SyncError::InvalidAt(i))
+    };
+    Ok(Valid::Progress {
+        course: key.course_slug,
+        episode: key.episode_slug,
+        lecture: opt(&row.lecture_done_at)?,
+        handout: opt(&row.handout_seen_at)?,
+        deck: opt(&row.deck_done_at)?,
+    })
+}
+
+/// `school/course`: exactly one '/', each part the catalogue's slug pattern.
+fn course_key_ok(k: &str) -> bool {
+    k.split_once('/')
+        .is_some_and(|(school, course)| slug_ok(school) && slug_ok(course)) // rule: note-course-key
+}
+
+fn validate_note(i: usize, c: &ChangeIn, now: DateTime<Utc>) -> Result<Valid, SyncError> {
+    let bad = |_| SyncError::InvalidAt(i);
+    let key: NoteKeyIn = serde_json::from_value(c.key.clone()).map_err(bad)?;
+    let row: NoteRowIn = serde_json::from_value(c.row.clone()).map_err(bad)?;
+    if !course_key_ok(&key.course_key)
+        || key.id.is_empty()
+        || key.id.chars().count() > MAX_SLUG
+        || key.id.chars().any(char::is_control)
+    {
+        return Err(SyncError::InvalidAt(i));
+    }
+    let time = |s: &str| {
+        let t = parse_time(s).map_err(|_| SyncError::InvalidAt(i))?;
+        let too_far = t > now + Duration::days(MAX_AHEAD_DAYS); // rule: note-future-cap
+        if too_far {
+            return Err(SyncError::InvalidAt(i));
+        }
+        Ok(t)
+    };
+    let live = match (row.text, row.at, row.updated_at) {
+        (Some(text), Some(at), Some(updated)) => {
+            if text.chars().count() > MAX_NOTE_TEXT
+                || text.contains('\0') // rule: note-text-no-nul (Postgres text cannot hold U+0000)
+                || at.chars().count() > MAX_NOTE_AT
+                || at.chars().any(char::is_control)
+            {
+                return Err(SyncError::InvalidAt(i));
+            }
+            Some(LiveNote {
+                text,
+                at,
+                updated: time(&updated)?,
+            })
+        }
+        (None, None, None) => None,
+        _ => return Err(SyncError::InvalidAt(i)),
+    };
+    let deleted = row.deleted_at.as_deref().map(time).transpose()?;
+    if live.is_none() && deleted.is_none() {
+        return Err(SyncError::InvalidAt(i));
+    }
+    Ok(Valid::Note {
+        course_key: key.course_key,
+        id: key.id,
+        state: NoteState { live, deleted }.normal(),
+    })
 }
 
 /// Register the device for this user, or refresh it. A device id that
@@ -378,8 +576,36 @@ async fn push_inner(st: &SyncState, jar: &CookieJar, body: &Bytes) -> Result<Pus
     let mut applied = 0;
     let mut skipped = 0;
     let mut known: HashMap<(String, String), bool> = HashMap::new();
-    for c in changes {
-        let key = (c.course.clone(), c.episode.clone());
+    let mut live_notes: Option<u64> = None;
+    for (index, c) in changes.into_iter().enumerate() {
+        let (course, episode, lecture, handout, deck) = match c {
+            Valid::Progress {
+                course,
+                episode,
+                lecture,
+                handout,
+                deck,
+            } => (course, episode, lecture, handout, deck),
+            Valid::Note {
+                course_key,
+                id,
+                state,
+            } => {
+                let a = NoteChange {
+                    user,
+                    device: req.device_id,
+                    index,
+                    course_key: &course_key,
+                    id: &id,
+                    incoming: &state,
+                };
+                if apply_note(&tx, &a, &mut live_notes).await? {
+                    applied += 1;
+                }
+                continue;
+            }
+        };
+        let key = (course.clone(), episode.clone());
         let there = if let Some(&there) = known.get(&key) {
             there
         } else {
@@ -395,16 +621,16 @@ async fn push_inner(st: &SyncState, jar: &CookieJar, body: &Bytes) -> Result<Pus
             continue;
         }
         let existing =
-            episode_progress::Entity::find_by_id((user, c.course.clone(), c.episode.clone()))
+            episode_progress::Entity::find_by_id((user, course.clone(), episode.clone()))
                 .one(&tx)
                 .await?;
         let (l0, h0, d0) = existing.as_ref().map_or((None, None, None), |e| {
             (e.lecture_done_at, e.handout_seen_at, e.deck_done_at)
         });
         let (l, h, d) = (
-            earliest(l0, c.lecture),
-            earliest(h0, c.handout),
-            earliest(d0, c.deck),
+            earliest(l0, lecture),
+            earliest(h0, handout),
+            earliest(d0, deck),
         );
         if (l, h, d) == (l0, h0, d0) {
             continue;
@@ -412,8 +638,8 @@ async fn push_inner(st: &SyncState, jar: &CookieJar, body: &Bytes) -> Result<Pus
         let now = Utc::now();
         let row = episode_progress::ActiveModel {
             user_id: Set(user),
-            course_slug: Set(c.course.clone()),
-            episode_slug: Set(c.episode.clone()),
+            course_slug: Set(course.clone()),
+            episode_slug: Set(episode.clone()),
             lecture_done_at: Set(l),
             handout_seen_at: Set(h),
             deck_done_at: Set(d),
@@ -428,7 +654,7 @@ async fn push_inner(st: &SyncState, jar: &CookieJar, body: &Bytes) -> Result<Pus
             user_id: Set(user),
             device_id: Set(Some(req.device_id)),
             entity: Set(ENTITY.to_owned()),
-            row_key: Set(json!({ "courseSlug": c.course, "episodeSlug": c.episode })),
+            row_key: Set(json!({ "courseSlug": course, "episodeSlug": episode })),
             op: Set("upsert".to_owned()),
             row_after: Set(Some(json!({
                 "lectureDoneAt": show(l),
@@ -452,6 +678,103 @@ async fn push_inner(st: &SyncState, jar: &CookieJar, body: &Bytes) -> Result<Pus
     })
 }
 
+/// One note change, validated, with where it comes from.
+struct NoteChange<'a> {
+    user: Uuid,
+    device: Uuid,
+    index: usize,
+    course_key: &'a str,
+    id: &'a str,
+    incoming: &'a NoteState,
+}
+
+/// Merge one note change into its row; write the row and a text free log entry
+/// if it changed. `live_notes` is the account's live count, read on first use.
+/// Returns whether the stored row changed.
+async fn apply_note(
+    tx: &DatabaseTransaction,
+    a: &NoteChange<'_>,
+    live_notes: &mut Option<u64>,
+) -> Result<bool, SyncError> {
+    let existing = note::Entity::find_by_id((a.user, a.course_key.to_owned(), a.id.to_owned()))
+        .one(tx)
+        .await?;
+    let before = existing
+        .as_ref()
+        .map_or_else(NoteState::default, NoteState::from_row);
+    let after = merge_note(a.id, &before, a.incoming);
+    let (text, at, updated) = after.live.as_ref().map_or_else(
+        || (String::new(), String::new(), after.deleted),
+        |l| (l.text.clone(), l.at.clone(), Some(l.updated)),
+    );
+    let Some(updated) = updated else {
+        return Err(SyncError::Internal(
+            "note with neither text nor tombstone".into(),
+        ));
+    };
+    if existing.as_ref().is_some_and(|e| {
+        e.text == text && e.at == at && e.updated_at == updated && e.deleted_at == after.deleted
+    }) {
+        return Ok(false);
+    }
+    let count = match *live_notes {
+        Some(n) => n,
+        None => {
+            note::Entity::find()
+                .filter(note::Column::UserId.eq(a.user))
+                .filter(Expr::cust(
+                    "(deleted_at IS NULL OR updated_at > deleted_at)",
+                ))
+                .count(tx)
+                .await?
+        }
+    };
+    let was = before.live.is_some();
+    let is = after.live.is_some();
+    let count = if is && !was {
+        let full = count >= MAX_LIVE_NOTES; // rule: note-live-cap
+        if full {
+            return Err(SyncError::OverCap(a.index));
+        }
+        count + 1
+    } else if was && !is {
+        count - 1
+    } else {
+        count
+    };
+    *live_notes = Some(count);
+    let row = note::ActiveModel {
+        user_id: Set(a.user),
+        course_key: Set(a.course_key.to_owned()),
+        id: Set(a.id.to_owned()),
+        text: Set(text),
+        at: Set(at),
+        updated_at: Set(updated),
+        deleted_at: Set(after.deleted),
+    };
+    if existing.is_some() {
+        row.update(tx).await?;
+    } else {
+        row.insert(tx).await?;
+    }
+    change_log::ActiveModel {
+        user_id: Set(a.user),
+        device_id: Set(Some(a.device)),
+        entity: Set(NOTE.to_owned()),
+        row_key: Set(json!({ "courseKey": a.course_key, "id": a.id })),
+        op: Set(if is { "upsert" } else { "delete" }.to_owned()),
+        row_after: Set(Some(json!({ // rule: note-log-has-no-text
+            "updatedAt": show(Some(updated)),
+            "deletedAt": show(after.deleted),
+        }))),
+        at: Set(Utc::now()),
+        ..Default::default()
+    }
+    .insert(tx)
+    .await?;
+    Ok(true)
+}
+
 async fn last_seq(db: &impl ConnectionTrait, user: Uuid) -> Result<i64, SyncError> {
     Ok(change_log::Entity::find()
         .filter(change_log::Column::UserId.eq(user))
@@ -473,6 +796,8 @@ struct PullReq {
     expect_user: Option<Uuid>,
     after: Option<i64>,
     limit: Option<u64>,
+    /// Which entity's entries to read; absent means `episode_progress`.
+    entity: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -499,16 +824,19 @@ async fn pull_inner(st: &SyncState, jar: &CookieJar, body: &Bytes) -> Result<Pul
         return Err(SyncError::Invalid);
     }
     let limit = req.limit.unwrap_or(DEFAULT_PAGE).min(MAX_PAGE);
+    let entity = req.entity.as_deref().unwrap_or(ENTITY);
+    let stream = stream_of(entity).ok_or(SyncError::Invalid)?;
     let tx = db.begin().await?;
     // A pull may be the first call a device makes; its platform is unknown.
     touch_known_device(&tx, user, req.device_id).await?;
-    let stored = sync_cursor::Entity::find_by_id((req.device_id, STREAM.to_owned()))
+    let stored = sync_cursor::Entity::find_by_id((req.device_id, stream.to_owned()))
         .one(&tx)
         .await?
         .map_or(0, |c| c.last_seq);
     let after = req.after.unwrap_or(stored);
     let mut rows = change_log::Entity::find()
         .filter(change_log::Column::UserId.eq(user))
+        .filter(change_log::Column::Entity.eq(entity)) // rule: pull-filters-by-entity
         .filter(change_log::Column::Seq.gt(after))
         .order_by_asc(change_log::Column::Seq)
         .limit(limit + 1)
@@ -518,28 +846,60 @@ async fn pull_inner(st: &SyncState, jar: &CookieJar, body: &Bytes) -> Result<Pul
     rows.truncate(limit as usize);
     // The cursor is how far the device says it has applied, never back.
     let cursor = stored.max(after);
-    record_cursor(&tx, req.device_id, cursor).await?;
-    tx.commit().await?;
+    record_stream_cursor(&tx, req.device_id, stream, cursor).await?;
     let last_seq = rows.last().map_or(after, |r| r.seq);
-    let changes = rows
-        .into_iter()
-        .map(|r| {
-            json!({
-                "seq": r.seq,
-                "entity": r.entity,
-                "key": r.row_key,
-                "op": r.op,
-                "row": r.row_after,
-                "at": r.at.to_rfc3339_opts(SecondsFormat::Millis, true),
-            })
-        })
-        .collect();
+    let mut changes = Vec::with_capacity(rows.len());
+    for r in rows {
+        // A note's row is read from its table as it is now: the log holds no text.
+        let row = if r.entity == NOTE {
+            note_row(&tx, user, &r.row_key).await?
+        } else {
+            r.row_after
+        };
+        changes.push(json!({
+            "seq": r.seq,
+            "entity": r.entity,
+            "key": r.row_key,
+            "op": r.op,
+            "row": row,
+            "at": r.at.to_rfc3339_opts(SecondsFormat::Millis, true),
+        }));
+    }
+    tx.commit().await?;
     Ok(PullRes {
         user_id: user,
         changes,
         last_seq,
         more,
     })
+}
+
+/// A note's wire row, read from the `note` table. All four keys are always
+/// present, null where the note holds nothing.
+async fn note_row(
+    db: &impl ConnectionTrait,
+    user: Uuid,
+    key: &Value,
+) -> Result<Option<Value>, SyncError> {
+    let (Some(course), Some(id)) = (
+        key.get("courseKey").and_then(Value::as_str),
+        key.get("id").and_then(Value::as_str),
+    ) else {
+        return Ok(None);
+    };
+    let Some(r) = note::Entity::find_by_id((user, course.to_owned(), id.to_owned()))
+        .one(db)
+        .await?
+    else {
+        return Ok(None);
+    };
+    let s = NoteState::from_row(&r);
+    Ok(Some(json!({
+        "text": s.live.as_ref().map(|l| l.text.clone()),
+        "at": s.live.as_ref().map(|l| l.at.clone()),
+        "updatedAt": s.live.as_ref().map(|l| show(Some(l.updated))),
+        "deletedAt": show(s.deleted),
+    })))
 }
 
 /// Register the device (as a web device if new) and refuse another user's or
@@ -576,9 +936,19 @@ pub async fn record_cursor(
     device_id: Uuid,
     seq: i64,
 ) -> Result<(), DbErr> {
+    record_stream_cursor(db, device_id, STREAM, seq).await
+}
+
+/// Record how far a device has read one stream; same rule as [`record_cursor`].
+async fn record_stream_cursor(
+    db: &impl ConnectionTrait,
+    device_id: Uuid,
+    stream: &str,
+    seq: i64,
+) -> Result<(), DbErr> {
     sync_cursor::Entity::insert(sync_cursor::ActiveModel {
         device_id: Set(device_id),
-        stream: Set(STREAM.to_owned()),
+        stream: Set(stream.to_owned()),
         last_seq: Set(seq),
     })
     .on_conflict(

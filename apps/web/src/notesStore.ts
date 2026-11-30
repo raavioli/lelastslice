@@ -1,6 +1,6 @@
 // The learner's notes, bookmarks and reminders, per course, kept in this
-// browser for now. The server tables (their own rows each) come later (LLS-2),
-// so every item already has an id of its own and an updatedAt, and a deletion
+// browser. Notes also sync to the server (LLS-2, backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md); bookmarks and reminders
+// get their tables later. Every item already has an id of its own and an updatedAt, and a deletion
 // is kept as a tombstone: that is what lets tabs now, and devices later, merge
 // without one writing over the other.
 import { useSyncExternalStore } from 'react'
@@ -28,7 +28,7 @@ export type Kind = 'notes' | 'bookmarks' | 'reminders'
 /**
  * Where this build keeps the notes (format v2). The v1 blob stays under {@link LEGACY_NOTES_KEY}: an older build
  * still running in another tab treats anything but v1 there as empty and would write over it, so v2 lives apart.
- * This build reads the v1 key and merges it in, and never writes it.
+ * This build reads the v1 key and merges it in; it writes it only to take the notes out at a sign out or account switch.
  */
 export const NOTES_KEY = 'lls.notes.v2'
 export const LEGACY_NOTES_KEY = 'lls.notes.v1'
@@ -37,7 +37,10 @@ export const LEGACY_NOTES_KEY = 'lls.notes.v1'
 // new, and means nothing to this build, may be added at v 2, and only on a record that carries unknown fields: notes,
 // bookmarks and reminders (item level), the top level of the blob and a course. A tombstone is rebuilt as
 // { id, kind, deletedAt } on every parse and merge, so a new tombstone field needs a version bump.
-const FORMAT = 2
+// v3 (LLS-2) adds the sync keys (epoch, owner, cursor, pushed, refused) at the top level. A build that knows only v2
+// treats v3 as protected and never writes it, so a tab on an older build cannot save wiped notes back; this build
+// reads v1, v2 and v3 and writes v3.
+const FORMAT = 3 // rule: format-3
 // What a v1 item with no time of its own is dated: so old, any tombstone beats it, and every parse gives the same answer.
 const EPOCH = '1970-01-01T00:00:00.000Z'
 /** How long a tombstone is kept; a copy that has been away longer may bring a deleted item back. */
@@ -220,7 +223,7 @@ function readKey(storage: Storage, key: string): Key {
   try {
     const j = JSON.parse(raw) as Blob | null
     if (j && typeof j === 'object' && typeof j.v === 'number' && j.v > FORMAT) return { state: 'protected', data: {} }
-    if (j && typeof j === 'object' && (j.v === 1 || j.v === FORMAT) && j.courses && typeof j.courses === 'object' && !Array.isArray(j.courses)) return { state: 'ok', data: parse(j) }
+    if (j && typeof j === 'object' && (j.v === 1 || j.v === 2 || j.v === FORMAT) && j.courses && typeof j.courses === 'object' && !Array.isArray(j.courses)) return { state: 'ok', data: parse(j) }
   } catch {
     // Corrupt: below.
   }
@@ -249,8 +252,9 @@ function canonical(d: NotesData): NotesData {
   return out
 }
 
-// Of two versions of one item: the later updatedAt; on a tie the one whose text sorts first, so both sides choose alike.
-const later = <T extends { updatedAt: string }>(a: T, b: T): T => (a.updatedAt !== b.updatedAt ? (a.updatedAt > b.updatedAt ? a : b) : JSON.stringify(a) <= JSON.stringify(b) ? a : b)
+// Of two versions of one item: the later updatedAt; on a tie the one whose JSON.stringify is smaller (UTF-16 order, as `<=`
+// compares), so both sides choose alike (backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md, section 2).
+const later = <T extends { updatedAt: string }>(a: T, b: T): T => (a.updatedAt !== b.updatedAt ? (a.updatedAt > b.updatedAt ? a : b) : JSON.stringify(a) <= JSON.stringify(b) ? a : b) // rule: tie-by-utf16-text
 
 const tkey = (kind: TombstoneKind, id: string) => `${kind}\u0000${id}`
 
@@ -261,7 +265,7 @@ function mergeList<T extends { id: string; updatedAt: string }>(a: T[], b: T[], 
     m.set(x.id, have ? later(have, x) : x)
   }
   // A tombstone of this kind beats an add or edit with an earlier or equal updatedAt.
-  return [...m.values()].filter((x) => !((gone.get(tkey(kind, x.id))?.deletedAt ?? '') >= x.updatedAt))
+  return [...m.values()].filter((x) => !((gone.get(tkey(kind, x.id))?.deletedAt ?? '') >= x.updatedAt)) // rule: tombstone-wins-ties
 }
 
 /**
@@ -287,32 +291,108 @@ export function mergeNotes(a: NotesData, b: NotesData): NotesData {
   return canonical(out)
 }
 
-// Drops tombstones older than TOMBSTONE_DAYS, except one whose id the legacy v1 blob still holds: this build never
-// writes v1 and merges it on every read, so without that tombstone the item would come back once it aged out.
-const prune = (d: NotesData, now: number, legacy: NotesData): NotesData => {
+// Drops tombstones older than TOMBSTONE_DAYS, except one whose id the legacy v1 blob still holds: this build writes v1
+// only in the notes wipe (without notes) and merges it on every read, so without that tombstone the item would come back once it aged out.
+// A note tombstone the server has not confirmed (the device has an owner and pushed[course/id] differs) is kept too:
+// ageing it out would leave the delete live on the server and every other device (backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md, section 5).
+const prune = (d: NotesData, now: number, legacy: NotesData, meta: SyncMeta): NotesData => {
   const cut = new Date(now - TOMBSTONE_DAYS * 86_400_000).toISOString()
   return Object.fromEntries(
     Object.entries(d).map(([k, c]) => {
       const l = legacy[k]
       const old = new Set([...(l?.notes ?? []), ...(l?.bookmarks ?? []), ...(l?.reminders ?? [])].map((x) => x.id))
-      return [k, { ...c, tombstones: c.tombstones.filter((t) => t.deletedAt >= cut || old.has(t.id)) }]
+      return [k, { ...c, tombstones: c.tombstones.filter((t) => t.deletedAt >= cut || old.has(t.id) || (t.kind === 'note' && meta.owner !== null && meta.pushed[`${k}/${t.id}`] !== t.deletedAt)) }] // rule: unconfirmed-tombstone-kept
     }),
   )
+}
+
+/**
+ * What the blob carries for sync (backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md, section 5): `epoch` counts the wipes at sign out;
+ * `owner` is the account the notes are synced with (null: nobody yet); `cursor` is the server position of the note
+ * stream; `pushed` maps `course/id` to the stamp (updatedAt, or deletedAt for a tombstone) the server last confirmed;
+ * `refused` maps `course/id` to the stamp of a change the server refused (over the cap, dated too far ahead, invalid):
+ * it stays on the device, unpushed, and is retried.
+ */
+export type SyncMeta = { epoch: number; owner: string | null; cursor: number; pushed: Record<string, string>; refused: Record<string, string> }
+const noMeta = (): SyncMeta => ({ epoch: 0, owner: null, cursor: 0, pushed: {}, refused: {} })
+
+function metaOf(j: unknown): SyncMeta {
+  const o = (j && typeof j === 'object' ? j : {}) as Record<string, unknown>
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0)
+  const stamps = (v: unknown): Record<string, string> =>
+    v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter((e): e is [string, string] => typeof e[1] === 'string')) : {}
+  return { epoch: Math.floor(num(o.epoch)), owner: typeof o.owner === 'string' ? o.owner : null, cursor: num(o.cursor), pushed: stamps(o.pushed), refused: stamps(o.refused) }
+}
+function readMeta(storage: Storage): SyncMeta {
+  try {
+    const j = JSON.parse(storage.getItem(NOTES_KEY) ?? 'null')
+    // Only a blob this build reads as v2 speaks for the sync state; a corrupt one is replaced whole.
+    return j && typeof j === 'object' && (j.v === 2 || j.v === FORMAT) && j.courses && typeof j.courses === 'object' ? metaOf(j) : noMeta()
+  } catch {
+    return noMeta()
+  }
+}
+// Only the keys that differ from the default are written, so a blob that never synced looks as it always did.
+const metaKeys = (m: SyncMeta): Record<string, unknown> => ({
+  ...(m.epoch > 0 ? { epoch: m.epoch } : {}),
+  ...(m.owner !== null ? { owner: m.owner } : {}),
+  ...(m.cursor > 0 ? { cursor: m.cursor } : {}),
+  ...(Object.keys(m.pushed).length ? { pushed: m.pushed } : {}),
+  ...(Object.keys(m.refused).length ? { refused: m.refused } : {}),
+})
+// The higher epoch wins whole. Within one epoch: the stored owner (else ours), the larger cursor, per key the later stamp.
+function mergeMeta(stored: SyncMeta, mem: SyncMeta): SyncMeta {
+  if (stored.epoch !== mem.epoch) return stored.epoch > mem.epoch ? stored : mem
+  const later = (a: Record<string, string>, b: Record<string, string>) => {
+    const out = { ...a }
+    for (const [k, v] of Object.entries(b)) if (v > (out[k] ?? '')) out[k] = v
+    return out
+  }
+  const pushed = later(mem.pushed, stored.pushed)
+  // A refusal ends once that stamp, or a later one, is confirmed: the set only ever shrinks that way, whatever tab merges it.
+  const refused = Object.fromEntries(Object.entries(later(mem.refused, stored.refused)).filter(([k, v]) => (pushed[k] ?? '') < v)) // rule: refused-ends-when-confirmed
+  return { epoch: mem.epoch, owner: stored.owner ?? mem.owner, cursor: Math.max(stored.cursor, mem.cursor), pushed, refused }
+}
+
+/** The data without any course's notes and note tombstones (a course left with nothing is dropped). */
+function withoutNotes(d: NotesData): NotesData {
+  const out: NotesData = {}
+  for (const [k, c] of Object.entries(d)) {
+    const rest = { ...c, notes: [], tombstones: c.tombstones.filter((t) => t.kind !== 'note') }
+    if (rest.bookmarks.length || rest.reminders.length || rest.tombstones.length) out[k] = rest
+  }
+  return out
+}
+
+/** The v1 blob an older build may still read, rewritten without its notes; any other field stays as it was. */
+function wipeLegacyNotes(storage: Storage): void {
+  const raw = storage.getItem(LEGACY_NOTES_KEY)
+  if (raw === null) return
+  let j: { courses?: unknown } | null = null
+  try {
+    j = JSON.parse(raw)
+  } catch {
+    return // not readable by this build, so not merged into the device's notes either
+  }
+  if (!j || typeof j !== 'object' || !j.courses || typeof j.courses !== 'object') return
+  const courses = Object.fromEntries(Object.entries(j.courses as Record<string, unknown>).map(([k, c]) => [k, c && typeof c === 'object' ? { ...c, notes: [] } : c]))
+  storage.setItem(LEGACY_NOTES_KEY, JSON.stringify({ ...j, courses }))
 }
 
 /** Where the text of a v2 blob this code could not read is kept, once, before saving replaces it. */
 export const UNREADABLE_KEY = 'lls.notes.v2.unreadable'
 
-// The keys of the stored v2 blob that this build does not know, at the top and per course: a later build that keeps v 2
-// may have added them (an owner, a server cursor for LLS-2). The stored side wins on a key the stored blob holds: this
-// build never writes such a key, so whatever is stored is the newer build's latest word. Read at save time, so a
-// tab that loaded before the newer build wrote still carries the latest.
-const KNOWN_TOP = ['v', 'courses']
+// The keys of the stored blob that this build does not know, at the top and per course: a later build may have added
+// some. The sync keys (epoch, owner, cursor, pushed, refused) are this build's own (format 3), so they are known below
+// and not carried. The stored side wins on a key the stored blob holds: this build never writes such an unknown key, so
+// whatever is stored is the newer build's latest word. Read at save time, so a tab that loaded before the newer build
+// wrote still carries the latest.
+const KNOWN_TOP = ['v', 'courses', 'epoch', 'owner', 'cursor', 'pushed', 'refused'] // rule: sync-keys-are-known
 const KNOWN_COURSE = ['notes', 'bookmarks', 'reminders', 'tombstones']
 const unknown = (o: unknown, known: string[]): Record<string, unknown> => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([k]) => !known.includes(k))) : {})
-function carried(storage: Storage, courses: NotesData, have: Key): Record<string, unknown> {
+function carried(storage: Storage, courses: NotesData, have: Key, meta?: SyncMeta): Record<string, unknown> {
   // A blob judged unreadable is replaced whole: what it holds is in the backup, not carried.
-  if (have.state === 'corrupt') return { v: FORMAT, courses }
+  if (have.state === 'corrupt') return { ...metaKeys(meta ?? noMeta()), v: FORMAT, courses }
   let j: { courses?: unknown } | null = null
   try {
     j = JSON.parse(storage.getItem(NOTES_KEY) ?? 'null')
@@ -321,7 +401,7 @@ function carried(storage: Storage, courses: NotesData, have: Key): Record<string
   }
   const old = j && typeof j === 'object' && j.courses && typeof j.courses === 'object' ? (j.courses as Record<string, unknown>) : {}
   const merged = Object.fromEntries(Object.entries(courses).map(([k, c]) => [k, { ...c, ...unknown(old[k], KNOWN_COURSE) }]))
-  return { ...unknown(j, KNOWN_TOP), v: FORMAT, courses: merged }
+  return { ...unknown(j, KNOWN_TOP), ...metaKeys(meta ?? metaOf(j)), v: FORMAT, courses: merged }
 }
 
 /**
@@ -330,12 +410,12 @@ function carried(storage: Storage, courses: NotesData, have: Key): Record<string
  * live in memory for this visit. A v2 blob that is corrupt is copied once to {@link UNREADABLE_KEY} (an existing
  * copy stays) and then replaced, so saving resumes; if that copy cannot be made, nothing is written.
  */
-export function saveNotes(d: NotesData, storage: Storage, now: number = Date.now()): void {
+export function saveNotes(d: NotesData, storage: Storage, now: number = Date.now(), meta?: SyncMeta): void {
   const have = readKey(storage, NOTES_KEY)
   if (have.state === 'protected') return
   try {
     if (have.state === 'corrupt' && storage.getItem(UNREADABLE_KEY) === null) storage.setItem(UNREADABLE_KEY, have.raw!)
-    storage.setItem(NOTES_KEY, JSON.stringify(carried(storage, prune(d, now, readKey(storage, LEGACY_NOTES_KEY).data), have)))
+    storage.setItem(NOTES_KEY, JSON.stringify(carried(storage, prune(d, now, readKey(storage, LEGACY_NOTES_KEY).data, meta ?? readMeta(storage)), have, meta)))
   } catch {
     // Not remembered; the window still works for this visit.
   }
@@ -344,10 +424,23 @@ export function saveNotes(d: NotesData, storage: Storage, now: number = Date.now
 /** One copy of the notes that the windows and the classroom desk share; every change is saved and announced. */
 export type NotesStore = {
   snapshot: () => NotesData
-  update: (f: (d: NotesData) => NotesData) => void
+  /** Applies `f` to the notes. With `ifEpoch`, only while the device is still in that epoch (false: refused). */
+  update: (f: (d: NotesData) => NotesData, ifEpoch?: number) => boolean
   // Read storage again: another tab saved (the window's storage event), so a change here starts from that.
   reload: () => void
   subscribe: (fn: () => void) => () => void
+  /** Hears when the owner changes (a claim, a wipe, another tab's write): a claim changes no note, so `subscribe` is silent then. */
+  subscribeOwner: (fn: () => void) => () => void
+  /** The sync state of the blob (see {@link SyncMeta}). */
+  meta: () => SyncMeta
+  /** Changes the sync state; with `ifEpoch`, only while the device is still in that epoch (false: refused). */
+  setMeta: (f: (m: SyncMeta) => SyncMeta, ifEpoch?: number) => boolean
+  /**
+   * Sign out: forgets every note and note tombstone and the sync state, rewrites the v1 blob without its notes, and
+   * starts a new epoch. Bookmarks, reminders and their tombstones stay (they have no server copy yet), and so does
+   * the unreadable backup (the one copy of a blob whose notes never reached the server).
+   */
+  clear: () => void
 }
 
 /** Re-renders when the notes change. */
@@ -355,31 +448,83 @@ export const useNotes = (store: NotesStore): NotesData => useSyncExternalStore(s
 
 export function createNotesStore(storage: Storage): NotesStore {
   const subs = new Set<() => void>()
+  const ownerSubs = new Set<() => void>()
   const text = (d: NotesData) => JSON.stringify(d)
   const first = readStored(storage)
-  let snap = prune(first.all, Date.now(), first.legacy)
+  let meta = readMeta(storage)
+  let snap = prune(first.all, Date.now(), first.legacy, meta)
   // Whatever was only in the v1 blob is moved up once, so every tab holds the same ids and times from then on.
   if (text(snap) !== text(first.v2)) saveNotes(snap, storage)
   // Reads storage, merges it into this copy (nothing another tab saved is lost, nothing deleted comes back), applies
   // `f`, and takes the result. It is saved when it differs from what storage held, so what storage lost is put back;
   // the merge is a semilattice, so tabs converge and then stop writing. Subscribers hear only of a change to this copy.
-  const sync = (f?: (d: NotesData) => NotesData) => {
+  // A wipe by another tab (a higher stored epoch) comes first: this tab's own notes are dropped and the stored state (the
+  // newer epoch's truth, notes written after the wipe included) is merged in, so nothing this tab held from before the
+  // wipe is merged back.
+  const apply = (f?: (d: NotesData) => NotesData, mf?: (m: SyncMeta) => SyncMeta, ifEpoch?: number): boolean => {
     const stored = readStored(storage)
-    const base = prune(mergeNotes(stored.all, snap), Date.now(), stored.legacy)
+    const sm = readMeta(storage)
+    const before = text(snap)
+    const adopted = sm.epoch > meta.epoch // rule: epoch-check
+    if (adopted) snap = withoutNotes(snap)
+    // Stored notes of an older epoch (a wipe whose write failed) are what the wipe removed: not merged back.
+    const lost = sm.epoch < meta.epoch
+    meta = mergeMeta(sm, meta)
+    if (ifEpoch !== undefined && ifEpoch !== meta.epoch) {
+      // A newer epoch in storage was adopted above: take its notes as a reload does, but write nothing.
+      if (adopted) snap = prune(mergeNotes(stored.all, snap), Date.now(), stored.legacy, meta) // rule: refused-call-merges-stored-notes
+      if (before !== text(snap)) subs.forEach((fn) => fn())
+      return false
+    }
+    if (mf && !adopted) meta = mergeMeta(sm, metaOf(mf(meta)))
+    const base = prune(lost ? snap : mergeNotes(stored.all, snap), Date.now(), stored.legacy, meta)
     const next = f ? f(base) : base
     const out = next === base ? base : canonical(next)
-    const changed = text(out) !== text(snap)
     snap = out
-    if (text(out) !== text(stored.v2)) saveNotes(out, storage)
-    if (changed) subs.forEach((fn) => fn())
+    if (text(out) !== text(stored.v2) || JSON.stringify(metaKeys(meta)) !== JSON.stringify(metaKeys(sm))) saveNotes(out, storage, Date.now(), meta)
+    if (text(out) !== before) subs.forEach((fn) => fn())
+    return true
+  }
+  // Every read and write goes through here, so a change of owner is announced wherever it came from, a refused call included.
+  const sync = (f?: (d: NotesData) => NotesData, mf?: (m: SyncMeta) => SyncMeta, ifEpoch?: number): boolean => {
+    const was = meta.owner
+    const ok = apply(f, mf, ifEpoch)
+    if (meta.owner !== was) ownerSubs.forEach((fn) => fn()) // rule: owner-change-is-announced
+    return ok
   }
   return {
     snapshot: () => snap,
-    update: (f) => sync(f),
-    reload: () => sync(),
+    update: (f, ifEpoch) => sync(f, undefined, ifEpoch),
+    reload: () => void sync(),
     subscribe(fn) {
       subs.add(fn)
       return () => void subs.delete(fn)
+    },
+    subscribeOwner(fn) {
+      ownerSubs.add(fn)
+      return () => void ownerSubs.delete(fn)
+    },
+    meta: () => meta,
+    setMeta: (f, ifEpoch) => sync(undefined, f, ifEpoch),
+    // The wipe keeps only the fields this build knows (doc-7 section 5; open founder call).
+    clear() {
+      const was = meta.owner
+      const epoch = Math.max(readMeta(storage).epoch, meta.epoch) + 1
+      // What other tabs saved of bookmarks and reminders is kept with this copy's; no note is.
+      snap = mergeNotes(withoutNotes(readKey(storage, NOTES_KEY).data), withoutNotes(snap)) // rule: wipe-drops-notes-only
+      meta = { ...noMeta(), epoch }
+      try {
+        // A corrupt blob is copied once before the wipe replaces it (as saveNotes does).
+        const was = readKey(storage, NOTES_KEY)
+        if (was.state === 'corrupt' && storage.getItem(UNREADABLE_KEY) === null) storage.setItem(UNREADABLE_KEY, was.raw!) // rule: wipe-keeps-unreadable-copy
+        wipeLegacyNotes(storage) // rule: wipe-rewrites-v1-without-notes
+        // A v2 blob of a newer format belongs to a newer build and is not written over (as in saveNotes).
+        if (readKey(storage, NOTES_KEY).state !== 'protected') storage.setItem(NOTES_KEY, JSON.stringify({ ...metaKeys(meta), v: FORMAT, courses: snap }))
+      } catch {
+        // Not remembered; this tab is wiped for this visit.
+      }
+      subs.forEach((fn) => fn())
+      if (was !== null) ownerSubs.forEach((fn) => fn()) // rule: wipe-announces-owner
     },
   }
 }

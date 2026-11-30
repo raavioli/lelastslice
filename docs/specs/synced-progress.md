@@ -20,7 +20,7 @@ foreign key to a content table (course and episode slugs are natural keys).
 | `episode_progress` | `lecture_done_at`, `handout_seen_at`, `deck_done_at` (all nullable), `updated_at` | (`user_id`, `course_slug`, `episode_slug`) |
 | `device` | `user_id`, `platform`, `label`, `token_hash` (null; reserved for the Tauri refresh token), `created_at`, `last_seen_at`, `revoked_at` | `id`, a UUID made on the device |
 | `change_log` | `user_id`, `device_id` (nullable), `entity`, `row_key`, `op`, `row_after`, `at` | `seq`, a bigserial |
-| `sync_cursor` | `last_seq` | (`device_id`, `stream`); the stream is `records` |
+| `sync_cursor` | `last_seq` | (`device_id`, `stream`); the stream is `records` for progress or `note` for desk notes (`backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md`) |
 
 `user_id` references `app_user` with ON DELETE CASCADE, so deleting an
 account erases these rows (ERD, retention). `change_log.device_id`
@@ -31,7 +31,11 @@ it. `sync_cursor` rows do go with their device.
 ### Decided out of this lane
 
 - `classroom_doc` and `doc_update`: the Yjs canvas is a later slice.
-- `note`, `bookmark`, `reminder` (whiteboard): the ERD defers them to the
+- `note`, `bookmark`, `reminder` (whiteboard): moved to
+  `backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md` (LLS-2), which adds
+  them as entities of this
+  protocol, one slice each; notes are first. The paragraph that follows is the
+  original reason for deferring them. The ERD defers them to the
   classroom slice, and the notes window today keeps a different shape (a
   bookmark is a web address or, since the classroom redesign of
   2026-11-07, a cheat sheet or deck folder; a reminder has no course or
@@ -105,7 +109,9 @@ that commits late.
 Answer: `{ "userId", "applied": n, "skipped": n, "lastSeq": n }`.
 
 Refused whole with 400 `invalid`, nothing applied: more than 500 changes;
-an unknown entity; a slug that is not the catalogue's pattern
+an unknown entity (`note` is an entity too, see
+`backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md`); a slug that is not
+the catalogue's pattern
 (`^[a-z0-9]+(-[a-z0-9]+)*$`, up to 200 characters); a bad timestamp; a
 `platform` outside web, macos, windows, linux, ios and android; a `label`
 over 100 characters or holding a control character. When the fault is in
@@ -119,11 +125,17 @@ as a whole names none.
 { "deviceId": "uuid", "expectUser": "uuid", "after": 12, "limit": 200 }
 ```
 
-Returns the user's log entries with `seq` greater than `after`, in `seq`
-order, at most `limit` (default 200; above 500 is capped to 500; 0 or a
-negative `after` is 400 `invalid`): `userId`, `changes` (each with `seq`,
-`entity`, `key`, `op`, `row` and `at`), `lastSeq`, and `more`. Entries
-include the device's own pushes; applying them again is harmless.
+An optional `"entity"` (`episode_progress`, the default, or `note`) selects
+which entity's entries come back and which `sync_cursor` stream the call reads
+and records (`records` for progress, `note` for notes); any other value is 400
+`invalid`. See `backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md`.
+
+Returns the user's log entries of that entity with `seq` greater than
+`after`, in `seq` order, at most `limit` (default 200; above 500 is capped
+to 500; 0 or a negative `after` is 400 `invalid`): `userId`, `changes`
+(each with `seq`, `entity`, `key`, `op`, `row` and `at`), `lastSeq`, and
+`more`. Entries include the device's own pushes; applying them again is
+harmless.
 
 The cursor in `sync_cursor` is how far the device says it has applied, so it
 moves only to the `after` the device sends, and only forward (the upsert

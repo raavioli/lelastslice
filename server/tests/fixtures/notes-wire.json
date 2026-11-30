@@ -1,0 +1,48 @@
+{
+  "about": "Shared by server/tests/note_sync.rs and apps/web/src/notes-sync/sync.test.ts. push.changes is a push body's changes; pull.changes is what a pull of entity note answers for them, without seq and at. Wire form of backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md sections 1 and 4.",
+  "push": {
+    "applied": 2,
+    "changes": [
+      {
+        "entity": "note",
+        "key": { "courseKey": "isogridz/math", "id": "n2" },
+        "row": { "deletedAt": "2026-11-12T10:06:00.000Z" }
+      },
+      {
+        "entity": "note",
+        "key": { "courseKey": "isogridz/math", "id": "n1" },
+        "row": {
+          "text": "Two cups of flour.",
+          "at": "2026-11-12T10:00:00.000Z",
+          "updatedAt": "2026-11-12T10:05:00.000Z"
+        }
+      }
+    ]
+  },
+  "pull": {
+    "changes": [
+      {
+        "entity": "note",
+        "key": { "courseKey": "isogridz/math", "id": "n2" },
+        "op": "delete",
+        "row": {
+          "text": null,
+          "at": null,
+          "updatedAt": null,
+          "deletedAt": "2026-11-12T10:06:00.000Z"
+        }
+      },
+      {
+        "entity": "note",
+        "key": { "courseKey": "isogridz/math", "id": "n1" },
+        "op": "upsert",
+        "row": {
+          "text": "Two cups of flour.",
+          "at": "2026-11-12T10:00:00.000Z",
+          "updatedAt": "2026-11-12T10:05:00.000Z",
+          "deletedAt": null
+        }
+      }
+    ]
+  }
+}
