@@ -10,7 +10,10 @@ export type RoadmapStop = { number: number; title: string; lesson: string; episo
 export type RoadmapSeason = { number: number; title: string; room: string | null; stops: RoadmapStop[] }
 export type Roadmap = { seasons: RoadmapSeason[] }
 
-/** The map of a course whose roadmap has not arrived, or that has none: its published seasons, as the server answers then. */
+/**
+ * The map of a course whose roadmap has not arrived, or that has none: every season of the catalogue, each with
+ * its published episodes as its stops, as the server answers then. A season with no episode has no stops.
+ */
 export function roadmapOf(course: Course): Roadmap {
   return {
     seasons: course.seasons.map((s, si) => ({
@@ -33,8 +36,8 @@ const isSeason = (v: unknown): v is RoadmapSeason => {
 
 /**
  * The roadmap, or null when the server does not know the course or answers
- * with something not shaped like one (the course then shows its published
- * seasons); rejects on any other failure.
+ * with something not shaped like one (the course then shows the map of
+ * roadmapOf); rejects on any other failure.
  */
 export async function fetchRoadmap(course: string): Promise<Roadmap | null> {
   const res = await fetch(`/api/courses/${encodeURIComponent(course)}/roadmap`)
@@ -84,7 +87,7 @@ export function stopState(courseId: string, course: Course, si: number, stop: Ro
   return sets.done.has(id) ? 'done' : sets.started.has(id) ? 'started' : 'open'
 }
 
-/** Today's lesson: the first published stop not done, in course order; null once every published stop is done. */
+/** Today's lesson: the first published stop not done, in course order; null once every published stop is done, and when none is published. */
 export function todayStop(courseId: string, course: Course, map: Roadmap, done: Set<string>): { season: number; stop: RoadmapStop } | null {
   for (const [si, s] of map.seasons.entries()) {
     for (const stop of s.stops) {

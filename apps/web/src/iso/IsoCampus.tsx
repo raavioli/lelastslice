@@ -1,5 +1,5 @@
 import { Profiler, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { Catalogue } from '../catalogue'
+import { hasEpisodes, type Catalogue } from '../catalogue'
 import type { Roadmap } from '../roadmap'
 import type { DeskFolder } from './interior'
 import './iso.css'
@@ -44,10 +44,12 @@ export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: b
 // window. stopToken: read at take off and on every frame of a flight to a target with a route; if
 // it has changed, the flight stops without navigating. The caller makes it change only for a move that must
 // stop a flight (Back or Forward), never for a link or a window closing; the campus does not care what it is.
-// seasonStore: which season each course's classroom shows (the Course
-// window picks); the campus keeps a private one when none is given.
+// seasonStore: which season's test each course's teacher's desk shows (the Roadmap window picks); a season held
+// that is not published shows the last published one, and a course with no episode shows no test (testSeason).
+// The campus keeps a private store when none is given.
 // done and started: episode ids (school/course/season/episode) finished and begun; roadmaps and folders: by course id, each
-// course's roadmap (its published seasons until it arrives) and the folders the learner bookmarked, which lie on the desk.
+// course's roadmap (until it arrives, every season of the catalogue with its published episodes as its stops: roadmapOf)
+// and the folders the learner bookmarked, which lie on the desk.
 export function IsoCampus({
   catalogue,
   done,
@@ -92,7 +94,8 @@ export function IsoCampus({
   const groundBox = layout.frame
   const courses = useMemo(() => coursesOf(catalogue, layout), [catalogue, layout])
   const land = useMemo(() => ({ campus: campusPart(catalogue, layout, { reducedMotion: still }), roads: roadsPart(layout), civic: civicPart(layout) }), [catalogue, layout, still])
-  const halls = useMemo(() => layout.buildings.map((b, i) => buildingPart(b, i, band)), [layout, band])
+  // A course with no episode has no test, and its hall is built knowing so: its teacher's desk does not say "tests".
+  const halls = useMemo(() => layout.buildings.map((b, i) => buildingPart(b, i, band, hasEpisodes(courses[i]!))), [layout, band, courses]) // rule: hall-knows-whether-its-course-has-a-test
   const fixed = useMemo(() => ({ ...land, buildings: halls }), [land, halls])
   const seasons = useSeasons(store)
   const channelCache = useRef(new Map<string, Part>())

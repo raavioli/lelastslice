@@ -38,6 +38,8 @@ export type Rule =
   | 'lesson-prose'
   | 'unknown-vector'
   | 'roadmap-mismatch'
+  | 'planned-season-no-stops'
+  | 'season-out-of-order'
 
 // file is relative to the folder given to validatePackage; pointer is a
 // JSON pointer into that file, empty for the whole file.
@@ -378,34 +380,58 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
     }
   }
 
-  // Every season has a test and the course has a final. A season test may
-  // only ask about its own season.
+  // Every season with a published episode has a test and a course with one
+  // has a final. A season test may only ask about its own season. A season
+  // with no published episode is planned: it needs stops in roadmap.json
+  // instead, and no test.
+  // A season is planned or published by its own episode list, so a season
+  // whose only episode repeats another's slug is still published.
+  const published = new Set(course.seasons.filter((s) => s.episodes.length > 0).map((s) => s.slug))
   for (const [season, inSeason] of seasonEpisodes) {
     const path = join(dir, 'seasons', season, 'test.json')
     const file = `${prefix}seasons/${season}/test.json`
     if (existsSync(path)) checkTest(path, file, info, inSeason, `season ${season}`, report)
-    else report(file, '', 'missing-test', `season ${season} has no test.json`)
+    else if (published.has(season)) report(file, '', 'missing-test', `season ${season} has no test.json`) // rule: planned-by-episode-list
   }
+  // Seasons are published in plan order: a season with published episodes
+  // needs every earlier season to have some, so the published seasons are a
+  // prefix of the list. Each late season is reported once.
+  const firstPlanned = course.seasons.findIndex((s) => s.episodes.length === 0)
+  course.seasons.forEach((season, i) => {
+    if (firstPlanned !== -1 && i > firstPlanned && season.episodes.length > 0) {
+      report(courseFile, `/seasons/${i}`, 'season-out-of-order', `season ${season.slug} has published episodes but an earlier season, ${course.seasons[firstPlanned]?.slug}, has none`) // rule: seasons-published-in-order
+    }
+  })
   checkRoadmap(dir, prefix, course, report)
   const finalPath = join(dir, 'test.json')
   if (existsSync(finalPath)) {
     checkTest(finalPath, `${prefix}test.json`, info, new Set(info.episodes.keys()), 'the course', report)
-  } else {
+  } else if (info.episodes.size > 0) {
     report(`${prefix}test.json`, '', 'missing-test', 'the course has no final test.json')
   }
   return info
 }
 
-// roadmap.json is optional. Season by season, its published stops must be
+// roadmap.json is optional, except that a season with no published episode
+// needs its stops there. Season by season, its published stops must be
 // course.json's episodes in course.json's order, under the same title, and
 // before any stop still to come, so a stop's number is the same on the map
 // and in course.json; the seasons after course.json's last hold only stops
 // still to come.
 function checkRoadmap(dir: string, prefix: string, course: Course, report: Report): void {
   const path = join(dir, 'roadmap.json')
-  if (!existsSync(path)) return
   const file = `${prefix}roadmap.json`
-  const map = load<Roadmap>(path, file, 'roadmap', report, true)
+  const present = existsSync(path)
+  const map = present ? load<Roadmap>(path, file, 'roadmap', report, true) : undefined
+  if (present && !map) return
+  // A season with no published episode is planned: the roadmap is where its
+  // stops live, so it needs an entry there. The schema already gives every
+  // entry at least one stop.
+  course.seasons.forEach((season, i) => {
+    if (season.episodes.length === 0 && !map?.seasons[i]) {
+      report(file, `/seasons/${i}`, 'planned-season-no-stops', `season ${season.slug} has no published episode and roadmap.json has no entry for it`) // rule: planned-season-no-stops
+    }
+  })
   if (!map) return
   const n = course.seasons.length
   if (map.seasons.length < n) {

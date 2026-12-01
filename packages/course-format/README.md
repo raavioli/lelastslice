@@ -16,9 +16,10 @@ course folder can keep its plan and story guide beside the package.
   campus.json                     schools, their lattice slot, course order
   <course>/                       folder name is the course slug
     course.json                   prerequisites, seasons and episodes in order, sources
-    roadmap.json                  optional: every season of the plan, its stops to come
-    test.json                     the course's final test
-    seasons/<season>/test.json    that season's test, one per season
+    roadmap.json                  every season of the plan, its stops to come; optional
+                                  unless a season has no published episode
+    test.json                     the course's final test, once any episode is published
+    seasons/<season>/test.json    that season's test, one per season with a published episode
     episodes/<episode>/
       ticket.json                 the verified facts
       lecture.json                the episode page
@@ -49,7 +50,7 @@ Each schema lives in `schemas/` under the same name as the file it checks;
 | `lecture.json` | The episode page: a one line summary; the story as scenes and the notes, each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; and a practice check. |
 | `handout.json` | The cheat sheet: `kitchenPicture`, `mechanism`, `formulaAndCode` and `theCatch`, each citing facts. |
 | `deck.json` | Flash cards of kind `what`, `why`, `order` or `spot-the-mistake`. An `order` card carries `steps` in the right order; the others carry a `back`. Each card cites facts. |
-| `test.json` | A practice test bank: one per season and a final per course. `questions` holds the questions; each carries its answer, the episode it comes from and the fact in that episode's ticket it rests on. The optional `timeLimitMinutes`, a whole number of 1 or more, means the test can be taken timed with that limit or untimed; without it the test is untimed only. A practice check question in `lecture.json` has the same shape without `episode`, since it comes from its own episode. |
+| `test.json` | A practice test bank: one per season with a published episode, and a final per course once any episode is published. `questions` holds the questions; each carries its answer, the episode it comes from and the fact in that episode's ticket it rests on. The optional `timeLimitMinutes`, a whole number of 1 or more, means the test can be taken timed with that limit or untimed; without it the test is untimed only. A practice check question in `lecture.json` has the same shape without `episode`, since it comes from its own episode. |
 
 Question kinds, in tests and in a lecture's practice check. Each kind
 requires its own fields and rejects the fields of the other kinds:
@@ -76,8 +77,33 @@ either `{ "episode": "<slug>" }`, an episode `course.json` publishes, or
 `{ "title": ..., "lesson": ... }`, one still to come, which the app shows
 but cannot open. When an episode is published, its stop changes from the
 second form to the first; episodes are published in the order of the
-plan, since a published stop may not follow one still to come. The file
-is optional; a course without one shows only what `course.json` lists.
+plan, since a published stop may not follow one still to come, and across
+seasons, since a season is published only after every earlier one
+(`season-out-of-order`). The file
+is required when any season has no published episode (see Planned courses
+below); otherwise it is optional, and a course without one shows only what
+`course.json` lists.
+
+## Planned courses
+
+A planned course is a course whose plan exists before any episode does:
+`course.json` lists its seasons, each with `"episodes": []` (it still needs
+at least one season), and `roadmap.json` lists the stops of those seasons,
+all of the `{ "title": ..., "lesson": ... }` form, so the app shows every
+stop as Coming soon. A course may be part planned: some seasons published,
+others with `"episodes": []`. Seasons are published in plan order: a season
+has published episodes only when every earlier season has, so the planned
+seasons are the last ones (`season-out-of-order`). A season with no published
+episode needs no
+`seasons/<season>/test.json`, and a course with no published episode at all
+needs no final `test.json`; a season with a published episode, and a course
+with any, still need theirs. Each season with no published episode needs an
+entry in `roadmap.json`, at the same place in its `seasons` list, or
+`planned-season-no-stops` refuses it; an entry always has at least one stop,
+since the schema of `roadmap.json` refuses an empty `stops` list.
+Publishing the first episode of a season adds its folder and its season
+test, and changes its stop to the `episode` form; only the first episode of
+the whole course also adds the final test.
 
 ## Figures
 
@@ -220,8 +246,10 @@ Each error names its rule.
 16. `orphan-folder`: every folder in a course's `episodes/` and `seasons/`
     is an episode or a season in its `course.json`, so a typo or a renamed
     slug cannot leave files the app never loads.
-17. `missing-test`: every season in `course.json` has its
-    `seasons/<season>/test.json`, and the course has its final `test.json`.
+17. `missing-test`: every season in `course.json` with a published episode
+    has its `seasons/<season>/test.json`, and a course with any published
+    episode has its final `test.json`. A season with no published episode,
+    and a course with none, need no test.
 18. `slot-duplicate`: no two schools share a slot. Reported on the later
     school's `slot`.
 19. `unknown-prerequisite`: every prerequisite names a course of the campus.
@@ -269,6 +297,19 @@ Each error names its rule.
     hold only stops still to come.
 29. `slot-reserved`: no school's `slot` is `0, 0` (the hub) or `1, 0` (the
     sports island). Reported on the school's `slot`.
+30. `planned-season-no-stops`: a season in `course.json` with
+    `"episodes": []` has an entry in `roadmap.json`, at the same place in
+    its `seasons`. It refuses a missing `roadmap.json` (every such season is
+    reported, on `roadmap.json` at `/seasons/<n>`) and a `roadmap.json` with
+    no entry at that place. It does not refuse an entry with an empty
+    `stops` list: the schema does, under `schema`, since every entry needs at
+    least one stop. A season is planned by its own `episodes` list.
+31. `season-out-of-order`: a season has published episodes only when every
+    earlier season in `course.json` has some, so the published seasons are
+    a prefix of the list: planned seasons come last. Published, published,
+    planned is valid; planned, published and published, planned, published
+    are refused. Reported on `course.json` at `/seasons/<n>` of each season
+    that is published after a planned one.
 
 Parse failures are reported under `json` and schema failures under `schema`.
 

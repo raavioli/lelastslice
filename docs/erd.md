@@ -202,8 +202,8 @@ erDiagram
     deck ||--|{ card : holds
     lecture ||--o{ lecture_need : needs
     episode ||--o{ lecture_need : "is needed by"
-    course ||--|| test : "final"
-    season ||--|| test : "season test"
+    course ||--o| test : "final"
+    season ||--o| test : "season test"
     lecture ||--|| test : "practice check"
     test ||--|{ question : holds
     episode ||--o{ question : "comes from"
@@ -628,7 +628,7 @@ of the catalogue for offline use, replaced on each fetch.
 | `handout` | the four cheat sheet blocks as JSON | episode key | content |
 | `deck` | one per episode; holds the cards | episode key | content |
 | `card` | kind, front, back or steps, and the fact ids it cites | episode key plus `id` | content |
-| `test` | the final, one per season, and one practice check per lecture; optional time limit | (`course_slug`, `key`) | content |
+| `test` | the final, one per season, and one practice check per lecture; optional time limit; a planned season (no published episode) has no season test, and a course with no published episode has no final; a season has published episodes only when every earlier season has (validator rule `season-out-of-order`) | (`course_slug`, `key`) | content |
 | `question` | kind, prompt, answer, the fields of its kind as JSON, its episode and the fact it rests on | test key plus `id` | content |
 
 The episode key is (`course_slug`, `episode_slug`). A lecture's practice check

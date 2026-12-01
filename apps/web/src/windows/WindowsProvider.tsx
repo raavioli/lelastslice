@@ -25,7 +25,8 @@ export type WindowsApi = {
   seasons: SeasonStore
   // The learner's notes, reminders and bookmarks: one copy, shared by the Notes window, the Roadmap window and the desk.
   notes: NotesStore
-  // Each course's roadmap by course id, once the server has sent it; until then a course shows its published seasons.
+  // Each course's roadmap by course id, once the server has sent it; until then a course shows every season of the
+  // catalogue with its published episodes as its stops (roadmapOf), so a planned season has none.
   roadmaps: Record<string, Roadmap>
   open: (id: WinId, o?: { course?: string; ta?: boolean }) => void
   openFromCampus: (r: WindowRequest) => void
@@ -75,7 +76,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     return () => window.removeEventListener('storage', onStorage)
   }, [notes])
   const [roadmaps, setRoadmaps] = useState<Record<string, Roadmap>>({})
-  // Every course's roadmap, asked for once the catalogue is known. One that fails or is not found leaves its course on its published seasons.
+  // Every course's roadmap, asked for once the catalogue is known. One that fails or is not found leaves its course on the map of roadmapOf.
   useEffect(() => {
     let live = true
     for (const c of allCourses(catalogue)) {
