@@ -1,10 +1,10 @@
 ---
 id: LLS-61
 title: Run any project agent on Claude Code or the Cursor CLI with a chosen model
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-30T12:59:53Z'
-updated_date: '2026-12-01T00:45:51Z'
+updated_date: '2026-12-01T06:18:15Z'
 labels:
   - tooling
 dependencies: []
@@ -35,10 +35,10 @@ Founder ruling 2026-11-30, after the first Opus and Cursor reviews found that dr
 - [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
 - [x] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
 - [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
+- [x] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
 - [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -46,3 +46,9 @@ Founder ruling 2026-11-30, after the first Opus and Cursor reviews found that dr
 <!-- SECTION:NOTES:BEGIN -->
 Measured 2026-12-01: run-agent.test.sh 295 ok; 56 of 56 rule controls alive (scratch/LLS-61/fix6); Opus reviews rounds 1 to 7 (round 7: nits only, fixed) and Cursor rounds 1 to 7 (rounds 6 and 7: nothing new); ci-local --full 43 of 43 on the lane before merging main. Live: run-agent.sh lls-test-runner on claude (--model haiku, ran claude-haiku-4-5-20251001) and on cursor both answered "lls-test-runner, LLS-61". --model override measured 2026-11-30 (decision-28).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed as PR #114, merge commit 041173f (head 1ce7a85), on the founder merge and push 2026-12-01. run-agent.sh runs any project agent on Claude Code (claude -p --agent, keeping its model, tools and instructions; decision-28) or the Cursor CLI (--mode ask for an agent that may not write), and refuses any agent file outside one canonical form. Opus and Cursor 7 review rounds each; ci-local --full 43 of 43 on the branch merged with main, 48 of 48 combined with LLS-65. DoD 6 does not apply. Worktree and branch removed.
+<!-- SECTION:FINAL_SUMMARY:END -->
