@@ -1,4 +1,5 @@
-// edit-baseline: SubagentStart hook for the builders (lls-implementer, lls-ui-builder). OBSERVE ONLY.
+// edit-baseline: SubagentStart hook for the builders (lls-implementer, lls-ui-builder, lls-story-drafter). It observes: it
+// records a baseline and deletes the stale gate state file of the agent id (below), and it blocks nothing.
 // It is the first half of the pair whose second half is .claude/hooks/subagent-stop/library-facts.mjs: that hook
 // finds the files a builder edited by MEASURING the checkouts, not by parsing the builder's shell commands, and
 // the measurement needs a "before". This hook records it.
@@ -26,7 +27,9 @@
 //    "checkouts": [{"root": <absolute path>, "head": <sha or null>, "branch": <refname or null>, "files": {<path from root>: <sha256>},
 //                   "index": {<path from root>: <index blob sha>}}]},
 // written to <git common dir>/lls-edit-baseline/<agent_id>.json (git rev-parse --git-common-dir, made absolute).
-// library-facts.mjs reads it at SubagentStop and deletes it.
+// library-facts.mjs reads it at SubagentStop and deletes it, and the PreToolUse gate (context7-gate.mjs) reads it at a hand back.
+// It also deletes <git common dir>/lls-context7-gate/<agent_id>.json (the gate's state of an earlier run with this agent id),
+// after the baseline is written and in its own try, so a failed delete never loses the baseline.
 //
 // Every git command runs with --no-optional-locks, so this observer never takes the index lock a builder needs.
 // It never fails the spawn: on any error (stdin not JSON, no cwd, a cwd that is no git repo, an agent_id that
@@ -35,11 +38,11 @@
 // Limits: a stash dropped before the stop is not seen by the stop measurement. An edit to a gitignored file is never seen, because git status does not list it. A file hashed here is
 // read whole, so a very large dirty file costs time; the hooks list git status the same way (the listing code is
 // repeated in library-facts.mjs because a shared module would be a guard of its own).
-// Registered in .claude/settings.json as a SubagentStart entry, matcher lls-implementer|lls-ui-builder (the
+// Registered in .claude/settings.json as a SubagentStart entry, matcher lls-implementer|lls-ui-builder|lls-story-drafter (the
 // same matcher as the SubagentStop entry).
 // Test: bash .claude/hooks/subagent-start/edit-baseline.test.sh
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { isAbsolute, join, resolve } from 'node:path'
 
@@ -134,6 +137,7 @@ function main() {
   if (typeof input.cwd !== 'string' || !input.cwd) return
   const cwd = input.cwd
   const common = git(cwd, ['rev-parse', '--git-common-dir']).trim()
+  const root = isAbsolute(common) ? common : resolve(cwd, common)
   const list = checkouts(cwd).map((c) => {
     let dir = false
     try {
@@ -141,10 +145,15 @@ function main() {
     } catch {}
     return dir ? { root: c.root, head: c.head, branch: c.branch, files: listing(c.root), index: indexed(c.root) } : { root: c.root, missing: true }
   })
-  const dir = join(isAbsolute(common) ? common : resolve(cwd, common), 'lls-edit-baseline')
+  const dir = join(root, 'lls-edit-baseline')
   mkdirSync(dir, { recursive: true })
   const refList = refs(cwd)
   writeFileSync(join(dir, `${id}.json`), JSON.stringify({ agent_id: id, refs: refList, stashes: stashes(cwd, refList), checkouts: list }))
+  // A start is a new run: delete the stale gate state of this agent id, AFTER the baseline is written and in its own try,
+  // so a failed delete (the state folder is a file, say) never loses the baseline.
+  try {
+    rmSync(join(root, 'lls-context7-gate', `${id}.json`), { force: true }) // rule: start-clears-gate-state
+  } catch {}
 }
 
 try {

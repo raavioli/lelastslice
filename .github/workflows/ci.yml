@@ -133,6 +133,11 @@ jobs:
       - run: bash .githooks/hooks.test.sh
       - run: bash .githooks/pre-commit.test.sh
       - run: bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh
+      - run: bash .claude/hooks/post-tool-use/write/shrink-note.test.sh
+      - run: bash .claude/hooks/pre-tool-use/write/untracked-backup.test.sh
+      - run: bash .claude/hooks/subagent-start/edit-baseline.test.sh
+      - run: bash .claude/hooks/subagent-stop/library-facts.test.sh
+      - run: bash .claude/hooks/pre-tool-use/handback/context7-gate.test.sh
       - run: bash .github/scripts/guard-tests.test.sh
       - run: bash .github/scripts/guard-tests.sh
       - run: bash .github/scripts/agent-rules.test.sh

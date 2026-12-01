@@ -43,6 +43,24 @@ yq '.jobs.web.steps += [{"run": "echo a step the runner does not know"}]' \
   "$root/.github/workflows/ci.yml" >"$copy"
 check "a step added to ci.yml and not mirrored is caught" differs "$copy"
 
+# Every hook test under .claude/hooks must be a run step of ci.yml (LLS-65): a hook
+# test that CI never runs guards nothing. Prints the *.test.sh files with no step.
+unrun_hook_tests() {  # <workflow file>
+  local f rel
+  while IFS= read -r f; do
+    rel=${f#"$root/"}
+    ci_steps "$1" | grep -qxF "bash $rel" || echo "  not in CI: $rel"
+  done < <(find "$root/.claude/hooks" -name '*.test.sh' | sort)
+}
+out=$(unrun_hook_tests "$root/.github/workflows/ci.yml")
+if [ -z "$out" ]; then echo "ok    every .claude/hooks test is a run step of ci.yml"; else echo "FAIL  hook tests missing from ci.yml"; echo "$out"; fails=$((fails + 1)); fi
+# Negative control: a copy of ci.yml without the library-facts step must be caught.
+nohook=$(mktemp "${TMPDIR:-/tmp}/ci-local-nohook.XXXX")
+yq 'del(.jobs[].steps[] | select(.run == "bash .claude/hooks/subagent-stop/library-facts.test.sh"))' \
+  "$root/.github/workflows/ci.yml" >"$nohook"
+out=$(unrun_hook_tests "$nohook"); rm -f "$nohook"
+if printf '%s' "$out" | grep -q 'library-facts.test.sh'; then echo "ok    a hook test missing from ci.yml is caught"; else echo "FAIL  a hook test missing from ci.yml was not caught"; fails=$((fails + 1)); fi
+
 # CI starts only when a person starts it (LLS-18.1). Threat model: an
 # automatic trigger added by accident to a git tracked workflow file in a
 # pull request. Covered: every regular file or symlink directly in the

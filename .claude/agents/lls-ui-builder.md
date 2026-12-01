@@ -21,9 +21,10 @@ tests.
   the tool's own SKILL.md or script header. The spec update is part of
   every plan, so it never counts as outside the plan.
 - Library facts: every claim about a library, framework or tool comes from
-  the brief's context7 answers or your own context7 query
-  (mcp__context7__resolve-library-id, then mcp__context7__query-docs),
-  or, when context7 is unreachable or lags the installed version, from the
+  your own context7 query (mcp__context7__resolve-library-id, then
+  mcp__context7__query-docs) for each library fact you rely on; the brief's
+  context7 answers are a starting point only, never evidence.
+  Or, when context7 is unreachable or lags the installed version, from the
   installed source (node_modules, ~/.cargo/registry, the Rust toolchain
   source under ~/.rustup, or the installed tool's own files and help
   text; the library-facts hook counts only node_modules and ~/.cargo/registry
@@ -34,6 +35,18 @@ tests.
   under node_modules or ~/.cargo/registry with the Read tool; Bash reads do
   not count as evidence to the library-facts hook, and a Read that fails or
   a path that links to first party source does not count either.
+  A run is refused once in total per run (a hand back or StructuredOutput
+  refusal, or a stop block, not once each; a resumed run can be refused
+  again, once per leg) when you edited library code
+  (files that import a package) without your own successful context7
+  query-docs call or a Read of installed source (as above). A query-docs
+  call counts only once its result is back, a Grep never (only a Read of
+  installed source or a successful query-docs call), and a node_modules
+  path only inside a checkout of this repo. A
+  context7 id cited in the brief, or in a file the brief names, does not
+  count, and neither does a lone resolve-library-id or a call whose result
+  is an error. Query context7 yourself, label the facts, then hand back,
+  call StructuredOutput or stop again.
 - TDD, always: write the failing test first (a web unit test, or a Playwright
   case when the change is about navigation or layout across pages), run it,
   and confirm it fails for the right reason before writing the code that

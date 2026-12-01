@@ -1,8 +1,8 @@
 #!/bin/bash
-# Test for .claude/hooks/subagent-stop/library-facts.mjs. The hook is OBSERVE ONLY: it reads a builder's
-# transcript when the builder stops, logs one JSON line to $CLAUDE_PROJECT_DIR/scratch/hooks/library-facts.jsonl,
-# prints nothing and exits 0. So here "refused" means the logged verdict is flag or unreadable, "allowed"
-# means clean, and every case also asserts exit 0 and empty stdout (the hook blocks nothing).
+# Test for .claude/hooks/subagent-stop/library-facts.mjs. The hook OBSERVES, and blocks one case (the stop block of
+# LLS-65, tested at the end): it reads a builder's transcript when the builder stops, logs one JSON line to
+# $CLAUDE_PROJECT_DIR/scratch/hooks/library-facts.jsonl and exits 0. So here "refused" means the logged verdict is flag
+# or unreadable, "allowed" means clean, and every case asserts exit 0 and, outside the stop block cases, empty stdout.
 # The edited files are MEASURED, not parsed from commands: the SubagentStart hook
 # (.claude/hooks/subagent-start/edit-baseline.mjs) records a baseline, the builder's edits are made for real in a
 # temporary git repo with a linked worktree (the layout of a real lane: the worktree under the primary
@@ -38,6 +38,8 @@ tline() { jq -nc --arg n "$1" --argjson i "$2" '{type:"assistant",message:{conte
 # tuse <id> <tool name> <input JSON>, tres <id> <is_error> <text>: a tool call with an id, and its result line
 tuse() { jq -nc --arg id "$1" --arg n "$2" --argjson i "$3" '{type:"assistant",message:{content:[{type:"tool_use",id:$id,name:$n,input:$i}]}}'; }
 tres() { jq -nc --arg id "$1" --argjson e "$2" --arg t "$3" '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$id,is_error:$e,content:$t}]}}'; }
+# rdok <input JSON> [result text]: a Read with an id and a successful result that shows content (a Read counts only with one)
+rdok() { tuse rk1 Read "$1"; tres rk1 false "${2-export const x = 1}"; }
 bash_line() { tline Bash "$(jq -nc --arg c "$1" '{command:$c}')"; }
 # newrepo [tree dir]: a fresh repo in $MAIN with a linked worktree in $WT (under it, as a real lane is), both clean
 newrepo() {
@@ -58,8 +60,13 @@ newrepo() {
 }
 # start_hook [agent id]: the SubagentStart input, cwd the primary checkout
 start_hook() { jq -nc --arg c "$MAIN" --arg a "${1-a1}" '{session_id:"s1",hook_event_name:"SubagentStart",agent_id:$a,agent_type:"lls-implementer",cwd:$c}' | node "$START" >/dev/null 2>&1; }
-# input <transcript path> [agent_type]: the stdin Claude Code sends a SubagentStop hook, cwd the primary checkout
-input() { jq -nc --arg t "$1" --arg a "${2-lls-implementer}" --arg c "${MAIN-$PROJ}" '{session_id:"s1",cwd:$c,hook_event_name:"SubagentStop",stop_hook_active:false,agent_id:"a1",agent_type:$a,agent_transcript_path:$t,last_assistant_message:"done"}'; }
+# input <transcript path> [agent_type]: the stdin Claude Code sends a SubagentStop hook, cwd the primary checkout.
+# stop_hook_active is $STOPACTIVE, true unless a case sets it false: true is a stop that follows a block (or a
+# continuation), where the hook never blocks, so the observer cases below measure and log without a block. The
+# cases of the stop block set STOPACTIVE=false.
+input() { jq -nc --arg t "$1" --arg a "${2-lls-implementer}" --arg c "${MAIN-$PROJ}" --argjson s "${STOPACTIVE-true}" '{session_id:"s1",cwd:$c,hook_event_name:"SubagentStop",stop_hook_active:$s,agent_id:"a1",agent_type:$a,agent_transcript_path:$t,last_assistant_message:"done"}'; }
+# uline <text>: a user transcript line
+uline() { jq -nc --arg t "$1" '{type:"user",message:{role:"user",content:$t}}'; }
 # run_hook <stdin>: runs the hook, leaves its stdout in $OUT, its exit in $STATUS and the logged verdict in $VERDICT
 run_hook() {
   rm -f "$LOG"; STATUS=0
@@ -73,8 +80,8 @@ expect() {
   run_hook "$stdin"
   case $VERDICT in flag|unreadable) got=refused ;; clean) got=allowed ;; *) got=none ;; esac
   if [ "$got" = "$want" ]; then echo "ok    $want  $label"; else echo "FAIL  wanted $want, got $got ($VERDICT):  $label"; fails=$((fails + 1)); fi
-  # rule: observe only, the hook never prints a decision and always exits 0
-  if [ "$STATUS" -ne 0 ] || [ -n "$OUT" ]; then echo "FAIL  the hook must exit 0 with no output, got exit $STATUS and output: $label"; fails=$((fails + 1)); fi
+  # rule: the hook always exits 0 and prints nothing, except the stop block, which only a case with STOPACTIVE=false can see
+  if [ "$STATUS" -ne 0 ] || { [ -n "$OUT" ] && [ "${STOPACTIVE-true}" = true ]; }; then echo "FAIL  the hook must exit 0 with no output, got exit $STATUS and output: $label"; fails=$((fails + 1)); fi
 }
 # logged <jq filter>: the filter applied to the last log line
 logged() { tail -n 1 "$LOG" | jq -r "$1" 2>/dev/null; }
@@ -208,17 +215,35 @@ check 'the flag line carries a date and zero evidence counts' bash -c "
   tail -n 1 '$LOG' | jq -e '(.date | test(\"^20[0-9][0-9]-\")) and .evidence.context7 == 0 and .evidence.node_modules == 0 and .evidence.cargo_registry == 0 and (.evidence | has(\"bash_read\") | not)'"
 # evidence: the flag run plus one line of evidence of each kind (the baseline is restored for each run)
 ev() { local label=$1 want=$2; shift 2; cp "$R53" "$TMP/plus.jsonl"; "$@" >> "$TMP/plus.jsonl"; mkdir -p "$MAIN/.git/lls-edit-baseline"; cp "$TMP/base53.json" "$BASE"; expect "$want" "$label" "$(input "$TMP/plus.jsonl")"; }
-NMF="$TMP/nm/node_modules/vitest/dist/index.d.ts"; mkdir -p "$(dirname "$NMF")"; echo 'export {}' > "$NMF"
-ev 'the flag run plus a Read of an existing file under node_modules/vitest/ is clean' allowed tline Read "$(jq -nc --arg p "$NMF" '{file_path:$p}')"
+# installed source counts only inside a checkout of the repo (decision-31): the fixtures live under $MAIN/scratch
+NMF="$MAIN/scratch/nm/node_modules/vitest/dist/index.d.ts"; mkdir -p "$(dirname "$NMF")"; echo 'export {}' > "$NMF"
+ev 'the flag run plus a Read of an existing file under node_modules/vitest/ is clean' allowed rdok "$(jq -nc --arg p "$NMF" '{file_path:$p}')"
 check 'that line counts one node_modules read' bash -c "tail -n 1 '$LOG' | jq -e '.evidence.node_modules == 1 and (.packages | length) > 0'"
 FH="$TMP/fh"; FAKEHOME="$FH"; mkdir -p "$FH"
 CR="$FH/.cargo/registry/src/index.crates.io-1/axum-0.8.9/src/lib.rs"
-ev 'the flag run plus a Read in the cargo registry source under the real HOME is clean' allowed tline Read "$(jq -nc --arg p "$CR" '{file_path:$p}')"
-ev 'the flag run plus a Read of ~/.cargo/registry/src is clean (a leading ~ is HOME)' allowed tline Read '{"file_path":"~/.cargo/registry/src/index.crates.io-1/axum-0.8.9/src/lib.rs"}'
-ev 'the flag run plus a Grep with a path under node_modules/@simplewebauthn/browser is clean' allowed tline Grep '{"pattern":"startAuthentication","path":"/w/node_modules/@simplewebauthn/browser"}'
-ev 'the flag run plus a Grep with a path inside a pnpm store package is clean' allowed tline Grep '{"pattern":"x","path":"/w/node_modules/.pnpm/vitest@5.0.5/node_modules/vitest/dist"}'
-ev 'the flag run plus a Read of a relative node_modules/vitest path is clean' allowed tline Read '{"file_path":"node_modules/vitest/package.json"}'
-ev 'the flag run plus a Grep over the cargo registry source is clean' allowed tline Grep "$(jq -nc --arg p "$FH/.cargo/registry/src/index.crates.io-1/axum-0.8.9" '{pattern:"fn route",path:$p}')"
+ev 'the flag run plus a Read in the cargo registry source under the real HOME is clean' allowed rdok "$(jq -nc --arg p "$CR" '{file_path:$p}')"
+ev 'the flag run plus a Read of ~/.cargo/registry/src is clean (a leading ~ is HOME)' allowed rdok '{"file_path":"~/.cargo/registry/src/index.crates.io-1/axum-0.8.9/src/lib.rs"}'
+# grp <path> [result text]: a Grep call with its result (hits by default)
+grp() { tuse g1 Grep "$(jq -nc --arg p "$1" '{pattern:"x",path:$p}')"; tres g1 false "${2-dist/index.js:1:x}"; }
+grp_nm() { grp "$MAIN/scratch/w/node_modules/@simplewebauthn/browser" "$@"; }
+grp_pnpm() { grp "$MAIN/scratch/w/node_modules/.pnpm/vitest@5.0.5/node_modules/vitest/dist" "$@"; }
+ev 'a Grep with real hits under node_modules/@simplewebauthn/browser is NOT evidence' refused grp_nm
+ev 'a Grep with real hits inside a pnpm store package is NOT evidence' refused grp_pnpm
+# a Grep never counts, whatever its result says (decision-31): reading its output text is a class of edge cases
+grp_nores() { tuse g1 Grep "$(jq -nc --arg p "$MAIN/scratch/w/node_modules/vitest" '{pattern:"x",path:$p}')"; }
+grp_hit_count() { grp "$MAIN/scratch/w/node_modules/vitest" $'dist/index.js:2\n\nFound 2 total occurrences across 1 file.'; }
+grp_hit_first_line() { grp "$MAIN/scratch/w/node_modules/vitest" $'No files found in the header\ndist/index.js:1:x'; }
+ev 'a Grep in count mode with hits is NOT evidence' refused grp_hit_count
+ev 'a Grep whose real match starts with "No files found" is NOT evidence' refused grp_hit_first_line
+ev 'a Grep with no result in the transcript is not evidence' refused grp_nores
+# L2c: a node_modules path counts only inside a checkout of the repo
+OUTSIDE="$TMP/outside/node_modules/vitest/index.js"; mkdir -p "$(dirname "$OUTSIDE")"; echo x > "$OUTSIDE"
+ev 'a Read of a node_modules package outside any checkout is not evidence' refused rdok "$(jq -nc --arg p "$OUTSIDE" '{file_path:$p}')"
+ev 'a Grep with hits in a node_modules package outside any checkout is not evidence' refused grp "$TMP/outside/node_modules/vitest"
+mkdir -p "$MAIN/scratch/lnk/node_modules"; ln -s "$TMP/outside/node_modules/vitest" "$MAIN/scratch/lnk/node_modules/vitest"
+ev 'a Read through a path inside a checkout that links to a node_modules outside every checkout is not evidence' refused rdok "$(jq -nc --arg p "$MAIN/scratch/lnk/node_modules/vitest/index.js" '{file_path:$p}')"
+ev 'the flag run plus a Read of a relative node_modules/vitest path is clean' allowed rdok '{"file_path":"node_modules/vitest/package.json"}'
+ev 'a Grep with real hits over the cargo registry source is NOT evidence' refused grp "$FH/.cargo/registry/src/index.crates.io-1/axum-0.8.9"
 ev 'a Grep whose glob names node_modules/vitest/ is not evidence (glob is ignored)' refused tline Grep '{"pattern":"x","path":"/w/web","glob":"**/node_modules/vitest/**/*.d.ts"}'
 ev 'a Grep whose negated glob excludes node_modules is not evidence' refused tline Grep '{"pattern":"useState","path":"/w/web/src","glob":"!**/node_modules/react/**"}'
 ev 'a Grep whose regex mentions node_modules is not evidence' refused tline Grep '{"pattern":"node_modules/react/","path":"/w/web/src"}'
@@ -226,17 +251,17 @@ ev 'a Glob of node_modules/vitest/ is never evidence' refused tline Glob '{"patt
 ev 'a Glob with a path inside node_modules/vitest/ is never evidence' refused tline Glob '{"pattern":"*.ts","path":"/w/node_modules/vitest"}'
 ev 'a Glob of the cargo registry is never evidence' refused tline Glob "$(jq -nc --arg p "$FH/.cargo/registry/src/*/axum-*/src/*.rs" '{pattern:$p}')"
 ev 'a Grep with a wildcard where the package name goes is not evidence' refused tline Grep '{"pattern":"x","path":"/w/node_modules/*/dist"}'
-ev 'a Read of node_modules/.modules.yaml (directly under node_modules) is not evidence' refused tline Read '{"file_path":"/w/node_modules/.modules.yaml"}'
-ev 'a Read of node_modules/.package-lock.json is not evidence' refused tline Read '{"file_path":"/w/node_modules/.package-lock.json"}'
+ev 'a Read of node_modules/.modules.yaml (directly under node_modules) is not evidence' refused rdok '{"file_path":"/w/node_modules/.modules.yaml"}'
+ev 'a Read of node_modules/.package-lock.json is not evidence' refused rdok '{"file_path":"/w/node_modules/.package-lock.json"}'
 ev 'a Grep of node_modules/.cache is not evidence' refused tline Grep '{"pattern":"x","path":"/w/node_modules/.cache"}'
-ev 'a Read under node_modules/.vite is not evidence' refused tline Read '{"file_path":"/w/node_modules/.vite/deps/vitest.js"}'
-ev 'a Read of a bare node_modules/@scope (no package) is not evidence' refused tline Read '{"file_path":"/w/node_modules/@simplewebauthn"}'
-ev 'a Read of my_node_modules/vitest is not evidence' refused tline Read '{"file_path":"/w/my_node_modules/vitest/index.js"}'
-ev 'a Read that climbs out of the package with .. is not evidence' refused tline Read '{"file_path":"/w/node_modules/vitest/../../src/a.ts"}'
-ev 'a Read under a path that merely contains my.cargo/registry is not evidence' refused tline Read "$(jq -nc --arg p "$FH/my.cargo/registry/src/index.crates.io-1/axum-0.8.9/src/lib.rs" '{file_path:$p}')"
-ev 'a Read of a cargo registry under another HOME is not evidence' refused tline Read '{"file_path":"/Users/other/.cargo/registry/src/index.crates.io-1/axum-0.8.9/src/lib.rs"}'
-ev 'a Read of the registry index folder with no crate is not evidence' refused tline Read "$(jq -nc --arg p "$FH/.cargo/registry/src/index.crates.io-1" '{file_path:$p}')"
-ev 'a Read of the cargo registry cache (not src) is not evidence' refused tline Read "$(jq -nc --arg p "$FH/.cargo/registry/cache/index.crates.io-1/axum-0.8.9.crate" '{file_path:$p}')"
+ev 'a Read under node_modules/.vite is not evidence' refused rdok '{"file_path":"/w/node_modules/.vite/deps/vitest.js"}'
+ev 'a Read of a bare node_modules/@scope (no package) is not evidence' refused rdok '{"file_path":"/w/node_modules/@simplewebauthn"}'
+ev 'a Read of my_node_modules/vitest is not evidence' refused rdok '{"file_path":"/w/my_node_modules/vitest/index.js"}'
+ev 'a Read that climbs out of the package with .. is not evidence' refused rdok '{"file_path":"/w/node_modules/vitest/../../src/a.ts"}'
+ev 'a Read under a path that merely contains my.cargo/registry is not evidence' refused rdok "$(jq -nc --arg p "$FH/my.cargo/registry/src/index.crates.io-1/axum-0.8.9/src/lib.rs" '{file_path:$p}')"
+ev 'a Read of a cargo registry under another HOME is not evidence' refused rdok '{"file_path":"/Users/other/.cargo/registry/src/index.crates.io-1/axum-0.8.9/src/lib.rs"}'
+ev 'a Read of the registry index folder with no crate is not evidence' refused rdok "$(jq -nc --arg p "$FH/.cargo/registry/src/index.crates.io-1" '{file_path:$p}')"
+ev 'a Read of the cargo registry cache (not src) is not evidence' refused rdok "$(jq -nc --arg p "$FH/.cargo/registry/cache/index.crates.io-1/axum-0.8.9.crate" '{file_path:$p}')"
 ev 'a Bash sed -n over node_modules is not evidence' refused bash_line 'sed -n 1,40p node_modules/@simplewebauthn/browser/dist/index.d.ts'
 ev 'a Bash rg over node_modules is not evidence' refused bash_line 'rg -n "startAuthentication" /w/node_modules/@simplewebauthn/browser/'
 ev 'a Bash cat of installed source is not evidence' refused bash_line 'cat node_modules/react/README.md'
@@ -247,34 +272,83 @@ ev 'false evidence: a comment word then a cat of node_modules/react' refused bas
 ev 'false evidence: a malformed heredoc holding grep x node_modules/react/index.js' refused bash_line "cat <<EOF>out
 grep x node_modules/react/index.js
 EOF"
-ev 'the flag run plus one query-docs call is clean' allowed tline mcp__context7__query-docs '{"libraryId":"/tokio-rs/axum","query":"x"}'
-ev 'the flag run plus one resolve-library-id call is clean' allowed tline mcp__context7__resolve-library-id '{"libraryName":"axum","query":"x"}'
-ev 'a Read of node_modules/.bin is not evidence' refused tline Read '{"file_path":"/work/web/node_modules/.bin/vitest"}'
+q_nores() { tuse c2 mcp__context7__query-docs '{"libraryId":"/tokio-rs/axum","query":"x"}'; }
+ev 'a query-docs call with no result in the transcript is not evidence (L2b: the builder is refused once, the next attempt sees the result)' refused q_nores
+ev 'the flag run plus one resolve-library-id call alone is not evidence (a library id is not an answer)' refused tline mcp__context7__resolve-library-id '{"libraryName":"axum","query":"x"}'
+q_ok() { tuse c1 mcp__context7__resolve-library-id '{"libraryName":"axum"}'; tres c1 false '/tokio-rs/axum'; tuse c2 mcp__context7__query-docs '{"libraryId":"/tokio-rs/axum","query":"x"}'; tres c2 false 'docs'; }
+q_err() { tuse c2 mcp__context7__query-docs '{"libraryId":"/tokio-rs/axum","query":"x"}'; tres c2 true 'MCP error -32000: Connection closed'; }
+q_errtext() { tuse c2 mcp__context7__query-docs '{"libraryId":"/tokio-rs/axum","query":"x"}'; tres c2 false 'MCP error -32000: Connection closed'; }
+q_errblocks() { tuse c2 mcp__context7__query-docs '{"libraryId":"/tokio-rs/axum","query":"x"}'; jq -nc '{type:"user",message:{content:[{type:"tool_result",tool_use_id:"c2",is_error:false,content:[{type:"text",text:"MCP error -32000: Connection closed"}]}]}}'; }
+q_resolve_err() { tuse c1 mcp__context7__resolve-library-id '{"libraryName":"axum"}'; tres c1 true 'boom'; tuse c2 mcp__context7__query-docs '{"libraryId":"/tokio-rs/axum","query":"x"}'; tres c2 true 'MCP error -32000: Connection closed'; }
+ev 'control: a resolve-library-id then a query-docs whose results succeeded is clean' allowed q_ok
+check 'that line counts one context7 call (the query-docs)' bash -c "tail -n 1 '$LOG' | jq -e '.evidence.context7 == 1'"
+ev 'a query-docs whose result is an error (is_error true) is not evidence' refused q_err
+check 'that line counts no context7 evidence' bash -c "tail -n 1 '$LOG' | jq -e '.evidence.context7 == 0 and .verdict == \"flag\"'"
+ev 'a query-docs whose result text says MCP error is not evidence even with is_error false' refused q_errtext
+ev 'a query-docs whose result blocks say MCP error is not evidence' refused q_errblocks
+ev 'errored calls of both context7 tools are not evidence' refused q_resolve_err
+# a user line that cites a context7 id is never evidence, wherever it sits in the transcript (the brief cases below cover the first line)
+ev 'a user line that cites a context7 id, appended after the run, is not evidence' refused uline 'Later message: context7 /tokio-rs/axum says route takes a path.'
+# rdf <var holding the path> <is_error> <result text, or "facts" for the text of the file as it is on disk>: a Read and its result
+rdf() { tuse r1 Read "$(jq -nc --arg p "${!1}" '{file_path:$p}')"; if [ "$3" = facts ]; then tres r1 "$2" "$(cat "${!1}")"; else tres r1 "$2" "$3"; fi; }
+# decision-31 (proposed): a context7 id cited in the brief, or in a file the brief names, is NOT evidence. Only the builder's
+# own successful query-docs call, or its read of installed source, is. The run below edits vitest (web) and axum (ws/crate).
+SAVE_MAIN=$MAIN; SAVE_WT=$WT; SAVE_BASE=$BASE
+newrepo; start_hook
+step "printf '[package]\nname=\"crate\"\n[dependencies]\naxum=\"0.8\"\n' > ws/crate/Cargo.toml && printf 'use axum::Router;\n' > ws/crate/src/lib.rs && sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+cp "$BASE" "$TMP/base2.json"; T2="$T"
+evp() { local label=$1 want=$2 b=$3; shift 3; { uline "$b"; cat "$T2"; "$@"; } > "$TMP/plus.jsonl"; mkdir -p "$MAIN/.git/lls-edit-baseline"; cp "$TMP/base2.json" "$BASE"; expect "$want" "$label" "$(input "$TMP/plus.jsonl")"; }
+BF="$TMP/brief-facts.md"; printf 'axum facts\ncontext7 /tokio-rs/axum: Router::route takes a path and a handler.\ncontext7 /vitest-dev/vitest: it takes a name and a function.\n' > "$BF"
+evp 'a brief that cites a real id for each edited package is NOT evidence' refused 'Facts: context7 /tokio-rs/axum says route takes a path; context7 /vitest-dev/vitest says it takes a name.' true
+check 'that flag lists both packages, counts no evidence, and the record has no brief evidence nor uncovered list' bash -c "tail -n 1 '$LOG' | jq -e '.verdict == \"flag\" and (.packages | length) == 2 and .evidence.context7 == 0 and (.evidence | has(\"brief\") | not) and (has(\"uncovered\") | not) and (.reason | test(\"brief\") | not)'"
+evp 'a brief that cites context7 /vitest-dev/vitest, a real id of an edited package, is NOT evidence' refused 'Facts: context7 /vitest-dev/vitest says it takes a name.' true
+evp 'a brief that names a facts file the builder Read, whose text cites real ids, is NOT evidence' refused "Read $BF first." rdf BF false facts
+evp 'a brief that cites an id plus a successful query-docs call is clean (the query is the evidence)' allowed 'Facts: context7 /tokio-rs/axum says route takes a path.' q_ok
+evp 'a brief that cites an id plus an errored query-docs call is flag' refused 'Facts: context7 /tokio-rs/axum says route takes a path.' q_err
+NMF2="$MAIN/scratch/nm/node_modules/vitest/dist/index.d.ts"; mkdir -p "$(dirname "$NMF2")"; echo 'export {}' > "$NMF2"
+evp 'a brief that cites an id plus a Read of installed source is clean' allowed 'Facts: context7 /tokio-rs/axum says route takes a path.' rdok "$(jq -nc --arg p "$NMF2" '{file_path:$p}')"
+MAIN=$SAVE_MAIN; WT=$SAVE_WT; BASE=$SAVE_BASE
+ev 'a Read of node_modules/.bin is not evidence' refused rdok '{"file_path":"/work/web/node_modules/.bin/vitest"}'
 ev 'an ls of node_modules is not evidence' refused bash_line 'ls node_modules/vitest/'
 # a Read that failed is not evidence: its tool_result is an error, or says the file does not exist
-rd_ok() { tuse r1 Read '{"file_path":"/work/web/node_modules/vitest/dist/index.d.ts"}'; tres r1 false 'export {}'; }
-rd_err() { tuse r1 Read '{"file_path":"/work/web/node_modules/vitest/dist/index.d.ts"}'; tres r1 true 'EISDIR: illegal operation on a directory, read'; }
-rd_missing() { tuse r1 Read '{"file_path":"/work/web/node_modules/vitest/dist/index.d.ts"}'; tres r1 false 'File does not exist. Note: your current working directory is /w.'; }
-rd_other() { tuse r1 Read '{"file_path":"/work/web/node_modules/vitest/dist/index.d.ts"}'; tuse r2 Read '{"file_path":"/work/web/node_modules/vitest/package.json"}'; tres r1 true 'File does not exist.'; tres r2 false '{}'; }
+rdp() { jq -nc --arg p "$MAIN/scratch/work/web/node_modules/vitest/${1-dist/index.d.ts}" '{file_path:$p}'; }
+rd_ok() { tuse r1 Read "$(rdp)"; tres r1 false 'export {}'; }
+rd_err() { tuse r1 Read "$(rdp)"; tres r1 true 'EISDIR: illegal operation on a directory, read'; }
+rd_missing() { tuse r1 Read "$(rdp)"; tres r1 false 'File does not exist. Note: your current working directory is /w.'; }
+rd_other() { tuse r1 Read "$(rdp)"; tuse r2 Read "$(rdp package.json)"; tres r1 true 'File does not exist.'; tres r2 false '{}'; }
 ev 'control: a Read whose result succeeded is clean' allowed rd_ok
 ev 'a Read whose result is an error (is_error true) is not evidence' refused rd_err
 ev 'a Read whose result says the file does not exist is not evidence' refused rd_missing
 ev 'a failed Read does not cancel a successful Read of another call' allowed rd_other
+# rule: read-needs-content. A Read counts only once its result is back and shows content: no result yet, an empty result
+# and the notices "Warning: the file exists but ..." (offset past the end, empty file) are not evidence
+rd_nores() { tuse r1 Read "$(rdp)"; }
+rd_short() { tuse r1 Read "$(rdp)"; tres r1 false 'Warning: the file exists but is shorter than the provided offset (570). The file has 12 lines.'; }
+rd_empty() { tuse r1 Read "$(rdp)"; tres r1 false 'Warning: the file exists but the contents are empty.'; }
+rd_empty_real() { tuse r1 Read "$(rdp)"; tres r1 false '<system-reminder>Warning: the file exists but the contents are empty.</system-reminder>'; }
+rd_blank() { tuse r1 Read "$(rdp)"; tres r1 false '   '; }
+rd_blocks_short() { tuse r1 Read "$(rdp)"; jq -nc '{type:"user",message:{content:[{type:"tool_result",tool_use_id:"r1",is_error:false,content:[{type:"text",text:"Warning: the file exists but is shorter than the provided offset (570)."}]}]}}'; }
+ev 'a Read with no result in the transcript is not evidence (read-needs-content)' refused rd_nores
+ev 'a Read whose result is the offset past the end warning is not evidence' refused rd_short
+ev 'a Read whose result is the empty file notice is not evidence' refused rd_empty
+ev 'a Read whose result is the empty file notice wrapped in system-reminder, as Claude Code writes it, is not evidence' refused rd_empty_real
+ev 'a Read whose result is blank is not evidence' refused rd_blank
+ev 'a Read whose result blocks hold the offset warning is not evidence' refused rd_blocks_short
 # a Read under node_modules counts only when its realpath is also inside an installed package. SY mimics pnpm:
 # a first party package linked into a node_modules, and an external package linked to the .pnpm store
-SY="$TMP/sy"
+SY="$MAIN/scratch/sy0"
 mkdir -p "$SY/packages/course-format/src" "$SY/apps/web/node_modules/@lelastslice" "$SY/node_modules/.pnpm/vitest@5.0.5/node_modules/vitest/dist"
 echo 'export {}' > "$SY/packages/course-format/src/index.ts"; echo 'export {}' > "$SY/node_modules/.pnpm/vitest@5.0.5/node_modules/vitest/dist/index.js"
 ln -s ../../../../packages/course-format "$SY/apps/web/node_modules/@lelastslice/course-format"
 ln -s ../../../node_modules/.pnpm/vitest@5.0.5/node_modules/vitest "$SY/apps/web/node_modules/vitest"
-ev 'a Read through a node_modules symlink to first party source is not evidence' refused tline Read "$(jq -nc --arg p "$SY/apps/web/node_modules/@lelastslice/course-format/src/index.ts" '{file_path:$p}')"
+ev 'a Read through a node_modules symlink to first party source is not evidence' refused rdok "$(jq -nc --arg p "$SY/apps/web/node_modules/@lelastslice/course-format/src/index.ts" '{file_path:$p}')"
 ev 'a Grep whose path is a node_modules symlink to first party source is not evidence' refused tline Grep "$(jq -nc --arg p "$SY/apps/web/node_modules/@lelastslice/course-format" '{pattern:"x",path:$p}')"
-ev 'a Read through a node_modules symlink to an external pnpm store package is clean' allowed tline Read "$(jq -nc --arg p "$SY/apps/web/node_modules/vitest/dist/index.js" '{file_path:$p}')"
-ev 'a Read of the pnpm store path node_modules/.pnpm/<x>/node_modules/<name> is clean' allowed tline Read "$(jq -nc --arg p "$SY/node_modules/.pnpm/vitest@5.0.5/node_modules/vitest/dist/index.js" '{file_path:$p}')"
+ev 'a Read through a node_modules symlink to an external pnpm store package is clean' allowed rdok "$(jq -nc --arg p "$SY/apps/web/node_modules/vitest/dist/index.js" '{file_path:$p}')"
+ev 'a Read of the pnpm store path node_modules/.pnpm/<x>/node_modules/<name> is clean' allowed rdok "$(jq -nc --arg p "$SY/node_modules/.pnpm/vitest@5.0.5/node_modules/vitest/dist/index.js" '{file_path:$p}')"
 # a Grep whose result is an error is not evidence either (the same rule as Read)
-gr_ok() { tuse g1 Grep '{"pattern":"x","path":"/work/web/node_modules/vitest"}'; tres g1 false 'dist/index.js:1:x'; }
-gr_err() { tuse g1 Grep '{"pattern":"x","path":"/work/web/node_modules/vitest"}'; tres g1 true 'ripgrep: No such file or directory (os error 2)'; }
-ev 'control: a Grep whose result succeeded is clean' allowed gr_ok
+gr_ok() { grp "$MAIN/scratch/work/web/node_modules/vitest"; }
+gr_err() { tuse g1 Grep "$(jq -nc --arg p "$MAIN/scratch/work/web/node_modules/vitest" '{pattern:"x",path:$p}')"; tres g1 true 'ripgrep: No such file or directory (os error 2)'; }
+ev 'a Grep whose result succeeded is still NOT evidence' refused gr_ok
 ev 'a Grep whose result is an error (is_error true) is not evidence' refused gr_err
 # a relative path is resolved against the hook input cwd, then the same normalised and realpath rule applies
 RS="$MAIN/scratch/sy"; mkdir -p "$RS/apps/web/node_modules/@lelastslice" "$RS/node_modules/.pnpm/vitest@5.0.5/node_modules/vitest/dist" "$RS/packages/course-format"
@@ -282,14 +356,16 @@ echo 'export {}' > "$RS/node_modules/.pnpm/vitest@5.0.5/node_modules/vitest/dist
 ln -s ../../../../packages/course-format "$RS/apps/web/node_modules/@lelastslice/course-format"
 ln -s ../../../node_modules/.pnpm/vitest@5.0.5/node_modules/vitest "$RS/apps/web/node_modules/vitest"
 ev 'a relative Grep path through a workspace link to first party source is not evidence' refused tline Grep '{"pattern":"x","path":"scratch/sy/apps/web/node_modules/@lelastslice/course-format"}'
-ev 'a relative Read path through a workspace link to first party source is not evidence' refused tline Read '{"file_path":"scratch/sy/apps/web/node_modules/@lelastslice/course-format/package.json"}'
-ev 'a relative Grep path into a real (pnpm store) package is clean' allowed tline Grep '{"pattern":"x","path":"scratch/sy/apps/web/node_modules/vitest/dist"}'
+ev 'a relative Read path through a workspace link to first party source is not evidence' refused rdok '{"file_path":"scratch/sy/apps/web/node_modules/@lelastslice/course-format/package.json"}'
+ev 'a relative Grep path into a real (pnpm store) package is NOT evidence' refused grp 'scratch/sy/apps/web/node_modules/vitest/dist'
 ev 'a relative path that climbs out of the package with .. is not evidence' refused tline Grep '{"pattern":"x","path":"scratch/sy/apps/web/node_modules/vitest/../../src"}'
 unset FAKEHOME
 
 newrepo "$FX/trees/iso-spike"; start_hook
 echo '// c' >> "$WT/apps/web/src/iso/IsoCampus.tsx"
-expect allowed 'the real run with mcp__context7__ calls is clean' "$(input "$(named "$FX/transcripts/clean-context7.jsonl")" general-purpose)"
+# the fixture holds only tool_use blocks (no id, no result); a successful result is added for each, as a real transcript has
+withres() { jq -c 'if .type=="assistant" then (.message.content |= (to_entries | map(if .value.type=="tool_use" then .value + {id:("fx" + (input_line_number|tostring) + "_" + (.key|tostring))} else .value end))) as $a | $a, {type:"user",message:{content:[$a.message.content[] | select(.type=="tool_use") | {type:"tool_result",tool_use_id:.id,is_error:false,content:"ok"}]}} else . end' "$1" > "$TMP/withres$N.jsonl"; echo "$TMP/withres$N.jsonl"; }
+expect allowed 'the real run with mcp__context7__ calls is clean' "$(input "$(named "$(withres "$FX/transcripts/clean-context7.jsonl")")" general-purpose)"
 check 'that clean line counts the context7 calls and still lists react' bash -c "
   tail -n 1 '$LOG' | jq -e '.evidence.context7 >= 1 and ([.packages[].name] | index(\"react\")) != null'"
 
@@ -618,15 +694,130 @@ newrepo; start_hook; step "ls"
 expect allowed 'a transcript with one torn line among good ones is clean' "$(input "$TMP/torn.jsonl")"
 check 'that line counts one bad line and one line read' bash -c "tail -n 1 '$LOG' | jq -e '.bad_lines == 1 and .lines_read == 1'"
 
+# the stop block (LLS-65): a builder that delivers at its stop (outside auto mode, or one that never calls SubagentHandback
+# or StructuredOutput) never goes through the gate.
+# At stop, a run with no SubagentHandback call and a flag verdict is blocked ONCE per run (state per agent id,
+# beside the baseline), with the gate's reason text. Output shape from context7 /websites/code_claude: {"decision":"block","reason":...}.
+GATE="$HERE/../pre-tool-use/handback/context7-gate.mjs"
+GSD() { echo "$MAIN/.git/lls-context7-gate/${1-a1}.json"; }
+blocked_out() { printf '%s' "$OUT" > "$TMP/stdout.json"; jq -e '.decision == "block" and (.reason | test("vitest") and test("query-docs") and test("finish again") and (test("hand back") | not))' "$TMP/stdout.json"; }
+STOPACTIVE=false
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+expect refused 'a flagged run with no SubagentHandback call is blocked at its first stop' "$(input "$T")"
+check 'stdout is a block decision whose reason names vitest and the way out' blocked_out
+check 'the block reason says no successful context7 query-docs call and no installed source read (L1), not "no context7 call"' bash -c "jq -e '.reason | test(\"no successful context7 query-docs call and no installed source read\") and (test(\"no context7 call\") | not)' '$TMP/stdout.json'"
+check 'that line logs flag, no handback, blocked, not overridden' bash -c "tail -n 1 '$LOG' | jq -e '.verdict == \"flag\" and .handback == false and .blocked == true and .overridden == false'"
+check 'the block recorded its state for the agent' bash -c "[ -s '$(GSD)' ]"
+check 'the block kept the baseline for the second stop' bash -c "[ -e '$BASE' ]"
+REASON1=$(jq -r .reason "$TMP/stdout.json")
+expect refused 'the second stop of the same run is allowed' "$(input "$T")"
+check 'the second stop printed nothing' bash -c "[ -z '$OUT' ] && [ '$STATUS' = 0 ]"
+check 'that line logs the measured flag, overridden, not blocked' bash -c "tail -n 1 '$LOG' | jq -e '.verdict == \"flag\" and .overridden == true and .blocked == false'"
+check 'the second stop deleted the state and the baseline' bash -c "[ ! -e '$(GSD)' ] && [ ! -e '$BASE' ]"
+# the reason is the gate's reason
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+GOUT=$(jq -nc --arg t "$T" --arg c "$MAIN" '{cwd:$c,hook_event_name:"PreToolUse",tool_name:"SubagentHandback",agent_id:"a1",agent_type:"lls-implementer",agent_transcript_path:$t}' | CLAUDE_PROJECT_DIR="$PROJ" node "$GATE" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecisionReason')
+# the two reasons share the text between the lead and the step; only the lead and the closing step name their own point
+mid() { printf '%s' "$1" | sed -E -e 's/^[^:]*: //' -e 's/, then (hand back|finish|call StructuredOutput) .*$//'; }
+MG=$(mid "$GOUT"); MS=$(mid "$REASON1")
+check 'the stop block reason is the text of the gate denial, up to the step it names' bash -c "[ -n '$MG' ] && [ '$MG' = '$MS' ] && [ '$GOUT' != '$REASON1' ]"
+check 'the gate reason says hand back again and the stop reason says finish again' bash -c "case '$GOUT' in *'hand back again'*) true ;; *) false ;; esac && case '$REASON1' in *'finish again'*) true ;; *) false ;; esac"
+# stop_hook_active true allows a run that has not been blocked yet, and writes no state
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+STOPACTIVE=true expect refused 'stop_hook_active true is never blocked' "$(STOPACTIVE=true input "$T")"
+check 'that stop printed nothing, wrote no state, and logged its own reason (stop_hook_active), not overridden' bash -c "[ -z '$OUT' ] && [ ! -e '$(GSD)' ] && tail -n 1 '$LOG' | jq -e '.overridden == false and .blocked == false and .verdict == \"flag\" and (.block_note | test(\"stop_hook_active\"))'"
+check 'that stop deleted the baseline' bash -c "[ ! -e '$BASE' ]"
+# the real second stop: after a block, the next stop carries stop_hook_active true and is logged overridden
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+expect refused 'a flagged run is blocked first' "$(input "$T")"
+STOPACTIVE=true expect refused 'the stop after the block, with stop_hook_active true, is allowed' "$(STOPACTIVE=true input "$T")"
+check 'that stop is logged overridden, after the refusal, and deleted the state' bash -c "[ -z '$OUT' ] && [ ! -e '$(GSD)' ] && tail -n 1 '$LOG' | jq -e '.overridden == true and .blocked == false'"
+# the stop never blocks an unreadable verdict (its own failure to measure), stop_hook_active false (Cursor 5)
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+rm -f "$BASE"
+expect refused 'a missing baseline (edit list unknown) is not blocked at stop' "$(input "$T")"
+check 'that stop printed nothing, logged unreadable and not blocked, and wrote no state' bash -c "[ -z '$OUT' ] && [ ! -e '$(GSD)' ] && tail -n 1 '$LOG' | jq -e '.verdict == \"unreadable\" and .blocked == false'"
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+expect refused 'a missing transcript is not blocked at stop' "$(input "$TMP/missing.jsonl")"
+check 'that stop printed nothing, logged unreadable and not blocked, and wrote no state' bash -c "[ -z '$OUT' ] && [ ! -e '$(GSD)' ] && tail -n 1 '$LOG' | jq -e '.verdict == \"unreadable\" and .blocked == false'"
+# the gate and the stop hook use ONE state file: a gate denial, then a stop whose transcript lacks the hand back line
+# (the last turn is written asynchronously), is allowed at stop; renaming the gate's state file breaks this (Opus L3, Cursor 6)
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+gate() { jq -nc --arg t "$T" --arg c "$MAIN" --arg tn "${1-SubagentHandback}" '{cwd:$c,hook_event_name:"PreToolUse",tool_name:$tn,agent_id:"a1",agent_type:"lls-implementer",agent_transcript_path:$t}' | CLAUDE_PROJECT_DIR="$PROJ" node "$GATE" 2>/dev/null; }
+GDENY=$(gate)
+check 'the gate denied the hand back and wrote the shared state file' bash -c "printf '%s' '$GDENY' | jq -e '.hookSpecificOutput.permissionDecision == \"deny\"' && [ -s '$(GSD)' ]"
+expect refused 'a stop after a gate denial, with no hand back line in the transcript, is allowed' "$(input "$T")"
+check 'that stop printed nothing and logged overridden, not blocked' bash -c "[ -z '$OUT' ] && tail -n 1 '$LOG' | jq -e '.overridden == true and .blocked == false and .verdict == \"flag\"'"
+# a gate allow (here it failed open on a missing transcript) marks the run delivered: the later stop is not blocked either
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+GT="$T"; T="$TMP/missing.jsonl"; GALLOW=$(gate); T="$GT"
+check 'the gate allowed (printed nothing) and still wrote the state file' bash -c "[ -z '$GALLOW' ] && [ -s '$(GSD)' ]"
+expect refused 'a stop after a gate allow, with no hand back line in the transcript, is allowed' "$(input "$T")"
+check 'that stop printed nothing, was not blocked, and says the gate saw the run deliver' bash -c "[ -z '$OUT' ] && tail -n 1 '$LOG' | jq -e '.blocked == false and .overridden == false and (.block_note | test(\"gate\"))' && [ ! -e '$(GSD)' ]"
+# a run that handed back is never blocked at stop
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+{ cat "$T"; tuse hb SubagentHandback '{"message":"done"}'; } > "$TMP/hb.jsonl"
+expect refused 'a flagged run that called SubagentHandback is not blocked at stop' "$(input "$TMP/hb.jsonl")"
+check 'that stop printed nothing and logged handback true, not blocked' bash -c "[ -z '$OUT' ] && tail -n 1 '$LOG' | jq -e '.handback == true and .blocked == false and .verdict == \"flag\"'"
+check 'that stop wrote no state and deleted the baseline' bash -c "[ ! -e '$(GSD)' ] && [ ! -e '$BASE' ]"
+# a clean run is not blocked
+newrepo; start_hook; step "cp web/src/b.ts web/src/copy.ts"
+expect allowed 'a clean run with no SubagentHandback call is not blocked' "$(input "$T")"
+check 'that stop printed nothing and wrote no state' bash -c "[ -z '$OUT' ] && [ ! -e '$(GSD)' ]"
+# a run with context7 evidence is not blocked
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+{ cat "$T"; q_ok; } > "$TMP/ok.jsonl"
+expect allowed 'a run with a query-docs call is not blocked' "$(input "$TMP/ok.jsonl")"
+check 'that stop printed nothing' bash -c "[ -z '$OUT' ]"
+# the state is per agent id
+newrepo; start_hook a1; start_hook a2
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+expect refused 'agent a1 is blocked' "$(input "$T")"
+expect refused 'agent a2 is blocked too, its state is its own' "$(input "$T" | jq -c '.agent_id = "a2"')"
+check 'that line is blocked and not overridden' bash -c "printf '%s' '$OUT' | jq -e '.decision == \"block\"' && tail -n 1 '$LOG' | jq -e '.agent_id == \"a2\" and .blocked == true and .overridden == false'"
+check 'both agents have their own state file' bash -c "[ -s '$(GSD a1)' ] && [ -s '$(GSD a2)' ]"
+# a state that cannot be recorded allows (fail open), and the log says so
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+printf 'x' > "$MAIN/.git/lls-context7-gate"
+expect refused 'a state folder that is a file: the block cannot be recorded, so the stop is allowed' "$(input "$T")"
+check 'that stop printed nothing, exit 0, and logged not blocked with the reason' bash -c "[ -z '$OUT' ] && [ '$STATUS' = 0 ] && tail -n 1 '$LOG' | jq -e '.blocked == false and .verdict == \"flag\" and (.block_note | test(\"could not be recorded\"))'"
+# the log cannot be written (scratch is a file): the block was decided, and any failure allows the stop
+newrepo; start_hook
+step "sed -i.bak 's/x/y/' web/src/a.test.ts && rm web/src/a.test.ts.bak"
+rm -rf "$PROJ/scratch"; printf 'x' > "$PROJ/scratch"
+run_hook "$(input "$T")"
+check 'an unwritable log lets a flagged stop through: no output, exit 0' bash -c "[ -z '$OUT' ] && [ '$STATUS' = 0 ]"
+check 'that stop cleaned up: no state, no baseline' bash -c "[ ! -e '$(GSD)' ] && [ ! -e '$BASE' ]"
+rm -f "$PROJ/scratch"
+STOPACTIVE=true
+
 # the log is appended, one line per invocation
 newrepo; start_hook; step "ls"; rm -f "$LOG"
 printf '%s' "$(input "$T")" | CLAUDE_PROJECT_DIR="$PROJ" node "$HOOK" >/dev/null 2>&1
 start_hook; printf '%s' "$(input "$T")" | CLAUDE_PROJECT_DIR="$PROJ" node "$HOOK" >/dev/null 2>&1
 check 'two runs leave two log lines' bash -c "[ \"\$(wc -l < '$LOG' | tr -d ' ')\" = 2 ]"
 
+# the gate's denial state file (LLS-65) is deleted at the end of the run, with the baseline
+newrepo; start_hook; step "ls"
+GS="$MAIN/.git/lls-context7-gate"; mkdir -p "$GS"; printf '{"denied":true}\n' > "$GS/a1.json"; printf '{"denied":true}\n' > "$GS/other.json"
+printf '%s' "$(input "$T")" | CLAUDE_PROJECT_DIR="$PROJ" node "$HOOK" >/dev/null 2>&1
+check 'the stop hook deletes the gate state file of its agent' bash -c "[ ! -e '$GS/a1.json' ]"
+check 'the stop hook leaves another agent state file alone' bash -c "[ -e '$GS/other.json' ]"
+
 # the settings that register the hook
-reg=$(jq -r '.hooks.SubagentStop[]? | select(.matcher == "lls-implementer|lls-ui-builder") | .hooks[] | select(.command == "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-stop/library-facts.mjs\"") | .type' "$ROOT/.claude/settings.json" 2>/dev/null)
-[ "$reg" = command ] && echo "ok    settings.json registers the hook as a SubagentStop entry for lls-implementer|lls-ui-builder" || { echo "FAIL  settings.json does not register library-facts.mjs as a SubagentStop hook for lls-implementer|lls-ui-builder"; fails=$((fails + 1)); }
+reg=$(jq -r '.hooks.SubagentStop[]? | select(.matcher == "lls-implementer|lls-ui-builder|lls-story-drafter") | .hooks[] | select(.command == "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-stop/library-facts.mjs\"") | .type' "$ROOT/.claude/settings.json" 2>/dev/null)
+[ "$reg" = command ] && echo "ok    settings.json registers the hook as a SubagentStop entry for lls-implementer|lls-ui-builder|lls-story-drafter" || { echo "FAIL  settings.json does not register library-facts.mjs as a SubagentStop hook for lls-implementer|lls-ui-builder|lls-story-drafter"; fails=$((fails + 1)); }
 
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit "$fails"

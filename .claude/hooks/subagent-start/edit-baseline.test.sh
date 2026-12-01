@@ -109,10 +109,26 @@ printf '%s' "$(good)" | PATH="$SH:$PATH" node "$HOOK" >/dev/null 2>&1
 check 'the hook ran git commands under the shim' bash -c "[ \"\$(wc -l < '$SH/calls' | tr -d ' ')\" -ge 4 ]"
 check 'every git command the hook ran starts with --no-optional-locks' bash -c "[ -z \"\$(grep -vx -e '--no-optional-locks' '$SH/calls')\" ]"
 
+# a start is a new run: the gate state of this agent id (a stale denial from an earlier run that reused the id) is deleted
+GS="$MAIN/.git/lls-context7-gate"; mkdir -p "$GS"; printf '{"denied":true}\n' > "$GS/ag1.json"; printf '{"denied":true}\n' > "$GS/other.json"
+printf '%s' "$(good)" | node "$HOOK" >/dev/null 2>&1
+check 'a start deletes the stale gate state file of its agent id' bash -c "[ ! -e '$GS/ag1.json' ]"
+check 'a start leaves the gate state file of another agent alone' bash -c "[ -e '$GS/other.json' ]"
+check 'a start still writes the baseline' bash -c "[ -s '$BASE' ]"
+rm -rf "$GS"
+printf '%s' "$(good)" | node "$HOOK" >/dev/null 2>&1
+check 'a start with no gate state folder still writes the baseline' bash -c "[ -s '$BASE' ]"
+
+# a gate state folder that cannot be cleared (it is a file) never loses the baseline: the clear is after the write, in its own try
+rm -rf "$GS" "$MAIN/.git/lls-edit-baseline"; printf 'x' > "$GS"
+printf '%s' "$(good)" | node "$HOOK" >/dev/null 2>&1
+check 'a start whose gate state folder is a file still writes the baseline (Opus L1)' bash -c "[ -s '$BASE' ]"
+rm -f "$GS"
+
 # settings
 m1=$(jq -r '.hooks.SubagentStop[0].matcher' "$ROOT/.claude/settings.json" 2>/dev/null)
 reg=$(jq -r --arg m "$m1" '.hooks.SubagentStart[]? | select(.matcher == $m) | .hooks[] | select(.command == "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/subagent-start/edit-baseline.mjs\"") | .type' "$ROOT/.claude/settings.json" 2>/dev/null)
-[ "$reg" = command ] && [ "$m1" = 'lls-implementer|lls-ui-builder' ] && echo "ok    settings.json registers the hook as a SubagentStart entry with the SubagentStop matcher" || { echo "FAIL  settings.json does not register edit-baseline.mjs under SubagentStart with the SubagentStop matcher"; fails=$((fails + 1)); }
+[ "$reg" = command ] && [ "$m1" = 'lls-implementer|lls-ui-builder|lls-story-drafter' ] && echo "ok    settings.json registers the hook as a SubagentStart entry with the SubagentStop matcher" || { echo "FAIL  settings.json does not register edit-baseline.mjs under SubagentStart with the SubagentStop matcher"; fails=$((fails + 1)); }
 
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit "$fails"
