@@ -64,6 +64,7 @@ STEPS=(
   "node --test .claude/workflows/test/lane-continue.test.mjs"
   "node --test .claude/workflows/test/lane-record.test.mjs"
   "bash .claude/workflows/test/snapshot.test.sh"
+  "bash .claude/bin/run-agent.test.sh"
   "bash deploy/compose.test.sh"
   "git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2"
 )
