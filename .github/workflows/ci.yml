@@ -115,7 +115,7 @@ jobs:
       - run: bash .github/scripts/board-scope.sh
 
   # The repo's own tooling: the git hooks that guard main, the Markdown
-  # commit gate, the local CI runner, the main checkout fast forward, the compose file's loopback only port
+  # commit gate, the local CI runner, the main checkout fast forward, the agent runner, the compose file's loopback only port
   # check, the agent definitions' spec and context7 rules, and Markdown lint over every
   # tracked file (LLS-15).
   tooling:
@@ -148,6 +148,7 @@ jobs:
       - run: node --test .claude/workflows/test/lane-continue.test.mjs
       - run: node --test .claude/workflows/test/lane-record.test.mjs
       - run: bash .claude/workflows/test/snapshot.test.sh
+      - run: bash .claude/bin/run-agent.test.sh
       - run: bash deploy/compose.test.sh
       - run: git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2
 
