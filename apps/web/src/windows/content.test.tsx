@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue } from '../iso/campusFixture'
+import { MIXED, PLANNED, PLANNED_STOPS, plannedCatalogue, plannedRoadmaps } from '../iso/plannedFixture'
 import { routes } from '../routes'
 import { stubMapLayout } from '../test-helpers'
 import { NOTES_KEY } from '../notesStore'
@@ -25,7 +26,7 @@ let router: ReturnType<typeof createMemoryRouter>
 let posts: string[]
 let reduce = true
 
-function boot(path: string, width = 1280, api?: (url: string, init: RequestInit) => Response | undefined) {
+function boot(path: string, width = 1280, api?: (url: string, init: RequestInit) => Response | Promise<Response> | undefined) {
   posts = []
   vi.stubGlobal(
     'fetch',
@@ -107,6 +108,116 @@ describe('the Roadmap window', () => {
     expect(within(later).getByText('Coming soon')).toBeInTheDocument()
     expect(within(later).queryAllByRole('link')).toEqual([])
     expect(within(later).queryAllByRole('button')).toEqual([])
+  })
+
+  // A planned course (docs/specs/classroom.md, "A planned course"): the catalogue lists its seasons with no episode.
+  const servePlanned = (maps: boolean) => (url: string) => {
+    if (url === '/api/catalogue') return new Response(JSON.stringify(plannedCatalogue), { status: 200 })
+    const slug = /^\/api\/courses\/([^/]+)\/roadmap$/.exec(url)?.[1]
+    if (!slug) return undefined
+    const map = maps ? plannedRoadmaps[slug] : undefined
+    return map ? new Response(JSON.stringify(map), { status: 200 }) : new Response('{}', { status: 500 })
+  }
+
+  it('shows every stop of a planned course as Coming soon, with nothing to open, mark or bookmark', async () => {
+    boot(`/course/${PLANNED}`, 1280, servePlanned(true))
+    const w = await dialog('Roadmap: Planned Course')
+    const first = await within(w).findByRole('list', { name: 'Stops of First Room' })
+    const map = within(w).getByRole('list', { name: 'Roadmap' })
+    expect(within(w).getByText('Season 1: First Room, the first room')).toBeInTheDocument()
+    expect(within(first).getByText('1.1: First Stop 1')).toBeInTheDocument()
+    expect(within(first).getByText('Lesson: Maths of First Stop 1')).toBeInTheDocument()
+    expect(within(map).getAllByText('Coming soon')).toHaveLength(PLANNED_STOPS)
+    expect(map.querySelectorAll('ol.episodes > li')).toHaveLength(PLANNED_STOPS)
+    expect(map.querySelectorAll('[data-episode]')).toHaveLength(0)
+    expect(within(map).queryAllByRole('link')).toEqual([])
+    expect(within(map).queryAllByRole('button')).toEqual([])
+  })
+
+  // Hide what does not exist: a season with no episode has no season test, a course with none has no final exam.
+  const TEST_HEADING = "Season test on the teacher's desk"
+  it('offers a planned course no season test to pick and draws no test on its teacher desk', async () => {
+    boot(`/course/${PLANNED}`, 1280, servePlanned(true))
+    const w = await dialog('Roadmap: Planned Course')
+    await within(w).findByRole('list', { name: 'Stops of First Room' })
+    expect(within(w).queryByRole('heading', { name: TEST_HEADING })).toBeNull()
+    expect(within(w).queryByRole('list', { name: 'Seasons' })).toBeNull()
+    expect(within(w).queryByText(/\d+ episodes?/)).toBeNull()
+    expect(within(w).getByRole('heading', { name: 'Roadmap' })).toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /^(Season test|Final exam): .*Planned Course$/ })).toEqual([])
+    // With no test to hold, the desk does not say "tests"; the mixed course beside it, which has one, still does.
+    const desks = [...document.querySelectorAll('[role="button"][aria-label^="Teacher\'s desk"]')].map((b) => b.getAttribute('aria-label'))
+    expect(desks.filter((n) => /(Planned|Mixed) Course$/.test(n!)).sort()).toEqual(["Teacher's desk, Planned Course", "Teacher's desk: tests, Mixed Course"])
+  })
+
+  it('offers a mixed course the season test of its published seasons only, and keeps its final exam', async () => {
+    boot(`/course/${MIXED}`, 1280, servePlanned(true))
+    const w = await dialog('Roadmap: Mixed Course')
+    expect(within(w).getByRole('heading', { name: TEST_HEADING })).toBeInTheDocument()
+    const picks = within(within(w).getByRole('list', { name: 'Seasons' })).getAllByRole('button')
+    expect(picks.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([['Open Room, 2 episodes', 'true']])
+    expect(within(w).queryByText(/Later Room, \d+ episodes?/)).toBeNull()
+    expect(screen.getAllByRole('button', { name: /^(Season test|Final exam): .*Mixed Course$/ }).map((b) => b.getAttribute('aria-label'))).toEqual(['Season test: Open Room, Mixed Course', 'Final exam: Mixed Course'])
+  })
+
+  it('shows each season of a planned course as Coming soon while its roadmap is held back, then its stops once it arrives', async () => {
+    let release!: (r: Response) => void
+    const held = new Promise<Response>((resolve) => (release = resolve))
+    const asked: string[] = []
+    boot(`/course/${PLANNED}`, 1280, (url) => {
+      if (url === '/api/catalogue') return new Response(JSON.stringify(plannedCatalogue), { status: 200 })
+      if (!/^\/api\/courses\/[^/]+\/roadmap$/.test(url)) return undefined
+      asked.push(url)
+      return url === '/api/courses/planned-course/roadmap' ? held : servePlanned(true)(url)
+    })
+    const w = await dialog('Roadmap: Planned Course')
+    const map = within(w).getByRole('list', { name: 'Roadmap' })
+    await waitFor(() => expect(asked).toContain('/api/courses/planned-course/roadmap'))
+    expect(within(map).getByText('Season 1: First Room')).toBeInTheDocument()
+    expect(within(map).getByText('Season 2: Second Room')).toBeInTheDocument()
+    expect(within(map).getAllByText('Coming soon')).toHaveLength(2)
+    expect(map.querySelectorAll('ol.episodes')).toHaveLength(0)
+    expect(within(map).queryAllByRole('link')).toEqual([])
+    expect(within(map).queryAllByRole('button')).toEqual([])
+    // The answer was only held back: once it arrives the stops are listed.
+    await act(async () => release(new Response(JSON.stringify(plannedRoadmaps['planned-course']), { status: 200 })))
+    await within(w).findByRole('list', { name: 'Stops of First Room' })
+    expect(within(map).getAllByText('Coming soon')).toHaveLength(PLANNED_STOPS)
+  })
+
+  it('shows each season of a planned course as Coming soon when its roadmap request fails', async () => {
+    boot(`/course/${PLANNED}`, 1280, servePlanned(false))
+    const w = await dialog('Roadmap: Planned Course')
+    const map = within(w).getByRole('list', { name: 'Roadmap' })
+    // A request still in flight shows this same screen, so wait for the failure itself: every request for this
+    // course's roadmap has been answered with the 500, and the app has had a turn to take the refusal in.
+    const answers = () =>
+      vi.mocked(fetch).mock.settledResults.flatMap((r, i) => {
+        if (String(vi.mocked(fetch).mock.calls[i]![0]) !== '/api/courses/planned-course/roadmap') return []
+        return [r.type === 'fulfilled' ? r.value.status : r.type]
+      })
+    await waitFor(() => expect([...new Set(answers())]).toEqual([500]))
+    await act(async () => {
+      await new Promise((settle) => setTimeout(settle, 0))
+    })
+    expect(within(map).getByText('Season 1: First Room')).toBeInTheDocument()
+    expect(within(map).getByText('Season 2: Second Room')).toBeInTheDocument()
+    expect(within(map).getAllByText('Coming soon')).toHaveLength(2)
+    expect(map.querySelectorAll('ol.episodes')).toHaveLength(0)
+    expect(within(map).queryAllByRole('link')).toEqual([])
+    expect(within(map).queryAllByRole('button')).toEqual([])
+  })
+
+  it('in a mixed course opens the published stops and marks the rest Coming soon', async () => {
+    boot(`/course/${MIXED}`, 1280, servePlanned(true))
+    const w = await dialog('Roadmap: Mixed Course')
+    const open = await within(w).findByRole('list', { name: 'Stops of Open Room' })
+    await within(open).findByText('1.3: Open Stop 3')
+    expect(within(open).getByRole('link', { name: 'Lecture, 1.2' })).toHaveAttribute('href', `/course/${MIXED}/m-e2/lecture`)
+    expect(within(open).getAllByText('Coming soon')).toHaveLength(1)
+    const later = within(w).getByRole('list', { name: 'Stops of Later Room' })
+    expect(within(later).getAllByText('Coming soon')).toHaveLength(2)
+    expect(within(later).queryAllByRole('link')).toEqual([])
   })
 
   it('bookmarks a cheat sheet or a deck: it lies on the desk and is listed in Notes, until the bookmark is taken off', async () => {

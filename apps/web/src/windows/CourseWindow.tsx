@@ -5,6 +5,7 @@
 // season test on the teacher's desk.
 import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { testSeason } from '../catalogue'
 import { Highlight } from '../design'
 import { pageUrl } from '../episode/api'
 import { DESK_FOLDERS, deskCount, isFolderBookmarked, toggleFolder, useNotes, type FolderPart } from '../notesStore'
@@ -12,13 +13,17 @@ import { FIELD } from '../progress/merge'
 import { localDate, PARTS } from '../progress/parts'
 import { useProgress, useProgressStore } from '../progress/ProgressProvider'
 import { useMark } from '../progress/useMark'
-import { roadmapOf } from '../roadmap'
+import { roadmapOf, type RoadmapSeason } from '../roadmap'
 import { useSeasons } from '../seasonStore'
 import { findCourse } from './courses'
 import { useWindows } from './WindowsProvider'
 
 // Each part links to its address, which opens it in the Episode window. The mark buttons stay as a quick way to
 // record a part without opening it; the pages record the same progress.
+
+// A season with no stop on the map: a planned season whose roadmap has not arrived, since the catalogue names
+// its seasons and none of its stops (docs/specs/classroom.md, "A planned course"). It says "Coming soon".
+const seasonComing = (s: RoadmapSeason) => s.stops.length === 0 // rule: empty-season-says-coming-soon
 
 export function CourseWindow() {
   const w = useWindows()
@@ -41,7 +46,14 @@ export function CourseWindow() {
     )
   }
   const { id, course } = found
-  const index = Math.min(picked[id] ?? 0, course.seasons.length - 1)
+  // The season whose test is on the teacher's desk, which is the one pressed below whatever index the store
+  // holds; -1 for a planned course, which has no season test to pick.
+  const index = testSeason(course, picked[id] ?? 0) // rule: picker-presses-the-season-the-desk-shows
+  // Pressing the season already pressed changes nothing, even when the store holds another index for it, so
+  // the classroom is not redrawn and does not flicker.
+  const pick = (i: number) => {
+    if (i !== index) w.seasons.set(id, i) // rule: pressed-season-click-changes-nothing
+  }
   const map = w.roadmaps[id] ?? roadmapOf(course)
   // The desk draws only folders of episodes the course still lists; so does this count.
   const slugs = new Set(course.seasons.flatMap((s) => s.episodes.map((e) => e.slug)))
@@ -53,16 +65,23 @@ export function CourseWindow() {
         <Highlight>{course.title}</Highlight>
       </h3>
       <p className="win-sub">{found.school.title}</p>
-      <h4>Season test on the teacher&apos;s desk</h4>
-      <ul className="seasons" aria-label="Seasons">
-        {course.seasons.map((s, i) => (
-          <li key={s.slug}>
-            <button type="button" className="season-pick" aria-pressed={i === index} onClick={() => w.seasons.set(id, i)}>
-              {`${s.title}, ${s.episodes.length} ${s.episodes.length === 1 ? 'episode' : 'episodes'}`}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {/* Only what exists: a planned course has no season test to pick, and a season with no episode has none. */}
+      {index >= 0 /* rule: planned-course-has-no-test-picker */ && (
+        <>
+          <h4>Season test on the teacher&apos;s desk</h4>
+          <ul className="seasons" aria-label="Seasons">
+            {course.seasons.map((s, i) =>
+              s.episodes.length === 0 /* rule: picker-lists-published-seasons-only */ ? null : (
+                <li key={s.slug}>
+                  <button type="button" className="season-pick" aria-pressed={i === index} onClick={() => pick(i)}>
+                    {`${s.title}, ${s.episodes.length} ${s.episodes.length === 1 ? 'episode' : 'episodes'}`}
+                  </button>
+                </li>
+              ),
+            )}
+          </ul>
+        </>
+      )}
       <h4>Roadmap</h4>
       <p className="win-sub" role="status">
         {signInPrompt}
@@ -72,51 +91,57 @@ export function CourseWindow() {
         {map.seasons.map((s) => (
           <li key={s.number} data-season={s.number}>
             <h5>{`Season ${s.number}: ${s.title}${s.room ? `, ${s.room}` : ''}`}</h5>
-            <ol className="episodes" aria-label={`Stops of ${s.title}`}>
-              {s.stops.map((stop) => {
-                const n = `${s.number}.${stop.number}`
-                const slug = stop.episode
-                return (
-                  <li key={stop.number} {...(slug ? { 'data-episode': slug } : {})}>
-                    <strong>{`${n}: ${stop.title}`}</strong>
-                    <span className="lesson">{`Lesson: ${stop.lesson}`}</span>
-                    {slug ? (
-                      <ul className="parts">
-                        {PARTS.map((p) => {
-                          const at = progress[`${course.slug}/${slug}`]?.[FIELD[p.part]]
-                          const folder: FolderPart | null = p.part === 'lecture' ? null : p.part
-                          const marked = folder !== null && isFolderBookmarked(notes, id, slug, folder)
-                          return (
-                            <li key={p.part}>
-                              <Link to={pageUrl(found.school.slug, course.slug, slug, p.part)} aria-label={`${p.name}, ${n}`}>
-                                {p.name}
-                              </Link>{' '}
-                              {at ? (
-                                <em className="done">{`${p.done} ${localDate(at)}`}</em>
-                              ) : (
-                                <button type="button" className="mark" disabled={!canMark} aria-label={`${p.mark}, ${n}`} onClick={() => mark(course.slug, slug, p.part).catch(() => {})}>
-                                  {p.mark}
-                                </button>
-                              )}
-                              {folder && (
-                                <>
-                                  {' '}
-                                  <button type="button" className="mark bookmark" aria-pressed={marked} disabled={!marked && deskFull} aria-label={`Bookmark ${p.name}, ${n}`} onClick={() => w.notes.update((d) => toggleFolder(d, id, slug, folder, listed))}>
-                                    Bookmark
+            {seasonComing(s) ? (
+              <p className="win-sub">
+                <em className="coming">Coming soon</em>
+              </p>
+            ) : (
+              <ol className="episodes" aria-label={`Stops of ${s.title}`}>
+                {s.stops.map((stop) => {
+                  const n = `${s.number}.${stop.number}`
+                  const slug = stop.episode
+                  return (
+                    <li key={stop.number} {...(slug ? { 'data-episode': slug } : {})}>
+                      <strong>{`${n}: ${stop.title}`}</strong>
+                      <span className="lesson">{`Lesson: ${stop.lesson}`}</span>
+                      {slug ? (
+                        <ul className="parts">
+                          {PARTS.map((p) => {
+                            const at = progress[`${course.slug}/${slug}`]?.[FIELD[p.part]]
+                            const folder: FolderPart | null = p.part === 'lecture' ? null : p.part
+                            const marked = folder !== null && isFolderBookmarked(notes, id, slug, folder)
+                            return (
+                              <li key={p.part}>
+                                <Link to={pageUrl(found.school.slug, course.slug, slug, p.part)} aria-label={`${p.name}, ${n}`}>
+                                  {p.name}
+                                </Link>{' '}
+                                {at ? (
+                                  <em className="done">{`${p.done} ${localDate(at)}`}</em>
+                                ) : (
+                                  <button type="button" className="mark" disabled={!canMark} aria-label={`${p.mark}, ${n}`} onClick={() => mark(course.slug, slug, p.part).catch(() => {})}>
+                                    {p.mark}
                                   </button>
-                                </>
-                              )}
-                            </li>
-                          )
-                        })}
-                      </ul>
-                    ) : (
-                      <em className="coming">Coming soon</em>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
+                                )}
+                                {folder && (
+                                  <>
+                                    {' '}
+                                    <button type="button" className="mark bookmark" aria-pressed={marked} disabled={!marked && deskFull} aria-label={`Bookmark ${p.name}, ${n}`} onClick={() => w.notes.update((d) => toggleFolder(d, id, slug, folder, listed))}>
+                                      Bookmark
+                                    </button>
+                                  </>
+                                )}
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      ) : (
+                        <em className="coming">Coming soon</em>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
           </li>
         ))}
       </ol>

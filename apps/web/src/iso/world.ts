@@ -2,7 +2,7 @@
 // list (items in painter's order) and labels, built from the catalogue, the
 // campus layout, the season each course shows, the learner's progress, each
 // course's roadmap and the folders the learner bookmarked.
-import type { Catalogue, Course } from '../catalogue'
+import { hasEpisodes, type Catalogue, type Course } from '../catalogue'
 import { pageUrl } from '../episode/api'
 import { roadmapOf, stopState, todayStop, type Roadmap, type StopState } from '../roadmap'
 import type { Band } from './camera'
@@ -442,9 +442,11 @@ function roadsPart(layout: CampusLayout): Part {
 
 // A course building: the classroom, drawn on ground at z = 0 and raised to the
 // island top, inside its hall (pieces/movers/halls.ts), which is the two front
-// walls, the roof and, in the near band only, the door kit.
-export function buildingPart(b: BuildingLayout, index: number, band: Band = 'near'): Part {
-  const inside = raise(classroomPart(b, index), b.box.z)
+// walls, the roof and, in the near band only, the door kit. `tests` says whether the course has a published
+// episode, and so a test: without one its teacher's desk does not say "tests" (docs/specs/classroom.md, "A
+// planned course", item 4).
+export function buildingPart(b: BuildingLayout, index: number, band: Band = 'near', tests = true): Part {
+  const inside = raise(classroomPart(b, index, tests), b.box.z)
   const id = b.id
   const outside = hall(b, index, { band })
   inside.targets.set(id, { id, level: 'course', name: `Course: ${b.title}`, title: b.title, frame: b.box, parent: id.split('/')[0]!, course: id, opens: { window: 'course' } })
@@ -455,7 +457,7 @@ export function buildingPart(b: BuildingLayout, index: number, band: Band = 'nea
   return { items: [...inside.items, ...outside], targets: inside.targets, labels: inside.labels }
 }
 
-function classroomPart(b: BuildingLayout, index: number): Part {
+function classroomPart(b: BuildingLayout, index: number, tests: boolean): Part {
   const items: DrawItem[] = []
   const targets = new Map<string, Target>()
   const labels: Label[] = []
@@ -484,7 +486,7 @@ function classroomPart(b: BuildingLayout, index: number): Part {
   const NAMES: Record<AreaKind, string> = {
     lecture: '', // named by the roadmap and progress: channelPart
     desks: `Your desk: notes, reminders and bookmarks, ${b.title}`,
-    teacher: `Teacher's desk: tests, ${b.title}`,
+    teacher: tests ? `Teacher's desk: tests, ${b.title}` : `Teacher's desk, ${b.title}`, // rule: desk-says-tests-only-with-a-test
     whiteboard: '', // named by today's lesson: channelPart
     ta: `TA: opening soon, ${b.title}`,
   }
@@ -504,9 +506,10 @@ function classroomPart(b: BuildingLayout, index: number): Part {
       })
     }
     const [lx, ly, lz] = a.label
-    // The teacher's desk is labelled for what is on it, small as it is on a phone.
-    const tests = a.kind === 'teacher'
-    labels.push({ id: `${rid}/label`, level: 'room', text: tests ? 'Tests' : a.title, at: { x: ix + lx, y: iy + ly, z: FZ + lz }, ref: rid, building: index, ...(tests ? { minPx: 40 } : {}) })
+    // The teacher's desk is labelled for what is on it, small as it is on a phone; with no test on it, it has no label.
+    const desk = a.kind === 'teacher'
+    if (desk && !tests) continue // rule: desk-label-only-with-a-test
+    labels.push({ id: `${rid}/label`, level: 'room', text: desk ? 'Tests' : a.title, at: { x: ix + lx, y: iy + ly, z: FZ + lz }, ref: rid, building: index, ...(desk ? { minPx: 40 } : {}) })
   }
   // The one item of each part that carries its name. The screen and the
   // whiteboard change with the learner's progress: channelPart draws them.
@@ -514,7 +517,7 @@ function classroomPart(b: BuildingLayout, index: number): Part {
   for (const f of classroomFurniture()) {
     if (DRAWN_BY_CHANNEL.has(f.kind)) continue
     const wb = world(f.box)
-    items.push(item(`${id}/${f.id}`, wb, furnitureShapes(f, wb), AMP.furniture, { hit: `${id}/room/${f.area}`, ...(PRIMARY.has(f.kind) ? { primary: true } : {}) }))
+    items.push(item(`${id}/${f.id}`, wb, furnitureShapes(f, wb, tests), AMP.furniture, { hit: `${id}/room/${f.area}`, ...(PRIMARY.has(f.kind) ? { primary: true } : {}) }))
   }
   return { items, targets, labels }
 }
@@ -550,7 +553,7 @@ function roofShapes(b: Box3): Shape[] {
   ]
 }
 
-function furnitureShapes(f: Furniture, b: Box3): Shape[] {
+function furnitureShapes(f: Furniture, b: Box3, tests: boolean): Shape[] {
   switch (f.kind) {
     case 'platform':
       return block(b, { top: C.doughTint, left: C.dough, right: shade(C.dough, 0.25) })
@@ -563,7 +566,7 @@ function furnitureShapes(f: Furniture, b: Box3): Shape[] {
     case 'sticky':
       return stickyShapes(b)
     case 'teacherdesk':
-      return teacherDeskShapes(b)
+      return teacherDeskShapes(b, tests)
     case 'teacherchair':
       return chairShapes(b, 'front')
     case 'pizza':
@@ -586,16 +589,14 @@ function furnitureShapes(f: Furniture, b: Box3): Shape[] {
   return block(b, faces(C.dough))
 }
 
-// The teacher's desk: a solid wooden desk, "Tests" painted on its front.
-function teacherDeskShapes(b: Box3): Shape[] {
+// The teacher's desk: a solid wooden desk, "Tests" painted on a plate on its front; a plain front, with no
+// plate, while the course has no test.
+function teacherDeskShapes(b: Box3, tests: boolean): Shape[] {
   const at = b.y + b.d
   const mid = b.x + b.w / 2
-  return [
-    ...block(b, { top: shade(C.dough, -0.2), left: C.dough, right: shade(C.dough, 0.25) }),
-    faceRect('y', at, b.x + 0.15, b.x + b.w - 0.15, b.z + b.h - 0.2, b.z + b.h - 0.08, C.tomato, null),
-    faceRect('y', at, mid - 0.85, mid + 0.85, b.z + 0.12, b.z + 0.52, C.paperLight, ink(0.8)),
-    faceText('y', mid - 0.62, at, b.z + 0.2, 'Tests', 0.36, C.tomato, 'display'),
-  ]
+  const desk = [...block(b, { top: shade(C.dough, -0.2), left: C.dough, right: shade(C.dough, 0.25) }), faceRect('y', at, b.x + 0.15, b.x + b.w - 0.15, b.z + b.h - 0.2, b.z + b.h - 0.08, C.tomato, null)]
+  if (!tests) return desk // rule: desk-paint-only-with-a-test
+  return [...desk, faceRect('y', at, mid - 0.85, mid + 0.85, b.z + 0.12, b.z + 0.52, C.paperLight, ink(0.8)), faceText('y', mid - 0.62, at, b.z + 0.2, 'Tests', 0.36, C.tomato, 'display')]
 }
 
 // A chair: legs, seat and back. 'back' puts the backrest toward the viewer
@@ -636,23 +637,28 @@ function pizzaShapes(b: Box3): Shape[] {
 // and the viewer's left is high y): sticky notes, a pinned bookmark ribbon
 // and marker scribbles. A placeholder until the classroom canvas.
 // The whiteboard: today's lesson in marker, its stop number big, and an
-// "Open lesson" button drawn under it; or a line saying every published
-// lesson is done.
-export type Today = { label: string; lesson: string } | null
+// "Open lesson" button drawn under it; or one line: "Coming soon" while the
+// course has no published stop, else that every published lesson is done.
+export type Today = { label: string; lesson: string } | 'coming' | null
 
 // Where the whiteboard's text goes on its face (u along y, read from high to
 // low; z up): the heading, the stop number big, the lesson in lines to the
 // right of it (as the viewer reads), and the "Open lesson" button under the
 // number, clear of the lesson's lines however long the lesson is: the lesson
 // shrinks until it fits in three lines (60 characters at most). Without a
-// lesson, one line says all are done.
+// lesson, one line says all are done, or "Coming soon" when `none` says no
+// stop is published yet.
 export type BoardText = { text: string; u: number; z: number; size: number; font: 'body' | 'display'; color: string }
 export type BoardFace = { u0: number; u1: number; z0: number; z1: number }
-export function whiteboardLayout(f: BoardFace, lesson: string | null, label = ''): { lines: BoardText[]; button: BoardFace & { label: BoardText } } {
+export function whiteboardLayout(f: BoardFace, lesson: string | null, label = '', none: 'done' | 'coming' = 'done'): { lines: BoardText[]; button: BoardFace & { label: BoardText } } {
   const lines: BoardText[] = [{ text: "Today's lesson", u: f.u1 - 0.25, z: f.z1 - 0.38, size: 0.28, font: 'display', color: C.tomato }]
   const button = { u0: f.u1 - 1.3, u1: f.u1 - 0.15, z0: f.z0 + 0.12, z1: f.z0 + 0.5, label: { text: 'Open lesson', u: f.u1 - 0.22, z: f.z0 + 0.24, size: 0.16, font: 'display' as const, color: C.paperLight } }
   if (lesson === null) {
-    lines.push({ text: 'Every published lesson is done', u: f.u1 - 0.25, z: f.z1 - 0.85, size: 0.24, font: 'body', color: C.basil })
+    lines.push(
+      none === 'coming'
+        ? { text: 'Coming soon', u: f.u1 - 0.25, z: f.z1 - 0.85, size: 0.24, font: 'body', color: C.inkSoft }
+        : { text: 'Every published lesson is done', u: f.u1 - 0.25, z: f.z1 - 0.85, size: 0.24, font: 'body', color: C.basil },
+    )
     return { lines, button }
   }
   const NUMBER = 0.5
@@ -682,9 +688,10 @@ function whiteboardShapes(b: Box3, today: Today): Shape[] {
   const at = board.x + board.w
   const face = { u0: board.y + 0.1, u1: board.y + board.d - 0.1, z0: board.z + 0.1, z1: board.z + board.h - 0.1 }
   const out: Shape[] = [...block(board, faces(C.inkSoft), { hatch: false }), faceRect('x', at, face.u0, face.u1, face.z0, face.z1, C.paperLight, ink(0.8))]
-  const l = whiteboardLayout(face, today ? today.lesson : null, today?.label)
+  const lesson = today && today !== 'coming' ? today : null
+  const l = whiteboardLayout(face, lesson ? lesson.lesson : null, lesson?.label, today === 'coming' ? 'coming' : 'done')
   for (const t of l.lines) out.push(faceText('x', at, t.u, t.z, t.text, t.size, t.color, t.font))
-  if (today) {
+  if (lesson) {
     const k = l.button
     out.push(faceRect('x', at, k.u0, k.u1, k.z0, k.z1, C.basil, ink(0.8)))
     out.push(faceText('x', at, k.label.u, k.label.z, k.label.text, k.label.size, k.label.color, k.label.font))
@@ -779,9 +786,13 @@ function taPlateShapes(b: Box3): Shape[] {
 // ---------------------------------------------------------------- channels
 
 // What changes in one classroom: the lecture screen, drawn as the course
-// roadmap with each stop in its state; the whiteboard, naming today's lesson;
-// the folders the learner bookmarked, on their desk; and the selected
-// season's test. Rebuilt only when its channel changes.
+// roadmap with each stop in its state; the whiteboard, naming today's lesson,
+// or saying "Coming soon" while no stop is published; the folders the learner
+// bookmarked, on their desk; and on the teacher's desk only what exists: the
+// test of the season `season` holds (the last published season when that one
+// is not published, none for a course with no episode) and the final exam of
+// a course with any episode. `roadmap` is null until it arrives; the map is
+// then roadmapOf. Rebuilt only when its channel changes.
 export type ChannelView = { season: number; done: Set<string>; started: Set<string>; roadmap: Roadmap | null; folders: DeskFolder[] }
 
 export function channelPart(b: BuildingLayout, index: number, course: Course, view: ChannelView): Part {
@@ -822,14 +833,16 @@ function channelOnGround(b: BuildingLayout, index: number, course: Course, view:
   const sb = world(screen.box)
   items.push(item(`${b.id}/${screen.id}`, sb, roadmapShapes(sb, map, states, (x, z) => [ix + x, FZ + z]), AMP.furniture, { hit: `${b.id}/room/lecture`, primary: true, channel: index }))
 
-  // The whiteboard: today's lesson, which it opens; the roadmap once every published lesson is done.
+  // The whiteboard: today's lesson, which it opens; the roadmap once every published lesson is done, and
+  // while the course is planned, with no stop published yet (docs/specs/classroom.md, "A planned course").
   const today = todayStop(b.id, course, map, view.done)
+  const planned = states.every((s) => s.every((x) => x === 'coming')) // rule: planned-board-says-coming-soon
   const wbArea = area('whiteboard')
   // The name holds each phrase painted on the board as one unbroken run, in the order the board shows
   // them: the heading, the number, the lesson, then the button's "Open lesson" (WCAG 2.5.3).
   const boardName = today // rule: whiteboard-name-holds-its-phrases
     ? `Whiteboard: today's lesson, ${today.season + 1}.${today.stop.number}, ${today.stop.lesson}, Open lesson, ${course.title}`
-    : `Whiteboard: today's lesson, every published lesson is done, ${course.title}`
+    : `Whiteboard: today's lesson, ${planned ? 'coming soon' : 'every published lesson is done'}, ${course.title}`
   const todayLabel = today ? `${today.season + 1}.${today.stop.number}` : ''
   targets.set(`${b.id}/room/whiteboard`, {
     id: `${b.id}/room/whiteboard`,
@@ -843,7 +856,7 @@ function channelOnGround(b: BuildingLayout, index: number, course: Course, view:
   })
   const board = furniture.find((f) => f.kind === 'whiteboard')!
   const bb = world(board.box)
-  items.push(item(`${b.id}/${board.id}`, bb, whiteboardShapes(bb, today ? { label: todayLabel, lesson: today.stop.lesson } : null), AMP.furniture, { hit: `${b.id}/room/whiteboard`, primary: true, channel: index }))
+  items.push(item(`${b.id}/${board.id}`, bb, whiteboardShapes(bb, today ? { label: todayLabel, lesson: today.stop.lesson } : planned ? 'coming' : null), AMP.furniture, { hit: `${b.id}/room/whiteboard`, primary: true, channel: index }))
 
   // The desk folders and the tests. A folder opens its part's page, once the camera is there.
   const PAGE = { sheet: 'handout', cards: 'deck' } as const
@@ -1151,7 +1164,7 @@ export function buildWorld(cat: Catalogue, layout: CampusLayout, seasons: Season
     campus: campusPart(cat, layout, { reducedMotion: view.reducedMotion ?? false }),
     roads: roadsPart(layout),
     civic: civicPart(layout),
-    buildings: layout.buildings.map((b, i) => buildingPart(b, i, view.band ?? 'near')),
+    buildings: layout.buildings.map((b, i) => buildingPart(b, i, view.band ?? 'near', hasEpisodes(courses[i]!))),
     channels: layout.buildings.map((b, i) =>
       channelPart(b, i, courses[i]!, { season: seasons[b.id] ?? 0, done, started: view.started ?? done, roadmap: view.roadmaps?.[b.id] ?? null, folders: view.folders?.[b.id] ?? [] }),
     ),

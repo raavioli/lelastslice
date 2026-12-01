@@ -33,8 +33,8 @@
         "title": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" },
         "episodes": {
           "type": "array",
-          "items": { "$ref": "#/$defs/episode" },
-          "minItems": 1
+          "description": "Episodes published so far, in order; empty for a season still only planned in roadmap.json.",
+          "items": { "$ref": "#/$defs/episode" }
         }
       },
       "required": ["slug", "title", "episodes"],
