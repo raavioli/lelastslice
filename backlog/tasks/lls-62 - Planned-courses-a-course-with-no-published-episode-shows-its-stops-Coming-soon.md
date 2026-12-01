@@ -3,9 +3,10 @@ id: LLS-62
 title: >-
   Planned courses: a course with no published episode shows its stops Coming
   soon
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-30T13:23:56Z'
+updated_date: '2026-11-30T20:04:08Z'
 labels:
   - packages
   - server
@@ -38,8 +39,20 @@ Product path step 1 (scratch/platform-session/kickoff.md). A planned course is a
 - [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
 - [x] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
 - [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
+- [x] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
 - [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Measured 2026-11-30. Founder rulings during the lane: decision-29 (hide what does not exist) and decision-30 (seasons publish in plan order). The demo served a scratch COURSES_DIR with a new planned-demo course and essential-maths made mixed (its six planned seasons added); main validator refused that folder with 8 errors, the lane validator accepted it. ci-local first failed 2 of 42: cargo fmt (an unformatted assert in server/tests/planned_course.rs, fixed) and concepts_vectors (a test database connection flake of the LLS-32 class, 13 of 13 on rerun).
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed as PR #112, merge commit ada8ce4 (head 110ca17), on the founder merge and push 2026-11-30. A course.json season may list no published episode when roadmap.json names its stops; planned-season-no-stops and season-out-of-order (decision-30) refuse the rest; the campus shows every stop Coming soon and hides tests that do not exist (decision-29). Five Opus and five Cursor review rounds, the fifth clean from both; ci-local --full 42 of 42; live browser check 2 of 2 against a demo stack. DoD 6 (course content) does not apply. Demo stopped, its database dropped, worktree and branch removed. Known gaps: no web to server parity test for a planned course; the server does not enforce season order.
+<!-- SECTION:FINAL_SUMMARY:END -->
