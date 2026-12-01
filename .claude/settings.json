@@ -20,6 +20,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "SubagentHandback|StructuredOutput",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-tool-use/handback/context7-gate.mjs\"",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -36,7 +46,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "lls-implementer|lls-ui-builder",
+        "matcher": "lls-implementer|lls-ui-builder|lls-story-drafter",
         "hooks": [
           {
             "type": "command",
@@ -48,7 +58,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "lls-implementer|lls-ui-builder",
+        "matcher": "lls-implementer|lls-ui-builder|lls-story-drafter",
         "hooks": [
           {
             "type": "command",
