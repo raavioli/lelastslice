@@ -20,7 +20,9 @@ allows).
   docs/architecture.md where it applies; for content, the course's docs:
   story-bible.md, visual-spec.md, pipeline.md where the course has them,
   or its own story guide and product rules, such as show-guide.md and
-  product.md) that state the behaviour;
+  product.md, and for every course courses/university/legend.md, whose
+  "Never means" column every kitchen picture is checked against) that
+  state the behaviour;
   for repo tooling (CI, hooks, skills, scripts) the spec is the tool's own
   SKILL.md or script header. A spec line the change made stale, or a
   behaviour no spec states, is a finding.

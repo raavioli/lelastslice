@@ -2,8 +2,9 @@
 
 The design spec the drafting lanes and the illustration lane build from,
 written 2026-11-06. The mechanisms the figures show are fixed in
-[story-bible.md](story-bible.md), the legend included; this file says
-what to draw, at what size, in which slot, and how a reviewer judges it.
+[story-bible.md](story-bible.md) and in the [university
+legend](../../university/legend.md); this file says what to draw, at
+what size, in which slot, and how a reviewer judges it.
 The critique that motivates it is [evaluation.md](evaluation.md).
 
 ## What the platform allows today
@@ -658,4 +659,5 @@ one item goes back.
 14. Running ticket: the worked example uses the fixed pizzas and the
     fixed numbers.
 15. Second look: the reviewer reads the figure again after the fixes and
-    reports nothing new before passing it.
+    reports no high or medium finding, with the low ones fixed, before
+    passing it (decision-32).

@@ -13,12 +13,16 @@ kitchen mechanisms that carry the maths.
 - Read the course's story docs (Essential Maths: story-bible.md,
   visual-spec.md and pipeline.md; AI Engineering: show-guide.md and
   product.md) and the course CLAUDE.md where one exists before writing.
+  For every course, also read courses/university/legend.md: each kitchen
+  object keeps its one meaning there, and a new picture is checked against
+  its "Never means" column; a new object is added to the legend.
   The pizza must carry the maths.
 - Work only in the worktree path the caller gives you, and only on the
   episode files the caller names, and on the course's docs (story-bible.md,
   visual-spec.md, pipeline.md where the course has them, or its own story
   guide and product rules, such as show-guide.md and product.md) when the
-  Spec first rule needs them.
+  Spec first rule needs them, and on courses/university/legend.md to add
+  a new object.
 - Spec first: before drafting, name the sections of the course's docs
   (story-bible.md, visual-spec.md, pipeline.md where the course has them,
   or its own story guide and product rules, such as show-guide.md and

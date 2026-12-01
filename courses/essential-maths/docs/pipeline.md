@@ -60,9 +60,10 @@ The kitchen explains the maths; it does not just decorate it.
 4. The analogy never states a false number. Where the kitchen and the
    maths part ways, the story says so.
 
-## 4. Review four times
+## 4. Review
 
-Run four independent passes over every file, fixing after each:
+One review round runs the four checks below over every file, and counts
+as one review pass under decision-32.
 
 1. Correctness: every claim against its fact, every fact against its
    source, every number and code output against a fresh run.
@@ -75,8 +76,22 @@ Run four independent passes over every file, fixing after each:
    idea with no mechanism, or a mechanism that only sets the scene, is a
    finding.
 
-Repeat a pass until it finds nothing new. Keep a log of what each pass
-found and fixed.
+Before any review pass, run decision-32's deterministic checks:
+markdownlint-cli2 and the ASCII and dash scan on the changed files, a
+copied text check where text was moved, and the legend clash check once
+it exists. Section 5 still runs before hand over.
+
+Repeat the round while it reports any high or medium finding, or while a
+high or medium finding from the Cursor pass is still open. After a round
+with none, fix each remaining low finding once and verify it with a
+labelled check. A Cursor accuracy pass, on a
+model family other than the drafter's and the reviewer's, runs beside the
+first round only. Every later round is given the list of points already
+settled. A fix that makes a new claim about how something works (decision-32 calls
+this stating a mechanism) is checked by the next round like any other
+fix; a low fix of that kind, made after the last round, gets one more
+round, on that fix only.
+Keep a log of what each round found and fixed.
 
 ## 5. Validate
 

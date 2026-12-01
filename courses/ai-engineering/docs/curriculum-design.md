@@ -121,10 +121,10 @@ wrong in a new way.
 
 | District | Place in the kitchen | Look | Central mechanism, and why it behaves like the idea |
 | --- | --- | --- | --- |
-| MATH | the pantry and the scales | stone floor, shelves, brass weights, chalk | **The measuring table.** The regular's margherita sits on it, and each building reads the same pizza a different way: weighed, cut into chances, drawn as an arrow, nudged, heard humming in the oven, placed on a map. Maths is several ways of writing down one thing. MATH 101's nine ideas hang beside it on an index board. |
+| MATH | the pantry and the scales | stone floor, shelves, brass weights, chalk | **The measuring table.** The regular's margherita sits on it, and each building reads the same pizza a different way: weighed, cut into chances, drawn as an arrow, nudged, heard humming in the oven, placed on a map. Maths is several ways of writing down one thing. MATH 101's nine ideas, in its eleven episodes, hang beside it on an index board. |
 | ML | the test kitchen | steel counters, a wall of tickets, a sealed envelope pinned in the corner | **The ticket wall and the sealed envelope.** Every ML building is a different way to learn from the tickets on the wall and still pass the envelope nobody may cook from. ML 301 is the wall with no answers on it, only the night's tips. |
 | LANG | the Head Chef's line | the long prep table, lamps overhead, a wheel on the wall | **The Order Wheel under the Light Rig.** The lamps decide which earlier items on the ticket matter for the next one; the wheel then picks the next topping by chance, in proportion to its wedge. Reading and writing are the same act, one topping at a time. |
-| MEDIA | the window, the phone and the menu studio | glass, tiles, a speaker grille with a pianola roll beside it, an easel dusted with flour | **The tiled window.** The pizza on the pass is seen through a grid of small square tiles, and each tile is only a number for how dark it is. Seeing is finding patterns in tiles; painting is cleaning flour off them until a pizza shows. |
+| MEDIA | the window, the phone and the menu studio | glass, tiles, a speaker grille feeding a pianola roll that is inked and not punched, ruled in the same squares as the window, an easel dusted with flour | **The tiled window.** A pizza on the counter is seen through a grid of small square tiles, and each tile of a grey picture is only a number for how bright it is (a colour picture keeps three numbers per tile). The pianola roll is the same window turned on its side, for sound: frequency across, from low to high, time along, and each square inked darker the stronger that band of frequencies is at that moment. Seeing and hearing are both finding patterns in a grid of numbers. Painting is filling a grid: one way is cleaning flour off it a little at a time until a pizza shows, and a roll can be painted that way too, or inked straight from the words to be said with no flour at all. Out of the kitchen: a real pianola roll has holes, one lane per note, while this roll is shaded, and one sung note darkens several frequency bands. The roll keeps how strong each band is and not where each wave stood in its swing, so a painted roll needs one more machine before it is a sound. Some painters skip the roll and write the sound as a run of code numbers. |
 | APP | the floor, front of house | the ticket rail, the Pantry Ledger, a rack of appliances on cables, the host stand | **The order ticket.** One slip of fixed length. The Head Chef knows this kitchen only through what is written on it right now. Every application course is a way to decide what goes on the slip: a ledger page, a tool's answer, a note from the last step. |
 | PROD | the assembly line and the street | the conveyor oven, a clock over the pass, hotel pans on the counter, a second shopfront | **The conveyor oven and the clock.** A belt of slots that never stops, and a clock that starts when the customer orders. Every production course is a way to keep slots full and the clock short, or to notice when the pizza coming out has changed. |
 | SAFE | the door | a heavy door, a guard's desk, the charter framed on the wall, the inspector's bench | **The door.** Everything that enters or leaves passes it: orders, deliveries, new staff, the pizza itself. Security asks what gets in, alignment asks what the chef does when the door is shut, governance asks what the kitchen owes the street. |
@@ -146,16 +146,19 @@ learner who can retell the failure has already stated the problem the idea
 solves. The last column marks the ones I am not yet sure pass that test.
 Where a closing says "Out of the kitchen", it names the point at which the
 picture stops being true, in the story bible's fixed words. Every kitchen
-object keeps the one meaning the bible's legend gives it; objects new to
-this course (the hotel pans, the spike of receipts, the passport, the
-pianola roll, the phone pad, the appliance rack, the tape line) each have
-one meaning here and are for the university legend.
+object keeps the one meaning the [university legend](../../university/legend.md)
+gives it. Some of the objects new to this course are in it already (the
+hotel pans, the spike of receipts, the passport, the pianola roll, the
+phone pad, the appliance rack, the tape line, the crate tape, the tiled
+window, the key ring, the dumbwaiter); the rest, such as the order
+ticket, the stencil, the doorman, the easel and the conveyor oven, join it
+when their courses are drafted.
 
 ### Mathematics
 
 | Code | Course | What it is | In AI Engineering from Scratch (lessons) | Opens with | Closes with | Sure? |
 | --- | --- | --- | --- | --- | --- | --- |
-| [MATH 101](outline.md#mathematics) | Maths for AI, the essentials | the nine ideas in the table below, each at the depth later courses use | short versions only: [1 Math Foundations](coverage.md#phase-1-math-foundations-22-lessons) (7) | A banquet ticket of 400 toppings arrives and the order book, multiplying 400 small chances, says the order can never happen. | Nine ideas go up on the index board, and the course ends by following one margherita through them in order: arrows, charts, the wheel, surprise, a nudge to every knob, a bracket. The banquet book now counts cuts, not crumbs. | yes |
+| [MATH 101](outline.md#mathematics) | Maths for AI, the essentials | the nine ideas in the table below, taught in eleven episodes (slope, gradient and the chain rule take one each), each at the depth later courses use | short versions only: [1 Math Foundations](coverage.md#phase-1-math-foundations-22-lessons) (7) | A banquet ticket of 400 toppings arrives and the order book, multiplying 400 small chances, says the order can never happen. | Nine ideas go up on the index board, and the course ends by following one margherita through them in order: arrows, charts, the wheel, surprise, a nudge to every knob, a bracket. The banquet book now counts cuts, not crumbs. | yes |
 | [MATH 201](outline.md#mathematics) | Linear algebra | vectors, matrices, transformations, eigenvalues, SVD, PCA, norms, linear systems, tensors | [1 Math Foundations](coverage.md#phase-1-math-foundations-22-lessons) (8) | The regular asks for "the same flavour, for the whole table". The kitchen matches recipes by how close their amounts are and hands over a bianca; the family margherita, the same flavour in bigger scoops, looked far away. | Recipes become chalk arrows from the corner of the prep table: the same direction is the same flavour, whatever the length. The Pantry Ledger files by direction, and charts turn one arrow into another. | yes |
 | [MATH 202](outline.md#mathematics) | Calculus and optimisation | derivatives, gradients, the chain rule, automatic differentiation, the gradient descent family, convex optimisation | [1 Math Foundations](coverage.md#phase-1-math-foundations-22-lessons) (4) | The sauce is flat. One pinch fixes it, two ruin it, and there are forty knobs with no way to know which way is better. | A tasting spoon reads the sauce once; the spilled sauce shows, for all forty knobs at once, which way is down. Small steps, and the salt shaker crisis is undone. | yes |
 | [MATH 203](outline.md#mathematics) | Probability | distributions, Bayes' rule, expectation and variance, the chance of a sequence, sampling methods, random processes | [1 Math Foundations](coverage.md#phase-1-math-foundations-22-lessons) (4) | A wedding order with ten reliable steps fails two nights in five, and the Guard's scanner is right 99 times in 100 yet wrong about most beeps. | A chain of steps is the dough cut once per step, so what is left is the product of the chances. Of eleven beeping tickets one is a real attack, so a beep is weighed against how rare trouble is. | yes |
@@ -184,7 +187,7 @@ one meaning here and are for the university legend.
 | [LANG 202](outline.md#language-models) | Building and training a language model | data pipelines for pretraining, pretraining a small GPT, scaling laws, distributed training, gradient checkpointing, small models and distillation, a complete pipeline from text to model | [7 Transformers Deep Dive](coverage.md#phase-7-transformers-deep-dive-16-lessons) (1); [10 LLMs from Scratch](coverage.md#phase-10-llms-from-scratch-24-lessons) (5) | The robot arrives blank. It has the shape of a chef and knows no recipes. | It reads a library of cookbooks, guessing each next topping and being corrected, and the bill in ovens and nights is part of the lesson. | yes |
 | [LANG 203](outline.md#language-models) | Generating text | sampling and temperature, decoding strategies, structured output, the KV cache and flash attention, speculative decoding, streaming | [5 NLP](coverage.md#phase-5-nlp-foundations-to-advanced-29-lessons) (1); [7 Transformers Deep Dive](coverage.md#phase-7-transformers-deep-dive-16-lessons) (2) | The same order gives the same pizza every time; someone turns the dial and dessert arrives with anchovies. | The temperature dial on the Order Wheel, set per job, and toppings prepped once into hotel pans that every later step reuses. | yes |
 | [LANG 301](outline.md#language-models) | Adapting and aligning models | instruction tuning, fine tuning with LoRA, QLoRA and prefix tuning, reward models and RLHF, PPO, DPO and its family (IPO, KTO, SimPO, ORPO), GRPO, constitutional methods and self improvement | [9 Reinforcement Learning](coverage.md#phase-9-reinforcement-learning-12-lessons) (1); [10 LLMs from Scratch](coverage.md#phase-10-llms-from-scratch-24-lessons) (4); [11 LLM Engineering](coverage.md#phase-11-llm-engineering-17-lessons) (1); [18 Ethics, Safety and Alignment](coverage.md#phase-18-ethics-safety-and-alignment-30-lessons) (1) | The chef knows every recipe and answers "what do you recommend?" by reciting the menu from page one. | The Sous Chef's sticky strips on the cookbook and a week of tasters' thumbs, with the bungee leash pulling the copy back toward the original the further it strays. | yes |
-| [LANG 302](outline.md#language-models) | Modern model architectures | mixture of experts, attention variants for long inputs, walkthroughs of open models, differential and sparse attention, predicting several tokens at once, pipeline parallelism, DeepSeek V3, hybrids of transformers and state space models, and in brief hyper connections, the Muon optimizer, reasoning models and diffusion language models | [7 Transformers Deep Dive](coverage.md#phase-7-transformers-deep-dive-16-lessons) (2); [10 LLMs from Scratch](coverage.md#phase-10-llms-from-scratch-24-lessons) (7) | The kitchen wants to know more recipes, but every station fires for every topping, so knowing twice as much costs twice the wages on every topping. | Eight stations are hired and a doorman wakes the same few for every topping, easy or hard: more recipes known for the same wages per topping. The stations do not sort themselves into dishes a person would name. The course then tours other layouts with the Overseer, each with its bill stuck to the fridge. | fairly: true to mixture of experts; the rest is a tour |
+| [LANG 302](outline.md#language-models) | Modern model architectures | mixture of experts, attention variants for long inputs, walkthroughs of open models, differential and sparse attention, predicting several tokens at once, pipeline parallelism, DeepSeek V3, hybrids of transformers and state space models, and in brief hyper connections, the Muon optimizer, reasoning models set against models that answer with no reasoning trace written first, and diffusion language models | [7 Transformers Deep Dive](coverage.md#phase-7-transformers-deep-dive-16-lessons) (2); [10 LLMs from Scratch](coverage.md#phase-10-llms-from-scratch-24-lessons) (7) | The kitchen wants to know more recipes, but every station fires for every topping, so knowing twice as much costs twice the wages on every topping. | Eight stations are hired and a doorman wakes the same few for every topping, easy or hard: more recipes known for the same wages per topping. The stations do not sort themselves into dishes a person would name. The course then tours other layouts with the Overseer, each with its bill stuck to the fridge. | fairly: true to mixture of experts; the rest is a tour |
 | [LANG 204](outline.md#language-models) | Reading text: classic NLP tasks | sentiment, named entities, parts of speech and parsing, topic models, coreference, entity linking, relation extraction and knowledge graphs | [5 NLP](coverage.md#phase-5-nlp-foundations-to-advanced-29-lessons) (7) | A ticket reads "Marco wants what his mother had on Tuesday" and nobody can say who, what or when. | The ticket is marked up: names, roles, what "his" points to, and the facts are pinned into the ledger. | yes |
 | [LANG 205](outline.md#language-models) | Translation, search, answers and dialogue | machine translation, summarisation, question answering, information retrieval and search, natural language inference, chatbots from rules to agents, multilingual NLP, dialogue state tracking | [5 NLP](coverage.md#phase-5-nlp-foundations-to-advanced-29-lessons) (8) | The phone rings all evening: a tourist orders in another language, a caller rambles for two minutes, and someone asks "are you open late?" while the chef answers the question before. | The phone pad: messy speech in, one clean ticket out. Its blanks are filled each time the caller speaks, whether the call needed translating, shortening or a page looked up. Out of the kitchen: open chat has no form to fill. | fairly: four tasks share one pad |
 
@@ -193,7 +196,7 @@ one meaning here and are for the university legend.
 | Code | Course | What it is | In AI Engineering from Scratch (lessons) | Opens with | Closes with | Sure? |
 | --- | --- | --- | --- | --- | --- | --- |
 | [MEDIA 201](outline.md#vision-audio-and-generative-media) | Computer vision | images as numbers, convolutions, CNNs from LeNet to ResNet, classification, transfer learning, object detection, semantic and instance segmentation, keypoints and pose, video, a complete vision pipeline | [4 Computer Vision](coverage.md#phase-4-computer-vision-28-lessons) (11) | The pass camera cannot tell a burnt crust from a shadow; it sees only tiles of light and dark. | A small stencil slid across the tiles to find one pattern, then stencils of stencils, until "burnt" is a pattern too. | yes |
-| [MEDIA 202](outline.md#vision-audio-and-generative-media) | Speech and audio | sound as numbers, sampling and the Fourier transform, spectrograms and mel features, audio classification, speech recognition, Whisper, speaker recognition, text to speech, voice cloning, neural audio codecs, audio transformers, spoofing and watermarks, judging audio models | [6 Speech and Audio](coverage.md#phase-6-speech-and-audio-17-lessons) (11); [7 Transformers Deep Dive](coverage.md#phase-7-transformers-deep-dive-16-lessons) (1) | The drive thru order arrives as wobbling air, and "large" sounds like "garlic". | The order is punched into a pianola roll, pitch across and time along, and the roll is read the way a ticket is. | yes |
+| [MEDIA 202](outline.md#vision-audio-and-generative-media) | Speech and audio | sound as numbers, sampling and the Fourier transform, spectrograms and mel features, audio classification, speech recognition, Whisper, speaker recognition, text to speech, voice cloning, neural audio codecs, audio transformers, spoofing and watermarks, judging audio models | [6 Speech and Audio](coverage.md#phase-6-speech-and-audio-17-lessons) (11); [7 Transformers Deep Dive](coverage.md#phase-7-transformers-deep-dive-16-lessons) (1) | The drive thru order arrives as wobbling air, and "large" sounds like "garlic". | The order is inked onto a pianola roll ruled in squares, frequency across and time along, each square darker the stronger that band is at that moment, and the roll is read the way a ticket is. Out of the kitchen: a real pianola roll has holes, one lane per note; here one sung note darkens several frequency bands. The roll also keeps how strong each band is and not where each wave stood in its swing, so turning a roll back into sound needs one more machine, a vocoder. | yes |
 | [MEDIA 203](outline.md#vision-audio-and-generative-media) | Modern computer vision | vision transformers, self supervised vision, CLIP and open vocabulary vision, documents and OCR, image retrieval, promptable segmentation, depth, tracking and video memory, point clouds, NeRFs and Gaussian splatting, vision on small devices | [4 Computer Vision](coverage.md#phase-4-computer-vision-28-lessons) (11); [7 Transformers Deep Dive](coverage.md#phase-7-transformers-deep-dive-16-lessons) (1) | The stencils find every crumb and miss that the pizza is in the wrong box. | The photo is cut into square patches and the Light Rig relates every patch to every other; a photo and a sentence get chalk arrows on the same table. | yes |
 | [MEDIA 301](outline.md#vision-audio-and-generative-media) | Generative models | the map of generative models, autoencoders and VAEs, GANs, conditional GANs and StyleGAN, diffusion from scratch, flow matching and rectified flows, next scale prediction, judging generated images | [4 Computer Vision](coverage.md#phase-4-computer-vision-28-lessons) (2); [8 Generative AI](coverage.md#phase-8-generative-ai-15-lessons) (9) | The menu needs a pizza that has never been baked, and the copier can only return photos it was given. | A painter that learns to clean flour off the easel a little at a time, until cleaning pure flour paints a new pizza. | yes |
 | [MEDIA 303](outline.md#vision-audio-and-generative-media) | Generative media in practice | latent diffusion and Stable Diffusion, control and LoRA, inpainting and editing, diffusion transformers, video generation and world models, audio and music generation, 3D generation | [4 Computer Vision](coverage.md#phase-4-computer-vision-28-lessons) (3); [6 Speech and Audio](coverage.md#phase-6-speech-and-audio-17-lessons) (1); [8 Generative AI](coverage.md#phase-8-generative-ai-15-lessons) (6) | The painter makes "a pizza" when asked for "the margherita on the red table, basil on the left". | The painter is steered by words and a sketch, works on a compact code of the picture and not on the picture itself, and repairs one corner without repainting the rest. | fairly |
@@ -228,7 +231,7 @@ one meaning here and are for the university legend.
 | [PROD 201](outline.md#production) | Evaluation and observability | designing an eval, benchmarks and evaluation harnesses for language models, model judges, evaluating and testing an application, evaluating retrieval and long context, traces and dashboards in brief | [5 NLP](coverage.md#phase-5-nlp-foundations-to-advanced-29-lessons) (2); [10 LLMs from Scratch](coverage.md#phase-10-llms-from-scratch-24-lessons) (1); [11 LLM Engineering](coverage.md#phase-11-llm-engineering-17-lessons) (1) | "Tastes fine to me": the chef marks its own pizza. | The Food Critic, a fixed tasting set and a written rubric; and the Critic's own habits are measured too. | yes |
 | [PROD 202](outline.md#production) | Inference and serving | quantization from the idea to production and local formats, inference optimization, serving engine internals with paged attention, continuous batching and chunked prefill, prefix cache reuse, prefill and decode, speculative decoding in production, asynchronous inference, inference metrics, cost and latency | [10 LLMs from Scratch](coverage.md#phase-10-llms-from-scratch-24-lessons) (5); [17 Infrastructure and Production](coverage.md#phase-17-infrastructure-and-production-29-lessons) (5) | Friday queue: the oven bakes one pizza at a time, and half of every tray is empty space. | The conveyor: a slot is refilled the moment a pie leaves, toppings prepped once stay in their hotel pans, and the cookbook is rewritten in coarser scoops with every number kept. | yes |
 | [PROD 203](outline.md#production) | Machine learning systems | designing an ML system from problem to deployed model, pipelines, feature stores and the gap between training and serving, monitoring for data and concept drift | [2 ML Fundamentals](coverage.md#phase-2-ml-fundamentals-21-lessons) (4) | The recipe that won in the test kitchen fails in service, because the summer tomatoes are not the winter ones. | The same prep in test and in service, and a watch on the ingredients, not only on the pizza. | yes |
-| [PROD 204](outline.md#production) | Observability and evaluating agents | tracing tool calls end to end with OpenTelemetry, agent benchmarks from SWE bench and GAIA to WebArena and OSWorld, the OpenTelemetry conventions for generative AI, observability platforms compared and how to choose a stack, why agents break, eval driven agent development | [13 Tools and Protocols](coverage.md#phase-13-tools-and-protocols-31-lessons) (1); [14 Agent Engineering](coverage.md#phase-14-agent-engineering-54-lessons) (6); [17 Infrastructure and Production](coverage.md#phase-17-infrastructure-and-production-29-lessons) (1) | An order went wrong somewhere between the door and the box, and nobody can say where. | Every ticket carries a passport, stamped in and out at every station, and a failed ticket's passport shows where the time and the fault went. Out of the kitchen: a station that never stamps is invisible. | yes |
+| [PROD 204](outline.md#production) | Observability and evaluating agents | tracing tool calls end to end with OpenTelemetry, agent benchmarks from SWE bench and GAIA to WebArena and OSWorld, the OpenTelemetry conventions for generative AI, observability platforms compared and how to choose a stack, why agents break, eval driven agent development | [13 Tools and Protocols](coverage.md#phase-13-tools-and-protocols-31-lessons) (1); [14 Agent Engineering](coverage.md#phase-14-agent-engineering-54-lessons) (6); [17 Infrastructure and Production](coverage.md#phase-17-infrastructure-and-production-29-lessons) (1) | An order went wrong somewhere between the door and the box, and nobody can say where. | Every ticket carries a passport, signed in and out at every point it passes, the chef's own turns and the appliances alike, and a failed ticket's passport shows where the time and the fault went. Out of the kitchen: a point that never signs is invisible. | yes |
 | [PROD 301](outline.md#production) | Infrastructure | GPUs and other accelerators, GPU autoscaling on Kubernetes, compiling for specific hardware, cold starts, serving across regions, inference on edge devices, separate pools for prefill and decode, the production serving stack with cache aware routing, load testing, choosing a self hosted engine, durable execution and rollback in brief | [17 Infrastructure and Production](coverage.md#phase-17-infrastructure-and-production-29-lessons) (9) | The second branch opens: ovens stand cold at noon, and at eight a cold oven is no use to anyone. | Ovens are lit and banked with demand, some are kept warm, and orders go to the branch that already has the dough out. | yes |
 | [PROD 302](outline.md#production) | Shipping LLM applications: platforms, caching and cost | managed model platforms, the economics of inference platforms, caching, rate limits and cost control, prompt, context and semantic caching, batch APIs, routing across models and providers, AI gateways, demo interfaces, a complete production application with guardrails and evals | [11 LLM Engineering](coverage.md#phase-11-llm-engineering-17-lessons) (3); [13 Tools and Protocols](coverage.md#phase-13-tools-and-protocols-31-lessons) (1); [17 Infrastructure and Production](coverage.md#phase-17-infrastructure-and-production-29-lessons) (7) | The month's bill arrives: the kitchen has been cooking the same unchanging menu page afresh for every order. | The house menu page is prepped once and left in its pan; the plain orders go to the small oven; one counter stands in front of every supplier. | yes |
 | [PROD 303](outline.md#production) | Operating AI in production | the observability stack in brief, shadow traffic, canaries and progressive rollout, A/B testing of model features, site reliability and incident response, chaos engineering, secrets, key rotation and audit logs, compliance frameworks, unit economics and cost attribution | [17 Infrastructure and Production](coverage.md#phase-17-infrastructure-and-production-29-lessons) (7) | A new recipe goes to every branch on the same night, and every branch fails together. | One table first, then one branch; fire drills on a quiet night; a logbook an inspector can read. | yes |
@@ -306,12 +309,13 @@ pattern:
 | APP 201 | SAFE 201 | the ticket | anyone can write on it |
 | LANG 301 | SAFE 202 | the tasters' thumbs | the chef was shaped by applause; what did it learn? |
 
-A recommended link is not a carried object. It is a **window**: the new
-building has a window onto the recommended one, and an episode that leans
-on it says "look through the window" and gives the short version. Until
-you have taken the recommended course the window is frosted; afterwards it
-is clear. That matches the catalog's rule that a recommended course is
-useful, not required.
+A recommended link is not a carried object. It is a **dumbwaiter**: a
+small lift that runs between the recommended building's kitchen and the
+new one, and an episode that leans on it says "ring for the dumbwaiter"
+and is sent up a single bite, the short version. Until you have taken the
+recommended course the dumbwaiter sends up only that bite; afterwards it
+brings the whole dish when asked. That matches the catalog's rule that a
+recommended course is useful, not required.
 
 ## 5. The programs as degrees
 
@@ -362,19 +366,9 @@ you finished, and leaves. Three things make it feel like that:
 A joke here has one job: it contains the idea, so that getting the joke is
 getting the idea. A joke that needs the idea bent into something false is
 cut. Each character gets a want, a flaw that teaches, and a line, so there
-is someone to joke with:
-
-| Character | Wants | Flaw that teaches | Line |
-| --- | --- | --- | --- |
-| Head Chef | to please | sounds equally sure right or wrong | "Bellissimo!" |
-| Overseer | order | makes every item look at every other, even on a 100 page ticket | "Has everyone looked at everyone?" |
-| Sous Chef | change without a rewrite | drifts toward applause | "Just a small strip." |
-| Maitre D' | the job done | declares victory early | "Served!", and after APP 301, "Served, and I looked." |
-| Dispatcher | a low bill | sends a wedding to the small oven | "Small oven!" |
-| Food Critic | a number with a bracket | has habits of its own, such as favouring the first plate | "Give or take?" |
-| Kitchen Guard | nothing gets in | blocks the regular | "Not past this door." |
-| Space Saver | fewer bits | forgets to taste afterwards | "Do we need all 32?" |
-| The regular | the margherita | none, which is the point | "The usual." |
+is someone to joke with. The table of wants, flaws and lines lives in
+[show-guide.md](show-guide.md), "Wants, flaws and lines" (founder ruling
+2026-11-30), so the cast has one source.
 
 ### Four gags that travel the whole university
 
@@ -420,7 +414,7 @@ is someone to joke with:
 | ML | "The new cook memorised every ticket of the week. The practice night ordered from next week." (ML 101) | memorising is not learning |
 | ML | "Told to turn the knobs the other way, the cook turned them all the way." (ML 202) | the size of a step matters as much as its direction |
 | ML | "The regular never explores: never a bad pizza, never a better one." (ML 301) | exploring against repeating what works |
-| LANG | "Attention is all you knead: every lump of dough worked against every other." (LANG 201) | every item is compared with every other, and that is the cost |
+| LANG | "Ask the Head Chef for one more topping and it looks back over the whole ticket first. Ask for another and it looks back again. It has never once looked ahead." (LANG 201) | each new item looks back at every earlier one and never forward, and all that looking back is the cost |
 | LANG | "How many basil leaves in combo 7? The chef cannot say. It only sees the 7." (LANG 101) | the chef sees the piece, not what is inside it |
 | LANG | "Dial at zero: margherita, every time. Up a little: margherita, mostly. Right up: custard calzone with anchovies." (LANG 203) | temperature trades sameness for variety |
 | MEDIA | "The stencil does not care where the burn is. A burn in the corner is still a burn." (MEDIA 201) | one pattern detector slides over the whole picture |
@@ -520,14 +514,17 @@ second fixes that the first could not.
 ### Campus ideas, for the product session
 
 These change what the app draws, so they are proposals for the product
-session and not content to build now:
+session and not content to build now. The founder ruled on two of them on
+2026-11-30: rooftop giants are story bible rule 12 (decision-27), and the
+recommended link is a dumbwaiter (section 4).
 
 1. **Rooftop giants.** Each building carries its hook on the roof as one
    giant object: a chili flake the size of a van on MATH 205, a wax sealed
-   envelope on ML 101, a spinning wheel on LANG 203, flour sacks spilling
-   over APP 307's fence, a sourdough jar on APP 308, pencil marks up SAFE
-   301's door frame. One absurd object on a calm campus.
-2. **Doors that change state.** Until a building is finished its window
+   envelope on ML 101, a spinning wheel on LANG 203, a red stop button the
+   size of a car on APP 307, half buried in flour, a sourdough jar on APP
+   308, a door frame as tall as a tree on SAFE 301, pencilled up one side
+   like a height chart. One absurd object on a calm campus.
+2. **Doors that change state.** Until a building is finished its doorway
    shows the opening failure, smoke or a burnt pizza; afterwards it shows
    the fix and your key.
 3. **Objects on the Requires roads.** The carried object lies on each
@@ -537,8 +534,8 @@ session and not content to build now:
    course and its failure.
 5. **The tape line on the map.** The robot's tape line grows across the
    districts as schools are finished.
-6. **Frosted windows.** A window onto a recommended course stays frosted
-   until that course is taken.
+6. **Dumbwaiters.** A dumbwaiter from a recommended course sends up only
+   a single bite until that course is taken, and the whole dish afterwards.
 
 ## 6. The founder's first month: building the path while studying it
 
@@ -579,7 +576,7 @@ course, and the founder is inside the loop from step 4:
    picture breaks.
 3. *Review.* Opus checks the maths and the facts; a story edit checks every
    image against the bar. An episode is finished when a review pass finds
-   nothing new.
+   no high or medium finding and the low ones are fixed (decision-32).
 4. *Study.* The founder takes the finished episode as a learner: predicts
    before each reveal, then says the plain statement aloud.
 5. *Quiz.* Fable quizzes on it the same day and again later.
@@ -593,8 +590,8 @@ document will not guess. Two things decide it, and neither is known:
   not set them (its open question 2). The path holds between 72 and 144
   episodes on that range.
 - *Review passes per episode.* Each episode needs its correctness and story
-  reviews repeated until one returns nothing new, and step 6 can reopen
-  it.
+  reviews repeated until one returns no high or medium finding
+  (decision-32), and step 6 can reopen it.
 
 What the plan does fix is the order of risk. Build MATH 101 first and
 whole: it is the smallest course with the most reuse, Essential Maths has
@@ -684,44 +681,43 @@ Still only a proposal, with no catalog change asked for:
    to the fridge; MEDIA 304 is The One Chef Band; ML 201 is The Dining
    Room Rearranged; LANG 205 is On the Phone.
 
-## Open points for the founder
+## Founder rulings, 2026-11-30
 
-1. Is "who is trusted with the keys" the right single question, or should
-   the thread be the Critic's review, as in Essential Maths? The review by
-   Cursor's agent suggests both: keys as the thread, the Critic as each
-   school's clock.
-2. The central mechanisms are proposals. The APP district's (the finite
-   ticket) and the SAFE district's (the door) are the two I would defend
-   hardest; the MEDIA district's tiled window covers seeing and painting
-   well and hearing only through the pianola roll.
-3. Eight openings are marked "fairly" in section 3 and none "unsure".
-   LANG 201 and LANG 302 were rewritten because their first pictures
-   taught something false; a second draft should start with those two.
-4. The finale of "the usual", the regular ordering something new, changes
-   a fixed habit of a story bible character. It is proposed here, not
-   written.
+The open points of this design, ruled by the founder one at a time in the
+content session of 2026-11-30.
 
-Suggested changes to the two source texts, which this task did not edit:
+1. **The thread.** "Who is trusted with the keys" is the one thread, and
+   each school keeps its own visitor who raises the stakes (section 1, "The
+   stakes"). The Critic is not every school's clock: a countdown fits a
+   seven week course, not a catalog studied over months.
+2. **The central mechanisms.** Seven are kept as drafted. MEDIA's was
+   redrafted so that hearing is inside the mechanism, not beside it
+   (section 2).
+3. **The openings marked "fairly".** Eight openings in section 3 are marked
+   "fairly" (ML 201, LANG 205, LANG 302, MEDIA 303, MEDIA 304, APP 204,
+   APP 308, SAFE 301). Each gets its second draft when its course is
+   drafted, not before; LANG 201 and LANG 302, rewritten once already
+   because their first pictures taught something false, are checked again
+   then.
+4. **The regular's finale.** Approved for the last capstone only: the
+   regular orders the same margherita everywhere else, in every course,
+   and says "Something new today" once, as the university's final scene.
 
-- [show-guide.md](show-guide.md), the Heated Delivery Bag: a bag holds
-  finished pizzas, which invites confusing the KV cache with a cache of
-  whole answers. This design uses hotel pans of prepped toppings.
-- show-guide.md, the Kitchen Overseer's "intake desk (the encoder)": it
-  may suggest that the Head Chef, a model that only writes forward, has
-  an encoder.
-- show-guide.md, the Secret Key Stamp "proving" where a pizza came from:
-  a watermark is evidence over many words, not proof from one.
-- show-guide.md, Module 5 names DeepSeek V4 and the catalog has their
-  DeepSeek V3 lesson; Module 6's "Jev and System One models" is unclear.
-- show-guide.md, the cast: give each character the want, flaw and line in
-  "Running gags and jokes".
-- [story-bible.md](../../essential-maths/docs/story-bible.md), the
-  legend: promote it to one university legend that every course appends
-  to, so each new picture is checked against "Never means". The objects
-  this design adds are listed at the top of section 3.
-- story-bible.md, two new rules: every episode has one joke that contains
-  its idea and survives the "Out of the kitchen" beat; every building has
-  one rooftop object.
+The suggested changes to the two source texts were all approved:
+
+- [show-guide.md](show-guide.md): the Heated Delivery Bag became hotel
+  pans holding each earlier item's prep; the Kitchen Overseer no longer has an encoder;
+  the Secret Key Stamp is evidence over many words, not proof; Module 5
+  names no model version; Module 6 names fast "System 1" models and JEPA;
+  the cast table carries a want, flaw and line for each character in it,
+  moved there from "Running gags and jokes" above.
+- The legend of [story-bible.md](../../essential-maths/docs/story-bible.md)
+  became the [university legend](../../university/legend.md), which every
+  course appends to, with eleven of the objects this design adds; the rest
+  join it when their courses are drafted.
+- story-bible.md, "Rules every episode keeps", gained two rules: one joke
+  that holds the idea, and one rooftop object per building. The rooftop
+  rule binds the campus art, so it is also a decision for the platform.
 
 ## Facts for Opus to check
 
@@ -732,8 +728,9 @@ source yet.
    experts; its gain is more parameters at the same compute per token;
    every expert stays in memory; experts do not specialise in topics a
    person would name. (LANG 302)
-2. Attention compares every item with every other, so its cost grows with
-   the square of the length. (LANG 201, the Overseer's flaw)
+2. In a model that writes forward, attention compares each item with every
+   earlier one, so its cost still grows with the square of the length.
+   (LANG 201, the Overseer's flaw)
 3. Encoders of the BERT kind attend in both directions; models that write
    use a causal mask. (LANG 201)
 4. Image patches projected into a language model are vectors that match
@@ -753,7 +750,8 @@ source yet.
 11. The surprise of a confident wrong guess has no upper limit. (MATH 204)
 12. Multiplying an adjacency matrix by itself counts routes of two steps.
     (MATH 303)
-13. A spectrogram records energy per pitch over time. (MEDIA 202)
+13. A spectrogram records the strength (magnitude) of each frequency band
+    over time, and drops the phase. (MEDIA 202)
 14. Decision trees split parallel to the axes; a support vector machine
     finds the widest margin. (ML 201)
 15. Automatic differentiation records operations going forward and
@@ -771,6 +769,16 @@ source yet.
     load a name and description before the full skill. (APP 204)
 22. The bible's numbers used here: a dough ball cut by 0.95 ten times,
     and one real attack among eleven beeping tickets. (MATH 203)
+23. A text watermark is detected statistically over many words, not
+    proved from one (Kirchenbauer and others, 2023). (show guide, the
+    Secret Key Stamp)
+24. A JEPA predicts a learned summary of a hidden part rather than its raw
+    inputs (Assran and others, 2023). (show guide Module 6; MEDIA 203)
+25. "System 1" and "System 2" name fast, automatic and slow, deliberate
+    thinking in people; Kahneman (2011) made the contrast popular and
+    credits the names to Stanovich and West. "System 1 model" borrows the
+    name for a model that answers with no reasoning trace written first,
+    and is not System 1 in that sense. (show guide Module 6; LANG 302)
 
 Checked by Opus on 2026-11-27:
 
@@ -789,3 +797,6 @@ Checked by Opus on 2026-11-27:
 - Items 2 to 12 and 14 to 20 agree with standard references as Opus knows
   them; each is still checked against a primary source when its episode
   is written.
+- Items 2 and 13 were reworded on 2026-11-30, after this check (item 2 for
+  a model that writes forward, item 13 from pitch to frequency), and items
+  23 to 25 were added then; none of these is checked yet.

@@ -237,70 +237,12 @@ Dispatcher is `/machine-learning/linear-regression.md` and
 
 ## The legend
 
-One kitchen object, one maths meaning, for the whole course. A drafting
-lane may add an object; it may not reuse one of these for a second
-meaning. The "never" column lists the tempting second meaning that is
-forbidden.
-
-| Object | Means | Never means | First seen | Colour or mark |
-| --- | --- | --- | --- | --- |
-| a dough ball | one quantity that is scaled: a chance, a size; what multiplies lives on the dough | a distribution; a vector; on the dough scale of 4.3 and 4.4 a ball is an outcome whose weight is read, a change the story announces (see below) | 1.1 | dough `#E8C07D` |
-| a cut of the dough | multiplying by a fraction; the number of cuts is minus the log, which is 5.1's surprisal | a slice of pizza | 1.1 | ink cut line |
-| rising dough with a clock | the exponential: proof time adds, size multiplies; the log is signed proof time, a rise counting up and a cut counting down | growth of anything else | 1.1 | dough, with the clock in ink |
-| the order book | the Head Chef's chance tally for one order: page one in crumbs (the product), page two in marks down the page (the log, which is minus the cut count); the model's score | a count of events | 1.1 | paper light |
-| the tally board | counts of what actually happened: frequencies, outcomes, data | a model's score | 4.1 | chalkboard |
-| a station | a function: one input in, one output out; a line of stations is a composition | a person | 1.1 | ink outline |
-| the oven | the station whose function is the whole forward pass; a small oven is a small model | a loss or a judge | 1.1 | oven dome |
-| an undressed pizza cut into equal slices | the grid a number can land on: the pizza is one stretch between powers of two (its size is the exponent), the slices are the significant bits, a cut line is a representable value | a share of anything; a recipe | 1.2 | crust, cut lines in ink |
-| the pass of pizzas | the number line of a float format: pizzas doubling in size with the same cuts; the end of the pass is overflow; below the smallest pizza the cuts keep that pizza's width down to zero, and under half of one such cut is underflow | a batch of orders | 1.2 | ink |
-| the weighing scale | a number format: the fine scale is fp32 and the coarse scale is bf16; fp16, when it appears, is a second coarse scale with finer cuts and a shorter pass; a needle snaps to a cut line | a scale factor | 1.2 | basil (fine), dough (coarse) |
-| the chili flake | the smallest increment: a tiny addition, the h of a derivative | salt or spice in general | 1.2 | tomato |
-| a pizza box with a scoop label | one group of numbers sharing one scale factor; items inside are counted in whole scoops | a delivery | 1.2 | dough, label in paper light |
-| a scoop | a whole unit count of one ingredient: a vector entry, an int8 value | a continuous amount | 1.2 | steel |
-| a dressed pizza | a recipe: a vector whose entries are scoops of each topping; its size is its length | a number grid | 2.1 | the pizza's own colours |
-| a recipe card | one vector, drawn as bars, one bar per topping | a function | 2.1 | bars in topping colours |
-| the chalk arrow on the prep table | the same vector as an arrow from the table's corner; the table top is the plane | a direction of travel | 2.1 | tomato for the one you move, basil for the reference, olive for a comparison |
-| the lamp of the Light Rig | the dot product: it throws one arrow's shadow onto another's line; shadow length times line length is the score | illumination of a scene | 2.1 | cheese light |
-| the Pantry Ledger | the set of stored vectors; it files by cosine | a cookbook | 2.1 | wood |
-| a conversion chart | a matrix: each row is a recipe for one output from all inputs | a table of data | 2.2 | paper light grid |
-| a tray of cards | a batch: the same chart applied to every card | a group with a scoop label | 2.2 | steel |
-| a turntable with a clock face | a rotation; the hand's angle is set by the seat number | a wheel of chance | 2.3 | ink |
-| the master cookbook | the big weight matrix | the recipe of one dish | 2.4 | soot |
-| sticky strips | a low rank update: two thin strips whose product is the change | a note to self | 2.4 | tomato, the change being made |
-| the spice rack of eight jars | a basis: everything on the shelf is a blend of the jars; the number of jars needed is the rank | ingredients of a dish | 2.4 | olive |
-| the pasta roller | a stretch along one direction: a singular value | an oven | 2.5 | steel |
-| a knob | one parameter; turning it is changing the parameter | a dial on the wheel | 3.1 | ink, with a tomato pointer |
-| the tasting spoon | one evaluation of the function at the current knobs | a sample | 3.1 | steel |
-| a pinch card | the slope at the current recipe, per pinch | a recipe | 3.1 | paper light |
-| the dough relief | a sheet of dough moulded into the loss landscape over two knobs, contours chalked on it; it really slopes | a map of the room; a flat drawing on a flat counter | 3.2 | the dough ramp (visual spec), ink contours |
-| the sauce spill | the direction of steepest descent at the point it is poured, minus the gradient; its later path is not the arrow | a mistake | 3.2 | tomato |
-| the complaint slip | the derivative of the loss with respect to a station's output, passed back | a bad review | 3.3 | tomato |
-| the Order Wheel | a distribution over options: unequal wedges, a pointer, a spin is a draw | a pizza | 4.3 (previewed 1.1) | wedges in cheese, the Head Chef's colour |
-| the temperature dial on the wheel | softmax temperature | an oven setting | 4.6 | ink |
-| the dough scale | a measurement that varies: a random variable, the reading for whichever ball is picked up | a number format | 4.3 | basil |
-| the pin board | one identical pin per outcome at its value: the distribution of a reading (4.3), a board of nights' statistics (7.2, 7.4, 7.5); the balance point of the pins is the mean, and the share of pins between two marks is the probability | a pile of dough, which would let a heavy ball pull twice | 4.3 | ink pins |
-| the joint table board | a joint distribution; its margins are the marginals; one row rescaled is a conditional | a seating chart | 4.5 | chalkboard |
-| the blindfold | the causal mask: the Head Chef cannot see toppings not yet placed | secrecy | 4.5 | ink |
-| the Surprise Meter | surprisal, minus the log of a probability; its average over a long night is entropy when the orders are spun from the wheel it reads, and 5.2's cross entropy when they are not | a mood | 5.1 | tomato needle |
-| the Critic's clipboard | a total of shocks read off the Critic's own wheel: cross entropy | a menu; a bracketed score, which belongs to the bracket board | 5.2 | paper light |
-| the bungee leash | KL divergence between the copy and the original: elastic, so its pull grows with every step away and is never slack | discipline; a rope of fixed length | 5.3 | olive |
-| the delivery board | a scatter of examples: one pin per delivery | a tally | 6.1 | wood, pins in ink |
-| the ruler across the board | a linear model fitted by vertical misses | a measuring tool; the long axis of a cloud of points, which is the skewer | 6.1 | basil |
-| the skewer through the cigar | the first principal direction: the line through the centre whose squared perpendicular misses add up smallest | a regression line, which is always flatter | 2.5 | ink |
-| a square tile glued to a miss | a squared error; total tile area is the loss | a floor tile | 6.1 | hatched |
-| the flexible wire | a model too free: variance; its stiffness is a curvature penalty, not the L2 tax | a cable; an L2 penalty | 6.6 | tomato |
-| springs to the zero marks | an L2 penalty: every tilt and bend knob pulled toward zero, the height knob (the intercept) left free, so a fit pushed hard flattens to a line at the average; spring the height knob too and it flattens to zero | stiffness | 6.6 | olive |
-| the bowl and the muffin tin | a convex loss and one with local minima | serving dishes | 6.3 | steel |
-| a spoonful from one of many pots | a random sample: a minibatch, a taster, a plate | a single evaluation | 6.4 | steel |
-| the correction pot | an exponential moving average: ladle a tenth out, top up with tonight | a sauce | 6.5 | tomato |
-| the sealed envelope | the test set: opened once | a letter | 6.6 | paper light, sealed in tomato |
-| the ticket rail sorted by wait | a sample in order: the middle ticket is the median, the ninth of ten is p90 | a queue of customers | 7.1 | ink |
-| the bracket | a confidence interval drawn around a score | a parenthesis | 7.3 | ink, two ticks and a bar |
-| the tray of plates | tonight's sample; drawing with each plate put back is the bootstrap | a batch of cards | 7.4 | steel |
-| the coin at the door | randomisation | a tip | 7.6 | ink |
-| the four piles at the door | the confusion matrix; the Guard's line is the threshold | a queue | 7.7 | stopped piles outlined in tomato, admitted in ink; the two error piles hatched |
-| hatching | what is lost: rounding error, a squared miss, an error pile, a wasted region | shade; where the picture stops being true | 1.2 | the kit's `lls-hatch` |
-| a dashed chalk outline | the region where the picture stops being true, in the "Out of the kitchen" figure | what is lost | 1.1 | ink dashes |
+One kitchen object, one meaning, for the whole university. The
+table of objects, with what each means and never means, is the
+[university legend](../../university/legend.md), which every course
+appends to (founder ruling 2026-11-30). A drafting lane may add an object
+there; it may not reuse one for a second meaning. The notes below on
+colour and on meanings that change on purpose stay with this course.
 
 ### Colour as meaning
 
@@ -390,6 +332,15 @@ is basil and the marinara is a second olive or ink.
 10. Prose is ASCII with no dash glyphs and no hyphen joining two words;
     the fixed pizzas are the margherita (personal and family), the bianca
     and the marinara.
+11. Every episode has one joke that contains its idea, so that getting
+    the joke is getting the idea, and the joke still holds after the "Out
+    of the kitchen" beat says where the picture stops being true. A joke
+    that needs the idea bent into something false is cut (founder ruling
+    2026-11-30).
+12. Every course building on the campus carries its kitchen picture on
+    its roof as one giant object, each building's one absurd thing on a calm campus
+    (founder ruling 2026-11-30, decision-27; the campus art is the
+    platform session's).
 
 ## The episodes
 

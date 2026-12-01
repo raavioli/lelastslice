@@ -15,14 +15,24 @@ spirit.
 
 ## The cast
 
+Where an object below also has a row in the [university
+legend](../../university/legend.md), the legend's one meaning wins; a
+new picture is checked against its "Never means" column before it is
+drafted.
+
 ### The core kitchen staff
 
 - **The Head Chef (the LLM):** the brilliant superstar who knows millions
   of recipes but lacks context, acts purely by predicting the next
   ingredient, and hallucinates completely fake toppings if left unchecked.
 - **The Kitchen Overseer (the transformer architecture):** the manager who
-  organises the flow between the intake desk (the encoder) and the
-  execution deck (the decoder).
+  organises the line, so that each new step of the order looks back at
+  every earlier item on the ticket. The Head Chef reads the order with the
+  same forward only line it writes with, so this kitchen has no separate
+  intake desk (an encoder). Other kitchens are visited elsewhere. LANG 201
+  shows two: one where an intake desk feeds a writing desk, as in T5 and
+  BART, and one with an intake desk alone, where every item looks both
+  ways, as in BERT. MEDIA 203 shows a photo read in patches.
 - **The Sous Chef (fine tuning and alignment):** changes the Head Chef's
   behaviour, by full retraining or by quick modifications like LoRA and
   prefix tuning to save money.
@@ -61,11 +71,39 @@ spirit.
 - **The Smart Oven Assembly Line (vLLM, continuous batching):** a rolling
   conveyor that slots raw dough into trays, using paged attention to remove
   the dead space between baking trays.
-- **The Heated Delivery Bag (the KV cache):** keeps the work done on the
-  prompt pass (prefill) so each later token (decode) goes faster.
-- **The Secret Key Stamp (watermarking):** a microscopic texture that nudges
-  word choices toward a preferred list, leaving a hidden trail proving the
-  pizza came from this kitchen.
+- **The Hotel Pans (the KV cache):** pans holding the prep already made for
+  every earlier item on the ticket (each item's keys and values), kept on
+  the counter so a new step reuses them instead of prepping the whole
+  ticket again. Reading the prompt (prefill) fills the pans; each later token
+  (decode) adds one more. The pans hold prepped work, never finished
+  pizzas: nothing in them is a stored answer.
+- **The Secret Key Stamp (watermarking):** a microscopic texture pressed
+  into the pizza. For every word (a token, to the model), a secret key and
+  the word before pick out a preferred part of the vocabulary, and the
+  choice is nudged toward it, leaving a hidden statistical trail. Someone
+  holding the same key can rebuild each preferred part and count the hits:
+  over enough words the count is evidence the pizza came from this
+  kitchen; a single word proves nothing.
+
+### Wants, flaws and lines
+
+Each character below has a want, a flaw that teaches its idea, and a
+line, so that there is someone to joke with (drafted in
+[curriculum-design.md](curriculum-design.md), "Running gags and jokes";
+moved here by founder ruling 2026-11-30). The Space Saver and the regular
+come from the [story bible](../../essential-maths/docs/story-bible.md).
+
+| Character | Wants | Flaw that teaches | Line |
+| --- | --- | --- | --- |
+| Head Chef | to please | sounds equally sure right or wrong | "Bellissimo!" |
+| Overseer | order | makes every new item look back at every earlier one, even on a 100 page ticket (in MEDIA 203, where it reads a photo, every patch looks at every other) | "Has everyone looked back?" |
+| Sous Chef | change without a rewrite | drifts toward applause | "Just a small strip." |
+| Maitre D' | the job done | declares victory early | "Served!", and after APP 301, "Served, and I looked." |
+| Dispatcher | a low bill | sends a wedding to the small oven | "Small oven!" |
+| Food Critic | a number with a bracket | has habits of its own, such as favouring the first plate | "Give or take?" |
+| Kitchen Guard | nothing gets in | blocks the regular | "Not past this door." |
+| Space Saver | fewer bits | forgets to taste afterwards | "Do we need all 32?" |
+| The regular | the margherita | none, which is the point | "The usual." |
 
 ## The seasons
 
@@ -101,13 +139,19 @@ inside it is an episode.
 
 - **5, The Specialised Kitchen (modern LLM architecture):** mixture of
   experts routes each step to its own cooking module; grouped query
-  attention; sliding window attention for long tables; a look inside
-  DeepSeek V4, its manifold constrained hyper connections (mHC) and the Muon
-  optimizer.
+  attention; sliding window attention for long tables; a look inside a
+  recent open model, and newer ideas such as manifold constrained hyper
+  connections (mHC) and the Muon optimizer.
 - **6, The Mini Ovens (types of language models):** small language models
   in food trucks; large reasoning models that think through wedding cake
   tiers before baking; diffusion language models that clean static noise
-  into finished dough; Jev and System One models for quick decisions.
+  into finished dough; quick cooks that plate at once, with no working
+  written down first (often called "System 1" models, a name borrowed from
+  Kahneman's fast and slow thinking in people, and set against the
+  reasoning models that write their working first); and JEPA, which looks
+  at a photo of a pizza with several patches covered and, from the part it
+  can see, predicts a learned summary of each covered patch, not its raw
+  pixels (taught in MEDIA 203; more in Module 19).
 - **7, The Sticky Note Manual (training, fine tuning, alignment):** instead
   of recalculating every weight in the master cookbook, LoRA attaches tiny
   adjustment matrices on the side. RLHF, PPO, DPO and GRPO align the Head
@@ -187,3 +231,13 @@ drafted.
 5. **Module 9:** the Head Chef lacks the regional recipes because they were
    never in his training, which RAG fixes. Lost in the middle is a separate
    problem (lesson 4.5).
+6. **Founder rulings, 2026-11-30**, edited into the text above: the Heated
+   Delivery Bag became the Hotel Pans, because a bag of finished pizzas
+   invites reading the KV cache as a cache of whole answers; the Kitchen
+   Overseer lost its encoder, because the Head Chef reads the order with
+   the same forward only line it writes with;
+   the Secret Key Stamp is evidence over many words, not proof; Module 5
+   names no model version (the catalog's LANG 302 names DeepSeek V3);
+   Module 6's "Jev and System One models" became fast "System 1" models
+   and JEPA, as the founder meant. The cast's wants, flaws and lines were
+   added from [curriculum-design.md](curriculum-design.md).

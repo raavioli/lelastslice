@@ -50,7 +50,8 @@ checks that prove it. It also names the docs/specs sections (and
 docs/architecture.md where it applies; for content, the course's docs:
 story-bible.md, visual-spec.md, pipeline.md where the course has them, or
 its own story guide and product rules, such as show-guide.md and
-product.md) that state the behaviour and
+product.md, and for every course courses/university/legend.md) that
+state the behaviour and
 how each changes; for repo tooling (CI, hooks, skills, scripts) the spec
 is the tool's own SKILL.md or script header. Where no spec states it, the
 plan adds the section. Put it to the founder and wait. No code before the
@@ -85,9 +86,19 @@ plan is approved.
 
 ## 6. Verify
 
-1. Run the `ci-local` skill: every step must pass.
-2. Run `lls-reviewer` on the diff, fix, and run it again until a pass
-   finds nothing new.
+1. Run the `ci-local` skill: it runs only the step groups that
+   `.claude/skills/ci-local/ci-scope.sh` maps the changed paths to
+   (LLS-22), and every step it runs must pass. Nothing runs the full CI
+   unless the map calls for it (founder 2026-12-01).
+2. Review by decision-32 in full: run the deterministic checks first
+   (step 1's checks, the ASCII and dash scan, a copied text check where
+   text was moved, and the legend clash check once it exists); run
+   `lls-reviewer` on the diff, with a Cursor pass on a model family other
+   than the drafter's and the reviewer's beside the first pass, and give
+   every pass the settled points list; fix and rerun until a pass finds
+   no high or medium finding; fix the remaining lows once, each verified
+   by a labelled check; and give a low fix that states a mechanism one
+   more pass, on that fix only.
 3. For anything a learner sees, run the app and exercise the path a
    learner would take.
 
@@ -113,12 +124,11 @@ End the turn.
 1. Run the `ci-local` skill (not `ci-local.sh` bare, so its final step
    runs too) in the pull request's worktree with `git status --short`
    empty, at the head commit the merge is pinned to with
-   `--match-head-commit`. Exit 0 is the only `ci-local` result that allows
-   a merge, and a pull request touching the image paths below must also
-   prove the images build. Then merge, and confirm the merge commit is on
-   `origin/main`. End every merge, this one and the board merge in step 3,
-   with `bash .claude/skills/lls-ticket/ff-main.sh`, which fast forwards
-   the main checkout and refuses when it is dirty or not on `main`.
+   `--match-head-commit`. It runs only the steps the changed paths can
+   affect (section 6, step 1). Exit 0 is the only `ci-local` result that
+   allows a merge, and a pull request touching the image paths below must
+   also prove the images build, unless it changes only docs, board files
+   or course content. The other results:
    - Exit 2 (services down, or a wrong tool version): fix the environment
      per step 2 of `.claude/skills/ci-local/SKILL.md` and rerun. The
      approved code is unchanged, so the merge goes ahead once it exits 0.
@@ -133,7 +143,8 @@ End the turn.
    - `ci-local` cannot prove the Docker images build: it never runs the
      `images` job, nor the root only `playwright install --with-deps`.
      A pull request that changes anything the images depend on must prove
-     they build before it merges. Those paths are `Cargo.toml`,
+     they build before it merges, unless it changes only docs, board files
+     or course content. Those paths are `Cargo.toml`,
      `Cargo.lock`, `package.json`, `pnpm-lock.yaml`,
      `pnpm-workspace.yaml`, `server/`, `apps/web/`,
      `packages/course-format/`, `courses/`, `deploy/nginx.conf`, the
@@ -153,6 +164,12 @@ End the turn.
        only when started, so `gh workflow enable ci.yml` is safe. Then
        `gh workflow run ci.yml --ref <branch>`, and merge only when that
        run is green.
+
+   When step 1 allows it (exit 0, and a proven image build where one is
+   required), merge. End every merge, this one and the board merge in step
+   3, by confirming the merge commit is on `origin/main` and running
+   `bash .claude/skills/lls-ticket/ff-main.sh`, which fast forwards
+   the main checkout and refuses when it is dirty or not on `main`.
 2. On a board branch, run
    `backlog task edit <id> -s Done --final-summary "PR #n, landed as <sha>"`.
 3. Merge that board pull request once

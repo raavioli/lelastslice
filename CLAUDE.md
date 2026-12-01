@@ -15,6 +15,7 @@ server/                   Rust: axum API, yrs sync, SeaORM with Postgres
 packages/course-format    the course contract: JSON schemas, validator, tests
 packages/studio           the drafting pipeline
 courses/<slug>            one course: plan, story guide, rules, episodes
+courses/university        shared by every course: the university legend
 brand/                    the Le Last Slice kit (to be reworked)
 deploy/                   Dockerfiles, local compose; Kubernetes later
 docs/

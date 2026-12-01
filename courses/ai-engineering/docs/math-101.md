@@ -227,10 +227,24 @@ storytelling bar in
 - **Candidate sources:** Wilson (1927); Agresti and Coull (1998); a
   standard statistics text.
 
-## Open questions for the founder
+## Founder rulings, 2026-11-30
 
-1. Eleven episodes against nine ideas in the catalog: slope, gradient and
-   the chain rule share one idea but became episodes 5, 6 and 7. Keep
-   eleven?
-2. Essential Maths 1.1 (logs) and 1.2 (floating point) cover episodes 2 and
-   1. Reuse them as the starting point, or draft fresh?
+1. **Eleven episodes.** The catalog's nine ideas stay nine, taught in
+   eleven episodes: slope, gradient and the chain rule share one idea and
+   keep one episode each (5, 6 and 7), so each episode carries one
+   mechanism and backpropagation gets its own.
+2. **Episodes 1 and 2 reuse the mechanisms, not the incidents.** Essential
+   Maths 1.2 (floating point) and 1.1 (logs) give episodes 1 and 2 their
+   kitchen mechanisms and checked facts; the objects of those mechanisms
+   are in the [university legend](../../university/legend.md), shared by
+   both courses. Fable
+   writes a fresh, shorter incident for each, so a learner who takes both
+   courses meets the same picture twice but not the same story.
+3. **Where the course lives.** MATH 101 gets its own folder,
+   `courses/math-101`, in the Mathematics school. Essential Maths stays on
+   the campus until MATH 101 episode 1 is published, then leaves
+   `courses/campus.json`; its folder stays as source material. Recorded as
+   decision-24, with decision-25 (a course joins the campus, in `campus.json`,
+   in the content PR that creates its folder) and decision-26 (a content
+   PR may add only its own course to `campus.json`), all shared with the
+   platform session.
