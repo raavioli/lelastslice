@@ -1,10 +1,10 @@
 ---
 id: LLS-65
 title: A builder cannot hand back library code without a context7 query
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-30T13:55:58Z'
-updated_date: '2026-12-01T02:01:55Z'
+updated_date: '2026-12-01T06:18:15Z'
 labels:
   - tooling
 dependencies: []
@@ -39,10 +39,10 @@ After the second Opus review and two live workflow runs (2026-11-30): most workf
 - [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
 - [x] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
 - [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
+- [x] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
 - [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -50,3 +50,9 @@ After the second Opus review and two live workflow runs (2026-11-30): most workf
 <!-- SECTION:NOTES:BEGIN -->
 Measured 2026-12-01: ci-local --full 47 of 47 (after guard-tests conformance); guard-tests 18 of 18 guards; all 6 hook tests pass; rule controls alive except one duplicate (errored-result-not-evidence against the gate test, alive against the stop test). Opus reviews rounds 1 to 9 (round 9: doc nits, fixed) and Cursor rounds 1 to 8 (rounds 7 and 8 nothing new or the same Read finding). Replay of 95 real runs that queried context7: 95 clean. Live, from the lane: a direct lls-implementer hand back denied then allowed (2026-11-30 and again 2026-12-01 on the final hooks); a workflow StructuredOutput denied then clean after a context7 transcript path fix (2026-11-30). Evidence rule per decision-31 (accepted 2026-12-01): own successful query-docs or a Read of installed source with content; a Grep and brief ids never count.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed as PR #115, merge commit 7c7f035 (head 6329a95), on the founder merge and push 2026-12-01. A builder delivery (SubagentHandback or StructuredOutput) is refused once per run when it edited library code without its own successful context7 query-docs call or a Read of installed source with content (decision-31, accepted 2026-12-01); the SubagentStop hook blocks once a builder that delivers at stop. Verified live for direct and workflow builders. Opus 9 and Cursor 8 review rounds; guard-tests 18 of 18; ci-local --full 48 of 48 combined with LLS-61. DoD 6 does not apply. Worktree and branch removed. Known gaps: a top level claude -p --agent run is not gated; a workflow block at stop not yet seen live.
+<!-- SECTION:FINAL_SUMMARY:END -->
