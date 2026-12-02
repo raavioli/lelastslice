@@ -1314,12 +1314,15 @@ episodes from primary sources:
    lessons) are now named in LANG 302 and LANG 301; Module 6's diffusion
    language models and reasoning models are named in LANG 302.
 
-One term has no home because its meaning is unclear: Module 6's "Jev and
-System One models". The founder can say what was meant.
-
 Each of these was searched for in all 529 lesson texts on 2026-11-26.
 Catalog cells were widened to name them: APP 201 (prompt chaining), APP 202,
 APP 303, LANG 301, LANG 302, PROD 301.
+
+Module 6's "Jev and System One models" meant two things (founder,
+2026-11-30): models that answer with no reasoning trace written first, often called
+"System 1" models after Kahneman's fast thinking, now named in LANG 302
+beside the reasoning models; and JEPA, which lesson 4.14 names, so it
+sits in MEDIA 203.
 
 ### Corrections to earlier rows
 

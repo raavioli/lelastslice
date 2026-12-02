@@ -103,8 +103,9 @@ carry.
 
 A thread is one recurring kitchen image drawn as a coloured line through
 the stops where it returns, matching the fixed visual vocabulary in the
-story bible's legend. Each thread has a legend object, a colour token, a
-glyph (the object's kit piece, drawn small at every stop it passes) and a
+[university legend](../../university/legend.md). Each thread has a
+legend object, a colour token, a glyph (the object's kit piece, drawn
+small at every stop it passes) and a
 dash pattern, so that colour is never the only way to tell threads
 apart. Threads are data in `roadmap.json`; a thread names stops, and the
 generator refuses a thread that names a stop that does not exist or
