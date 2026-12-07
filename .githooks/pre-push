@@ -1,20 +1,330 @@
 #!/bin/bash
-# pre-push: refuse any push whose remote target is main, an update or a
-# delete. git hands this hook the remote refs it will update, so HEAD:main,
-# :main, --mirror, refspec globs and wrappers around git all arrive here as
-# refs/heads/main. Work lands on main only through a pull request merged on
-# GitHub (CLAUDE.md "How work lands"; LLS-15).
+# pre-push: a push to any branch but main is allowed. A push to main is
+# allowed only when it is an update (not a delete), it fast forwards the
+# remote main, every changed path is docs or board, and markdownlint and
+# the board check pass on that commit.
+# A path passes only when ci-scope.sh, the copy already on main, maps it
+# only to the md or board groups, and the path ends in .md or sits under
+# backlog/. The whole list is classified once. The checks read a temporary
+# copy of the pushed commit, not the working tree, and each extracted file
+# must match the blob in that commit. Anything else that would change main
+# is refused.
+# Only the two endpoints are classified: the commit already on main and
+# the commit being pushed. A commit between them is not classified on its
+# own. A pull request merge behaves the same way.
 # Armed by .githooks/arm.sh. Test: bash .githooks/hooks.test.sh
-while read -r _local_ref _local_sha remote_ref _remote_sha _extra; do
+set -u
+
+# git runs this hook from the work tree, and exports GIT_DIR. Resolve the
+# root once, without reading the push list on stdin.
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null </dev/null || pwd)
+hook_parent=
+hook_wt=
+
+# A child git inherits this hook's stdin, which is the list of refs still
+# to be read. Every git call below detaches that stdin.
+g() {
+  git -C "$repo_root" "$@" </dev/null
+}
+
+cleanup() {
+  if [ -n "$hook_parent" ]; then
+    rm -rf "$hook_parent"
+    hook_parent=
+    hook_wt=
+  fi
+  return 0
+}
+trap cleanup EXIT
+
+refuse() {
+  echo "pre-push: refused, $*" >&2
+  exit 1
+}
+
+# Prints the paths the map or the name rule rejects, one per line.
+# One process loads ci-scope.sh and classifies each path there, so naming
+# them does not start a shell per path. Same accept rule as classify_ok.
+rejected_paths() {
+  bash -c '
+    set -u
+    funcs=$1
+    list=$2
+    . "$funcs" || exit 1
+    ok() {
+      local path=$1 line group value saw_md=0 out
+      out=$(printf "%s\n" "$path" | classify) || return 1
+      saw_md=0
+      while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        case $line in
+          *=true|*=false) ;;
+          *) return 1 ;;
+        esac
+        group=${line%%=*}
+        value=${line#*=}
+        [ "$group" = md ] && saw_md=1
+        case $group in
+          md|board) ;;
+          *) [ "$value" = true ] && return 1 ;;
+        esac
+      done <<<"$out"
+      [ "$saw_md" -eq 1 ]
+    }
+    while IFS= read -r path <&3; do
+      [ -n "$path" ] || continue
+      if ok "$path"; then
+        case $path in
+          *.md|backlog/*) continue ;;
+        esac
+      fi
+      printf "%s\n" "$path"
+    done 3<"$list"
+  ' _ "$1" "$2" </dev/null
+}
+
+# 0 when ci-scope.sh printed a real classification and every group other
+# than md and board is false. A broken or empty report is not accepted.
+classify_ok() {
+  local line group value saw_md=0
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    case $line in
+      *=true|*=false) ;;
+      *) return 1 ;;
+    esac
+    group=${line%%=*}
+    value=${line#*=}
+    [ "$group" = md ] && saw_md=1
+    case $group in
+      md|board) ;;
+      *) [ "$value" = true ] && return 1 ;;
+    esac
+  done
+  [ "$saw_md" -eq 1 ]
+}
+
+check_main() {
+  local local_sha=$1 remote_sha=$2
+  local scope path out i n=0 need_md=0 need_board=0 first_board= base path_ok
+  local list list_err add_err arch_err rc bad_n=0 entry mode
+  local -a paths bad_paths
+
+  # rule: a delete sends a local sha of all zeros and is not an update of main
+  if [ -z "${local_sha//0/}" ]; then
+    refuse "rule: deleting main."
+  fi
+
+  # rule: the remote main must already be a commit in this clone
+  if [ -z "${remote_sha//0/}" ] || ! g cat-file -e "$remote_sha^{commit}" >/dev/null 2>&1; then
+    refuse "rule: main on the remote is not in this clone; fetch first."
+  fi
+
+  # rule: the commit already on main must be an ancestor of the pushed commit
+  if ! g merge-base --is-ancestor "$remote_sha" "$local_sha" >/dev/null 2>&1; then
+    refuse "rule: not a fast forward of main."
+  fi
+
+  # rule: classify with the ci-scope.sh main already has, not the copy in
+  # the push. A push that replaced the map would otherwise grade itself.
+  cleanup
+  hook_parent=$(mktemp -d "${TMPDIR:-/tmp}/pre-push.XXXX") || refuse "rule: no temporary folder for the pushed commit."
+  scope="$hook_parent/ci-scope.sh"
+  if ! g show "$remote_sha:.claude/skills/ci-local/ci-scope.sh" >"$scope" 2>/dev/null; then
+    refuse "rule: ci-scope.sh is not on the remote main, so the changed paths cannot be classified."
+  fi
+
+  # rule: list every changed path between the two endpoints, NUL separated.
+  # --no-renames keeps a code file moved into docs on the list. --name-only
+  # would keep only the post image name when rename detection is on.
+  # --ignore-submodules=none keeps a submodule pointer change on the list.
+  list="$hook_parent/paths"
+  if ! g diff-tree -r -z --no-renames --ignore-submodules=none --name-only "$remote_sha" "$local_sha" >"$list" 2>"$hook_parent/paths.err"; then
+    list_err=$(cat "$hook_parent/paths.err" 2>/dev/null || true)
+    if [ -n "$list_err" ]; then
+      refuse "rule: the changed paths could not be listed. $list_err"
+    fi
+    refuse "rule: the changed paths could not be listed."
+  fi
+  while IFS= read -r -d '' path; do
+    [ -n "$path" ] || continue
+    paths[$n]=$path
+    n=$((n + 1))
+  done <"$list"
+
+  # rule: an empty diff is not a docs or board push. Refuse it here. Do not
+  # ask ci-scope.sh, which turns every group on for an empty list.
+  if [ "$n" -eq 0 ]; then
+    refuse "rule: changed paths are not docs or board only."
+  fi
+
+  paths_nl="$hook_parent/paths.txt"
+  : >"$paths_nl"
+  i=0
+  while [ "$i" -lt "$n" ]; do
+    path=${paths[$i]}
+    i=$((i + 1))
+    # rule: a newline would be classified as more than one path
+    case $path in
+      *$'\n'*)
+        refuse "rule: a changed path holds a newline."
+        ;;
+    esac
+    base=${path##*/}
+    # rule: a push must not bring its own markdownlint config. markdownlint
+    # would read it, and a .markdownlint-cli2.mjs file would be executed.
+    # A .gitattributes file is refused too: git archive applies export-ignore,
+    # export-subst and eol from the archived tree, so the extract would not
+    # be the pushed commit.
+    case $base in
+      .markdownlint*)
+        refuse "rule: a markdownlint configuration cannot change on main: $path"
+        ;;
+      .gitattributes)
+        refuse "rule: a gitattributes file cannot change on main: $path"
+        ;;
+    esac
+    printf '%s\n' "$path" >>"$paths_nl"
+  done
+
+  # rule: one classification of the whole list, from the ci-scope.sh main
+  # already has. A shell per path made a code push start one bash per file.
+  out=$(bash "$scope" classify <"$paths_nl" 2>/dev/null) || refuse "rule: ci-scope.sh failed."
+  map_ok=0
+  if classify_ok <<<"$out"; then
+    map_ok=1
+  fi
+
+  if [ "$map_ok" -eq 1 ]; then
+    # The union is md and board only, so each path is too. The name rule remains.
+    i=0
+    while [ "$i" -lt "$n" ]; do
+      path=${paths[$i]}
+      i=$((i + 1))
+      case $path in
+        *.md|backlog/*) ;;
+        *)
+          bad_paths[$bad_n]=$path
+          bad_n=$((bad_n + 1))
+          continue
+          ;;
+      esac
+      case $path in
+        *.md) need_md=1 ;;
+      esac
+      case $path in
+        backlog/*)
+          need_board=1
+          [ -n "$first_board" ] || first_board=$path
+          ;;
+      esac
+    done
+  else
+    sed '/^case "\${1:-}" in$/,$d' "$scope" >"$hook_parent/scope-funcs.sh" || refuse "rule: ci-scope.sh failed."
+    rejected_paths "$hook_parent/scope-funcs.sh" "$paths_nl" >"$hook_parent/bad.txt" || refuse "rule: ci-scope.sh failed."
+    while IFS= read -r path; do
+      [ -n "$path" ] || continue
+      bad_paths[$bad_n]=$path
+      bad_n=$((bad_n + 1))
+    done <"$hook_parent/bad.txt"
+    if [ "$bad_n" -eq 0 ]; then
+      refuse "rule: changed paths are not docs or board only."
+    fi
+  fi
+  if [ "$bad_n" -gt 0 ]; then
+    i=0
+    show=$bad_n
+    [ "$show" -gt 20 ] && show=20
+    while [ "$i" -lt "$show" ]; do
+      echo "pre-push: refused, rule: changed paths are not docs or board only: ${bad_paths[$i]}" >&2
+      i=$((i + 1))
+    done
+    if [ "$bad_n" -gt 20 ]; then
+      echo "pre-push: and $((bad_n - 20)) more" >&2
+    fi
+    exit 1
+  fi
+
+  if [ "$need_md" -eq 1 ] || [ "$need_board" -eq 1 ]; then
+    hook_wt="$hook_parent/tree"
+    mkdir -p "$hook_wt" || refuse "rule: the pushed commit cannot be checked out."
+    # archive registers nothing, so no hook fires and no worktree is left to prune.
+    # These three settings stop the pusher's end of line config from rewriting
+    # the extract: core.autocrlf, core.eol, and a global core.attributesFile.
+    add_err=$(set -o pipefail; g -c core.autocrlf=false -c core.eol=lf -c core.attributesFile=/dev/null archive "$local_sha" 2>"$hook_parent/archive.err" | tar -x -C "$hook_wt" 2>&1) && rc=0 || rc=$?
+    if [ "$rc" -ne 0 ]; then
+      arch_err=$(cat "$hook_parent/archive.err" 2>/dev/null || true)
+      refuse "rule: the pushed commit cannot be checked out. $arch_err $add_err"
+    fi
+  fi
+
+  # rule: markdownlint-cli2, with the root .markdownlint.jsonc, on each
+  # changed Markdown file the pushed commit still contains
+  if [ "$need_md" -eq 1 ]; then
+    i=0
+    while [ "$i" -lt "$n" ]; do
+      path=${paths[$i]}
+      i=$((i + 1))
+      case $path in
+        *.md) ;;
+        *) continue ;;
+      esac
+      # rule: a deleted path is not in the commit, so there is nothing to lint.
+      # An empty ls-tree line is that case only when the path is literal.
+      # Without --literal-pathspecs, a name such as :bad.md is pathspec magic
+      # and ls-tree prints nothing, so the hook would skip the hash check and
+      # the lint. A markdown path still in the commit must be a regular file.
+      # Anything still there must extract to the same bytes. git archive applies
+      # export-ignore, export-subst and eol, and a case insensitive file system
+      # can collapse two paths into one file.
+      entry=$(g --literal-pathspecs ls-tree "$local_sha" -- "$path") || refuse "rule: the changed path could not be read: $path"
+      if [ -z "$entry" ]; then
+        continue
+      fi
+      mode=${entry%% *}
+      case $mode in
+        100644|100755) ;;
+        *)
+          refuse "rule: the changed path is not a regular file in the pushed commit: $path"
+          ;;
+      esac
+      got=$(g hash-object --no-filters "$hook_wt/$path" 2>/dev/null) || got=
+      want=$(g rev-parse "$local_sha:$path" 2>/dev/null) || want=
+      if [ -z "$want" ] || [ "$got" != "$want" ]; then
+        refuse "rule: the extracted file does not match the pushed commit: $path"
+      fi
+      command -v markdownlint-cli2 >/dev/null 2>&1 || refuse "rule: markdownlint failed: markdownlint-cli2 is not installed: $path"
+      [ -f "$hook_wt/.markdownlint.jsonc" ] || refuse "rule: markdownlint failed: the root .markdownlint.jsonc is not in the pushed commit: $path"
+      out=$(cd "$hook_wt" && markdownlint-cli2 --config .markdownlint.jsonc ":$path" </dev/null 2>&1) && rc=0 || rc=$?
+      if [ "$rc" -ne 0 ]; then
+        echo "pre-push: refused, rule: markdownlint failed: $path" >&2
+        printf '%s\n' "$out" >&2
+        exit 1
+      fi
+    done
+  fi
+
+  # rule: the board check, when a backlog path changed, on the pushed commit
+  if [ "$need_board" -eq 1 ]; then
+    [ -f "$hook_wt/.github/scripts/board-check.mjs" ] || refuse "rule: board check failed: .github/scripts/board-check.mjs is not in the pushed commit: $first_board"
+    command -v node >/dev/null 2>&1 || refuse "rule: board check failed: node is not installed: $first_board"
+    out=$(node "$hook_wt/.github/scripts/board-check.mjs" "$hook_wt" </dev/null 2>&1) && rc=0 || rc=$?
+    if [ "$rc" -ne 0 ]; then
+      echo "pre-push: refused, rule: board check failed: $first_board" >&2
+      printf '%s\n' "$out" >&2
+      exit 1
+    fi
+  fi
+}
+
+while read -r _local_ref local_sha remote_ref remote_sha extra; do
   # rule: git sends four fields per line; any other shape is not git talking, so it is refused
-  if [ -z "$_remote_sha" ] || [ -n "$_extra" ]; then
+  if [ -z "$remote_sha" ] || [ -n "$extra" ]; then
     echo "pre-push: refused, a line of ref updates this hook cannot parse (four fields expected)." >&2
     exit 1
   fi
   if [ "$remote_ref" = refs/heads/main ]; then
-    echo "pre-push: refused, this push would change main on $1." >&2
-    echo "Push a branch and merge it by pull request." >&2
-    exit 1
+    check_main "$local_sha" "$remote_sha"
   fi
 done
 exit 0

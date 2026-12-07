@@ -26,8 +26,17 @@ workspace.
 
 ## How work lands
 
-- Every change goes on a branch and lands by pull request; never commit to
-  `main`.
+- Code goes on a branch and lands by pull request, where CI and the tests
+  run; never commit code to `main`.
+- Docs and board changes land on `main` by a direct fast forward push once
+  the founder approves them uncommitted; a ticket claim or close Claude
+  pushes as soon as the board check passes (doc-1 rule 3). Docs and board
+  means Markdown at the root, under `docs/`, and under `brand/` apart from
+  `brand/illustrations/kit/`, and `backlog/` apart from `backlog/docs/`.
+  Everything else goes by pull request, `backlog/docs/`, course content and
+  `.claude/` included. The `.githooks/pre-push` hook refuses any push to
+  `main` that carries another path, is not a fast forward, or fails
+  markdownlint or the board check.
 - The founder never runs git. Branching, committing, pushing, opening the
   PR and merging it after approval are Claude's job.
 - Stage explicit paths only; never `git add -A` or `git add .`.

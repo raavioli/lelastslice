@@ -8,7 +8,8 @@
 # refs/heads/MAIN is the same file as refs/heads/main.
 # Limits: renaming or copying a branch onto main, deleting main, and
 # rewriting a remote copy of main by hand then fast forwarding to it all
-# move the local main unseen. pre-push still stops each reaching the remote.
+# move the local main unseen. A push of that main is judged like any other
+# push to main: docs and board can land, and every other change is refused.
 # git fetch origin main:main, and a fast forward from a bare URL, are
 # refused; run git fetch, then a fast forward to the remote main.
 # Armed by .githooks/arm.sh. Test: bash .githooks/hooks.test.sh
@@ -26,14 +27,15 @@ while read -r _old new ref _extra; do
   # a delete is not a move. pack-refs and gc delete the loose copy of main,
   # and a rename or copy onto main starts by deleting it: refusing that would
   # lose the branch being renamed, which git deletes first. A main made that
-  # way is local only; pre-push stops it reaching the remote.
+  # way is local only. A push of that main is judged like any other push
+  # to main.
   [ -z "${new//0/}" ] && continue
   # the remote main tracks (origin unless set otherwise), not a fork's main
   remote=$(git config --get branch.main.remote || echo origin)
   tip=$(git rev-parse -q --verify "refs/remotes/$remote/main" 2>/dev/null)
   [ -n "$tip" ] && [ "$new" = "$tip" ] && continue
   echo "reference-transaction: refused a move of main to $new." >&2
-  echo "main moves only to the remote main it tracks. Branch first, and land work by pull request." >&2
+  echo "main moves only to the remote main it tracks. Branch first. Code lands by pull request. Docs and board can be pushed to main when the pre-push checks pass." >&2
   exit 1
 done
 exit 0
