@@ -1,0 +1,31 @@
+{
+  "questions": [
+    {
+      "id": "question-1",
+      "kind": "multiple-choice",
+      "prompt": "Sample multiple choice question?",
+      "choices": ["Sample choice A", "Sample choice B"],
+      "answer": 0,
+      "episode": "episode-1",
+      "fact": "fact-1"
+    },
+    {
+      "id": "question-2",
+      "kind": "spot-the-mistake",
+      "prompt": "Which example line holds the mistake?",
+      "lines": ["Sample line 1", "Sample line 2", "Sample line 3"],
+      "answer": 2,
+      "episode": "episode-1",
+      "fact": "fact-3"
+    },
+    {
+      "id": "question-3",
+      "kind": "predict-output",
+      "prompt": "What does the example code print?",
+      "code": { "language": "text", "source": "placeholder code" },
+      "answer": "placeholder output",
+      "episode": "episode-2",
+      "fact": "fact-2"
+    }
+  ]
+}

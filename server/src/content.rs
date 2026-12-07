@@ -4,9 +4,13 @@
 //! they name, served by
 //! `GET /api/courses/{course}/episodes/{episode}/figures/{file}`, and each
 //! course's roadmap, every season of its plan and every stop, published or
-//! still to come, served by `GET /api/courses/{course}/roadmap`. Specs:
+//! still to come, served by `GET /api/courses/{course}/roadmap`, and each
+//! course's practice tests, a season test by
+//! `GET /api/courses/{course}/seasons/{season}/test` and the final by
+//! `GET /api/courses/{course}/test`. Specs:
 //! docs/specs/episode-pages.md, "Content: one endpoint",
-//! docs/specs/figures.md, "Server", and packages/course-format, "Roadmap".
+//! docs/specs/figures.md, "Server", docs/specs/practice-tests.md and
+//! packages/course-format, "Roadmap".
 
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
@@ -33,12 +37,16 @@ type ByEpisode<T> = HashMap<String, HashMap<String, T>>;
 /// already serialised, and every still figure an episode names, keyed by
 /// its file name within the episode. Cheap to clone; empty by default,
 /// which serves 404 for every episode and figure. Each course's roadmap is
-/// held the same way, serialised, by course slug.
+/// held the same way, serialised, by course slug. A season test is held by
+/// course slug then season slug, and a final test by course slug, both
+/// serialised, only where the plan publishes an episode to test.
 #[derive(Clone, Default)]
 pub struct Content {
     episodes: Arc<ByEpisode<Bytes>>,
     figures: Arc<ByEpisode<HashMap<String, Figure>>>,
     roadmaps: Arc<HashMap<String, Bytes>>,
+    season_tests: Arc<ByEpisode<Bytes>>,
+    final_tests: Arc<HashMap<String, Bytes>>,
 }
 
 /// A still figure file as read at startup, with its entity tag.
@@ -84,6 +92,14 @@ impl Content {
 
     fn roadmap(&self, course: &str) -> Option<Bytes> {
         self.roadmaps.get(course).cloned()
+    }
+
+    fn season_test(&self, course: &str, season: &str) -> Option<Bytes> {
+        self.season_tests.get(course)?.get(season).cloned()
+    }
+
+    fn final_test(&self, course: &str) -> Option<Bytes> {
+        self.final_tests.get(course).cloned()
     }
 }
 
@@ -287,8 +303,8 @@ fn read_figure(path: &Path, course: &Path) -> Result<Figure, LoadError> {
     })
 }
 
-/// An episode file as JSON, which must be an object; every error names
-/// the file.
+/// A content file (an episode file or a test) as JSON, which must be an
+/// object; every error names the file.
 fn read_object(path: &Path) -> Result<Value, LoadError> {
     let text = std::fs::read_to_string(path).map_err(|source| LoadError::Io {
         path: path.to_path_buf(),
@@ -362,6 +378,62 @@ fn check_course(file: &Path, c: &CourseFile) -> Result<(), LoadError> {
     Ok(())
 }
 
+/// A course's practice tests, each parsed and held as compact JSON: a
+/// season's `seasons/<season>/test.json` where that season lists an episode,
+/// and the course's `test.json` where any season does. A file that is absent
+/// leaves no test, since the validator's `missing-test` rule, not the server,
+/// requires one. A path that is not a regular file, or a file that is not a
+/// JSON object, refuses the load. A file for a planned season is not held.
+fn read_tests(
+    course_dir: &Path,
+    c: &CourseFile,
+) -> Result<(HashMap<String, Bytes>, Option<Bytes>), LoadError> {
+    let held = |path: &Path| -> Result<Option<Bytes>, LoadError> {
+        let meta = match std::fs::metadata(path) {
+            Ok(meta) => meta,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                // `metadata` follows links, so a link to nothing lands here
+                // too; an entry that exists is not an absent file.
+                return if std::fs::symlink_metadata(path).is_ok() {
+                    Err(LoadError::Invalid {
+                        path: path.to_path_buf(),
+                        reason: "is a link to nothing, not a file".to_owned(),
+                    })
+                } else {
+                    Ok(None)
+                };
+            }
+            Err(source) => {
+                return Err(LoadError::Io {
+                    path: path.to_path_buf(),
+                    source,
+                });
+            }
+        };
+        if !meta.is_file() {
+            return Err(LoadError::Invalid {
+                path: path.to_path_buf(),
+                reason: "is not a file".to_owned(),
+            });
+        }
+        Ok(Some(Bytes::from(read_object(path)?.to_string())))
+    };
+    let mut by_season = HashMap::new();
+    for s in c.seasons.iter().filter(|s| !s.episodes.is_empty()) {
+        let file = course_dir.join("seasons").join(&s.slug).join("test.json");
+        if let Some(body) = held(&file)? {
+            by_season.insert(s.slug.clone(), body);
+        }
+    }
+    let published = c.seasons.iter().any(|s| !s.episodes.is_empty());
+    let course_final = if published {
+        held(&course_dir.join("test.json"))?
+    } else {
+        None
+    };
+    Ok((by_season, course_final))
+}
+
 /// The content of every listed episode of an already read catalogue.
 pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
     for (file, c) in &loaded.courses {
@@ -384,6 +456,8 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
     let mut episodes: ByEpisode<Bytes> = HashMap::new();
     let mut figures: ByEpisode<HashMap<String, Figure>> = HashMap::new();
     let mut roadmaps: HashMap<String, Bytes> = HashMap::new();
+    let mut season_tests: ByEpisode<Bytes> = HashMap::new();
+    let mut final_tests: HashMap<String, Bytes> = HashMap::new();
     for (file, c) in &loaded.courses {
         let school = loaded
             .campus
@@ -438,11 +512,18 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
         figures.insert(c.slug.clone(), held_figures);
         let map = roadmap(course_dir, c)?;
         roadmaps.insert(c.slug.clone(), Bytes::from(map.to_string()));
+        let (by_season, course_final) = read_tests(course_dir, c)?;
+        season_tests.insert(c.slug.clone(), by_season);
+        if let Some(body) = course_final {
+            final_tests.insert(c.slug.clone(), body);
+        }
     }
     Ok(Content {
         episodes: Arc::new(episodes),
         figures: Arc::new(figures),
         roadmaps: Arc::new(roadmaps),
+        season_tests: Arc::new(season_tests),
+        final_tests: Arc::new(final_tests),
     })
 }
 
@@ -452,9 +533,11 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
 /// # Errors
 ///
 /// Returns [`LoadError`] when the catalogue files are refused, when an
-/// episode file is missing, unreadable, not JSON, or not a JSON object, or
-/// when a still figure it names is badly named, missing, not a regular
-/// file, or over 512 KiB.
+/// episode file is missing, unreadable, not JSON, or not a JSON object, when
+/// a `test.json` the server holds (a published season's, or the course's
+/// where any season is published) is not a regular file, is unreadable, or
+/// is not a JSON object, or when a still figure it names is badly named,
+/// missing, not a regular file, or over 512 KiB.
 pub async fn load_content(dir: &Path) -> Result<Content, LoadError> {
     // Blocking `std::fs` reads, so they go to the blocking pool.
     let owned = dir.to_path_buf();
@@ -478,6 +561,29 @@ async fn roadmap_of(State(content): State<Content>, UrlPath(course): UrlPath<Str
         Some(body) => ([(header::CONTENT_TYPE, "application/json")], body).into_response(),
         None => (StatusCode::NOT_FOUND, Json(json!({ "error": "roadmap" }))).into_response(),
     }
+}
+
+/// A practice test answers whole, answers included: the learner's device
+/// checks them (docs/specs/practice-tests.md, "Answers reach the client").
+fn test_answer(body: Option<Bytes>) -> Response {
+    match body {
+        Some(body) => ([(header::CONTENT_TYPE, "application/json")], body).into_response(),
+        None => (StatusCode::NOT_FOUND, Json(json!({ "error": "test" }))).into_response(),
+    }
+}
+
+async fn season_test_of(
+    State(content): State<Content>,
+    UrlPath((course, season)): UrlPath<(String, String)>,
+) -> Response {
+    test_answer(content.season_test(&course, &season))
+}
+
+async fn final_test_of(
+    State(content): State<Content>,
+    UrlPath(course): UrlPath<String>,
+) -> Response {
+    test_answer(content.final_test(&course))
 }
 
 /// How long a browser may keep a figure without asking again, in the
@@ -527,10 +633,15 @@ async fn no_figure() -> Response {
 }
 
 /// The read only content routes: the episodes, their still figures and
-/// each course's roadmap.
+/// each course's roadmap and practice tests.
 pub fn routes(content: Content) -> Router {
     Router::new()
         .route("/api/courses/{course}/roadmap", get(roadmap_of))
+        .route("/api/courses/{course}/test", get(final_test_of))
+        .route(
+            "/api/courses/{course}/seasons/{season}/test",
+            get(season_test_of),
+        )
         .route("/api/courses/{course}/episodes/{episode}", get(episode))
         .route(
             "/api/courses/{course}/episodes/{episode}/figures/{file}",
