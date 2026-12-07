@@ -27,7 +27,8 @@ label.
 
 The design copies the isogridz wiki board: the same statuses (To Do, In
 Progress, Parked, Done), the same types, the same ticket shape and the same
-landing pattern, `board/` branch pull requests. Its Definition of Done is
+landing pattern, a `board/` branch, which here lands by a direct push to
+`main` (rule 3) rather than a pull request. Its Definition of Done is
 this repo's own, in `backlog/config.yml`.
 
 ## The rules
@@ -38,23 +39,31 @@ this repo's own, in `backlog/config.yml`.
    content, so the body is written by hand below the frontmatter the CLI
    made.
 2. **A board write happens on a `board/` branch.** Make it in a worktree at
-   `.claude/worktrees/board-<slug>` on a branch `board/<slug>`, then push it
-   and open its pull request in the same session. Never write the board in
-   the main checkout: this repo never commits to `main`.
-3. **A board only pull request is merged by Claude.** A pull request that
-   changes only files under `backlog/` is merged by Claude as soon as CI
-   passes, without asking (founder ruling 2026-11-10). While GitHub CI is
-   switched off (founder ruling 2026-11-10, until the self hosted runner of
-   LLS-17 works), "CI passes" means `node .github/scripts/board-check.mjs`
-   passes locally on the pull request's head commit. A pull request that
-   changes any other path waits for the founder's "merge and push". Bound,
-   proposed with this doc for the founder to accept: a change to this doc or
-   to `definition_of_done` in `backlog/config.yml` changes the rules, so it
-   is shown to the founder before it is committed.
+   `.claude/worktrees/board-<slug>` on a branch `board/<slug>` from
+   `origin/main`, commit it there, and land it in the same session. Never
+   write the board in the main checkout.
+3. **A board change lands by a direct push to `main`, with no pull
+   request** (founder ruling 2026-12-02, decision-33 item 5; LLS-66). Push
+   the branch's commit with `git push origin HEAD:main`. The `pre-push` hook
+   (`.githooks/pre-push`) lets it through only when it is a fast forward of
+   `origin/main`, every changed path is docs or board, and markdownlint and
+   `node .github/scripts/board-check.mjs` pass on the pushed commit; it
+   refuses anything else, and code keeps its pull request. A claim or a
+   close (rules 4 and 7) Claude pushes as soon as the board check passes,
+   without asking (founder ruling 2026-11-10). Any other board change, and
+   any change to `definition_of_done` in `backlog/config.yml`, is shown to
+   the founder uncommitted and pushed on the founder's word. The plan
+   record (`lls-ticket` section 5), whose text the founder approved at the
+   plan gate, counts as approved. A change to
+   this doc, or to anything under `backlog/docs/`, lands by pull request:
+   the hook refuses it, since the scope map files those docs under tooling
+   too. If the hook refuses a push as not a fast forward, rebase the
+   `board/` branch on a fresh `origin/main`, run the board check again, and
+   push again.
 4. **Claim before work, and land the claim first.** Fetch `origin/main` and
    read the ticket's status there. If it is free, run
    `backlog task edit LLS-n -s "In Progress" -a @claude` on a `board/` branch
-   and merge that pull request before the work starts, so every other
+   and push it to `main` (rule 3) before the work starts, so every other
    session sees the claim on `main`.
 5. **A ticket comes first.** Code work needs a ticket before its first edit.
    At creation a ticket holds intent and acceptance criteria only. The
@@ -79,7 +88,7 @@ this repo's own, in `backlog/config.yml`.
    accepts it.
 10. **Done tickets are swept.** `backlog cleanup` moves Done tickets to
     `backlog/archive/tasks/` (Backlog.md 1.54 replaced `backlog/completed/`; old
-    files there stay readable), as its own board pull request.
+    files there stay readable), as its own board push (rule 3).
 11. **The CLI stays off git.** `auto_commit` and `bypass_git_hooks` stay
     false, and no MCP integration is wired.
 12. **Reviews and process are not tickets.** Review is the last step of
@@ -94,7 +103,8 @@ only when a person starts the workflow by hand: `workflow_dispatch` is the
 only trigger in `ci.yml` (LLS-18.1). The founder's request of 2026-11-10 was
 every pull request and every push to `main`; that is not what runs today.
 GitHub CI is switched off from 2026-11-10 until LLS-17's self hosted runner
-works; meanwhile the same check runs locally before each merge (rule 3).
+works; meanwhile the same check runs locally: the `pre-push` hook runs it on
+every board push to `main` (rule 3).
 It runs `.github/scripts/board-check.mjs`, which fails when:
 
 1. a board file breaks markdownlint;
@@ -112,8 +122,9 @@ is in a board file, the board check is the only thing that catches it
 `.github/scripts/board-check.test.sh` proves each failure, and the same job
 runs it first. The `board` job also runs `.github/scripts/board-scope.sh`
 and its test, which fail when a `board/` branch changes a path outside
-`backlog/` (rule 3, LLS-7). Both checks live outside `backlog/`, so a change
-to them waits for the founder under rule 3.
+`backlog/` (LLS-7); that runs only in the manual CI, never on a direct
+push, where the `pre-push` hook judges the paths instead. Both checks live in
+`.github/scripts/`, which is code, so a change to them goes by pull request.
 
 **The commit gate.** The git hooks `.githooks/pre-commit` and
 `.githooks/pre-merge-commit` (LLS-5.1) lint the Markdown a commit carries,
@@ -141,7 +152,14 @@ stop the hooks running in any worktree of the clone.
   `branch.main.remote` says otherwise), so a fork's `main` is refused.
   Deletes are allowed, because `gc` deletes the loose copy of `main` and
   refusing a rename onto `main` would lose the renamed branch.
-- `pre-push` refuses any push that changes `main` on any remote.
+- `pre-push` judges every push that changes `main` on any remote. It
+  refuses a delete, a push that is not a fast forward, and any changed path
+  that the scope map on `main` does not file as docs or board only, or that
+  neither ends in `.md` nor sits under `backlog/`. It also refuses a change
+  to a markdownlint config or a `.gitattributes`, a path holding a newline,
+  and a Markdown path that is not a regular file; then it runs markdownlint and the
+  board check on an extract of the pushed commit. A push that passes all of
+  this lands, and that is how docs and board reach `main` (rule 3).
 
 Git runs them whatever porcelain command or wrapper started the change.
 What still gets past, or is refused:
@@ -153,7 +171,8 @@ What still gets past, or is refused:
 - the local `main` can move unseen by renaming or copying a branch onto
   it, by deleting it and recreating it the same way, or by rewriting a
   remote copy of `main` by hand and fast forwarding to it. `pre-push`
-  still stops each reaching the remote;
+  judges each push of that `main` like any other: only docs and board
+  pass;
 - a clone where `arm.sh` was never run. `ci-local` warns when the hooks
   are not armed, or the armed copies are stale;
 - `git fetch origin main:main`, and a fast forward from a bare URL, are
@@ -161,8 +180,9 @@ What still gets past, or is refused:
 
 **What is still prose.** Rules 1 to 11 themselves. CI also cannot block a
 merge: GitHub refuses branch protection on this private repo on the free
-plan (measured 2026-11-10, HTTP 403). So "green CI" in rule 3 holds only
-because Claude checks it before merging.
+plan (measured 2026-11-10, HTTP 403). So the board check on a board push
+holds only because the armed `pre-push` hook runs it, and a code pull request
+is green only because Claude runs `ci-local` before merging.
 
 ## What was left out of the isogridz design
 

@@ -29,13 +29,14 @@ Unless it is already In Progress for `@claude`:
    `board/<id>-claim` from `origin/main`.
 2. Run `backlog task edit <id> -s "In Progress" -a @claude`, then
    `node .github/scripts/board-check.mjs`.
-3. Commit the `backlog/` path only, push, and open the pull request.
-4. When `node .github/scripts/board-check.mjs` passes, run in the pull
-   request's worktree with `git status --short` empty, at the head commit
-   the merge is pinned to with `--match-head-commit`, merge it (doc-1
-   rule 3), confirm the merge is on
-   `origin/main`, remove the worktree and both branches, then run
-   `bash .claude/skills/lls-ticket/ff-main.sh`.
+3. Commit the `backlog/` path only.
+4. When `node .github/scripts/board-check.mjs` passes in that worktree
+   with `git status --short` empty, push the commit straight to main with
+   `git push origin HEAD:main` (doc-1 rule 3; the `pre-push` hook checks it
+   again; if it refuses the push as not a fast forward, rebase on a fresh
+   `origin/main`, rerun the board check and push again). Confirm
+   `origin/main` is that commit, remove the worktree and its branch, then
+   run `bash .claude/skills/lls-ticket/ff-main.sh`.
 
 ## 3. Ready
 
@@ -64,10 +65,10 @@ plan is approved.
    docs or chore.
 2. Record the approved plan on the ticket the way every board write
    lands (doc-1 rules 2 and 3): `backlog task edit <id> --plan "..."` on
-   a `board/<id>-plan` branch, merged once
-   `node .github/scripts/board-check.mjs` passes, run in the pull
-   request's worktree with `git status --short` empty, at the head commit
-   the merge is pinned to with `--match-head-commit`.
+   a `board/<id>-plan` branch, committed with the `backlog/` path only and
+   pushed with `git push origin HEAD:main` once
+   `node .github/scripts/board-check.mjs` passes there with
+   `git status --short` empty.
 3. Delegate with the model named:
    - UI, any change to what the learner sees or does in apps/web, to
      `lls-ui-builder` (fable), passing the worktree path;
@@ -166,16 +167,15 @@ End the turn.
        run is green.
 
    When step 1 allows it (exit 0, and a proven image build where one is
-   required), merge. End every merge, this one and the board merge in step
-   3, by confirming the merge commit is on `origin/main` and running
+   required), merge. End every merge, this one and the board push in step
+   3, by confirming the landed commit is on `origin/main` and running
    `bash .claude/skills/lls-ticket/ff-main.sh`, which fast forwards
    the main checkout and refuses when it is dirty or not on `main`.
 2. On a board branch, run
    `backlog task edit <id> -s Done --final-summary "PR #n, landed as <sha>"`.
-3. Merge that board pull request once
-   `node .github/scripts/board-check.mjs` passes, run in the pull
-   request's worktree with `git status --short` empty, at the head commit
-   the merge is pinned to with `--match-head-commit` (doc-1 rule 3), then
-   run `bash .claude/skills/lls-ticket/ff-main.sh`.
+3. Once `node .github/scripts/board-check.mjs` passes in the board
+   worktree with `git status --short` empty, push it straight to main with
+   `git push origin HEAD:main` (doc-1 rule 3), then run
+   `bash .claude/skills/lls-ticket/ff-main.sh`.
 4. Remove the worktrees and branches.
 5. Update the handover memory.
