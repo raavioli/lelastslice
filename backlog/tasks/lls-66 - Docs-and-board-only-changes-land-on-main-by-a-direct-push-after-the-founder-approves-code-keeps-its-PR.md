@@ -3,9 +3,10 @@ id: LLS-66
 title: >-
   Docs and board only changes land on main by a direct push after the founder
   approves; code keeps its PR
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-02T10:54:05Z'
+updated_date: '2026-12-07T11:29:13Z'
 labels:
   - tooling
 dependencies: []
