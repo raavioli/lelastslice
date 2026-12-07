@@ -217,7 +217,8 @@ of `COURSES_DIR` as the catalogue, and keeps them in memory:
   (`{"error": "episode"}`), as for any episode the server does not hold.
   Its roadmap answers every stop of `roadmap.json` as still to come
   (`episode` null); without a `roadmap.json` it answers each season with
-  `"stops": []` and no room. The server reads no `test.json` of any course.
+  `"stops": []` and no room. The server reads no `test.json` of a planned
+  course (see `docs/specs/practice-tests.md`).
   Seasons are published in plan order (validator rule
   `season-out-of-order`), so in a part planned course the seasons with
   episodes come first; the server keeps each episode and stop in its own

@@ -1,0 +1,43 @@
+{
+  "questions": [
+    {
+      "id": "logs-product-to-sum",
+      "kind": "multiple-choice",
+      "prompt": "Which rule lets the Head Chef score a long order by adding logs instead of multiplying chances?",
+      "choices": [
+        "ln(a times b) = ln(a) times ln(b)",
+        "ln(a times b) = ln(a) + ln(b)",
+        "ln(a + b) = ln(a) + ln(b)"
+      ],
+      "answer": 1,
+      "episode": "logs-turn-products-into-sums",
+      "fact": "log-of-product"
+    },
+    {
+      "id": "logs-underflow-order",
+      "kind": "order",
+      "prompt": "A loop starts at 1.0 and multiplies by 0.1, 400 times, in 64 bit floats. Put the stages of the running product in order.",
+      "answer": [
+        "About 1e-10",
+        "About 1e-100",
+        "About 1e-300",
+        "Exactly 0.0"
+      ],
+      "episode": "logs-turn-products-into-sums",
+      "fact": "point-one-to-the-400-is-zero"
+    },
+    {
+      "id": "float-gap-after-one",
+      "kind": "multiple-choice",
+      "prompt": "In bf16 the gap between 1 and the next number up is 2^-7 = 0.0078125, and sums round to the nearest. Which sum rounds straight back to exactly 1?",
+      "choices": [
+        "1 + 0.001",
+        "1 + 0.005",
+        "1 + 0.0078125"
+      ],
+      "answer": 0,
+      "episode": "floating-point-and-quantization",
+      "fact": "pinch-rounds-away"
+    }
+  ]
+}
