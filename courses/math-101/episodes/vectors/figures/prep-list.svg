@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+<title id="t">Two cards add into a prep list</title>
+<desc id="d">The margherita card, 3, 4, 1, 0, and the funghi card, 3, 4, 0, 4, side by side with a plus sign between them. Under them, joined by an equals sign, a pencilled prep list reads tomato 6, mozzarella 8, basil 1, mushroom 4.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="24.0" y="20.0" width="500.0" height="360.0" rx="12" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="52.0" y1="68.0" x2="496.0" y2="68.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="131.6" y="95.4" width="108.0" height="43.7" rx="7" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="131.6" y="165.9" width="144.0" height="43.7" rx="7" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="131.6" y="236.4" width="36.0" height="43.7" rx="7" fill="#3E7C4F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="131.6" y="306.9" width="13.0" height="43.7" rx="7" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="676.0" y="20.0" width="500.0" height="360.0" rx="12" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="704.0" y1="68.0" x2="1148.0" y2="68.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="783.6" y="95.4" width="108.0" height="43.7" rx="7" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="783.6" y="165.9" width="144.0" height="43.7" rx="7" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="783.6" y="236.4" width="13.0" height="43.7" rx="7" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="783.6" y="306.9" width="144.0" height="43.7" rx="7" fill="#E9E2D3" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="150.0" y="456.0" width="900.0" height="320.0" rx="12" fill="#FAF6EF" stroke="#5A5650" stroke-width="3"/>
+<line x1="178.0" y1="504.0" x2="1022.0" y2="504.0" fill="none" stroke="#5A5650" stroke-width="3"/>
+<rect x="269.8" y="529.5" width="216.0" height="37.5" rx="7" fill="#C4472F" stroke="#5A5650" stroke-width="3"/>
+<rect x="269.8" y="590.0" width="288.0" height="37.5" rx="7" fill="#F2CF5B" stroke="#5A5650" stroke-width="3"/>
+<rect x="269.8" y="650.5" width="36.0" height="37.5" rx="7" fill="#3E7C4F" stroke="#5A5650" stroke-width="3"/>
+<rect x="269.8" y="711.0" width="144.0" height="37.5" rx="7" fill="#E9E2D3" stroke="#5A5650" stroke-width="3"/>
+</g>
+<text x="274.0" y="56.0" font-size="28" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">margherita</text>
+<text x="80.8" y="122.4" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
+<text x="254.6" y="124.3" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3</text>
+<text x="80.8" y="192.9" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
+<text x="290.6" y="194.8" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4</text>
+<text x="80.8" y="263.4" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
+<text x="182.6" y="265.3" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="80.8" y="333.9" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
+<text x="159.6" y="335.8" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="926.0" y="56.0" font-size="28" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">funghi</text>
+<text x="732.8" y="122.4" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
+<text x="906.6" y="124.3" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3</text>
+<text x="732.8" y="192.9" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
+<text x="942.6" y="194.8" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4</text>
+<text x="732.8" y="263.4" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
+<text x="811.6" y="265.3" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="732.8" y="333.9" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
+<text x="942.6" y="335.8" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4</text>
+<text x="600.0" y="210.0" font-size="72" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">+</text>
+<text x="600.0" y="430.0" font-size="64" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">=</text>
+<text x="600.0" y="492.0" font-size="28" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">prep list</text>
+<text x="212.9" y="554.0" font-size="18" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
+<text x="501.5" y="555.9" font-size="24" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">6</text>
+<text x="212.9" y="614.5" font-size="18" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
+<text x="573.5" y="616.4" font-size="24" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">8</text>
+<text x="212.9" y="675.0" font-size="18" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
+<text x="321.5" y="676.9" font-size="24" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="212.9" y="735.5" font-size="18" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
+<text x="429.5" y="737.4" font-size="24" fill="#5A5650" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>
