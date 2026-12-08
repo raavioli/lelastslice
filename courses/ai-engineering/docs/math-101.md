@@ -36,19 +36,46 @@ storytelling bar in
 
 | Ep | Working idea | Builds on | Used by | Deeper in |
 | --- | --- | --- | --- | --- |
-| 1 | A computer keeps a fixed number of significant bits, so it rounds | none | LANG 202, PROD 202 | MATH 205 |
-| 2 | A logarithm turns a long product into a sum, and e to a power undoes it | 1 | ML 101, LANG 202, ML 301 | MATH 205 |
-| 3 | A vector is a list of numbers; the dot product, and similarity as the angle between two | none | ML 101, ML 202, LANG 101, LANG 201, APP 202 | MATH 201 |
-| 4 | A matrix turns one list of numbers into another, and the shapes must fit | 3 | ML 202, LANG 201, LANG 301 | MATH 201 |
-| 5 | A derivative is a slope: how much the output moves per small nudge | none | ML 101, ML 202 | MATH 202 |
-| 6 | A gradient collects the slope along every knob into one arrow | 5 | ML 101, ML 202, ML 301 | MATH 202 |
-| 7 | The chain rule multiplies slopes along a chain, which is backpropagation | 5, 6 | ML 202, LANG 301 | MATH 202 |
-| 8 | The chance of a sequence is each step's chance given everything before | 2 | LANG 101, LANG 202, LANG 203 | MATH 203 |
-| 9 | Softmax turns scores into probabilities, the sigmoid is its two option case, and temperature reshapes them | 2, 8 | ML 101, ML 202, LANG 201, LANG 203 | MATH 203 |
-| 10 | Surprise: entropy and cross entropy, the loss a language model lowers | 2, 8, 9 | ML 101, ML 202, LANG 202, ML 301, LANG 301 | MATH 204 |
-| 11 | Variance and spread, and the error bar of an average, which shrinks with one over the square root of the count | 8 | ML 101, ML 202, LANG 201, PROD 201 | MATH 301 |
+| 1 | A vector is a list of numbers; the dot product, and similarity as the angle between two | none | ML 101, ML 202, LANG 101, LANG 201, APP 202 | MATH 201 |
+| 2 | A matrix turns one list of numbers into another, and the shapes must fit | 1 | ML 202, LANG 201, LANG 301 | MATH 201 |
+| 3 | A computer keeps a fixed number of significant bits, so it rounds | none | LANG 202, PROD 202 | MATH 205 |
+| 4 | A logarithm turns a long product into a sum, and e to a power undoes it | 3 | ML 101, LANG 202, ML 301 | MATH 205 |
+| 5 | The chance of a sequence is each step's chance given everything before | 4 | LANG 101, LANG 202, LANG 203 | MATH 203 |
+| 6 | Softmax turns scores into probabilities, the sigmoid is its two option case, and temperature reshapes them | 4, 5 | ML 101, ML 202, LANG 201, LANG 203 | MATH 203 |
+| 7 | Surprise: entropy and cross entropy, the loss a language model lowers | 4, 5, 6 | ML 101, ML 202, LANG 202, ML 301, LANG 301 | MATH 204 |
+| 8 | A derivative is a slope: how much the output moves per small nudge | none | ML 101, ML 202 | MATH 202 |
+| 9 | A gradient collects the slope along every knob into one arrow | 1, 8 | ML 101, ML 202, ML 301 | MATH 202 |
+| 10 | The chain rule multiplies slopes along a chain, which is backpropagation | 8, 9 | ML 202, LANG 301 | MATH 202 |
+| 11 | Variance and spread, and the error bar of an average, which shrinks with one over the square root of the count | 5 | ML 101, ML 202, LANG 201, PROD 201 | MATH 301 |
 
-### 1. Rounding
+### 1. Vectors and similarity
+
+- **Idea:** a vector is a list of numbers that can stand for a thing. The
+  dot product multiplies matching entries and adds them up; it grows with
+  both the lengths and how well the vectors line up. Cosine similarity
+  divides the lengths out, so it measures direction alone: two things are
+  similar when their vectors point the same way.
+- **Worked example:** the dot product of (3, 4) and (6, 8) is 3 times 6
+  plus 4 times 8 = 50; their lengths are 5 and 10, so their cosine is 50
+  over 50 = 1: same direction, twice the length. (3, 4) and (4, minus 3)
+  have dot product 0, so cosine 0: at right angles.
+- **Facts to check:** cosine similarity runs from minus 1 to 1; the dot
+  product of unit vectors equals the cosine; attention (LANG 201) uses a
+  scaled dot product, where length still matters.
+- **Candidate sources:** Strang, "Introduction to Linear Algebra".
+
+### 2. Matrices
+
+- **Idea:** a matrix converts one list of numbers into another; a matrix
+  with m rows and n columns takes a list of n numbers and returns a list of
+  m numbers; each output is the dot product of one row with the input.
+- **Worked example:** the rows (1, 0, 2) and (0, 1, 1) turn (2, 3, 1) into
+  (4, 4).
+- **Facts to check:** the shape rule; multiplying two matrices chains two
+  converters, and order matters.
+- **Candidate sources:** Strang, "Introduction to Linear Algebra".
+
+### 3. Rounding
 
 - **Idea:** a number is stored as significant bits times a power of two. The
   number of significant bits is fixed, so the gap between neighbouring
@@ -68,11 +95,11 @@ storytelling bar in
 - **Candidate sources:** IEEE 754 (2019); Goldberg, ACM Computing Surveys
   (1991).
 
-### 2. Logarithms
+### 4. Logarithms
 
 - **Idea:** the log of a product is the sum of the logs, so a long product
   of small numbers becomes a sum that a computer can hold. Raising e to a
-  power undoes the natural log; episodes 9 and 10 use that. Logs come in
+  power undoes the natural log; episodes 6 and 7 use that. Logs come in
   bases: base 2 counts in bits, base e in natural units, and changing the
   base only rescales every log by the same factor.
 - **Worked example:** multiplying 100 copies of 0.01 together in 32 bit
@@ -88,77 +115,12 @@ storytelling bar in
 - **Candidate sources:** IEEE 754 (2019); any standard calculus text for the
   log rules.
 
-### 3. Vectors and similarity
-
-- **Idea:** a vector is a list of numbers that can stand for a thing. The
-  dot product multiplies matching entries and adds them up; it grows with
-  both the lengths and how well the vectors line up. Cosine similarity
-  divides the lengths out, so it measures direction alone: two things are
-  similar when their vectors point the same way.
-- **Worked example:** the dot product of (3, 4) and (6, 8) is 3 times 6
-  plus 4 times 8 = 50; their lengths are 5 and 10, so their cosine is 50
-  over 50 = 1: same direction, twice the length. (3, 4) and (4, minus 3)
-  have dot product 0, so cosine 0: at right angles.
-- **Facts to check:** cosine similarity runs from minus 1 to 1; the dot
-  product of unit vectors equals the cosine; attention (LANG 201) uses a
-  scaled dot product, where length still matters.
-- **Candidate sources:** Strang, "Introduction to Linear Algebra".
-
-### 4. Matrices
-
-- **Idea:** a matrix converts one list of numbers into another; a matrix
-  with m rows and n columns takes a list of n numbers and returns a list of
-  m numbers; each output is the dot product of one row with the input.
-- **Worked example:** the rows (1, 0, 2) and (0, 1, 1) turn (2, 3, 1) into
-  (4, 4).
-- **Facts to check:** the shape rule; multiplying two matrices chains two
-  converters, and order matters.
-- **Candidate sources:** Strang, "Introduction to Linear Algebra".
-
-### 5. Slope
-
-- **Idea:** a derivative is the rate at which the output changes for a tiny
-  change of the input.
-- **Worked example:** for x squared at x = 3, nudging x by 0.001 moves the
-  output by 0.006001, a slope of about 6.001; the exact slope is 6.
-- **Facts to check:** the derivative of x squared is 2x; the finite
-  difference approaches it as the nudge shrinks.
-- **Candidate sources:** a standard calculus text.
-
-### 6. Gradient
-
-- **Idea:** with many knobs, the gradient lists the slope along each one;
-  it points where the output rises fastest, so a small enough step against
-  it lowers the output.
-- **Worked example:** for x squared plus y squared at (1, 2), the output
-  is 5 and the gradient is (2, 4). Stepping 0.1 times the gradient against
-  it (a learning rate of 0.1, a move of about 0.447) lands at
-  (0.8, 1.6), where the output is 3.2. A step of 1 overshoots to
-  (minus 1, minus 2), where the output is 5 again: the step size matters
-  (ML 202, learning rates).
-- **Facts to check:** the gradient is the direction of steepest increase.
-- **Candidate sources:** a standard multivariable calculus text.
-
-### 7. Chain rule
-
-- **Idea:** when one quantity feeds the next, their slopes multiply; when a
-  knob reaches the output along several paths, the slopes of the paths add.
-  Backpropagation runs that multiplication backwards through a whole
-  network, so one pass measures how sensitive the error is to every knob.
-- **Worked example:** for (2x + 1) squared at x = 1, the slope is
-  2 times 3 times 2 = 12.
-- **Facts to check:** the chain rule; backpropagation as reverse mode
-  differentiation.
-- **Candidate sources:** Rumelhart, Hinton and Williams, Nature (1986), for
-  backpropagation; Baydin and others, Journal of Machine Learning Research
-  (2018), for backpropagation as reverse mode differentiation.
-
-### 8. The chance of a sequence
+### 5. The chance of a sequence
 
 - **Idea:** the chance of a whole sequence is the chance of the first item,
   times the chance of the second given the first, and so on. A language
   model estimates these next step chances from the text it was trained on.
-  An average weighted by chances is called the expected value; episodes 10
+  An average weighted by chances is called the expected value; episodes 7
   and 11 use it.
 - **Worked example:** 0.5 times 0.4 times 0.25 = 0.05. A dice game that pays
   6 with chance 0.5 and 0 otherwise has expected value 3.
@@ -168,7 +130,7 @@ storytelling bar in
   Mathematical Theory of Communication" (1948), for language as a chain of
   chances.
 
-### 9. Softmax and temperature
+### 6. Softmax and temperature
 
 - **Idea:** softmax raises e to each score and divides by the total, so any
   scores become chances that add up to 1. Dividing the scores by a
@@ -188,10 +150,10 @@ storytelling bar in
   two papers that year; which one is cited is settled on reading); Goodfellow,
   Bengio and Courville, "Deep Learning" (2016).
 
-### 10. Surprise
+### 7. Surprise
 
 - **Idea:** surprise is the log of one over the chance; entropy is the
-  expected surprise (episode 8); cross entropy is the expected surprise when
+  expected surprise (episode 5); cross entropy is the expected surprise when
   you predict with one set of chances and the world follows another. A
   language model is trained to lower it. The extra surprise caused by
   predicting with the wrong chances is the KL divergence, which RLHF and
@@ -205,6 +167,44 @@ storytelling bar in
   equal chances; perplexity is the exponential of the cross entropy.
 - **Candidate sources:** Shannon (1948); Cover and Thomas, "Elements of
   Information Theory".
+
+### 8. Slope
+
+- **Idea:** a derivative is the rate at which the output changes for a tiny
+  change of the input.
+- **Worked example:** for x squared at x = 3, nudging x by 0.001 moves the
+  output by 0.006001, a slope of about 6.001; the exact slope is 6.
+- **Facts to check:** the derivative of x squared is 2x; the finite
+  difference approaches it as the nudge shrinks.
+- **Candidate sources:** a standard calculus text.
+
+### 9. Gradient
+
+- **Idea:** with many knobs, the gradient lists the slope along each one;
+  it points where the output rises fastest, so a small enough step against
+  it lowers the output.
+- **Worked example:** for x squared plus y squared at (1, 2), the output
+  is 5 and the gradient is (2, 4). Stepping 0.1 times the gradient against
+  it (a learning rate of 0.1, a move of about 0.447) lands at
+  (0.8, 1.6), where the output is 3.2. A step of 1 overshoots to
+  (minus 1, minus 2), where the output is 5 again: the step size matters
+  (ML 202, learning rates).
+- **Facts to check:** the gradient is the direction of steepest increase.
+- **Candidate sources:** a standard multivariable calculus text.
+
+### 10. Chain rule
+
+- **Idea:** when one quantity feeds the next, their slopes multiply; when a
+  knob reaches the output along several paths, the slopes of the paths add.
+  Backpropagation runs that multiplication backwards through a whole
+  network, so one pass measures how sensitive the error is to every knob.
+- **Worked example:** for (2x + 1) squared at x = 1, the slope is
+  2 times 3 times 2 = 12.
+- **Facts to check:** the chain rule; backpropagation as reverse mode
+  differentiation.
+- **Candidate sources:** Rumelhart, Hinton and Williams, Nature (1986), for
+  backpropagation; Baydin and others, Journal of Machine Learning Research
+  (2018), for backpropagation as reverse mode differentiation.
 
 ### 11. Error bars
 
@@ -231,10 +231,10 @@ storytelling bar in
 
 1. **Eleven episodes.** The catalog's nine ideas stay nine, taught in
    eleven episodes: slope, gradient and the chain rule share one idea and
-   keep one episode each (5, 6 and 7), so each episode carries one
+   keep one episode each (8, 9 and 10), so each episode carries one
    mechanism and backpropagation gets its own.
-2. **Episodes 1 and 2 reuse the mechanisms, not the incidents.** Essential
-   Maths 1.2 (floating point) and 1.1 (logs) give episodes 1 and 2 their
+2. **Episodes 3 and 4 reuse the mechanisms, not the incidents.** Essential
+   Maths 1.2 (floating point) and 1.1 (logs) give episodes 3 and 4 their
    kitchen mechanisms and checked facts; the objects of those mechanisms
    are in the [university legend](../../university/legend.md), shared by
    both courses. Fable
