@@ -13,6 +13,8 @@ M1 ends with a pilot launch to the pilot group and friends (decision-33). deploy
 ## Decision
 
 <!-- SECTION:DECISION:BEGIN -->
+Founder ruling 2026-12-08 on item (1), the host: hosting is done locally first, on our own machine, before any cloud host. Items (2) to (6) stay open.
+
 Proposed, founder to decide: (1) the host, (2) the domain name, (3) the mail provider, (4) how many pilot users, (5) a monthly budget ceiling, (6) whether Ollama runs in the pilot (it sets the machine's memory). Recommendation (inference, prices not yet researched): one small virtual machine running the production compose from the CI images, HTTPS by an automatic certificate, Ollama off for the pilot.
 <!-- SECTION:DECISION:END -->
 
