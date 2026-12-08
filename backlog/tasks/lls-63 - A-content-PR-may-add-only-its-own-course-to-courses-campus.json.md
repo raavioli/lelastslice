@@ -1,11 +1,11 @@
 ---
 id: LLS-63
 title: A content PR may add only its own course to courses/campus.json
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-30T13:23:59Z'
-updated_date: '2026-12-08T09:26:49Z'
+updated_date: '2026-12-08T15:38:50Z'
 labels:
   - tooling
 dependencies: []
@@ -39,3 +39,9 @@ decision-26 (founder 2026-11-30): a content PR may change courses/campus.json on
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #128 (e4e4907) on 2026-12-08: .github/scripts/campus-guard.mjs in the board job of ci.yml and the campus group of ci-local; opted into guard-tests. Runs when CI is dispatched (workflow_dispatch only), not on every PR. Opus 3 rounds plus a final pass; ci-local 50 of 50; demo on a throwaway clone.
+<!-- SECTION:FINAL_SUMMARY:END -->
