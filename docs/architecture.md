@@ -31,10 +31,12 @@ repo later if outside authors or large media make that worthwhile.
 ```text
 apps/web                  the one front end (TypeScript)
 apps/shell                Tauri 2 project that wraps apps/web for macOS,
-                          Windows, Linux, iOS and Android
+                          Windows, Linux, iOS and Android (planned, M4;
+                          not created yet)
 server/                   Rust: axum API, yrs sync, SeaORM with Postgres
 packages/course-format    the course contract: JSON schemas, validator, tests
-packages/studio           the drafting pipeline
+packages/studio           the drafting pipeline (planned, M3; not
+                          created yet)
 courses/<slug>            one course: plan, story guide, rules, episodes
 courses/university        shared by every course: the university legend
                           (holds no course; not listed in campus.json)
@@ -60,7 +62,10 @@ pass the validator in `packages/course-format`.
   (spec doc-5, "Data and server").
 - `course.json`: seasons and episodes in order, each with its sources, and
   the course's prerequisites (other course slugs; the validator rejects
-  unknown slugs and cycles).
+  unknown slugs and cycles). A planned course has seasons but no published
+  episode, and its stops show "Coming soon" (LLS-62). M1 adds optional card
+  fields: a course code, a summary and a kitchen picture (docs/m1-plan.md,
+  piece 3).
 - Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
   notes, practice check), the handout, the deck, and their assets.
 - Per published season, and per course once any episode is published: a
@@ -268,7 +273,11 @@ Spec: [specs/knowledge-graph.md](specs/knowledge-graph.md). Tables in
 
 - Every service is a Docker image built in CI (GitHub Actions); the same
   image runs on a laptop, in staging and in production.
-- Local: one compose file starts the server and Postgres.
+- Local: one compose file, `deploy/compose.yaml`, starts Postgres, the
+  server, the web front end, Mailpit for mail and Ollama.
+- Pilot (M1): one small hosted staging deploy from the CI images, with
+  HTTPS, a real mail provider and an invite list; host, domain and mail
+  provider are an open founder decision (docs/m1-plan.md, piece 6).
 - Launch: one managed container host. Kubernetes comes when there are
   several services, more than one region, or traffic that needs autoscaling;
   because everything is already an image, that is a deploy change.
@@ -307,6 +316,15 @@ Spec: [specs/knowledge-graph.md](specs/knowledge-graph.md). Tables in
 7. The pilot: three episodes of the AI Engineering course, for the founder
    to judge.
 
+Status on 2026-12-07 (main c545c34): slices 1 and 3 are built; slice 2 has
+the format and validator but no studio; slice 4 has the question bank but
+no test page and no server route for tests; slice 5 has the desk and notes
+(sync in progress, LLS-2) but no canvas; slice 6 is not started. Slice 7
+is superseded by decision-33, the milestones M1 to M6, listed with M1's
+plan (MATH 101 complete and a pilot launch) in docs/m1-plan.md.
+
 ## Later
 
-Accounts, live sync between devices, shared classes, payments, video.
+Shared classes, payments, video (M6). Accounts were built early (magic
+link, passkeys, OAuth); live sync between devices has started with the
+desk notes (LLS-2 slice 1).
