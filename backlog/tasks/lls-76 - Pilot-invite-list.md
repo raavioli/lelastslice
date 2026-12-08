@@ -1,9 +1,11 @@
 ---
 id: LLS-76
 title: Pilot invite list
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T09:39:10Z'
+updated_date: '2026-12-08T09:26:49Z'
 labels:
   - server
 dependencies: []
@@ -22,7 +24,7 @@ M1 piece 6c (docs/m1-plan.md). Only invited emails may sign up during the pilot.
 <!-- AC:BEGIN -->
 - [ ] #1 An allowlist of emails, set by configuration, is checked when a magic link is requested
 - [ ] #2 An email not on the list gets no link and the response does not reveal whether an account exists, with tests and a negative control
-- [ ] #3 Demo: an invited address signs in on staging, another does not
+- [ ] #3 Demo: on a local stack, an invited address signs in and another does not; the staging check is LLS-74 #6 (founder, 2026-12-08)
 <!-- AC:END -->
 
 ## Definition of Done

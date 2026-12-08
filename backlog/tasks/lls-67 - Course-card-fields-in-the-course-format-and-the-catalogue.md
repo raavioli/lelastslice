@@ -1,9 +1,11 @@
 ---
 id: LLS-67
 title: Course card fields in the course format and the catalogue
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T09:38:39Z'
+updated_date: '2026-12-08T09:26:49Z'
 labels:
   - packages
   - server

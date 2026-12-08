@@ -4,6 +4,7 @@ title: Pilot staging deploy
 status: To Do
 assignee: []
 created_date: '2026-12-07T09:39:03Z'
+updated_date: '2026-12-08T09:26:56Z'
 labels:
   - deploy
 dependencies: []
@@ -25,6 +26,7 @@ M1 piece 6a (docs/m1-plan.md). deploy/ has Dockerfiles and a local compose with 
 - [ ] #3 The app answers over HTTPS on the chosen domain and a health check passes
 - [ ] #4 A smoke script against the staging URL passes
 - [ ] #5 Demo: the founder opens the staging URL on their phone and laptop
+- [ ] #6 Demo: on staging, an invited email signs in and another does not (moved from LLS-76 by the founder, 2026-12-08)
 <!-- AC:END -->
 
 ## Definition of Done

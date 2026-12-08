@@ -1,9 +1,11 @@
 ---
 id: LLS-63
 title: A content PR may add only its own course to courses/campus.json
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-30T13:23:59Z'
+updated_date: '2026-12-08T09:26:49Z'
 labels:
   - tooling
 dependencies: []

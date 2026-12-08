@@ -1,9 +1,11 @@
 ---
 id: LLS-87
 title: Fixed demo address per lane for the preview script
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T13:01:18Z'
+updated_date: '2026-12-08T09:26:49Z'
 labels:
   - tooling
 dependencies: []
