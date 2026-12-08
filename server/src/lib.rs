@@ -142,7 +142,42 @@ struct CourseFile {
     title: String,
     school: String,
     prerequisites: Vec<String>,
+    /// The card fields, each absent when `course.json` omits it.
+    code: Option<String>,
+    summary: Option<String>,
+    kitchen_picture: Option<PictureFile>,
     seasons: Vec<SeasonFile>,
+}
+
+/// A course card's picture as `course.json` holds it: an SVG file name in
+/// the course's `figures/` folder and its alt text.
+#[derive(Deserialize)]
+#[serde(expecting = "an object with file and alt")]
+struct PictureFile {
+    file: String,
+    alt: String,
+}
+
+/// Why a course's card fields cannot be stored, if they cannot: Postgres
+/// refuses a NUL in text, which would stop the load with a database error
+/// that names no file. The other card checks are the validator's.
+fn card_refusal(c: &CourseFile) -> Option<String> {
+    let fields = [
+        ("code", c.code.as_deref()),
+        ("summary", c.summary.as_deref()),
+        (
+            "kitchenPicture file",
+            c.kitchen_picture.as_ref().map(|p| p.file.as_str()),
+        ),
+        (
+            "kitchenPicture alt",
+            c.kitchen_picture.as_ref().map(|p| p.alt.as_str()),
+        ),
+    ];
+    fields
+        .into_iter()
+        .find(|(_, v)| v.is_some_and(|s| s.contains('\0')))
+        .map(|(name, _)| format!("course {} has a NUL character in its {name}", c.slug))
 }
 
 #[derive(Deserialize)]
@@ -237,6 +272,9 @@ fn read_courses(dir: &Path) -> Result<Loaded, LoadError> {
         }
     }
     for (file, c) in &courses {
+        if let Some(reason) = card_refusal(c) {
+            return Err(invalid(file, reason));
+        }
         let Some(school) = campus.schools.iter().find(|s| s.slug == c.school) else {
             return Err(invalid(
                 file,
@@ -383,6 +421,10 @@ async fn store_catalogue(
             school_slug: Set(c.school.clone()),
             format_version: Set(c.format_version),
             position: Set(db_position(dir, position)?),
+            code: Set(c.code.clone()),
+            summary: Set(c.summary.clone()),
+            kitchen_picture: Set(c.kitchen_picture.as_ref().map(|p| p.file.clone())),
+            kitchen_picture_alt: Set(c.kitchen_picture.as_ref().map(|p| p.alt.clone())),
         });
         for p in &c.prerequisites {
             prerequisite_rows.push(course_prerequisite::ActiveModel {
@@ -457,8 +499,21 @@ struct School {
 struct Course {
     slug: String,
     title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    code: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    summary: Option<String>,
+    /// The course card's picture: its address, served by the content routes, and its alt text.
+    #[serde(rename = "kitchenPicture", skip_serializing_if = "Option::is_none")]
+    kitchen_picture: Option<Picture>,
     prerequisites: Vec<String>,
     seasons: Vec<Season>,
+}
+
+#[derive(Serialize)]
+struct Picture {
+    src: String,
+    alt: String,
 }
 
 #[derive(Serialize)]
@@ -553,6 +608,15 @@ async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
                 .collect();
             courses_out.push(Course {
                 prerequisites: prerequisites.remove(&c.slug).unwrap_or_default(),
+                code: c.code,
+                summary: c.summary,
+                kitchen_picture: c
+                    .kitchen_picture
+                    .zip(c.kitchen_picture_alt)
+                    .map(|(_, alt)| Picture {
+                        src: content::kitchen_picture_address(&c.slug),
+                        alt,
+                    }),
                 slug: c.slug,
                 title: c.title,
                 seasons: seasons_out,

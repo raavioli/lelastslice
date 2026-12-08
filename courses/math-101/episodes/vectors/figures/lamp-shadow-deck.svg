@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+<title id="t">The lamp, the shadow lengths not written</title>
+<desc id="d">Two views of the prep table from above. On the left a line 4 long lies on the front edge, labelled 4, 0, and the margherita line runs to a cross 3 along and 4 up. A thin lamp beam through the cross meets the edge. The whole line is marked line 4. The shadow lengths and the product are not written. On the right the beam falls on the corner and the side arrow ends at a cross labelled 0, 3.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="48.0" y="113.6" width="446.4" height="446.4" rx="6" fill="#D9B577" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="48.0" y1="560.0" x2="326.1" y2="560.0" fill="none" stroke="#7A7F3A" stroke-width="8"/>
+<polygon points="336.0,560.0 320.0,567.4 320.0,552.6" fill="#7A7F3A" stroke="#7A7F3A" stroke-width="2"/>
+<line x1="325.0" y1="549.0" x2="347.0" y2="571.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="325.0" y1="571.0" x2="347.0" y2="549.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="48.0" y1="560.0" x2="258.0" y2="279.9" fill="none" stroke="#3E7C4F" stroke-width="8"/>
+<polygon points="264.0,272.0 260.3,289.2 248.5,280.4" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="2"/>
+<line x1="264.0" y1="105.6" x2="264.0" y2="61.6" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="234.0" y="27.6" width="60.0" height="32.0" rx="8" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="253.0" y="47.6" width="22.0" height="12.0" rx="2" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="264.0" y1="105.6" x2="264.0" y2="560.0" fill="none" stroke="#2B2B2B" stroke-width="7"/>
+<line x1="264.0" y1="105.6" x2="264.0" y2="560.0" fill="none" stroke="#F2CF5B" stroke-width="3"/>
+<path d="M 264.0,534.0 L 238.0,534.0 L 238.0,560.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="253.0" y1="261.0" x2="275.0" y2="283.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="253.0" y1="283.0" x2="275.0" y2="261.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="48.0" y1="584.0" x2="48.0" y2="604.0" fill="none" stroke="#F2CF5B" stroke-width="4"/>
+<line x1="48.0" y1="596.0" x2="264.0" y2="596.0" fill="none" stroke="#F2CF5B" stroke-width="6"/>
+<line x1="264.0" y1="584.0" x2="264.0" y2="604.0" fill="none" stroke="#F2CF5B" stroke-width="4"/>
+<line x1="48.0" y1="644.0" x2="48.0" y2="664.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="48.0" y1="656.0" x2="336.0" y2="656.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="336.0" y1="644.0" x2="336.0" y2="664.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="700.0" y="113.6" width="446.4" height="446.4" rx="6" fill="#D9B577" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="700.0" y1="560.0" x2="978.1" y2="560.0" fill="none" stroke="#7A7F3A" stroke-width="8"/>
+<polygon points="988.0,560.0 972.0,567.4 972.0,552.6" fill="#7A7F3A" stroke="#7A7F3A" stroke-width="2"/>
+<line x1="977.0" y1="549.0" x2="999.0" y2="571.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="977.0" y1="571.0" x2="999.0" y2="549.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="700.0" y1="105.6" x2="700.0" y2="61.6" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="670.0" y="27.6" width="60.0" height="32.0" rx="8" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="689.0" y="47.6" width="22.0" height="12.0" rx="2" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="700.0" y1="105.6" x2="700.0" y2="560.0" fill="none" stroke="#2B2B2B" stroke-width="7"/>
+<line x1="700.0" y1="105.6" x2="700.0" y2="560.0" fill="none" stroke="#F2CF5B" stroke-width="3"/>
+<line x1="700.0" y1="560.0" x2="700.0" y2="353.9" fill="none" stroke="#3E7C4F" stroke-width="9"/>
+<polygon points="700.0,344.0 707.4,360.0 692.6,360.0" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="2"/>
+<line x1="689.0" y1="333.0" x2="711.0" y2="355.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="689.0" y1="355.0" x2="711.0" y2="333.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<path d="M 700.0,534.0 L 726.0,534.0 L 726.0,560.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+</g>
+<text x="382.0" y="524.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4, 0</text>
+<text x="382.0" y="244.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3 along 4 up</text>
+<text x="192.0" y="692.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">line 4</text>
+<text x="1024.0" y="524.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4, 0</text>
+<text x="778.0" y="330.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0, 3</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

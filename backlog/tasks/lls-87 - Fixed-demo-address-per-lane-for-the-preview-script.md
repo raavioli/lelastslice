@@ -1,11 +1,11 @@
 ---
 id: LLS-87
 title: Fixed demo address per lane for the preview script
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-07T13:01:18Z'
-updated_date: '2026-12-08T09:26:49Z'
+updated_date: '2026-12-08T15:38:50Z'
 labels:
   - tooling
 dependencies: []
@@ -38,3 +38,9 @@ Founder ruling 2026-12-07: demo previews use one fixed address per lane instead 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #127 (e3e7cc6) on 2026-12-08: preview.sh --port N, server on N+1, taken port (any of 127.0.0.1, ::1, 0.0.0.0, ::, or an lsof listener) refused naming the holder, links only after both logs say ready. Opus 3 rounds plus a final pass; ci-local 34 of 34; demo on 60400.
+<!-- SECTION:FINAL_SUMMARY:END -->

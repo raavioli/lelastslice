@@ -178,6 +178,7 @@ pub(crate) fn test_config() -> AuthConfig {
         site_origin: url::Url::parse(ORIGIN).unwrap(),
         cookie_secure: true,
         trusted_proxies: Vec::new(),
+        invite_list: None,
         google: None,
         apple: None,
         metadata_ttl: lelastslice_server::auth::DEFAULT_METADATA_TTL,

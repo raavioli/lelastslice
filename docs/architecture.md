@@ -63,9 +63,13 @@ pass the validator in `packages/course-format`.
 - `course.json`: seasons and episodes in order, each with its sources, and
   the course's prerequisites (other course slugs; the validator rejects
   unknown slugs and cycles). A planned course has seasons but no published
-  episode, and its stops show "Coming soon" (LLS-62). M1 adds optional card
-  fields: a course code, a summary and a kitchen picture (docs/m1-plan.md,
-  piece 3).
+  episode, and its stops show "Coming soon" (LLS-62). Three optional card
+  fields feed the course card (docs/m1-plan.md, piece 3): `code` (such as
+  `MATH 101`), `summary` (plain text, at most 280 characters, ASCII prose)
+  and `kitchenPicture` (an SVG in the course's `figures/` folder, checked
+  like any course figure, with required alt text); `/api/catalogue` serves
+  them, the picture as an address and its alt, and leaves out any a course
+  lacks (`docs/specs/course-card.md`).
 - Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
   notes, practice check), the handout, the deck, and their assets.
 - Per published season, and per course once any episode is published: a
@@ -194,6 +198,43 @@ under AFFiNE's MIT terms.
   same whether or not the account exists, and the user is created by the
   first verified use. The limits live in the server's memory, so they reset
   on a restart and count per server instance.
+- Pilot invite list: the `INVITE_EMAILS` environment variable, a comma
+  separated list of addresses, set by configuration (no database table, so a
+  change needs a restart). Unset or blank, every path behaves as it always
+  has and sign in is open to every valid address, as in development. Set,
+  it gates every way in; an address is compared trimmed and lower cased
+  (`normalise_email`), blank entries and repeats are skipped, and a list
+  with an entry that is not an address or with no address at all (such as
+  `,`) stops the server at startup with an error that gives the entry's
+  position and never its text. Startup logs whether the list is on and its
+  entry count, never an address. Path by path, with the list on:
+  - Magic link request: an unlisted address is sent no link and stores no
+    row, and the server answers it with the same 202 and body
+    (`{"status":"sent"}`) as a listed one, after the same rate limits, so
+    the response does not say whether an address is invited or has an
+    account. Three differences remain: a mail failure answers 503 for a
+    listed address only, a failed token insert answers 500 for a listed
+    address only, and an unlisted one answers faster, so an outage or the
+    timing can tell the two apart.
+  - Magic link verify: the list is read again when the token is spent, so a
+    link issued before the list was turned on, or for an address taken off it
+    since, makes no user and no session and answers 400 `{"error":"link"}`
+    like any dead link.
+  - Google and Apple: an unlisted verified address neither creates an
+    account nor joins one, and a user already known by the provider's subject
+    whose address is off the list gets no session. Both are refused before
+    any user is made, with the existing `/registrar?error=oauth` redirect: the
+    person has proved they own the address, so there is no enumeration to
+    hide and no separate code. Apple's finish hop checks again, so a user
+    taken off the list between the callback and the finish gets no session.
+  - Passkey login: a user whose address is off the list gets no session
+    (400 `{"error":"passkey"}`, as any refused login), which covers people
+    removed from the list. Passkey registration needs a session already, so it
+    makes no account.
+  - `admin create --email`: unchanged and outside the list. It is a command
+    line action, once by design, and does not read it.
+  - Existing sessions are not revoked: taking an address off the list takes
+    effect at its next sign in, and an open session lasts out its 30 days.
 - Passkeys use discoverable credentials, so login needs no username.
   Challenges are kept on the server, named by an HttpOnly cookie, single
   use, and a registration is bound to the session that began it.

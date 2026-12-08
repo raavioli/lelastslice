@@ -507,3 +507,84 @@ async fn passkey_login_start_is_limited_per_client_and_bounds_challenge_rows() {
         .await;
     assert_eq!(r.status, StatusCode::OK);
 }
+
+fn invited(list: &str) -> lelastslice_server::auth::AuthConfig {
+    let mut c = common::test_config();
+    c.invite_list = Some(lelastslice_server::auth::InviteList::parse(list).unwrap());
+    c
+}
+
+/// Log in with the passkey from a fresh browser; the finish answer.
+async fn passkey_login(
+    h: &Harness,
+    key: &mut SoftPasskey,
+    reg: &RegisterPublicKeyCredential,
+    user_id: &str,
+) -> (Client, common::Resp) {
+    let mut b = h.client();
+    let r = b
+        .post_json("/api/auth/passkey/login/start", json!({}))
+        .await;
+    let cred = assert_with(key, r.json(), reg, user_id);
+    let r = b
+        .post_json(
+            "/api/auth/passkey/login/finish",
+            json!({"credential": cred}),
+        )
+        .await;
+    (b, r)
+}
+
+/// The stored passkey (its sign count included) of the only credential.
+async fn stored_passkey(h: &Harness) -> Value {
+    passkey_credential::Entity::find()
+        .one(&h.db.conn)
+        .await
+        .unwrap()
+        .unwrap()
+        .passkey
+}
+
+#[tokio::test]
+async fn a_passkey_logs_in_a_listed_user_when_the_list_is_on() {
+    let h = Harness::with_config(invited("ada@example.com")).await;
+    let mut c = h.signed_in("ada@example.com").await;
+    let id = c.get("/api/me").await.json()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut key = SoftPasskey::new(true);
+    let reg = register(&mut c, &mut key, "Laptop").await;
+    let before = stored_passkey(&h).await;
+    let (b, r) = passkey_login(&h, &mut key, &reg, &id).await;
+    assert_eq!(r.status, StatusCode::OK);
+    assert!(b.cookie("lls_session").is_some());
+    // Control for the refusal test below: a genuine login does move the
+    // stored passkey, so "unchanged" there means something.
+    assert_ne!(stored_passkey(&h).await, before);
+}
+
+#[tokio::test]
+async fn a_passkey_refuses_a_user_removed_from_the_list() {
+    let h = Harness::with_config(invited("ada@example.com")).await;
+    let mut c = h.signed_in("ada@example.com").await;
+    let id = c.get("/api/me").await.json()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut key = SoftPasskey::new(true);
+    let reg = register(&mut c, &mut key, "Laptop").await;
+    sea_orm::ConnectionTrait::execute_unprepared(
+        &h.db.conn,
+        "UPDATE app_user SET email = 'removed@example.com'",
+    )
+    .await
+    .unwrap();
+    let before = stored_passkey(&h).await;
+    let (b, r) = passkey_login(&h, &mut key, &reg, &id).await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert_eq!(r.json(), json!({"error": "passkey"}));
+    assert!(b.cookie("lls_session").is_none());
+    // A refused genuine assertion does not advance the stored sign count.
+    assert_eq!(stored_passkey(&h).await, before);
+}

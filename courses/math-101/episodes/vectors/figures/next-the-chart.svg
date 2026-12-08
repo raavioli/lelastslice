@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+<title id="t">The chart is still blank</title>
+<desc id="d">A recipe card of four lines on the left, its bars drawn and unnumbered, and three empty score boxes on the right. Between them a blank chart is pinned up by one pin, with a question mark where its rows would be.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="48" y="70" width="340" height="660" rx="12" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="90" y1="150" x2="346" y2="150" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="100" y="200" width="150" height="64" rx="7" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="100" y="320" width="210" height="64" rx="7" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="100" y="440" width="70" height="64" rx="7" fill="#3E7C4F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="100" y="560" width="180" height="64" rx="7" fill="#E9E2D3" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 450,120 L 820,104 L 836,150 L 824,640 L 438,656 L 430,200 Z" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<circle cx="500.0" cy="128.0" r="8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/><circle cx="498.0" cy="126.0" r="3" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="2"/>
+<rect x="900" y="120" width="250" height="170" rx="10" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="900" y="330" width="250" height="170" rx="10" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="900" y="540" width="250" height="170" rx="10" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+</g>
+<text x="640.0" y="430.0" font-size="200" fill="#2B2B2B" text-anchor="middle" stroke="none"  font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

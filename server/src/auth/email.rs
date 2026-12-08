@@ -1,7 +1,9 @@
 //! Sign in by email magic link.
 //!
 //! POST /api/auth/magic-link answers 202 with the same body for every valid
-//! address, known or not, and creates no user. The email carries a link to
+//! address, known or not, and creates no user. When an invite list is set
+//! (`INVITE_EMAILS`), an address off it gets that same answer and no mail, and
+//! `verify` reads the list again when it spends a token. The email carries a link to
 //! the web app's confirm page, `/registrar/confirm#token=...`, with a random
 //! 32 byte token in the fragment, which browsers never send to a server, so
 //! it stays out of proxy logs and Referer headers. The page POSTs the token
@@ -74,6 +76,17 @@ pub(crate) async fn request(
     if s.auth.0.per_ip.check_key(&ip).is_err() || s.auth.0.per_email.check_key(&email).is_err() {
         return error(StatusCode::TOO_MANY_REQUESTS, "rate_limited");
     }
+    // After the rate limits, so a flood is answered the same for every
+    // address. An address off the list gets the very response a listed one
+    // does, and no row and no mail.
+    if s.auth
+        .0
+        .invite_list
+        .as_ref()
+        .is_some_and(|list| !list.contains(&email))
+    {
+        return accepted();
+    }
 
     let token = random_token();
     let now = Utc::now();
@@ -104,6 +117,11 @@ pub(crate) async fn request(
         tracing::error!(error = %e, "magic link email not sent");
         return error(StatusCode::SERVICE_UNAVAILABLE, "mail");
     }
+    accepted()
+}
+
+/// The one answer to a valid request, sent or not.
+fn accepted() -> Response {
     (
         StatusCode::ACCEPTED,
         Json(serde_json::json!({ "status": "sent" })),
@@ -142,6 +160,12 @@ pub(crate) async fn verify(
         Ok(_) => return refused(),
         Err(e) => return internal(e),
     };
+    // The list is read again when the token is spent: a link issued before
+    // the list was turned on, or for an address taken off it since, makes no
+    // user and no session. The token is spent either way.
+    if !s.auth.may_sign_in(&link.email) {
+        return refused();
+    }
     let user = match users::find_or_create_by_email(&s.db, &link.email).await {
         Ok(Some(u)) => u,
         Ok(None) => return refused(),

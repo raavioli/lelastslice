@@ -7,7 +7,7 @@ COPY server ./server
 RUN cargo build --release -p lelastslice-server --locked
 
 # The courses ship only once the course-format validator passes them: the
-# server serves still figures as the files hold them and runs no SVG safety
+# server serves still figures and course card pictures as the files hold them and runs no SVG safety
 # check of its own (docs/specs/figures.md, "Server"). A failing check fails
 # the image build. The image copies its courses from this stage, so the check
 # always runs.

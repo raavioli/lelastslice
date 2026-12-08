@@ -38,6 +38,7 @@ fn config(google: Option<OidcConfig>, apple: Option<AppleConfig>) -> AuthConfig 
         site_origin: "http://localhost:8081".parse().unwrap(),
         cookie_secure: true,
         trusted_proxies: Vec::new(),
+        invite_list: None,
         google,
         apple,
         metadata_ttl: lelastslice_server::auth::DEFAULT_METADATA_TTL,

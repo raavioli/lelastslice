@@ -36,6 +36,7 @@ export type Rule =
   | 'figure-plot'
   | 'figure-prose'
   | 'lesson-prose'
+  | 'card-prose'
   | 'unknown-vector'
   | 'roadmap-mismatch'
   | 'planned-season-no-stops'
@@ -324,6 +325,21 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
     })
   })
 
+  // The card's picture is a figure of the course itself: the same file
+  // checks, in the course folder's own figures folder.
+  if (course.kitchenPicture !== undefined) {
+    figureFiles(dir, dir, prefix, 'the course', report)(course.kitchenPicture.file, courseFile, '/kitchenPicture/file')
+  }
+  // The summary and the picture's alt text are learner facing prose.
+  const cardTexts: [string, string | undefined][] = [
+    ['/summary', course.summary],
+    ['/kitchenPicture/alt', course.kitchenPicture?.alt],
+  ]
+  for (const [at, text] of cardTexts) {
+    const problem = text === undefined ? undefined : proseProblem(text)
+    if (problem) report(courseFile, at, 'card-prose', `the card's ${at.slice(1).replace('/', ' ')} ${problem}`)
+  }
+
   for (const [slug, episode] of info.episodes) {
     const epDir = join(dir, 'episodes', slug)
     const at = `${prefix}episodes/${slug}/`
@@ -341,7 +357,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
 
     const lecturePath = fileOf('lecture')
     const lecture = lecturePath ? load<Lecture>(lecturePath, `${at}lecture.json`, 'lecture', report) : undefined
-    const figures = figureFiles(dir, epDir, at, slug, report)
+    const figures = figureFiles(dir, epDir, at, `episode ${slug}`, report)
     if (lecture) {
       const file = `${at}lecture.json`
       if (facts) checkFactRefs(lecture, '', facts, file, report)
@@ -614,7 +630,7 @@ const MAX_FIGURE_BYTES = 512 * 1024
 // that names it.
 type FigureFiles = (name: string, file: string, pointer: string) => void
 
-function figureFiles(courseDir: string, epDir: string, prefix: string, episode: string, report: Report): FigureFiles {
+function figureFiles(courseDir: string, epDir: string, prefix: string, owner: string, report: Report): FigureFiles {
   const checked = new Set<string>()
   let course: string | undefined
   return (name, file, pointer) => {
@@ -623,7 +639,7 @@ function figureFiles(courseDir: string, epDir: string, prefix: string, episode: 
     try {
       stat = lstatSync(path)
     } catch {
-      report(file, pointer, 'figure-file', `episode ${episode} has no figures/${name}`)
+      report(file, pointer, 'figure-file', `${owner} has no figures/${name}`)
       return
     }
     if (!stat.isFile()) {

@@ -1,0 +1,262 @@
+{
+  "facts": [
+    {
+      "id": "vector-is-a-list",
+      "statement": "A vector is a list of numbers kept in a fixed order. Each number is an entry (also called a component) and is found by its position: the first entry of v is v_1, the second v_2, and so on. A vector with n entries is said to have n dimensions.",
+      "sources": [
+        "dl-ch2",
+        "openstax-calc3-2-1"
+      ]
+    },
+    {
+      "id": "vector-as-arrow",
+      "statement": "A vector with two entries can be drawn as an arrow from the origin (0, 0) to the point (x, y): the first entry says how far the arrow reaches along the first axis and the second how far along the second. Two arrows with the same length and the same direction stand for the same vector.",
+      "sources": [
+        "openstax-calc3-2-1"
+      ]
+    },
+    {
+      "id": "add-and-scale",
+      "statement": "Two vectors with the same number of entries add entry by entry: (x1, y1) + (x2, y2) = (x1 + x2, y1 + y2). Multiplying a vector by a number k multiplies every entry by k: k(x, y) = (kx, ky). The result is |k| times as long, points the same way when k is positive and the opposite way when k is negative.",
+      "sources": [
+        "openstax-calc3-2-1"
+      ]
+    },
+    {
+      "id": "linear-combination",
+      "statement": "Multiplying vectors by numbers and adding the results gives a linear combination of them: for vectors u, v, w and numbers x1, x2, x3, the vector x1 u + x2 v + x3 w is a linear combination of u, v and w. Worked, computed in Python: (3, 4, 1, 0) + (3, 4, 0, 4) = (6, 8, 1, 4) is a linear combination with both numbers 1, and 2 (3, 4) = (6, 8) is one with a single vector.",
+      "sources": [
+        "strang-ila5-1-3",
+        "openstax-calc3-2-1"
+      ]
+    },
+    {
+      "id": "sigma-notation",
+      "statement": "A capital Greek sigma is shorthand for adding up a list: the sum over i from 1 to n of a_i means a_1 + a_2 + ... + a_n. The dot product and the length of a vector are both written this way.",
+      "sources": [
+        "slp3-ch5",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "pythagoras",
+      "statement": "In a triangle with a right angle, the square on the longest side (the hypotenuse, opposite the right angle) equals the sum of the squares on the other two sides. So legs of 3 and 4 give a hypotenuse whose square is 9 + 16 = 25, and the hypotenuse is 5.",
+      "sources": [
+        "euclid-i-47"
+      ]
+    },
+    {
+      "id": "length",
+      "statement": "The length of a vector (also called its magnitude, its Euclidean norm or its L2 norm, written |v| or ||v||) is the square root of the sum of the squares of its entries. For two entries it is the hypotenuse of the right angled triangle whose legs are the entries, which is Pythagoras. A length is never negative, and only the vector of all zeros has length 0. The length squared equals the dot product of the vector with itself: v . v = |v|^2.",
+      "sources": [
+        "openstax-calc3-2-1",
+        "openstax-calc3-2-3",
+        "slp3-ch5",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "dot-product",
+      "statement": "The dot product of two vectors with the same number of entries multiplies the entries that sit in the same position and adds the products: v . w = v_1 w_1 + v_2 w_2 + ... + v_n w_n, the sum over i of v_i w_i. The answer is a single number, and the order does not matter: v . w = w . v.",
+      "sources": [
+        "openstax-calc3-2-3",
+        "slp3-ch5",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "dot-product-lengths-and-angle",
+      "statement": "The dot product equals the length of one vector times the length of the other times the cosine of the angle between them: v . w = |v| |w| cos(theta). So doubling either length doubles the dot product, while the angle sets its sign: positive when the two vectors are less than a right angle apart, 0 at a right angle, negative beyond it. Its size, ignoring the sign, grows with both lengths and, for given lengths, is largest when the two vectors point the same way or opposite ways.",
+      "sources": [
+        "openstax-calc3-2-3",
+        "dl-ch2",
+        "slp3-ch5"
+      ]
+    },
+    {
+      "id": "dot-product-favours-long-vectors",
+      "statement": "Used on its own as a measure of similarity, the raw dot product mixes length in with direction: multiplying one vector by a number c multiplies the dot product by c, (c v) . w = c (v . w). So doubling a vector doubles its score, moving it further from zero, even though it points no closer. That makes the score higher only when the vector points the other vector's way, meaning the angle between them is less than a right angle and the dot product is positive; when the dot product is negative, doubling makes it lower still. Counts are never negative, so their dot products are never negative either, and for counts the raw dot product favours long vectors.",
+      "sources": [
+        "slp3-ch5",
+        "openstax-calc3-2-3"
+      ]
+    },
+    {
+      "id": "right-angle-means-zero",
+      "statement": "Two vectors that are not all zeros are at a right angle to each other (orthogonal, perpendicular) exactly when their dot product is 0.",
+      "sources": [
+        "openstax-calc3-2-3",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "shadow-of-one-vector-on-another",
+      "statement": "The scalar projection of v onto u, the signed length of the shadow v casts on the line through u, is (u . v) / |u|. Rearranged, the dot product is that shadow length times the length of u. The shadow is negative when the angle between the vectors is more than a right angle.",
+      "sources": [
+        "openstax-calc3-2-3"
+      ]
+    },
+    {
+      "id": "cosine-similarity",
+      "statement": "Cosine similarity is the dot product divided by both lengths: cos(v, w) = (v . w) / (|v| |w|). It equals the cosine of the angle between the two vectors. Dividing by the lengths removes size, so it measures direction alone. It needs two vectors that are not all zeros, because a length of 0 cannot be divided by.",
+      "sources": [
+        "slp3-ch5",
+        "openstax-calc3-2-3"
+      ]
+    },
+    {
+      "id": "cosine-range",
+      "statement": "Cosine similarity runs from 1 for vectors pointing the same way, through 0 for vectors at a right angle, to -1 for vectors pointing in opposite directions. When every entry is zero or positive, as with counts, it stays between 0 and 1.",
+      "sources": [
+        "slp3-ch5",
+        "openstax-calc3-2-3"
+      ]
+    },
+    {
+      "id": "scaling-keeps-direction",
+      "statement": "Multiplying a vector by a positive number changes its length but not its direction, so its cosine similarity with any other vector does not change. Multiplying by a negative number reverses the direction and flips the sign of the cosine.",
+      "sources": [
+        "openstax-calc3-2-1",
+        "openstax-calc3-2-3"
+      ]
+    },
+    {
+      "id": "unit-vector",
+      "statement": "A unit vector is a vector of length 1. Dividing a vector that is not all zeros by its own length gives the unit vector pointing the same way: u = v / |v|.",
+      "sources": [
+        "openstax-calc3-2-1",
+        "dl-ch2",
+        "slp3-ch5"
+      ]
+    },
+    {
+      "id": "normalising",
+      "statement": "Dividing a vector by its own length, to get the unit vector pointing the same way, is called normalising it (normalizing in American spelling). Dividing a dot product by both lengths, which gives the cosine, is likewise called normalising the dot product for length.",
+      "sources": [
+        "slp3-ch5",
+        "faiss-wiki-metrics"
+      ]
+    },
+    {
+      "id": "unit-vectors-dot-is-cosine",
+      "statement": "For two unit vectors the dot product equals the cosine similarity. So a system can divide every stored vector by its length once, ahead of time, and afterwards find cosine similarity with a plain dot product.",
+      "sources": [
+        "slp3-ch5",
+        "faiss-2024"
+      ]
+    },
+    {
+      "id": "embeddings",
+      "statement": "An embedding is a vector that stands for the meaning of something, such as a word, a sentence or a document, built so that things with similar meanings get vectors that point in similar directions. The cosine is the standard way to compare two embeddings. The entries of learned embeddings can be negative, so their dot products and cosines can be negative too.",
+      "sources": [
+        "slp3-ch5"
+      ]
+    },
+    {
+      "id": "embedding-sizes",
+      "statement": "Embeddings in use commonly have hundreds to a few thousand entries. Examples checked in December 2026: OpenAI's text embedding 3 models return 1536 entries (small) and 3072 (large) by default; Google's Gemini embedding models return 3072 by default, and Google recommends 768, 1536 or 3072; the open weights model Qwen3 Embedding 8B returns up to 4096. Model names and sizes change often; the range of hundreds to a few thousand is the lasting point.",
+      "sources": [
+        "openai-embeddings",
+        "google-embeddings",
+        "qwen3-embedding-8b"
+      ]
+    },
+    {
+      "id": "unit-length-embeddings",
+      "statement": "Some embedding services return every vector already divided by its length, so it has length 1 and a plain dot product of two of them is their cosine. As checked in December 2026, OpenAI states that its embeddings are normalised to length 1, and Google states that its Gemini embeddings at the default 3072 entries are normalised. OpenAI adds that a vector shortened by hand must be divided by its new length again.",
+      "sources": [
+        "openai-embeddings",
+        "google-embeddings"
+      ]
+    },
+    {
+      "id": "euclidean-distance",
+      "statement": "The Euclidean distance between two vectors is the length of their difference, |v - w|: subtract entry by entry, square, add, and take the square root. Drawn as arrows from the origin, it is the straight line distance between the two arrow tips. Worked, computed in Python: from (3, 4) to (6, 8) the difference is (3, 4), so the distance is 5.",
+      "sources": [
+        "openstax-calc3-2-2",
+        "openstax-calc3-2-1",
+        "faiss-2024",
+        "faiss-wiki-metrics"
+      ]
+    },
+    {
+      "id": "vector-search",
+      "statement": "Vector search takes a query vector and a stored collection of vectors and returns the stored vectors nearest the query. The usual measures of nearness are Euclidean distance, cosine similarity and the plain dot product (inner product); approximate search accepts slightly imperfect answers to go faster. Cosine search can be run as dot product search on vectors first divided by their lengths.",
+      "sources": [
+        "faiss-2024"
+      ]
+    },
+    {
+      "id": "search-tools-and-cosine",
+      "statement": "Vector search tools differ in who divides by the lengths. Some work out the cosine themselves: pgvector, the vector extension for Postgres, has a cosine distance operator, <=>, and gives cosine similarity as 1 minus that distance; Pinecone offers euclidean, cosine and dotproduct metrics, with cosine the default for dense vectors. Others expect the dividing done first: Faiss's two main metrics are squared L2 distance (the square of the Euclidean distance, which keeps the same order of nearest neighbours) and inner product, and for cosine asks you to normalise the query and stored vectors beforehand and then search by inner product. pgvector likewise advises inner product for vectors already of length 1. Checked in December 2026, pgvector 0.8.7 and the Pinecone API version 2025-10; the menus change, the split does not.",
+      "sources": [
+        "pgvector",
+        "pinecone-create-index",
+        "faiss-wiki-metrics"
+      ]
+    },
+    {
+      "id": "attention-scores-are-scaled-dot-products",
+      "statement": "In the Transformer's attention, as published in 2017, each query vector is scored against every key vector by a dot product, each score is divided by the square root of d_k, the number of entries in a key, and a softmax turns the scores into weights. The divisor is the same for every key, not the key's length, so the score is not a cosine: doubling a key doubles its score, moving it further from zero. That ranks the key higher only when it points the query's way (a positive score) and lower when it points away (a negative score). The base Transformer uses d_k = 64, so it divides by 8.",
+      "sources": [
+        "vaswani-2017"
+      ]
+    },
+    {
+      "id": "qk-norm",
+      "statement": "Several newer Transformer models rescale each query and each key before the dot product, a step called QK norm (normalisation in a looser sense than dividing by the length: the result is not a vector of length 1), added for stable training; the Qwen3 and Gemma 3 technical reports, both from 2025, describe it. In Qwen3's published code each query and key is divided by its root mean square (its length divided by the square root of its number of entries) and then each entry is multiplied by its own learned weight, so doubling a key's raw entries leaves its score all but unchanged, and the score is not a cosine either. That doubling claim is checked in Qwen3's code only. The doubling of the 2017 design is therefore not claimed for these models.",
+      "sources": [
+        "qwen3-report",
+        "gemma3-report",
+        "qwen3-code"
+      ]
+    },
+    {
+      "id": "worked-lengths",
+      "statement": "Worked lengths, computed in Python: (3, 4) has length the square root of 9 + 16 = 25, which is 5; (6, 8) has length the square root of 36 + 64 = 100, which is 10; (2, 3, 6) has length the square root of 4 + 9 + 36 = 49, which is 7, the same as applying Pythagoras twice (the square root of 13 for the first two entries, then the square root of 13 + 36). The four line margherita card (3, 4, 1, 0) has length the square root of 9 + 16 + 1 + 0 = 26, about 5.10, a little over 5; (6, 8, 2, 0) has the square root of 104, about 10.20; (3, 4, 0, 4) has the square root of 41, about 6.40; (10, 6, 0, 12) has the square root of 280, about 16.73.",
+      "sources": [
+        "openstax-calc3-2-1",
+        "slp3-ch5"
+      ]
+    },
+    {
+      "id": "worked-dot-products",
+      "statement": "Worked dot products, computed in Python: (3, 4) . (6, 8) = 18 + 32 = 50 and 50 / (5 times 10) = 1, the same direction at twice the length; (3, 4) . (4, 3) = 24 and the cosine is 24 / 25 = 0.96; (4, 0) . (0, 3) = 0, a right angle; (3, 4) . (4, -3) = 12 - 12 = 0, a right angle; (3, 4) . (-3, -4) = -25 and the cosine is -1, opposite directions.",
+      "sources": [
+        "openstax-calc3-2-3",
+        "slp3-ch5"
+      ]
+    },
+    {
+      "id": "worked-shadow",
+      "statement": "Worked shadow, computed in Python: the shadow of (3, 4) on the line through (4, 0) has length (3, 4) . (4, 0) / 4 = 12 / 4 = 3, and 3 times the length 4 gives back the dot product 12. The cosine is 12 / (5 times 4) = 0.6.",
+      "sources": [
+        "openstax-calc3-2-3"
+      ]
+    },
+    {
+      "id": "worked-unit-vectors",
+      "statement": "Worked unit vectors, computed in Python: (3, 4) / 5 = (0.6, 0.8), and (6, 8) / 10 = (0.6, 0.8), the same unit vector, since the two point the same way. With (4, 3) / 5 = (0.8, 0.6), the dot product of the unit vectors is 0.48 + 0.48 = 0.96, the cosine found before.",
+      "sources": [
+        "openstax-calc3-2-1",
+        "slp3-ch5"
+      ]
+    },
+    {
+      "id": "worked-dot-against-cosine",
+      "statement": "Worked comparison, computed in Python, with entries counting tomato, mozzarella, basil and mushroom: against (3, 4, 1, 0), the vector (6, 8, 2, 0) has dot product 52 and cosine 1; (3, 4, 0, 4) has dot product 25 and cosine about 0.766; (10, 6, 0, 12) has dot product 54 and cosine about 0.633. Ranked by dot product, (10, 6, 0, 12) comes first; ranked by cosine, (6, 8, 2, 0) comes first and (10, 6, 0, 12) last. The working: 26 times 104 is 2,704, whose square root is 52, so the cosine is 52 over 52 = 1; 26 times 41 is 1,066, whose square root is about 32.65, so 25 over 32.65 is about 0.766; 26 times 280 is 7,280, whose square root is about 85.32, so 54 over 85.32 is about 0.633.",
+      "sources": [
+        "slp3-ch5",
+        "openstax-calc3-2-3"
+      ]
+    },
+    {
+      "id": "worked-attention-score",
+      "statement": "Worked attention score, computed in Python, with d_k = 4: the query (1, 2, 0, 1) and the key (2, 1, 1, 0) have dot product 4, and 4 / the square root of 4 = 2. Doubling the key to (4, 2, 2, 0) doubles the score to 4, while the cosine stays 2/3, about 0.667. Against the key (-2, -1, 0, 0), which points away from the query, the dot product is -4 and the score -4 / 2 = -2; doubling that key to (-4, -2, 0, 0) gives a dot product of -8 and a score of -4, further from zero and lower, while the cosine stays about -0.73.",
+      "sources": [
+        "vaswani-2017",
+        "slp3-ch5"
+      ]
+    }
+  ]
+}

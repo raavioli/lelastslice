@@ -1,0 +1,152 @@
+{
+  "questions": [
+    {
+      "id": "final-vectors-hypotenuse-7-24",
+      "kind": "number",
+      "prompt": "The vector (7, 24) is drawn as an arrow from the origin. It is the longest side of a triangle with a right angle whose short sides are 7 and 24. How long is the arrow?",
+      "answer": 25,
+      "tolerance": 0,
+      "episode": "vectors",
+      "fact": "pythagoras"
+    },
+    {
+      "id": "final-vectors-length-three-entries",
+      "kind": "number",
+      "prompt": "What is the length of the vector (2, 6, 9)?",
+      "answer": 11,
+      "tolerance": 0,
+      "episode": "vectors",
+      "fact": "length"
+    },
+    {
+      "id": "final-vectors-dot-with-a-negative",
+      "kind": "number",
+      "prompt": "What is the dot product of (3, -1, 2) and (1, 4, 5)?",
+      "answer": 9,
+      "tolerance": 0,
+      "episode": "vectors",
+      "fact": "dot-product"
+    },
+    {
+      "id": "final-vectors-cosine-2-1",
+      "kind": "number",
+      "prompt": "What is the cosine similarity of (2, 1) and (1, 3)? Give it to two decimal places.",
+      "answer": 0.71,
+      "tolerance": 0.01,
+      "episode": "vectors",
+      "fact": "cosine-similarity"
+    },
+    {
+      "id": "final-vectors-right-angle-pair",
+      "kind": "multiple-choice",
+      "prompt": "Which vector is at a right angle to (1, 2, 3)?",
+      "choices": [
+        "(3, 0, -1)",
+        "(3, 2, 1)",
+        "(-1, -2, -3)",
+        "(2, 4, 6)"
+      ],
+      "answer": 0,
+      "episode": "vectors",
+      "fact": "right-angle-means-zero"
+    },
+    {
+      "id": "final-vectors-order-by-dot",
+      "kind": "order",
+      "prompt": "A pizza lists tomato, mozzarella and basil as (3, 1, 2). Put these other pizzas in order of their raw dot product with it, largest first.",
+      "answer": [
+        "(4, 20, 0)",
+        "(6, 2, 4)",
+        "(3, 1, 0)"
+      ],
+      "episode": "vectors",
+      "fact": "dot-product"
+    },
+    {
+      "id": "final-vectors-first-by-cosine",
+      "kind": "multiple-choice",
+      "prompt": "Against a pizza listed as (3, 1, 2), which of the pizzas (4, 20, 0), (6, 2, 4) and (3, 1, 0) comes first by cosine similarity, and why?",
+      "choices": [
+        "(6, 2, 4), because it is (3, 1, 2) doubled and points exactly the same way",
+        "(4, 20, 0), because it has the largest dot product",
+        "(3, 1, 0), because it is the shortest",
+        "All three tie, because the cosine ignores the entries"
+      ],
+      "answer": 0,
+      "episode": "vectors",
+      "fact": "dot-product-favours-long-vectors"
+    },
+    {
+      "id": "final-vectors-spot-cosine-code",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook writes cosine similarity for two recipe vectors v and w, with math imported. Which line goes wrong?",
+      "lines": [
+        "dot = sum(a * b for a, b in zip(v, w))",
+        "len_v = math.sqrt(sum(a * a for a in v))",
+        "len_w = sum(w)",
+        "cos = dot / (len_v * len_w)"
+      ],
+      "answer": 2,
+      "episode": "vectors",
+      "fact": "length"
+    },
+    {
+      "id": "final-vectors-unit-first-entry",
+      "kind": "number",
+      "prompt": "Divide (8, 15) by its length to get a unit vector. What is its first entry, to two decimal places?",
+      "answer": 0.47,
+      "tolerance": 0.01,
+      "episode": "vectors",
+      "fact": "unit-vector"
+    },
+    {
+      "id": "final-vectors-predict-scaled-key",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import math\n\ndef dot(v, w):\n    return sum(a * b for a, b in zip(v, w))\n\ndef cosine(v, w):\n    return dot(v, w) / math.sqrt(dot(v, v) * dot(w, w))\n\nq = [1, 2]\nk = [3, 4]\nbig = [30, 40]\nprint(dot(q, k), dot(q, big))\nprint(round(cosine(q, k), 3), round(cosine(q, big), 3))\n"
+      },
+      "answer": "11 110\n0.984 0.984",
+      "episode": "vectors",
+      "fact": "scaling-keeps-direction"
+    },
+    {
+      "id": "final-vectors-unit-embeddings",
+      "kind": "multiple-choice",
+      "prompt": "Suppose an embedding model returns every vector with length 1. For two of its embeddings, which statement is true?",
+      "choices": [
+        "Their dot product equals their cosine similarity",
+        "Their dot product is always 1",
+        "Their cosine similarity is always 1",
+        "Their dot product is always 0"
+      ],
+      "answer": 0,
+      "episode": "vectors",
+      "fact": "unit-vectors-dot-is-cosine"
+    },
+    {
+      "id": "final-vectors-spot-zero-is-opposite",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook compares (3, 1) with (-1, 3). Which line goes wrong?",
+      "lines": [
+        "(3, 1) . (-1, 3) = -3 + 3 = 0.",
+        "Neither vector is all zeros, so the cosine is 0 divided by the two lengths, which is 0.",
+        "A cosine of 0 means the two vectors point in opposite directions.",
+        "Doubling (3, 1) to (6, 2) leaves its cosine with (-1, 3) at 0."
+      ],
+      "answer": 2,
+      "episode": "vectors",
+      "fact": "cosine-range"
+    },
+    {
+      "id": "final-vectors-attention-score",
+      "kind": "number",
+      "prompt": "The base 2017 Transformer scores a query against a key as their dot product divided by the square root of d_k, with d_k = 64. A query and a key have dot product 40. What is the score?",
+      "answer": 5,
+      "tolerance": 0,
+      "episode": "vectors",
+      "fact": "attention-scores-are-scaled-dot-products"
+    }
+  ]
+}

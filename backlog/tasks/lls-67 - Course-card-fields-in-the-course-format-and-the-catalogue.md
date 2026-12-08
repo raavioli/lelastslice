@@ -1,11 +1,11 @@
 ---
 id: LLS-67
 title: Course card fields in the course format and the catalogue
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-07T09:38:39Z'
-updated_date: '2026-12-08T09:26:49Z'
+updated_date: '2026-12-08T15:38:50Z'
 labels:
   - packages
   - server
@@ -41,3 +41,9 @@ M1 piece 3a (docs/m1-plan.md). course.json is closed and holds no code, summary 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #129 (57dca3f) on 2026-12-08: optional code, summary and kitchenPicture {file, alt} in course.json; /api/catalogue serves them; picture route; migration 000012. Opus and Grok 2 rounds plus a pass; ci-local 46 of 46; demo on 60300. No real course carries the fields yet (content work). LLS-68 is next.
+<!-- SECTION:FINAL_SUMMARY:END -->

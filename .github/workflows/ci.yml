@@ -99,7 +99,7 @@ jobs:
   board:
     runs-on: [self-hosted, linux, arm64]
     steps:
-      # The whole history, so board-scope.sh can find the merge base with origin/main.
+      # The whole history, so board-scope.sh and campus-guard.mjs can read origin/main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
@@ -113,6 +113,19 @@ jobs:
       # A board/ branch may change only backlog/ (doc-1 rule 3, LLS-7).
       - run: bash .github/scripts/board-scope.test.sh
       - run: bash .github/scripts/board-scope.sh
+      # A content/ branch may add only its own course to courses/campus.json
+      # (decision 26, LLS-63). GITHUB_REF_NAME is the short branch or tag
+      # name that triggered the run (the branch name for a workflow_dispatch
+      # run). On a pull_request run only, GITHUB_REF_NAME is
+      # <pr_number>/merge. GITHUB_HEAD_REF is set only on pull_request and
+      # pull_request_target, and is the source branch. The step prefers
+      # GITHUB_HEAD_REF when it is set and falls back to GITHUB_REF_NAME,
+      # so a value such as 12/merge is never the branch name. The base is
+      # origin/main unless GITHUB_BASE_REF is set. A local run reads the
+      # working tree of the current branch against the merge base with
+      # origin/main.
+      - run: bash .github/scripts/campus-guard.test.sh
+      - run: 'base=${CAMPUS_GUARD_BASE:-${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}}; base=${base:-origin/main}; head=${CAMPUS_GUARD_HEAD:-${GITHUB_SHA:-WORKTREE}}; branch=${CAMPUS_GUARD_BRANCH:-${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}}}; node .github/scripts/campus-guard.mjs "$base" "$head" "$branch"'
 
   # The repo's own tooling: the git hooks that guard main, the Markdown
   # commit gate, the local CI runner, the main checkout fast forward, the agent runner, the compose file's loopback only port

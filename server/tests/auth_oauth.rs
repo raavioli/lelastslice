@@ -1270,3 +1270,112 @@ async fn a_callback_completes_from_stale_metadata_while_discovery_fails() {
     assert_eq!(r.location(), "/registrar");
     assert_eq!(c.get("/api/me").await.json()["email"], "grace@example.com");
 }
+
+// The pilot invite list gates every way in: the OAuth callback and the Apple
+// finish refuse an address that is not on it, new or existing.
+
+async fn setup_invited(list: &str) -> (Harness, Idp) {
+    let idp = start_idp().await;
+    let mut c = config_for(&idp);
+    c.invite_list = Some(lelastslice_server::auth::InviteList::parse(list).unwrap());
+    let h = Harness::with_config(c).await;
+    (h, idp)
+}
+
+#[tokio::test]
+async fn google_signs_a_listed_address_in_when_the_list_is_on() {
+    let (h, idp) = setup_invited("grace@example.com").await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-1", "Grace@Example.com"));
+    let r = google_callback(&mut c, &code, &req["state"]).await;
+    assert_eq!(r.location(), "/registrar");
+    assert_eq!(c.get("/api/me").await.json()["email"], "grace@example.com");
+}
+
+#[tokio::test]
+async fn google_creates_no_user_and_no_session_for_an_unlisted_address() {
+    let (h, idp) = setup_invited("grace@example.com").await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-2", "mallory@example.com"));
+    refused(&google_callback(&mut c, &code, &req["state"]).await);
+    assert!(c.cookie("lls_session").is_none());
+    assert_eq!(app_user::Entity::find().count(&h.db.conn).await.unwrap(), 0);
+    assert_eq!(
+        auth_identity::Entity::find()
+            .count(&h.db.conn)
+            .await
+            .unwrap(),
+        0
+    );
+    assert_eq!(sessions(&h).await, 0);
+}
+
+#[tokio::test]
+async fn google_refuses_an_existing_user_whose_address_is_no_longer_listed() {
+    let (h, idp) = setup_invited("grace@example.com").await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-3", "grace@example.com"));
+    assert_eq!(
+        google_callback(&mut c, &code, &req["state"])
+            .await
+            .location(),
+        "/registrar"
+    );
+    // The address leaves the list: the same subject is now refused.
+    app_user::Entity::update_many()
+        .col_expr(app_user::Column::Email, Expr::value("removed@example.com"))
+        .exec(&h.db.conn)
+        .await
+        .unwrap();
+    let mut d = h.client();
+    let req = begin(&mut d, &idp, "google").await;
+    let code = approve(&idp, &req, person("g-3", "grace@example.com"));
+    refused(&google_callback(&mut d, &code, &req["state"]).await);
+    assert!(d.cookie("lls_session").is_none());
+    // Only the first sign in's session exists.
+    assert_eq!(sessions(&h).await, 1);
+}
+
+#[tokio::test]
+async fn apple_refuses_an_unlisted_address_at_the_callback() {
+    let (h, idp) = setup_invited("grace@example.com").await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "mallory@example.com"));
+    refused(&apple_callback(&mut c, &code, &req["state"]).await);
+    assert_eq!(app_user::Entity::find().count(&h.db.conn).await.unwrap(), 0);
+    assert_eq!(finish_challenges(&h).await, 0);
+    assert_eq!(sessions(&h).await, 0);
+}
+
+#[tokio::test]
+async fn apple_finish_refuses_a_user_removed_from_the_list_during_the_hop() {
+    let (h, idp) = setup_invited("grace@example.com").await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "grace@example.com"));
+    let r = apple_callback(&mut c, &code, &req["state"]).await;
+    assert_eq!(r.location(), FINISH);
+    app_user::Entity::update_many()
+        .col_expr(app_user::Column::Email, Expr::value("removed@example.com"))
+        .exec(&h.db.conn)
+        .await
+        .unwrap();
+    refused(&c.get(FINISH).await);
+    assert!(c.cookie("lls_session").is_none());
+    assert_eq!(sessions(&h).await, 0);
+}
+
+#[tokio::test]
+async fn apple_signs_a_listed_address_in_when_the_list_is_on() {
+    let (h, idp) = setup_invited("grace@example.com").await;
+    let mut c = h.client();
+    let req = begin(&mut c, &idp, "apple").await;
+    let code = approve(&idp, &req, person("001234.abcd", "grace@example.com"));
+    let r = apple_sign_in(&mut c, &code, &req["state"]).await;
+    assert_eq!(r.location(), "/registrar");
+    assert_eq!(c.get("/api/me").await.json()["email"], "grace@example.com");
+}

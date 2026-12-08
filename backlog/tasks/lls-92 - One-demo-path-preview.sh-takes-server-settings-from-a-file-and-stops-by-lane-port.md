@@ -3,9 +3,11 @@ id: LLS-92
 title: >-
   One demo path: preview.sh takes server settings from a file and stops by lane
   port
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-08T11:40:46Z'
+updated_date: '2026-12-08T15:40:55Z'
 labels:
   - deploy
 dependencies:

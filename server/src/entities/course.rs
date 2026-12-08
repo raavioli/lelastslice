@@ -18,6 +18,14 @@ pub struct Model {
     pub format_version: i32,
     /// Position in its school's course list in campus.json, from 0.
     pub position: i32,
+    /// The course code on the course card, such as `MATH 101`; none when `course.json` has no `code`.
+    pub code: Option<String>,
+    /// The course card's summary; none when `course.json` has no `summary`.
+    pub summary: Option<String>,
+    /// File name of the course card's picture in the course's `figures/` folder; none when `course.json` has no `kitchenPicture`.
+    pub kitchen_picture: Option<String>,
+    /// Alt text of the course card's picture; none exactly when `kitchen_picture` is none.
+    pub kitchen_picture_alt: Option<String>,
     /// The school that holds the course.
     #[sea_orm(belongs_to, from = "school_slug", to = "slug")]
     pub school: HasOne<super::school::Entity>,

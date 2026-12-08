@@ -63,6 +63,61 @@ fn trusted_proxies_are_listed_and_the_old_blanket_switch_is_refused() {
 }
 
 #[test]
+fn the_invite_list_is_off_unless_configured() {
+    let c = AuthConfig::from_lookup(env(&[ORIGIN])).unwrap();
+    assert!(c.invite_list.is_none());
+    assert!(c.invite_count().is_none());
+    // A blank value is unset, like every other variable here.
+    let c = AuthConfig::from_lookup(env(&[ORIGIN, ("INVITE_EMAILS", "  ")])).unwrap();
+    assert!(c.invite_list.is_none());
+}
+
+#[test]
+fn the_invite_list_is_comma_separated_trimmed_and_lower_cased() {
+    let c = AuthConfig::from_lookup(env(&[
+        ORIGIN,
+        (
+            "INVITE_EMAILS",
+            " Ada@Example.com ,grace@example.com,,ada@example.com ",
+        ),
+    ]))
+    .unwrap();
+    // The repeated address counts once.
+    assert_eq!(c.invite_count(), Some(2));
+    let list = c.invite_list.unwrap();
+    assert!(list.contains("ada@example.com"));
+    assert!(list.contains("grace@example.com"));
+    assert!(!list.contains("nobody@example.com"));
+}
+
+#[test]
+fn a_malformed_invite_list_is_refused_naming_the_entry_but_not_its_text() {
+    for (bad, entry, text) in [
+        ("ada@example.com, zzleak", Some(2), "zzleak"),
+        ("ada@example.com;grace@example.com", Some(1), "grace"),
+        ("a@example.com,,b@example.com,yyleak", Some(4), "yyleak"),
+        (",", None, ""),
+        (" , ,", None, ""),
+    ] {
+        let e = AuthConfig::from_lookup(env(&[ORIGIN, ("INVITE_EMAILS", bad)])).unwrap_err();
+        assert!(e.0.starts_with("INVITE_EMAILS"), "{bad:?}: {e:?}");
+        if let Some(n) = entry {
+            assert!(e.0.contains(&format!("entry {n} ")), "{bad:?}: {e:?}");
+            assert!(!e.0.contains(text), "the value leaked: {e:?}");
+        } else {
+            assert!(e.0.contains("no email address"), "{bad:?}: {e:?}");
+        }
+    }
+}
+
+#[test]
+fn the_invite_list_debug_output_has_a_count_and_no_addresses() {
+    let c = AuthConfig::from_lookup(env(&[ORIGIN, ("INVITE_EMAILS", "ada@example.com")])).unwrap();
+    let list = c.invite_list.unwrap();
+    assert_eq!(format!("{list:?}"), "InviteList { entries: 1 }");
+}
+
+#[test]
 fn google_is_on_only_with_both_credentials() {
     let c = AuthConfig::from_lookup(env(&[ORIGIN])).unwrap();
     assert!(c.google.is_none() && c.apple.is_none());
