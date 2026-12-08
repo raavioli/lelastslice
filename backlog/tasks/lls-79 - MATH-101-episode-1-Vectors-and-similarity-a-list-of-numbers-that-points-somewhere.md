@@ -3,9 +3,10 @@ id: LLS-79
 title: >-
   MATH 101 episode 1: Vectors and similarity, a list of numbers that points
   somewhere
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-07T09:55:29Z'
+updated_date: '2026-12-08T15:32:28Z'
 labels:
   - content
 dependencies: []
@@ -42,3 +43,9 @@ decision-36 (founder 2026-12-07): MATH 101 opens with Vectors. Design: courses/a
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Landed 2026-12-08 by PR #126 (merge d567713): lecture, handout cut to a recall sheet on founder feedback, 17 flashcards, test, 21 figures. Founder approved the text 2026-12-08. The video is LLS-88.
+<!-- SECTION:NOTES:END -->

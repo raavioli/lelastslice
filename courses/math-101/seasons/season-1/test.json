@@ -1,0 +1,221 @@
+{
+  "questions": [
+    {
+      "id": "vectors-hypotenuse-5-12",
+      "kind": "number",
+      "prompt": "A recipe has 5 scoops of tomato and 12 of mozzarella, the vector (5, 12). Its arrow is the longest side of a triangle with a right angle whose two short sides are 5 and 12. How long is the arrow?",
+      "answer": 13,
+      "tolerance": 0,
+      "episode": "vectors",
+      "fact": "pythagoras"
+    },
+    {
+      "id": "vectors-length-is-not-the-total",
+      "kind": "multiple-choice",
+      "prompt": "The vector (8, 6) holds 14 scoops in all. What is its length?",
+      "choices": [
+        "14",
+        "10",
+        "100",
+        "48"
+      ],
+      "answer": 1,
+      "episode": "vectors",
+      "fact": "length"
+    },
+    {
+      "id": "vectors-length-three-entries",
+      "kind": "number",
+      "prompt": "A recipe lists tomato, mozzarella and basil as (1, 4, 8). What is the length of this vector?",
+      "answer": 9,
+      "tolerance": 0,
+      "episode": "vectors",
+      "fact": "length"
+    },
+    {
+      "id": "vectors-order-by-length",
+      "kind": "order",
+      "prompt": "Put these vectors in order of length, shortest first.",
+      "answer": [
+        "(3, 3, 3)",
+        "(2, 6)",
+        "(7, 0)",
+        "(5, 5)"
+      ],
+      "episode": "vectors",
+      "fact": "length"
+    },
+    {
+      "id": "vectors-dot-three-entries",
+      "kind": "number",
+      "prompt": "Two recipes list tomato, mozzarella and basil as (2, 5, 1) and (4, 1, 3). What is their dot product?",
+      "answer": 16,
+      "tolerance": 0,
+      "episode": "vectors",
+      "fact": "dot-product"
+    },
+    {
+      "id": "vectors-cosine-1-3",
+      "kind": "number",
+      "prompt": "What is the cosine similarity of (1, 3) and (3, 1)? Give it to two decimal places.",
+      "answer": 0.6,
+      "tolerance": 0.01,
+      "episode": "vectors",
+      "fact": "cosine-similarity"
+    },
+    {
+      "id": "vectors-cosine-after-scaling",
+      "kind": "number",
+      "prompt": "The cosine similarity of (1, 3) and (3, 1) is 0.6. Without working out any lengths, what is the cosine similarity of (1, 3) and (-6, -2)?",
+      "answer": -0.6,
+      "tolerance": 0.01,
+      "episode": "vectors",
+      "fact": "scaling-keeps-direction"
+    },
+    {
+      "id": "vectors-which-is-at-right-angle",
+      "kind": "multiple-choice",
+      "prompt": "Which vector is at a right angle to (2, 3)?",
+      "choices": [
+        "(3, 2)",
+        "(3, -2)",
+        "(-2, -3)",
+        "(4, 6)"
+      ],
+      "answer": 1,
+      "episode": "vectors",
+      "fact": "right-angle-means-zero"
+    },
+    {
+      "id": "vectors-shadow-on-3-4",
+      "kind": "number",
+      "prompt": "A beam is dropped square onto the line through (3, 4), meeting that line at a right angle. How long is the shadow that (2, 4) casts on that line?",
+      "answer": 4.4,
+      "tolerance": 0.01,
+      "episode": "vectors",
+      "fact": "shadow-of-one-vector-on-another"
+    },
+    {
+      "id": "vectors-order-by-cosine",
+      "kind": "order",
+      "prompt": "A pizza lists tomato, mozzarella and basil as (2, 3, 1). Put these other pizzas in order of cosine similarity with it, most similar first.",
+      "answer": [
+        "(4, 6, 2)",
+        "(2, 3, 0)",
+        "(12, 4, 0)"
+      ],
+      "episode": "vectors",
+      "fact": "cosine-similarity"
+    },
+    {
+      "id": "vectors-why-dot-and-cosine-disagree",
+      "kind": "multiple-choice",
+      "prompt": "Against a pizza listed as (2, 3, 1), the pizza (12, 4, 0) has a larger dot product than (4, 6, 2), yet the lower cosine similarity. Why do the two scores disagree?",
+      "choices": [
+        "(12, 4, 0) is the longer vector, and the dot product grows with length while the cosine divides length out",
+        "The cosine ignores the first entry, so the extra tomato in (12, 4, 0) does not count",
+        "The dot product only compares the first two entries, so the basil is left out",
+        "A vector with a 0 in it always gets a lower cosine"
+      ],
+      "answer": 0,
+      "episode": "vectors",
+      "fact": "dot-product-favours-long-vectors"
+    },
+    {
+      "id": "vectors-spot-dot-as-similarity",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook compares two pizzas with a third pizza, (1, 2). Which line goes wrong?",
+      "lines": [
+        "The two pizzas are (3, 6) and (10, 4).",
+        "(1, 2) . (3, 6) = 3 + 12 = 15, and (1, 2) . (10, 4) = 10 + 8 = 18.",
+        "18 is larger than 15, so (10, 4) is the recipe closer to (1, 2).",
+        "The lengths of (3, 6) and (10, 4) are about 6.71 and 10.77."
+      ],
+      "answer": 2,
+      "episode": "vectors",
+      "fact": "dot-product-favours-long-vectors"
+    },
+    {
+      "id": "vectors-unit-of-20-15",
+      "kind": "multiple-choice",
+      "prompt": "Which is the unit vector that points the same way as (20, 15)?",
+      "choices": [
+        "(0.8, 0.6)",
+        "(4, 3)",
+        "(0.57, 0.43)",
+        "(0.032, 0.024)"
+      ],
+      "answer": 0,
+      "episode": "vectors",
+      "fact": "unit-vector"
+    },
+    {
+      "id": "vectors-spot-unit-changes-cosine",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook turns (9, 12) into a unit vector. Which line goes wrong?",
+      "lines": [
+        "The length of (9, 12) is the square root of 81 + 144 = 225, which is 15.",
+        "Dividing each entry by 15 gives the unit vector (0.6, 0.8).",
+        "The new vector has length 1, since 0.36 + 0.64 = 1.",
+        "Dividing by the length turned the arrow, so its cosine with every other vector changed."
+      ],
+      "answer": 3,
+      "episode": "vectors",
+      "fact": "scaling-keeps-direction"
+    },
+    {
+      "id": "vectors-predict-unit-dot",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import math\n\ndef unit(v):\n    n = math.sqrt(sum(a * a for a in v))\n    return [a / n for a in v]\n\np = unit([0, 5])\nq = unit([3, 4])\nprint(round(sum(a * b for a, b in zip(p, q)), 2))\n"
+      },
+      "answer": "0.8",
+      "episode": "vectors",
+      "fact": "unit-vectors-dot-is-cosine"
+    },
+    {
+      "id": "vectors-why-divide-ahead",
+      "kind": "multiple-choice",
+      "prompt": "A team builds a search over stored embeddings and ranks them by cosine similarity with a query. They choose to divide every stored vector by its length once, ahead of time, and to divide each query by its length too. What does that buy them?",
+      "choices": [
+        "Each comparison can be a plain dot product, which for unit vectors equals the cosine",
+        "It changes which stored vector has the highest cosine with the query",
+        "It makes every entry of every vector positive",
+        "It makes every dot product come out as 1"
+      ],
+      "answer": 0,
+      "episode": "vectors",
+      "fact": "unit-vectors-dot-is-cosine"
+    },
+    {
+      "id": "vectors-cosine-of-opposites",
+      "kind": "multiple-choice",
+      "prompt": "Learned embeddings can have negative entries. What is the cosine similarity of (2, -1) and (-4, 2), and what does it say?",
+      "choices": [
+        "-1: they point in opposite directions",
+        "0: they are at a right angle",
+        "1: they point the same way",
+        "-10: the dot product, since cosine is the dot product"
+      ],
+      "answer": 0,
+      "episode": "vectors",
+      "fact": "cosine-range"
+    },
+    {
+      "id": "vectors-attention-doubled-key",
+      "kind": "multiple-choice",
+      "prompt": "The 2017 Transformer scores a query q against a key k as q . k divided by the square root of d_k, the number of entries in a key, with d_k = 64 in the base model. In that formula, what happens to the score when every entry of k is doubled?",
+      "choices": [
+        "It doubles",
+        "It stays the same, as a cosine would",
+        "It halves",
+        "It is multiplied by 8"
+      ],
+      "answer": 0,
+      "episode": "vectors",
+      "fact": "attention-scores-are-scaled-dot-products"
+    }
+  ]
+}

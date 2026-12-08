@@ -134,6 +134,17 @@ async fn real_catalogue_is_served_exactly() {
                      "lesson": "Floating point and quantization"}
                 ]}
             ]
+        }, {
+            "slug": "math-101",
+            "title": "MATH 101: Maths for AI, the essentials",
+            "prerequisites": [],
+            "seasons": [
+                {"slug": "season-1", "title": "Lists and charts", "episodes": [
+                    {"slug": "vectors",
+                     "title": "Love the Margherita? Try the Loaded",
+                     "lesson": "Vectors: lists of numbers, and similarity as direction"}
+                ]}
+            ]
         }]
     }]});
     assert_eq!(catalogue(&pool).await, expected);

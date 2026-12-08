@@ -3,7 +3,8 @@
 # affect. Groups: server (cargo, the preview test), web (the pnpm steps and
 # the course validation), e2e (Playwright), board (board-check), tooling (the
 # hook, guard and runner tests), rules (the lint of the lines tagged "// rule:",
-# which reads apps, packages and server, LLS-45) and md (the Markdown lint).
+# which reads apps, packages and server, LLS-45), campus (the campus guard,
+# LLS-63) and md (the Markdown lint).
 #
 #   ci-scope.sh classify   reads changed paths, one per line, on stdin
 #   ci-scope.sh            finds the changed files of the repo it is run in:
@@ -16,7 +17,7 @@
 # unknown means everything. Test: ci-scope.test.sh.
 set -uo pipefail
 
-ALL_GROUPS=(server web e2e board tooling rules md)
+ALL_GROUPS=(server web e2e board tooling rules campus md)
 
 # The groups one path touches, space separated; "all" for a path that runs
 # everything (the workflow, the runner and this map, or an unlisted path).
@@ -29,6 +30,8 @@ groups_of() {
     docs/*) echo md ;;
     .claude/* | .githooks/* | .gitignore | .markdownlint.jsonc) echo tooling md ;;
     .github/scripts/only-check*) echo web tooling md ;;
+    # campus-guard.mjs checks courses/campus.json; the rule line lint still runs
+    .github/scripts/campus-guard*) echo board tooling rules campus md ;;
     # rule-control.mjs, the rule line lint itself, lives here
     .github/scripts/*) echo board tooling rules md ;;
     # the course format suite checks every SVG of the kit
@@ -39,6 +42,8 @@ groups_of() {
     server/*) echo server rules md ;; # // rule: rule-lint-runs-on-server-change
     Cargo.toml | Cargo.lock | concepts/*) echo server md ;;
     deploy/*) echo server tooling md ;;
+    # the campus guard reads courses/campus.json (LLS-63); other course files do not
+    courses/campus.json) echo server web e2e campus md ;;
     courses/*) echo server web e2e md ;;
     apps/web/* | packages/*) echo web e2e rules md ;; # // rule: rule-lint-runs-on-web-change
     package.json | pnpm-lock.yaml | pnpm-workspace.yaml) echo web e2e md ;;
