@@ -184,6 +184,64 @@ plan (measured 2026-11-10, HTTP 403). So the board check on a board push
 holds only because the armed `pre-push` hook runs it, and a code pull request
 is green only because Claude runs `ci-local` before merging.
 
+## A content pull request and campus.json
+
+A content branch, one whose name starts with `content/`, may change
+`courses/campus.json` only by adding its own new course slug to the
+`courses` list of a school that already exists (decision 26). The name is
+the short branch name. `content-foo`, `Content/x` and
+`refs/heads/content/x` do not start with `content/`, so they are not
+content branches. The guard does not strip a `refs/heads/` prefix.
+
+`GITHUB_REF_NAME` is the short branch or tag name that triggered the run
+(the branch name for a `workflow_dispatch` run). On a `pull_request` run
+only, `GITHUB_REF_NAME` is `<pr_number>/merge`. `GITHUB_HEAD_REF` is set
+only on `pull_request` and `pull_request_target` events, and is the pull
+request source branch. The ci.yml step and the `ci-local` step prefer
+`GITHUB_HEAD_REF` when it is set and fall back to `GITHUB_REF_NAME`, so a
+value such as `12/merge` is never used as the branch name.
+
+Its own course is a `courses/<slug>/course.json` directly in that folder
+(not a file under a further subfolder) that the change adds. The file is
+absent at the merge base, and it is also absent at the tip of the base
+ref, so a file another lane already added on the base is not its own even
+when this branch adds an identical copy. The slug is listed once in the
+whole file. Listing it twice in one school, or once in each of two
+schools, is refused.
+
+The base `courses/campus.json` is the file at the merge base of the base
+ref and the head, the same merge base `board-scope.sh` uses, not the tip
+of the base ref. A course another lane added on the base after this
+branch was cut stays on the base and is not charged to this branch. For
+every school, the courses list on the head with this branch's own added
+slugs removed must equal that merge base list, and the rest of the file
+must be deeply equal. A new or removed school, a changed school slug,
+title, slot or other school field, a reordered schools list, a removed
+or reordered course, a `formatVersion` change, any other top level field,
+a file that is not JSON, a deleted campus file, a head with no merge
+base, and a slug this branch does not own are refused. When
+`git rev-parse --is-shallow-repository` prints true, that no merge base
+message also says `(shallow clone; fetch full history)`. The exit stays 2.
+
+`.github/scripts/campus-guard.mjs` enforces this in the board job of
+`.github/workflows/ci.yml`. CI starts when a person starts it
+(`workflow_dispatch`), and then `GITHUB_REF_NAME` is that branch. On a
+`pull_request` run only, `GITHUB_REF_NAME` is `<pr_number>/merge`. The
+step uses `GITHUB_HEAD_REF` when that variable is set. The base is
+`origin/$GITHUB_BASE_REF` when `GITHUB_BASE_REF` is set, and otherwise
+`origin/main`. A local `ci-local` run checks the working tree of the
+current branch against the merge base with `origin/main`, and an
+untracked `courses/<slug>/course.json` counts as added. A course file
+that git ignores does not. A branch that does not start with `content/`
+is not checked: the guard prints that it skipped that branch, and a
+platform pull request may change `courses/campus.json` freely. That
+decision is made before the guard looks for a repository, so a run
+outside a repository on such a branch is skipped the same way. A
+`content/` branch run outside a repository is an error. When the branch
+is checked, the guard changes to the repository root, the output of
+`git rev-parse --show-toplevel`, so a run from a subfolder reads the
+same paths.
+
 ## What was left out of the isogridz design
 
 The vault gate and its ledger, the vault entry per ticket, the Kubernetes
