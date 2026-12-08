@@ -22,6 +22,9 @@ export type Course = {
   title: string
   school: string
   prerequisites: string[]
+  code?: string
+  summary?: string
+  kitchenPicture?: { file: string; alt: string }
   seasons: Season[]
 }
 

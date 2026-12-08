@@ -45,7 +45,7 @@ Each schema lives in `schemas/` under the same name as the file it checks;
 | File | Purpose |
 | --- | --- |
 | `campus.json` | Every school: slug, title, its `slot` on the campus lattice, and its course slugs in the order the school shows them. Carries `formatVersion`. |
-| `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), seasons in order, and each season's episodes in order. Each episode has its story `title`, its `lesson` (the maths lesson name in plain words, at most 60 characters), and its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
+| `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), the optional card fields `code`, `summary` and `kitchenPicture` with its alt text (see "Course card fields" below), seasons in order, and each season's episodes in order. Each episode has its story `title`, its `lesson` (the maths lesson name in plain words, at most 60 characters), and its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
 | `ticket.json` | The episode's verified facts. Each has a stable id, the statement, and the ids of the sources that back it. Every other episode file cites facts by these ids. |
 | `lecture.json` | The episode page: a one line summary; the story as scenes and the notes, each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; and a practice check. |
 | `handout.json` | The cheat sheet: `kitchenPicture`, `mechanism`, `formulaAndCode` and `theCatch`, each citing facts. |
@@ -205,6 +205,20 @@ school are always laid out by the app, in the school's `courses` order.
 should take first, with no repeats; `[]` means none. Each names another
 course of the campus. The courses together form a graph with no loop:
 course A needing B while B needs A, directly or through others, is an error.
+
+## Course card fields
+
+`course.json` may carry three optional fields for the course card; the
+spec is `docs/specs/course-card.md`. `code` is two to six capital letters,
+a space and three digits (`MATH 101`). `summary` is one line of plain text
+of at most 280 characters, with no control character. `kitchenPicture` is
+an object `{ "file", "alt" }`: the file name of an SVG in the course
+folder's `figures/` folder, checked by the same `figure-file` and
+`figure-safety` rules as a still figure, and its alt text, which is
+required. The rule `card-prose` holds the `summary` and the picture's
+`alt` to printable ASCII with no dash glyph, no double hyphen and no
+hyphen joining two words, as `lesson-prose` does a lesson name. Any other
+key is still refused.
 
 ## Cross file rules
 

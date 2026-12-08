@@ -60,7 +60,12 @@ pass the validator in `packages/course-format`.
   (spec doc-5, "Data and server").
 - `course.json`: seasons and episodes in order, each with its sources, and
   the course's prerequisites (other course slugs; the validator rejects
-  unknown slugs and cycles).
+  unknown slugs and cycles). Three optional card fields feed the course
+  card: `code` (such as `MATH 101`), `summary` (plain text, at most 280
+  characters, ASCII prose) and `kitchenPicture` (an SVG in the course's
+  `figures/` folder, checked like any course figure, with required alt
+  text); `/api/catalogue` serves them, the picture as an address and its
+  alt, and leaves out any a course lacks (`docs/specs/course-card.md`).
 - Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
   notes, practice check), the handout, the deck, and their assets.
 - Per published season, and per course once any episode is published: a
