@@ -147,6 +147,156 @@
       "tolerance": 0,
       "episode": "vectors",
       "fact": "attention-scores-are-scaled-dot-products"
+    },
+    {
+      "id": "final-matrices-second-entry",
+      "kind": "number",
+      "prompt": "The matrix with rows (3, 1, 0), (2, 0, 4) and (1, 1, 1) is applied to the vector (2, 5, 3). What is the second entry of the answer?",
+      "answer": 16,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "matrix-times-vector-by-rows"
+    },
+    {
+      "id": "final-matrices-in-and-out",
+      "kind": "multiple-choice",
+      "prompt": "A 6 by 2 matrix is applied to a list it can take. How many numbers go in, and how many come out?",
+      "choices": [
+        "6 go in and 2 come out",
+        "2 go in and 6 come out",
+        "12 go in and 12 come out",
+        "2 go in and 2 come out"
+      ],
+      "answer": 1,
+      "episode": "matrices",
+      "fact": "shape-rule-matrix-vector"
+    },
+    {
+      "id": "final-matrices-spot-output-length",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook applies the matrix A, with rows (1, 2, 0) and (0, 1, 3), to the vector (4, 1, 2). Which line goes wrong?",
+      "lines": [
+        "A has 2 rows and 3 columns, so it takes lists of 3 numbers.",
+        "First entry: (1, 2, 0) . (4, 1, 2) = 4 + 2 + 0 = 6.",
+        "Second entry: (0, 1, 3) . (4, 1, 2) = 0 + 1 + 6 = 7.",
+        "The answer has 3 entries, one for each column of A."
+      ],
+      "answer": 3,
+      "episode": "matrices",
+      "fact": "shape-rule-matrix-vector"
+    },
+    {
+      "id": "final-matrices-joined-entry",
+      "kind": "number",
+      "prompt": "B is the single row (1, 2). A has the rows (3, 0, 1) and (1, 2, 0). The product BA is a single row of three numbers. What is its second number?",
+      "answer": 4,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "matrix-product"
+    },
+    {
+      "id": "final-matrices-who-acts-first",
+      "kind": "multiple-choice",
+      "prompt": "For two matrices A and B whose shapes fit, the product BA is applied to a vector x. Which statement is true?",
+      "choices": [
+        "(BA)x equals B(Ax): A, the matrix written next to x, acts first",
+        "(BA)x equals A(Bx): B, the matrix written first, acts first",
+        "(BA)x multiplies the matching entries of B and A, then applies the result",
+        "(BA)x equals (AB)x, because the order of two matrices does not matter"
+      ],
+      "answer": 0,
+      "episode": "matrices",
+      "fact": "product-chains-matrices"
+    },
+    {
+      "id": "final-matrices-order-by-entries",
+      "kind": "order",
+      "prompt": "Put these matrices in order of how many numbers they hold, fewest first.",
+      "answer": [
+        "a 4 by 4 matrix",
+        "a 2 by 9 matrix",
+        "a 1 by 20 matrix",
+        "a 3 by 7 matrix"
+      ],
+      "episode": "matrices",
+      "fact": "counting-entries"
+    },
+    {
+      "id": "final-matrices-predict-order",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "def matvec(A, x):\n    return [sum(a * b for a, b in zip(row, x)) for row in A]\n\nD = [[2, 0], [0, 1]]\nP = [[0, 1], [1, 0]]\nprint(matvec(D, matvec(P, [5, 2])))\nprint(matvec(P, matvec(D, [5, 2])))\n"
+      },
+      "answer": "[4, 5]\n[2, 10]",
+      "episode": "matrices",
+      "fact": "order-matters"
+    },
+    {
+      "id": "final-matrices-spot-matvec-code",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook writes matrix times vector, y = Ax, for a matrix A kept as a list of rows and a vector x. Which line goes wrong?",
+      "lines": [
+        "n = len(A[0])",
+        "assert len(x) == n",
+        "y = [sum(a * b for a, b in zip(row, row)) for row in A]",
+        "assert len(y) == len(A)"
+      ],
+      "answer": 2,
+      "episode": "matrices",
+      "fact": "matrix-times-vector-by-rows"
+    },
+    {
+      "id": "final-matrices-layer-outputs",
+      "kind": "multiple-choice",
+      "prompt": "A layer has a weight matrix with rows (2, -1), (0, 3) and (1, 1) and the bias (0, 1, -4). Its input is (3, 2). What are its outputs before the activation function?",
+      "choices": [
+        "(4, 6, 5)",
+        "(4, 7)",
+        "(4, 7, 1)",
+        "(6, 7, 1)"
+      ],
+      "answer": 2,
+      "episode": "matrices",
+      "fact": "dense-layer"
+    },
+    {
+      "id": "final-matrices-lookup",
+      "kind": "multiple-choice",
+      "prompt": "Suppose an embedding matrix has shape [50000 x 768], one row for each token. What does looking up one token give?",
+      "choices": [
+        "One row of 768 numbers",
+        "One column of 50000 numbers",
+        "A single number",
+        "All 50000 rows added together"
+      ],
+      "answer": 0,
+      "episode": "matrices",
+      "fact": "embedding-lookup"
+    },
+    {
+      "id": "final-matrices-transpose-rows",
+      "kind": "number",
+      "prompt": "A matrix A has 3 rows and 5 columns. How many rows does its transpose have?",
+      "answer": 5,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "transpose"
+    },
+    {
+      "id": "final-matrices-misfit-in-code",
+      "kind": "multiple-choice",
+      "prompt": "In Python with NumPy, a 2 by 3 array is multiplied with @ by a list of 2 numbers. What happens?",
+      "choices": [
+        "The list is padded with a 0 and the product is computed",
+        "The third column is dropped and the product is computed",
+        "Each row is multiplied entry by entry and 2 numbers come back",
+        "A ValueError is raised, because the sizes 2 and 3 do not match"
+      ],
+      "answer": 3,
+      "episode": "matrices",
+      "fact": "shape-errors-in-code"
     }
   ]
 }
