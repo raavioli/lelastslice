@@ -38,6 +38,8 @@ STEPS=(
   "node .github/scripts/board-check.mjs"
   "bash .github/scripts/board-scope.test.sh"
   "bash .github/scripts/board-scope.sh"
+  "bash .github/scripts/campus-guard.test.sh"
+  'base=${CAMPUS_GUARD_BASE:-${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}}; base=${base:-origin/main}; head=${CAMPUS_GUARD_HEAD:-${GITHUB_SHA:-WORKTREE}}; branch=${CAMPUS_GUARD_BRANCH:-${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}}}; node .github/scripts/campus-guard.mjs "$base" "$head" "$branch"'
   "bash .github/scripts/pin-check.test.sh"
   "bash .github/scripts/pin-check.sh"
   "bash .github/scripts/rust-pin-check.test.sh"
@@ -86,7 +88,7 @@ ENV=(
   "MAILPIT_API=http://localhost:8025"
 )
 
-# The scope group of a step: server, web, e2e, board, tooling, rules, md, or always
+# The scope group of a step: server, web, e2e, board, tooling, rules, campus, md, or always
 # for a step that must run on every change (the board branch check). A step
 # with no group always runs, so a new CI step is never skipped by accident.
 step_group() {
@@ -94,6 +96,7 @@ step_group() {
     cargo* | "bash deploy/preview.test.sh") echo server ;;
     *test:e2e*) echo e2e ;;
     pnpm* | "node packages/course-format/"* | "bash .github/scripts/only-check"*) echo web ;;
+    *campus-guard.*) echo campus ;;
     "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
     "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
@@ -129,7 +132,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 
 # The groups the change touches. Everything when forced, when the scope map is
 # missing or fails, or when it prints no answer.
-all_groups="server web e2e board tooling rules md"
+all_groups="server web e2e board tooling rules campus md"
 on=" $all_groups "
 scope_note="every step"
 if [ -z "$full" ] && [ -f "$(dirname "$0")/ci-scope.sh" ]; then
