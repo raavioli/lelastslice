@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "id": "rounding-steps-of-two",
+      "kind": "number",
+      "prompt": "fp16 keeps 11 significant bits. How far apart are the numbers it can store between 2,048 and 4,096?",
+      "answer": 2,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "gap-doubles"
+    },
+    {
+      "id": "rounding-overflow",
+      "kind": "multiple-choice",
+      "prompt": "The largest finite fp16 number is 65,504. Under the default rounding, what does a result of 70,000 become in fp16?",
+      "choices": [
+        "65,504",
+        "Infinity",
+        "0"
+      ],
+      "answer": 1,
+      "episode": "rounding",
+      "fact": "overflow-to-infinity"
+    },
+    {
+      "id": "rounding-significant-bits-order",
+      "kind": "order",
+      "prompt": "Put these formats in order of the steps each has between 1 and 2, fewest first.",
+      "answer": [
+        "bf16: 8 significant bits",
+        "fp16: 11 significant bits",
+        "fp32: 24 significant bits"
+      ],
+      "episode": "rounding",
+      "fact": "significant-bits"
+    }
+  ]
+}

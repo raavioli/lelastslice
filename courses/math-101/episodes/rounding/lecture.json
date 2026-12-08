@@ -1,0 +1,340 @@
+{
+  "summary": "A computer keeps a fixed number of significant bits, so the gap between the numbers it can store grows with their size, and everything in between is rounded.",
+  "story": {
+    "coldOpen": [
+      {
+        "text": "Friday night, the rush is on. You are at the chili flake dispenser the Space Saver installed on Monday. Its dial has 8 ticks fixed on the rim, and the needle stops only on a tick. Behind the needle sits a flip card with a number beside each tick. Each time the needle completes a circle, the next card drops, every number doubled. The machine fills the pan only to a tick. You press +1 and a gram drops. 13, 14, 15, and round to the top. Clack. The card reads 16 at the top tick and 18 at the next. You press +1 again. There is no tick at 17. The needle settles back on 16. Nothing drops.",
+        "facts": [
+          "toy-format",
+          "toy-pinch-sticks",
+          "kitchen-picture"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "scale-stuck-at-16.svg",
+          "alt": "A chili flake dispenser on a kitchen counter on a Friday night, with the oven lit behind it and a pizza waiting beside it. A hopper full of chili flakes sits on top of the machine, and under its chute a steel pan holds a heap of flakes. On the front are a button marked +1 and a round dial with 8 tick marks on its rim. The flip card behind the needle is marked 16 to 32 and prints a number beside each tick, clockwise from the top: 16, 18, 20, 22, 24, 26, 28 and 30. The needle points straight up, at 16, and nothing is falling from the chute.",
+          "caption": "You have just pressed +1 at 16, and you are about to press it three more times. Before you read on: what will the dial read then, and how much will be in the pan?"
+        }
+      },
+      {
+        "text": "You press again, then again, then again. Before you look: what does the dial read now? It reads 16, and 16 grams is what lies in the pan, not a flake more. You tap the glass, as if the needle had stuck. It has not. Nothing is broken.",
+        "facts": [
+          "toy-pinch-sticks"
+        ]
+      },
+      {
+        "text": "The Space Saver took out the kitchen's big dispenser to make room for this small one. \"It did not lose a gram on the way to 16,\" says the Space Saver. \"From 16 up, one gram is a request it cannot fill. There is no tick at 17, so it pours nothing.\" It matters far beyond the kitchen. The numbers inside an AI model are called weights, and a model learns by asking for small additions to them. A weight is the amount in the pan, and each addition is a press of +1: when the result has no tick, the addition simply never happens.",
+        "facts": [
+          "toy-format",
+          "toy-pinch-sticks",
+          "update-rounds-away"
+        ]
+      }
+    ],
+    "theTrick": [
+      {
+        "text": "The card that dropped at 16 came from a spring loaded stack behind the dial. There are six cards, and the dial shows one at a time: 1 to 2 grams, then 2 to 4, 4 to 8, 8 to 16, 16 to 32 and 32 to 64. The needle goes once round a card, and as it comes back to the top the next card drops, starting where the last one ended and covering twice as many grams. One thing never moves: the 8 ticks on the rim. They belong to the machine, not to the card, so every card must share its grams among the same 8 ticks.",
+        "facts": [
+          "toy-format",
+          "kitchen-picture"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "flip-cards.svg",
+          "alt": "The six flip cards of the dispenser side by side, each seen through the same round dial, with the same 8 tick marks in the same places. Each card is marked with the grams it covers and prints a number beside every tick, and from one card to the next every number doubles. Under each card is the gap from one tick to the next: 1 to 2 grams, gap 1/8; 2 to 4, gap 1/4; 4 to 8, gap 1/2; 8 to 16, gap 1; 16 to 32, gap 2; 32 to 64, gap 4.",
+          "caption": "Follow the cards in order. The 8 ticks never move, so each time the numbers double, the gap from one tick to the next doubles: from 1/8 of a gram on the first card to 4 grams on the last."
+        }
+      },
+      {
+        "text": "Same 8 ticks, twice the grams: from one tick to the next is twice as far. The card from 8 to 16 shares 8 grams among 8 ticks, so its ticks are 1 gram apart: 8, 9, 10 and so on up to 15. Every press of +1 lands on a tick. The card from 16 to 32 shares 16 grams among the same 8 ticks, so they are 2 grams apart: 16, 18, 20. There is no 17. Predict: the last card runs from 32 to 64. What does its first tick after 32 read?",
+        "facts": [
+          "toy-format",
+          "gap-doubles",
+          "kitchen-picture"
+        ]
+      },
+      {
+        "text": "It reads 36: 32 grams among 8 ticks is 4 grams a tick. Now back to your press at 16. The dispenser does its sum before it pours: 16 and 1 make 17, and the needle swings to where 17 would be. A needle between two ticks falls to the nearer one. But 17 is exactly halfway between 16 and 18: a tie. For ties the rule is fixed. Number the ticks round the dial, starting from 0 at the top: on this card 16 is tick 0, 18 is tick 1, 20 is tick 2. A tie goes to the tick with the even number, and here that is tick 0, not tick 1. So the needle falls back to 16. The pan already holds 16, and the chute stays shut.",
+        "facts": [
+          "round-to-nearest",
+          "ties-to-even",
+          "toy-pinch-sticks",
+          "kitchen-picture",
+          "toy-format"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "tie-slides-back.svg",
+          "alt": "The dial of the dispenser with the flip card for 16 to 32 grams behind the needle. The 8 tick marks on the rim carry the card's numbers, clockwise from the top: 16, 18, 20, 22, 24, 26, 28 and 30. The first three ticks are tagged tick 0, tick 1 and tick 2. A red needle points at 17, exactly halfway between the ticks for 16 and 18, and an arrow shows it falling back to 16, which is tick 0.",
+          "caption": "Find the red needle at 17, exactly halfway between the ticks for 16 and 18. Tick 0 is even and tick 1 is odd, so the needle falls back to 16."
+        }
+      },
+      {
+        "text": "Notice what did not happen. No seventeenth gram lies in the pan unread, and none is saved up inside the machine. The dispenser fills the pan to a tick and to nothing else, so there is no hidden true amount behind the needle: the pan is the number. Your next press starts from that 16 and makes the same sum, and so does every press after it.",
+        "facts": [
+          "toy-pinch-sticks",
+          "kitchen-picture"
+        ]
+      },
+      {
+        "text": "\"Then how do I ever get to 18?\" you ask. \"Ask it for two,\" says the Space Saver. \"And from 32 up, ask for four.\" Ask for 2 grams at 16: 16 and 2 make 18, a tick, and the chute pours 2. On the card from 32 to 64 the ticks are 4 grams apart, as you predicted, so there you ask for 4: 32 and 4 make 36, a tick.",
+        "facts": [
+          "toy-pinch-sticks",
+          "toy-format"
+        ]
+      }
+    ],
+    "whatThisReallyIs": [
+      {
+        "text": "This dispenser is how a computer stores a number, and the number is two choices. Which card is showing: that is called the exponent. Which tick the needle is on: that is spelled out in significant bits. A dial with 8 ticks needs 3 stored bits, the number of the tick written in binary, from 000 for tick 0 to 111 for tick 7. So 16 is tick 000 and 18 is tick 001, and the tie rule reads: go to the tick whose last bit is 0.",
+        "facts": [
+          "significand-and-exponent",
+          "toy-format",
+          "ties-to-even",
+          "kitchen-picture"
+        ]
+      },
+      {
+        "text": "That dispenser is a toy, with few enough ticks to draw. The one the Space Saver really bought is called fp16. It is the same kind of machine with 1,024 ticks on its dial, so 1,024 numbers on every card: 10 stored bits in place of 3. No dial you could read has room for that many, which is why the story's has 8. It sticks the same way, only later: gram by gram it climbs to 2,048, the start of the first card whose ticks are 2 apart, and stays there. The big dispenser it replaced, fp32, has 8,388,608 ticks to a card and sticks at 16,777,216. A third machine, bf16, has only 128.",
+        "facts": [
+          "significant-bits",
+          "gap-doubles",
+          "count-sticks-real"
+        ]
+      },
+      {
+        "text": "Even the big dispenser rounds. Take the fp32 card from 1 to 2, where the gap between ticks is 1 part in 8,388,608. Predict: does asking for a quarter of that gap on top of 1 move the needle? It does not: the result is stored as exactly 1. Asking for a whole gap does: the needle moves to the next tick, about 1.0000001. More bits do not stop the rounding; they make it smaller.",
+        "facts": [
+          "one-plus-small-fp32",
+          "round-to-nearest"
+        ]
+      },
+      {
+        "text": "The stack of cards also ends. The last fp16 card starts at 32,768, its ticks are 32 apart, and its last tick reads 65,504. A result up to 65,519 falls back to that tick. From 65,520 up, halfway to a number that no card prints, the dial reads infinity. The kitchen does not stop; the reading is simply no longer a number.",
+        "facts": [
+          "largest-fp16",
+          "overflow-to-infinity",
+          "gap-doubles"
+        ]
+      }
+    ],
+    "formulaBesideCode": [
+      {
+        "text": "The whole dispenser in one line: for a number from 2^e up to 2^(e + 1), the gap to the next tick is 2 to the power (e - p + 1), where p is the count of significant bits. The dial with 8 ticks has p = 4: its 3 stored bits and a leading 1 that every card shares. 16 is 2^4, so the power is 4 - 4 + 1 = 1 and the gap is 2^1 = 2. In fp16, p is 11 and 2,048 is 2^11, so the power is 11 - 11 + 1 = 1 and the gap is 2 again. Beside it, a few lines of Python that keep a weight in fp16, ask for 1 more 3,000 times, one request at a time, and print where the needle stops.",
+        "facts": [
+          "gap-doubles",
+          "toy-format",
+          "count-sticks-real"
+        ]
+      }
+    ],
+    "theCatch": [
+      {
+        "text": "Out of the kitchen. A dial is round and a number line is straight; only the distance round the rim is true. The space between two ticks holds nothing: only the ticks are numbers. Numbers below zero need a mirror image of every card, and no dispenser holds less than nothing. And the format has never heard of grams: 16 of anything gets the same ticks.",
+        "facts": [
+          "gap-doubles",
+          "kitchen-picture"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "out-of-the-kitchen.svg",
+          "alt": "A dashed chalk outline on the left holds the kitchen picture: the round dial with its card for 16 to 32 grams and its needle at 16, labelled 16 grams. To the right is what is true in the computer. An arrow unrolls the dial into a straight line marked 16, 18, 20 and on to 32, labelled no grams. Below it a longer number line runs through 0: its marks from minus 8 to minus 32 mirror its marks from 8 to 32, and the stretch from 16 to 32 is picked out as the one card above.",
+          "caption": "Out of the kitchen, three ways. The round dial is really a straight line. The numbers below zero mirror the numbers above it. And 16 is 16, whatever it counts."
+        }
+      },
+      {
+        "text": "The sticking also needs the requests to come one at a time, because the dispenser rounds after every single request. Ask for 4 grams at once at 16 and the needle lands on 20, a tick, and the chute pours all 4. Add 1,000 to 2,048 in fp16 and the result is 3,048, also exact.",
+        "facts": [
+          "running-sum-sticks",
+          "toy-pinch-sticks",
+          "kitchen-picture"
+        ]
+      },
+      {
+        "text": "That is the cost inside a model. Its numbers are the weights, and every training step asks each of them for a small addition: an update. In fp16 an update 2,048 times smaller than its weight can come to nothing as it lands, just as your press did, and nothing remembers that it was asked for: one reason some training keeps an fp32 copy of its weights. The dispenser was never broken. This is what fewer bits buy.",
+        "facts": [
+          "update-rounds-away",
+          "significant-bits"
+        ]
+      }
+    ],
+    "next": [
+      {
+        "text": "Next: what happens on the dial when the Head Chef multiplies a hundred small chances together, each product smaller than the last? And how would you hold a number too small for the smallest card?",
+        "facts": []
+      }
+    ]
+  },
+  "notes": {
+    "coldOpen": {
+      "text": "A bit is one digit of a number written in binary, 0 or 1. A computer stores each number in a fixed count of bits. The usual layout is called floating point, and it keeps only a fixed number of significant bits: the leading binary digits of the number. This episode's small format keeps 4. In the story it is a chili flake dispenser: the stored number is the amount in the pan, which is always exactly what the dial shows, and adding 1 is a press of the +1 gram button. Adding 1 at a time goes 1, 2, 3 and on to 16 with no error; then 16 + 1 = 17 is stored as 16. The next addition starts from that stored 16, so the total stays at 16 however many more ones are added. No truer total is kept anywhere else: the stored number is all there is. The format has an 18 and a 20, but no 17. This matters for AI because the numbers a model learns are called its weights, training is a long run of small additions to them, and with too few significant bits a small addition can be rounded away just as that 1 was.",
+      "facts": [
+        "bits-and-powers-of-two",
+        "toy-format",
+        "toy-pinch-sticks",
+        "update-rounds-away"
+      ]
+    },
+    "theTrick": {
+      "text": "A floating point format can store only certain numbers. Between one power of two and the next they are evenly spaced, and the count of steps is the same in every such stretch: 8 in the 4 bit format, the 8 ticks of the dial. So each time the size doubles, the gap doubles: the stored numbers are 1/8 apart from 1 to 2, 1/4 apart from 2 to 4, 1/2 apart from 4 to 8, 1 apart from 8 to 16, 2 apart from 16 to 32 and 4 apart from 32 to 64. A result that falls between two stored numbers is rounded to the nearer one. A tie, a result exactly halfway, goes to the neighbour whose last bit is 0. Counting the ticks from 0 at the top of the dial, that is the even numbered tick: 17 is a tie between 16 (tick 0) and 18 (tick 1), so it becomes 16. Keep two questions apart. Pressing +1 at 16, again and again, gives 16 every time: each sum is 17, and each 17 falls back to 16. Asking for 19 grams into an empty pan in one go is a different sum with a different answer: 19 is a tie between 18 (tick 1) and 20 (tick 2), so the pan gets 20. Three presses of +1, one at a time from 16, never make that 19. Nothing is held back between presses: each sum, once rounded, is the only number there is.",
+      "facts": [
+        "toy-format",
+        "gap-doubles",
+        "round-to-nearest",
+        "ties-to-even",
+        "toy-pinch-sticks"
+      ]
+    },
+    "whatThisReallyIs": {
+      "steps": [
+        {
+          "text": "A floating point number is a sign, a significand and an exponent: plus or minus m times 2^e. Here 2^e is a power of two: 2^4 means 2 times 2 times 2 times 2 = 16. The exponent e is a whole number that says which card is showing. The significand m holds the significant bits, and they say which tick. The first significant bit is always 1, so it is not stored: the hidden bit. The story's dial has 8 ticks, so 3 stored bits, and 4 significant bits with the hidden one. Example: 18 is 1.001 in binary, times 2^4. The stored bits 001 are tick 1; 16 is 1.000 times 2^4, tick 0. A tie goes to the tick whose last bit is 0.",
+          "facts": [
+            "significand-and-exponent",
+            "toy-format",
+            "ties-to-even",
+            "bits-and-powers-of-two"
+          ]
+        },
+        {
+          "text": "The 4 bit format is ours, coarse enough to draw; no machine uses it. The real formats are the same machine with more ticks on the dial. fp16 keeps 11 significant bits, 10 of them stored: 1,024 ticks a card. Adding 1 at a time in it is exact up to 2,048 = 2^11, where the gap becomes 2, and sticks there. fp32 keeps 24, with 23 stored: 8,388,608 ticks a card, and adding 1 at a time sticks at 16,777,216 = 2^24. bf16 keeps 8, with 7 stored: 128 ticks a card. fp32 and fp16 are the binary32 and binary16 formats of IEEE 754, the floating point standard; bf16, short for bfloat16, is a 16 bit format used in deep learning that spends more of its bits on the exponent.",
+          "facts": [
+            "significant-bits",
+            "gap-doubles",
+            "count-sticks-real",
+            "toy-format"
+          ]
+        },
+        {
+          "text": "Even fp32 rounds. A negative power divides: 2^-23 = 1/8,388,608, about 0.00000012, and 2^-25 is a quarter of that. The gap just above 1 in fp32 is 2^-23. Each sum, difference, product or quotient is worked out exactly and then rounded to the nearest stored number, so the rounding error, true minus stored, is at most half a gap. 1 + 2^-25 is a quarter of a gap above 1, so it is stored as exactly 1; 1 + 2^-23 is the next stored number, about 1.0000001. Most numbers miss the ticks: 0.1 is on no card of these formats, and fp32 stores about 0.1000000015 in its place.",
+          "facts": [
+            "one-plus-small-fp32",
+            "round-to-nearest",
+            "bits-and-powers-of-two",
+            "most-values-are-rounded"
+          ]
+        },
+        {
+          "text": "The cards end. The last fp16 card runs from 32,768 in gaps of 32, and its last tick, 65,504, is the largest finite fp16 number. Overflow is a result too large for the format, and under the default rounding it becomes infinity, not an error: 65,519 still rounds to 65,504, and anything from 65,520 up is infinity. Some tools refuse instead: Python's struct raises an error when asked to store 65,520 as fp16.",
+          "facts": [
+            "largest-fp16",
+            "overflow-to-infinity",
+            "gap-doubles"
+          ]
+        },
+        {
+          "text": "Not in the story: quantization. It is rounding to fewer bits still, with a scale factor: a multiplier shared by a group of numbers. The values a number may take are evenly spaced, s apart, and s is chosen for each group. Absmax quantization takes s = (largest size in the group, sign ignored) / 127, stores each x as the whole number q = round(x / s), from -127 to 127, and reads back s times q, off by at most s / 2. For 1.27, -0.6 and 0.004: s = 0.01, and q is 127, -60 and 0.",
+          "facts": [
+            "quantization-scale-factor"
+          ]
+        }
+      ],
+      "workedExample": {
+        "problem": "With 4 significant bits, how far apart are the ticks between 16 and 32? What does the dial read when a sum comes to 17, and when 19 grams are asked for in one go? In fp16, what do 2,049 and 2,051 become, and what is the largest finite number? In fp32, what do 1 + 2^-25 and 1 + 2^-23 become?",
+        "steps": [
+          {
+            "text": "With p = 4, and 16 = 2^4, e - p + 1 is 4 - 4 + 1 = 1 and the gap from 16 to 32 is 2^1 = 2: the ticks are 16, 18, 20 and so on. As significands they are 1000, 1001 and 1010 in binary, each times 2: tick 0, tick 1 and tick 2.",
+            "facts": [
+              "gap-doubles",
+              "toy-format"
+            ]
+          },
+          {
+            "text": "17 is a tie between 16 and 18. The last bit of 1000 is 0 and the last bit of 1001 is 1, so 17 becomes 16. 19 grams asked for in one go is a tie between 18 and 20; the last bit of 1010 is 0, so the dial reads 20. A tie can go up as well as down. This is one request for 19, not three presses of +1 at 16: each of those is the sum 16 + 1 and falls back to 16.",
+            "facts": [
+              "ties-to-even",
+              "toy-pinch-sticks"
+            ]
+          },
+          {
+            "text": "fp16 keeps p = 11, and 2,048 is 2^11, so from 2,048 to 4,096 e - p + 1 is 11 - 11 + 1 = 1 and the gap is 2^1 = 2. It is the same case with 1,024 ticks to a card: 2,049 is a tie between tick 0 and tick 1 and becomes 2,048; 2,051 is a tie between tick 1 and tick 2 and becomes 2,052.",
+            "facts": [
+              "gap-doubles",
+              "significant-bits",
+              "ties-to-even",
+              "stored-near-2048"
+            ]
+          },
+          {
+            "text": "The last card of fp16 runs from 32,768 = 2^15 with e - p + 1 = 15 - 11 + 1 = 5, in gaps of 2^5 = 32, so its largest finite number is 65,536 - 32 = 65,504.",
+            "facts": [
+              "largest-fp16",
+              "gap-doubles"
+            ]
+          },
+          {
+            "text": "fp32 keeps p = 24, and 1 is 2^0, so e - p + 1 is 0 - 24 + 1 = -23 and the gap just above 1 is 2^-23. 1 + 2^-25 is a quarter of a gap above 1, nearer to 1 than to 1 + 2^-23, so it rounds to exactly 1. 1 + 2^-23 is itself a stored number, 1.00000011920928955078125, so it survives.",
+            "facts": [
+              "gap-doubles",
+              "significant-bits",
+              "one-plus-small-fp32",
+              "round-to-nearest"
+            ]
+          }
+        ],
+        "answer": "With 4 significant bits the ticks from 16 to 32 are 2 apart, a sum of 17 reads 16 and 19 grams asked for in one go reads 20. In fp16, 2,049 becomes 2,048, 2,051 becomes 2,052, and the largest finite number is 65,504. In fp32, 1 + 2^-25 becomes exactly 1 and 1 + 2^-23 stays, at about 1.0000001."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": {
+        "tex": "\\text{gap} = 2^{e - p + 1} \\quad \\text{for } 2^{e} \\le x < 2^{e + 1}"
+      },
+      "code": {
+        "language": "python",
+        "source": "import struct\n\ndef fp16(x):  # store x in 16 bits ('e' means binary16), then read it back\n    return struct.unpack('e', struct.pack('e', x))[0]\n\nweight = 0.0\nfor press in range(3000):  # 3,000 requests for 1 more, one at a time\n    weight = fp16(weight + 1.0)\nprint(weight)  # 2048.0\n"
+      },
+      "facts": [
+        "gap-doubles",
+        "count-sticks-real",
+        "ties-to-even"
+      ]
+    },
+    "theCatch": {
+      "text": "Out of the kitchen: the picture bends a straight number line round a dial, leaves out the negative numbers, which mirror the positive ones, and knows no units such as grams. What stays true: rounding happens after every operation, so errors can pile up. Adding 1 to 2,048 a thousand times in fp16 leaves exactly 2,048, though 2,048 + 1,000 in one sum is 3,048, stored exactly; in fp32 the thousand additions give 3,048. In training, an update at least 2,048 times smaller than its weight can round away in fp16, one reason the Mixed Precision Training paper gives for keeping an fp32 copy of the weights, the numbers training updates at every step. Fewer bits save memory and round more; what the rounding did to the result has to be checked.",
+      "facts": [
+        "kitchen-picture",
+        "running-sum-sticks",
+        "update-rounds-away",
+        "significant-bits"
+      ]
+    },
+    "next": {
+      "text": "Next: episode 2, Logarithms, on products of many small numbers. The course that goes deeper into this episode is MATH 205, Numbers in a computer."
+    }
+  },
+  "needs": [],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "number",
+      "prompt": "The dial has 8 ticks, whichever card is showing. On the card that runs from 32 to 64 grams, how many grams apart are the ticks?",
+      "answer": 4,
+      "tolerance": 0,
+      "fact": "toy-format"
+    },
+    {
+      "id": "check-2",
+      "kind": "multiple-choice",
+      "prompt": "On the card from 16 to 32, the ticks for 16, 18 and 20 are tick 0, tick 1 and tick 2. You ask for 19 grams into an empty pan in one go, exactly halfway between 18 and 20. What does the dial read?",
+      "choices": [
+        "18",
+        "19",
+        "20"
+      ],
+      "answer": 2,
+      "fact": "ties-to-even"
+    },
+    {
+      "id": "check-3",
+      "kind": "multiple-choice",
+      "prompt": "fp16 has 1,024 ticks on every card. A weight kept in fp16 reads 2,048 and 1 is added. What does it read?",
+      "choices": [
+        "2,048",
+        "2,049",
+        "2,050"
+      ],
+      "answer": 0,
+      "fact": "count-sticks-real"
+    }
+  ]
+}

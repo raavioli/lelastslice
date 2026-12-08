@@ -1,0 +1,39 @@
+{
+  "questions": [
+    {
+      "id": "rounding-gap-doubles",
+      "kind": "multiple-choice",
+      "prompt": "A format keeps a fixed number of significant bits. What happens to the gap between neighbouring stored numbers when the size of the number doubles?",
+      "choices": [
+        "It stays the same",
+        "It doubles",
+        "It halves"
+      ],
+      "answer": 1,
+      "episode": "rounding",
+      "fact": "gap-doubles"
+    },
+    {
+      "id": "rounding-tie-2049",
+      "kind": "number",
+      "prompt": "Between 2,048 and 4,096, fp16 stores only every second whole number. What does 2,049 become when it is stored as fp16?",
+      "answer": 2048,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "ties-to-even"
+    },
+    {
+      "id": "rounding-fp32-speck",
+      "kind": "multiple-choice",
+      "prompt": "In fp32 the gap just above 1 is 2^-23. Which sum is stored as exactly 1?",
+      "choices": [
+        "1 + 2^-25",
+        "1 + 2^-23",
+        "1 + 2^-22"
+      ],
+      "answer": 0,
+      "episode": "rounding",
+      "fact": "one-plus-small-fp32"
+    }
+  ]
+}

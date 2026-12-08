@@ -1,0 +1,112 @@
+{
+  "kitchenPicture": {
+    "text": "A chili flake dispenser: a hopper over a pan, and a dial that shows the grams in the pan. The dial has 8 tick marks fixed on the rim, and the needle can stop only on a tick. Behind the needle a flip card prints a number beside each tick. Each time the needle completes a full circle a spring drops the next card, with every number doubled, so the same 8 ticks stand for amounts twice as far apart: 1 gram from 8 to 16, 2 grams from 16 to 32. The machine fills the pan to a tick and to nothing else, so the pan holds exactly what the dial shows: there is no hidden amount. Press +1 gram again and again and it sticks at 16, because 17 is exactly halfway between the ticks for 16 and 18, and a tie goes to the even numbered tick: 16 is tick 0, 18 is tick 1. Nothing is poured. To get past 16, ask for 2 grams in one request: 16 and 2 make 18, a tick.",
+    "facts": [
+      "kitchen-picture",
+      "toy-format",
+      "toy-pinch-sticks"
+    ],
+    "figure": {
+      "kind": "still",
+      "file": "flip-cards.svg",
+      "alt": "The six flip cards of the dispenser side by side, each seen through the same round dial, with the same 8 tick marks in the same places. Each card is marked with the grams it covers and prints a number beside every tick, and from one card to the next every number doubles. Under each card is the gap from one tick to the next: 1 to 2 grams, gap 1/8; 2 to 4, gap 1/4; 4 to 8, gap 1/2; 8 to 16, gap 1; 16 to 32, gap 2; 32 to 64, gap 4.",
+      "caption": "Twice the numbers, the same 8 ticks, twice the gap between ticks. Close this and draw it."
+    }
+  },
+  "mechanism": {
+    "steps": [
+      {
+        "text": "A bit is one binary digit, 0 or 1. A stored number is plus or minus m times 2^e: the exponent e says which card is showing, and the significand m, a fixed count p of significant bits, says which tick.",
+        "facts": [
+          "bits-and-powers-of-two",
+          "significand-and-exponent",
+          "kitchen-picture"
+        ]
+      },
+      {
+        "text": "The dial with 8 ticks is a toy with p = 4: a leading 1, then 3 stored bits that number the tick from 000 to 111. The real fp16 is the same machine with 1,024 ticks a card (10 stored bits), and adding 1 at a time sticks at 2,048. fp32 has 8,388,608 ticks a card (23 stored bits) and sticks at 16,777,216.",
+        "facts": [
+          "toy-format",
+          "significant-bits",
+          "count-sticks-real"
+        ]
+      },
+      {
+        "text": "Significant bits: fp32 keeps 24, fp16 keeps 11, bf16 keeps 8. Steps between 1 and 2: 8,388,608, 1,024 and 128.",
+        "facts": [
+          "significant-bits",
+          "gap-doubles"
+        ]
+      },
+      {
+        "text": "From 2^e up to 2^(e + 1) the stored numbers are 2 to the power (e - p + 1) apart, so the gap doubles at each power of two. In fp16: 1 apart from 1,024 to 2,048, 2 apart from 2,048 to 4,096.",
+        "facts": [
+          "gap-doubles"
+        ]
+      },
+      {
+        "text": "Everything else is rounded to the nearest stored number, at most half a gap away. A tie goes to the neighbour whose last bit is 0. With 4 bits, 17 becomes 16; in fp16, 2,049 becomes 2,048 and 2,051 becomes 2,052.",
+        "facts": [
+          "round-to-nearest",
+          "ties-to-even",
+          "toy-pinch-sticks",
+          "stored-near-2048",
+          "most-values-are-rounded"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "tie-slides-back.svg",
+          "alt": "The dial of the dispenser with the flip card for 16 to 32 grams behind the needle. The 8 tick marks on the rim carry the card's numbers, clockwise from the top: 16, 18, 20, 22, 24, 26, 28 and 30. The first three ticks are tagged tick 0, tick 1 and tick 2. A red needle points at 17, exactly halfway between the ticks for 16 and 18, and an arrow shows it falling back to 16, which is tick 0.",
+          "caption": "A tie goes to the even numbered tick: the needle at 17 falls back to 16, which is tick 0."
+        }
+      },
+      {
+        "text": "In fp32, 1 + 2^-25 is exactly 1, and 1 + 2^-23, about 1.0000001, is the next number up.",
+        "facts": [
+          "one-plus-small-fp32"
+        ]
+      },
+      {
+        "text": "The cards end: the largest finite fp16 number is 65,504. Under the default rounding 65,519 still becomes 65,504, and 65,520 or more becomes infinity, not an error.",
+        "facts": [
+          "largest-fp16",
+          "overflow-to-infinity"
+        ]
+      },
+      {
+        "text": "Not in the story: quantization rounds to fewer bits with a scale factor shared by a group of numbers: s = (largest size, sign ignored) / 127, store q = round(x / s) from -127 to 127, read back s times q.",
+        "facts": [
+          "quantization-scale-factor"
+        ]
+      }
+    ]
+  },
+  "formulaAndCode": {
+    "formula": {
+      "tex": "\\text{gap} = 2^{e - p + 1} \\quad \\text{for } 2^{e} \\le x < 2^{e + 1}"
+    },
+    "code": {
+      "language": "python",
+      "source": "import struct\n\ndef fp16(x):  # store x in 16 bits ('e' means binary16), then read it back\n    return struct.unpack('e', struct.pack('e', x))[0]\n\nweight = 0.0\nfor press in range(3000):  # 3,000 requests for 1 more, one at a time\n    weight = fp16(weight + 1.0)\nprint(weight)  # 2048.0\n"
+    },
+    "facts": [
+      "gap-doubles",
+      "count-sticks-real",
+      "ties-to-even"
+    ]
+  },
+  "theCatch": {
+    "text": "Out of the kitchen: a number line is straight, not round; negative numbers mirror the cards; and the format knows no grams. The sticking needs one addition at a time, because the computer rounds after each: adding 1 to 2,048 a thousand times in fp16 leaves 2,048, while 2,048 + 1,000 in one sum is 3,048. In training, an update at least 2,048 times smaller than its weight can round away in fp16. Fewer bits round more, so check what the rounding did.",
+    "facts": [
+      "kitchen-picture",
+      "running-sum-sticks",
+      "update-rounds-away"
+    ],
+    "figure": {
+      "kind": "still",
+      "file": "out-of-the-kitchen.svg",
+      "alt": "A dashed chalk outline on the left holds the kitchen picture: the round dial with its card for 16 to 32 grams and its needle at 16, labelled 16 grams. To the right is what is true in the computer. An arrow unrolls the dial into a straight line marked 16, 18, 20 and on to 32, labelled no grams. Below it a longer number line runs through 0: its marks from minus 8 to minus 32 mirror its marks from 8 to 32, and the stretch from 16 to 32 is picked out as the one card above.",
+      "caption": "Out of the kitchen: the numbers sit on a straight line, the numbers below zero mirror the numbers above it, and 16 is 16 whatever it counts."
+    }
+  }
+}

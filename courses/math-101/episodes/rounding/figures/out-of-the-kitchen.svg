@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="t d">
+<title id="t">Out of the kitchen: straight, mirrored and without units</title>
+<desc id="d">A dashed chalk outline holds the kitchen picture, the round dial with its card for 16 to 32 and its needle at 16 grams. Outside it is what is true in the computer. The dial unrolls into a straight line from 16 to 32, with no grams. Below, a longer number line runs through 0, and its marks below zero mirror its marks above zero.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="700">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="700" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g class="dial" id="dial-16-32">
+<circle cx="230" cy="320" r="170" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="5"/>
+<circle class="card" cx="230" cy="320" r="139.4" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<line class="tick" x1="230" y1="173.8" x2="230" y2="155.1" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="tick" x1="333.4" y1="216.6" x2="346.6" y2="203.4" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="tick" x1="376.2" y1="320" x2="394.9" y2="320" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="tick" x1="333.4" y1="423.4" x2="346.6" y2="436.6" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="tick" x1="230" y1="466.2" x2="230" y2="484.9" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="tick" x1="126.6" y1="423.4" x2="113.4" y2="436.6" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="tick" x1="83.8" y1="320" x2="65.1" y2="320" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="tick" x1="126.6" y1="216.6" x2="113.4" y2="203.4" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+</g>
+<line class="needle" x1="230" y1="320" x2="230" y2="235" fill="none" stroke="#C4472F" stroke-width="7"/>
+<circle cx="230" cy="320" r="12" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<path class="width" d="M230 138 A182 182 0 0 1 358.7 191.3" fill="none" stroke="#7A7F3A" stroke-width="7"/>
+<rect class="outline" x="30" y="78" width="400" height="592" rx="28" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-dasharray="16 12" stroke-linecap="round"/>
+<path class="unroll" d="M408 250 L506 250 M490 238 L506 250 L490 262" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="528" y1="250" x2="1136" y2="250" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="mark" x1="528" y1="228" x2="528" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="604" y1="228" x2="604" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="680" y1="228" x2="680" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="756" y1="228" x2="756" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="832" y1="228" x2="832" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="908" y1="228" x2="908" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="984" y1="228" x2="984" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="1060" y1="228" x2="1060" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="1136" y1="228" x2="1136" y2="272" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="width" x1="528" y1="250" x2="604" y2="250" fill="none" stroke="#7A7F3A" stroke-width="8"/>
+<line class="zoom" x1="528" y1="330" x2="975" y2="474" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<line class="zoom" x1="1136" y1="330" x2="1135" y2="474" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<line x1="475" y1="500" x2="1155" y2="500" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line class="mark" x1="495" y1="478" x2="495" y2="522" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="655" y1="478" x2="655" y2="522" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="735" y1="478" x2="735" y2="522" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="815" y1="478" x2="815" y2="522" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="895" y1="478" x2="895" y2="522" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="975" y1="478" x2="975" y2="522" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="1135" y1="478" x2="1135" y2="522" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line class="mark" x1="905" y1="488" x2="905" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="915" y1="488" x2="915" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="925" y1="488" x2="925" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="935" y1="488" x2="935" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="945" y1="488" x2="945" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="955" y1="488" x2="955" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="965" y1="488" x2="965" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="995" y1="488" x2="995" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="1015" y1="488" x2="1015" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="1035" y1="488" x2="1035" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="1055" y1="488" x2="1055" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="1075" y1="488" x2="1075" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="1095" y1="488" x2="1095" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="1115" y1="488" x2="1115" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="725" y1="488" x2="725" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="715" y1="488" x2="715" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="705" y1="488" x2="705" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="695" y1="488" x2="695" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="685" y1="488" x2="685" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="675" y1="488" x2="675" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="665" y1="488" x2="665" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="635" y1="488" x2="635" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="615" y1="488" x2="615" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="595" y1="488" x2="595" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="575" y1="488" x2="575" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="555" y1="488" x2="555" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="535" y1="488" x2="535" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="mark" x1="515" y1="488" x2="515" y2="512" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line class="width" x1="975" y1="500" x2="1135" y2="500" fill="none" stroke="#7A7F3A" stroke-width="8"/>
+</g>
+<text x="230" y="58" font-size="32" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">in the kitchen</text>
+<text x="815" y="58" font-size="32" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">in the computer</text>
+<text x="230" y="213.5" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">16</text>
+<text x="311.7" y="247.4" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">18</text>
+<text x="345.6" y="329.1" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">20</text>
+<text x="311.7" y="410.8" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">22</text>
+<text x="230" y="444.7" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">24</text>
+<text x="148.3" y="410.8" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">26</text>
+<text x="114.4" y="329.1" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">28</text>
+<text x="148.3" y="247.4" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">30</text>
+<text x="230" y="381.2" font-size="20" fill="#5A5650" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">16 to 32</text>
+<text x="230" y="590" font-size="44" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">16 grams</text>
+<text x="832" y="196" font-size="30" fill="#5A5650" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">no grams</text>
+<text x="528" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">16</text>
+<text x="604" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">18</text>
+<text x="680" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">20</text>
+<text x="756" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">22</text>
+<text x="832" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">24</text>
+<text x="908" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">26</text>
+<text x="984" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">28</text>
+<text x="1060" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">30</text>
+<text x="1136" y="312" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">32</text>
+<text x="495" y="562" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">-32</text>
+<text x="655" y="562" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">-16</text>
+<text x="735" y="562" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">-8</text>
+<text x="815" y="562" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="895" y="562" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">8</text>
+<text x="975" y="562" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">16</text>
+<text x="1135" y="562" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">32</text>
+<text x="775" y="480" font-size="26" fill="#5A5650" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">...</text>
+<text x="855" y="480" font-size="26" fill="#5A5650" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">...</text>
+<text x="655" y="632" font-size="28" fill="#5A5650" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the mirror image</text>
+<text x="1055" y="632" font-size="28" fill="#5A5650" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the 16 to 32 card</text>
+<rect width="1200" height="700" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

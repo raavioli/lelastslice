@@ -67,6 +67,56 @@ storytelling bar in
   scale factor.
 - **Candidate sources:** IEEE 754 (2019); Goldberg, ACM Computing Surveys
   (1991).
+- **Incident (Fable, redrafted 2026-12-03):** "The Dial That Stopped at
+  16", in `courses/math-101/episodes/rounding`. On a busy Friday a cook
+  loads chili flakes from the dispenser the Space Saver installed, a gram
+  at a time, by pressing its +1 gram button; the dial climbs to 16 and
+  then every press falls back to 16 and pours nothing.
+- **Mechanism:** one object, a chili flake dispenser that holds a number
+  and does not measure one (founder ruling 2026-12-03; it has its own row
+  in the [university legend](../../university/legend.md)). Its dial shows
+  the grams in the pan and has 8 tick marks on its rim that never move;
+  the needle may stop only on a tick, and the machine fills the pan to a
+  tick and to nothing else, so the pan holds exactly what the dial shows.
+  Behind the needle a flip card prints a number beside each tick; each
+  time the needle completes a full circle a spring drops the next card,
+  with every number doubled (cards for 1 to 2, 2 to 4, 4 to 8, 8 to 16,
+  16 to 32 and 32 to 64 grams): a toy format with 4 significant bits. A
+  press of +1 is an addition: the machine works out the new amount first.
+  From 16 to 32 the ticks are 2 grams apart, so 17 is a tie between the
+  ticks for 16 and 18; the ticks are numbered from 0 and a tie takes the
+  even numbered tick, the one whose last bit is 0. The needle falls back
+  to 16 and nothing is poured. There is no hidden true amount: the pan is
+  the number, said plainly once in the trick, and the next press starts
+  from 16 again. The technical layer takes one idea a step: the card is
+  the exponent and the tick is the significant bits (8 ticks, 3 stored
+  bits); the real fp16 is the same machine with 1,024 ticks a card and
+  sticks at 2,048, fp32 has 8,388,608 and sticks at 16,777,216; even fp32
+  rounds near 1; the last fp16 card ends at 65,504. Quantization stays
+  brief, in the notes only. The pizzas are the setting and never the
+  instrument (founder ruling 2026-12-03); the handout keeps one simile as
+  a memory hook, a pizza cut into 8 slices whatever its size.
+- **The joke:** "Then how do I ever get to 18?" "Press with both hands.
+  And from 32 up, bring a friend." The dispenser has a +1 button on each
+  of its four sides, and buttons pressed together count as one request.
+- **The image:** none absurd; the picture to keep is the dial with 8
+  fixed ticks, the flip card behind the needle doubling its numbers, and
+  a needle that falls back to 16 while nothing drops into the pan.
+- **Where it breaks:** a number line is straight, not round; the space
+  between two ticks holds nothing, only the ticks are numbers; negative
+  numbers mirror the cards, and no dispenser holds less than nothing; no
+  dial could show the 1,024 ticks of the real format; and the format
+  knows no grams. The sticking needs one request at a time (2,048 + 1,000
+  in one fp16 sum is 3,048, exact). Pressing +1 at 16 (stays 16) is kept
+  apart from asking for 19 grams in one go (the pan gets 20), in the
+  notes on the trick.
+- **AI point:** a model's numbers are called weights. A weight is the
+  amount in the pan and a training update is a press of +1: if the result
+  has no tick, the update never happens and nothing remembers it.
+- **Sources read:** Goldberg (1991), the Python `struct` documentation and
+  three papers, listed in `courses/math-101/course.json`. IEEE 754 (2019)
+  is not free to read and was not read; the rounding and overflow results
+  were also run on arm64 hardware.
 
 ### 2. Logarithms
 

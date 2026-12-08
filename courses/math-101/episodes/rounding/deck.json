@@ -1,0 +1,133 @@
+{
+  "cards": [
+    {
+      "id": "card-same-ticks",
+      "kind": "why",
+      "front": "The dial has 8 ticks, whichever card is showing. Why can the dispenser pour every +1 gram up to 16 and never reach 17?",
+      "back": "The ticks never move, so a card with twice the numbers has its ticks twice as far apart. From 8 to 16 the ticks are 1 gram apart, so every press lands on a tick. From 16 to 32 they are 2 grams apart: 16, 18, 20. 17 is a tie, the needle falls back to 16 and nothing is poured.",
+      "facts": [
+        "toy-format",
+        "toy-pinch-sticks",
+        "kitchen-picture"
+      ]
+    },
+    {
+      "id": "card-no-hidden-amount",
+      "kind": "why",
+      "front": "You press +1 gram four times at 16 and the dial still reads 16. How many grams are in the pan, and where did the four grams go?",
+      "back": "16, and nowhere: they were never poured. The dispenser fills the pan to a tick and to nothing else, so the pan holds exactly what the dial shows. In a computer the rounded result is the only number there is; no truer total is kept behind it.",
+      "facts": [
+        "toy-pinch-sticks",
+        "running-sum-sticks",
+        "kitchen-picture"
+      ]
+    },
+    {
+      "id": "card-ties",
+      "kind": "what",
+      "front": "The needle stops exactly halfway between two ticks. Where does it go? With 8 ticks on the dial, give the reading when a sum comes to 17, and when 19 grams are asked for in one go.",
+      "back": "To the even numbered tick, counting from 0 at the top of the dial: the tick whose last bit is 0. 16, 18 and 20 are ticks 0, 1 and 2, so 17 reads 16 and 19 reads 20.",
+      "facts": [
+        "ties-to-even",
+        "toy-pinch-sticks"
+      ]
+    },
+    {
+      "id": "card-real-ticks",
+      "kind": "what",
+      "front": "The story's dispenser has 8 ticks on its dial. How many do fp16 and fp32 have, and where does a weight that grows by 1 at a time stick in each?",
+      "back": "fp16: 1,024 ticks (10 stored bits), stuck at 2,048. fp32: 8,388,608 ticks (23 stored bits), stuck at 16,777,216. No dial you could read has room for those, so the story's has 8 and sticks at 16.",
+      "facts": [
+        "significant-bits",
+        "count-sticks-real",
+        "toy-pinch-sticks"
+      ]
+    },
+    {
+      "id": "card-float-parts",
+      "kind": "what",
+      "front": "On the dispenser's dial, a stored number is two choices. Which two, and what are they called?",
+      "back": "Which card is showing: the exponent, the whole number e in 2^e. Which tick the needle is on: the significand, a fixed count of significant bits. The number is plus or minus the significand times 2^e.",
+      "facts": [
+        "significand-and-exponent",
+        "kitchen-picture"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "flip-cards.svg",
+        "alt": "The six flip cards of the dispenser side by side, each behind the same 8 tick marks and each printing double the numbers of the card before. A stored number is two choices here. Which two?"
+      }
+    },
+    {
+      "id": "card-significant-bits",
+      "kind": "what",
+      "front": "How many significant bits do fp32, fp16 and bf16 keep, and how many ticks does each have between 1 and 2?",
+      "back": "24, 11 and 8 bits. 8,388,608 ticks, 1,024 ticks and 128 ticks: one halving for each bit after the leading 1.",
+      "facts": [
+        "significant-bits",
+        "gap-doubles"
+      ]
+    },
+    {
+      "id": "card-gap-order",
+      "kind": "order",
+      "front": "Put these stretches of fp16 in order of the gap between stored numbers, smallest gap first.",
+      "steps": [
+        "From 1 to 2: gap 1/1024",
+        "From 1,024 to 2,048: gap 1",
+        "From 2,048 to 4,096: gap 2",
+        "From 32,768 up: gap 32"
+      ],
+      "facts": [
+        "gap-doubles"
+      ]
+    },
+    {
+      "id": "card-fp16-ties",
+      "kind": "what",
+      "front": "In fp16 the stored numbers from 2,048 to 4,096 are 2 apart. What do 2,049 and 2,051 become?",
+      "back": "Both are ties, and a tie goes to the neighbour whose last bit is 0. 2,049 becomes 2,048 (tick 0) and 2,051 becomes 2,052 (tick 2).",
+      "facts": [
+        "ties-to-even",
+        "stored-near-2048"
+      ]
+    },
+    {
+      "id": "card-fp32-speck",
+      "kind": "why",
+      "front": "Why is 1 + 2^-25 exactly 1 in fp32, while 1 + 2^-23 is not?",
+      "back": "The gap just above 1 in fp32 is 2^-23. 2^-25 is a quarter of that gap, so the sum rounds back to 1; 2^-23 is a whole gap, so the sum is the next stored number, about 1.0000001.",
+      "facts": [
+        "one-plus-small-fp32"
+      ]
+    },
+    {
+      "id": "card-overflow",
+      "kind": "what",
+      "front": "What is the largest finite fp16 number, and what do 65,519 and 65,520 become under the default rounding?",
+      "back": "65,504. 65,519 rounds down to 65,504; 65,520, halfway to where the next number would be, becomes infinity, not an error.",
+      "facts": [
+        "largest-fp16",
+        "overflow-to-infinity"
+      ]
+    },
+    {
+      "id": "card-running-sum",
+      "kind": "spot-the-mistake",
+      "front": "\"A weight kept in fp16 reads 2,048. A thousand additions of 1 arrive, one at a time, so it ends at 3,048.\" What is wrong?",
+      "back": "The computer rounds after every addition. 2,048 + 1 is a tie that rounds back to 2,048, every time, so the weight ends at exactly 2,048. Only adding the 1,000 in one sum gives 3,048.",
+      "facts": [
+        "running-sum-sticks"
+      ]
+    },
+    {
+      "id": "card-quantization",
+      "kind": "what",
+      "front": "Quantization stores a group of numbers with one shared scale factor. What is the scale factor in absmax quantization, and how is a number stored?",
+      "back": "s = the largest size in the group over 127. Each number x is stored as the whole number q = round(x / s), from -127 to 127, and read back as s times q.",
+      "facts": [
+        "quantization-scale-factor"
+      ]
+    }
+  ]
+}

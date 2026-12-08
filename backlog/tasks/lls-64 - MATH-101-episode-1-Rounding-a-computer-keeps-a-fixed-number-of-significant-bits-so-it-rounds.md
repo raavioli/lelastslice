@@ -3,10 +3,10 @@ id: LLS-64
 title: >-
   MATH 101 episode 1, Rounding: a computer keeps a fixed number of significant
   bits, so it rounds
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-11-30T13:43:27Z'
-updated_date: '2026-12-01T06:46:29Z'
+updated_date: '2026-12-03T11:29:09Z'
 labels:
   - content
 dependencies: []
@@ -46,3 +46,9 @@ Pipeline: courses/essential-maths/docs/pipeline.md. Story and kitchen mechanism 
 - [ ] #7 Run the ci-local skill: it runs only the step groups that .claude/skills/ci-local/ci-scope.sh maps the changed paths to (LLS-22), and every step it runs must pass; nothing runs the full CI unless the map calls for it (founder 2026-12-01)
 - [ ] #8 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder ruling 2026-12-03 (session 38a38e92): for this episode Fable drafts all of it, story, kitchen mechanism, maths, worked example and fact ticket; Opus does the correctness review only; Haiku does reads. This replaces acceptance criterion 2 (Opus drafts the maths) for LLS-64. Started 2026-12-03 16:58 IST.
+<!-- SECTION:NOTES:END -->

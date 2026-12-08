@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "slug": "math-101",
+  "title": "MATH 101: Maths for AI, the essentials",
+  "school": "mathematics",
+  "prerequisites": [],
+  "seasons": [
+    {
+      "slug": "season-1",
+      "title": "The essentials",
+      "episodes": [
+        {
+          "slug": "rounding",
+          "title": "The Dial That Stopped at 16",
+          "lesson": "Rounding: a fixed number of significant bits",
+          "sources": [
+            {
+              "id": "goldberg-1991",
+              "title": "\"What Every Computer Scientist Should Know About Floating-Point Arithmetic\"",
+              "kind": "primary-source",
+              "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+              "citation": "David Goldberg. \"What Every Computer Scientist Should Know About Floating-Point Arithmetic\". ACM Computing Surveys 23(1):5 to 48, March 1991. Read in the edited reprint, Oracle Numerical Computation Guide, appendix D, at the URL given, on 2026-12-03. Sections used: \"Floating-point Formats\" (the significand and its p digits; normalized numbers; 0.1 not exact in base 2); \"Relative Error and Ulps\" (rounding to the nearest number is off by at most half a unit in the last place); \"Exactly Rounded Operations\" (round to even, 12.5 to 12); under \"The IEEE Standard\", the sections \"Base\" (single precision: 1 sign, 8 exponent and 23 significand bits, hidden bit, p = 24) and \"Operations\" (exact rounding, round to even); under \"Special Quantities\", the section \"Infinity\" (infinity as the way to continue after an overflow); \"Exceptions, Flags and Trap Handlers\" (infinity as the default result of overflow); \"Rounding Modes\" (rounding toward zero gives the largest number instead)."
+            },
+            {
+              "id": "python-struct",
+              "title": "Python documentation: the struct module",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/struct.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, struct module, format characters, read on 2026-12-03: 'e', 'f' and 'd' pack to IEEE 754 binary16, binary32 and binary64; binary16 has a sign bit, a 5 bit exponent and 11 bits of precision, 10 of them explicitly stored, and represents numbers between about 6.1e-05 and 6.5e+04 at full precision. The page does not say what packing a float too large for 'e' does; that behaviour was observed by running Python 3.9.6."
+            },
+            {
+              "id": "mixed-precision-training",
+              "title": "\"Mixed Precision Training\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1710.03740",
+              "citation": "Paulius Micikevicius, Sharan Narang, Jonah Alben, Gregory Diamos, Erich Elsen and others. \"Mixed Precision Training\". ICLR 2018; arXiv:1710.03740v3, read on 2026-12-03. Section 3.1, \"FP32 Master Copy of Weights\" (an update can become zero when added to a weight at least 2048 times larger, FP16 having 10 bits of mantissa); section 3.2, \"Loss Scaling\" (65,504 the maximum value representable in FP16; overflows give infinities and NaNs)."
+            },
+            {
+              "id": "bfloat16-study",
+              "title": "\"A Study of BFLOAT16 for Deep Learning Training\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1905.12322",
+              "citation": "Dhiraj Kalamkar, Dheevatsa Mudigere, Naveen Mellempudi and others. \"A Study of BFLOAT16 for Deep Learning Training\". arXiv:1905.12322v3, 2019, read on 2026-12-03. Section 1, \"Introduction\" (emulating BFLOAT16 by zeroing the lower 16 bits of FP32 with RNE, round to nearest even, rounding); section 3, \"Training with Brain Floating Point\" (8 bits of mantissa), and Table 1 (bit formats 1, 8, 23 for FP32, 1, 5, 10 for FP16 and 1, 8, 7 for BFLOAT16)."
+            },
+            {
+              "id": "llm-int8",
+              "title": "\"LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2208.07339",
+              "citation": "Tim Dettmers, Mike Lewis, Younes Belkada and Luke Zettlemoyer. \"LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale\". arXiv:2208.07339v2, 2022, read on 2026-12-03. Section 2.1, \"8-bit Data Types and Quantization\" (absmax quantization scales inputs into the 8 bit range [-127, 127] and rounds to the nearest integer)."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
