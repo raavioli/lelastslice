@@ -401,10 +401,14 @@ campus tells a learner what an episode teaches before they open it.
 ## Previewing a draft
 
 `deploy/preview.sh` runs a private copy of the app against any courses
-folder, such as a draft episode's worktree:
+folder, such as a draft episode's worktree. A demo lane has one fixed
+port, so its links stay put. The campus is served on that port and the
+server listens on the next port, the lane port plus 1. `--port 60100`
+serves the campus at `http://localhost:60100/` with the server on 60101.
+A second lane can use 60200, and its server then listens on 60201.
 
 ```sh
-deploy/preview.sh /path/to/worktree/courses
+deploy/preview.sh --port 60100 /path/to/worktree/courses
 ```
 
 It validates the folder with `packages/course-format` and stops on any
@@ -414,11 +418,44 @@ a database of its own: `lls_preview_` plus a hash of the folder's path,
 made by `lelastslice-server db ensure`. A database of its own matters
 because the catalogue load replaces the whole catalogue: two servers
 sharing one database would show each other's courses. It starts the
-server on a spare port with that folder as `COURSES_DIR`, starts Vite on
-another spare port, proxying to that server, and prints a link to every
-episode's lecture page, such as
-`http://localhost:56022/course/mathematics/essential-maths/logs-turn-products-into-sums/lecture`.
+server on the lane port plus 1 with that folder as `COURSES_DIR`, starts
+Vite on the lane port with `--strictPort`, proxying to that server, and,
+once both processes it started are still running, the server log shows
+its own listening line and the Vite log shows its ready line, and both
+answer, prints
+a link to every episode's lecture page, such as
+`http://localhost:60100/course/mathematics/essential-maths/logs-turn-products-into-sums/lecture`.
 
+The server log line that counts is its own listening line: the word
+listening, then `127.0.0.1` and this preview's server port. A listening
+line for any other port is not this server. The preview then prints no
+links. It keeps waiting, and then it stops.
+
+The server check, the campus page check and the catalogue check each
+give up after 5 seconds. A listener that accepts and never answers
+cannot hang the start. The start waits about a minute and then stops,
+saying the server or Vite did not answer. If the catalogue does not
+answer, it says the catalogue did not answer.
+
+- The lane port is required (`--port PORT` or `--port=PORT`). It must
+  be an integer from 1024 to 65534. The courses folder may come before
+  or after the options. A value that is not a whole number, is below
+  1024, or is above 65535 is refused. 65535 is refused too, because the
+  server port would be 65536.
+- If the lane port or the server port is already taken, the preview
+  stops before it takes the folder lock or starts anything. A port is
+  taken when a bind on `127.0.0.1`, `::1`, `0.0.0.0` or `::` fails
+  because the address is in use (`EADDRINUSE`) or the bind is not
+  permitted (`EACCES`). `EADDRNOTAVAIL` and `EAFNOSUPPORT` are ignored,
+  so a machine with no IPv6 still works. A listener on the wildcard
+  counts, including one owned by root or another user, and so does any
+  listener `lsof` reports when `lsof` is installed. The preview does not
+  move to another port. When `lsof` is installed and
+  `lsof -nP -iTCP:<port> -sTCP:LISTEN` sees a listener, the message is
+  `refused: port N is taken by NAME (pid PID)`. When `lsof` is installed
+  but sees nobody, the message is `refused: port N is taken (its holder
+  is not visible to lsof)`. When `lsof` is not installed, the message is
+  `refused: port N is taken (lsof is not installed)`.
 - Ctrl+C, or a kill, stops it quietly at any point. Once it has started,
   that stops the server and Vite and drops the preview's database with
   `lelastslice-server db drop`, which removes only a database whose name
@@ -452,16 +489,20 @@ episode's lecture page, such as
 - The folder defaults to the `courses` folder of the checkout the script
   lives in, so a draft worktree's own copy of the script previews that
   worktree.
-- `deploy/preview.sh --plan [FOLDER]` prints the folder, the database
-  name and host, the server binary, the names in the server's and Vite's
-  environments and who holds the lock, and starts nothing.
+- `deploy/preview.sh --plan --port PORT [FOLDER]` prints the folder, the
+  database name and host, the server binary, the campus port and the
+  server port, the names in the server's and Vite's environments and who
+  holds the lock, and starts nothing.
   `bash deploy/preview.test.sh` tests the script, mostly through it; CI
   runs it in the server job, where `PREVIEW_TEST_DATABASE_URL` also lets
   it check that both accepted hosts connect.
 - The script needs a Node that runs TypeScript files directly, as the
-  validator does (CI uses Node 26), the web app's packages installed with
-  `pnpm install`, cargo (it looks in `~/.cargo/bin` and
-  `/opt/homebrew/opt/rustup/bin` too) and that Postgres running.
+  validator does (CI uses Node 26; the same Node probes whether a port
+  is taken), the web app's packages installed with `pnpm install`,
+  cargo (it looks in `~/.cargo/bin` and
+  `/opt/homebrew/opt/rustup/bin` too) and that Postgres running. `lsof`
+  is optional. When it is installed it names whatever holds a taken
+  port, and when it is not the preview still stops and says so.
 
 ## Out of scope
 

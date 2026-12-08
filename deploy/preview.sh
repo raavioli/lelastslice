@@ -1,28 +1,184 @@
 #!/usr/bin/env bash
 # Preview a courses folder, such as a draft episode's worktree, in a private
-# copy of the app: the server and Vite on spare ports, a database of its own
-# that is dropped again on exit. docs/specs/episode-pages.md, "Previewing a
-# draft". Tests: bash deploy/preview.test.sh
+# copy of the app: Vite on a fixed lane port, the server on the next port,
+# and a database of its own that is dropped again on exit.
+# docs/specs/episode-pages.md, "Previewing a draft".
+# Tests: bash deploy/preview.test.sh
 #
-#   deploy/preview.sh [--plan] [COURSES_FOLDER]
+#   deploy/preview.sh [--plan] --port PORT [COURSES_FOLDER]
+#
+# PORT is required. It is an integer from 1024 to 65534, written as
+# --port PORT or --port=PORT. The courses folder may come before or after
+# the options. The campus is served on PORT and the server listens on the
+# next port (PORT plus 1). If either port is already taken, the preview
+# stops before it takes the lock or starts anything. Taken means a bind on
+# 127.0.0.1, ::1, 0.0.0.0 or :: fails because the address is in use or the
+# bind is not permitted. Address not available and address family not
+# supported are ignored, so a host with no IPv6 is not a taken port. When
+# lsof is installed, a listener it reports is taken too, and it names the
+# holder when it can see one. The preview does not move to another port.
 #
 # The folder defaults to the courses folder of this checkout. The database
 # server is PREVIEW_DATABASE_URL, else the local test Postgres; it must be on
 # this machine. --plan prints what would be used and starts nothing.
+#
+# The server's listening line has to name 127.0.0.1 and this preview's
+# server port. A line for any other port is not this server. Each check
+# that the server, the campus page or the catalogue answers gives up after
+# 5 seconds, and the start waits about a minute, so a listener that accepts
+# and never answers cannot hang the start.
 set -euo pipefail
 # Ctrl+C or a kill, at any point: stop quietly. Once the preview has started,
 # the EXIT trap below stops its processes and drops its database.
 trap 'exit 130' INT TERM
 
+# lane_port_ok <value>: 0 when value is an integer from 1024 to 65534.
+# The server uses the next port, so 65535 is too high.
+lane_port_ok() {
+  case $1 in
+    '' | *[!0-9]*) return 1 ;;
+  esac
+  if [ "${#1}" -gt 5 ]; then return 1; fi
+  local n=$((10#$1))
+  [ "$n" -ge 1024 ] && [ "$n" -le 65534 ]
+}
+
+# port_taken <port>: 0 when the port is taken. A bind on 127.0.0.1, ::1,
+# 0.0.0.0 or :: that fails with EADDRINUSE or EACCES is taken. On macOS a
+# bind to 127.0.0.1 succeeds beside a listener on 0.0.0.0 or ::, because
+# the socket allows the address to be reused, so the wildcards are probed
+# on their own. EADDRNOTAVAIL and EAFNOSUPPORT are ignored. When lsof is
+# installed, a listener it reports on the port is taken as well, including
+# one an unprivileged bind can still take.
+port_taken() {
+  local rc=0 heard
+  node -e '
+    const net = require("net");
+    const port = Number(process.argv[1]);
+    const hosts = [
+      { host: "127.0.0.1", ipv6Only: false },
+      { host: "::1", ipv6Only: true },
+      { host: "0.0.0.0", ipv6Only: false },
+      { host: "::", ipv6Only: true },
+    ];
+    // EADDRNOTAVAIL and EAFNOSUPPORT are not taken: this host has no IPv6.
+    const taken = new Set(["EADDRINUSE", "EACCES"]);
+    function bind(spec) {
+      return new Promise((resolve) => {
+        const s = net.createServer();
+        let settled = false;
+        const finish = (isTaken) => {
+          if (settled) return;
+          settled = true;
+          if (s.listening) s.close(() => resolve(isTaken));
+          else resolve(isTaken);
+        };
+        s.once("error", (err) => finish(taken.has(err.code)));
+        const opts = { port, host: spec.host, exclusive: true };
+        if (spec.ipv6Only) opts.ipv6Only = true;
+        s.listen(opts, () => finish(false));
+      });
+    }
+    (async () => {
+      for (const spec of hosts) {
+        if (await bind(spec)) process.exit(0);
+      }
+      process.exit(1);
+    })().catch(() => process.exit(2));
+  ' "$1" >/dev/null || rc=$?
+  case $rc in
+    0) return 0 ;;
+    1) ;;
+    *)
+      echo "refused: node could not check port $1" >&2
+      exit 1
+      ;;
+  esac
+  if ! command -v lsof >/dev/null 2>&1; then
+    return 1
+  fi
+  heard=$(lsof -nP -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | awk 'NR>1 { print; exit }' || true)
+  [ -n "$heard" ]
+}
+
+# refuse_if_taken: stop when the lane port or the server port is taken.
+# The bind probes decide, and so does lsof when it is installed and reports
+# a listener. lsof also names the holder, when it can see one.
+refuse_if_taken() {
+  local port msg
+  for port in "$WEB_PORT" "$API_PORT"; do
+    if port_taken "$port"; then
+      if ! command -v lsof >/dev/null 2>&1; then
+        echo "refused: port $port is taken (lsof is not installed)" >&2
+      else
+        msg=$(lsof -nP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null | awk 'NR>1 && !seen[$1 " " $2]++ { printf "%s%s (pid %s)", sep, $1, $2; sep=", " }' || true)
+        if [ -n "$msg" ]; then
+          echo "refused: port $port is taken by $msg" >&2
+        else
+          echo "refused: port $port is taken (its holder is not visible to lsof)" >&2
+        fi
+      fi
+      exit 1
+    fi
+  done
+}
+
 PLAN=0
-if [ "${1:-}" = "--plan" ]; then
-  PLAN=1
-  shift
+LANE_SET=0
+LANE_PORT=
+FOLDER_SET=0
+FOLDER=
+while [ $# -gt 0 ]; do
+  case $1 in
+    --plan)
+      PLAN=1
+      shift
+      ;;
+    --port)
+      if [ $# -lt 2 ]; then
+        echo "refused: --port needs a port" >&2
+        exit 1
+      fi
+      LANE_SET=1
+      LANE_PORT=$2
+      shift 2
+      ;;
+    --port=*)
+      LANE_SET=1
+      LANE_PORT=${1#--port=}
+      shift
+      ;;
+    *)
+      if [ "$FOLDER_SET" = 1 ]; then
+        echo "refused: only one courses folder. Usage: deploy/preview.sh [--plan] --port PORT [COURSES_FOLDER]" >&2
+        exit 1
+      fi
+      FOLDER=$1
+      FOLDER_SET=1
+      shift
+      ;;
+  esac
+done
+if [ "$LANE_SET" = 0 ]; then
+  echo "refused: --port is required: the campus listens on it and the server on the next port, for example --port 60100" >&2
+  exit 1
 fi
+if ! lane_port_ok "$LANE_PORT"; then
+  echo "refused: the lane port must be an integer from 1024 to 65534, so the server port (the next one) stays at most 65535; got: $LANE_PORT" >&2
+  exit 1
+fi
+# The campus (Vite) listens on the lane port. The server listens on the next one.
+WEB_PORT=$((10#$LANE_PORT))
+API_PORT=$((WEB_PORT + 1))
+
 # CDPATH= : an exported CDPATH makes cd print the folder it found, which would
 # put a second line into these values.
-ROOT=$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-COURSES=$(CDPATH= cd -- "${1:-$ROOT/courses}" && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+if [ "$FOLDER_SET" = 1 ]; then
+  COURSES=$(CDPATH='' cd -- "$FOLDER" && pwd)
+else
+  COURSES=$(CDPATH='' cd -- "$ROOT/courses" && pwd)
+fi
 # Never DATABASE_URL: a shell may point it at a shared or production server.
 BASE_URL=${PREVIEW_DATABASE_URL:-postgres://lelastslice:lelastslice@localhost:55432/lelastslice}
 
@@ -87,6 +243,8 @@ cleanup() {
   if [ "$TAKING" = 1 ]; then rm -rf "$LOCK_DIR.takeover"; fi
 }
 if [ "$PLAN" = 0 ]; then
+  # Before the lock, the database, or any process: a taken port stops here.
+  refuse_if_taken
   trap cleanup EXIT
   if ! mkdir "$LOCK_DIR" 2>/dev/null; then
     holder=$(lock_holder)
@@ -173,8 +331,6 @@ TARGET=$(cargo metadata --format-version 1 --no-deps --manifest-path "$ROOT/Carg
   process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).target_directory))')
 SERVER="$TARGET/debug/lelastslice-server"
 
-API_PORT=0
-WEB_PORT=0
 # The server's whole environment: nothing else from this shell reaches it,
 # so no mail server, Google or Apple sign in, or fake payments come along.
 server_env() {
@@ -201,6 +357,7 @@ if [ "$PLAN" = 1 ]; then
   echo "courses: $COURSES"
   echo "database: $DB_NAME on $DB_WHERE"
   echo "server: $SERVER"
+  echo "ports: campus $WEB_PORT, server $API_PORT"
   printf 'server environment:'
   for kv in "${SERVER_ENV[@]}"; do printf ' %s' "${kv%%=*}"; done
   echo
@@ -216,13 +373,8 @@ fi
 echo "Checking $COURSES with the course format validator..."
 node "$ROOT/packages/course-format/src/cli.ts" validate "$COURSES"
 
-# A spare port: one the system hands out and frees again.
-spare_port() {
-  node -e "const s = require('net').createServer(); s.listen(0, '127.0.0.1', () => { console.log(s.address().port); s.close() })"
-}
-API_PORT=$(spare_port)
-WEB_PORT=$(spare_port)
-while [ "$WEB_PORT" = "$API_PORT" ]; do WEB_PORT=$(spare_port); done
+# Ports were fixed from --port above. Vite is asked for that exact port
+# (--strictPort), so a miss in the check above still does not move.
 server_env
 
 echo "Building the server..."
@@ -240,20 +392,48 @@ env -i "${WEB_ENV[@]}" \
   "$ROOT/apps/web/node_modules/.bin/vite" "$ROOT/apps/web" --host localhost --port "$WEB_PORT" --strictPort >"$LOG_DIR/web.log" 2>&1 &
 PIDS+=($!)
 
-up() { curl -fsS "http://127.0.0.1:$API_PORT/healthz" >/dev/null 2>&1 && curl -fsS "http://localhost:$WEB_PORT/" >/dev/null 2>&1; }
-# Wait for both, and stop if either dies.
-for _ in $(seq 1 120); do
-  if up; then
+# pids_alive: 0 when every process this preview started is still running.
+pids_alive() {
+  local p
+  for p in "${PIDS[@]}"; do
+    if ! kill -0 "$p" 2>/dev/null; then return 1; fi
+  done
+  return 0
+}
+# A limit of 5 seconds on both probes: a listener that accepts and never
+# answers must not hold the start open.
+up() {
+  curl -fsS --max-time 5 "http://127.0.0.1:$API_PORT/healthz" >/dev/null 2>&1 \
+    && curl -fsS --max-time 5 "http://localhost:$WEB_PORT/" >/dev/null 2>&1
+}
+# serve() logs "listening" with addr set to BIND_ADDR once the socket is
+# bound (server/src/main.rs). Tracing may put terminal codes around the
+# field name, so the match allows anything between the word and the address.
+# The address has to be 127.0.0.1 and this preview's server port. Another
+# port is a different process. Vite's dev command logs "ready in" after
+# listen() returns.
+server_listening() {
+  grep -E -q "listening.*127\\.0\\.0\\.1:${API_PORT}([^0-9]|$)" "$LOG_DIR/server.log" 2>/dev/null
+}
+vite_ready() {
+  grep -F -q "ready in" "$LOG_DIR/web.log" 2>/dev/null
+}
+# About a minute, plus at most one round of probes (10 s). A dead pid is
+# checked before the probe, and again before the probe is trusted. The
+# server is alive and not yet bound while it connects to the database and
+# loads the catalogue, so up() can be answered by another preview until
+# this server's log says it is listening and Vite's log says it is ready.
+deadline=$((SECONDS + 60))
+while [ "$SECONDS" -lt "$deadline" ]; do
+  if ! pids_alive; then
+    echo "refused: a process stopped; its log follows" >&2
+    cat "$LOG_DIR/server.log" "$LOG_DIR/web.log" >&2
+    exit 1
+  fi
+  if server_listening && vite_ready && up && pids_alive; then
     STARTED=1
     break
   fi
-  for p in "${PIDS[@]}"; do
-    if ! kill -0 "$p" 2>/dev/null; then
-      echo "refused: a process stopped; its log follows" >&2
-      cat "$LOG_DIR/server.log" "$LOG_DIR/web.log" >&2
-      exit 1
-    fi
-  done
   sleep 0.5
 done
 if [ "$STARTED" = 0 ]; then
@@ -265,7 +445,12 @@ echo
 echo "Preview of $COURSES"
 echo "  campus: http://localhost:$WEB_PORT/"
 # Every episode's lecture page, from the catalogue the server loaded.
-curl -fsS "http://127.0.0.1:$API_PORT/api/catalogue" | node -e "
+# The same limit of 5 seconds: this fetch must not hang the start either.
+if ! catalogue=$(curl -fsS --max-time 5 "http://127.0.0.1:$API_PORT/api/catalogue"); then
+  echo "refused: the catalogue did not answer" >&2
+  exit 1
+fi
+printf '%s\n' "$catalogue" | node -e "
   let s = ''
   process.stdin.on('data', (d) => (s += d)).on('end', () => {
     for (const school of JSON.parse(s).schools)
