@@ -556,6 +556,10 @@ async fn callback(
         }
     };
     let user = match users::user_by_identity(&s.db, p.name, &subject).await {
+        Ok(Some((_, user))) if !s.auth.may_sign_in(&user.email) => {
+            tracing::info!(provider = p.name, "oauth callback refused: not invited");
+            return refused(jar);
+        }
         Ok(Some((_, user))) => Some(user),
         Ok(None) => None,
         Err(e) => return internal(e),
@@ -571,6 +575,12 @@ async fn callback(
             else {
                 return refused(jar);
             };
+            // Before any user is made: an address off the invite list gets
+            // no account and no session.
+            if !s.auth.may_sign_in(&email) {
+                tracing::info!(provider = p.name, "oauth callback refused: not invited");
+                return refused(jar);
+            }
             match users::find_or_create_by_email(&s.db, &email).await {
                 Ok(Some(u)) => u,
                 Ok(None) => return refused(jar),
@@ -655,8 +665,8 @@ pub(crate) async fn apple_finish(State(s): State<AuthState>, jar: CookieJar) -> 
         return refused(jar);
     };
     match users::active_user(&s.db, user_id).await {
-        Ok(Some(_)) => {}
-        Ok(None) => return refused(jar),
+        Ok(Some(user)) if s.auth.may_sign_in(&user.email) => {}
+        Ok(Some(_) | None) => return refused(jar),
         Err(e) => return internal(e),
     }
     sign_in(&s, jar, user_id).await

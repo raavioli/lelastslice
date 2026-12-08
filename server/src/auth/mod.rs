@@ -14,6 +14,7 @@ mod admin;
 mod challenge;
 mod csrf;
 mod email;
+mod invite;
 pub mod proxy;
 pub(crate) use email::client_ip;
 mod oauth;
@@ -43,6 +44,7 @@ use webauthn_rs::{Webauthn, WebauthnBuilder};
 use crate::mail::Mailer;
 
 pub use admin::{AdminError, create_first_admin};
+pub use invite::InviteList;
 /// The signed in user of a request, for other modules' handlers.
 pub(crate) use session::current as current_session;
 pub use users::normalise_email;
@@ -139,6 +141,10 @@ pub struct AuthConfig {
     /// from its rightmost untrusted X-Forwarded-For hop; any other peer is
     /// the client, whatever it forwards.
     pub trusted_proxies: Vec<proxy::ProxyNet>,
+    /// The pilot invite list (`INVITE_EMAILS`): when set, only these emails
+    /// may sign in, by any way (link, Google, Apple, passkey). `None` leaves
+    /// sign in open to every address.
+    pub invite_list: Option<InviteList>,
     /// Sign in with Google; `None` leaves it off.
     pub google: Option<OidcConfig>,
     /// Sign in with Apple; `None` leaves it off.
@@ -168,6 +174,12 @@ pub const DEFAULT_METADATA_MAX_STALE: std::time::Duration =
 pub struct ConfigError(pub String);
 
 impl AuthConfig {
+    /// How many addresses the invite list holds, or `None` when it is off.
+    #[must_use]
+    pub fn invite_count(&self) -> Option<usize> {
+        self.invite_list.as_ref().map(InviteList::len)
+    }
+
     /// Read the configuration from the environment; see [`Self::from_lookup`].
     ///
     /// # Errors
@@ -179,6 +191,8 @@ impl AuthConfig {
 
     /// `SITE_ORIGIN` (required), `COOKIE_SECURE` (default true),
     /// `TRUSTED_PROXIES` (default none; `TRUST_FORWARDED_FOR=true` is
+    /// refused), `INVITE_EMAILS` (a comma separated list; unset or blank
+    /// leaves sign in open, a list with a bad entry or no address is
     /// refused); Google is on when both
     /// `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set, Apple when all
     /// of `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
@@ -188,7 +202,7 @@ impl AuthConfig {
     /// # Errors
     ///
     /// Returns [`ConfigError`] when `SITE_ORIGIN` is missing or not a URL, a flag
-    /// is neither true nor false, or only some of a provider's variables are set.
+    /// is neither true nor false, `INVITE_EMAILS` is malformed, or only some of a provider's variables are set.
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
         let get = |k: &str| get(k).filter(|v| !v.trim().is_empty());
         let origin =
@@ -243,6 +257,9 @@ impl AuthConfig {
                 proxy::parse_list(&get("TRUSTED_PROXIES").unwrap_or_default())
                     .map_err(|e| ConfigError(format!("TRUSTED_PROXIES: {e}")))?
             },
+            invite_list: get("INVITE_EMAILS")
+                .map(|v| InviteList::parse(&v))
+                .transpose()?,
             google,
             apple,
             metadata_ttl: DEFAULT_METADATA_TTL,
@@ -290,6 +307,7 @@ struct Inner {
     origin: String,
     cookie_secure: bool,
     trusted_proxies: Vec<proxy::ProxyNet>,
+    invite_list: Option<InviteList>,
     mailer: Option<Arc<dyn Mailer>>,
     webauthn: Webauthn,
     google: Option<oauth::Provider>,
@@ -342,6 +360,7 @@ impl Auth {
             origin,
             cookie_secure: config.cookie_secure,
             trusted_proxies: config.trusted_proxies,
+            invite_list: config.invite_list,
             mailer,
             webauthn,
             google,
@@ -355,6 +374,17 @@ impl Auth {
                 SIGN_IN_STARTS_PER_IP_PER_HOUR,
             )),
         })))
+    }
+
+    /// Whether this address may sign in: always, when no invite list is set,
+    /// else only when it is listed. `email` is normalised here, so a stored
+    /// or provider supplied address can be passed as it is. Every way in
+    /// asks this, not only the magic link request.
+    fn may_sign_in(&self, email: &str) -> bool {
+        self.0
+            .invite_list
+            .as_ref()
+            .is_none_or(|list| normalise_email(email).is_some_and(|e| list.contains(&e)))
     }
 
     /// Forget rate limit state that has fully recovered, so the keyed

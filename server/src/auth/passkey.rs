@@ -312,6 +312,14 @@ pub(crate) async fn login_finish(
             return refused(jar, "passkey");
         }
     };
+    // Read only now that the signature has checked out, so a forged
+    // assertion is refused by the signature and says nothing about who is
+    // invited. A user off the invite list gets no session, though the passkey
+    // is theirs.
+    if !s.auth.may_sign_in(&user.email) {
+        tracing::info!("passkey login refused: not invited");
+        return refused(jar, "passkey");
+    }
     if passkey.update_credential(&result) == Some(true) {
         let updated = match serde_json::to_value(&passkey) {
             Ok(v) => v,
