@@ -91,6 +91,10 @@ erDiagram
         text title
         int position "order in its school"
         int format_version
+        text code "course card code, null if absent"
+        text summary "course card summary, null if absent"
+        text kitchen_picture "card picture file name, null if absent"
+        text kitchen_picture_alt "card picture alt text, null if absent"
         text content_rev "git commit it was loaded from"
     }
     course_prerequisite {
@@ -601,7 +605,7 @@ On the device: only the signed in user's id and the device's refresh token.
 | Table | Holds | Keys | Origin |
 | --- | --- | --- | --- |
 | `school` | slug, title, order and `slot` (`slot_i`, `slot_j`, its place on the campus lattice) from `campus.json` | `slug` | content |
-| `course` | slug, title, school, order, `formatVersion`, and the git commit it was loaded from | `slug`; `school_slug` to `school` | content |
+| `course` | slug, title, school, order, `formatVersion`, the optional card `code`, `summary`, `kitchen_picture` and `kitchen_picture_alt`, and the git commit it was loaded from | `slug`; `school_slug` to `school` | content |
 | `course_prerequisite` | a course a learner should take first | (`course_slug`, `requires_slug`), both to `course` | content |
 | `season` | slug, title, order in its course | (`course_slug`, `slug`) | content |
 | `episode` | slug, title, lesson, season, order in its season | (`course_slug`, `slug`); (`course_slug`, `season_slug`) to `season` | content |
@@ -612,7 +616,10 @@ On the device: only the signed in user's id and the device's refresh token.
 The first five exist today. `school` has `position`, and migration 000010
 gave it `slot_i` and `slot_j` in place of the four `place_` columns; both
 are null only in a database not imported since that migration. `course`
-has `position` and `format_version`; `course.content_rev`, the git commit,
+has `position`, `format_version` and the nullable card fields `code`,
+`summary`, `kitchen_picture` and `kitchen_picture_alt` (migration 000012,
+`docs/specs/course-card.md`);
+`course.content_rev`, the git commit,
 is still to add. Prerequisites are in course format version 1:
 `course.json` carries `prerequisites`, a list of course slugs with `[]`
 for none, and the import loads them into `course_prerequisite`. `source`,

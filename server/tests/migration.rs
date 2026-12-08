@@ -72,10 +72,14 @@ async fn migration_creates_the_columns() {
     let want = strs(&[
         &["course_prerequisites", "course_slug", "text", "NO"],
         &["course_prerequisites", "prerequisite_slug", "text", "NO"],
+        &["courses", "code", "text", "YES"],
         &["courses", "format_version", "integer", "NO"],
+        &["courses", "kitchen_picture", "text", "YES"],
+        &["courses", "kitchen_picture_alt", "text", "YES"],
         &["courses", "position", "integer", "NO"],
         &["courses", "school_slug", "text", "NO"],
         &["courses", "slug", "text", "NO"],
+        &["courses", "summary", "text", "YES"],
         &["courses", "title", "text", "NO"],
         &["episodes", "course_slug", "text", "NO"],
         &["episodes", "lesson", "text", "NO"],
@@ -435,5 +439,74 @@ async fn the_slots_migration_swaps_place_for_slot_without_backfill_and_rolls_bac
         )
         .await,
         strs(&[&["old", "null"]])
+    );
+}
+
+/// How many migrations come before the course card one, counted from its
+/// own place in the list so a later migration needs no edit here.
+fn migrations_before_course_card() -> u32 {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let at = Migrator::migrations()
+        .iter()
+        .position(|m| m.name().ends_with("_course_card"))
+        .unwrap(); // a missing migration is the test failing
+    u32::try_from(at).unwrap()
+}
+
+/// The names of the columns of the `courses` table, sorted.
+async fn course_columns(db: &DatabaseConnection) -> Vec<String> {
+    rows(
+        db,
+        "SELECT column_name::text AS c FROM information_schema.columns \
+         WHERE table_schema = 'public' AND table_name = 'courses' ORDER BY 1",
+        &["c"],
+    )
+    .await
+    .into_iter()
+    .flatten()
+    .collect()
+}
+
+#[tokio::test]
+async fn the_course_card_migration_adds_empty_columns_and_rolls_back() {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let db = TestDb::empty().await;
+    Migrator::up(&db.conn, Some(migrations_before_course_card()))
+        .await
+        .unwrap();
+    db.conn
+        .execute_unprepared(
+            "INSERT INTO schools (slug, title, position) VALUES ('s', 'S', 0); \
+             INSERT INTO courses (slug, title, school_slug, format_version, position) \
+             VALUES ('old', 'Old', 's', 1, 0)",
+        )
+        .await
+        .unwrap();
+
+    Migrator::up(&db.conn, None).await.unwrap();
+
+    // The row survived with every card field null: no backfill.
+    assert_eq!(
+        rows(
+            &db.conn,
+            "SELECT slug::text AS s, coalesce(code, 'null') AS a, coalesce(summary, 'null') AS b, \
+             coalesce(kitchen_picture, 'null') AS c, coalesce(kitchen_picture_alt, 'null') AS d FROM courses",
+            &["s", "a", "b", "c", "d"],
+        )
+        .await,
+        strs(&[&["old", "null", "null", "null", "null"]])
+    );
+
+    // Rolling back through the course card migration, and any later one, drops the columns.
+    let names: Vec<String> = Migrator::migrations()
+        .iter()
+        .map(|m| m.name().to_owned())
+        .collect();
+    Migrator::down(&db.conn, Some(steps_back_through(&names, "_course_card")))
+        .await
+        .unwrap();
+    assert_eq!(
+        course_columns(&db.conn).await,
+        ["format_version", "position", "school_slug", "slug", "title"]
     );
 }

@@ -3,13 +3,16 @@
 //! `GET /api/courses/{course}/episodes/{episode}`, and the still figures
 //! they name, served by
 //! `GET /api/courses/{course}/episodes/{episode}/figures/{file}`, and each
+//! course's card picture, the kitchen picture its `course.json` names,
+//! served by `GET /api/courses/{course}/kitchen-picture`, and each
 //! course's roadmap, every season of its plan and every stop, published or
 //! still to come, served by `GET /api/courses/{course}/roadmap`, and each
 //! course's practice tests, a season test by
 //! `GET /api/courses/{course}/seasons/{season}/test` and the final by
 //! `GET /api/courses/{course}/test`. Specs:
 //! docs/specs/episode-pages.md, "Content: one endpoint",
-//! docs/specs/figures.md, "Server", docs/specs/practice-tests.md and
+//! docs/specs/figures.md, "Server", docs/specs/course-card.md,
+//! docs/specs/practice-tests.md and
 //! packages/course-format, "Roadmap".
 
 use std::collections::HashMap;
@@ -35,8 +38,9 @@ type ByEpisode<T> = HashMap<String, HashMap<String, T>>;
 
 /// Every episode's answer, keyed by course slug then episode slug, each
 /// already serialised, and every still figure an episode names, keyed by
-/// its file name within the episode. Cheap to clone; empty by default,
-/// which serves 404 for every episode and figure. Each course's roadmap is
+/// its file name within the episode, and each course's kitchen picture, by
+/// course slug. Cheap to clone; empty by default,
+/// which serves 404 for every episode, figure and picture. Each course's roadmap is
 /// held the same way, serialised, by course slug. A season test is held by
 /// course slug then season slug, and a final test by course slug, both
 /// serialised, only where the plan publishes an episode to test.
@@ -44,6 +48,7 @@ type ByEpisode<T> = HashMap<String, HashMap<String, T>>;
 pub struct Content {
     episodes: Arc<ByEpisode<Bytes>>,
     figures: Arc<ByEpisode<HashMap<String, Figure>>>,
+    kitchen_pictures: Arc<HashMap<String, Figure>>,
     roadmaps: Arc<HashMap<String, Bytes>>,
     season_tests: Arc<ByEpisode<Bytes>>,
     final_tests: Arc<HashMap<String, Bytes>>,
@@ -88,6 +93,10 @@ impl Content {
 
     fn figure(&self, course: &str, episode: &str, file: &str) -> Option<Figure> {
         self.figures.get(course)?.get(episode)?.get(file).cloned()
+    }
+
+    fn kitchen_picture(&self, course: &str) -> Option<Figure> {
+        self.kitchen_pictures.get(course).cloned()
     }
 
     fn roadmap(&self, course: &str) -> Option<Bytes> {
@@ -303,6 +312,31 @@ fn read_figure(path: &Path, course: &Path) -> Result<Figure, LoadError> {
     })
 }
 
+/// The address the catalogue gives a course's card picture
+/// (docs/specs/course-card.md, "Server").
+#[must_use]
+pub(crate) fn kitchen_picture_address(course: &str) -> String {
+    format!("/api/courses/{course}/kitchen-picture")
+}
+
+/// A course's card picture: `name`, from `course.json` (`file`), must be a slug
+/// followed by `.svg`, and is read from the course's `figures/` folder as a
+/// still figure is.
+fn read_kitchen_picture(
+    name: &str,
+    file: &Path,
+    course_dir: &Path,
+    course_real: &Path,
+) -> Result<Figure, LoadError> {
+    if !name.strip_suffix(".svg").is_some_and(is_slug) {
+        return Err(LoadError::Invalid {
+            path: file.to_path_buf(),
+            reason: format!("kitchenPicture {name:?} is not a slug followed by .svg"),
+        });
+    }
+    read_figure(&course_dir.join("figures").join(name), course_real)
+}
+
 /// A content file (an episode file or a test) as JSON, which must be an
 /// object; every error names the file.
 fn read_object(path: &Path) -> Result<Value, LoadError> {
@@ -455,6 +489,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
     }
     let mut episodes: ByEpisode<Bytes> = HashMap::new();
     let mut figures: ByEpisode<HashMap<String, Figure>> = HashMap::new();
+    let mut kitchen_pictures: HashMap<String, Figure> = HashMap::new();
     let mut roadmaps: HashMap<String, Bytes> = HashMap::new();
     let mut season_tests: ByEpisode<Bytes> = HashMap::new();
     let mut final_tests: HashMap<String, Bytes> = HashMap::new();
@@ -471,6 +506,12 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
             path: course_dir.to_path_buf(),
             source,
         })?;
+        if let Some(picture) = &c.kitchen_picture {
+            kitchen_pictures.insert(
+                c.slug.clone(),
+                read_kitchen_picture(&picture.file, file, course_dir, &course_real)?,
+            );
+        }
         let mut held = HashMap::new();
         let mut held_figures = HashMap::new();
         for (si, s) in c.seasons.iter().enumerate() {
@@ -521,6 +562,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
     Ok(Content {
         episodes: Arc::new(episodes),
         figures: Arc::new(figures),
+        kitchen_pictures: Arc::new(kitchen_pictures),
         roadmaps: Arc::new(roadmaps),
         season_tests: Arc::new(season_tests),
         final_tests: Arc::new(final_tests),
@@ -536,8 +578,9 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
 /// episode file is missing, unreadable, not JSON, or not a JSON object, when
 /// a `test.json` the server holds (a published season's, or the course's
 /// where any season is published) is not a regular file, is unreadable, or
-/// is not a JSON object, or when a still figure it names is badly named,
-/// missing, not a regular file, or over 512 KiB.
+/// is not a JSON object, or when a still figure it names, or the kitchen
+/// picture a `course.json` names, is badly named, missing, not a regular
+/// file, or over 512 KiB.
 pub async fn load_content(dir: &Path) -> Result<Content, LoadError> {
     // Blocking `std::fs` reads, so they go to the blocking pool.
     let owned = dir.to_path_buf();
@@ -605,14 +648,32 @@ async fn figure(
     UrlPath((course, episode, file)): UrlPath<(String, String, String)>,
     headers: HeaderMap,
 ) -> Response {
-    let Some(f) = content.figure(&course, &episode, &file) else {
-        return no_figure().await;
-    };
+    match content.figure(&course, &episode, &file) {
+        Some(f) => svg_answer(f, &headers),
+        None => no_figure().await,
+    }
+}
+
+/// A course's card picture, `GET /api/courses/{course}/kitchen-picture`,
+/// answered as a still figure is.
+async fn kitchen_picture_of(
+    State(content): State<Content>,
+    UrlPath(course): UrlPath<String>,
+    headers: HeaderMap,
+) -> Response {
+    match content.kitchen_picture(&course) {
+        Some(f) => svg_answer(f, &headers),
+        None => no_figure().await,
+    }
+}
+
+/// An SVG file as an inert answer, or 304 when the browser holds it.
+fn svg_answer(f: Figure, headers: &HeaderMap) -> Response {
     let tags = [
         (header::ETAG, f.etag.clone()),
         (header::CACHE_CONTROL, FIGURE_CACHE.to_owned()),
     ];
-    if already_held(&headers, &f.etag) {
+    if already_held(headers, &f.etag) {
         return (StatusCode::NOT_MODIFIED, tags).into_response();
     }
     (
@@ -632,12 +693,21 @@ async fn no_figure() -> Response {
     (StatusCode::NOT_FOUND, Json(json!({ "error": "figure" }))).into_response()
 }
 
-/// The read only content routes: the episodes, their still figures and
-/// each course's roadmap and practice tests.
+/// The read only content routes: the episodes, their still figures, each
+/// course's kitchen picture, and each course's roadmap and practice tests.
 pub fn routes(content: Content) -> Router {
     Router::new()
         .route("/api/courses/{course}/roadmap", get(roadmap_of))
         .route("/api/courses/{course}/test", get(final_test_of))
+        .route(
+            "/api/courses/{course}/kitchen-picture",
+            get(kitchen_picture_of),
+        )
+        .route("/api/courses/{course}/kitchen-picture/", get(no_figure))
+        .route(
+            "/api/courses/{course}/kitchen-picture/{*rest}",
+            get(no_figure),
+        )
         .route(
             "/api/courses/{course}/seasons/{season}/test",
             get(season_test_of),
