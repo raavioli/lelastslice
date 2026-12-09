@@ -72,8 +72,12 @@ check frames; `final` pulls one frame per segment from the finished MP4.
 | intermediates | `packages/video/build/` (kit, sprites, narration, segment clips, check frames) | no |
 
 Every path segment of an output matches `[a-z0-9][a-z0-9._-]*` (LLS-82); a
-course or episode name that does not is refused. The build does not write a
-`video` entry into `lecture.json`; that waits for LLS-82.
+course or episode name that does not is refused. The build does not write
+the `video` entry of `lecture.json` (docs/specs/episode-video.md); an author
+adds it, with `durationSeconds` from ffprobe of the MP4, and
+`tests/test_lecture_video.py` checks it against `Episode.video_entry()`. The
+poster is drawn at the script's `POSTER_T` (default 3 s), while the title card
+is fully shown; `test_posters.py` checks that against the scene's card timing.
 
 ## Add an episode
 

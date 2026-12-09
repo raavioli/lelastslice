@@ -505,5 +505,11 @@
       "tolerance": 0,
       "fact": "worked-menu-chain"
     }
-  ]
+  ],
+  "video": {
+    "file": "math-101/matrices.mp4",
+    "captions": "video/captions.vtt",
+    "poster": "video/poster.png",
+    "durationSeconds": 435.23
+  }
 }

@@ -7,7 +7,7 @@
   python -m lls_video.build at     COURSE EPISODE s07 3.2  one frame at a segment time -> build/.../stills/
   python -m lls_video.build final  COURSE EPISODE          one frame per segment from the MP4 -> build/.../check/
   python -m lls_video.build check  COURSE EPISODE          every check of the spec, on the finished files
-  python -m lls_video.build poster COURSE EPISODE          the poster, a frame of the title card
+  python -m lls_video.build poster COURSE EPISODE          the poster, the title card fully shown (script POSTER_T)
 
 Run them as `uv run --project packages/video python -m lls_video.build ...` from the repo root.
 Narration is its own step: `uv run --project packages/video --group speech python -m lls_video.tts COURSE EPISODE`.
@@ -334,11 +334,12 @@ def check():
 
 
 def poster():
-    """The poster: the title card, drawn at the end of its first segment, 1920 x 1080."""
+    """The poster: the title card fully shown, at the episode's POSTER_T in segment one, 1920 x 1080."""
     arr = np.zeros((H, W, 4), dtype=np.uint8)
     surface = skia.Surface(arr)
     d = SEGS[0]
-    frame(d["id"], d["T"] - 1 / FPS, surface)
+    assert 0 < scripts.POSTER_T < d["T"], scripts.POSTER_T
+    frame(d["id"], scripts.POSTER_T, surface)
     EP.poster.parent.mkdir(parents=True, exist_ok=True)
     skia.Image.fromarray(arr).save(str(EP.poster))
     assert EP.poster.stat().st_size > 5000, EP.poster

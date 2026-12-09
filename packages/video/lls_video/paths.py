@@ -66,6 +66,15 @@ class Episode:
     def poster(self):
         return self.lecture_dir / "video" / "poster.png"
 
+    def video_entry(self, seconds):
+        """The `video` object of this episode's lecture.json (docs/specs/episode-video.md)."""
+        return {
+            "file": self.mp4.relative_to(self.media or media_dir()).as_posix(),
+            "captions": self.captions.relative_to(self.lecture_dir).as_posix(),
+            "poster": self.poster.relative_to(self.lecture_dir).as_posix(),
+            "durationSeconds": seconds,
+        }
+
     def output_root(self, out):
         """The folder an output path is measured from: the media folder or the repo."""
         return (self.media or media_dir()) if out == self.mp4 else REPO

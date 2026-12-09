@@ -319,6 +319,14 @@ def right_chef(k, face, t_in=None, t_out=None, lean=0.0):
 
 # ------------------------------------------------------------------ 1: title
 
+# The title card: its last line builds from TITLE_TEXT_AT for TITLE_TEXT_DUR, so the card is
+# fully shown from TITLE_BUILT until it slides off at TITLE_HOLD (s01). The poster is drawn between.
+# Every k.p(start, duration) in title_card must end by TITLE_BUILT; test_posters.py reads them.
+TITLE_TEXT_AT, TITLE_TEXT_DUR = 1.5, 0.6
+TITLE_BUILT = TITLE_TEXT_AT + TITLE_TEXT_DUR
+TITLE_HOLD, TITLE_SLIDE = 5.0, 0.8
+
+
 def title_card(k, dy=0.0):
     c = k.c
     c.save()
@@ -326,7 +334,7 @@ def title_card(k, dy=0.0):
     k.rect(-20, -20, 1240, 715, PAPER)
     k.rect(40, 40, 1120, 595, None, r=26, stroke=INK, sw=4)
     k.rect(0, 675, 1200, 14, SOFT, a=0.35)
-    a1, a2, a3 = eo(k.p(0.2, 0.5)), eo(k.p(0.7, 0.5)), eo(k.p(1.5, 0.6))
+    a1, a2, a3 = eo(k.p(0.2, 0.5)), eo(k.p(0.7, 0.5)), eo(k.p(TITLE_TEXT_AT, TITLE_TEXT_DUR))
     k.text("MATH 101, episode 1", 600, 215 - (1 - a1) * 16, 50, SOFT, "head", a=a1)
     k.text("Vectors", 600, 372, 170, TOM, "head", a=a2, scale=lerp(0.85, 1.0, back(k.p(0.7, 0.5))))
     k.line([(380, 410), (820, 410)], INK, 5, p=eo(k.p(1.1, 0.6)))
@@ -348,7 +356,7 @@ def intro_kitchen(k, z, funghi=0.0, loaded=0.0, bump=0.0, cx=KCAM[0], cy=KCAM[1]
 
 def s01(k):
     intro_kitchen(k, 1.4)
-    title_card(k, -720 * eio(k.p(5.0, 0.8)))
+    title_card(k, -720 * eio(k.p(TITLE_HOLD, TITLE_SLIDE)))
 
 
 # ------------------------------------------------------------------ 2, 3: about

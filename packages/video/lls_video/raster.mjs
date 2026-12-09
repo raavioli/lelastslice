@@ -10,7 +10,7 @@ const KIT = join(import.meta.dirname, '..', 'build', 'kit')
 const OUT = join(import.meta.dirname, '..', 'build', 'sprites')
 const SKIP = /^(cast-sheet|cast-sheet-v3|sample-scene)\.svg$/
 // pixels per kit unit: 1.6 is the size on a 1920 wide frame; close ups need more
-const HI = /^(card-flat|strip-|score-|single-bar|minus-cell|pin$|recipe-card|cook-hand|menu|ledger-card|chalk-|scoop-|tomato|mozzarella|basil|mushroom|pinned-scrap)/
+const HI = /^(card-flat|strip-|score-|single-bar|minus-cell|pin\.svg$|recipe-card|cook-hand|menu|ledger-card|chalk-|scoop-|tomato|mozzarella|basil|mushroom|pinned-scrap)/
 mkdirSync(OUT, { recursive: true })
 const browser = await chromium.launch()
 const manifest = {}

@@ -8,7 +8,7 @@ silence after it, and `holds` splice silence inside the narration after a
 word (word, occurrence, seconds). `rows` names the pace table rows a
 segment carries, so the total can be asserted.
 """
-from lls_video.defaults import END_CARD, SECTIONS, SPEED, staged_silence, story_panels  # noqa: F401  (SPEED, END_CARD, SECTIONS: build and tts read them from here; assign to override)
+from lls_video.defaults import END_CARD, POSTER_T, SECTIONS, SPEED, staged_silence, story_panels  # noqa: F401  (SPEED, END_CARD, POSTER_T, SECTIONS: build and tts read them from here; assign to override)
 from lls_video.paths import Episode
 
 EPISODE = Episode("math-101", "vectors").lecture_dir   # the lecture is read from the repo

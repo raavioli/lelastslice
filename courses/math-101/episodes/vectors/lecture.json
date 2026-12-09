@@ -678,5 +678,11 @@
       "tolerance": 0.005,
       "fact": "worked-unit-vectors"
     }
-  ]
+  ],
+  "video": {
+    "file": "math-101/vectors.mp4",
+    "captions": "video/captions.vtt",
+    "poster": "video/poster.png",
+    "durationSeconds": 392.7
+  }
 }
