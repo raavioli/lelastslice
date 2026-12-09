@@ -3,11 +3,11 @@ id: LLS-92
 title: >-
   One demo path: preview.sh takes server settings from a file and stops by lane
   port
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-08T11:40:46Z'
-updated_date: '2026-12-08T15:40:55Z'
+updated_date: '2026-12-09T18:08:25Z'
 labels:
   - deploy
 dependencies:
@@ -24,10 +24,10 @@ From the 2026-12-08 learning log review (founder approved): demos that need extr
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 deploy/preview.sh --env-file FILE adds KEY=VALUE lines to the server environment, accepting only keys on a stated allowlist (INVITE_EMAILS, SMTP_HOST, SMTP_PORT, SMTP_TLS, MAIL_FROM and any the spec names) and refusing any other key by name
-- [ ] #2 deploy/preview.sh stop --port N stops the preview on that lane port by the pids it recorded, drops its database, and confirms both ports are free, or says nothing runs there
-- [ ] #3 deploy/preview.sh list prints each running preview: lane port, folder, pids and start time
-- [ ] #4 Each rule has a test and a negative control; docs/specs/episode-pages.md Previewing a draft states all three
+- [x] #1 deploy/preview.sh --env-file FILE adds KEY=VALUE lines to the server environment, accepting only keys on a stated allowlist (INVITE_EMAILS, SMTP_HOST, SMTP_PORT, SMTP_TLS, MAIL_FROM and any the spec names) and refusing any other key by name
+- [x] #2 deploy/preview.sh stop --port N stops the preview on that lane port by the pids it recorded, drops its database, and confirms both ports are free, or says nothing runs there
+- [x] #3 deploy/preview.sh list prints each running preview: lane port, folder, pids and start time
+- [x] #4 Each rule has a test and a negative control; docs/specs/episode-pages.md Previewing a draft states all three
 <!-- AC:END -->
 
 ## Definition of Done
@@ -41,3 +41,9 @@ From the 2026-12-08 learning log review (founder approved): demos that need extr
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #136 (aebe299) on 2026-12-09: deploy/preview.sh --env-file (allowlisted keys, literal values, values never on a command line via process.execve, Node 22.15 or 23.11 and later), stop --port N (signals only a preview proven by start time and exact ps -ww command line; stops orphans; drops the recorded database; refuses a foreign holder on N or N+1), stop --folder F (removes only a stale record, never signals), list (live, orphaned, unproven with the way out); compare then rename record removal. Opus 5 rounds plus a narrow pass; Composer cross pass; ci-local 36 of 36; hosted CI run 48367853450 server green on Linux with lsof (lsof names Node 26 node-Main there; tests match the node prefix and exact pid). Known limit: a preview started by the old script cannot be proven by the new one.
+<!-- SECTION:FINAL_SUMMARY:END -->
