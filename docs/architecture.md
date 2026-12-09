@@ -146,6 +146,13 @@ under AFFiNE's MIT terms.
   for catalogue data and stored Yjs updates.
 - Files on local disk in development and on S3 compatible storage in
   production.
+- Episode videos (decision-38): MP4 files kept outside git in the folder
+  named by the `MEDIA_DIR` setting, default `media` (gitignored; a
+  relative path, so it resolves against the server's working folder, not
+  the repository root), served with byte range requests
+  (`docs/specs/episode-pages.md`, "Episode video,
+  served with seeking"). The setting is read at startup, as `COURSES_DIR` is,
+  but each file is read at its request.
 - Not used: AFFiNE's server (Enterprise licence) and OctoBase (AGPL-3.0).
 
 ### The Registrar's Office: accounts and sign in

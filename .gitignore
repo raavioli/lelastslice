@@ -4,3 +4,6 @@ scratch/
 .claude/worktrees/
 .DS_Store
 .vitest/
+
+# Episode videos live outside git (decision-38); MEDIA_DIR defaults to media/
+/media/
