@@ -79,7 +79,9 @@ workspace.
 - Prose is ASCII with no dash glyphs: no em dash, no en dash, and no hyphen
   joining two words in a sentence.
 - Markdown passes `markdownlint-cli2` with the root `.markdownlint.jsonc`,
-  plus a folder's own config where one exists.
+  plus a folder's own config where one exists. A step given files fails
+  when the linter reports `Linting: 0 files`, and says so. CI,
+  ci-local and pre-commit share that check.
   The git hooks `.githooks/pre-commit` and `.githooks/pre-merge-commit`
   refuse a commit or a merge that adds lint errors; arm them with
   `bash .githooks/arm.sh` and test them with

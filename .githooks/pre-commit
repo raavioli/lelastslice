@@ -11,9 +11,18 @@
 # (measured), so they are not gated locally; the CI tooling job lints every tracked Markdown file
 # and is the backstop.
 # A rename is compared against the old path in HEAD. A symlink is not linted.
-# Fails closed: markdownlint-cli2 missing, a file that cannot be read, or an exit status that
-# counted errors do not explain (a bad config, a crash), refuses the commit. Measured, v0.24.0:
-# exit 0 clean, 1 lint errors, 2 an unparseable config.
+# Fails closed: markdownlint-cli2 missing, a file that cannot be read, a lint that
+# reports Linting: 0 files for a file that was given, a run that exited 0 or 1
+# with no Linting line, or an exit status that counted errors do not explain (a
+# bad config, a crash), refuses the commit. Measured, v0.24.0: exit 0 clean,
+# 1 lint errors, 2 an unparseable config. A status other than 0 or 1 is the
+# linter's own: the wrapper passes it through, and count() prints that output,
+# so a config parse error reaches the committer. The wrapper's own refusals
+# exit 3, and count() refuses on 3 before it counts MD lines, so an MD line
+# does not hide a missing Linting line. The check is the armed copy beside this hook,
+# in the git common dir hooks folder, which arm.sh copies there. The copy under
+# .github/scripts is the source arm.sh copies from. A wrapper refusal is reported
+# with the wrapper's own reason, not as a bad config or a crash.
 # Known limit: a newline in a folder name is not handled; submodules and textconv filters are not
 # considered.
 # Armed by .githooks/arm.sh. Test: bash .githooks/pre-commit.test.sh
@@ -35,6 +44,12 @@ while IFS= read -r -d '' status; do
   news+=("$new"); olds+=("$old")
 done < <(git diff --cached -M --name-status -z --diff-filter=ACMRT)
 [ "${#news[@]}" -eq 0 ] && exit 0
+# The wrapper that runs is the armed copy beside this hook.
+lint_md="$(cd "$(dirname "$0")" && pwd)/lint-markdown.sh"
+if [ ! -f "$lint_md" ]; then
+  echo "pre-commit: refused, the armed markdown lint wrapper is missing, so staged Markdown cannot be linted." >&2
+  exit 1
+fi
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/md-gate.XXXX") || { echo "pre-commit: refused, no temporary folder." >&2; exit 1; }
 trap 'rm -rf "$tmp"' EXIT
@@ -52,9 +67,11 @@ fail() { echo "pre-commit: refused, $*" >&2; return 1; }
 count() {  # <configs from> <content from> <content path> <lint path>: prints the error count
   # The content is linted at its lint path inside a scratch tree holding the configs from the
   # repo root down to that folder, so a folder's config and its ignores apply as in the repo.
-  # Returns 1, with the reason on stderr, when it cannot count: an unreadable file, or an exit
-  # status that the counted errors do not explain.
-  local box="$tmp/$1-$2" d p="" c parts=() prefixes=("") seg out rc n
+  # Returns 1, with the reason on stderr, when it cannot count: an unreadable file, an exit
+  # status that the counted errors do not explain, or exit 3 from the wrapper.
+  # Exit 3 is refused before MD lines are counted, and the wrapper's own reason
+  # is what the committer sees.
+  local box="$tmp/$1-$2" d p="" c parts=() prefixes=("") seg out rc n reason
   d=$(dirname -- "$4")
   rm -rf "$box"; mkdir -p "$box/$d"
   [ "$d" != "." ] && IFS=/ read -ra parts <<< "$d"
@@ -68,8 +85,13 @@ count() {  # <configs from> <content from> <content path> <lint path>: prints th
   done
   exists "$2" "$3" || { fail "cannot read $3 ($2)."; return 1; }
   blob "$2" "$3" > "$box/$4" || { fail "cannot read $3 ($2)."; return 1; }
-  out=$(cd "$box" && markdownlint-cli2 ":$4" 2>&1); rc=$?
+  out=$(cd "$box" && bash "$lint_md" pre-commit ":$4" 2>&1); rc=$? # // rule: pre-commit-counts-through-the-wrapper
   n=$(printf '%s\n' "$out" | grep -cE '[[:space:]]MD[0-9]+/')
+  if [ "$rc" -eq 3 ]; then # // rule: wrapper-refusal-before-count
+    reason=$(printf '%s\n' "$out" | grep -F 'lint-markdown:' | head -n 1 || true)
+    echo "pre-commit: refused, ${reason:-markdown lint wrapper refused $4.}" >&2 # // rule: zero-files-uses-wrapper-reason
+    return 1
+  fi
   if [ "$rc" -eq 0 ] && [ "$n" -eq 0 ]; then echo 0; return 0; fi
   if [ "$rc" -eq 1 ] && [ "$n" -gt 0 ]; then echo "$n"; return 0; fi
   {

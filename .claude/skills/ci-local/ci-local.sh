@@ -66,7 +66,8 @@ STEPS=(
   "bash .claude/workflows/test/snapshot.test.sh"
   "bash .claude/bin/run-agent.test.sh"
   "bash deploy/compose.test.sh"
-  "git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2"
+  "bash .github/scripts/lint-markdown.test.sh"
+  "set -o pipefail; n=\$(git ls-files -z --cached --others --exclude-standard '*.md' | tr -cd '\\0' | wc -c | tr -d ' '); [ \"\$n\" -gt 0 ] || { echo \"lint-markdown: markdownlint-cli2 was given no files\" >&2; exit 1; }; git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 bash .github/scripts/lint-markdown.sh markdownlint-cli2"
 )
 
 # step|reason
@@ -96,7 +97,7 @@ step_group() {
     pnpm* | "node packages/course-format/"* | "bash .github/scripts/only-check"*) echo web ;;
     "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
-    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
+    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash .github/scripts/lint-markdown.test.sh" | "bash deploy/compose.test.sh") echo tooling ;;
     # the lint reads every rule line under apps, packages and server, so it runs when they change
     "node .github/scripts/rule-control.mjs lint") echo rules ;; # // rule: rule-lint-step-in-rules-group
     *markdownlint-cli2*) echo md ;;
@@ -162,10 +163,16 @@ for e in "${ENV[@]}"; do export "${e?}"; done
 # services, and uncommitted changes. Exits 2 when something is not ready.
 preflight() {
   # The git hooks that guard main run only once armed in this clone, from the
-  # copies arm.sh keeps in git's default hooks folder. They are armed from the
-  # main checkout, so they are compared with its copies: an older branch in a
-  # worktree never asks to re-arm. Warn when they are missing, when any
-  # core.hooksPath stops them, or when the main checkout's copies are newer.
+  # copies arm.sh keeps in git's default hooks folder. The markdown lint
+  # wrapper lint-markdown.sh is armed beside them, and pre-commit runs that
+  # copy. They are armed from the main checkout, so they are compared with
+  # its copies: an older branch in a worktree never asks to re-arm. Warn
+  # when a hook is missing or not executable, when any core.hooksPath stops
+  # them, or when the main checkout's copies are newer. The wrapper is
+  # checked only when the main checkout has
+  # .github/scripts/lint-markdown.sh, and compared with that copy. A checkout
+  # that predates the wrapper is not warned: arm.sh cannot copy a file it
+  # does not have, so the advice could not clear the warning.
   armed_dir="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
   main_checkout=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
   stale=no
@@ -173,6 +180,10 @@ preflight() {
     [ -x "$armed_dir/$hook" ] || stale=yes
     [ -f "$main_checkout/.githooks/$hook" ] && ! cmp -s "$main_checkout/.githooks/$hook" "$armed_dir/$hook" && stale=yes
   done
+  if [ -f "$main_checkout/.github/scripts/lint-markdown.sh" ]; then
+    [ -x "$armed_dir/lint-markdown.sh" ] || stale=yes # // rule: armed-wrapper-present
+  fi
+  [ -f "$main_checkout/.github/scripts/lint-markdown.sh" ] && [ -f "$armed_dir/lint-markdown.sh" ] && ! cmp -s "$main_checkout/.github/scripts/lint-markdown.sh" "$armed_dir/lint-markdown.sh" && stale=yes # // rule: armed-wrapper-matches
   # any core.hooksPath, even an empty one, stops git running the armed hooks
   git config --get core.hooksPath >/dev/null && stale=yes
   if [ "$stale" = yes ]; then
