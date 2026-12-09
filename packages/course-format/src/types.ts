@@ -83,6 +83,10 @@ export type Beats<T> = {
 }
 export type WorkedExample = { problem: string; steps: Cited[]; answer: string }
 export type Need = { course: string; episode: string }
+// The optional video of an episode (docs/specs/episode-video.md). file is a
+// media key into the media folder, outside git; captions and poster are paths
+// inside the episode folder.
+export type Video = { file: string; captions: string; poster: string; durationSeconds: number }
 export type Lecture = {
   summary: string
   story: Beats<Scene[]>
@@ -96,6 +100,7 @@ export type Lecture = {
   }
   needs: Need[]
   practiceCheck: Question[]
+  video?: Video
 }
 
 export type Handout = {
