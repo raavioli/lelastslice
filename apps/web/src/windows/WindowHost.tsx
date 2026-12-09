@@ -1,6 +1,7 @@
 // The layer the windows float in, over the campus: the windows themselves,
 // the tray of minimised ones, the phone tab bar, and the keys that work
 // across windows (Escape leaves a field, then closes the window focus is in; F6 switches).
+// The rules are in docs/specs/episode-pages.md, "Keys".
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../design'
 import { placeById } from '../iso/placeSpecs'
@@ -67,8 +68,36 @@ export function WindowHost() {
         cur.cycle(e.shiftKey ? -1 : 1)
       }
     }
+    // An open list is drawn by the browser, and some browsers keep the Escape press that shuts it: Chromium on Linux
+    // sends the page the release alone, still aimed at the list (measured, LLS-96). So an Escape that comes up on a
+    // list with no press seen here is the one that shut the list, and it leaves the list for its window, as the press
+    // does where the page gets it. The press is noted on its way down, before anything can stop it, whoever then
+    // takes it; a window that loses the keyboard forgets it, since the release may never arrive.
+    let pressed = false
+    const onDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') pressed = true
+    }
+    const onBlur = () => {
+      pressed = false
+    }
+    const onUp = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      const seen = pressed
+      pressed = false
+      if (seen || e.defaultPrevented || e.isComposing || !(e.target instanceof HTMLSelectElement)) return // rule: escape-release-leaves-list
+      const held = windowOf(e.target)
+      if (held && held.id === wRef.current.frontNow()) held.node.focus({ preventScroll: true })
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onDown, true)
+    window.addEventListener('blur', onBlur)
+    document.addEventListener('keyup', onUp)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onDown, true)
+      window.removeEventListener('blur', onBlur)
+      document.removeEventListener('keyup', onUp)
+    }
   }, [])
 
   const windowKey = (id: WinId) => {

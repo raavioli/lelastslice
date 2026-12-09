@@ -653,6 +653,73 @@ describe('the Notes window', () => {
     expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
   })
 
+  // An open course list is drawn by the browser, and some browsers (Chromium on Linux, measured for LLS-96) keep the
+  // Escape press that shuts it: the page gets the release alone. The release with no press is that Escape.
+  it('Escape that shut the open course list, seen only as the key coming up, leaves the list for the window; the next Escape closes it', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const list = await within(w).findByRole('combobox', { name: 'Course' })
+    act(() => list.focus())
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+    expect(w).toHaveFocus()
+    fireEvent.keyDown(w, { key: 'Escape' })
+    fireEvent.keyUp(w, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+  })
+
+  it('the key coming up after a press the page saw does nothing more: one Escape is one step', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const list = await within(w).findByRole('combobox', { name: 'Course' })
+    // Another key came up first; only an Escape counts.
+    act(() => list.focus())
+    fireEvent.keyUp(list, { key: 'Enter' })
+    expect(list).toHaveFocus()
+    // A press the page saw and left alone (text being composed), then focus back on the list before the key comes up.
+    fireEvent.keyDown(list, { key: 'Escape', isComposing: true })
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(list).toHaveFocus()
+    // A box is not drawn by the browser, so its Escape always arrives as a press: the release alone is not ours.
+    const box = within(w).getByLabelText('New note')
+    act(() => box.focus())
+    fireEvent.keyUp(box, { key: 'Escape' })
+    expect(box).toHaveFocus()
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+  })
+
+  it('the key coming up is left alone while text is composed or when another part claimed it, and a press is forgotten once the page loses the keyboard', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const list = await within(w).findByRole('combobox', { name: 'Course' })
+    act(() => list.focus())
+    fireEvent.keyUp(list, { key: 'Escape', isComposing: true })
+    expect(list).toHaveFocus()
+    const claim = (e: Event) => e.preventDefault()
+    window.addEventListener('keyup', claim, true)
+    fireEvent.keyUp(list, { key: 'Escape' })
+    window.removeEventListener('keyup', claim, true)
+    expect(list).toHaveFocus()
+    // A press whose release went to another app must not swallow the next Escape that shuts the list.
+    fireEvent.keyDown(list, { key: 'Escape', isComposing: true })
+    fireEvent.blur(window)
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(w).toHaveFocus()
+  })
+
+  it('the key coming up on a course list in a window behind is left alone', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    const list = await within(notes).findByRole('combobox', { name: 'Course' })
+    await act(() => router.navigate('/registrar'))
+    const reg = await dialog('Registration')
+    expect(reg).toHaveFocus()
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(reg).toHaveFocus()
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+  })
+
   it.each([
     ['a tick box', () => Object.assign(document.createElement('input'), { type: 'checkbox' })],
     ['a radio button', () => Object.assign(document.createElement('input'), { type: 'radio' })],
