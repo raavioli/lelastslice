@@ -107,9 +107,21 @@ ctl=$(mktemp -d "${TMPDIR:-/tmp}/ci-local-wf.XXXX")
 trap 'if [ -n "${scratch:-}" ] && [ -f "$scratch/sleepers" ]; then while read -r p; do kill "$p" 2>/dev/null || true; done <"$scratch/sleepers"; fi; rm -rf "$copy" "$scratch" "$ctl"' EXIT
 cp "$wf_dir/ci.yml" "$ctl/ci.yml"
 trigger_check "the control dir with only ci.yml is clean" manual "$ctl"
-yq '.on.pull_request = null' "$wf_dir/ci.yml" >"$ctl/ci.yml"
-made "a pull_request trigger in ci.yml is caught" "$ctl/ci.yml" '.on | has("pull_request")' \
-  && trigger_check "a pull_request trigger in ci.yml is caught" other "$ctl"
+# .on.pull_request = null does not land when on is a plain string.
+# Promote a string to a one key map, then set pull_request, so a map
+# and a string both gain the trigger. made fails the run when the edit
+# did not land, so a no-op assignment cannot pass as a caught trigger.
+add_pull_request() { # <src> <dst>
+  yq 'with(select(.on | tag == "!!str"); .on = {(.on): null}) | .on.pull_request = null' "$1" >"$2"
+}
+add_pull_request "$wf_dir/ci.yml" "$ctl/ci.yml"
+made "a pull_request trigger on a map on: is caught" "$ctl/ci.yml" '(.on | tag == "!!map") and (.on | has("pull_request")) and (.on | has("workflow_dispatch"))' \
+  && trigger_check "a pull_request trigger on a map on: is caught" other "$ctl"
+yq '.on = "workflow_dispatch"' "$wf_dir/ci.yml" >"$scratch/string-on.yml"
+made "the string form control starts as a plain string on:" "$scratch/string-on.yml" '.on == "workflow_dispatch" and (.on | tag == "!!str")'
+add_pull_request "$scratch/string-on.yml" "$ctl/ci.yml"
+made "a pull_request trigger on a plain string on: is caught" "$ctl/ci.yml" '(.on | tag == "!!map") and (.on | has("pull_request")) and (.on | has("workflow_dispatch"))' \
+  && trigger_check "a pull_request trigger on a plain string on: is caught" other "$ctl"
 yq '.on.push.branches = ["main"]' "$wf_dir/ci.yml" >"$ctl/ci.yml"
 made "a push trigger in ci.yml is caught" "$ctl/ci.yml" '.on | has("push")' \
   && trigger_check "a push trigger in ci.yml is caught" other "$ctl"

@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# RETIRED 2026-12-09 (decision-39, LLS-95). Kept by founder ruling 2026-12-09.
+# Using it again needs the repository made private, or require_private
+# changed, with the public repo risk decision-39 describes. require_private
+# refuses to register on a public repository, and this repository is public.
+# CI runs on the GitHub hosted ubuntu-24.04-arm runner.
 # The self hosted GitHub Actions runner for raavioli/lelastslice (LLS-17):
 # the official actions/runner image with what ci.yml's jobs need added (the
 # Dockerfile beside this script), in a Colima Linux VM on this Mac. Each
