@@ -668,24 +668,70 @@ describe('the Notes window', () => {
     expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
   })
 
-  it('the key coming up after a press the page saw does nothing more: one Escape is one step', async () => {
+  it('the key coming up after a press the page saw does nothing more, and one press covers one release only', async () => {
     boot('/notes')
     const w = await dialog('Notes with the TA')
     const list = await within(w).findByRole('combobox', { name: 'Course' })
-    // Another key came up first; only an Escape counts.
     act(() => list.focus())
+    // A press the page saw and left alone (text being composed), so focus is still on the list when keys come up.
+    fireEvent.keyDown(list, { key: 'Escape', isComposing: true })
+    // Another key comes up first: it moves nothing, and it does not use up the press.
     fireEvent.keyUp(list, { key: 'Enter' })
     expect(list).toHaveFocus()
-    // A press the page saw and left alone (text being composed), then focus back on the list before the key comes up.
-    fireEvent.keyDown(list, { key: 'Escape', isComposing: true })
     fireEvent.keyUp(list, { key: 'Escape' })
     expect(list).toHaveFocus()
-    // A box is not drawn by the browser, so its Escape always arrives as a press: the release alone is not ours.
+    // That release used the press up: the next Escape to come up alone is the one that shut the list.
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(w).toHaveFocus()
+  })
+
+  it('the key coming up alone on a box is not ours: a box is not drawn by the browser, so its Escape always arrives as a press', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const list = await within(w).findByRole('combobox', { name: 'Course' })
     const box = within(w).getByLabelText('New note')
     act(() => box.focus())
     fireEvent.keyUp(box, { key: 'Escape' })
     expect(box).toHaveFocus()
     expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+    // The same release on the list does move focus, so the rule was listening all along.
+    act(() => list.focus())
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(w).toHaveFocus()
+  })
+
+  it('the key coming up after a press that another part stopped on its way down is still a press the page saw', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const list = await within(w).findByRole('combobox', { name: 'Course' })
+    act(() => list.focus())
+    const stop = (e: Event) => e.stopPropagation()
+    document.addEventListener('keydown', stop, true)
+    fireEvent.keyDown(list, { key: 'Escape' })
+    document.removeEventListener('keydown', stop, true)
+    // Stopped before the window manager's own Escape, so nothing moved yet.
+    expect(list).toHaveFocus()
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(list).toHaveFocus()
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(w).toHaveFocus()
+  })
+
+  // The press that closes a window hands focus back to what opened it; its release then lands on that opener.
+  it('the key coming up on the list, after its press closed a window the list opened, does nothing more: one Escape is one step', async () => {
+    boot('/notes')
+    const notes = await dialog('Notes with the TA')
+    const list = await within(notes).findByRole('combobox', { name: 'Course' })
+    act(() => list.focus())
+    await act(() => router.navigate('/registrar'))
+    const reg = await dialog('Registration')
+    expect(reg).toHaveFocus()
+    fireEvent.keyDown(reg, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull())
+    await waitFor(() => expect(list).toHaveFocus())
+    fireEvent.keyUp(list, { key: 'Escape' })
+    expect(list).toHaveFocus()
+    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(notes)
   })
 
   it('the key coming up is left alone while text is composed or when another part claimed it, and a press is forgotten once the page loses the keyboard', async () => {
