@@ -88,3 +88,25 @@ The founder approved these two departures from the guides.
   `#![expect(..., reason = "...")]` for the lints its helpers trip.
 * The `print_stdout` and `print_stderr` lints are lifted in exactly one place:
   the `output` module in `server/src/main.rs`.
+* The server tests share one Postgres, reached on `localhost:55432` through
+  an ssh forward into the Colima VM (`.claude/skills/ci-local/SKILL.md`).
+  Now and then a connection gets a stray `0x00` byte where Postgres should
+  answer: sqlx reports `unexpected response from SSLRequest: 0x00`, and
+  `unknown message type: '\0'` with `sslmode=disable` (LLS-89). Measured:
+  5 of about 100 runs of the six auth test binaries; 2 and 2 stray bytes in
+  40 paired runs with and without `sslmode=disable`, so the sslmode is not the
+  cause; Postgres's own log showed no protocol error. The ssh forward is the
+  likely source, but that is an inference: its side was never captured. The
+  helper that makes each test's database, `TestDb` in
+  `server/tests/common/mod.rs`, retries that one class of error (a `Protocol`
+  error on a connection) up to five times, once, on a fresh database name; a
+  refused port, a pool timeout, a wrong password or a bad statement comes back
+  at once, and the admin connect gives up after ten seconds. The retry is a
+  bound on a rare failure, not a guarantee. It does not reach a connection
+  that a test's own pool opens later, nor one a test opens outside `TestDb`.
+  A database whose cleanup fails is named on stderr; a lost reply to
+  `CREATE DATABASE` can still leave one behind (pre existing). The helper runs
+  under ci-local and under the CI runner (a Postgres service container, no
+  ssh), where the retry should never fire. `server/tests/test_db_connect.rs`
+  puts a proxy that fakes the stray byte in front of the database and fails
+  if the retry is removed, unbounded, nested, or widened to other errors.
