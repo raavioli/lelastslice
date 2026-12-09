@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSyn
 import { join, sep } from 'node:path'
 import { checkSchema, type FileKind } from './schemas.ts'
 import { checkSvg } from './svg.ts'
-import type { Campus, Course, Deck, Figure, Handout, Lecture, Question, Roadmap, Test, Ticket, VectorPlot } from './types.ts'
+import type { Campus, Course, Deck, Figure, Handout, Lecture, Question, Roadmap, Test, Ticket, Video, VectorPlot } from './types.ts'
 
 export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [1]
 
@@ -35,6 +35,8 @@ export type Rule =
   | 'figure-safety'
   | 'figure-plot'
   | 'figure-prose'
+  | 'video-file'
+  | 'video-captions'
   | 'lesson-prose'
   | 'card-prose'
   | 'unknown-vector'
@@ -362,6 +364,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
       const file = `${at}lecture.json`
       if (facts) checkFactRefs(lecture, '', facts, file, report)
       checkFigures(lecture, file, figures, report)
+      if (lecture.video) checkVideo(lecture.video, dir, epDir, slug, file, report)
       uniqueIds(lecture.practiceCheck, '/practiceCheck', file, report)
       checkAnswers(lecture.practiceCheck, '/practiceCheck', file, report)
       lecture.needs.forEach((n, i) => info.needs.push({ file, pointer: `/needs/${i}`, ...n }))
@@ -669,6 +672,76 @@ function figureFiles(courseDir: string, epDir: string, prefix: string, owner: st
       return
     }
     for (const p of checkSvg(text)) report(svgFile, '', p.rule, p.message)
+  }
+}
+
+// The captions and poster of an episode's video (docs/specs/episode-video.md).
+// Both must be regular files in the episode folder, found by their exact
+// name. Two checks keep a link from leading out: the walk below refuses a
+// link at any name from the episode folder down to the file, and the file's
+// real path must lie inside the course's real folder, which catches a linked
+// episode or episodes folder that the walk starts beyond. The captions must
+// be WebVTT. The MP4 is not checked: it lives outside git.
+function checkVideo(video: Video, courseDir: string, epDir: string, slug: string, file: string, report: Report): void {
+  const code = (e: unknown) => (e as NodeJS.ErrnoException).code ?? 'an unknown error'
+  // A missing name is "does not exist"; anything else (such as a folder that
+  // can be listed but not searched) is reported with its code.
+  const unread = (e: unknown) => (code(e) === 'ENOENT' ? 'does not exist' : `cannot be read (${code(e)})`)
+  const find = (field: 'captions' | 'poster'): string | undefined => {
+    const name = video[field]
+    const bad = (why: string) => {
+      report(file, `/video/${field}`, 'video-file', `episode ${slug} video ${field} ${name} ${why}`)
+      return undefined
+    }
+    // Walk the path one name at a time. readdirSync lists exact names, so a
+    // wrong case fails on every disk, not only on a case sensitive one.
+    let path = epDir
+    const parts = name.split('/')
+    for (const [i, part] of parts.entries()) {
+      try {
+        if (!readdirSync(path).includes(part)) return bad('does not exist')
+        path = join(path, part)
+        const stat = lstatSync(path)
+        if (stat.isSymbolicLink()) return bad('goes through a link, which is not allowed')
+        const last = i === parts.length - 1
+        if (last && !stat.isFile()) return bad(stat.isDirectory() ? 'is a folder, not a file' : 'is not a file')
+        if (!last && !stat.isDirectory()) return bad(`${parts[i]} is a file, not a folder`)
+      } catch (e) {
+        return bad(unread(e))
+      }
+    }
+    try {
+      if (!realpathSync(path).startsWith(realpathSync(courseDir) + sep)) {
+        return bad('lies outside the course folder, through a link')
+      }
+    } catch (e) {
+      // Reached only if the file vanished or changed between the walk and
+      // here (a race); it fails closed, with the walk's own wording.
+      return bad(unread(e))
+    }
+    return path
+  }
+  const captions = find('captions')
+  find('poster')
+  if (captions === undefined) return
+  const bad = (message: string) => report(file, '/video/captions', 'video-captions', `episode ${slug} video captions ${video.captions} ${message}`)
+  let bytes: Buffer
+  try {
+    bytes = readFileSync(captions)
+  } catch (e) {
+    bad(`cannot be read (${code(e)})`)
+    return
+  }
+  let text: string
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    bad('are not UTF 8 text, so not WebVTT')
+    return
+  }
+  // The decoder drops one leading byte order mark; WebVTT allows exactly one.
+  if (!/^WEBVTT(?:[ \t\r\n]|$)/.test(text)) {
+    bad('are not WebVTT: the file must start with WEBVTT followed by the end of the file, a space, a tab or a line break')
   }
 }
 
