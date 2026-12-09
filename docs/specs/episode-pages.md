@@ -478,12 +478,108 @@ answer, it says the catalogue did not answer.
   runs counts as free.
 - The server and Vite run with clean environments. The server gets only
   `BIND_ADDR`, `COOKIE_SECURE`, `COURSES_DIR`, `DATABASE_URL`, `HOME`,
-  `PATH` and `SITE_ORIGIN`; Vite only `API_TARGET`, `HOME`, `PATH` and
-  `TMPDIR`. So no setting in the shell reaches them: sign in by email (no
-  `SMTP_HOST`), Google and Apple stay off, and so does the fake payment
-  provider. Sign in by passkey stays on, for `localhost`, and a mark made
-  signed out is refused with a prompt to sign in, so sign in first to save
-  progress.
+  `PATH` and `SITE_ORIGIN`, plus any key `--env-file` adds from the
+  allowlist below. Vite gets only `API_TARGET`, `HOME`, `PATH` and
+  `TMPDIR`. No setting in the shell reaches either process, so Google,
+  Apple and the fake payment provider stay off. Sign in by email stays
+  off unless the env file sets `SMTP_HOST`. Sign in by passkey stays on,
+  for `localhost`, and a mark made signed out is refused with a prompt to
+  sign in, so sign in first to save progress.
+- `--env-file FILE` adds `KEY=VALUE` lines from that file to the server
+  environment only. A blank line is skipped, and so is a line whose first
+  non blank character is `#`. The value is the text after the first `=`.
+  Values are literal. Nothing strips a quote or an inline comment, and a
+  later line for the same key replaces an earlier one. A value that starts
+  with a quote, or that ends in whitespace, is refused by the file's name
+  and its line number. A value is never printed. The file may set only
+  `INVITE_EMAILS`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_USERNAME`,
+  `SMTP_PASSWORD` and `MAIL_FROM`. Any other key is refused by name,
+  including a key the preview sets itself (`BIND_ADDR`, `COOKIE_SECURE`,
+  `COURSES_DIR`, `DATABASE_URL`, `HOME`, `PATH`, `SITE_ORIGIN`). A
+  malformed line is refused by the file's name and its line number. A
+  missing file is refused by its path. The refusal happens before the
+  lock, the database or either process. `--plan` lists the keys that came
+  from the file and not their values. The start launches the server and
+  Vite in the background, and each is a
+  background process that the command replaces (only the database drop
+  runs in a subshell). Its environment is built from the names only, so a
+  value is not placed on a command line. That replacing needs
+  `process.execve`, which Node has from 22.15 or 23.11 (still
+  experimental there, so the script hides its warning). Without it the
+  preview refuses by name before it starts the server.
+- `deploy/preview.sh stop --port N` stops the preview that was started
+  on lane port N. The start records the lane port, the courses folder,
+  the preview pid and that process's start time, the server and Vite
+  pids and their start times, the database name and the wall clock start
+  time, in the lock folder. The process start time is `ps -o lstart=` in
+  the C locale and UTC, or on Linux the start tick from `/proc`. Stop
+  sends SIGTERM only when that start time still matches and the command
+  line is exactly the one recorded at start, so a preview started as `cd
+  deploy && bash preview.sh` is found too. The command line is read with
+  `ps -ww`, so a narrow terminal width (`COLUMNS`) cannot cut it. The
+  script traps SIGTERM the same way it traps Ctrl+C, so the preview's
+  own trap stops the server and Vite and drops its database. A preview
+  started in the background ignores SIGINT, which is why stop does not
+  send it. The validator, the cargo build and `db ensure` run where that
+  trap can fire at once. Stop waits up to 20 seconds for the preview pid
+  to exit and for both ports to be free, and then says so. If the
+  preview pid is still running when those 20 seconds are up, stop says
+  that pid is still finishing. Stop considers every record that names
+  the lane port: a proven preview wins, then an orphan, and a stale
+  record never hides either. A record that fails the start time or
+  command check is stale. Stop removes it and does not signal the pid.
+  It removes a record only if the pid and start time files still hold
+  what it read: it renames the folder to a name of its own, compares
+  them once more, and only then deletes it, or puts the folder back. A
+  start that remakes the folder in the instant between that last compare
+  and the rename is the one window left. If the folder cannot be put
+  back, the tombstone is left where it is (it may hold a live record), a
+  warning names its path, and the removal fails. `list` removes a
+  tombstone left by a stop that died between the rename and the delete,
+  once it is older than the grace period and its pid is not running. If
+  that pid is still running, stop refuses it as not a preview and leaves
+  it alive. With no proven preview, stop checks the lane port and the
+  server port (the lane port plus 1). A foreign process on either port
+  is named and is not killed. If nothing is listening on either port,
+  and stop did not refuse a live pid, it says so and exits 0. Only if
+  the preview pid is already dead, and the recorded server pid or the
+  recorded Vite pid is still that same process (the same start time, and
+  a command line for `lelastslice-server` or for Vite) and `lsof` shows
+  that it still holds the record's port, the record is an orphan of a
+  preview that was killed outright. A live preview pid is never taken
+  for an orphan. Stop signals those pids, drops the recorded database,
+  and removes the record. When `lsof` is not installed, that proof
+  cannot be made, so the pids are not signalled and the record is
+  removed as stale.
+- `deploy/preview.sh list` prints one line for each preview that is still
+  running:
+  `port N folder PATH pids SHELL,SERVER,VITE started TIME`.
+  That is the lane port, the courses folder, the pids and the start time.
+  A record whose preview pid is dead, while its server or Vite is still
+  the recorded process and still holds the record's port, is listed with
+  `orphaned` on the end and is not removed. That proof needs lsof.
+  Without `lsof` no pid is proven to hold a port, so a record whose
+  preview pid is dead is removed and is not listed. A record whose preview
+  pid is still running but is not proven to be that preview, such as a
+  pid that was reused by some other program, is not removed, so the one
+  preview per folder lock stays. It is shown as a line ending in
+  `unproven: run deploy/preview.sh stop --folder FOLDER`, and a start
+  refused by it names the same way out. Any other record that is not this
+  preview is removed and is not listed.
+- `deploy/preview.sh stop --folder FOLDER` removes the record of that
+  one folder's preview and nothing else. It signals nothing and never
+  touches another folder's record, so it is the way out of a record that
+  blocks a start when its pid was reused by another program (`stop
+  --port N` would end a different folder's proven preview that names the
+  same port). It acts only when the record's preview pid is dead or is
+  not proven to be a preview. It refuses a proven preview, an orphan and
+  a start in progress, and names `stop --port N` for the first two. When
+  nothing is recorded for the folder it says so and exits 0. A courses
+  folder is recorded and looked up by one normalised form: an existing
+  folder by `cd -P` and `pwd -P`, so a symlink and its real path are one
+  folder, and a missing one with its trailing slashes dropped and its
+  parent resolved the same way when the parent exists. An empty
+  `--folder` is refused.
 - The page address is `localhost` rather than `127.0.0.1`, because the
   passkey library refuses an IP address as the site.
 - The folder defaults to the `courses` folder of the checkout the script
@@ -491,8 +587,8 @@ answer, it says the catalogue did not answer.
   worktree.
 - `deploy/preview.sh --plan --port PORT [FOLDER]` prints the folder, the
   database name and host, the server binary, the campus port and the
-  server port, the names in the server's and Vite's environments and who
-  holds the lock, and starts nothing.
+  server port, the names in the server's and Vite's environments, the
+  keys from an env file and who holds the lock, and starts nothing.
   `bash deploy/preview.test.sh` tests the script, mostly through it; CI
   runs it in the server job, where `PREVIEW_TEST_DATABASE_URL` also lets
   it check that both accepted hosts connect.
