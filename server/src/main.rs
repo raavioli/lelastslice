@@ -677,6 +677,7 @@ async fn concepts(
 async fn serve() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let courses_dir =
         PathBuf::from(std::env::var("COURSES_DIR").unwrap_or_else(|_| "courses".into()));
+    let media_dir = PathBuf::from(std::env::var("MEDIA_DIR").unwrap_or_else(|_| "media".into()));
     let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".into());
     let config = AuthConfig::from_env()?;
     match config.invite_count() {
@@ -709,6 +710,7 @@ async fn serve() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let db = connect().await?;
     // One read of the courses; every file is checked before the database is written.
     let (n, content) = load_courses_and_content(&db, &courses_dir).await?;
+    let content = content.with_media_dir(media_dir);
     tracing::info!(
         courses = n,
         episodes = content.episode_count(),

@@ -18,18 +18,20 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::io::Read as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use axum::body::Body;
 use axum::body::Bytes;
 use axum::extract::{Path as UrlPath, State};
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode, header};
 use axum::response::{IntoResponse as _, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
+use tower_http::services::ServeFile;
 
 use crate::{CourseFile, LoadError, Loaded, read_courses, read_versioned};
 
@@ -52,6 +54,28 @@ pub struct Content {
     roadmaps: Arc<HashMap<String, Bytes>>,
     season_tests: Arc<ByEpisode<Bytes>>,
     final_tests: Arc<HashMap<String, Bytes>>,
+    videos: Arc<ByEpisode<Video>>,
+    media_dir: PathBuf,
+}
+
+/// The `video` entry of an episode's `lecture.json`, read loosely: the
+/// validator owns its shape, so a malformed entry here just means no video.
+/// `durationSeconds` is left unread, since the server never uses it.
+#[derive(Clone, Deserialize)]
+struct VideoEntry {
+    /// A key into the media folder.
+    file: String,
+    /// A path inside the episode folder.
+    captions: Option<String>,
+    /// A path inside the episode folder.
+    poster: Option<String>,
+}
+
+/// An episode's video entry with the course folder its files are found from.
+#[derive(Clone)]
+struct Video {
+    entry: VideoEntry,
+    course_dir: PathBuf,
 }
 
 /// A still figure file as read at startup, with its entity tag.
@@ -73,6 +97,13 @@ impl std::fmt::Debug for Content {
 }
 
 impl Content {
+    /// The folder episode videos are served from; "media" by default.
+    #[must_use]
+    pub fn with_media_dir(mut self, dir: PathBuf) -> Self {
+        self.media_dir = dir;
+        self
+    }
+
     /// How many episodes are held, across every course.
     pub fn episode_count(&self) -> usize {
         self.episodes.values().map(HashMap::len).sum()
@@ -93,6 +124,10 @@ impl Content {
 
     fn figure(&self, course: &str, episode: &str, file: &str) -> Option<Figure> {
         self.figures.get(course)?.get(episode)?.get(file).cloned()
+    }
+
+    fn video(&self, course: &str, episode: &str) -> Option<Video> {
+        self.videos.get(course)?.get(episode).cloned()
     }
 
     fn kitchen_picture(&self, course: &str) -> Option<Figure> {
@@ -493,6 +528,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
     let mut roadmaps: HashMap<String, Bytes> = HashMap::new();
     let mut season_tests: ByEpisode<Bytes> = HashMap::new();
     let mut final_tests: HashMap<String, Bytes> = HashMap::new();
+    let mut videos: ByEpisode<Video> = HashMap::new();
     for (file, c) in &loaded.courses {
         let school = loaded
             .campus
@@ -514,6 +550,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
         }
         let mut held = HashMap::new();
         let mut held_figures = HashMap::new();
+        let mut held_videos = HashMap::new();
         for (si, s) in c.seasons.iter().enumerate() {
             for (ei, e) in s.episodes.iter().enumerate() {
                 let folder = course_dir.join("episodes").join(&e.slug);
@@ -535,6 +572,18 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
                     }
                 }
                 held_figures.insert(e.slug.clone(), episode_figures);
+                if let Some(entry) = lecture
+                    .get("video")
+                    .and_then(|v| serde_json::from_value::<VideoEntry>(v.clone()).ok())
+                {
+                    held_videos.insert(
+                        e.slug.clone(),
+                        Video {
+                            entry,
+                            course_dir: course_dir.to_path_buf(),
+                        },
+                    );
+                }
                 let needs = resolve_needs(&lecture, &listed);
                 let body = json!({
                     "school": {"slug": c.school, "title": school},
@@ -551,6 +600,7 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
         }
         episodes.insert(c.slug.clone(), held);
         figures.insert(c.slug.clone(), held_figures);
+        videos.insert(c.slug.clone(), held_videos);
         let map = roadmap(course_dir, c)?;
         roadmaps.insert(c.slug.clone(), Bytes::from(map.to_string()));
         let (by_season, course_final) = read_tests(course_dir, c)?;
@@ -566,6 +616,8 @@ pub(crate) fn from_loaded(loaded: &Loaded) -> Result<Content, LoadError> {
         roadmaps: Arc::new(roadmaps),
         season_tests: Arc::new(season_tests),
         final_tests: Arc::new(final_tests),
+        videos: Arc::new(videos),
+        media_dir: PathBuf::from("media"),
     })
 }
 
@@ -693,6 +745,248 @@ async fn no_figure() -> Response {
     (StatusCode::NOT_FOUND, Json(json!({ "error": "figure" }))).into_response()
 }
 
+/// One segment of a media key or an episode path: lower case letters and
+/// digits first, then those, dots, underscores and hyphens. A dot or a
+/// percent sign cannot lead, so `..`, `.` and `%2e` never pass.
+fn is_media_segment(s: &str) -> bool {
+    let mut bytes = s.bytes();
+    bytes
+        .next()
+        .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        && bytes.all(|b| {
+            b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'_' | b'-')
+        })
+}
+
+/// The entry named exactly `name` in folder `parent`, with its type read
+/// without following a link. The folder is listed and the names compared, so
+/// a file that differs only in case is no match, even on a case folding
+/// disk.
+fn exact_entry(parent: &Path, name: &str) -> Option<std::fs::FileType> {
+    std::fs::read_dir(parent)
+        .ok()?
+        .filter_map(Result::ok)
+        .find(|e| e.file_name() == name)?
+        .file_type()
+        .ok()
+}
+
+/// The file `rel` names below `base`, as its real path, or `None` for any
+/// refusal: every slash separated segment must be a [`is_media_segment`], the
+/// last must end in one of `extensions`, every step must exist under exactly
+/// that name and be no symbolic link, every step but the last must be a
+/// folder, and the last a regular file. The real path must also lie inside
+/// the real `base`: defence in depth for the swap race the walk cannot
+/// close, not a tested layer, since the walk refuses every link first. The
+/// caller never learns which check refused.
+fn plain_file(base: &Path, rel: &str, extensions: &[&str]) -> Option<PathBuf> {
+    let segments: Vec<&str> = rel.split('/').collect();
+    let last = segments.last()?;
+    if !segments.iter().all(|s| is_media_segment(s))
+        || !extensions.iter().any(|e| last.ends_with(e))
+    {
+        return None;
+    }
+    let mut path = base.to_path_buf();
+    for (i, segment) in segments.iter().enumerate() {
+        let kind = exact_entry(&path, segment)?;
+        let wanted = if i + 1 == segments.len() {
+            kind.is_file()
+        } else {
+            kind.is_dir()
+        };
+        if kind.is_symlink() || !wanted {
+            return None;
+        }
+        path.push(segment);
+    }
+    // Defence in depth for the race the walk cannot close, not a tested
+    // layer: the walk above refuses every link first, so no test reaches a
+    // path that fails this check.
+    let real = std::fs::canonicalize(&path).ok()?;
+    real.starts_with(std::fs::canonicalize(base).ok()?)
+        .then_some(real)
+}
+
+/// Which file of an episode's video entry a request is for.
+#[derive(Clone, Copy)]
+enum Media {
+    Mp4,
+    Captions,
+    Poster,
+}
+
+/// The answer to every video miss, whatever check refused.
+async fn no_video() -> Response {
+    (
+        StatusCode::NOT_FOUND,
+        [(header::X_CONTENT_TYPE_OPTIONS, "nosniff")],
+        Json(json!({ "error": "video" })),
+    )
+        .into_response()
+}
+
+/// The checked real path of the file `media` asks for, with the content type
+/// its route fixes, or `None` for any refusal. All of it is blocking
+/// `std::fs`, so the caller runs it on the blocking pool. Once the path
+/// checks pass, the file is opened for reading and dropped, so a file the
+/// server cannot read is refused here, for `GET` and `HEAD` alike, and not
+/// left to the file service.
+fn checked_media(
+    media_dir: &Path,
+    video: &Video,
+    episode: &str,
+    media: Media,
+) -> Result<(PathBuf, &'static str), String> {
+    let refused =
+        || "path refused (segment, extension, name, link, type or containment)".to_owned();
+    let in_episode = |rel: &str, extensions: &[&str]| {
+        plain_file(
+            &video.course_dir,
+            &format!("episodes/{episode}/{rel}"),
+            extensions,
+        )
+        .ok_or_else(refused)
+    };
+    let (path, content_type) = match media {
+        Media::Mp4 => (
+            plain_file(media_dir, &video.entry.file, &[".mp4"]).ok_or_else(refused)?,
+            "video/mp4",
+        ),
+        Media::Captions => {
+            let rel = video.entry.captions.as_deref();
+            (
+                in_episode(rel.ok_or("entry has no captions")?, &[".vtt"])?,
+                "text/vtt; charset=utf-8",
+            )
+        }
+        Media::Poster => {
+            let rel = video.entry.poster.as_deref().ok_or("entry has no poster")?;
+            let (_, mime) = [
+                (".png", "image/png"),
+                (".jpg", "image/jpeg"),
+                (".jpeg", "image/jpeg"),
+                (".webp", "image/webp"),
+            ]
+            .into_iter()
+            .find(|(ext, _)| rel.ends_with(ext))
+            .ok_or_else(refused)?;
+            (in_episode(rel, &[".png", ".jpg", ".jpeg", ".webp"])?, mime)
+        }
+    };
+    std::fs::File::open(&path).map_err(|e| format!("cannot open for reading: {:?}", e.kind()))?;
+    Ok((path, content_type))
+}
+
+/// An episode's MP4, captions or poster, checked path by path, then sent by
+/// [`send_file`]. A miss at any step is the same [`no_video`] answer.
+async fn serve_media(
+    content: Content,
+    course: String,
+    episode: String,
+    media: Media,
+    method: &Method,
+    headers: &HeaderMap,
+) -> Response {
+    let Some(video) = content.video(&course, &episode) else {
+        tracing::info!(
+            ?course,
+            ?episode,
+            "video refused: no video entry for that episode"
+        );
+        return no_video().await;
+    };
+    let media_dir = content.media_dir.clone();
+    let log_episode = episode.clone();
+    let checked =
+        tokio::task::spawn_blocking(move || checked_media(&media_dir, &video, &episode, media))
+            .await
+            .unwrap_or_else(|e| Err(format!("check task failed: {e}")));
+    let (path, content_type) = match checked {
+        Ok(found) => found,
+        Err(reason) => {
+            tracing::info!(?course, episode = ?log_episode, %reason, "video refused");
+            return no_video().await;
+        }
+    };
+    send_file(&path, content_type, method, headers).await
+}
+
+/// A checked file as `content_type`, served by [`ServeFile`]: the whole file
+/// with 200, one range with 206 and `Content-Range`, any other `Range` (several
+/// spans, a malformed one, one past the end) with 416, and `HEAD` the headers
+/// alone. `ServeFile` opens the path again itself, so the handle it reads is
+/// not the one [`plain_file`] looked at (docs/specs/episode-pages.md, "Episode
+/// video, served with seeking"). Whatever type it guesses is replaced.
+async fn send_file(
+    path: &Path,
+    content_type: &'static str,
+    method: &Method,
+    headers: &HeaderMap,
+) -> Response {
+    let mut req = Request::new(Body::empty());
+    *req.method_mut() = method.clone();
+    *req.headers_mut() = headers.clone();
+    match ServeFile::new(path).try_call(req).await {
+        // Only these statuses are answers about the file; any other, a 404
+        // included, is a miss and gets the standard body.
+        Ok(res)
+            if matches!(
+                res.status(),
+                StatusCode::OK
+                    | StatusCode::PARTIAL_CONTENT
+                    | StatusCode::NOT_MODIFIED
+                    | StatusCode::PRECONDITION_FAILED
+                    | StatusCode::RANGE_NOT_SATISFIABLE
+            ) =>
+        {
+            let mut res = res.map(Body::new);
+            res.headers_mut()
+                .insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
+            res.headers_mut().insert(
+                header::X_CONTENT_TYPE_OPTIONS,
+                HeaderValue::from_static("nosniff"),
+            );
+            res
+        }
+        Ok(res) => {
+            tracing::info!(status = %res.status(), "video refused: unexpected file service status");
+            no_video().await
+        }
+        Err(e) => {
+            tracing::info!(error = %e.kind(), "video refused: file service error");
+            no_video().await
+        }
+    }
+}
+
+async fn video_of(
+    State(content): State<Content>,
+    UrlPath((course, episode)): UrlPath<(String, String)>,
+    method: Method,
+    headers: HeaderMap,
+) -> Response {
+    serve_media(content, course, episode, Media::Mp4, &method, &headers).await
+}
+
+async fn captions_of(
+    State(content): State<Content>,
+    UrlPath((course, episode)): UrlPath<(String, String)>,
+    method: Method,
+    headers: HeaderMap,
+) -> Response {
+    serve_media(content, course, episode, Media::Captions, &method, &headers).await
+}
+
+async fn poster_of(
+    State(content): State<Content>,
+    UrlPath((course, episode)): UrlPath<(String, String)>,
+    method: Method,
+    headers: HeaderMap,
+) -> Response {
+    serve_media(content, course, episode, Media::Poster, &method, &headers).await
+}
+
 /// The read only content routes: the episodes, their still figures, each
 /// course's kitchen picture, and each course's roadmap and practice tests.
 pub fn routes(content: Content) -> Router {
@@ -728,6 +1022,26 @@ pub fn routes(content: Content) -> Router {
         .route(
             "/api/courses/{course}/episodes/{episode}/figures/{file}/{*rest}",
             get(no_figure),
+        )
+        .route(
+            "/api/courses/{course}/episodes/{episode}/video",
+            get(video_of),
+        )
+        .route(
+            "/api/courses/{course}/episodes/{episode}/video/captions",
+            get(captions_of),
+        )
+        .route(
+            "/api/courses/{course}/episodes/{episode}/video/poster",
+            get(poster_of),
+        )
+        .route(
+            "/api/courses/{course}/episodes/{episode}/video/",
+            get(no_video),
+        )
+        .route(
+            "/api/courses/{course}/episodes/{episode}/video/{*rest}",
+            get(no_video),
         )
         .with_state(content)
 }

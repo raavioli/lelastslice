@@ -5,8 +5,9 @@ scratch/
 .DS_Store
 .vitest/
 
-# Video builder (LLS-97): the MP4s and the build intermediates, outside git
+# Episode videos live outside git (decision-38); MEDIA_DIR defaults to media/
 /media/
+# Video builder (LLS-97): build intermediates and its environment
 packages/video/build/
 packages/video/.venv/
 __pycache__/

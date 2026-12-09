@@ -93,7 +93,7 @@ pass the validator in `packages/course-format`.
 - Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
   notes, practice check, and an optional `video` entry), the handout, the
   deck, and their assets. The video's MP4 lives outside git, in a media
-  folder the server will serve (LLS-83), named by a media key; its WebVTT
+  folder the server serves (`MEDIA_DIR`), named by a media key; its WebVTT
   captions and poster image live in the episode folder. The entry is in
   `docs/specs/episode-video.md`.
 - Per published season, and per course once any episode is published: a
@@ -170,6 +170,13 @@ under AFFiNE's MIT terms.
   for catalogue data and stored Yjs updates.
 - Files on local disk in development and on S3 compatible storage in
   production.
+- Episode videos (decision-38): MP4 files kept outside git in the folder
+  named by the `MEDIA_DIR` setting, default `media` (gitignored; a
+  relative path, so it resolves against the server's working folder, not
+  the repository root), served with byte range requests
+  (`docs/specs/episode-pages.md`, "Episode video,
+  served with seeking"). The setting is read at startup, as `COURSES_DIR` is,
+  but each file is read at its request.
 - Not used: AFFiNE's server (Enterprise licence) and OctoBase (AGPL-3.0).
 
 ### The Registrar's Office: accounts and sign in
