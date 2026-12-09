@@ -1,13 +1,16 @@
 ---
 id: LLS-83
 title: Serve episode video with seeking
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T12:07:32Z'
+updated_date: '2026-12-09T09:40:19Z'
 labels:
   - server
-dependencies: []
-priority: medium
+dependencies:
+  - LLS-82
+priority: high
 type: feature
 ordinal: 96000
 ---

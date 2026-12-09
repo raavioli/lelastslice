@@ -2,7 +2,7 @@
 id: decision-38
 title: Where episode video files live
 date: '2026-12-07T12:07:29Z'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -13,7 +13,7 @@ decision-37 adds one MP4 per episode: about 3 to 4 MB a minute measured on the p
 ## Decision
 
 <!-- SECTION:DECISION:BEGIN -->
-Proposed, founder to decide. Options: (a) plain git, simplest, grows every clone; (b) Git LFS, keeps clones small, needs LFS storage and its quota; (c) object storage with the course format holding a link, the repo holds only the source (storyboard, figures, staging), and video is rebuilt from source; (d) build video at deploy from source. Recommendation (inference): (c) or (d), since the video is fully rebuilt from tracked source in about 2 minutes per episode, so the MP4 is a build output, not source.
+Founder ruling 2026-12-09: option (c). Episode MP4s live outside git; the course format holds a link to each episode's video, and the server serves it from a media folder: local disk for the local first pilot (decision-34), object storage once hosted. The video builder moves from the git ignored scratch/ into the repo, so every MP4 is a build output rebuilt from tracked source. Measured at the ruling: the Matrices MP4 is 39.6 MB for 7 min 13 s, and the builder sits in scratch/content-session/math101-ep2-matrices/video/src, which git ignores.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences

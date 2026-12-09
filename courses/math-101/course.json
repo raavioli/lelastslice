@@ -141,6 +141,111 @@
               "citation": "Hugging Face Transformers, src/transformers/models/qwen3/modeling_qwen3.py on the main branch. Qwen3RMSNorm.forward divides by the square root of the mean square (torch.rsqrt of the variance plus a small epsilon) and multiplies by self.weight; Qwen3Attention.forward applies self.q_norm to the query states and self.k_norm to the key states before the scores, scaled by self.scaling = self.head_dim**-0.5. Read on 7 December 2026."
             }
           ]
+        },
+        {
+          "slug": "matrices",
+          "title": "The Chart With No Mushroom Column",
+          "lesson": "Matrices: one list into another, and the shapes must fit",
+          "sources": [
+            {
+              "id": "openstax-colalg-3-1",
+              "title": "College Algebra 2e, section 3.1 Functions and Function Notation",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/college-algebra-2e/pages/3-1-functions-and-function-notation",
+              "citation": "Jay Abramson. College Algebra 2e. OpenStax, Houston, Texas, 21 December 2021. Section 3.1, Determining Whether a Relation Represents a Function: \"A function is a relation in which each possible input value leads to exactly one output value\"; the domain as the set of inputs and the range as the set of outputs. Function Notation: x is the input value and f(x) the output value. Read on 8 December 2026."
+            },
+            {
+              "id": "openstax-colalg-3-4",
+              "title": "College Algebra 2e, section 3.4 Composition of Functions",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/college-algebra-2e/pages/3-4-composition-of-functions",
+              "citation": "Jay Abramson. College Algebra 2e. OpenStax, Houston, Texas, 21 December 2021. Section 3.4, Create a Function by Composition of Functions: the output of one function becomes the input of another; \"In general, f o g and g o f are different functions\", shown with f(x) = x^2 and g(x) = x + 2. Evaluating Composite Functions: the inside function is evaluated first. Finding the Domain of a Composite Function: the inputs x in the domain of g for which g(x) is in the domain of f. Read on 8 December 2026."
+            },
+            {
+              "id": "openstax-colalg-7-5",
+              "title": "College Algebra 2e, section 7.5 Matrices and Matrix Operations",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/college-algebra-2e/pages/7-5-matrices-and-matrix-operations",
+              "citation": "Jay Abramson. College Algebra 2e. OpenStax, Houston, Texas, 21 December 2021. Section 7.5, Describing Matrices: a matrix is a rectangular array of numbers, named by a capital letter; dimensions m x n, rows first; a column matrix is m x 1 and a row matrix 1 x n. Adding and Subtracting Matrices: only for matrices of the same dimensions. Finding the Product of Two Matrices: the number of columns of the first must equal the number of rows of the second, \"If the inner dimensions do not match, the product is not defined\"; Example 9, a 2 x 3 A and a 3 x 2 B give a 2 x 2 AB and a 3 x 3 BA. Properties of Matrix Multiplication: associative, distributive, \"Note that matrix multiplication is not commutative.\" Read on 8 December 2026."
+            },
+            {
+              "id": "dl-ch2",
+              "title": "Deep Learning, chapter 2, Linear Algebra",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/linear_algebra.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 2: section 2.1, a matrix is a 2-D array of numbers, A in R^(m x n) for height m and width n, its element A_(i,j) and its row A_(i,:); the transpose, (A^T)_(i,j) = A_(j,i) (equation 2.3); \"Vectors can be thought of as matrices that contain only one column\"; matrices of the same shape add element by element. Section 2.2, Multiplying Matrices and Vectors: the product C = AB is defined only when A has as many columns as B has rows, and an m x n times an n x p matrix is m x p (equations 2.4 and 2.5); the element wise or Hadamard product is a different operation; the dot product of two vectors x and y of the same dimensionality is the matrix product x^T y; C_(i,j) is the dot product of row i of A and column j of B; distributive (equation 2.6), associative (equation 2.7), not commutative; (AB)^T = B^T A^T (equation 2.9), and the value of x^T y is a scalar; Ax = b with A in R^(m x n), x in R^n and b in R^m, one equation per row (equations 2.11 to 2.19). Section 2.3: the identity matrix has 1 on the main diagonal and 0 elsewhere, and I_n x = x (equation 2.20). Read on 8 December 2026."
+            },
+            {
+              "id": "strang-ila5-1-3",
+              "title": "Introduction to Linear Algebra, fifth edition, section 1.3 Matrices",
+              "kind": "primary-source",
+              "url": "https://math.mit.edu/~gs/linearalgebra/ila5/linearalgebra5_1-3.pdf",
+              "citation": "Gilbert Strang. Introduction to Linear Algebra, fifth edition. Wellesley Cambridge Press, 2016. Section 1.3, Matrices, pages 22 and 23: the opening box, the matrix with rows (1, 2), (3, 4), (5, 6) is 3 by 2, m = 3 rows and n = 2 columns; Ax is a combination of the columns; \"The 3 components of Ax are dot products of the 3 rows of A with the vector x\", giving (23, 53, 83) for x = (7, 8). Equations (1) to (3): the vectors u, v, w go into the columns of A, \"The matrix A acts on the vector x\", \"The input is x and the output is b = Ax.\" Important Note, Multiplication a row at a time, equation (5): \"With numbers, you can multiply Ax by rows. With letters, columns are the good way.\" A sample section posted on the author's site. Read on 8 December 2026."
+            },
+            {
+              "id": "slp3-ch6",
+              "title": "Speech and Language Processing, 3rd edition draft, chapter 6, Neural Networks",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/6.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, 3rd edition draft of August 19, 2026. Chapter 6: section 6.3, Feedforward Neural Networks: a fully connected layer combines each unit's weights and bias into one weight matrix W and one bias vector b; the layer is three steps, multiply W by the input x, add b, apply the activation to each element, h = sigma(Wx + b) (equation 6.8); x is a column vector [n0 x 1] and W has shape [n1 x n0]. Section 6.4: many inputs packed as the rows of X of shape [m x d], with W of shape [dh x d] transposed, give H of shape [m x dh]. Read on 8 December 2026."
+            },
+            {
+              "id": "slp3-ch7",
+              "title": "Speech and Language Processing, 3rd edition draft, chapter 7, Transformers and Pretraining",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/7.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, 3rd edition draft of August 19, 2026. Chapter 7: section 7.1, the weight matrices W^Q, W^K, W^V project each input vector, q_i = x_i W^Q, k_i = x_i W^K, v_i = x_i W^V (equation 7.9); W^Q and W^K have shape [d x dk], W^V [d x dv], W^O [dv x d]. Section 7.3, Q = X W^Q with X of shape [N x d] and Q of shape [N x dk] (equation 7.33). Section 7.4, the embedding matrix E has a row for each of the |V| tokens and shape [|V| x d]; indexing selects rows; multiplying a one hot vector of shape [1 x |V|] by E selects the row for that token (Figure 7.12). Section 7.5, weight tying, and E^T, of shape [d x |V|], as the unembedding layer. Section 7.8, Figure 7.24, model dimension d of open models from 1024 (Qwen3 0.6B) to 16384 (Llama 3.1 405B). Read on 8 December 2026."
+            },
+            {
+              "id": "vaswani-2017",
+              "title": "Attention Is All You Need, sections 3.2.2, 3.3 and 3.4",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1706.03762",
+              "citation": "Ashish Vaswani and others. Attention Is All You Need. 31st Conference on Neural Information Processing Systems (NIPS 2017); arXiv:1706.03762 version 7. Section 3.2.2, Multi-Head Attention: the projections are parameter matrices W_i^Q in R^(d_model x d_k), W_i^K in R^(d_model x d_k), W_i^V in R^(d_model x d_v) and W^O in R^(h d_v x d_model); h = 8 and d_k = d_v = d_model / h = 64. Section 3.3, Position-wise Feed-Forward Networks: FFN(x) = max(0, x W_1 + b_1) W_2 + b_2 (equation 2), d_model = 512 and d_ff = 2048, the same linear transformations at every position with different parameters from layer to layer. Section 3.4, Embeddings and Softmax: learned embeddings convert tokens to vectors of dimension d_model, and \"we share the same weight matrix between the two embedding layers and the pre-softmax linear transformation\". Read on 8 December 2026."
+            },
+            {
+              "id": "pytorch-linear",
+              "title": "PyTorch 2.15 documentation, torch.nn.Linear",
+              "kind": "primary-source",
+              "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html",
+              "citation": "PyTorch 2.15 documentation, torch.nn.Linear: \"Applies an affine linear transformation to the incoming data\", y = x A^T + b. Parameters in_features (size of each input sample) and out_features (size of each output sample). Shape: input (*, H_in) with H_in = in_features, output (*, H_out) with H_out = out_features. Variables: weight of shape (out_features, in_features), bias of shape (out_features). Example: nn.Linear(20, 30) on an input of size (128, 20) gives torch.Size([128, 30]). Read on 8 December 2026."
+            },
+            {
+              "id": "pytorch-embedding",
+              "title": "PyTorch 2.15 documentation, torch.nn.Embedding",
+              "kind": "primary-source",
+              "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Embedding.html",
+              "citation": "PyTorch 2.15 documentation, torch.nn.Embedding: \"A simple lookup table that stores embeddings of a fixed dictionary and size.\" Parameters num_embeddings (size of the dictionary) and embedding_dim (the size of each embedding vector); weight of shape (num_embeddings, embedding_dim); the input holds indices to extract, and the output adds embedding_dim to the input's shape. Read on 8 December 2026."
+            },
+            {
+              "id": "numpy-matmul",
+              "title": "NumPy 2.5 manual, numpy.matmul",
+              "kind": "primary-source",
+              "url": "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html",
+              "citation": "NumPy v2.5 Manual, numpy.matmul: \"Matrix product of two arrays.\" Raises ValueError \"If the last dimension of x1 is not the same size as the second-to-last dimension of x2.\" Notes: matmul implements the semantics of the @ operator of PEP 465; a 1-D first argument is promoted to a matrix by prepending a 1 to its dimensions, a 1-D second argument by appending a 1, and the added 1 is removed afterwards. Read on 8 December 2026."
+            },
+            {
+              "id": "pep-465",
+              "title": "PEP 465, a dedicated infix operator for matrix multiplication",
+              "kind": "primary-source",
+              "url": "https://peps.python.org/pep-0465/",
+              "citation": "Nathaniel J. Smith. PEP 465, A dedicated infix operator for matrix multiplication. Status Final, Python version 3.5, created 20 February 2014. Abstract: a new binary operator for matrix multiplication, @. \"For numpy.ndarray objects, * performs elementwise multiplication\"; * for elementwise multiplication and @ for matrix multiplication. Read on 8 December 2026."
+            },
+            {
+              "id": "qwen3-8b-config",
+              "title": "Qwen3 8B configuration file",
+              "kind": "primary-source",
+              "url": "https://huggingface.co/Qwen/Qwen3-8B/blob/main/config.json",
+              "citation": "Qwen Team. Qwen3 8B, config.json on Hugging Face, repository last modified 26 July 2025 (commit b968826). hidden_size 4096, intermediate_size 12288, num_attention_heads 32, num_key_value_heads 8, head_dim 128, vocab_size 151936, num_hidden_layers 36, tie_word_embeddings false, attention_bias false. Read on 8 December 2026."
+            },
+            {
+              "id": "qwen3-code",
+              "title": "Hugging Face Transformers, the Qwen3 model code",
+              "kind": "primary-source",
+              "url": "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3/modeling_qwen3.py",
+              "citation": "Hugging Face Transformers, src/transformers/models/qwen3/modeling_qwen3.py on the main branch, last changed 25 November 2026 by commit bdc94ee. Qwen3MLP: gate_proj and up_proj are nn.Linear(hidden_size, intermediate_size), down_proj is nn.Linear(intermediate_size, hidden_size). Qwen3Attention: q_proj is nn.Linear(hidden_size, num_attention_heads * head_dim), k_proj and v_proj nn.Linear(hidden_size, num_key_value_heads * head_dim), o_proj nn.Linear(num_attention_heads * head_dim, hidden_size). Qwen3Model: embed_tokens is nn.Embedding(vocab_size, hidden_size). Qwen3ForCausalLM: lm_head is nn.Linear(hidden_size, vocab_size). Read on 8 December 2026."
+            }
+          ]
         }
       ]
     }

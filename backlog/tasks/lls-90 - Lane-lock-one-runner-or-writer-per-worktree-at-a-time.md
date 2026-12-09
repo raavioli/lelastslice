@@ -1,11 +1,11 @@
 ---
 id: LLS-90
 title: 'Lane lock: one runner or writer per worktree at a time'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-08T11:40:43Z'
-updated_date: '2026-12-08T11:41:24Z'
+updated_date: '2026-12-09T07:37:20Z'
 labels:
   - tooling
 dependencies: []
@@ -39,3 +39,9 @@ From the 2026-12-08 learning log review (founder approved): 8 mistakes in the co
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #131 (c61f2b8) on 2026-12-09: .claude/bin/lane-lock.sh; ci-local and run-agent hold the lane and refuse a held lane with exit 3; lane-lock.sh run launches other writers (Cursor rounds); a PreToolUse hook refuses Edit and Write while ci-local holds a lane, except gitignored paths. Opus 4 rounds plus a clean final pass (macOS and ubuntu:24.04); ci-local 52 of 52 on the merged tree; demo in the PR.
+<!-- SECTION:FINAL_SUMMARY:END -->

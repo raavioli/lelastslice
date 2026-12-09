@@ -1,13 +1,15 @@
 ---
 id: LLS-82
 title: Episode video in the course format
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T12:07:29Z'
+updated_date: '2026-12-09T09:22:27Z'
 labels:
   - packages
 dependencies: []
-priority: medium
+priority: high
 type: feature
 ordinal: 95000
 ---
