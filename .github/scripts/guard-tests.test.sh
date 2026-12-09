@@ -122,9 +122,25 @@ verdict 'a guard three folders down that declares no test' fail "$T/nested" 'sto
 
 # rule: .github/scripts is a guard folder too
 mini ghs
-# rule: a .github/scripts file is a guard when it declares a test
+# rule: a .github/scripts file with no Test: header fails unless the allowlist names it with a reason
 printf '#!/bin/bash\nexit 0\n' > "$T/ghs/.github/scripts/loose.sh"
-verdict 'a .github/scripts file with no Test: header is not a guard, and is named so' pass "$T/ghs" 'loose.sh'
+verdict 'a .github/scripts file with no Test: header fails' fail "$T/ghs" 'loose.sh declares no test'
+printf 'loose.sh  a helper, not a guard\n' > "$T/ghs/.github/scripts/guard-allowlist.txt"
+verdict 'an allowlisted file with a reason passes' pass "$T/ghs" 'a helper, not a guard'
+printf 'loose.sh\n' > "$T/ghs/.github/scripts/guard-allowlist.txt"
+verdict 'an allowlist entry with no reason fails' fail "$T/ghs" 'needs a reason'
+printf 'missing.sh  gone\n' > "$T/ghs/.github/scripts/guard-allowlist.txt"
+verdict 'an allowlist entry naming a missing file fails' fail "$T/ghs" 'missing.sh is not a file'
+printf '# loose.sh  not an entry\n' > "$T/ghs/.github/scripts/guard-allowlist.txt"
+verdict 'a comment in the allowlist does not exempt a file' fail "$T/ghs" 'loose.sh declares no test'
+: > "$T/ghs/.github/scripts/guard-allowlist.txt"
+verdict 'an empty allowlist does not exempt a file' fail "$T/ghs" 'loose.sh declares no test'
+printf 'notes\n' > "$T/ghs/.github/scripts/notes.txt"
+printf 'loose.sh  a helper, not a guard\n' > "$T/ghs/.github/scripts/guard-allowlist.txt"
+verdict 'a text file other than the allowlist still needs a test' fail "$T/ghs" 'notes.txt declares no test'
+mini staleal
+printf 'chk  now declares a test\n' > "$T/staleal/.github/scripts/guard-allowlist.txt"
+verdict 'an allowlist entry whose file now declares a test' fail "$T/staleal" 'chk declares a test'
 printf '#!/bin/bash\n# Test: bash .github/scripts/nothere.test.sh\nexit 0\n' > "$T/ghs/.github/scripts/declared.sh"
 verdict 'a .github/scripts file whose declared test does not exist' fail "$T/ghs" 'declared.sh: declared test .github/scripts/nothere.test.sh does not exist'
 mini noghs

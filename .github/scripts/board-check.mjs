@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Board check, run by CI when a person starts the workflow.
 // Usage: node .github/scripts/board-check.mjs [repo root]
+// Test: bash .github/scripts/board-check.test.sh
 //
 // Fails when any board file breaks markdownlint, when backlog doctor finds a
-// problem (such as a duplicate id), when a ticket has a status the config
-// does not list, when a dependency or parent names a ticket that is not on
-// the board, when an open ticket that is not an epic has no area label, or
-// when an open ticket carries the founder, decision or review label.
+// problem (such as a duplicate id), when backlog/config.yml cannot be read or
+// its statuses line is not JSON, when a ticket has a status the config does
+// not list, when a dependency or parent names a ticket that is not on the
+// board, when an open ticket that is not an epic has no area label, or when
+// an open ticket carries the founder, decision or review label.
 // Backlog.md 1.57.4 refuses some unknown statuses, dependencies and parents
 // when the CLI writes a ticket, but not on every route, and its task list
 // and doctor accept a file that has them; nothing in the CLI checks labels
@@ -43,11 +45,30 @@ function ran(name, result) {
 ran("markdownlint", run("markdownlint-cli2", ["backlog/**/*.md"]));
 ran("backlog doctor", run("backlog", ["doctor"]));
 
-const config = readFileSync(join(root, "backlog/config.yml"), "utf8");
-const statusLine = config.match(/^statuses:\s*(\[.*\])\s*$/m);
-const statuses = statusLine ? JSON.parse(statusLine[1]) : [];
-if (statuses.length === 0) {
-  problems.push("backlog/config.yml lists no statuses");
+let config = "";
+let configReadable = true;
+try {
+  config = readFileSync(join(root, "backlog/config.yml"), "utf8");
+} catch {
+  problems.push("backlog/config.yml cannot be read");
+  configReadable = false;
+}
+let statuses = [];
+if (configReadable) {
+  const statusLine = config.match(/^statuses:\s*(\[.*\])\s*$/m);
+  let statusesUnreadable = false;
+  if (statusLine) {
+    try {
+      statuses = JSON.parse(statusLine[1]);
+    } catch {
+      problems.push("backlog/config.yml statuses line cannot be parsed"); // rule: statuses-line-must-parse
+      statusesUnreadable = true;
+    }
+  }
+  if (!statusesUnreadable && !Array.isArray(statuses)) statuses = [];
+  if (!statusesUnreadable && statuses.length === 0) {
+    problems.push("backlog/config.yml lists no statuses");
+  }
 }
 
 // Ids of tickets that left the task list but still count as on the board.
