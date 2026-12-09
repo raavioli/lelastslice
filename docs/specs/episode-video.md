@@ -3,12 +3,13 @@
 Status: spec for LLS-82, 2026-12-09. Decision-37 gives each episode a
 video with captions; decision-38 settles where the files live. This spec
 states the entry in `lecture.json` and the validator rules that check it.
-Serving the video is LLS-83 and is not part of this spec.
+Serving the video is in `docs/specs/episode-pages.md`, "Episode video,
+served with seeking".
 
 ## Where the files live
 
-- The MP4 lives outside git, in a media folder that the server will serve
-  (LLS-83). The episode names it by a media key.
+- The MP4 lives outside git, in the media folder the server serves
+  (`MEDIA_DIR`). The episode names it by a media key.
 - The captions (WebVTT) and the poster image live in git, in the episode
   folder, such as `episodes/<slug>/video/`.
 

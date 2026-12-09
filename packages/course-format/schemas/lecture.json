@@ -144,7 +144,7 @@
       "minItems": 1
     },
     "video": {
-      "description": "The episode's video, optional. The MP4 lives outside git, in the media folder the server will serve (LLS-83); captions and poster live in the episode folder (docs/specs/episode-video.md).",
+      "description": "The episode's video, optional. The MP4 lives outside git, in the media folder the server serves (MEDIA_DIR); captions and poster live in the episode folder (docs/specs/episode-video.md).",
       "type": "object",
       "properties": {
         "file": {

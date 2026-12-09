@@ -38,6 +38,7 @@ cookie = "0.18.2"
 hmac = "0.13.0"
 serde_yaml_ng = "0.10"
 yaml-rust2 = "0.13.0"
+tower-http = { version = "0.6.11", features = ["fs"] }
 
 [dev-dependencies]
 tower = { version = "0.5.3", features = ["util"] }
