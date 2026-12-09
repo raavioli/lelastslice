@@ -1,9 +1,11 @@
 ---
 id: LLS-97
 title: Video builder in the repo; episode 1 and 2 MP4s in the media folder
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-09T09:01:28Z'
+updated_date: '2026-12-09T10:06:34Z'
 labels:
   - video
   - content
@@ -39,3 +41,9 @@ decision-38 (founder 2026-12-09): MP4s live outside git, the course format links
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder ruling 2026-12-09: the builder lives in packages/video as one Python package with a locked environment; shared engine, per episode scene code under `packages/video/episodes/{course}/{episode}`; course folders stay content only; docs/architecture.md gains it. Content half is the curriculum session (session 41099519); LLS-82 entry shape and LLS-83 routes come from the platform session. Episode entries wait for LLS-82 to merge.
+<!-- SECTION:NOTES:END -->

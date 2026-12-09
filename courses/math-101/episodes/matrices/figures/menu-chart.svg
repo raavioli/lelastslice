@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 8 1476 404" role="img" aria-labelledby="t d">
+<title id="t">The menu chart adds to 20</title>
+<desc id="d">Two charts with an arrow from the first to the second. The flavour chart has the margherita card 3, 4, 1, 0 flat beneath, and a score card sweet 10, salty 4, fresh 6 at its right, carried along the arrow and laid flat beneath the second chart. The second chart is one row, cells 1, 1, 1, and its total is 20.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1500" height="820">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1500" height="820" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="20.0" y="30.0" width="510.0" height="246.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="26.0" y="50.0" width="498.0" height="36.0" rx="0" fill="#F4E2BD" stroke="none" stroke-width="0"/>
+<line x1="98.0" y1="86.0" x2="98.0" y2="268.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="206.0" y1="86.0" x2="206.0" y2="268.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="314.0" y1="86.0" x2="314.0" y2="268.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="422.0" y1="86.0" x2="422.0" y2="268.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="530.0" y1="86.0" x2="530.0" y2="268.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="98.0" y1="86.0" x2="530.0" y2="86.0" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<line x1="98.0" y1="144.0" x2="530.0" y2="144.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="98.0" y1="202.0" x2="530.0" y2="202.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="98.0" y1="260.0" x2="530.0" y2="260.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<circle cx="38.0" cy="34.0" r="8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="36.0" cy="32.0" r="3" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<circle cx="512.0" cy="34.0" r="8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="510.0" cy="32.0" r="3" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<rect x="98.0" y="280.0" width="432.0" height="113.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="135.0" y="321.0" width="34.0" height="44.0" rx="6" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="243.0" y="311.0" width="34.0" height="54.0" rx="6" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="351.0" y="341.0" width="34.0" height="24.0" rx="6" fill="#3E7C4F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="459.0" y="351.0" width="34.0" height="14.0" rx="6" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="546.0" y="30.0" width="230.0" height="246.0" rx="10" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="616.0" y="72.3" width="50.0" height="20.0" rx="5" fill="#E8C07D" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="616.0" y="145.0" width="20.0" height="20.0" rx="5" fill="#E8C07D" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="616.0" y="217.7" width="30.0" height="20.0" rx="5" fill="#E8C07D" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="1080.0" y="70.0" width="384.0" height="136.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="1086.0" y="90.0" width="372.0" height="36.0" rx="0" fill="#F4E2BD" stroke="none" stroke-width="0"/>
+<line x1="1094.0" y1="126.0" x2="1094.0" y2="198.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="1194.0" y1="126.0" x2="1194.0" y2="198.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="1294.0" y1="126.0" x2="1294.0" y2="198.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="1394.0" y1="126.0" x2="1394.0" y2="198.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="1094.0" y1="126.0" x2="1394.0" y2="126.0" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<line x1="1094.0" y1="190.0" x2="1394.0" y2="190.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<circle cx="1098.0" cy="74.0" r="8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="1096.0" cy="72.0" r="3" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<circle cx="1446.0" cy="74.0" r="8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="1444.0" cy="72.0" r="3" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="784.0" y1="153.0" x2="1060.0" y2="138.6" fill="none" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="1072.0,138.0 1060.3,144.4 1059.7,132.9" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<rect x="896.0" y="95.0" width="78.0" height="50.0" rx="4" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="904.0" y="103.0" width="21.0" height="8.0" rx="2" fill="#E8C07D" stroke="#2B2B2B" stroke-width="1.5"/>
+<rect x="904.0" y="116.0" width="13.2" height="8.0" rx="2" fill="#E8C07D" stroke="#2B2B2B" stroke-width="1.5"/>
+<rect x="904.0" y="129.0" width="15.8" height="8.0" rx="2" fill="#E8C07D" stroke="#2B2B2B" stroke-width="1.5"/>
+<rect x="1094.0" y="214.0" width="300.0" height="127.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="1130.0" y="247.0" width="28.0" height="64.0" rx="5" fill="#E8C07D" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="1230.0" y="277.0" width="28.0" height="34.0" rx="5" fill="#E8C07D" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="1330.0" y="267.0" width="28.0" height="44.0" rx="5" fill="#E8C07D" stroke="#2B2B2B" stroke-width="3"/>
+</g>
+<text x="59.0" y="122.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">sweet</text>
+<text x="59.0" y="180.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salty</text>
+<text x="59.0" y="238.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fresh</text>
+<text x="152.0" y="74.8" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
+<text x="260.0" y="74.8" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
+<text x="368.0" y="74.8" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
+<text x="476.0" y="74.8" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
+<text x="152.0" y="123.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2</text>
+<text x="260.0" y="123.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="368.0" y="123.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="476.0" y="123.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="152.0" y="181.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="260.0" y="181.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="368.0" y="181.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="476.0" y="181.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="152.0" y="239.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="260.0" y="239.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="368.0" y="239.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3</text>
+<text x="476.0" y="239.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="152.0" y="312.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3</text>
+<text x="152.0" y="385.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
+<text x="260.0" y="302.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4</text>
+<text x="260.0" y="385.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
+<text x="368.0" y="332.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="368.0" y="385.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
+<text x="476.0" y="342.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="476.0" y="385.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
+<text x="582.0" y="87.3" font-size="15" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">sweet</text>
+<text x="675.0" y="88.3" font-size="18" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">10</text>
+<text x="582.0" y="160.0" font-size="15" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salty</text>
+<text x="645.0" y="161.0" font-size="18" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4</text>
+<text x="582.0" y="232.7" font-size="15" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fresh</text>
+<text x="655.0" y="233.7" font-size="18" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">6</text>
+<text x="1144.0" y="114.8" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">sweet</text>
+<text x="1244.0" y="114.8" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salty</text>
+<text x="1344.0" y="114.8" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fresh</text>
+<text x="1144.0" y="166.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="1244.0" y="166.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="1344.0" y="166.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="1432.5" y="166.0" font-size="28" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">20</text>
+<text x="1144.0" y="238.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">10</text>
+<text x="1144.0" y="333.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">sweet</text>
+<text x="1244.0" y="268.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4</text>
+<text x="1244.0" y="333.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salty</text>
+<text x="1344.0" y="258.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">6</text>
+<text x="1344.0" y="333.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fresh</text>
+<rect width="1500" height="820" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

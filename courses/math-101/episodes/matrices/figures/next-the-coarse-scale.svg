@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-labelledby="t d">
+<title id="t">The coarse scale</title>
+<desc id="d">A weighing scale with a coarse dial: a few cut lines, set far apart. The needle points into the gap between two neighbouring cut lines, with a question mark beside it. No numbers are written on the dial. A corner of the flavour chart has one cell outlined, joined to the scale pan by a thin line.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="820">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="820" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(40 120) scale(1.85)"><g id="lls-scale-coarse" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M110.5 108C116.8 107.9 123.1 108.3 129.4 108.2Q134 108 134.3 111.5C133.9 116.2 133.9 120.9 133.5 125.6Q134 130 130.6 130.2C123.6 129.8 116.6 129.9 109.6 130Q106 130 106.6 126C106.3 121.3 106.3 116.6 106.2 111.9Q106 108 110.5 108Z" fill="#BFB5A2"/><path d="M34 66C46 60.3 91.3 62 120 62C148.7 62 194 60.3 206 66C218 71.7 199 88.3 192 96C185 103.7 183.3 109.3 164 112C144.7 114.7 95.3 114.7 76 112C56.7 109.3 55 103.7 48 96C41 88.3 22 71.7 34 66Z" fill="#DCD5C6"/><path d="M150.2 77.8C151.5 79.4 157.5 84.4 158.2 87.8C158.8 91.2 154.7 96.4 154 98.1" stroke="#BFB5A2" stroke-width="3"/><path d="M40 70C53.4 70.7 93.6 74.4 120.3 74.3C147 74.3 187 70.5 200.3 69.7" stroke="#BFB5A2" stroke-width="2.5"/><path d="M42.4 232.2C50.8 232 59.3 232.1 67.7 231.7Q74 232 74 238.6C74.1 239.6 74.1 240.6 74.2 241.7Q74 248 67.9 247.5C59.3 247.7 50.7 247.9 42.1 247.7Q36 248 35.6 241.8C35.9 240.6 36.2 239.4 36.6 238.3Q36 232 42.4 232.2Z" fill="#5A5650"/><path d="M171.6 232.1C180.5 232.2 189.4 232 198.4 232.2Q204 232 203.7 238.1C203.9 239.5 204.1 240.8 204.3 242.2Q204 248 198.2 247.7C189.3 248.2 180.4 248 171.6 248.6Q166 248 165.4 242C165.7 240.7 166.1 239.4 166.5 238.1Q166 232 171.6 232.1Z" fill="#5A5650"/><path d="M48.5 124.3C96.2 123 144 122.5 191.8 123.7Q214 124 213.5 146.5C213.6 169.8 213.2 193.2 214.3 216.4Q214 238 192.5 238.1C144.2 237.2 95.8 237.8 47.5 238Q26 238 25.6 215.8C26 192.6 26.8 169.3 26 146Q26 124 48.5 124.3Z" fill="#E8C07D"/><path d="M46.2 138.6C46.5 139.7 45.5 141.5 44.6 142.3C43.8 143.2 42.3 144 41.2 143.8C40.2 143.6 38.7 142.2 38.4 141.2C38.1 140.2 38.6 138.5 39.3 137.6C40.1 136.8 41.7 135.7 42.8 135.9C44 136 45.9 137.5 46.2 138.6Z" fill="#DCD5C6" stroke-width="2"/><path d="M194.7 141.2C194.4 140.2 194.6 138.6 195.2 137.7C195.9 136.7 197.7 135.4 198.8 135.6C199.9 135.8 201.4 137.5 201.8 138.6C202.2 139.8 201.9 141.9 201.2 142.7C200.5 143.6 198.4 144 197.3 143.7C196.2 143.5 195.1 142.2 194.7 141.2Z" fill="#DCD5C6" stroke-width="2"/><path d="M39.8 225C38.9 224.2 38.1 222.7 38.2 221.6C38.3 220.5 39.4 218.7 40.4 218.3C41.4 217.9 43.3 218.3 44.2 219C45.2 219.7 46.1 221.3 46 222.5C45.9 223.6 44.8 225.7 43.8 226.1C42.8 226.5 40.7 225.7 39.8 225Z" fill="#DCD5C6" stroke-width="2"/><path d="M194.4 221.2C194.7 220.1 196 218.9 197 218.7C198 218.4 199.6 218.7 200.4 219.4C201.2 220.2 202.2 221.8 202 222.9C201.8 224.1 200.4 225.8 199.3 226.2C198.1 226.6 195.8 226 195 225.2C194.2 224.3 194.1 222.2 194.4 221.2Z" fill="#DCD5C6" stroke-width="2"/><path d="M175.7 206.5C187.8 203 199.7 198.7 212 195.8C213.4 201.8 214.5 207.9 216.3 213.9C204 217.1 191.9 221.1 179.6 224.4C178.5 218.4 176.7 212.5 175.7 206.5Z" fill="#F2CF5B" stroke-width="3" opacity="0.95"/><path d="M153.7 213.6C149.2 218.5 142 222.1 135.5 224.2C129.1 226.3 121.6 227.1 114.8 226.4C108.1 225.7 100.7 223.5 95 219.9C89.3 216.4 83.8 210.8 80.4 205C77 199.2 75 191.8 74.6 185.2C74.2 178.6 75.6 171.5 77.9 165.4C80.2 159.3 84.1 153.7 88.5 148.6C92.9 143.5 98 137.6 104.2 135C110.3 132.3 118.5 131.8 125.2 132.9C131.9 133.9 138.8 137.3 144.3 141.1C149.9 144.9 155 150.1 158.6 155.7C162.1 161.3 165.1 168.3 165.8 174.8C166.4 181.3 164.3 188.2 162.3 194.7C160.3 201.2 158.1 208.6 153.7 213.6Z" fill="#FAF6EF"/><path d="M95.8 194.0L85.4 200.0" stroke-width="5"/><path d="M95.8 166.0L85.4 160.0" stroke-width="5"/><path d="M120.0 152.0L120.0 140.0" stroke-width="5"/><path d="M144.2 166.0L154.6 160.0" stroke-width="5"/><path d="M144.2 194.0L154.6 200.0" stroke-width="5"/><path d="M120 180 L136 152" stroke-width="6"/><path d="M115.9 173.9C117.6 172.8 120.3 172.4 122.3 172.9C124.3 173.4 127.2 175.1 128 177C128.7 178.8 128 182.3 126.8 184C125.6 185.8 123.1 187.1 121 187.4C118.9 187.8 115.6 187.6 114.1 186.2C112.6 184.9 111.7 181.4 112 179.3C112.3 177.2 114.2 174.9 115.9 173.9Z" fill="#C4472F" stroke-width="3"/>
+</g></g>
+<rect x="680.0" y="160.0" width="254.0" height="280.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="686.0" y="180.0" width="242.0" height="24.0" rx="0" fill="#F4E2BD" stroke="none" stroke-width="0"/>
+<line x1="694.0" y1="204.0" x2="694.0" y2="432.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="814.0" y1="204.0" x2="814.0" y2="432.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="934.0" y1="204.0" x2="934.0" y2="432.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="694.0" y1="204.0" x2="934.0" y2="204.0" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<line x1="694.0" y1="314.0" x2="934.0" y2="314.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<line x1="694.0" y1="424.0" x2="934.0" y2="424.0" fill="none" stroke="#5A5650" stroke-width="2"/>
+<rect x="698.0" y="208.0" width="112.0" height="102.0" rx="4" fill="none" stroke="#C4472F" stroke-width="3.5"/>
+<circle cx="698.0" cy="164.0" r="8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="696.0" cy="162.0" r="3" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<circle cx="916.0" cy="164.0" r="8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="914.0" cy="162.0" r="3" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="702.0" y1="212.0" x2="350.8" y2="264.3" fill="none" stroke="#5A5650" stroke-width="2"/>
+</g>
+<text x="376.0" y="424.0" font-size="42" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<rect width="1200" height="820" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>
