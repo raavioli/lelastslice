@@ -1,11 +1,19 @@
-# The CI runner on this Mac
+# RETIRED 2026-12-09: the CI runner on this Mac
 
-GitHub hosted Actions are switched off for cost (LLS-17), so
-`.github/workflows/ci.yml` runs on a self hosted runner here: the official
+This self hosted runner is retired (decision-39, LLS-95). The files are
+kept by founder ruling 2026-12-09. Using them again needs the repository
+made private, or `require_private` changed, with the public repo risk
+decision-39 describes. `require_private` refuses to register on a public
+repository, and this repository is public. CI runs on the GitHub hosted
+`ubuntu-24.04-arm` runner, and `ci.yml` starts only by `workflow_dispatch`.
+
+GitHub hosted Actions were switched off for cost (LLS-17), so
+`.github/workflows/ci.yml` ran on this self hosted runner: the official
 [actions/runner](https://github.com/actions/runner) image
 `ghcr.io/actions/actions-runner`, with what the jobs need added, in a Colima
-Linux VM named `ci`. Every job in ci.yml asks for
-`runs-on: [self-hosted, linux, arm64]`.
+Linux VM named `ci`. Every job then asked for
+`runs-on: [self-hosted, linux, arm64]`. Every job now asks for
+`ubuntu-24.04-arm`.
 
 How it works:
 
@@ -25,6 +33,10 @@ How it works:
    run `docker buildx`.
 
 ## Use
+
+The commands below apply only if the runner is revived. Reviving it needs
+the repository made private, or `require_private` changed, with the public
+repo risk decision-39 describes.
 
 ```sh
 bash deploy/ci-runner/runner.sh up      # start the VM if needed, then the runner
@@ -62,7 +74,7 @@ was written against, also has what its jobs take for granted, so
 | --- | --- |
 | `build-essential` | `cc`, the linker cargo calls: the server job |
 | `libatomic1` | the node of `actions/setup-node` and the pnpm of `pnpm/action-setup`, which exit 127 without it on arm64 |
-| node 24.22.2, the default on GitHub's ubuntu-26.04 image | `deploy/preview.test.sh` in the server job, which has no setup-node |
+| node 24.22.2, the default on GitHub's ubuntu-26.04 image | `deploy/preview.test.sh` in the server job. Hosted CI pins Node with `actions/setup-node`; this copy stays in the image so a revived runner can still build |
 | yq 4.54.1, as on GitHub's image | `ci-local.test.sh` in the tooling job |
 
 The base and each download are pinned, and each download is checked against
