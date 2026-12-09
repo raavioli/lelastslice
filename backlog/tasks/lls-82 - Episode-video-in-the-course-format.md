@@ -4,10 +4,11 @@ title: Episode video in the course format
 status: To Do
 assignee: []
 created_date: '2026-12-07T12:07:29Z'
+updated_date: '2026-12-09T09:06:01Z'
 labels:
   - packages
 dependencies: []
-priority: medium
+priority: high
 type: feature
 ordinal: 95000
 ---
