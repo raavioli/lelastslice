@@ -121,9 +121,12 @@ does not run.
 6. Uncommitted changes, new or modified, are listed before the run. CI
    sees only committed files, so each one listed must be committed with
    the change. A warning that the git hooks are not armed, or are stale,
-   names the command to run: the main checkout's `arm.sh`. Hooks are armed
-   from the main checkout only, never from a feature worktree, whose copies
-   may be older.
+   names the command to run: the main checkout's `arm.sh`. That warning
+   covers the armed `lint-markdown.sh` beside those hooks when the main
+   checkout has `.github/scripts/lint-markdown.sh`. A checkout that
+   predates that file is not warned about the wrapper, because `arm.sh`
+   cannot copy a file it does not have. Hooks are armed from the main
+   checkout only, never from a feature worktree, whose copies may be older.
 7. When finished, stop Mailpit if you like:
    `docker --context colima-testdb stop lelastslice-mail-1`. It listens on
    127.0.0.1 only.
