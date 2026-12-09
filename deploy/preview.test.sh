@@ -503,7 +503,7 @@ lsof_holder_ok() {
 # so a broken check cannot build or leave a server running. The port check
 # has to win, and name the port and the process that holds it.
 taken_port() { # $1 which port to hold: lane or server; $2 label
-  local lane server held_port holder out code tmp lock dead snapshot expect
+  local lane server held_port holder out code tmp lock dead snapshot
   lane=$(free_lane 62500) || { fail "$2: no free port"; return; }
   if [ "$lane" -lt 61500 ]; then fail "$2: lane $lane is below 61500"; return; fi
   server=$((lane + 1))

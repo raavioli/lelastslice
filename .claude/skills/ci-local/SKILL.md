@@ -14,6 +14,17 @@ trigger other than `workflow_dispatch` (the trigger check). It does not
 compare services, runner images or conditions, so those can still differ
 from CI.
 
+`ci-hosted.test.sh` enforces the hosted runner rules in `ci.yml`: every
+job runs on `ubuntu-24.04-arm`, every job pins Node with the shared
+`actions/setup-node` step before its first run step, except a job on the
+allowlist (today only `images`) while that job has no run step naming
+node, npm, npx, pnpm or corepack. An exempt job that gains such a step
+is refused. No job sets a job level container. The server job installs
+lsof before `cargo test` and before `deploy/preview.test.sh`, because
+the hosted image does not guarantee lsof and the preview test needs it.
+`ci-local.test.sh` checks triggers: every workflow file, and only
+`workflow_dispatch`.
+
 Only the steps a change can affect run (LLS-22). `ci-scope.sh` maps the
 files changed since the merge base with origin/main, committed or not, to
 groups of steps, and the runner prints every skipped step with its reason.
@@ -110,15 +121,19 @@ does not run.
 6. Uncommitted changes, new or modified, are listed before the run. CI
    sees only committed files, so each one listed must be committed with
    the change. A warning that the git hooks are not armed, or are stale,
-   names the command to run: the main checkout's `arm.sh`. Hooks are armed
-   from the main checkout only, never from a feature worktree, whose copies
-   may be older.
+   names the command to run: the main checkout's `arm.sh`. That warning
+   covers the armed `lint-markdown.sh` beside those hooks when the main
+   checkout has `.github/scripts/lint-markdown.sh`. A checkout that
+   predates that file is not warned about the wrapper, because `arm.sh`
+   cannot copy a file it does not have. Hooks are armed from the main
+   checkout only, never from a feature worktree, whose copies may be older.
 7. When finished, stop Mailpit if you like:
    `docker --context colima-testdb stop lelastslice-mail-1`. It listens on
    127.0.0.1 only.
 
 Skipped steps are printed with their reason: the Playwright system
-install and the global npm installs, whose versions the runner checks.
+install, the lsof install (macOS has lsof), and the global npm installs,
+whose versions the runner checks.
 The images job builds Docker images and has no run step. `ci-local` itself
 does not build the images; a local build with
 `docker --context colima-testdb build` (lls-ticket rule 9.1 (a)) or a

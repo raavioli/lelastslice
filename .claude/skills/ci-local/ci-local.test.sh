@@ -107,9 +107,21 @@ ctl=$(mktemp -d "${TMPDIR:-/tmp}/ci-local-wf.XXXX")
 trap 'if [ -n "${scratch:-}" ] && [ -f "$scratch/sleepers" ]; then while read -r p; do kill "$p" 2>/dev/null || true; done <"$scratch/sleepers"; fi; rm -rf "$copy" "$scratch" "$ctl"' EXIT
 cp "$wf_dir/ci.yml" "$ctl/ci.yml"
 trigger_check "the control dir with only ci.yml is clean" manual "$ctl"
-yq '.on.pull_request = null' "$wf_dir/ci.yml" >"$ctl/ci.yml"
-made "a pull_request trigger in ci.yml is caught" "$ctl/ci.yml" '.on | has("pull_request")' \
-  && trigger_check "a pull_request trigger in ci.yml is caught" other "$ctl"
+# .on.pull_request = null does not land when on is a plain string.
+# Promote a string to a one key map, then set pull_request, so a map
+# and a string both gain the trigger. made fails the run when the edit
+# did not land, so a no-op assignment cannot pass as a caught trigger.
+add_pull_request() { # <src> <dst>
+  yq 'with(select(.on | tag == "!!str"); .on = {(.on): null}) | .on.pull_request = null' "$1" >"$2"
+}
+add_pull_request "$wf_dir/ci.yml" "$ctl/ci.yml"
+made "a pull_request trigger on a map on: is caught" "$ctl/ci.yml" '(.on | tag == "!!map") and (.on | has("pull_request")) and (.on | has("workflow_dispatch"))' \
+  && trigger_check "a pull_request trigger on a map on: is caught" other "$ctl"
+yq '.on = "workflow_dispatch"' "$wf_dir/ci.yml" >"$scratch/string-on.yml"
+made "the string form control starts as a plain string on:" "$scratch/string-on.yml" '.on == "workflow_dispatch" and (.on | tag == "!!str")'
+add_pull_request "$scratch/string-on.yml" "$ctl/ci.yml"
+made "a pull_request trigger on a plain string on: is caught" "$ctl/ci.yml" '(.on | tag == "!!map") and (.on | has("pull_request")) and (.on | has("workflow_dispatch"))' \
+  && trigger_check "a pull_request trigger on a plain string on: is caught" other "$ctl"
 yq '.on.push.branches = ["main"]' "$wf_dir/ci.yml" >"$ctl/ci.yml"
 made "a push trigger in ci.yml is caught" "$ctl/ci.yml" '.on | has("push")' \
   && trigger_check "a push trigger in ci.yml is caught" other "$ctl"
@@ -211,10 +223,11 @@ make_stubs() {  # <db up 0|1> <mail up 0|1> <backlog version> <markdownlint-cli2
   chmod +x "$stubs/nc" "$stubs/backlog" "$stubs/markdownlint-cli2"
 }
 ready() { make_stubs 0 0 1.57.4 0.24.0; }
-new_repo() {  # <dir>: a scratch repo holding this branch's hooks
+new_repo() {  # <dir>: a scratch repo holding this branch's hooks and the markdown lint wrapper
   git init -q "$1"
-  mkdir -p "$1/.githooks"
+  mkdir -p "$1/.githooks" "$1/.github/scripts"
   cp "$root/.githooks/pre-commit" "$root/.githooks/pre-merge-commit" "$root/.githooks/pre-push" "$root/.githooks/reference-transaction" "$root/.githooks/arm.sh" "$1/.githooks/"
+  cp "$root/.github/scripts/lint-markdown.sh" "$1/.github/scripts/lint-markdown.sh"
 }
 place_runner() {  # <repo> <preflight on|off> <step>...: a runner copy at the real path
   local repo=$1 pre=$2 steps_file st
@@ -384,6 +397,31 @@ expect_no "an older branch in a worktree brings no warning" "$warn" "$P-older"
 echo '# newer' >>"$P/.githooks/pre-push"
 expect_out "newer hooks in the main checkout bring the warning" "$warn" "$P"
 bash "$P/.githooks/arm.sh" "$P" >/dev/null
+armed="$(git -C "$P" rev-parse --path-format=absolute --git-common-dir)/hooks"
+rm -f "$armed/lint-markdown.sh"
+expect_out "a missing armed markdown lint wrapper brings the warning" "$warn" "$P"
+bash "$P/.githooks/arm.sh" "$P" >/dev/null
+expect_no "control: a present armed markdown lint wrapper brings no warning" "$warn" "$P"
+chmod -x "$armed/lint-markdown.sh"
+expect_out "an armed markdown lint wrapper that is not executable brings the warning" "$warn" "$P"
+chmod +x "$armed/lint-markdown.sh"
+expect_no "control: an executable armed markdown lint wrapper brings no warning" "$warn" "$P"
+printf '\n# drifted\n' >> "$P/.github/scripts/lint-markdown.sh"
+expect_out "a stale armed markdown lint wrapper brings the warning" "$warn" "$P"
+bash "$P/.githooks/arm.sh" "$P" >/dev/null
+expect_no "control: an armed wrapper matching the main checkout brings no warning" "$warn" "$P"
+# A main checkout that predates the wrapper has no lint-markdown.sh, and the
+# armed copy is absent too. arm.sh cannot copy a file the checkout does not
+# have, so the warning must not fire.
+wrapper_src="$P/.github/scripts/lint-markdown.sh"
+wrapper_saved="$scratch/lint-markdown.saved"
+cp "$wrapper_src" "$wrapper_saved"
+rm -f "$armed/lint-markdown.sh" "$wrapper_src"
+expect_no "a main checkout without lint-markdown.sh does not warn about a missing armed wrapper" "$warn" "$P"
+cp "$wrapper_saved" "$wrapper_src"
+expect_out "control: a missing armed wrapper warns when the main checkout has lint-markdown.sh" "$warn" "$P"
+bash "$P/.githooks/arm.sh" "$P" >/dev/null
+rm -f "$wrapper_saved"
 rm "$(git -C "$P" rev-parse --path-format=absolute --git-common-dir)/hooks/reference-transaction"
 expect_out "a missing armed hook brings the warning" "$warn" "$P"
 rm -rf "$stubs"

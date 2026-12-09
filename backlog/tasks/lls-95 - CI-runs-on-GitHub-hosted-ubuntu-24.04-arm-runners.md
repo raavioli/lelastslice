@@ -1,9 +1,11 @@
 ---
 id: LLS-95
 title: CI runs on GitHub hosted ubuntu-24.04-arm runners
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-08T16:39:21Z'
+updated_date: '2026-12-09T15:56:10Z'
 labels:
   - tooling
 dependencies: []

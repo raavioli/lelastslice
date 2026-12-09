@@ -3,7 +3,10 @@
 # change (ci-local warns when the armed copies are stale). They are copied
 # into git's default hooks folder in the clone's shared git folder, and a
 # local core.hooksPath is removed, so removing a worktree or moving the clone
-# cannot disarm them. A hook of the same name that is not ours is kept as
+# cannot disarm them. The markdown lint wrapper
+# .github/scripts/lint-markdown.sh is copied beside those hooks. # // rule: arm-header-names-wrapper
+# This script fails when that wrapper is missing.
+# A hook of the same name that is not ours is kept as
 # <name>.pre-lls; a second one is refused, never overwritten. arm.sh fails
 # if any core.hooksPath, even an empty one, would stop the hooks running in
 # any worktree of the clone.
@@ -11,6 +14,12 @@
 # Test: bash .githooks/hooks.test.sh
 set -eu
 hooks="$(cd "$(dirname "$0")" && pwd)"
+# The Markdown gate calls this wrapper, the armed copy beside the hooks.
+wrapper="$hooks/../.github/scripts/lint-markdown.sh"
+if [ ! -f "$wrapper" ]; then # // rule: arm-fails-without-wrapper
+  echo "arm.sh: the markdown lint wrapper is missing: $wrapper" >&2
+  exit 1
+fi
 repo="${1:-$hooks/..}"
 common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
 mkdir -p "$common/hooks"
@@ -27,6 +36,8 @@ for hook in pre-commit pre-merge-commit pre-push reference-transaction; do
   cp "$hooks/$hook" "$target"
   chmod +x "$target"
 done
+cp "$wrapper" "$common/hooks/lint-markdown.sh"
+chmod +x "$common/hooks/lint-markdown.sh"
 git -C "$repo" config --local --unset core.hooksPath || true
 git -C "$repo" config --worktree --unset core.hooksPath 2>/dev/null || true
 # every worktree of the clone must run the hooks: none may set core.hooksPath
@@ -40,4 +51,4 @@ while IFS= read -r line; do
   fi
 done < <(git -C "$repo" worktree list --porcelain)
 [ "$disarmed" -eq 0 ] || exit 1
-echo "armed: $common/hooks/pre-commit, pre-merge-commit, pre-push and reference-transaction"
+echo "armed: $common/hooks/pre-commit, pre-merge-commit, pre-push, reference-transaction and lint-markdown.sh" # // rule: armed-line-names-wrapper

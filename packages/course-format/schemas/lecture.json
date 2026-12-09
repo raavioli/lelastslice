@@ -142,6 +142,39 @@
         }
       },
       "minItems": 1
+    },
+    "video": {
+      "description": "The episode's video, optional. The MP4 lives outside git, in the media folder the server serves (MEDIA_DIR); captions and poster live in the episode folder (docs/specs/episode-video.md).",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "A media key: a relative path inside the media folder, ending .mp4. Plain lowercase ASCII: each segment starts with a letter or digit and holds only a-z, 0-9, dot, underscore and hyphen.",
+          "type": "string",
+          "pattern": "^([a-z0-9][a-z0-9._-]*/)*[a-z0-9][a-z0-9._-]*\\.mp4$"
+        },
+        "captions": {
+          "description": "WebVTT captions, a path inside the episode folder ending .vtt, in the same plain lowercase ASCII.",
+          "type": "string",
+          "pattern": "^([a-z0-9][a-z0-9._-]*/)*[a-z0-9][a-z0-9._-]*\\.vtt$"
+        },
+        "poster": {
+          "description": "The poster image, a path inside the episode folder ending .png, .jpg, .jpeg or .webp, in the same plain lowercase ASCII.",
+          "type": "string",
+          "pattern": "^([a-z0-9][a-z0-9._-]*/)*[a-z0-9][a-z0-9._-]*\\.(png|jpe?g|webp)$"
+        },
+        "durationSeconds": {
+          "description": "The video's length in seconds; greater than 0.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "file",
+        "captions",
+        "poster",
+        "durationSeconds"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -102,9 +102,10 @@ this repo's own, in `backlog/config.yml`.
 only when a person starts the workflow by hand: `workflow_dispatch` is the
 only trigger in `ci.yml` (LLS-18.1). The founder's request of 2026-11-10 was
 every pull request and every push to `main`; that is not what runs today.
-GitHub CI is switched off from 2026-11-10 until LLS-17's self hosted runner
-works; meanwhile the same check runs locally: the `pre-push` hook runs it on
-every board push to `main` (rule 3).
+Since decision-39 (LLS-95), a dispatched run uses the GitHub hosted
+`ubuntu-24.04-arm` runner; the self hosted runner is retired. The same
+check also runs locally: the `pre-push` hook runs it on every board push to
+`main` (rule 3).
 It runs `.github/scripts/board-check.mjs`, which fails when:
 
 1. a board file breaks markdownlint;
@@ -112,7 +113,9 @@ It runs `.github/scripts/board-check.mjs`, which fails when:
 3. a ticket has a status `backlog/config.yml` does not list;
 4. a dependency or parent names a ticket that is not on the board;
 5. an open ticket that is not an epic has none of the six area labels;
-6. an open ticket carries the `founder`, `decision` or `review` label.
+6. an open ticket carries the `founder`, `decision` or `review` label;
+7. `backlog/config.yml` cannot be read, or its statuses line is not JSON
+    (a missing config is also caught by backlog itself).
 
 The backlog CLI refuses some of problems 3 and 4 when it writes a ticket,
 but not on every route, and its task list and its doctor accept a board file
@@ -133,7 +136,12 @@ including board files, against the index git is committing. They cover
 `git commit --no-verify` (or `-n`) skips pre-commit and
 `git merge --no-verify` skips pre-merge-commit; the working rules forbid
 both. A commit that
-adds lint errors, or that markdownlint-cli2 cannot lint, is refused. `git rebase`,
+adds lint errors, or that markdownlint-cli2 cannot lint, or whose lint
+reports 0 files, or no Linting line on an exit of 0 or 1, is refused. The
+wrapper's own refusals exit 3, and the hook refuses on that before it
+counts MD lines. Any other status is the linter's own (v0.24.0 exits 2
+for an unparseable config) and that message reaches the committer.
+`git rebase`,
 `git am`, `git cherry-pick` and `git revert` commit without running
 pre-commit, so they are not gated locally; the CI tooling job, which lints
 every tracked Markdown file, is the backstop. `bash .githooks/arm.sh` arms the
@@ -142,7 +150,9 @@ hooks.
 **The main guard.** Two git hooks in `.githooks/` (LLS-15).
 `bash .githooks/arm.sh` copies them into git's default hooks folder in the
 clone's shared git folder, once per clone and again when they change, so
-removing a worktree or moving the clone cannot disarm them. It keeps a hook
+removing a worktree or moving the clone cannot disarm them. It also copies
+`.github/scripts/lint-markdown.sh` beside those hooks, and fails when that
+wrapper is missing. It keeps a hook
 of the same name that is not ours as `<name>.pre-lls`, refuses to replace a
 second one, and fails if any `core.hooksPath`, even an empty one, would
 stop the hooks running in any worktree of the clone.
@@ -174,7 +184,11 @@ What still gets past, or is refused:
   judges each push of that `main` like any other: only docs and board
   pass;
 - a clone where `arm.sh` was never run. `ci-local` warns when the hooks
-  are not armed, or the armed copies are stale;
+  are not armed, or the armed copies are stale. When the main checkout has
+  `.github/scripts/lint-markdown.sh`, `ci-local` also warns when the armed
+  copy of that wrapper is missing, not executable, or different from the
+  main checkout's copy. A checkout that predates the wrapper is not warned
+  about it, because `arm.sh` cannot copy a file the checkout does not have;
 - `git fetch origin main:main`, and a fast forward from a bare URL, are
   refused: run `git fetch`, then a fast forward to the remote `main`.
 

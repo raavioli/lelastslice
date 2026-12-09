@@ -240,6 +240,78 @@ of `COURSES_DIR` as the catalogue, and keeps them in memory:
 When slice 4 builds the content tables, this endpoint keeps its shape and
 reads the tables instead.
 
+## Episode video, served with seeking
+
+decision-37 gives an episode one MP4; decision-38 keeps it outside git.
+The lecture's `video` entry (shape and validator rules: LLS-82) is
+`{"file": <media key>, "captions": <episode relative .vtt>, "poster":
+<episode relative image>, "durationSeconds": n}`. The server reads the
+entry loosely at startup (the first three fields; an entry it cannot read
+is no video) and serves, in the same public way as the episode, its
+figures and the roadmap (no sign in):
+
+- `GET` and `HEAD /api/courses/{course}/episodes/{episode}/video`: the MP4
+  from the folder named by `MEDIA_DIR`, joined with the key. The default
+  `media` is a relative path, so it resolves against the server process's
+  working folder, not the repository root; set an absolute path for any
+  run that does not start in the repository root. `/media/` at the
+  repository root is gitignored, since media files are never in git.
+  `Content-Type: video/mp4`, `Accept-Ranges: bytes`, `Content-Length`.
+  The checked file is served by
+  `tower_http::services::ServeFile` (0.6.11, `fs` feature), which streams
+  it from disk, never holding it in memory. A `Range` of one span
+  (`bytes=a-b`, `a-` or the suffix `-n`) answers 206 with `Content-Range:
+  bytes a-b/total` and only those bytes. Any other `Range` that is valid
+  UTF-8 answers 416 with `Content-Range: bytes */total`: a span that
+  starts at or past the end, a suffix `-n` larger than the file (it is not
+  clamped to the whole file), a malformed header, and several spans (this
+  version cannot serve multipart ranges). A `Range` value that is not
+  valid UTF-8 is ignored and the whole file answers 200. `If-Range` is not
+  read, so a `Range` beside it is served as if `If-Range` were absent.
+  `HEAD` answers the same headers with no body.
+- `GET .../video/captions`: the `.vtt` from the episode folder,
+  `Content-Type: text/vtt; charset=utf-8`.
+- `GET .../video/poster`: the image from the episode folder, `image/png`,
+  `image/jpeg` or `image/webp` by its extension (`.png`, `.jpg`, `.jpeg`,
+  `.webp`).
+- All three send `X-Content-Type-Options: nosniff`; the type is fixed by
+  the route and the extension, never guessed from content.
+
+Every path the lecture names is untrusted, though the validator checks
+it. The server re-checks at each request: every slash separated segment
+matches `^[a-z0-9][a-z0-9._-]*$` (so `..`, a leading dot, `%2e`, a
+backslash and upper case never pass), the last ends in the route's
+extension, every step of the walk exists under exactly that name (the
+folder is listed and names compared, so a case variant is no match even on
+a case folding disk) and is no symbolic link, the last is a regular file,
+and the file's real path lies inside the real `MEDIA_DIR`, or for captions
+and poster inside the real course folder. `ServeFile` opens the checked
+real path itself, so it is not the handle the checks looked at, and the
+server does not re-check that the handle is a regular file. A link or
+folder swapped in between the walk and the open is therefore the one race
+left, and `File::open` follows a link, so a swapped link could expose any
+file the server user can read. The window is the time between the walk
+and the open on one request. The containment check is defence in depth
+for that race, not a tested layer, since the walk refuses every link
+first. Deployment closes the race, not code: `MEDIA_DIR` and the courses
+folder must be read only to the server user and not owned by it, so that
+only a deploy can change them (the server image copies `/courses` as
+root). No test can reproduce the race. Before serving, the server also
+opens the checked file for reading and drops it, so a file the server user
+cannot read is the same 404 for `GET` and `HEAD`, and a status from
+`ServeFile` other than 200, 206, 304, 412 or 416 is answered as the same
+404.
+The content type is set by the route and replaces whatever `ServeFile`
+guesses.
+
+Any refusal, an episode with no `video` entry or no `captions` or `poster`
+in it, a missing file, and an unknown course or episode all answer 404
+`{"error":"video"}` with `Content-Type: application/json` and
+`X-Content-Type-Options: nosniff`, as does any other address under
+`.../video/`. The server logs each refusal at info level with its reason
+(never in the response). The answer never
+says which check refused. Tests: `server/tests/video.rs`.
+
 ## Lecture page
 
 - The title, the summary, then the six beats in order: Cold open, The

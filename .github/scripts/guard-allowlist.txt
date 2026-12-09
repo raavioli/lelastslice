@@ -1,0 +1,5 @@
+# Scripts under .github/scripts with no Test: header.
+# One path per line, relative to this folder, then a reason.
+# A path with no reason fails the check. A line that starts with # is a comment.
+# An entry whose file declares a test is stale and fails the check.
+# No entries: every script declares its own test.

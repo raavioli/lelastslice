@@ -1,11 +1,11 @@
 ---
 id: LLS-82
 title: Episode video in the course format
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-07T12:07:29Z'
-updated_date: '2026-12-09T09:22:27Z'
+updated_date: '2026-12-09T15:51:12Z'
 labels:
   - packages
 dependencies: []
@@ -22,9 +22,9 @@ decision-37: each episode gains a video with captions. Where the file lives foll
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The episode format accepts a video entry (file or link per decision-38, captions file, poster image, duration), with schema tests and a negative control
-- [ ] #2 The validator checks the captions are WebVTT and the duration is positive
-- [ ] #3 docs/specs and docs/architecture.md state the video entry
+- [x] #1 The episode format accepts a video entry (file or link per decision-38, captions file, poster image, duration), with schema tests and a negative control
+- [x] #2 The validator checks the captions are WebVTT and the duration is positive
+- [x] #3 docs/specs and docs/architecture.md state the video entry
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +38,9 @@ decision-37: each episode gains a video with captions. Where the file lives foll
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #133 (38915fc) on 2026-12-09: lecture.json gains an optional video entry (media key outside git; captions and poster in git in the episode folder), every path segment plain lowercase ASCII, no links, exact case, real path inside the course folder, WebVTT signature check, duration above 0. Spec docs/specs/episode-video.md. Opus 3 rounds to no high or medium; Composer cross pass; ci-local 15 of 15.
+<!-- SECTION:FINAL_SUMMARY:END -->
