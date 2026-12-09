@@ -1,3 +1,9 @@
+# RETIRED 2026-12-09 (decision-39, LLS-95). Kept by founder ruling 2026-12-09.
+# Using it again needs the repository made private, or require_private
+# changed, with the public repo risk decision-39 describes. require_private
+# refuses to register on a public repository, and this repository is public.
+# CI runs on the GitHub hosted ubuntu-24.04-arm runner. This file stays so
+# a revived runner can still be built.
 # The runner image for .github/workflows/ci.yml (LLS-17): the official
 # actions/runner image, plus what GitHub's ubuntu image has and the jobs of
 # ci.yml need. runner.sh builds it in the Colima VM from this file alone, with

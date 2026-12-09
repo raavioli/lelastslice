@@ -65,6 +65,7 @@ STEPS=(
   "node .github/scripts/rule-control.mjs lint"
   "bash .claude/skills/ci-local/ci-local.test.sh"
   "bash .claude/skills/ci-local/ci-scope.test.sh"
+  "bash .claude/skills/ci-local/ci-hosted.test.sh"
   "bash .claude/skills/lls-ticket/ff-main.test.sh"
   "bash .claude/skills/lls-learning-log/lane.test.sh"
   "bash .claude/skills/lls-learning-log/counts.test.sh"
@@ -81,8 +82,8 @@ STEPS=(
 # step|reason
 SKIPPED=(
   "pnpm --filter @lelastslice/web exec playwright install --with-deps chromium|installs system packages as root; the local Chromium is installed once by hand"
+  "sudo apt-get update && sudo apt-get install -y --no-install-recommends lsof|macOS has lsof, so the hosted image install is skipped"
   "npm install --global backlog.md@1.57.4 markdownlint-cli2@0.24.0|installed on this machine; the pinned versions are checked before the run"
-  "npm install --global markdownlint-cli2@0.24.0|installed on this machine; the pinned version is checked before the run"
 )
 
 # The CI service values, pointed at the local test containers. Always set,
