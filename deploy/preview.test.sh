@@ -442,7 +442,7 @@ fi
 # so a broken check cannot build or leave a server running. The port check
 # has to win, and name the port and the process that holds it.
 taken_port() { # $1 which port to hold: lane or server; $2 label
-  local lane server held_port holder out code tmp lock dead snapshot expect
+  local lane server held_port holder out code tmp lock dead snapshot named
   lane=$(free_lane 62500) || { fail "$2: no free port"; return; }
   if [ "$lane" -lt 61500 ]; then fail "$2: lane $lane is below 61500"; return; fi
   server=$((lane + 1))
@@ -465,12 +465,17 @@ taken_port() { # $1 which port to hold: lane or server; $2 label
   printf 'stale\n' >"$lock/note"
   snapshot=$(cksum "$lock/pid" "$lock/note")
   out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$tmp" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" --port "$lane" "$ROOT/courses" 2>&1); code=$?
+  # lsof names the holder by its command: "node" on macOS, but Node 26 on
+  # Linux shows as "node-Main" (measured on GitHub's ubuntu-24.04-arm, CI run
+  # 48353604526), so the name is matched by its "node" prefix and the pid
+  # exactly.
+  named=0
   if command -v lsof >/dev/null 2>&1; then
-    expect="refused: port $held_port is taken by node (pid $holder)"
-  else
-    expect="refused: port $held_port is taken (lsof is not installed)"
+    if [[ "$out" == *"refused: port $held_port is taken by node"*" (pid $holder)"* ]]; then named=1; fi
+  elif [[ "$out" == *"refused: port $held_port is taken (lsof is not installed)"* ]]; then
+    named=1
   fi
-  if [ "$code" = 1 ] && [[ "$out" == *"$expect"* ]] && [[ "$out" != *"PREVIEW_DATABASE_URL"* ]] && [[ "$out" != *"Building the server"* ]] && [[ "$out" != *"campus:"* ]] && [ "$(cksum "$lock/pid" "$lock/note" 2>/dev/null)" = "$snapshot" ]; then
+  if [ "$code" = 1 ] && [ "$named" = 1 ] && [[ "$out" != *"PREVIEW_DATABASE_URL"* ]] && [[ "$out" != *"Building the server"* ]] && [[ "$out" != *"campus:"* ]] && [ "$(cksum "$lock/pid" "$lock/note" 2>/dev/null)" = "$snapshot" ]; then
     ok "$2"
   else
     fail "$2: code $code: $out"

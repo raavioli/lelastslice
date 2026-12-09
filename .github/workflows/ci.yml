@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   server:
-    runs-on: [self-hosted, linux, arm64]
+    runs-on: ubuntu-24.04-arm
     services:
       postgres:
         image: postgres:18
@@ -36,6 +36,9 @@ jobs:
       MAILPIT_API: http://localhost:8025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 26
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # commit "toolchain: stable" of its stable branch; the toolchain input below overrides that default
         with:
           # The same version as rust-toolchain.toml and deploy/server.Dockerfile (rust-pin-check.sh).
@@ -44,6 +47,10 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
+      # Installed explicitly because the image does not guarantee lsof,
+      # and deploy/preview.test.sh needs it (LLS-92). sudo apt-get update
+      # comes first, as the GitHub hosted runner docs require.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends lsof
       - run: cargo test
       # The draft preview script: its plan, refusals and lock, and (with the
       # database above, through the binary cargo test built) that the hosts
@@ -53,7 +60,7 @@ jobs:
           PREVIEW_TEST_DATABASE_URL: postgres://lelastslice:lelastslice@localhost:5432/lelastslice
 
   web:
-    runs-on: [self-hosted, linux, arm64]
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -74,7 +81,7 @@ jobs:
       - run: bash .github/scripts/only-check.sh
 
   e2e:
-    runs-on: [self-hosted, linux, arm64]
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -97,7 +104,7 @@ jobs:
   # and that a board/ branch changes only backlog/, when a person starts
   # the workflow (doc-1).
   board:
-    runs-on: [self-hosted, linux, arm64]
+    runs-on: ubuntu-24.04-arm
     steps:
       # The whole history, so board-scope.sh and campus-guard.mjs can read origin/main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -132,13 +139,13 @@ jobs:
   # check, the agent definitions' spec and context7 rules, and Markdown lint over every
   # tracked file (LLS-15).
   tooling:
-    runs-on: [self-hosted, linux, arm64]
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 26
-      - run: npm install --global markdownlint-cli2@0.24.0
+      - run: npm install --global backlog.md@1.57.4 markdownlint-cli2@0.24.0
       - run: bash .github/scripts/pin-check.test.sh
       - run: bash .github/scripts/pin-check.sh
       - run: bash .github/scripts/rust-pin-check.test.sh
@@ -161,6 +168,7 @@ jobs:
       - run: node .github/scripts/rule-control.mjs lint
       - run: bash .claude/skills/ci-local/ci-local.test.sh
       - run: bash .claude/skills/ci-local/ci-scope.test.sh
+      - run: bash .claude/skills/ci-local/ci-hosted.test.sh
       - run: bash .claude/skills/lls-ticket/ff-main.test.sh
       - run: bash .claude/skills/lls-learning-log/lane.test.sh
       - run: bash .claude/skills/lls-learning-log/counts.test.sh
@@ -176,7 +184,7 @@ jobs:
   # The video builder (LLS-97): the fast tests only. The rebuild of an episode
   # is a slow test (--runslow) and needs the speech group; CI never runs it.
   video:
-    runs-on: [self-hosted, linux, arm64]
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -187,7 +195,7 @@ jobs:
       - run: uv run --locked --project packages/video pytest packages/video
 
   images:
-    runs-on: [self-hosted, linux, arm64]
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4

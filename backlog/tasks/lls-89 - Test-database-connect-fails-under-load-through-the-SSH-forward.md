@@ -1,10 +1,11 @@
 ---
 id: LLS-89
 title: Test database connect fails under load through the SSH forward
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-08T10:57:38Z'
-updated_date: '2026-12-08T10:58:04Z'
+updated_date: '2026-12-09T17:44:30Z'
 labels:
   - server
   - tests

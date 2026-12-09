@@ -102,9 +102,10 @@ this repo's own, in `backlog/config.yml`.
 only when a person starts the workflow by hand: `workflow_dispatch` is the
 only trigger in `ci.yml` (LLS-18.1). The founder's request of 2026-11-10 was
 every pull request and every push to `main`; that is not what runs today.
-GitHub CI is switched off from 2026-11-10 until LLS-17's self hosted runner
-works; meanwhile the same check runs locally: the `pre-push` hook runs it on
-every board push to `main` (rule 3).
+Since decision-39 (LLS-95), a dispatched run uses the GitHub hosted
+`ubuntu-24.04-arm` runner; the self hosted runner is retired. The same
+check also runs locally: the `pre-push` hook runs it on every board push to
+`main` (rule 3).
 It runs `.github/scripts/board-check.mjs`, which fails when:
 
 1. a board file breaks markdownlint;

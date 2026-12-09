@@ -1,11 +1,11 @@
 ---
 id: LLS-95
 title: CI runs on GitHub hosted ubuntu-24.04-arm runners
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-08T16:39:21Z'
-updated_date: '2026-12-09T15:56:10Z'
+updated_date: '2026-12-09T17:57:42Z'
 labels:
   - tooling
 dependencies: []
@@ -21,10 +21,10 @@ decision-39 (founder 2026-12-08): move ci.yml from the self-hosted runner (none 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 All six jobs in ci.yml run on ubuntu-24.04-arm and ci.yml stays workflow_dispatch only, with a test that fails if a pull_request or pull_request_target trigger is added
-- [ ] #2 The tooling job installs backlog.md@1.57.4 with markdownlint-cli2, and ci-local mirrors it (the drift test passes)
-- [ ] #3 deploy/ci-runner and the docs that describe the self-hosted runner say it is retired, or are removed, per the decision
-- [ ] #4 Demo: one dispatched run on GitHub with every job green except any job still blocked by LLS-96, with its run id and timings in the ticket notes
+- [x] #1 All six jobs in ci.yml run on ubuntu-24.04-arm and ci.yml stays workflow_dispatch only, with a test that fails if a pull_request or pull_request_target trigger is added
+- [x] #2 The tooling job installs backlog.md@1.57.4 with markdownlint-cli2, and ci-local mirrors it (the drift test passes)
+- [x] #3 deploy/ci-runner and the docs that describe the self-hosted runner say it is retired, or are removed, per the decision
+- [x] #4 Demo: one dispatched run on GitHub with every job green except any job still blocked by LLS-96, with its run id and timings in the ticket notes
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +38,9 @@ decision-39 (founder 2026-12-08): move ci.yml from the self-hosted runner (none 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #138 (7d5b050) on 2026-12-09: every ci.yml job runs on GitHub hosted ubuntu-24.04-arm, workflow_dispatch only, enforced by .claude/skills/ci-local/ci-hosted.test.sh (runner, Node pin with the shared setup-node, step order, no job container, lsof before cargo test) and ci-local.test.sh (triggers, map and plain string forms); tooling installs backlog.md@1.57.4 with markdownlint-cli2@0.24.0, mirrored in ci-local; deploy/ci-runner RETIRED, files kept (founder 2026-12-09; reuse needs the repo private or require_private changed). AC 4 runs: 48355994110 (9m43s) and 48364258633 (8m46s; server 8m39s, tooling 7m21s, e2e 7m10s, images 2m20s, web 1m26s, board 1m25s), 5 of 6 green, e2e 246 passed and 1 failed, the LLS-96 test. Run 48353604526 caught lsof naming Node 26 node-Main on Linux; fixed. Opus 2 rounds plus a narrow pass; Composer cross pass; ci-local 53 of 53.
+<!-- SECTION:FINAL_SUMMARY:END -->
