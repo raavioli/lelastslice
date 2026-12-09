@@ -17,7 +17,8 @@ fail() { echo "FAIL  $1"; fails=$((fails + 1)); }
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/run-agent-test.XXXXXX")
 tmp=$(cd "$tmp" && pwd -P)
-trap 'chmod -R u+rw "$tmp" 2>/dev/null; rm -rf "$tmp"' EXIT
+lane_sleepers=""
+trap 'kill $lane_sleepers 2>/dev/null || true; chmod -R u+rw "$tmp" 2>/dev/null; rm -rf "$tmp"' EXIT
 
 # The stub: records its arguments, one file each, its directory and its name, and prints an answer.
 mkdir -p "$tmp/stubs" "$tmp/home/.local/bin"
@@ -31,6 +32,15 @@ i=0
 for a in "$@"; do printf '%s' "$a" > "$d/arg.$i"; i=$((i + 1)); done
 echo "$i" > "$d/argc"
 cat > "$d/stdin"
+gd=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null || true)
+if [ -n "${gd:-}" ] && [ -f "$gd/lls-lane.lock/pid" ]; then
+  echo held > "$d/lock"
+  cat "$gd/lls-lane.lock/kind" > "$d/lock.kind"
+  cat "$gd/lls-lane.lock/pid" > "$d/lock.pid"
+else
+  echo free > "$d/lock"
+fi
+echo "$PPID" > "$d/ppid"
 echo "stub noise on stderr" >&2
 printf '{"result":"stub %s"}\n' "$(basename "$0")"
 exit "${STUB_EXIT:-0}"
@@ -56,6 +66,7 @@ mkrepo() {  # <dir> [rules file | NONE]
   git_ -C "$1" init -q -b main
   if [ -f "$script" ]; then cp "$script" "$1/.claude/bin/run-agent.sh"
   else printf '#!/bin/bash\necho "run-agent.sh is missing" >&2\nexit 127\n' > "$1/.claude/bin/run-agent.sh"; fi
+  cp "$here/lane-lock.sh" "$1/.claude/bin/lane-lock.sh"
   printf -- '---\nname: demo\ndescription: A demo agent\nmodel: sonnet\n---\n\n# demo\n\nDo the demo.\n' > "$1/.claude/agents/demo.md"
   printf -- '---\nname: reviewer\ndescription: Read only\nmodel: opus\ntools: Read, Grep, Glob, Bash\ndisallowedTools: Edit, Write, NotebookEdit\n---\n\n# reviewer\n\nReview it.\n' > "$1/.claude/agents/reviewer.md"
   printf -- '---\nname: runner\ndescription: Runs tests\nmodel: haiku\ntools: Bash, Read, Grep, Glob\n---\n\n# runner\n\nRun it.\n' > "$1/.claude/agents/runner.md"
@@ -828,6 +839,62 @@ refused "two arguments instead of three is refused" "usage:" demo "$wt" --runtim
 refused "four arguments instead of three is refused" "usage:" demo "$wt" "$tmp/task.md" extra --runtime claude
 run_ra
 if [ "$(status)" = 2 ] && grep -q 'usage:' "$tmp/stderr"; then pass "no arguments prints the usage and exits 2"; else fail "no arguments: exit $(status): $(cat "$tmp/stderr")"; fi
+
+# Lane lock (LLS-90). A writing run holds it for the run and releases it on
+# exit. A read only run, the same decision as --mode ask, does not take it.
+# A writing run refuses while ci-local holds the lock and names the holder.
+start_lane() {
+  sleep 180 &
+  lane_sp=$!
+  lane_sleepers="$lane_sleepers $lane_sp"
+}
+wt_git=$(git -C "$wt" rev-parse --path-format=absolute --git-dir)
+wt_top=$(CDPATH= cd -- "$wt" && pwd -P)
+run_ra implementer "$wt" "$tmp/task.md" --runtime cursor
+if [ "$(status)" = 0 ] && [ "$(cat "$out/lock" 2>/dev/null)" = held ] \
+  && [ "$(cat "$out/lock.kind" 2>/dev/null)" = writer ] \
+  && [ "$(cat "$out/lock.pid" 2>/dev/null)" = "$(cat "$out/ppid" 2>/dev/null)" ]
+then pass "a writing run holds the lane lock as writer, with its own pid"
+else fail "a writing run holds the lane lock: status $(status) lock $(cat "$out/lock" 2>/dev/null) kind $(cat "$out/lock.kind" 2>/dev/null) pid $(cat "$out/lock.pid" 2>/dev/null) ppid $(cat "$out/ppid" 2>/dev/null) $(cat "$tmp/stderr" 2>/dev/null)"; fi
+if [ ! -e "$wt_git/lls-lane.lock" ]; then pass "a writing run releases the lane lock on exit"
+else fail "a writing run releases the lane lock on exit"; fi
+run_ra reviewer "$wt" "$tmp/task.md" --runtime cursor
+if [ "$(status)" = 0 ] && [ "$(cat "$out/lock" 2>/dev/null)" = free ] && [ ! -e "$wt_git/lls-lane.lock" ]
+then pass "a read only run does not take the lane lock"
+else fail "a read only run does not take the lane lock: status $(status) lock $(cat "$out/lock" 2>/dev/null) $(cat "$tmp/stderr" 2>/dev/null)"; fi
+run_ra reviewer "$wt" "$tmp/task.md" --runtime claude
+if [ "$(status)" = 0 ] && [ "$(cat "$out/lock" 2>/dev/null)" = free ]
+then pass "a read only claude run does not take the lane lock"
+else fail "a read only claude run does not take the lane lock: status $(status) lock $(cat "$out/lock" 2>/dev/null) $(cat "$tmp/stderr" 2>/dev/null)"; fi
+run_ra demo "$wt" "$tmp/task.md" --runtime claude
+if [ "$(status)" = 0 ] && [ "$(cat "$out/lock" 2>/dev/null)" = held ] && [ "$(cat "$out/lock.kind" 2>/dev/null)" = writer ]
+then pass "a writing claude run holds the lane lock"
+else fail "a writing claude run holds the lane lock: status $(status) lock $(cat "$out/lock" 2>/dev/null) $(cat "$tmp/stderr" 2>/dev/null)"; fi
+export STUB_EXIT=1
+run_ra implementer "$wt" "$tmp/task.md" --runtime cursor
+unset STUB_EXIT
+if [ "$(status)" != 0 ] && [ ! -e "$wt_git/lls-lane.lock" ]
+then pass "a writing run releases the lane lock when the runtime fails"
+else fail "a writing run releases the lane lock when the runtime fails: status $(status)"; fi
+start_lane
+bash "$here/lane-lock.sh" take --kind ci-local --pid "$lane_sp" --worktree "$wt" >/dev/null
+held_since=$(cat "$wt_git/lls-lane.lock/started")
+run_ra implementer "$wt" "$tmp/task.md" --runtime cursor
+if [ "$(status)" = 3 ] && grep -q "held by ci-local, pid $lane_sp, since $held_since, worktree $wt_top" "$tmp/stderr" \
+  && [ ! -e "$out/called" ] && [ ! -e "$main/scratch" ] \
+  && [ "$(cat "$wt_git/lls-lane.lock/pid")" = "$lane_sp" ]
+then pass "a writing run refuses while ci-local holds the lane lock, and names the holder"
+else fail "a writing run refuses while ci-local holds the lane lock: status $(status) $(cat "$tmp/stderr" 2>/dev/null)"; fi
+run_ra demo "$wt" "$tmp/task.md" --runtime claude
+if [ "$(status)" = 3 ] && grep -q "held by ci-local, pid $lane_sp" "$tmp/stderr" && [ ! -e "$out/called" ]
+then pass "a writing claude run refuses while ci-local holds the lane lock"
+else fail "a writing claude run refuses while ci-local holds the lane lock: status $(status) $(cat "$tmp/stderr" 2>/dev/null)"; fi
+run_ra reviewer "$wt" "$tmp/task.md" --runtime cursor
+if [ "$(status)" = 0 ] && [ "$(cat "$out/called" 2>/dev/null)" = agent ] \
+  && [ "$(cat "$wt_git/lls-lane.lock/pid")" = "$lane_sp" ] && [ "$(cat "$out/lock" 2>/dev/null)" = held ]
+then pass "a read only run still starts while ci-local holds the lane lock, and does not take it"
+else fail "a read only run still starts while ci-local holds the lane lock: status $(status) lock $(cat "$out/lock" 2>/dev/null) $(cat "$tmp/stderr" 2>/dev/null)"; fi
+bash "$here/lane-lock.sh" release --pid "$lane_sp" --worktree "$wt" || true
 
 # The main checkout stays free of runs: nothing was written outside scratch/.
 if [ -z "$(git_ -C "$main" status --short --untracked-files=all | grep -v '^?? scratch/')" ]

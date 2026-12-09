@@ -148,6 +148,7 @@ jobs:
       - run: bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh
       - run: bash .claude/hooks/post-tool-use/write/shrink-note.test.sh
       - run: bash .claude/hooks/pre-tool-use/write/untracked-backup.test.sh
+      - run: bash .claude/hooks/pre-tool-use/write/lane-lock.test.sh
       - run: bash .claude/hooks/subagent-start/edit-baseline.test.sh
       - run: bash .claude/hooks/subagent-stop/library-facts.test.sh
       - run: bash .claude/hooks/pre-tool-use/handback/context7-gate.test.sh
@@ -166,6 +167,7 @@ jobs:
       - run: node --test .claude/workflows/test/lane-continue.test.mjs
       - run: node --test .claude/workflows/test/lane-record.test.mjs
       - run: bash .claude/workflows/test/snapshot.test.sh
+      - run: bash .claude/bin/lane-lock.test.sh
       - run: bash .claude/bin/run-agent.test.sh
       - run: bash deploy/compose.test.sh
       - run: git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2
