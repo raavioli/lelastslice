@@ -77,6 +77,20 @@ mkdir -p "$T/none/apps"; printf 'const a = 1\n' >"$T/none/apps/x.ts"
 out=$(node "$TOOL" lint "$T/none" 2>&1); code=$?
 if [ "$code" = 1 ] && [[ "$out" == *"no rule lines"* ]]; then ok 'lint fails a tree with no rule line at all, so an empty scan is not a pass'; else fail "lint none: code $code: $out"; fi
 
+# a Python environment or a build folder under packages holds vendor files; their tags are not ours
+mkdir -p "$T/venv/apps" "$T/venv/packages/p/.venv/lib" "$T/venv/packages/video/build"
+printf 'const a = 1 // rule: one\n' >"$T/venv/apps/x.ts"
+printf 'const a = 1 // rule: dup\nconst b = 2 // rule: dup\n' >"$T/venv/packages/p/.venv/lib/v.js"
+printf 'const a = 1 // rule: dup\nconst b = 2 // rule: dup\n' >"$T/venv/packages/video/build/b.mjs"
+out=$(node "$TOOL" lint "$T/venv" 2>&1); code=$?
+if [ "$code" = 0 ]; then ok 'lint skips .venv folders and packages/video/build, where a vendor or generated file may repeat a tag'; else fail "lint venv: code $code: $out"; fi
+
+# control: a source folder that is merely named build elsewhere is still scanned
+mkdir -p "$T/buildsrc/packages/x/build"
+printf 'const a = 1 // rule: dup\nconst b = 2 // rule: dup\n' >"$T/buildsrc/packages/x/build/b.mjs"
+out=$(node "$TOOL" lint "$T/buildsrc" 2>&1); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"packages/x/build/b.mjs:2"* ]]; then ok 'lint still scans a source folder named build outside packages/video'; else fail "lint buildsrc: code $code: $out"; fi
+
 out=$(node "$TOOL" lint "$ROOT" 2>&1); code=$?
 if [ "$code" = 0 ]; then ok 'lint passes on this repo'; else fail "lint repo: code $code: $out"; fi
 

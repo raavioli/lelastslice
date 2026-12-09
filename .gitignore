@@ -4,3 +4,9 @@ scratch/
 .claude/worktrees/
 .DS_Store
 .vitest/
+
+# Video builder (LLS-97): the MP4s and the build intermediates, outside git
+/media/
+packages/video/build/
+packages/video/.venv/
+__pycache__/

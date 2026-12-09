@@ -37,6 +37,8 @@ server/                   Rust: axum API, yrs sync, SeaORM with Postgres
 packages/course-format    the course contract: JSON schemas, validator, tests
 packages/studio           the drafting pipeline (planned, M3; not
                           created yet)
+packages/video            Python (uv): builds an episode video; the shared
+                          engine, and scene code per episode
 courses/<slug>            one course: plan, story guide, rules, episodes
 courses/university        shared by every course: the university legend
                           (holds no course; not listed in campus.json)
@@ -47,7 +49,25 @@ docs/
 ```
 
 TypeScript packages share one pnpm workspace; Rust crates share one cargo
-workspace.
+workspace. `packages/video` is Python with its own locked environment (uv) and
+is outside the pnpm workspace.
+
+## Episode videos
+
+`packages/video` builds an episode's video (LLS-97, decision 38); MATH 101's
+Vectors and Matrices are built with it. It is one
+package with one engine for every episode; each episode keeps its scene code
+and script in `packages/video/episodes/<course>/<episode>/`, and reads its
+lecture from `courses/<course>/episodes/<episode>/`. A course folder stays
+content only. The MP4 is large, so it lives outside git, in a media folder
+(`MEDIA_DIR`, default `media/` at the repo root) at
+`<media>/<course>/<episode>.mp4`. Captions and the poster are small and are
+tracked beside the lecture, in `courses/<course>/episodes/<episode>/video/`.
+Every output path segment matches `[a-z0-9][a-z0-9._-]*` (LLS-82). The render
+needs numpy and skia-python (plus ffmpeg, and node with Playwright's Chromium
+for the kit step); the tests add pytest; the narration (Kokoro, torch) is a
+separate dependency group. How to build an episode is in
+`packages/video/README.md`.
 
 ## The course format
 

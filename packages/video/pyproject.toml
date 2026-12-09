@@ -1,0 +1,40 @@
+[project]
+name = "lls-video"
+version = "0.0.0"
+description = "The Le Last Slice episode video builder: one shared engine, scene code per episode"
+requires-python = "==3.12.*"
+# The render and the checks need only these two.
+dependencies = [
+  "numpy==2.5.5",
+  "skia-python==144.1",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+# The narration step (Kokoro, about 1 GB with torch). Not synced by default:
+# `uv run --group speech ...` adds it.
+speech = [
+  "kokoro==0.9.4",
+  "misaki==0.9.4",
+  "soundfile==0.14.0",
+  "torch==2.15.0",
+  "spacy==3.8.18",
+  "en-core-web-sm",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "lls_video"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

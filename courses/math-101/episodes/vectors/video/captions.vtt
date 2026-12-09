@@ -1,0 +1,493 @@
+WEBVTT
+
+1
+00:00:06.125 --> 00:00:07.500
+Tonight's question:
+
+2
+00:00:07.500 --> 00:00:10.850
+which other pizza is most like the margherita?
+
+3
+00:00:11.783 --> 00:00:13.721
+You will learn three things:
+
+4
+00:00:13.721 --> 00:00:16.533
+a vector and its length, the dot product,
+
+5
+00:00:16.533 --> 00:00:18.670
+and cosine similarity.
+
+6
+00:00:18.670 --> 00:00:22.021
+By the end of the evening the menu names the right pizza,
+
+7
+00:00:22.021 --> 00:00:26.183
+and you will see why AI compares meanings by direction.
+
+8
+00:00:27.150 --> 00:00:29.500
+This is the Head Chef, a robot.
+
+9
+00:00:29.500 --> 00:00:32.275
+It sounds just as sure when it is wrong.
+
+10
+00:00:33.192 --> 00:00:34.117
+And this is you:
+
+11
+00:00:34.117 --> 00:00:35.155
+the new cook.
+
+12
+00:00:35.155 --> 00:00:36.842
+You check its work.
+
+13
+00:00:37.758 --> 00:00:41.108
+A recipe card is one pizza written as numbers:
+
+14
+00:00:41.108 --> 00:00:45.583
+scoops of tomato, mozzarella, basil and mushroom.
+
+15
+00:00:47.225 --> 00:00:50.975
+The margherita's recipe card is a list, one line per topping,
+
+16
+00:00:50.975 --> 00:00:52.663
+always in the same order:
+
+17
+00:00:52.663 --> 00:00:57.212
+3, 4, 1, 0.
+
+18
+00:00:57.212 --> 00:00:58.363
+Friday.
+
+19
+00:00:58.363 --> 00:01:00.162
+The menu needs a tagline:
+
+20
+00:01:00.162 --> 00:01:01.575
+"Love the margherita?
+
+21
+00:01:01.575 --> 00:01:02.725
+Try the ..."
+
+22
+00:01:04.358 --> 00:01:07.633
+The gap wants the other pizza most like the margherita:
+
+23
+00:01:07.633 --> 00:01:10.183
+the funghi or the Loaded.
+
+24
+00:01:11.092 --> 00:01:14.092
+The Head Chef scores every other card against it:
+
+25
+00:01:14.092 --> 00:01:17.142
+multiply across each line, add down.
+
+26
+00:01:17.142 --> 00:01:20.017
+The Loaded scores 54, the highest.
+
+27
+00:01:20.017 --> 00:01:21.192
+"Bellissimo!"
+
+28
+00:01:21.192 --> 00:01:23.955
+The Maitre D' prints 200 menus.
+
+29
+00:01:23.955 --> 00:01:25.367
+"Served!"
+
+30
+00:01:29.492 --> 00:01:32.892
+The regular orders the Loaded, and you carry it out:
+
+31
+00:01:32.892 --> 00:01:35.792
+12 scoops of mushroom, no basil.
+
+32
+00:01:35.792 --> 00:01:37.829
+"This is not like the usual."
+
+33
+00:01:37.829 --> 00:01:40.867
+What did the mushroom add to that 54?
+
+34
+00:01:43.042 --> 00:01:43.630
+Nothing:
+
+35
+00:01:43.630 --> 00:01:45.967
+12 times 0 is 0.
+
+36
+00:01:45.967 --> 00:01:50.867
+Tomato and mozzarella earned the 54: 30 and 24.
+
+37
+00:01:50.867 --> 00:01:54.117
+So what does the margherita score against itself?
+
+38
+00:01:55.083 --> 00:01:59.808
+Only 26: 9 plus 16 plus 1 plus 0.
+
+39
+00:01:59.808 --> 00:02:05.358
+"By your score, Chef, the Loaded is more like a margherita than the margherita is."
+
+40
+00:02:07.992 --> 00:02:09.217
+The sum is right.
+
+41
+00:02:09.217 --> 00:02:11.430
+It is the wrong test of alike.
+
+42
+00:02:11.430 --> 00:02:14.292
+To see why, look at what a card can do.
+
+43
+00:02:15.225 --> 00:02:17.450
+Cards add, line by line:
+
+44
+00:02:17.450 --> 00:02:20.950
+one margherita plus one funghi needs a prep list of 6,
+
+45
+00:02:20.950 --> 00:02:22.750
+8, 1, 4.
+
+46
+00:02:23.692 --> 00:02:25.355
+Cards scale too.
+
+47
+00:02:25.355 --> 00:02:30.529
+The family margherita is the same card with "x 2" pencilled in its corner:
+
+48
+00:02:30.529 --> 00:02:34.467
+every line doubles, to 6, 8, 2, 0.
+
+49
+00:02:37.592 --> 00:02:40.892
+The table draws only a card's first two lines.
+
+50
+00:02:41.875 --> 00:02:44.325
+Lay the first two lines on the prep table:
+
+51
+00:02:44.325 --> 00:02:47.338
+3 along, 4 up, a chalk cross.
+
+52
+00:02:47.338 --> 00:02:51.750
+The chalk arrow from corner to cross is the card's first two lines drawn.
+
+53
+00:02:51.750 --> 00:02:52.838
+How long:
+
+54
+00:02:52.838 --> 00:02:54.125
+7?
+
+55
+00:02:55.833 --> 00:02:56.283
+No:
+
+56
+00:02:56.283 --> 00:02:57.183
+5.
+
+57
+00:02:57.183 --> 00:02:59.433
+The triangle has a right angle:
+
+58
+00:02:59.433 --> 00:03:04.871
+9 plus 16 is 25, square root 5, the length of the chalk arrow.
+
+59
+00:03:04.871 --> 00:03:08.333
+The whole card, basil included, is slightly longer:
+
+60
+00:03:08.333 --> 00:03:10.733
+the square root of 26.
+
+61
+00:03:11.658 --> 00:03:13.208
+The "x 2" card:
+
+62
+00:03:13.208 --> 00:03:15.008
+6 along, 8 up.
+
+63
+00:03:15.008 --> 00:03:18.808
+Its arrow lies over the margherita's, twice as long.
+
+64
+00:03:18.808 --> 00:03:20.108
+Same pizza;
+
+65
+00:03:20.108 --> 00:03:22.383
+on these two lines the Head Chef's score,
+
+66
+00:03:22.383 --> 00:03:26.233
+the dot product, goes from 25 to 50.
+
+67
+00:03:27.858 --> 00:03:30.808
+The Loaded's card is the longest by far.
+
+68
+00:03:30.808 --> 00:03:34.033
+Big tomato and mozzarella lines won it.
+
+69
+00:03:34.983 --> 00:03:36.483
+So take the size out:
+
+70
+00:03:36.483 --> 00:03:39.083
+divide the dot product by both lengths:
+
+71
+00:03:39.083 --> 00:03:40.321
+the cosine.
+
+72
+00:03:40.321 --> 00:03:41.908
+On these two lines:
+
+73
+00:03:41.908 --> 00:03:45.496
+1 when one arrow lies over the other, less as they part.
+
+74
+00:03:45.496 --> 00:03:47.558
+Which card wins now?
+
+75
+00:03:48.467 --> 00:03:49.979
+The family margherita:
+
+76
+00:03:49.979 --> 00:03:51.267
+exactly 1.
+
+77
+00:03:51.267 --> 00:03:52.279
+The funghi:
+
+78
+00:03:52.279 --> 00:03:54.930
+about 0.766.
+
+79
+00:03:54.930 --> 00:03:55.954
+The Loaded:
+
+80
+00:03:55.954 --> 00:04:00.479
+about 0.633, last.
+
+81
+00:04:00.479 --> 00:04:05.292
+The family is the same pizza, so the menu says "Try the funghi".
+
+82
+00:04:07.425 --> 00:04:09.425
+"Nearly the usual."
+
+83
+00:04:14.558 --> 00:04:16.921
+The funghi starts 3, 4:
+
+84
+00:04:16.921 --> 00:04:19.833
+its arrow lands exactly on the margherita's,
+
+85
+00:04:19.833 --> 00:04:24.196
+yet the cards' cosine is about 0.766.
+
+86
+00:04:24.196 --> 00:04:26.821
+The table shows only two lines.
+
+87
+00:04:26.821 --> 00:04:29.270
+We compute, as AI must:
+
+88
+00:04:29.270 --> 00:04:31.983
+hundreds or thousands of lines.
+
+89
+00:04:32.917 --> 00:04:35.255
+Chalk an arc one step from the corner.
+
+90
+00:04:35.255 --> 00:04:37.517
+Where does the margherita's arrow cross?
+
+91
+00:04:37.517 --> 00:04:42.842
+At 3 and 4 divided by 5: 0.6, 0.8.
+
+92
+00:04:42.842 --> 00:04:44.767
+Both margheritas share it:
+
+93
+00:04:44.767 --> 00:04:48.517
+size gone, first two lines' direction kept.
+
+94
+00:04:50.158 --> 00:04:53.170
+On the table, everything has a maths name.
+
+95
+00:04:53.170 --> 00:04:56.358
+The card is a vector, a line is an entry,
+
+96
+00:04:56.358 --> 00:05:00.608
+the mark is a unit vector.
+
+97
+00:05:00.608 --> 00:05:04.283
+Two marks' dot product is already their cosine.
+
+98
+00:05:06.917 --> 00:05:08.879
+Why AI cares:
+
+99
+00:05:08.879 --> 00:05:11.367
+a model writes a vector, called an embedding,
+
+100
+00:05:11.367 --> 00:05:16.792
+for a word or a sentence, and similar meanings point nearly the same way.
+
+101
+00:05:16.792 --> 00:05:20.417
+To find the nearest, the Ledger files by cosine.
+
+102
+00:05:21.358 --> 00:05:23.108
+The evening in one line:
+
+103
+00:05:23.108 --> 00:05:26.595
+the cosine is the dot product over both lengths.
+
+104
+00:05:26.595 --> 00:05:29.283
+The dot product, and the sums inside the lengths,
+
+105
+00:05:29.283 --> 00:05:30.683
+are each a sigma:
+
+106
+00:05:30.683 --> 00:05:31.758
+add up.
+
+107
+00:05:31.758 --> 00:05:33.820
+In Python, the Loaded:
+
+108
+00:05:33.820 --> 00:05:36.583
+about 0.633.
+
+109
+00:05:39.050 --> 00:05:40.438
+Out of the kitchen.
+
+110
+00:05:40.438 --> 00:05:42.562
+Scoops never go below zero;
+
+111
+00:05:42.562 --> 00:05:44.575
+a model's vectors do.
+
+112
+00:05:44.575 --> 00:05:50.487
+A right angle gives a cosine of 0, opposite arrows a cosine of minus 1.
+
+113
+00:05:50.487 --> 00:05:53.600
+You chose a cosine that forgets size.
+
+114
+00:05:56.050 --> 00:05:57.850
+Three things to remember.
+
+115
+00:05:57.850 --> 00:05:58.863
+A vector:
+
+116
+00:05:58.863 --> 00:06:01.500
+a list of numbers kept in a fixed order.
+
+117
+00:06:01.500 --> 00:06:02.550
+Its length:
+
+118
+00:06:02.550 --> 00:06:05.913
+square each line, add, take the square root.
+
+119
+00:06:05.913 --> 00:06:11.450
+Used alone as likeness, the raw dot product mixes length in with direction.
+
+120
+00:06:11.450 --> 00:06:14.925
+Cosine similarity divides the lengths out.
+
+121
+00:06:17.908 --> 00:06:18.733
+Next:
+
+122
+00:06:18.733 --> 00:06:24.445
+the Overseer pins up a chart that turns a card of four lines into three flavour scores,
+
+123
+00:06:24.445 --> 00:06:27.908
+each a multiply across and add down.

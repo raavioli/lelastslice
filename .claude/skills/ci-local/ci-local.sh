@@ -75,11 +75,13 @@ STEPS=(
   "bash .claude/bin/run-agent.test.sh"
   "bash deploy/compose.test.sh"
   "git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2"
+  "uv run --locked --project packages/video pytest packages/video"
 )
 
 # step|reason
 SKIPPED=(
   "pnpm --filter @lelastslice/web exec playwright install --with-deps chromium|installs system packages as root; the local Chromium is installed once by hand"
+  "sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libegl1 libexpat1|system packages as root; the macOS skia-python wheel needs none"
   "npm install --global backlog.md@1.57.4 markdownlint-cli2@0.24.0|installed on this machine; the pinned versions are checked before the run"
   "npm install --global markdownlint-cli2@0.24.0|installed on this machine; the pinned version is checked before the run"
 )
@@ -94,7 +96,7 @@ ENV=(
   "MAILPIT_API=http://localhost:8025"
 )
 
-# The scope group of a step: server, web, e2e, board, tooling, rules, campus, md, or always
+# The scope group of a step: server, web, e2e, board, tooling, rules, campus, video, md, or always
 # for a step that must run on every change (the board branch check). A step
 # with no group always runs, so a new CI step is never skipped by accident.
 step_group() {
@@ -108,6 +110,7 @@ step_group() {
     "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash deploy/compose.test.sh") echo tooling ;;
     # the lint reads every rule line under apps, packages and server, so it runs when they change
     "node .github/scripts/rule-control.mjs lint") echo rules ;; # // rule: rule-lint-step-in-rules-group
+    "uv run --locked --project packages/video "*) echo video ;;
     *markdownlint-cli2*) echo md ;;
   esac
 }
@@ -143,7 +146,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 
 # The groups the change touches. Everything when forced, when the scope map is
 # missing or fails, or when it prints no answer.
-all_groups="server web e2e board tooling rules campus md"
+all_groups="server web e2e board tooling rules campus video md"
 on=" $all_groups "
 scope_note="every step"
 if [ -z "$full" ] && [ -f "$(dirname "$0")/ci-scope.sh" ]; then
