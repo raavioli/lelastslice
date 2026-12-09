@@ -476,6 +476,29 @@ else
   fail "port equals: code $code: $out"
 fi
 
+# lsof_holder_ok <out> <port> <pid> <suffix> <exact|contains>: with lsof the
+# message names the holder by its lsof COMMAND, and that is not always "node":
+# GitHub's ubuntu-24.04-arm (run 48353604526) names a Node 26 holder
+# "node-Main". So the name only has to start with node, while the port, the
+# pid and the suffix stay exact. Every part is quoted, so no extglob group
+# can form. Without lsof the message is exact.
+lsof_holder_ok() {
+  local out=$1 port=$2 pid=$3 suffix=$4 mode=$5
+  if ! command -v lsof >/dev/null 2>&1; then
+    if [ "$mode" = exact ]; then
+      [ "$out" = "refused: port $port is taken (lsof is not installed)$suffix" ]
+    else
+      [[ "$out" == *"refused: port $port is taken (lsof is not installed)$suffix"* ]]
+    fi
+    return
+  fi
+  if [ "$mode" = exact ]; then
+    [[ "$out" == "refused: port $port is taken by node"*" (pid $pid)$suffix" ]]
+  else
+    [[ "$out" == *"refused: port $port is taken by node"*" (pid $pid)$suffix"* ]]
+  fi
+}
+
 # A real start, stopped by a bad database URL if the port check is missing,
 # so a broken check cannot build or leave a server running. The port check
 # has to win, and name the port and the process that holds it.
@@ -503,12 +526,7 @@ taken_port() { # $1 which port to hold: lane or server; $2 label
   printf 'stale\n' >"$lock/note"
   snapshot=$(cksum "$lock/pid" "$lock/note")
   out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$tmp" PREVIEW_DATABASE_URL='postgres://u:p@db.example.com/x' bash "$SCRIPT" --port "$lane" "$ROOT/courses" 2>&1); code=$?
-  if command -v lsof >/dev/null 2>&1; then
-    expect="refused: port $held_port is taken by node (pid $holder)"
-  else
-    expect="refused: port $held_port is taken (lsof is not installed)"
-  fi
-  if [ "$code" = 1 ] && [[ "$out" == *"$expect"* ]] && [[ "$out" != *"PREVIEW_DATABASE_URL"* ]] && [[ "$out" != *"Building the server"* ]] && [[ "$out" != *"campus:"* ]] && [ "$(cksum "$lock/pid" "$lock/note" 2>/dev/null)" = "$snapshot" ]; then
+  if [ "$code" = 1 ] && lsof_holder_ok "$out" "$held_port" "$holder" '' contains && [[ "$out" != *"PREVIEW_DATABASE_URL"* ]] && [[ "$out" != *"Building the server"* ]] && [[ "$out" != *"campus:"* ]] && [ "$(cksum "$lock/pid" "$lock/note" 2>/dev/null)" = "$snapshot" ]; then
     ok "$2"
   else
     fail "$2: code $code: $out"
@@ -1469,12 +1487,7 @@ stop_foreign() {
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-foreign.XXXXXX")
   out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$tmp" bash "$SCRIPT" stop --port "$lane" 2>&1)
   code=$?
-  if command -v lsof >/dev/null 2>&1; then
-    expect="refused: port $lane is taken by node (pid $holder), which is not a preview"
-  else
-    expect="refused: port $lane is taken (lsof is not installed), which is not a preview"
-  fi
-  if [ "$code" = 1 ] && [ "$out" = "$expect" ] && kill -0 "$holder" 2>/dev/null && port_busy "$lane"; then
+  if [ "$code" = 1 ] && lsof_holder_ok "$out" "$lane" "$holder" ', which is not a preview' exact && kill -0 "$holder" 2>/dev/null && port_busy "$lane"; then
     ok 'stop refuses a process that is not a preview and does not kill it'
   else
     fail "stop foreign: code $code holder_alive=$(kill -0 "$holder" 2>/dev/null && echo yes || echo no): $out"
@@ -1776,12 +1789,7 @@ l4_server_port() {
   tmp=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-serverport.XXXXXX")
   out=$(env -i HOME="$HOME" PATH="$PATH" TMPDIR="$tmp" bash "$SCRIPT" stop --port "$lane" 2>&1)
   code=$?
-  if command -v lsof >/dev/null 2>&1; then
-    expect="refused: port $api is taken by node (pid $holder), which is not a preview"
-  else
-    expect="refused: port $api is taken (lsof is not installed), which is not a preview"
-  fi
-  if [ "$code" = 1 ] && [ "$out" = "$expect" ] && kill -0 "$holder" 2>/dev/null && port_busy "$api"; then
+  if [ "$code" = 1 ] && lsof_holder_ok "$out" "$api" "$holder" ', which is not a preview' exact && kill -0 "$holder" 2>/dev/null && port_busy "$api"; then
     ok 'stop with no record refuses a foreign holder on the server port and leaves it alive'
   else
     fail "stop server port: code $code holder_alive=$(kill -0 "$holder" 2>/dev/null && echo yes || echo no): $out"
