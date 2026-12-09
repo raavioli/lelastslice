@@ -39,7 +39,7 @@
         }
       },
       {
-        "text": "\"It reads 0, and zero is nothing,\" says the Head Chef, and tears the line off. Three lines, three columns. The chart gives the margherita 10, 4, 6. \"Bellissimo!\"",
+        "text": "\"It reads 0, and zero is nothing,\" says the Head Chef, and tears the line off. Three lines, three columns. The chart gives the margherita 10, 4, 6. How it gets them comes soon. \"Bellissimo!\"",
         "facts": [
           "worked-flavour-chart-shapes"
         ],
@@ -87,7 +87,7 @@
         }
       },
       {
-        "text": "Friday's score, row against card: multiply down each column, add across the row. Sweet: 6 plus 4 plus 0 plus 0. The margherita is 10 sweet.",
+        "text": "Friday's score, row against card: multiply down each column, add across the row. Sweet: 2 times 3 is 6, 1 times 4 is 4, 0 times 1 is 0, 0 times 0 is 0. Add them: the margherita is 10 sweet.",
         "facts": [
           "matrix-times-vector-by-rows",
           "worked-flavour-chart"
@@ -95,7 +95,7 @@
         "figure": {
           "kind": "still",
           "file": "sweet-row-score.svg",
-          "alt": "The chart of three rows and four columns with the whole margherita card laid flat beneath the chart, its lines side by side, tomato 3, mozzarella 4, basil 1, mushroom 0, each line under its own column. Only the sweet row, 2, 1, 0, 0, is highlighted. In each column a short arrow runs down from the sweet cell to the card's line below it, with their product written beside it: 2 times 3 is 6, 1 times 4 is 4, 0 times 1 is 0, 0 times 0 is 0. A long arrow runs across the row, left to right, adding the four products to a total of 10, written at the row's right end beside a pencilled capital sigma. The salty and fresh rows have no totals."
+          "alt": "The chart of three rows and four columns with the whole margherita card laid flat beneath the chart, its lines side by side, tomato 3, mozzarella 4, basil 1, mushroom 0, each line under its own column. Only the sweet row, 2, 1, 0, 0, is highlighted. Under each column, in the gap between the chart and the card, the product is written: 2 times 3 is 6, 1 times 4 is 4, 0 times 1 is 0, 0 times 0 is 0, each with a short arrow below it pointing down to the card's line. A long arrow runs across the row, left to right, adding the four products to a total of 10, written at the row's right end beside a pencilled capital sigma. The salty and fresh rows have no totals."
         }
       },
       {
@@ -148,7 +148,7 @@
         }
       },
       {
-        "text": "Two charts in a row act as one. Here, add up each column of the first: 3, 2, 3, 1. Slide the margherita under that one row: 9 plus 8 plus 3 plus 0. 20 again, in one step.",
+        "text": "Two charts in a row act as one. Here, add up each column of the first: 3, 2, 3, 1. Slide the margherita under that one row: 3 times 3 is 9, 2 times 4 is 8, 3 times 1 is 3, 1 times 0 is 0. Add them: 20 again, in one step.",
         "facts": [
           "matrix-product",
           "product-chains-matrices",
@@ -157,7 +157,7 @@
         "figure": {
           "kind": "still",
           "file": "joined-chart.svg",
-          "alt": "At the top, small, the flavour chart of three rows and four columns followed by the menu chart of one row, 1, 1, 1, with a brace under the pair. Below the brace is one chart with a single row and four columns headed tomato, mozzarella, basil, mushroom, with cells 3, 2, 3, 1; a thin line runs from each cell up to the column of the flavour chart it adds up. The margherita card, 3, 4, 1, 0, is laid flat beneath this single row, its lines side by side, each line under its own column, with the products written in the columns, 9, 8, 3, 0, and added across to a total of 20 at the row's right end."
+          "alt": "At the top, small, the flavour chart of three rows and four columns followed by the menu chart of one row, 1, 1, 1, with a brace under the pair. Below the brace is one chart with a single row and four columns headed tomato, mozzarella, basil, mushroom, with cells 3, 2, 3, 1; a thin line runs from each cell up to the column of the flavour chart it adds up. The margherita card, 3, 4, 1, 0, is laid flat beneath this single row, its lines side by side, each line under its own column. Between the row and the card each column's product is written out on two lines: 3 times 3 is 9, 2 times 4 is 8, 3 times 1 is 3, 1 times 0 is 0. An arrow runs across the row, left to right, adding the four products to a total of 20, written at the row's right end."
         }
       }
     ],
