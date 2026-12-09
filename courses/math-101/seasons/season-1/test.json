@@ -216,6 +216,225 @@
       "answer": 0,
       "episode": "vectors",
       "fact": "attention-scores-are-scaled-dot-products"
+    },
+    {
+      "id": "matrices-first-score",
+      "kind": "number",
+      "prompt": "A chart has the rows (2, 0, 1) and (1, 3, 0). The card (4, 1, 2) is slid under it. What is the first number of the answer?",
+      "answer": 10,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "matrix-times-vector-by-rows"
+    },
+    {
+      "id": "matrices-whole-answer",
+      "kind": "multiple-choice",
+      "prompt": "The matrix with rows (1, 2), (3, 1) and (0, 4) is applied to the vector (2, 5). What comes out?",
+      "choices": [
+        "(12, 11, 20)",
+        "(2, 10, 6, 5, 0, 20)",
+        "(8, 35)",
+        "(12, 11)"
+      ],
+      "answer": 0,
+      "episode": "matrices",
+      "fact": "matrix-times-vector-by-rows"
+    },
+    {
+      "id": "matrices-which-list-fits",
+      "kind": "multiple-choice",
+      "prompt": "Which list can a 2 by 4 matrix take?",
+      "choices": [
+        "(1, 2)",
+        "(1, 2, 3, 4)",
+        "(1, 2, 3, 4, 5, 6, 7, 8)",
+        "(1, 2, 3)"
+      ],
+      "answer": 1,
+      "episode": "matrices",
+      "fact": "shape-rule-matrix-vector"
+    },
+    {
+      "id": "matrices-order-by-outputs",
+      "kind": "order",
+      "prompt": "Each of these matrices is given a list it can take. Put them in order of how many numbers they give back, fewest first.",
+      "answer": [
+        "a 1 by 9 matrix",
+        "a 3 by 2 matrix",
+        "a 5 by 5 matrix",
+        "an 8 by 1 matrix"
+      ],
+      "episode": "matrices",
+      "fact": "shape-rule-matrix-vector"
+    },
+    {
+      "id": "matrices-spot-cut-to-fit",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook has the chart with rows (1, 0, 2) and (0, 1, 1) and a card that reads (2, 3, 1, 5). Which line goes wrong?",
+      "lines": [
+        "The chart has 2 rows and 3 columns, so it is 2 by 3.",
+        "It takes lists of 3 numbers and gives back lists of 2.",
+        "The card has 4 entries, so drop the last one, and the chart's answer for (2, 3, 1) is its answer for the card.",
+        "For the list (2, 3, 1) the chart gives (4, 4)."
+      ],
+      "answer": 2,
+      "episode": "matrices",
+      "fact": "shape-rule-matrix-vector"
+    },
+    {
+      "id": "matrices-sum-of-two-cards",
+      "kind": "multiple-choice",
+      "prompt": "A chart turns the card u into (4, 1) and the card v into (2, 5). What does it turn the two cards added together, u + v, into?",
+      "choices": [
+        "(6, 6)",
+        "(8, 5)",
+        "(2, 4)",
+        "It cannot be known without seeing the chart"
+      ],
+      "answer": 0,
+      "episode": "matrices",
+      "fact": "sum-in-sum-out"
+    },
+    {
+      "id": "matrices-identity",
+      "kind": "multiple-choice",
+      "prompt": "Which matrix gives back every list of 2 numbers unchanged?",
+      "choices": [
+        "Rows (1, 1) and (1, 1)",
+        "Rows (0, 1) and (1, 0)",
+        "Rows (1, 0) and (0, 1)",
+        "Rows (0, 0) and (0, 0)"
+      ],
+      "answer": 2,
+      "episode": "matrices",
+      "fact": "identity-matrix"
+    },
+    {
+      "id": "matrices-chain-number",
+      "kind": "number",
+      "prompt": "A has the rows (1, 2) and (0, 1). B is the single row (2, 1). Apply A to (3, 1), then apply B to the result. What number comes out?",
+      "answer": 11,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "product-chains-matrices"
+    },
+    {
+      "id": "matrices-product-shape",
+      "kind": "multiple-choice",
+      "prompt": "A is a 2 by 3 matrix and B is a 3 by 5 matrix. What is the shape of the product AB?",
+      "choices": [
+        "2 by 5",
+        "3 by 3",
+        "5 by 2",
+        "It is not defined"
+      ],
+      "answer": 0,
+      "episode": "matrices",
+      "fact": "matrix-product"
+    },
+    {
+      "id": "matrices-product-entry",
+      "kind": "number",
+      "prompt": "The matrix with rows (1, 2) and (3, 4) is multiplied by the matrix with rows (2, 0) and (1, 5), in that order. What is the entry in row 2, column 1 of the product?",
+      "answer": 10,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "matrix-product"
+    },
+    {
+      "id": "matrices-which-product-exists",
+      "kind": "multiple-choice",
+      "prompt": "A is a 4 by 2 matrix and B is a 3 by 4 matrix. Which products are defined?",
+      "choices": [
+        "AB only",
+        "BA only",
+        "Both AB and BA",
+        "Neither"
+      ],
+      "answer": 1,
+      "episode": "matrices",
+      "fact": "order-matters"
+    },
+    {
+      "id": "matrices-spot-order",
+      "kind": "spot-the-mistake",
+      "prompt": "D, with rows (2, 0) and (0, 1), doubles the first entry of a list of two. P, with rows (0, 1) and (1, 0), swaps the two entries. Which line goes wrong?",
+      "lines": [
+        "P turns (7, 3) into (3, 7).",
+        "D turns (3, 7) into (6, 7).",
+        "So swapping and then doubling turns (7, 3) into (6, 7).",
+        "Doubling and then swapping also gives (6, 7), because the order of two matrices does not matter."
+      ],
+      "answer": 3,
+      "episode": "matrices",
+      "fact": "order-matters"
+    },
+    {
+      "id": "matrices-which-is-the-product",
+      "kind": "multiple-choice",
+      "prompt": "X has rows (2, 1) and (0, 3). Y has rows (1, 4) and (2, 2). Which are the rows of the matrix product XY?",
+      "choices": [
+        "(4, 10) and (6, 6)",
+        "(2, 4) and (0, 6)",
+        "(3, 5) and (2, 5)",
+        "(2, 13) and (4, 8)"
+      ],
+      "answer": 0,
+      "episode": "matrices",
+      "fact": "element-wise-is-different"
+    },
+    {
+      "id": "matrices-predict-matvec",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "def dot(v, w):\n    return sum(a * b for a, b in zip(v, w))\n\ndef matvec(A, x):\n    return [dot(row, x) for row in A]\n\nA = [[2, 1],\n     [0, 3],\n     [1, 1]]\ny = matvec(A, [4, 5])\nprint(y)\nprint(len(A[0]), len(y))\n"
+      },
+      "answer": "[13, 15, 9]\n2 3",
+      "episode": "matrices",
+      "fact": "matrix-times-vector-by-rows"
+    },
+    {
+      "id": "matrices-layer-output",
+      "kind": "number",
+      "prompt": "A layer has a weight matrix with rows (1, 2) and (3, 0) and the bias (1, -2). Its input is (2, 1). Before the activation function, what is its second output?",
+      "answer": 4,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "dense-layer"
+    },
+    {
+      "id": "matrices-count-weights",
+      "kind": "number",
+      "prompt": "A layer takes 6 numbers in and gives 4 numbers out. How many numbers does its weight matrix hold, not counting the bias?",
+      "answer": 24,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "counting-entries"
+    },
+    {
+      "id": "matrices-linear-stores",
+      "kind": "multiple-choice",
+      "prompt": "PyTorch's nn.Linear(6, 4) takes 6 numbers in and gives 4 out. With what shape does it store its weight matrix?",
+      "choices": [
+        "(4, 6)",
+        "(6, 4)",
+        "(6, 6)",
+        "(4, 4)"
+      ],
+      "answer": 0,
+      "episode": "matrices",
+      "fact": "pytorch-linear-shapes"
+    },
+    {
+      "id": "matrices-one-hot-row",
+      "kind": "number",
+      "prompt": "An embedding matrix has the rows (5, 1), (2, 7) and (4, 4), one row per token. The one hot row (0, 1, 0) is multiplied by it. What is the second entry of the result?",
+      "answer": 7,
+      "tolerance": 0,
+      "episode": "matrices",
+      "fact": "embedding-lookup"
     }
   ]
 }
