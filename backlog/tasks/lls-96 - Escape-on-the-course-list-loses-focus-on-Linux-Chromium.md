@@ -1,9 +1,11 @@
 ---
 id: LLS-96
 title: Escape on the course list loses focus on Linux Chromium
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-08T16:39:23Z'
+updated_date: '2026-12-09T17:44:30Z'
 labels:
   - web
 dependencies: []
