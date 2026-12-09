@@ -679,6 +679,13 @@ async fn serve() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         PathBuf::from(std::env::var("COURSES_DIR").unwrap_or_else(|_| "courses".into()));
     let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".into());
     let config = AuthConfig::from_env()?;
+    match config.invite_count() {
+        Some(entries) => tracing::info!(
+            entries,
+            "pilot invite list is on: only invited emails may sign in"
+        ),
+        None => tracing::info!("pilot invite list is off: anyone may sign in"),
+    }
     let mailer: Option<Arc<dyn Mailer>> = match SmtpConfig::from_lookup(|k| std::env::var(k).ok())?
     {
         Some(c) => Some(Arc::new(SmtpMailer::new(c)?)),

@@ -104,7 +104,7 @@ made() {  # <label> <file> <yq boolean expression>
 trigger_check "every workflow starts only on workflow_dispatch" manual "$wf_dir"
 
 ctl=$(mktemp -d "${TMPDIR:-/tmp}/ci-local-wf.XXXX")
-trap 'rm -rf "$copy" "$scratch" "$ctl"' EXIT
+trap 'if [ -n "${scratch:-}" ] && [ -f "$scratch/sleepers" ]; then while read -r p; do kill "$p" 2>/dev/null || true; done <"$scratch/sleepers"; fi; rm -rf "$copy" "$scratch" "$ctl"' EXIT
 cp "$wf_dir/ci.yml" "$ctl/ci.yml"
 trigger_check "the control dir with only ci.yml is clean" manual "$ctl"
 yq '.on.pull_request = null' "$wf_dir/ci.yml" >"$ctl/ci.yml"
@@ -222,7 +222,8 @@ place_runner() {  # <repo> <preflight on|off> <step>...: a runner copy at the re
   shift 2
   steps_file=$(mktemp "$scratch/steps.XXXX")
   for st in "$@"; do printf '  %q\n' "$st" >>"$steps_file"; done
-  mkdir -p "$repo/.claude/skills/ci-local"
+  mkdir -p "$repo/.claude/skills/ci-local" "$repo/.claude/bin"
+  cp "$root/.claude/bin/lane-lock.sh" "$repo/.claude/bin/lane-lock.sh"
   awk -v steps_file="$steps_file" -v pre="$pre" '
     /^STEPS=\(/ { print "STEPS=("; while ((getline line < steps_file) > 0) print line; skip = 1; next }
     skip && /^\)/ { print ")"; skip = 0; next }
@@ -412,6 +413,93 @@ rm -f "$wrapper_saved"
 rm "$(git -C "$P" rev-parse --path-format=absolute --git-common-dir)/hooks/reference-transaction"
 expect_out "a missing armed hook brings the warning" "$warn" "$P"
 rm -rf "$stubs"
+
+# Lane lock (LLS-90): a real run holds the lock in this repo's own git dir and
+# releases it on exit, including a failed step and Ctrl+C. A live holder is
+# named and the run does not start. Another worktree is not blocked. --list
+# and --plan do not take the lock.
+L="$scratch/lock-repo"
+new_repo "$L"
+git -C "$L" -c user.email=t@t -c user.name=t -c core.hooksPath=/dev/null commit -q --allow-empty -m base
+L_git=$(git -C "$L" rev-parse --path-format=absolute --git-dir)
+lane_sleeper() {
+  sleep 180 &
+  lane_sp=$!
+  echo "$lane_sp" >>"$scratch/sleepers"
+}
+lock_gone() {  # <repo> <label>
+  local g
+  g=$(git -C "$1" rev-parse --path-format=absolute --git-dir)
+  if [ ! -e "$g/lls-lane.lock" ]; then echo "ok    $2"; else echo "FAIL  $2"; fails=$((fails + 1)); fi
+}
+# The step leaves a marker when it saw the lock held by this run
+# (kind ci-local, pid the runner). What follows the check is the rest of the step.
+saw_step() {  # <marker> <then>
+  # The runner runs the step as bash -c "set -o pipefail; $step". The step
+  # text is one argument of that bash -c, so its dollars and quotes are read
+  # by the step shell: $PPID is the runner, and $gd is the repo it is in.
+  printf '%s\n' \
+    'gd=$(git rev-parse --path-format=absolute --git-dir); k=$(cat "$gd/lls-lane.lock/kind" 2>/dev/null || true); p=$(cat "$gd/lls-lane.lock/pid" 2>/dev/null || true); if [ "$k" = ci-local ] && [ "$p" = "$PPID" ]; then echo yes > '"$1"'; fi; '"$2"
+}
+if ! place_runner "$L" off true; then echo "FAIL  lane lock runner copy was not built"; fails=$((fails + 1)); fi
+bash "$L/.claude/skills/ci-local/ci-local.sh" --list >/dev/null
+lock_gone "$L" "--list takes no lane lock"
+bash "$L/.claude/skills/ci-local/ci-local.sh" --plan >/dev/null
+lock_gone "$L" "--plan takes no lane lock"
+rm -f "$scratch/saw-pass"
+if ! place_runner "$L" off "$(saw_step "$scratch/saw-pass" '[ "$k" = ci-local ] && [ "$p" = "$PPID" ]')"; then echo "FAIL  hold copy was not built"; fails=$((fails + 1)); fi
+expect_out "the run holds the lane lock while a step runs" "exit=0" "$L"
+if [ -f "$scratch/saw-pass" ]; then echo "ok    the step saw the lane lock held by ci-local"; else echo "FAIL  the step saw the lane lock held by ci-local"; fails=$((fails + 1)); fi
+lock_gone "$L" "the lane lock is gone after a passing run"
+rm -f "$scratch/saw-fail"
+if ! place_runner "$L" off "$(saw_step "$scratch/saw-fail" 'if [ "$k" = ci-local ] && [ "$p" = "$PPID" ]; then exit 1; else exit 0; fi')"; then echo "FAIL  fail copy was not built"; fails=$((fails + 1)); fi
+expect_out "a failed step still held the lane lock" "exit=1" "$L"
+if [ -f "$scratch/saw-fail" ]; then echo "ok    a failed step saw the lane lock held by ci-local"; else echo "FAIL  a failed step saw the lane lock held by ci-local"; fails=$((fails + 1)); fi
+lock_gone "$L" "the lane lock is gone after a failed step"
+# Ctrl+C: the step checks the lock, then signals the runner. The runner's
+# trap must release the lock. sleep gives the signal a moment to land.
+rm -f "$scratch/saw-int"
+if ! place_runner "$L" off "$(saw_step "$scratch/saw-int" 'kill -INT $PPID; sleep 1; exit 0')"; then echo "FAIL  interrupt copy was not built"; fails=$((fails + 1)); fi
+expect_out "Ctrl+C stops the run" "exit=130" "$L"
+if [ -f "$scratch/saw-int" ]; then echo "ok    the run held the lane lock until Ctrl+C"; else echo "FAIL  the run held the lane lock until Ctrl+C"; fails=$((fails + 1)); fi
+lock_gone "$L" "the lane lock is gone after Ctrl+C"
+# A live holder: the run refuses and names kind, pid, start time, worktree.
+lane_sleeper
+bash "$root/.claude/bin/lane-lock.sh" take --kind writer --pid "$lane_sp" --worktree "$L" >/dev/null
+held_since=$(cat "$L_git/lls-lane.lock/started")
+L_top=$(CDPATH= cd -- "$L" && pwd -P)
+if ! place_runner "$L" off true; then echo "FAIL  refusal copy was not built"; fails=$((fails + 1)); fi
+expect_out "ci-local names the live holder and does not start" "held by writer, pid $lane_sp, since $held_since, worktree $L_top" "$L"
+expect_out "ci-local exits 3 while the lane lock is held" "exit=3" "$L"
+if [ "$(cat "$L_git/lls-lane.lock/pid" 2>/dev/null || true)" = "$lane_sp" ]; then echo "ok    a refusal leaves the holder's lock in place"; else echo "FAIL  a refusal leaves the holder's lock in place"; fails=$((fails + 1)); fi
+bash "$root/.claude/bin/lane-lock.sh" release --pid "$lane_sp" --worktree "$L" || true
+# A lock in another worktree is not this run's lock.
+git -C "$L" -c core.hooksPath=/dev/null worktree add -q -b other "$L-other"
+rm -f "$scratch/saw-other"
+if ! place_runner "$L-other" off "$(saw_step "$scratch/saw-other" 'exit 0')"; then echo "FAIL  other worktree copy was not built"; fails=$((fails + 1)); fi
+lane_sleeper
+bash "$root/.claude/bin/lane-lock.sh" take --kind ci-local --pid "$lane_sp" --worktree "$L" >/dev/null
+expect_out "a lane lock in another worktree does not block this run" "exit=0" "$L-other"
+if [ -f "$scratch/saw-other" ]; then echo "ok    the other worktree held its own lane lock"; else echo "FAIL  the other worktree held its own lane lock"; fails=$((fails + 1)); fi
+if [ "$(cat "$L_git/lls-lane.lock/pid" 2>/dev/null || true)" = "$lane_sp" ]; then echo "ok    the other worktree left this worktree's holder in place"; else echo "FAIL  the other worktree left this worktree's holder in place"; fails=$((fails + 1)); fi
+bash "$root/.claude/bin/lane-lock.sh" release --pid "$lane_sp" --worktree "$L" || true
+lock_gone "$L-other" "the other worktree released its own lane lock"
+# Called by a relative path from a subfolder, as
+# bash ../../.claude/skills/ci-local/ci-local.sh from apps/web. The lane
+# lock script is beside the repo root, not beside that relative path.
+rm -f "$scratch/saw-rel"
+mkdir -p "$L/apps/web"
+if ! place_runner "$L" off "$(saw_step "$scratch/saw-rel" 'exit 0')"; then echo "FAIL  relative path copy was not built"; fails=$((fails + 1)); fi
+rel_status=0
+rel_out=$(cd "$L/apps/web" && bash ../../.claude/skills/ci-local/ci-local.sh 2>&1) || rel_status=$?
+if [ "$rel_status" = 0 ] && [ -f "$scratch/saw-rel" ]; then
+  echo "ok    a relative path from a subfolder runs and holds the lane lock"
+else
+  echo "FAIL  a relative path from a subfolder runs and holds the lane lock (exit $rel_status)"
+  printf '%s\n' "$rel_out" | tail -8 | sed 's/^/      /'
+  fails=$((fails + 1))
+fi
+lock_gone "$L" "a relative path from a subfolder releases the lane lock"
 
 # Every skipped step carries a reason.
 while IFS= read -r line; do

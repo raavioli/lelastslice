@@ -1,0 +1,109 @@
+{
+  "kitchenPicture": {
+    "text": "Recipe card: scoops in a fixed order. The margherita reads 3 tomato, 4 mozzarella, 1 basil, 0 mushroom. Prep table: lay out its first two lines, 3 along and 4 up, and chalk a cross. Chalk arrow: from the corner to the cross, length 5, not 7. x 2 multiplies every entry: (6, 8, 2, 0), the family margherita; its first two lines, (6, 8), chalk a second arrow lying over the first, length 10. Arc: chalked one step from the corner, it meets both arrows at one mark, 0.6 along and 0.8 up.",
+    "facts": [
+      "vector-is-a-list",
+      "vector-as-arrow",
+      "worked-lengths",
+      "add-and-scale",
+      "scaling-keeps-direction",
+      "worked-unit-vectors"
+    ],
+    "figure": {
+      "kind": "still",
+      "file": "mark-on-the-arc.svg",
+      "alt": "The prep table seen from above. One chalk arrow runs from the corner through two crosses and ends at the second: the margherita's first two lines at 3 along and 4 up, labelled length 5, and the x 2 card's at 6 along and 8 up, labelled length 10. The x 2 card's arrow lies over the margherita's, so the two draw as one line in two colours. A chalk arc one step from the corner, from the front edge round to the side edge, crosses the arrow at one small mark. A box round the corner is drawn again larger beside the table: the two edges, the arc, the arrow and the mark, labelled 0.6 along, 0.8 up, length 1. No scoops and no pizza sit at the mark. Beside the arrow is written: 3, 4 = mark x 5 and 6, 8 = mark x 10.",
+      "caption": "Two crosses, one mark: same direction, different lengths. Close this and draw it."
+    }
+  },
+  "mechanism": {
+    "steps": [
+      {
+        "text": "Vector: a list of numbers in a fixed order, v = (v_1, ..., v_n). The margherita card is (3, 4, 1, 0); two entries draw as an arrow from the origin.",
+        "facts": [
+          "vector-is-a-list",
+          "vector-as-arrow"
+        ]
+      },
+      {
+        "text": "Length |v|: square every entry, add, take the square root. (3, 4): square root of 9 + 16 = 5 (Pythagoras), not 3 + 4 = 7; (6, 8) has length 10.",
+        "facts": [
+          "length",
+          "pythagoras",
+          "worked-lengths"
+        ]
+      },
+      {
+        "text": "Dot product v . w: multiply matching entries, add the products. (3, 4) . (6, 8) = 50 = 5 x 10, the two lengths, so cos = 1: same direction. And v . v = |v|^2.",
+        "facts": [
+          "dot-product",
+          "length",
+          "cosine-similarity",
+          "worked-dot-products"
+        ]
+      },
+      {
+        "text": "Cosine: the dot product divided by both lengths, cos(v, w) = (v . w) / (|v| |w|): the cosine of the angle theta between them, as v . w = |v| |w| cos(theta). Direction alone: 1 same way, 0 right angle, -1 opposite.",
+        "facts": [
+          "cosine-similarity",
+          "dot-product-lengths-and-angle",
+          "cosine-range"
+        ]
+      },
+      {
+        "text": "Unit vector u = v / |v|: length 1; dividing by the length is called normalising. (3, 4) / 5 and (6, 8) / 10 are both (0.6, 0.8). For unit vectors the dot product is the cosine.",
+        "facts": [
+          "unit-vector",
+          "normalising",
+          "worked-unit-vectors",
+          "unit-vectors-dot-is-cosine"
+        ]
+      },
+      {
+        "text": "Why size is taken out: the raw dot product mixes length in with direction. Against the margherita, the Loaded (10, 6, 0, 12) scores 54 and the family margherita (6, 8, 2, 0) scores 52; by cosine the family is 1 and the Loaded about 0.633.",
+        "facts": [
+          "dot-product-favours-long-vectors",
+          "worked-dot-against-cosine"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "two-rankings.svg",
+          "alt": "The same three recipe cards pinned up twice, each time in a column from first to last, with the margherita card, 3, 4, 1, 0, at the top as the card they are compared with. Left column, headed dot product: the Loaded first with 54, the family margherita second with 52, the funghi third with 25. Right column, headed cosine: the family margherita first with 1, the funghi second with 0.766, the Loaded third with 0.633. A thread joins each card to itself across the two columns, and the Loaded's thread falls from first to last. Under the right column is a strip of menu that reads: Love the margherita? Try the funghi.",
+          "caption": "By dot product: 54, 52, 25. By cosine: 1, 0.766, 0.633."
+        }
+      }
+    ]
+  },
+  "formulaAndCode": {
+    "formula": {
+      "tex": "\\cos(v, w) = \\frac{v \\cdot w}{|v|\\,|w|} = \\frac{\\sum_{i=1}^{n} v_i w_i}{\\sqrt{\\sum_{i=1}^{n} v_i^2}\\,\\sqrt{\\sum_{i=1}^{n} w_i^2}}"
+    },
+    "code": {
+      "language": "python",
+      "source": "import math\n\ndef dot(v, w):\n    assert len(v) == len(w), \"same number of entries\"\n    return sum(a * b for a, b in zip(v, w))\n\ndef length(v):\n    return math.sqrt(dot(v, v))\n\ndef cosine(v, w):\n    return dot(v, w) / (length(v) * length(w))\n\ndef unit(v):\n    n = length(v)\n    return [a / n for a in v]\n\nprint(dot((3, 4), (6, 8)))             # 50\nprint(length((3, 4)))                  # 5.0\nprint(cosine((3, 4), (4, 3)))          # 0.96\nprint(unit((6, 8)))                    # [0.6, 0.8]\nprint(cosine((3, 4, 1, 0), (10, 6, 0, 12)))  # 0.6328897617669688\n"
+    },
+    "facts": [
+      "cosine-similarity",
+      "dot-product",
+      "length",
+      "unit-vector",
+      "sigma-notation",
+      "worked-dot-products",
+      "worked-lengths",
+      "worked-unit-vectors",
+      "worked-dot-against-cosine"
+    ]
+  },
+  "theCatch": {
+    "text": "Cosine forgets size on purpose: it cannot tell a vector from its double, and a vector of all zeros has no cosine. Embedding: a vector for a meaning, similar meanings pointing similar ways, compared by cosine. A cosine of 0 means nothing in common, not opposite; opposite is -1, and it needs entries below zero, which embeddings have and scoops never do. Vector search returns the stored vectors nearest a query; normalise every vector once and the plain dot product is the cosine.",
+    "facts": [
+      "cosine-similarity",
+      "scaling-keeps-direction",
+      "cosine-range",
+      "embeddings",
+      "vector-search",
+      "normalising",
+      "unit-vectors-dot-is-cosine"
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "formatVersion": 1,
+  "slug": "math-101",
+  "title": "MATH 101: Maths for AI, the essentials",
+  "school": "mathematics",
+  "prerequisites": [],
+  "seasons": [
+    {
+      "slug": "season-1",
+      "title": "Lists and charts",
+      "episodes": [
+        {
+          "slug": "vectors",
+          "title": "Love the Margherita? Try the Loaded",
+          "lesson": "Vectors: lists of numbers, and similarity as direction",
+          "sources": [
+            {
+              "id": "openstax-calc3-2-1",
+              "title": "Calculus Volume 3, section 2.1 Vectors in the Plane",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/calculus-volume-3/pages/2-1-vectors-in-the-plane",
+              "citation": "Gilbert Strang and Edwin Herman. Calculus Volume 3. OpenStax, Houston, 2016. Section 2.1: vector in component form; the definitions of scalar multiplication and vector addition in component form; the magnitude of a vector and its derivation from the Pythagorean theorem (Figure 2.13, with the example magnitude of (6, 8) equal to 10); \"Unit Vectors\": a unit vector has magnitude 1 and u = v / |v|."
+            },
+            {
+              "id": "openstax-calc3-2-3",
+              "title": "Calculus Volume 3, section 2.3 The Dot Product",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/calculus-volume-3/pages/2-3-the-dot-product",
+              "citation": "Gilbert Strang and Edwin Herman. Calculus Volume 3. OpenStax, Houston, 2016. Section 2.3: definition of the dot product as the sum of the products of the components (equation 2.3); Theorem 2.3, properties (commutative, scalar factor, v . v = |v|^2); Theorem 2.4, u . v = |u| |v| cos theta (equation 2.4); Figure 2.46, cosine 1, between 0 and 1, 0, between minus 1 and 0, and minus 1; Theorem 2.5, nonzero vectors are orthogonal if and only if their dot product is 0; equation 2.7, the scalar projection (u . v) / |u|."
+            },
+            {
+              "id": "dl-ch2",
+              "title": "Deep Learning, chapter 2, Linear Algebra",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/linear_algebra.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 2: section 2.1, a vector is an array of numbers arranged in order, elements written with a subscript; section 2.2, the dot product of x and y is the matrix product x transpose y, and it is commutative (equation 2.8); section 2.5, the Lp norm (equation 2.30), norms map vectors to non negative values and only the zero vector has norm 0, the L2 or Euclidean norm, the squared L2 norm as x transpose x, and x transpose y = |x| |y| cos theta (equation 2.34); section 2.6, a unit vector has unit norm (equation 2.36), and nonzero vectors with dot product 0 are at 90 degrees."
+            },
+            {
+              "id": "slp3-ch5",
+              "title": "Speech and Language Processing, 3rd edition draft, chapter 5, Embeddings",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/5.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, 3rd edition draft of August 19, 2026. Chapter 5: section 5.2, vectors for representing words are called embeddings; section 5.4, Cosine for Measuring Similarity: the dot product written with a sum sign (equation 5.7), vector length (equation 5.8), the raw dot product favours long vectors, cosine as the dot product divided by both lengths, described as normalizing the dot product for the vector length (equations 5.9 and 5.10), normalizing a vector by dividing it by its length to get a unit vector, and that the dot product of unit vectors is the cosine, the range 1, 0, minus 1, and 0 to 1 for non negative counts; section 5.5, word2vec embedding entries can be negative, so dot products can be."
+            },
+            {
+              "id": "euclid-i-47",
+              "title": "Euclid, Elements, Book I, Proposition 47",
+              "kind": "primary-source",
+              "url": "https://www.gutenberg.org/files/21076/21076-h/21076-h.htm",
+              "citation": "Euclid. The First Six Books of the Elements of Euclid, edited by John Casey. Project Gutenberg eBook 21076. Book I, Proposition XLVII: in a triangle with a right angle, the square on the hypotenuse equals the sum of the squares on the other two sides."
+            },
+            {
+              "id": "vaswani-2017",
+              "title": "Attention Is All You Need, section 3.2.1 Scaled Dot-Product Attention",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1706.03762",
+              "citation": "Ashish Vaswani and others. Attention Is All You Need. 31st Conference on Neural Information Processing Systems (NIPS 2017); arXiv:1706.03762 version 7. Section 3.2.1: the dot products of the query with all keys, each divided by the square root of d_k, then a softmax (equation 1); section 3.2.2: d_k = d_v = d_model / h = 64."
+            },
+            {
+              "id": "faiss-2024",
+              "title": "The Faiss library, section 3 and Table 2",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2401.08281",
+              "citation": "Matthijs Douze, Alexandr Guzhva, Chengqi Deng, Jeff Johnson, Gergely Szilvasy, Pierre-Emmanuel Mazare, Maria Lomeli, Lucas Hosseini and Herve Jegou. The Faiss library. arXiv:2401.08281 version 4. Section 3, Performance axes of a vector search library: vector search as the nearest database vector to a query, the norm of q minus x_i (equation 1); Distance measures: the L2 distance, cosine similarity and inner product are the most used; section 3.2, approximate nearest neighbour search accepts imperfect results; Table 2: cosine search through an inner product index by dividing each vector by its norm."
+            },
+            {
+              "id": "openstax-calc3-2-2",
+              "title": "Calculus Volume 3, section 2.2 Vectors in Three Dimensions",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/calculus-volume-3/pages/2-2-vectors-in-three-dimensions",
+              "citation": "Gilbert Strang and Edwin Herman. Calculus Volume 3. OpenStax, Houston, 2016. Section 2.2, Three Dimensional Coordinate Systems: Theorem 2.2, The Distance between Two Points in Space, the distance is the square root of the sum of the squared differences of the coordinates (equation 2.1). Read on 7 December 2026."
+            },
+            {
+              "id": "strang-ila5-1-3",
+              "title": "Introduction to Linear Algebra, fifth edition, section 1.3 Matrices",
+              "kind": "primary-source",
+              "url": "https://math.mit.edu/~gs/linearalgebra/ila5/linearalgebra5_1-3.pdf",
+              "citation": "Gilbert Strang. Introduction to Linear Algebra, fifth edition. Wellesley Cambridge Press, 2016. Section 1.3, Matrices, page 22, equation (1): for three vectors u, v, w, \"Their linear combinations in three-dimensional space are x1 u + x2 v + x3 w\". A sample section posted on the author's site. Read on 7 December 2026."
+            },
+            {
+              "id": "faiss-wiki-metrics",
+              "title": "Faiss wiki, MetricType and distances",
+              "kind": "primary-source",
+              "url": "https://github.com/facebookresearch/faiss/wiki/MetricType-and-distances",
+              "citation": "Faiss project wiki, page MetricType and distances, last edited 3 December 2024. Section METRIC_L2: \"Faiss reports squared Euclidean (L2) distance, avoiding the square root\". Section METRIC_INNER_PRODUCT: the inner product is not by itself cosine similarity unless the vectors are normalized. Section How can I index vectors for cosine similarity?: \"By normalizing query and database vectors beforehand, the problem can be mapped back to a maximum inner product search\". Read on 7 December 2026."
+            },
+            {
+              "id": "openai-embeddings",
+              "title": "OpenAI API documentation, Vector embeddings guide",
+              "kind": "primary-source",
+              "url": "https://developers.openai.com/api/docs/guides/embeddings",
+              "citation": "OpenAI. Vector embeddings, API guide, undated. Section How to get embeddings: \"By default, the length of the embedding vector is 1536 for text-embedding-3-small or 3072 for text-embedding-3-large\"; when the dimension is changed by hand, the embedding must be normalized again. FAQ, Which distance function should I use?: \"OpenAI embeddings are normalized to length 1\", so cosine similarity can be computed with just a dot product. Read on 7 December 2026."
+            },
+            {
+              "id": "google-embeddings",
+              "title": "Google AI Studio documentation, Embeddings",
+              "kind": "primary-source",
+              "url": "https://aistudio.google.com/docs/embeddings",
+              "citation": "Google. Embeddings, Gemini API documentation, model table last updated April 2026. Section Controlling embedding size: \"By default, both models output a 3072-dimensional embedding\" (Gemini Embedding 2 and Gemini Embedding 001); \"We recommend using 768, 1536, or 3072 output dimensions.\" Section Ensuring quality for smaller dimensions: the default 3072 entry embeddings are always normalized. Read on 7 December 2026."
+            },
+            {
+              "id": "qwen3-embedding-8b",
+              "title": "Qwen3 Embedding 8B model card",
+              "kind": "primary-source",
+              "url": "https://huggingface.co/Qwen/Qwen3-Embedding-8B",
+              "citation": "Qwen Team. Qwen3 Embedding 8B model card, Hugging Face, with the paper of 5 June 2025. Section Highlights: \"Embedding Dimension: Up to 4096\", with output sizes from 32 to 4096. Section Usage, Transformers Usage: the example divides each embedding by its length (F.normalize with p=2) and then scores with a matrix product. Read on 7 December 2026."
+            },
+            {
+              "id": "pgvector",
+              "title": "pgvector README",
+              "kind": "primary-source",
+              "url": "https://github.com/pgvector/pgvector",
+              "citation": "pgvector, open source vector similarity search for Postgres, README at version 0.8.7. Section Querying: the supported distance functions are <-> L2 distance, <#> (negative) inner product, <=> cosine distance and <+> L1 distance; section Querying, Distances: \"For cosine similarity, use 1 - cosine distance\". Section Performance, Exact Search: \"If vectors are normalized to length 1 (like OpenAI embeddings), use inner product for best performance.\" Read on 7 December 2026."
+            },
+            {
+              "id": "pinecone-create-index",
+              "title": "Pinecone API reference, version 2025-10, Create an index",
+              "kind": "primary-source",
+              "url": "https://docs.pinecone.io/reference/api/2025-10/control-plane/create_index",
+              "citation": "Pinecone. API reference, version 2025-10, Create an index (POST /indexes), request body field metric: \"You can use 'euclidean', 'cosine', or 'dotproduct'\"; \"If the vector_type is dense, the metric defaults to 'cosine'.\" Read on 7 December 2026."
+            },
+            {
+              "id": "qwen3-report",
+              "title": "Qwen3 Technical Report, section 2 Architecture",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2505.09388",
+              "citation": "Qwen Team. Qwen3 Technical Report. arXiv:2505.09388, 14 May 2025. Section 2, Architecture: \"we remove QKV-bias used in Qwen2\" and introduce QK-Norm \"to the attention mechanism to ensure stable training for Qwen3.\" Read on 7 December 2026."
+            },
+            {
+              "id": "gemma3-report",
+              "title": "Gemma 3 Technical Report, section 2 Model Architecture",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2503.19786",
+              "citation": "Gemma Team, Google DeepMind. Gemma 3 Technical Report. arXiv:2503.19786, 25 March 2025. Section 2, Model Architecture: \"we replace the soft-capping of Gemma 2 with QK-norm.\" Read on 7 December 2026."
+            },
+            {
+              "id": "qwen3-code",
+              "title": "Hugging Face Transformers, the Qwen3 model code",
+              "kind": "primary-source",
+              "url": "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3/modeling_qwen3.py",
+              "citation": "Hugging Face Transformers, src/transformers/models/qwen3/modeling_qwen3.py on the main branch. Qwen3RMSNorm.forward divides by the square root of the mean square (torch.rsqrt of the variance plus a small epsilon) and multiplies by self.weight; Qwen3Attention.forward applies self.q_norm to the query states and self.k_norm to the key states before the scores, scaled by self.scaling = self.head_dim**-0.5. Read on 7 December 2026."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

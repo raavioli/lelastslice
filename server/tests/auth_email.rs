@@ -84,6 +84,164 @@ async fn the_answer_is_the_same_whether_or_not_the_account_exists() {
     assert_eq!(unknown.body, known.body);
 }
 
+fn invited(emails: &str) -> lelastslice_server::auth::AuthConfig {
+    let mut c = test_config();
+    c.invite_list = Some(lelastslice_server::auth::InviteList::parse(emails).unwrap());
+    c
+}
+
+#[tokio::test]
+async fn a_listed_email_gets_a_link_and_an_unlisted_one_gets_none() {
+    let h = Harness::with_config(invited("ada@example.com, grace@example.com")).await;
+    let listed = h.client().request_link("ada@example.com").await;
+    assert_eq!(listed.status, StatusCode::ACCEPTED);
+    assert_eq!(h.mailer.count(), 1);
+    assert_eq!(h.mailer.last().to, "ada@example.com");
+    let unlisted = h.client().request_link("mallory@example.com").await;
+    assert_eq!(unlisted.status, StatusCode::ACCEPTED);
+    assert_eq!(h.mailer.count(), 1, "an unlisted address was mailed");
+    // No link row either: nothing was issued.
+    assert_eq!(
+        magic_link_token::Entity::find()
+            .count(&h.db.conn)
+            .await
+            .unwrap(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn the_answer_for_an_unlisted_email_is_byte_identical_to_a_listed_one() {
+    let h = Harness::with_config(invited("ada@example.com")).await;
+    let listed = h.client().request_link("ada@example.com").await;
+    let unlisted = h.client().request_link("mallory@example.com").await;
+    assert_eq!(unlisted.status, listed.status);
+    assert_eq!(unlisted.body, listed.body);
+    // Headers: the same names, and no Set-Cookie beyond the CSRF cookie
+    // (every response sets it, with its own random value). The date differs
+    // by the clock and is left out.
+    let names = |r: &common::Resp| {
+        let mut n: Vec<String> = r
+            .headers
+            .keys()
+            .map(|k| k.as_str().to_owned())
+            .filter(|k| k != "date")
+            .collect();
+        n.sort();
+        n
+    };
+    assert_eq!(names(&unlisted), names(&listed));
+    let cookies = |r: &common::Resp| {
+        r.headers
+            .get_all("set-cookie")
+            .iter()
+            .map(|v| v.to_str().unwrap().split('=').next().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(cookies(&unlisted), cookies(&listed));
+    assert!(
+        cookies(&listed).iter().all(|n| n == "lls_csrf"),
+        "{:?}",
+        cookies(&listed)
+    );
+}
+
+#[tokio::test]
+async fn case_and_spaces_around_a_listed_email_still_get_a_link() {
+    let h = Harness::with_config(invited("Ada@Example.com")).await;
+    for (n, variant) in ["ada@example.com", "ADA@EXAMPLE.COM", "  Ada@example.com  "]
+        .into_iter()
+        .enumerate()
+    {
+        let r = h
+            .client_from(&format!("203.0.113.{}", n + 10))
+            .request_link(variant)
+            .await;
+        assert_eq!(r.status, StatusCode::ACCEPTED);
+        assert_eq!(h.mailer.count(), n + 1, "no mail for {variant:?}");
+        assert_eq!(h.mailer.last().to, "ada@example.com");
+    }
+}
+
+#[tokio::test]
+async fn an_unlisted_request_stores_no_link_row_for_that_address() {
+    let h = Harness::with_config(invited("ada@example.com")).await;
+    h.client().request_link("mallory@example.com").await;
+    let rows = |email: &str| {
+        magic_link_token::Entity::find()
+            .filter(magic_link_token::Column::Email.eq(email))
+            .count(&h.db.conn)
+    };
+    assert_eq!(rows("mallory@example.com").await.unwrap(), 0);
+    // Control: a listed address does store one.
+    h.client().request_link("ada@example.com").await;
+    assert_eq!(rows("ada@example.com").await.unwrap(), 1);
+}
+
+/// A link row for `email` whose token is `token`, as one issued earlier.
+async fn issue_link(h: &Harness, email: &str, token: &str) {
+    use sea_orm::{ActiveModelTrait as _, Set};
+    magic_link_token::ActiveModel {
+        id: Set(uuid::Uuid::new_v4()),
+        token_hash: Set(sha256(token.as_bytes())),
+        email: Set(email.into()),
+        created_at: Set(Utc::now()),
+        expires_at: Set(Utc::now() + Duration::minutes(10)),
+        used_at: Set(None),
+    }
+    .insert(&h.db.conn)
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn a_link_for_an_address_not_on_the_list_creates_no_user_and_no_session() {
+    // Issued before the list was turned on, or for an address removed since.
+    let h = Harness::with_config(invited("ada@example.com")).await;
+    issue_link(&h, "mallory@example.com", "old-token").await;
+    let mut c = h.client();
+    let r = c.verify("old-token").await;
+    assert_eq!(r.status, StatusCode::BAD_REQUEST);
+    assert_eq!(r.json(), json!({"error": "link"}));
+    assert_eq!(app_user::Entity::find().count(&h.db.conn).await.unwrap(), 0);
+    assert_eq!(session::Entity::find().count(&h.db.conn).await.unwrap(), 0);
+    assert!(c.cookie("lls_session").is_none());
+}
+
+#[tokio::test]
+async fn a_link_for_a_listed_address_still_signs_in_when_the_list_is_on() {
+    let h = Harness::with_config(invited("ada@example.com")).await;
+    issue_link(&h, "ada@example.com", "good-token").await;
+    let mut c = h.client();
+    assert_eq!(c.verify("good-token").await.status, StatusCode::OK);
+    assert_eq!(c.get("/api/me").await.json()["email"], "ada@example.com");
+}
+
+#[tokio::test]
+async fn an_unlisted_address_hits_the_same_rate_limit_as_a_listed_one() {
+    let h = Harness::with_config(invited("ada@example.com")).await;
+    let mut c = h.client();
+    for _ in 0..5 {
+        assert_eq!(
+            c.request_link("mallory@example.com").await.status,
+            StatusCode::ACCEPTED
+        );
+    }
+    assert_eq!(
+        c.request_link("mallory@example.com").await.status,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+    let r = c.request_link("mallory@example.com").await;
+    assert_eq!(r.json(), json!({"error": "rate_limited"}));
+}
+
+#[tokio::test]
+async fn without_an_invite_list_every_valid_address_gets_a_link() {
+    let h = Harness::new().await;
+    h.client().request_link("anyone@example.com").await;
+    assert_eq!(h.mailer.count(), 1);
+}
+
 #[tokio::test]
 async fn a_request_does_not_create_the_user_the_first_verified_use_does() {
     let h = Harness::new().await;

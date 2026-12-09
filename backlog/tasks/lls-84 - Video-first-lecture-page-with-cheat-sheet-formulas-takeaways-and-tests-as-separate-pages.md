@@ -6,10 +6,13 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-07T12:07:36Z'
+updated_date: '2026-12-09T09:06:02Z'
 labels:
   - web
-dependencies: []
-priority: medium
+dependencies:
+  - LLS-83
+  - LLS-97
+priority: high
 type: feature
 ordinal: 97000
 ---

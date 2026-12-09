@@ -1,0 +1,215 @@
+{
+  "cards": [
+    {
+      "id": "card-list-in-order",
+      "kind": "what",
+      "front": "The margherita card reads 3 tomato, 4 mozzarella, 1 basil, 0 mushroom. What is the card called in maths, and why is a card reading 4, 3, 1, 0 a different pizza?",
+      "back": "A vector: a list of numbers kept in a fixed order. Each number is an entry and is found by its position, so the first is always tomato. 4, 3, 1, 0 has 4 scoops of tomato and 3 of mozzarella. The card has 4 entries, so 4 dimensions.",
+      "facts": [
+        "vector-is-a-list"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "margherita-card.svg",
+        "alt": "A recipe card headed margherita with four lines in a fixed order, each a bar with its number of scoops: tomato 3, mozzarella 4, basil 1, mushroom 0. What is a card like this called in maths?"
+      }
+    },
+    {
+      "id": "card-times-two",
+      "kind": "what",
+      "front": "The family margherita is the margherita card with \"x 2\" pencilled in its corner. What does the card read, and what happens to the chalk arrow of its first two lines on the prep table?",
+      "back": "Every line doubles: 3, 4, 1, 0 becomes 6, 8, 2, 0. The table shows the first two lines: the cross at 6 along and 8 up sits twice as far from the corner as the cross at 3 along and 4 up, and the two chalk arrows lie one over the other, the arrow 10 long in place of 5. The whole card's length doubles too, from the square root of 26 to the square root of 104. Scaling by a positive number changes the length and keeps the direction.",
+      "facts": [
+        "add-and-scale",
+        "scaling-keeps-direction",
+        "worked-lengths"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "card-times-two-deck.svg",
+        "alt": "The margherita recipe card with x 2 pencilled in its top corner, and beside it in pencil the same four lines with every bar twice as long. What does the doubled card read?"
+      }
+    },
+    {
+      "id": "card-adding",
+      "kind": "what",
+      "front": "A ticket asks for one margherita, (3, 4, 1, 0), and one funghi, (3, 4, 0, 4). What is the prep list, what is the rule, and what is a sum of scaled vectors called?",
+      "back": "(6, 8, 1, 4). Two vectors with the same number of entries add entry by entry: each line is added to the line in the same place. Multiplying vectors by numbers and adding the results gives a linear combination of them; here both numbers are 1.",
+      "facts": [
+        "add-and-scale",
+        "linear-combination"
+      ]
+    },
+    {
+      "id": "card-sigma",
+      "kind": "what",
+      "front": "The Head Chef pencils a capital sigma beside every total. What does the sign mean, and what is sigma over (3, 4)?",
+      "back": "Add up a list: the sum over i from 1 to n of a_i is a_1 + a_2 + ... + a_n. Over (3, 4) it is 7. The dot product and the length are both written with it.",
+      "facts": [
+        "sigma-notation"
+      ]
+    },
+    {
+      "id": "card-length-not-total",
+      "kind": "spot-the-mistake",
+      "front": "\"The margherita's first two lines read 3 tomato and 4 mozzarella, so laid out on the table their chalk arrow is 3 + 4 = 7 long.\" What is wrong?",
+      "back": "7 is the scoops added up, not the length. The chalk arrow is the long side of a triangle with a right angle whose short sides are 3 and 4: square them, add, 9 + 16 = 25, and take the square root. The arrow is 5 long.",
+      "facts": [
+        "pythagoras",
+        "length",
+        "worked-lengths"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "card-laid-out.svg",
+        "alt": "The prep table from above: 3 scoops of tomato along the front edge, 4 scoops of mozzarella along the side edge, a chalk cross at 3 along and 4 up, and a chalk arrow from the corner to the cross, labelled with a question mark. How long is the arrow?"
+      }
+    },
+    {
+      "id": "card-length-order",
+      "kind": "order",
+      "front": "Put the steps for the length of a vector in order.",
+      "steps": [
+        "Square every entry",
+        "Add the squares",
+        "Take the square root of the sum"
+      ],
+      "facts": [
+        "length"
+      ]
+    },
+    {
+      "id": "card-dot-product",
+      "kind": "what",
+      "front": "How do you score the margherita card (3, 4, 1, 0) against the Loaded card (10, 6, 0, 12) the Head Chef's way, and what is the score called?",
+      "back": "The dot product: multiply across each line, add down the card. 30 + 24 + 0 + 0 = 54. One number comes out, and it is the same whichever card is on the left.",
+      "facts": [
+        "dot-product",
+        "worked-dot-against-cosine"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "two-cards-score-deck.svg",
+        "alt": "The margherita card, 3, 4, 1, 0, beside the Loaded card, 10, 6, 0, 12, with an x between each pair of lines and a capital sigma in the margin. What is the total?"
+      }
+    },
+    {
+      "id": "card-big-wins",
+      "kind": "why",
+      "front": "Why did the Loaded, 12 scoops of mushroom and no basil, outscore the margherita's own double by dot product, 54 to 52?",
+      "back": "The raw dot product mixes length in with direction. Multiplying a vector by a number multiplies its dot product by that number, and scoops are never negative, so for cards size alone raises the score. The Loaded's mushroom was multiplied by the margherita's 0 and added nothing, while its two big lines, 10 tomato and 6 mozzarella, earned 30 + 24.",
+      "facts": [
+        "dot-product-favours-long-vectors",
+        "worked-dot-against-cosine"
+      ]
+    },
+    {
+      "id": "card-shadow",
+      "kind": "what",
+      "front": "The lamp's beam drops the margherita's cross, 3 along and 4 up, square onto the chalk arrow of the tomato only card, 4 and 0. How long is the shadow, and how does it give the dot product?",
+      "back": "The shadow is 3 and the arrow is 4 long: 3 times 4 is 12, the same as 3 times 4 plus 4 times 0. The dot product is the shadow of one vector on the other times the length of that other, so doubling either length doubles it.",
+      "facts": [
+        "shadow-of-one-vector-on-another",
+        "worked-shadow",
+        "dot-product-lengths-and-angle"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "lamp-shadow-deck.svg",
+        "alt": "The prep table from above in two panels. Left: a chalk arrow 4 long along the front edge, the margherita's chalk arrow to a cross at 3 along and 4 up, and a thin lamp beam through the cross, square to the front edge. Right: one chalk arrow along the front edge and one along the side edge, square to each other, and a lamp beam through the side arrow's cross, square to the front edge, landing on the corner. How long is each shadow?"
+      }
+    },
+    {
+      "id": "card-right-angle",
+      "kind": "what",
+      "front": "A tomato only card, (4, 0), against a mozzarella only card, (0, 3). What is their dot product, and what does it say about their chalk arrows?",
+      "back": "0. Two vectors that are not all zeros are at a right angle exactly when their dot product is 0: the chalk arrows run along the two edges of the table, two edges meeting square at the corner, and share nothing.",
+      "facts": [
+        "right-angle-means-zero",
+        "worked-dot-products"
+      ]
+    },
+    {
+      "id": "card-cosine",
+      "kind": "what",
+      "front": "What is cosine similarity, and what is it for (3, 4) and (6, 8), and for (3, 4) and (4, 3)?",
+      "back": "The dot product divided by both lengths, which leaves direction alone. (3, 4) and (6, 8): 50 / (5 times 10) = 1, the same direction. (3, 4) and (4, 3): 24 / 25 = 0.96, close.",
+      "facts": [
+        "cosine-similarity",
+        "worked-dot-products"
+      ]
+    },
+    {
+      "id": "card-two-rankings",
+      "kind": "order",
+      "front": "Against the margherita (3, 4, 1, 0), put these cards in order of cosine, highest first.",
+      "steps": [
+        "The family margherita (6, 8, 2, 0): cosine 1",
+        "The funghi (3, 4, 0, 4): cosine about 0.766",
+        "The Loaded (10, 6, 0, 12): cosine about 0.633"
+      ],
+      "facts": [
+        "worked-dot-against-cosine"
+      ]
+    },
+    {
+      "id": "card-cosine-range",
+      "kind": "spot-the-mistake",
+      "front": "\"Two vectors with a cosine of 0 point in opposite directions.\" What is wrong?",
+      "back": "A cosine of 0 is a right angle: nothing in common. Opposite directions give -1, as (3, 4) and (-3, -4) do. With counts such as scoops no entry is negative, so the cosine stays between 0 and 1; a negative cosine needs negative entries.",
+      "facts": [
+        "cosine-range",
+        "worked-dot-products"
+      ]
+    },
+    {
+      "id": "card-mark-on-the-arc",
+      "kind": "why",
+      "front": "The table shows a card's first two lines. Why do the chalk arrows of the margherita, 3 along and 4 up, and of the card with \"x 2\", 6 along and 8 up, cross the chalk arc at the same mark, and why is the mark never set out in scoops?",
+      "back": "The mark is the first two lines' unit vector: each of the two entries divided by the arrow's length, which is called normalising. (3, 4) / 5 and (6, 8) / 10 are both (0.6, 0.8), because the two arrows share a direction and differ only in length. Nobody can set out 0.6 of a scoop, so the mark is chalk only.",
+      "facts": [
+        "unit-vector",
+        "normalising",
+        "worked-unit-vectors"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "mark-on-the-arc-deck.svg",
+        "alt": "The prep table from above: one chalk arrow from the corner through crosses at 3 along and 4 up and at 6 along and 8 up, and a chalk arc one step from the corner that the arrow crosses at one small mark. Where is the mark?"
+      }
+    },
+    {
+      "id": "card-unit-dot",
+      "kind": "why",
+      "front": "Why can a system divide every stored vector by its length once and then compare vectors with a plain dot product?",
+      "back": "For two unit vectors the dot product equals the cosine similarity: the lengths to divide by are both 1. (0.6, 0.8) . (0.8, 0.6) = 0.48 + 0.48 = 0.96, the cosine of (3, 4) and (4, 3).",
+      "facts": [
+        "unit-vectors-dot-is-cosine",
+        "worked-unit-vectors"
+      ]
+    },
+    {
+      "id": "card-embeddings-search",
+      "kind": "what",
+      "front": "What is an embedding, and what does vector search do with one?",
+      "back": "An embedding is a vector that stands for the meaning of a word, a sentence or a document, built so that similar meanings point in similar directions; it commonly has hundreds to a few thousand entries, and they can be negative. Vector search takes a query vector and returns the stored vectors nearest to it, by Euclidean distance (the length of the difference of the two vectors), cosine similarity or the plain dot product; approximate search accepts slightly imperfect answers to go faster.",
+      "facts": [
+        "embeddings",
+        "embedding-sizes",
+        "vector-search",
+        "euclidean-distance"
+      ]
+    },
+    {
+      "id": "card-attention",
+      "kind": "spot-the-mistake",
+      "front": "\"Attention in the Transformer as published in 2017 compares a query with each key by cosine similarity.\" What is wrong?",
+      "back": "It uses a dot product divided by the square root of d_k, the number of entries in a key: one fixed divisor, 8 when d_k = 64, and not the keys' lengths. So doubling a key doubles its score, further from zero: with d_k = 4, a key that points the query's way goes from 2 to 4 while its cosine stays 2/3, and a key that points away goes from -2 to -4, lower. The doubling belongs to the 2017 design. Some newer models add a step called QK norm (the Qwen3 and Gemma 3 reports describe it): it rescales each query and key first, the result is not length 1, and the score is still not a cosine. In Qwen3's code it all but removes the doubling. The attention course covers it.",
+      "facts": [
+        "attention-scores-are-scaled-dot-products",
+        "worked-attention-score",
+        "qk-norm"
+      ]
+    }
+  ]
+}

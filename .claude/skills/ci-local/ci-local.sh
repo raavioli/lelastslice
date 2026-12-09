@@ -1,7 +1,8 @@
 #!/bin/bash
 # Run every run step of .github/workflows/ci.yml locally, in CI order, and
 # print a pass or fail table. Exit 0 only when every step passed; 1 when a
-# step failed; 2 when the services or the pinned tools are not ready.
+# step failed; 2 when the services or the pinned tools are not ready; 3 when
+# the lane lock is held by a live holder.
 # Usage: bash .claude/skills/ci-local/ci-local.sh
 #        --list | --list-skipped | --list-skipped-reasons | --list-env  (for the test)
 #        --full   run every step, whatever the change; so does CI_LOCAL_FULL=1
@@ -12,6 +13,9 @@
 # or a base it cannot find, runs everything. The merge train full run is the
 # backstop. Test: ci-scope.test.sh.
 # The preflight also needs the Rust toolchain of rust-toolchain.toml installed.
+# A real run takes the lane lock in this worktree's own git dir and releases
+# it on exit, including a failed step and Ctrl+C (LLS-90). --list and --plan
+# do not take it. lane-lock.sh is the lock.
 # Test: bash .claude/skills/ci-local/ci-local.test.sh fails when STEPS
 # differ from ci.yml's run steps or their order, when a CI env name is not
 # in ENV, or when ci.yml uses a setting this runner cannot mirror. It does
@@ -38,6 +42,8 @@ STEPS=(
   "node .github/scripts/board-check.mjs"
   "bash .github/scripts/board-scope.test.sh"
   "bash .github/scripts/board-scope.sh"
+  "bash .github/scripts/campus-guard.test.sh"
+  'base=${CAMPUS_GUARD_BASE:-${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}}; base=${base:-origin/main}; head=${CAMPUS_GUARD_HEAD:-${GITHUB_SHA:-WORKTREE}}; branch=${CAMPUS_GUARD_BRANCH:-${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}}}; node .github/scripts/campus-guard.mjs "$base" "$head" "$branch"'
   "bash .github/scripts/pin-check.test.sh"
   "bash .github/scripts/pin-check.sh"
   "bash .github/scripts/rust-pin-check.test.sh"
@@ -47,6 +53,7 @@ STEPS=(
   "bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh"
   "bash .claude/hooks/post-tool-use/write/shrink-note.test.sh"
   "bash .claude/hooks/pre-tool-use/write/untracked-backup.test.sh"
+  "bash .claude/hooks/pre-tool-use/write/lane-lock.test.sh"
   "bash .claude/hooks/subagent-start/edit-baseline.test.sh"
   "bash .claude/hooks/subagent-stop/library-facts.test.sh"
   "bash .claude/hooks/pre-tool-use/handback/context7-gate.test.sh"
@@ -64,6 +71,7 @@ STEPS=(
   "node --test .claude/workflows/test/lane-continue.test.mjs"
   "node --test .claude/workflows/test/lane-record.test.mjs"
   "bash .claude/workflows/test/snapshot.test.sh"
+  "bash .claude/bin/lane-lock.test.sh"
   "bash .claude/bin/run-agent.test.sh"
   "bash deploy/compose.test.sh"
   "bash .github/scripts/lint-markdown.test.sh"
@@ -87,7 +95,7 @@ ENV=(
   "MAILPIT_API=http://localhost:8025"
 )
 
-# The scope group of a step: server, web, e2e, board, tooling, rules, md, or always
+# The scope group of a step: server, web, e2e, board, tooling, rules, campus, md, or always
 # for a step that must run on every change (the board branch check). A step
 # with no group always runs, so a new CI step is never skipped by accident.
 step_group() {
@@ -95,6 +103,7 @@ step_group() {
     cargo* | "bash deploy/preview.test.sh") echo server ;;
     *test:e2e*) echo e2e ;;
     pnpm* | "node packages/course-format/"* | "bash .github/scripts/only-check"*) echo web ;;
+    *campus-guard.*) echo campus ;;
     "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
     "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash .github/scripts/lint-markdown.test.sh" | "bash deploy/compose.test.sh") echo tooling ;;
@@ -125,12 +134,17 @@ done
 # the repo this runner lives in, whatever directory it was called from
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || exit 2
 cd "$root" || exit 2
+# Lane lock (LLS-90): one ci-local or one writer per worktree. The lock is
+# this worktree's own git dir (git rev-parse --git-dir), taken by lane-lock.sh.
+# The script path is the repo's own copy. dirname of $0 is wrong after the cd
+# above when this runner was started by a relative path.
+lane_sh="$root/.claude/bin/lane-lock.sh"  # // rule: lane-sh-from-root
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 
 
 # The groups the change touches. Everything when forced, when the scope map is
 # missing or fails, or when it prints no answer.
-all_groups="server web e2e board tooling rules md"
+all_groups="server web e2e board tooling rules campus md"
 on=" $all_groups "
 scope_note="every step"
 if [ -z "$full" ] && [ -f "$(dirname "$0")/ci-scope.sh" ]; then
@@ -155,6 +169,19 @@ if [ "$plan" = yes ]; then
   done
   exit 0
 fi
+
+# Hold the lane lock for the whole run, and release it on every exit: a
+# failed step, a service that is not ready, and Ctrl+C. --list and --plan
+# have already returned. A live holder is named and the run does not start.
+release_lane() {
+  bash "$lane_sh" release --pid $$ --worktree "$root" || true
+}
+trap release_lane EXIT  # // rule: ci-local-releases-lane-lock
+trap 'exit 130' INT TERM  # // rule: ci-local-releases-on-interrupt
+lane_status=0
+bash "$lane_sh" take --kind ci-local --pid $$ --worktree "$root" || lane_status=$?  # // rule: ci-local-takes-lane-lock
+[ "$lane_status" -ne 1 ] || exit 3  # // rule: lane-refusal-exits-3
+[ "$lane_status" -eq 0 ] || exit 2
 
 # The CI env, exported for every step.
 for e in "${ENV[@]}"; do export "${e?}"; done

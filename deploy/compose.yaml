@@ -31,6 +31,8 @@ services:
       # the client is in X-Forwarded-For, so each learner gets their own
       # rate limits; any other caller is keyed by its own address.
       TRUSTED_PROXIES: 172.30.81.10
+      # The pilot invite list: comma separated emails; empty leaves sign in open.
+      INVITE_EMAILS: ${INVITE_EMAILS:-}
       # Sign in links go to Mailpit; read them at http://localhost:8025.
       SMTP_HOST: mail
       SMTP_PORT: "1025"

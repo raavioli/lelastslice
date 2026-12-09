@@ -100,6 +100,14 @@
 # GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR and GIT_INDEX_FILE are unset first, so a script run from a
 # git hook judges the folders it is given, not the repo the hook runs in.
 #
+# A writing run takes the lane lock in the worktree's own git dir for the whole
+# run and releases it on exit (LLS-90). The run is writing when this script
+# would not pass --mode ask. A read only run does not take the lock. While a
+# live holder has the lock, a writing run refuses before the runtime is called
+# and names the holder: kind, pid, start time and worktree. That refusal exits 3.
+# An exit status of 3 from the runtime itself is passed on and can look like
+# that refusal; the message on stderr tells them apart.
+#
 # It refuses, before any runtime is called and before anything is written, with exit 2 and a message
 # on stderr: a wrong argument count, an unknown option or a missing option value, an unknown runtime,
 # yq not installed or not mikefarah yq v4, an agent that is not a plain name (no leading - or _) of
@@ -197,7 +205,13 @@ if [ "$(head -c 3 "$agent_file")" = $'\357\273\277' ]; then
   tail -c +4 "$agent_file" > "$agent_tmp"  # // rule: leading-bom-stripped
   agent_read=$agent_tmp
 fi
-trap 'if [ -n "$agent_tmp" ]; then rm -f "$agent_tmp"; fi' EXIT
+lane_sh="$here/lane-lock.sh"
+lane_held=0
+cleanup_run() {
+  if [ "${lane_held:-0}" = 1 ]; then bash "$lane_sh" release --pid $$ --worktree "$lane_wt" || true; fi
+  if [ -n "${agent_tmp:-}" ]; then rm -f "$agent_tmp"; fi
+}
+trap cleanup_run EXIT
 head -n 1 "$agent_read" | grep -qE '^---[[:space:]]*$' || die "agent file $agent_file has no frontmatter"  # // rule: agent-needs-frontmatter
 # yq ends the frontmatter at the first line after the first that starts with ---, so close is that line,
 # and it must be a plain --- line: the body below it is cut at close, and yq reads the same lines.
@@ -322,6 +336,18 @@ prompt_bytes=$(printf '%s' "$prompt" | LC_ALL=C wc -c | tr -d ' ')  # // rule: p
 case $prompt in
   -*) die "the prompt starts with - and the runtime could read it as an option" ;;  # // rule: prompt-must-not-start-with-dash
 esac
+
+if [ -z "$ask" ]; then  # // rule: writer-takes-lane-lock
+  lane_wt=$wt
+  lane_status=0
+  err=$(bash "$lane_sh" take --kind writer --pid $$ --worktree "$wt" 2>&1) || lane_status=$?
+  if [ "$lane_status" -eq 1 ]; then
+    echo "run-agent: $err" >&2
+    exit 3  # // rule: lane-refusal-exits-3
+  fi
+  [ "$lane_status" -eq 0 ] || die "$err"
+  lane_held=1
+fi
 
 runs="$root/scratch/$key/runs"
 mkdir -p "$runs"

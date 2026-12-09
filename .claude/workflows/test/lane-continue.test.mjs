@@ -183,6 +183,23 @@ describe('every brief carries the rules', () => {
   }
 })
 
+describe('exercise brief', () => {
+  test('deploy/preview.sh is given the lane port, and the server takes the next one', async () => {
+    const r = await run(noBuild, scripted())
+    const ex = r.calls.find((c) => c.label === 'T-1:exercise')
+    assert.ok(ex, 'exercise brief was sent')
+    assert.ok(ex.prompt.includes('deploy/preview.sh --port 5199'), 'preview must be started with --port and the lane port')
+    assert.ok(ex.prompt.includes('the server takes 5199 + 1'), 'the brief must say the server listens on the lane port plus 1')
+    assert.ok(ex.prompt.includes('lane ports must be at least 2 apart'), 'the brief must say lane ports are at least 2 apart')
+  })
+  test('the port arg doc says the port and the next one are both used', () => {
+    assert.match(
+      SRC,
+      /port:\s+the preview port of the exercise step\. The port and the port plus 1 are used, so lane ports must be at least 2 apart\./,
+    )
+  })
+})
+
 describe('CI decision on structured fields', () => {
   const runCi = (responses, extra = {}) =>
     run({ ...noBuild, ...extra }, scripted({ ':ci-': (n) => responses[Math.min(n, responses.length) - 1] }))

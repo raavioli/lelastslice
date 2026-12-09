@@ -1,11 +1,11 @@
 ---
 id: LLS-76
 title: Pilot invite list
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-07T09:39:10Z'
-updated_date: '2026-12-08T09:26:49Z'
+updated_date: '2026-12-08T15:38:51Z'
 labels:
   - server
 dependencies: []
@@ -38,3 +38,9 @@ M1 piece 6c (docs/m1-plan.md). Only invited emails may sign up during the pilot.
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #130 (6bb90f0) on 2026-12-08: INVITE_EMAILS gates magic link request and verify, Google, Apple and passkey sign in; same 202 for unlisted requests; existing sessions kept. Opus and Grok 2 rounds plus final lows; ci-local 35 of 35; browser demo with a list off control. Staging check is LLS-74 #6.
+<!-- SECTION:FINAL_SUMMARY:END -->

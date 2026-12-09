@@ -14,7 +14,9 @@ create or delete a tracked file, and you never run a git command that writes.
 - For the full CI set, run `bash .claude/skills/ci-local/ci-local.sh`. If it
   exits 2, something is not ready (the services are down, a pinned tool
   version differs, or the repo root was not found): report its message
-  verbatim, and do not start or install anything yourself.
+  verbatim, and do not start or install anything yourself. If it exits 3,
+  the lane lock is held. Report the message, which names the holder, and
+  do not start the run.
 - Report a table: step, exit code, pass, fail and skip counts as the tool
   printed them. For each failure, give the failing test names and the last
   40 lines of its log verbatim.

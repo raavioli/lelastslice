@@ -3,11 +3,11 @@ id: LLS-93
 title: >-
   Brief checker: a brief naming a path, flag or test that does not exist is
   refused before the agent starts
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-08T11:40:48Z'
-updated_date: '2026-12-08T11:41:25Z'
+updated_date: '2026-12-08T12:30:38Z'
 labels:
   - tooling
 dependencies: []
@@ -40,3 +40,9 @@ From the 2026-12-08 learning log review (founder approved): the largest family, 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Closed without building, founder ruling 2026-12-08, on a measured replay. A Sonnet draft (hook on Agent and Bash plus .claude/bin/brief-check.sh; archived uncommitted as scratch/platform-session/lls-93-discarded.tgz, 15 files) was replayed against the 14 committed learning log entries whose cluster is "an instruction not verified before it was given": 0 of 14 would have been caught (9 no: omissions, await order, rule conflicts, agent tool lists, flags outside the checked position; 5 not checkable: behaviour claims, UI labels, account entitlement, tool availability). Over 21 past Cursor briefs it gave 11 briefs with findings, about 7 of them false (example paths and placeholders). It also treated cursor-agent as not installed because ~/.local/bin was not on its PATH. Conclusion: this mistake family is omissions and unverified behaviour claims, not wrong names; it stays a review checklist item, not a hook.
+<!-- SECTION:NOTES:END -->

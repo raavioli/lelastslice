@@ -17,6 +17,35 @@
       "items": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug" },
       "uniqueItems": true
     },
+    "code": {
+      "description": "The course code shown on the course card, such as MATH 101: two to six capital letters, one space, three digits.",
+      "type": "string",
+      "pattern": "^[A-Z]{2,6} [0-9]{3}$"
+    },
+    "summary": {
+      "description": "Plain text for the course card: one line of at most 280 characters. It starts and ends with a visible character (no whitespace, control or format character such as a zero width space) and holds no control character (so no line break, tab or NUL), no line or paragraph separator and no lone surrogate.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280,
+      "pattern": "^[^\\s\\p{C}](?:[^\\p{Cc}\\p{Cs}\\p{Zl}\\p{Zp}]*[^\\s\\p{C}])?$"
+    },
+    "kitchenPicture": {
+      "description": "The course card's picture, the course's memory hook: an SVG file in the course folder's figures folder, checked like any still figure, and its alt text for a screen reader.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "A slug followed by .svg, in the course folder's figures folder.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.svg$"
+        },
+        "alt": {
+          "description": "What the picture shows, for a screen reader.",
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+        }
+      },
+      "required": ["file", "alt"],
+      "additionalProperties": false
+    },
     "seasons": {
       "type": "array",
       "items": { "$ref": "#/$defs/season" },
