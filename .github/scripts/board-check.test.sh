@@ -138,6 +138,13 @@ guard_block() {
   guard_result "$failed" "block '$1' is not in $(basename "$2")"
 }
 
+# missing_file <file>: the path is gone, so a skipped delete is caught.
+missing_file() {
+  local failed=0
+  [ ! -e "$1" ] || failed=1
+  guard_result "$failed" "$(basename "$1") is still there"
+}
+
 # absent <id> <dir>: the id is on no ticket in the board copy, so the
 # dependency or parent the case points at really is missing.
 absent() {
@@ -327,14 +334,18 @@ passed="board check passed: 1 tickets"
 
 # The area labels, read from the repo board-check.mjs (not BOARD_CHECK) so a
 # new area gets a case.
+# A file with no AREAS list fails here. Do not exit: the cases below still
+# run, so a stub that exits 0 is still judged by them. This line must not
+# say "unknown shape:". guard-tests reads a FAIL line with that prefix as
+# the unknown shape case, and a stub always hits this line.
 areas=()
 while IFS= read -r a; do
-  areas+=("$a")
+  [ -n "$a" ] && areas+=("$a")
 done < <(sed -n 's/^const AREAS = *//p' "$here/board-check.mjs" |
-  node -e 'JSON.parse(require("fs").readFileSync(0, "utf8").replace(/;\s*$/, "")).forEach((a) => console.log(a))')
+  node -e 'JSON.parse(require("fs").readFileSync(0, "utf8").replace(/;\s*$/, "")).forEach((a) => console.log(a))' 2>/dev/null || true)
 if [ "${#areas[@]}" -eq 0 ]; then
   echo "FAIL  board-check.mjs lists no area"
-  exit 1
+  failures=$((failures + 1))
 fi
 
 cases() {
@@ -411,12 +422,14 @@ cases() {
     expect "a $status epic with no label passes" pass "$passed" "$dir"
   done
 
+  if [ "${#areas[@]}" -gt 0 ]; then
   for area in "${areas[@]}"; do
     dir=$(scratch)
     fixture "$dir"
     pin_list "$f" labels "$area"
     expect "an open feature labelled $area passes" pass "$passed" "$dir"
   done
+  fi
 
   # Pinned, not read from AREAS: the content label is a founder ruling
   # (2026-11-25, LLS-60), so dropping it from board-check.mjs must fail here.
@@ -429,6 +442,17 @@ cases() {
   fixture "$dir" Done
   pin_list "$f" labels founder
   expect "a Done ticket is exempt from the label rules" pass "$passed" "$dir"
+
+  # Input the check cannot parse is a failure, never a pass and never a crash.
+  dir=$(scratch)
+  edit perl -pi -e 's/^statuses:.*$/statuses: [not json]/' "$dir/backlog/config.yml"
+  guard '^statuses: \[not json\]$' "$dir/backlog/config.yml"
+  expect "unknown shape: a statuses line that is not JSON fails" fail "statuses line cannot be parsed" "$dir"
+
+  dir=$(scratch)
+  edit rm -f "$dir/backlog/config.yml"
+  missing_file "$dir/backlog/config.yml"
+  expect "unknown shape: a missing backlog/config.yml fails" fail "cannot be read" "$dir"
 }
 
 # Controls outside the per edit pass: the guards that follow no edit, each

@@ -170,7 +170,8 @@ jobs:
       - run: bash .claude/bin/lane-lock.test.sh
       - run: bash .claude/bin/run-agent.test.sh
       - run: bash deploy/compose.test.sh
-      - run: git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 markdownlint-cli2
+      - run: bash .github/scripts/lint-markdown.test.sh
+      - run: "set -o pipefail; n=$(git ls-files -z --cached --others --exclude-standard '*.md' | tr -cd '\\0' | wc -c | tr -d ' '); [ \"$n\" -gt 0 ] || { echo \"lint-markdown: markdownlint-cli2 was given no files\" >&2; exit 1; }; git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 bash .github/scripts/lint-markdown.sh markdownlint-cli2"
 
   # The video builder (LLS-97): the fast tests only. The rebuild of an episode
   # is a slow test (--runslow) and needs the speech group; CI never runs it.

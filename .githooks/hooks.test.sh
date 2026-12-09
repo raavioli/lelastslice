@@ -170,6 +170,48 @@ if [ -z "$(git -C "$R" config --get core.hooksPath)" ] \
   && cmp -s "$HOOKS/reference-transaction" "$common/hooks/reference-transaction"; then
   echo "ok    arm.sh copies the hooks into the default hooks folder"
 else echo "FAIL  arm.sh did not copy the hooks into $common/hooks with core.hooksPath unset"; fails=$((fails + 1)); fi
+header=$(awk 'NR>1 && $0 !~ /^#/ { exit } { print }' "$HOOKS/arm.sh")
+if printf '%s\n' "$header" | grep -qF 'lint-markdown.sh'; then
+  echo "ok    the arm.sh header names lint-markdown.sh"
+else
+  echo "FAIL  the arm.sh header does not name lint-markdown.sh"
+  fails=$((fails + 1))
+fi
+OUTREPO="$T/arm-out"
+git init -q -b main "$OUTREPO"
+rc=0
+out=$(bash "$HOOKS/arm.sh" "$OUTREPO" 2>&1) || rc=$?
+if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -F 'armed:' | grep -qF 'lint-markdown.sh'; then
+  echo "ok    the armed line names lint-markdown.sh"
+else
+  echo "FAIL  the armed line does not name lint-markdown.sh (exit $rc)"
+  printf '%s\n' "$out" | sed 's/^/      /'
+  fails=$((fails + 1))
+fi
+NW="$T/arm-missing-wrapper"
+mkdir -p "$NW/.githooks" "$NW/repo"
+cp "$HOOKS/arm.sh" "$HOOKS/pre-commit" "$HOOKS/pre-merge-commit" "$HOOKS/pre-push" "$HOOKS/reference-transaction" "$NW/.githooks/"
+git init -q -b main "$NW/repo"
+rc=0
+out=$(bash "$NW/.githooks/arm.sh" "$NW/repo" 2>&1) || rc=$?
+if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -qF 'the markdown lint wrapper is missing'; then
+  echo "ok    arm.sh fails when lint-markdown.sh is missing and names it"
+else
+  echo "FAIL  arm.sh did not fail when lint-markdown.sh is missing (exit $rc)"
+  printf '%s\n' "$out" | sed 's/^/      /'
+  fails=$((fails + 1))
+fi
+mkdir -p "$NW/.github/scripts"
+cp "$HOOKS/../.github/scripts/lint-markdown.sh" "$NW/.github/scripts/lint-markdown.sh"
+rc=0
+out=$(bash "$NW/.githooks/arm.sh" "$NW/repo" 2>&1) || rc=$?
+if [ "$rc" -eq 0 ]; then
+  echo "ok    control: arm.sh arms when lint-markdown.sh is present"
+else
+  echo "FAIL  control: arm.sh did not arm when lint-markdown.sh is present (exit $rc)"
+  printf '%s\n' "$out" | sed 's/^/      /'
+  fails=$((fails + 1))
+fi
 W="$T/armed-from-worktree"
 git -C "$N" worktree add -q -b side "$W" && bash "$HOOKS/arm.sh" "$W" >/dev/null && git -C "$N" worktree remove "$W"
 before=$(git -C "$N" rev-parse main)

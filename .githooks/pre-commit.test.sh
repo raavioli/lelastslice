@@ -81,9 +81,6 @@ case_ refused 'an unstaged folder config is not part of the commit' "mkdir -p na
 printf '# Doc\n\n%s\n\n%s\n' "$long" "$mid" > "$R/doc.md"; git -C "$R" add doc.md && git -C "$R" -c core.hooksPath=/dev/null commit -qm 'a sixty character line'; pin
 case_ allowed 'tightening a rule while editing a doc compares both sides under the new rule' "printf '{ \"MD013\": { \"line_length\": 40 } }\n' > .markdownlint.jsonc; printf '# Doc\n\n%s\n\n%s\n\nShort.\n' '$long' '$mid' > doc.md; git add .markdownlint.jsonc doc.md" 'git commit -qm x'
 
-# fail closed: a config markdownlint-cli2 cannot read
-case_ refused 'an invalid staged .markdownlint.jsonc is refused (fail closed)' "printf '{ not json' > .markdownlint.jsonc; printf '# D\n\nShorter.\n' > docs/d.md; git add .markdownlint.jsonc docs/d.md" 'git commit -qm x'
-
 # fail closed: markdownlint-cli2 absent. A PATH holding git, bash and the basic tools only.
 NB="$T/nobin"; mkdir -p "$NB"
 for tool in git bash sh env cat grep sed awk sort head tail tr wc cut dirname mktemp rm mkdir mv cp ls; do
@@ -186,6 +183,155 @@ done
 case_ allowed 'git commit --no-verify commits a lint error with no hook run' "printf '# Doc\n\n$long\n\n$long\n' > doc.md; git add doc.md" 'git commit --no-verify -qm x'
 if grep -qF -- '--no-verify' "$HOOKS/pre-commit" && grep -qF -- '--no-verify' "$DOC1"; then echo "ok    the header and doc-1 name --no-verify"
 else echo "FAIL  the pre-commit header or doc-1 does not name --no-verify"; fails=$((fails + 1)); fi
+
+# A linter that reports Linting: 0 files must not count as clean (LLS-91).
+SBIN="$T/zerobin"
+mkdir -p "$SBIN"
+cat > "$SBIN/markdownlint-cli2" << 'EOF'
+#!/bin/sh
+echo "markdownlint-cli2 v0.24.0 (markdownlint v0.42.0)"
+echo "Linting: 0 files"
+echo "Summary: 0 issues in 0 files"
+exit 0
+EOF
+chmod +x "$SBIN/markdownlint-cli2"
+Z="$T/zero-files"
+new_repo "$Z"
+printf '# D\n\nShort.\n' > "$Z/docs.md"
+git -C "$Z" add docs.md
+before=$(git -C "$Z" rev-parse -q --verify HEAD || echo none)
+out=$(cd "$Z" && PATH="$SBIN:$PATH" git commit -qm x 2>&1) || true
+after=$(git -C "$Z" rev-parse -q --verify HEAD || echo none)
+if [ "$before" = "$after" ] \
+  && printf '%s\n' "$out" | grep -qF 'linted 0 files from a non empty list' \
+  && ! printf '%s\n' "$out" | grep -qF 'a bad .markdownlint config or a crash'; then
+  echo "ok    refused  a non empty list that lints 0 files, with the wrapper reason"
+else
+  echo "FAIL  wanted the wrapper reason, not a bad config or a crash"
+  printf '%s\n' "$out" | sed 's/^/      /' | head -12
+  fails=$((fails + 1))
+fi
+
+# The hook lints with the armed copy beside this hook, in the git common
+# dir hooks folder, which arm.sh copies there from .github/scripts.
+if grep -qF 'armed copy beside this hook' "$HOOKS/pre-commit" \
+  && grep -qF 'git common dir hooks folder' "$HOOKS/pre-commit" \
+  && ! grep -qF '(.github/scripts/lint-markdown.sh' "$HOOKS/pre-commit"; then
+  echo "ok    the header says the armed copy beside this hook, in the git common dir hooks folder, is what runs"
+else
+  echo "FAIL  the header does not say the armed copy beside this hook in the git common dir hooks folder is what runs"
+  fails=$((fails + 1))
+fi
+A2="$T/armed-wrapper"
+new_repo "$A2"
+mkdir -p "$A2/.github/scripts"
+printf '#!/bin/bash\necho "lint-markdown: repo copy" >&2\nexit 1\n' > "$A2/.github/scripts/lint-markdown.sh"
+chmod +x "$A2/.github/scripts/lint-markdown.sh"
+printf '# New\n\nClean.\n' > "$A2/a.md"
+git -C "$A2" add a.md
+expect allowed 'a clean commit uses the armed wrapper, not a refusing repo copy' "$A2" 'git commit -qm x'
+common=$(git -C "$A2" rev-parse --path-format=absolute --git-common-dir)
+printf '#!/bin/bash\necho "lint-markdown: armed copy refuses" >&2\nexit 1\n' > "$common/hooks/lint-markdown.sh"
+chmod +x "$common/hooks/lint-markdown.sh"
+printf '# New\n\nAlso clean.\n' > "$A2/b.md"
+git -C "$A2" add b.md
+before=$(git -C "$A2" rev-parse -q --verify HEAD || echo none)
+out=$(cd "$A2" && git commit -qm y 2>&1) || true
+after=$(git -C "$A2" rev-parse -q --verify HEAD || echo none)
+if [ "$before" = "$after" ] && printf '%s\n' "$out" | grep -qF 'armed copy refuses'; then
+  echo "ok    a commit runs the armed wrapper"
+else
+  echo "FAIL  the armed wrapper was not the one that ran"
+  printf '%s\n' "$out" | sed 's/^/      /' | head -8
+  fails=$((fails + 1))
+fi
+MISS="$T/no-armed"
+new_repo "$MISS"
+common=$(git -C "$MISS" rev-parse --path-format=absolute --git-common-dir)
+rm -f "$common/hooks/lint-markdown.sh"
+printf '# New\n\nClean.\n' > "$MISS/c.md"
+git -C "$MISS" add c.md
+before=$(git -C "$MISS" rev-parse -q --verify HEAD || echo none)
+out=$(cd "$MISS" && git commit -qm x 2>&1) || true
+after=$(git -C "$MISS" rev-parse -q --verify HEAD || echo none)
+if [ "$before" = "$after" ] && printf '%s\n' "$out" | grep -qF 'armed markdown lint wrapper'; then
+  echo "ok    a missing armed wrapper is refused"
+else
+  echo "FAIL  a missing armed wrapper was not refused"
+  printf '%s\n' "$out" | sed 's/^/      /' | head -8
+  fails=$((fails + 1))
+fi
+
+# An MD line and no Linting line is the wrapper's refusal, not a counted
+# lint result. The file keeps one long line, so a counted result would be
+# 1 -> 1 and the commit would be allowed.
+SBIN2="$T/nolintline"
+mkdir -p "$SBIN2"
+cat > "$SBIN2/markdownlint-cli2" << 'EOF'
+#!/bin/sh
+echo "doc.md:3:81 error MD013/line-length Line length [Expected: 80; Actual: 90]"
+exit 1
+EOF
+chmod +x "$SBIN2/markdownlint-cli2"
+reset
+before=$(git -C "$R" rev-parse HEAD)
+out=$(cd "$R" && PATH="$SBIN2:$PATH" bash -c "printf '# Doc\n\n%s\n\nShort line, edited.\n' '$long' > doc.md && git add doc.md && git commit -qm x" 2>&1) || true
+after=$(git -C "$R" rev-parse HEAD)
+if [ "$before" = "$after" ] \
+  && printf '%s\n' "$out" | grep -qF 'produced no Linting line' \
+  && ! printf '%s\n' "$out" | grep -qF 'a bad .markdownlint config or a crash' \
+  && ! printf '%s\n' "$out" | grep -qF 'adds Markdown lint errors'; then
+  echo "ok    refused  an MD line and no Linting line is the wrapper refusal"
+else
+  echo "FAIL  an MD line and no Linting line was not the wrapper refusal"
+  printf '%s\n' "$out" | sed 's/^/      /' | head -12
+  echo "      HEAD ${before} -> ${after}"
+  fails=$((fails + 1))
+fi
+reset
+cat > "$SBIN2/markdownlint-cli2" << 'EOF'
+#!/bin/sh
+echo "Linting: 1 file"
+echo "doc.md:3:81 error MD013/line-length Line length [Expected: 80; Actual: 90]"
+exit 1
+EOF
+expect allowed 'control: an MD line with a Linting line keeps the error count' "$R" \
+  "printf '# Doc\n\n%s\n\nShort line, edited.\n' '$long' > doc.md && git add doc.md && PATH=\"$SBIN2:\$PATH\" git commit -qm x"
+reset
+
+# An unparseable .markdownlint.jsonc makes markdownlint-cli2 v0.24.0 exit 2
+# with "Unable to parse" and no Linting line (measured). That parse error
+# must reach the committer, not be replaced by the wrapper refusal.
+before=$(git -C "$R" rev-parse HEAD)
+out=$(cd "$R" && bash -c "printf '{ not json\n' > .markdownlint.jsonc && printf '# D\n\nShorter.\n' > docs/d.md && git add .markdownlint.jsonc docs/d.md && git commit -qm x" 2>&1) || true
+after=$(git -C "$R" rev-parse HEAD)
+if [ "$before" = "$after" ] \
+  && printf '%s\n' "$out" | grep -qF 'Unable to parse' \
+  && printf '%s\n' "$out" | grep -qF '.markdownlint.jsonc' \
+  && printf '%s\n' "$out" | grep -qF 'exited 2' \
+  && ! printf '%s\n' "$out" | grep -qF 'produced no Linting line'; then
+  echo "ok    refused  an unparseable .markdownlint.jsonc shows the parse error"
+else
+  echo "FAIL  an unparseable .markdownlint.jsonc hid the parse error"
+  printf '%s\n' "$out" | sed 's/^/      /' | head -16
+  echo "      HEAD ${before} -> ${after}"
+  fails=$((fails + 1))
+fi
+reset
+before=$(git -C "$R" rev-parse HEAD)
+out=$(cd "$R" && bash -c "printf '# D\n\nShorter.\n' > docs/d.md && git add docs/d.md && git commit -qm x" 2>&1) || true
+after=$(git -C "$R" rev-parse HEAD)
+if [ "$before" != "$after" ] \
+  && ! printf '%s\n' "$out" | grep -qF 'Unable to parse' \
+  && ! printf '%s\n' "$out" | grep -qF 'exited 2'; then
+  echo "ok    control: a parseable config lets a clean edit commit"
+else
+  echo "FAIL  control: a parseable config did not let a clean edit commit"
+  printf '%s\n' "$out" | sed 's/^/      /' | head -12
+  echo "      HEAD ${before} -> ${after}"
+  fails=$((fails + 1))
+fi
+reset
 
 [ "$fails" -eq 0 ] && echo "all passed" || echo "$fails failed"
 exit "$fails"
