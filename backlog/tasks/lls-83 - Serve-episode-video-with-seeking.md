@@ -1,11 +1,11 @@
 ---
 id: LLS-83
 title: Serve episode video with seeking
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-07T12:07:32Z'
-updated_date: '2026-12-09T09:40:19Z'
+updated_date: '2026-12-09T17:18:27Z'
 labels:
   - server
 dependencies:
@@ -23,8 +23,8 @@ decision-37: the browser must be able to seek in an episode video.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The server serves an episode's video with HTTP range requests (206 Partial Content) and its captions, with server tests
-- [ ] #2 A missing video returns 404, with a test
+- [x] #1 The server serves an episode's video with HTTP range requests (206 Partial Content) and its captions, with server tests
+- [x] #2 A missing video returns 404, with a test
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +38,9 @@ decision-37: the browser must be able to seek in an episode video.
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #135 (88d0ee9) on 2026-12-09: public routes /api/courses/{course}/episodes/{episode}/video (MP4 from MEDIA_DIR, tower-http ServeFile with Range, 206, 416), /video/captions (text/vtt) and /video/poster; nosniff everywhere; one 404 {"error":"video"} for every refusal; per request path checks (charset, exact names, no links, regular readable file, real path containment) off the async worker. Known limit: ServeFile reopens by path; deploy rule MEDIA_DIR and courses read only to the server user. Preview and compose MEDIA_DIR: LLS-99 (draft). Opus 2 rounds plus 2 narrow passes; DeepSeek cross pass; ci-local 37 of 37; demo on the 39.8 MB Matrices MP4.
+<!-- SECTION:FINAL_SUMMARY:END -->
