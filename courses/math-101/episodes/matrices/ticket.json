@@ -1,0 +1,291 @@
+{
+  "facts": [
+    {
+      "id": "function-in-and-out",
+      "statement": "A function takes an input and gives back exactly one output for it. Written f(x) and read \"f of x\": x is the input and f(x) is the output the function gives for that input. The inputs a function accepts make up its domain, and the outputs it gives make up its range.",
+      "sources": [
+        "openstax-colalg-3-1"
+      ]
+    },
+    {
+      "id": "function-composition",
+      "statement": "Two functions can be chained so that the output of one becomes the input of the other: f(g(x)), also written (f o g)(x), applies g first and then f. It works only for inputs whose output from g is an input f accepts. Order matters: in general f(g(x)) and g(f(x)) are different functions. With f(x) = x^2 and g(x) = x + 2, f(g(x)) = x^2 + 4x + 4 while g(f(x)) = x^2 + 2.",
+      "sources": [
+        "openstax-colalg-3-4"
+      ]
+    },
+    {
+      "id": "matrix-is-a-grid",
+      "statement": "A matrix is a rectangular grid of numbers, usually named with a capital letter. A matrix with m rows and n columns is called m by n, written m x n, and its shape always names the rows first. The entry in row i and column j is written A_(i,j). A matrix with one column (m x 1) is a column matrix, one with one row (1 x n) a row matrix, and a vector can be thought of as a matrix with a single column.",
+      "sources": [
+        "dl-ch2",
+        "openstax-colalg-7-5",
+        "strang-ila5-1-3"
+      ]
+    },
+    {
+      "id": "dot-product-is-one-number",
+      "statement": "The dot product of two vectors x and y with the same number of entries multiplies the entries that sit in the same position and adds the products. However many entries the two vectors have, the answer is a single number, a scalar: written as a matrix product it is x^T y, a 1 x n row times an n x 1 column, which gives a 1 x 1 result.",
+      "sources": [
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "matrix-times-vector-by-rows",
+      "statement": "An m x n matrix A times a vector x with n entries gives a vector Ax with m entries. Entry i of Ax is the dot product of row i of A with x: A_(i,1) x_1 + A_(i,2) x_2 + ... + A_(i,n) x_n. Each row of the matrix makes one number of the output.",
+      "sources": [
+        "strang-ila5-1-3",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "shape-rule-matrix-vector",
+      "statement": "Matrix times vector is defined only when the vector has as many entries as the matrix has columns: an m x n matrix takes a list of n numbers and gives back a list of m numbers. The number of columns sets the input length and the number of rows sets the output length. A list of any other length does not fit, because each row's dot product needs two lists of the same length.",
+      "sources": [
+        "dl-ch2",
+        "strang-ila5-1-3",
+        "openstax-colalg-7-5"
+      ]
+    },
+    {
+      "id": "matrix-times-vector-by-columns",
+      "statement": "The same product can be read by columns: Ax is a linear combination of the columns of A, with the entries of x as the numbers, x_1 times column 1 plus x_2 times column 2 and so on. Reading by rows and reading by columns give the same answer. Strang's advice: with numbers, multiply by rows; with letters, columns are the good way.",
+      "sources": [
+        "strang-ila5-1-3"
+      ]
+    },
+    {
+      "id": "matrix-acts-as-a-function",
+      "statement": "A matrix can be read as a function: it acts on an input vector x and returns the output vector b = Ax. The matrix stays fixed while the input changes, and each input gets exactly one output. Written out row by row, Ax = b is m equations, one per row: A_(i,1) x_1 + ... + A_(i,n) x_n = b_i.",
+      "sources": [
+        "strang-ila5-1-3",
+        "dl-ch2",
+        "openstax-colalg-3-1"
+      ]
+    },
+    {
+      "id": "sum-in-sum-out",
+      "statement": "Matrix multiplication distributes over addition: A(x + y) = Ax + Ay. So the output for the sum of two inputs is the sum of their two outputs.",
+      "sources": [
+        "dl-ch2",
+        "openstax-colalg-7-5"
+      ]
+    },
+    {
+      "id": "identity-matrix",
+      "statement": "The identity matrix I_n is the n x n matrix with 1 on the main diagonal, from top left to bottom right, and 0 everywhere else. It changes no vector: I_n x = x for every x with n entries.",
+      "sources": [
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "matrix-product",
+      "statement": "The product of an m x n matrix A and an n x p matrix B is an m x p matrix C = AB. It is defined only when A has as many columns as B has rows; if these inner sizes differ, the product is not defined. Entry (i, j) of C is the dot product of row i of A with column j of B: C_(i,j) is the sum over k of A_(i,k) B_(k,j). Matrix times vector is the case where B has a single column, p = 1.",
+      "sources": [
+        "dl-ch2",
+        "openstax-colalg-7-5"
+      ]
+    },
+    {
+      "id": "product-chains-matrices",
+      "statement": "Multiplying two matrices chains what they do: (AB)x = A(Bx), because matrix multiplication is associative, (AB)C = A(BC). So the single matrix AB does what B does and then what A does; as with f(g(x)), the one written next to x acts first. The chain needs the shapes to meet: the output length of B, its number of rows, must equal the input length of A, its number of columns.",
+      "sources": [
+        "dl-ch2",
+        "openstax-colalg-7-5",
+        "openstax-colalg-3-4"
+      ]
+    },
+    {
+      "id": "order-matters",
+      "statement": "Matrix multiplication is not commutative: AB and BA are in general different, and one of them may not be defined at all. Even when both exist they can differ in shape: a 2 x 3 matrix A and a 3 x 2 matrix B give a 2 x 2 AB and a 3 x 3 BA.",
+      "sources": [
+        "dl-ch2",
+        "openstax-colalg-7-5"
+      ]
+    },
+    {
+      "id": "element-wise-is-different",
+      "statement": "The matrix product is not the product of matching entries. Multiplying the matching entries of two matrices of the same shape is a different operation, called the element wise or Hadamard product. In Python with NumPy arrays, * multiplies element by element and @ is the matrix product; the @ operator was added in Python 3.5 by PEP 465.",
+      "sources": [
+        "dl-ch2",
+        "pep-465"
+      ]
+    },
+    {
+      "id": "transpose",
+      "statement": "The transpose A^T of a matrix A flips it across its main diagonal, (A^T)_(i,j) = A_(j,i): rows become columns, and an m x n matrix becomes n x m. The transpose of a column vector is a row vector. The transpose of a product reverses the order: (AB)^T = B^T A^T.",
+      "sources": [
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "row-or-column-convention",
+      "statement": "Books and code write the same product two ways. With the input as a column, the matrix stands on the left: h = Wx, with W of shape [n1 x n0] for n0 inputs and n1 outputs. With the input as a row, the matrix stands on the right: q = x W^Q, with W^Q of shape [d x dk] for d inputs and dk outputs. The two forms are transposes of each other, (Wx)^T = x^T W^T, and give the same numbers, so the matrix one form stores is the transpose of the matrix the other form uses.",
+      "sources": [
+        "slp3-ch6",
+        "slp3-ch7",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "dense-layer",
+      "statement": "A fully connected (dense) layer of a neural network does three steps: multiply its input vector by a weight matrix, add a bias vector, and apply an activation function to each entry, h = sigma(Wx + b). For n0 inputs and n1 outputs W has shape n1 x n0, one row per output unit, so each output is the dot product of that unit's weights with the input, plus its bias.",
+      "sources": [
+        "slp3-ch6"
+      ]
+    },
+    {
+      "id": "pytorch-linear-shapes",
+      "statement": "PyTorch's nn.Linear(in_features, out_features) computes y = x A^T + b with the input as a row: it stores its weight matrix A with shape (out_features, in_features), one row per output, and its bias with out_features entries. It accepts any input whose last dimension is in_features, with any number of leading dimensions. Its own example turns 128 inputs of 20 numbers into 128 outputs of 30. Checked in December 2026 in the PyTorch 2.15 documentation.",
+      "sources": [
+        "pytorch-linear"
+      ]
+    },
+    {
+      "id": "batch-as-a-matrix",
+      "statement": "Many inputs can go through the same matrix at once. Stack m inputs of d numbers each as the rows of an m x d matrix X, and one matrix product gives all m outputs as the rows of the result: with W of shape [dh x d], X W^T has shape [m x dh]. In attention, X of shape [N x d] times W^Q of shape [d x dk] gives Q of shape [N x dk], one query per token.",
+      "sources": [
+        "slp3-ch6",
+        "slp3-ch7",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "shape-errors-in-code",
+      "statement": "Numerical libraries refuse a product whose shapes do not fit. NumPy's matmul, which gives the @ operator its meaning for arrays, raises a ValueError when the last dimension of the first argument is not the same size as the second to last dimension of the second. NumPy reads a one dimensional array on the right of @ as a column and on the left as a row. Run on 8 December 2026 with NumPy 2.5.5, a 2 x 3 matrix @ a list of 2 numbers stopped with a ValueError reporting a mismatch in its core dimension, size 2 different from 3.",
+      "sources": [
+        "numpy-matmul"
+      ]
+    },
+    {
+      "id": "embedding-lookup",
+      "statement": "An embedding matrix E stores one row of d numbers for each of the |V| tokens in a vocabulary, so it has shape [|V| x d]. Looking up a token's embedding selects its row. The same step written as a matrix product: a one hot vector, all zeros except a 1 at the token's index, taken as a row of length |V| and multiplied by E, gives exactly that row. PyTorch's nn.Embedding is such a lookup table, with a weight of shape (num_embeddings, embedding_dim).",
+      "sources": [
+        "slp3-ch7",
+        "pytorch-embedding"
+      ]
+    },
+    {
+      "id": "attention-projections",
+      "statement": "Attention begins with three matrix products for each head: each token's vector x, a row of d numbers, is multiplied by W^Q, W^K and W^V to give its query, key and value, q = x W^Q, k = x W^K, v = x W^V. W^Q and W^K have shape [d x dk] and W^V [d x dv]. In the 2017 Transformer d_model = 512 with 8 heads and d_k = d_v = 64, so each W^Q turns 512 numbers into 64; an output matrix W^O of shape [h d_v x d_model] turns the joined head outputs back into 512 numbers.",
+      "sources": [
+        "vaswani-2017",
+        "slp3-ch7"
+      ]
+    },
+    {
+      "id": "feedforward-two-matrices",
+      "statement": "The 2017 Transformer's position wise feedforward network is two matrix products with a function between them: FFN(x) = max(0, x W_1 + b_1) W_2 + b_2, from d_model = 512 numbers up to d_ff = 2048 and back to 512. The same matrices are used at every position, and each layer has its own.",
+      "sources": [
+        "vaswani-2017"
+      ]
+    },
+    {
+      "id": "unembedding",
+      "statement": "To turn a model's final vector of d numbers back into one score for each of the |V| tokens in the vocabulary, a matrix of shape [d x |V|] maps d numbers to |V|. The 2017 Transformer shares one weight matrix between its embedding layers and this last step, and SLP3 calls E^T, the transpose of the embedding matrix, the unembedding layer. Not every model shares it: the configuration of Qwen3 8B sets tie_word_embeddings to false.",
+      "sources": [
+        "vaswani-2017",
+        "slp3-ch7",
+        "qwen3-8b-config"
+      ]
+    },
+    {
+      "id": "current-model-shapes",
+      "statement": "Current open models run the same products at larger sizes. Qwen3 8B, per its configuration (hidden size 4096, 32 query heads and 8 key and value heads of 128 entries each, feedforward size 12288, vocabulary 151936) and the Hugging Face Transformers code, has in each layer q_proj = nn.Linear(4096, 4096), k_proj and v_proj = nn.Linear(4096, 1024), gate_proj and up_proj = nn.Linear(4096, 12288), down_proj = nn.Linear(12288, 4096), plus embed_tokens = nn.Embedding(151936, 4096) and lm_head = nn.Linear(4096, 151936). SLP3's table of open models runs from model dimension 1024 (Qwen3 0.6B) to 16384 (Llama 3.1 405B). Checked on 8 December 2026; sizes change with each release, the shape rule does not.",
+      "sources": [
+        "qwen3-8b-config",
+        "qwen3-code",
+        "slp3-ch7"
+      ]
+    },
+    {
+      "id": "counting-entries",
+      "statement": "An m x n matrix holds m times n numbers, and multiplying it by a vector takes m times n multiplications, n for each of its m dot products. The number of entries in a layer's weight matrix is its count of learned weights, not counting the bias. Computed in Python: the 2017 Transformer's W_1 holds 512 x 2048 = 1,048,576 numbers, and each W^Q 512 x 64 = 32,768; Qwen3 8B's embedding matrix holds 151,936 x 4,096 = 622,329,856.",
+      "sources": [
+        "openstax-colalg-7-5",
+        "dl-ch2",
+        "vaswani-2017",
+        "qwen3-8b-config"
+      ]
+    },
+    {
+      "id": "worked-matrix-vector",
+      "statement": "Worked, computed in Python: the 2 x 3 matrix with rows (1, 0, 2) and (0, 1, 1) turns (2, 3, 1) into (4, 4). By rows: (1, 0, 2) . (2, 3, 1) = 2 + 0 + 2 = 4 and (0, 1, 1) . (2, 3, 1) = 0 + 3 + 1 = 4. By columns: 2 (1, 0) + 3 (0, 1) + 1 (2, 1) = (2, 0) + (0, 3) + (2, 1) = (4, 4). Three numbers in, two out. Strang's own example: the 3 x 2 matrix with rows (1, 2), (3, 4), (5, 6) turns (7, 8) into (23, 53, 83), two numbers in, three out.",
+      "sources": [
+        "strang-ila5-1-3",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "worked-shape-mismatch",
+      "statement": "Worked, computed in Python: the 2 x 3 matrix with rows (1, 0, 2) and (0, 1, 1) cannot take the list (2, 3), because each row has 3 entries and a dot product needs two lists of the same length. It takes only lists of 3 numbers.",
+      "sources": [
+        "dl-ch2",
+        "strang-ila5-1-3"
+      ]
+    },
+    {
+      "id": "worked-chain",
+      "statement": "Worked chain, computed in Python: with A the 2 x 3 matrix with rows (1, 0, 2) and (0, 1, 1), and B the 1 x 2 matrix (1, 1) that adds its two inputs, BA is the 1 x 3 matrix (1, 1, 3). Applying A to (2, 3, 1) gives (4, 4), and B then gives 8; BA applied to (2, 3, 1) in one step gives 2 + 3 + 3 = 8, the same. The other order, AB, is not defined: A has 3 columns but B has 1 row.",
+      "sources": [
+        "dl-ch2",
+        "openstax-colalg-7-5"
+      ]
+    },
+    {
+      "id": "worked-order",
+      "statement": "Worked order, computed in Python: D, with rows (2, 0) and (0, 1), doubles the first entry; P, with rows (0, 1) and (1, 0), swaps the two entries. On (3, 4), swapping then doubling, D(P(3, 4)) = D(4, 3) = (8, 3), while doubling then swapping, P(D(3, 4)) = P(6, 4) = (4, 6). So DP, with rows (0, 2) and (1, 0), differs from PD, with rows (0, 1) and (2, 0).",
+      "sources": [
+        "dl-ch2",
+        "openstax-colalg-7-5"
+      ]
+    },
+    {
+      "id": "worked-row-form-and-bias",
+      "statement": "Worked, computed in Python: the transpose of the matrix with rows (1, 0, 2) and (0, 1, 1) is the 3 x 2 matrix with rows (1, 0), (0, 1), (2, 1). Written as a row, (2, 3, 1) times that transpose gives the row (4, 4), the same numbers as the column form. Adding the bias (1, -1) gives (5, 3), the step a dense layer takes before its activation.",
+      "sources": [
+        "dl-ch2",
+        "slp3-ch6"
+      ]
+    },
+    {
+      "id": "worked-one-hot",
+      "statement": "Worked lookup, computed in Python: a 4 x 4 embedding matrix with rows (3, 4, 1, 0), (6, 8, 2, 0), (3, 4, 0, 4) and (10, 6, 0, 12), one row per item. The one hot row (1, 0, 0, 0) times it gives (3, 4, 1, 0), the first row; (0, 0, 1, 0) gives (3, 4, 0, 4), the third. Every entry of the one hot vector but one is 0, so every row but one is multiplied by 0.",
+      "sources": [
+        "slp3-ch7"
+      ]
+    },
+    {
+      "id": "worked-element-wise-against-product",
+      "statement": "Worked, computed in Python: for the matrices with rows (1, 2), (3, 4) and (5, 6), (7, 8), multiplying matching entries gives rows (5, 12), (21, 32), while the matrix product gives rows (19, 22), (43, 50): for example 1 x 5 + 2 x 7 = 19, the dot product of row 1 with column 1.",
+      "sources": [
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "worked-flavour-chart",
+      "statement": "Worked flavour chart, computed in Python, with one row per flavour (sweet, salty, fresh) and one column per topping (tomato, mozzarella, basil, mushroom): the 3 x 4 matrix F with rows (2, 1, 0, 0), (0, 1, 0, 1) and (1, 0, 3, 0). Each cell says how much of that flavour one scoop of that topping adds. F turns (3, 4, 1, 0) into (10, 4, 6): sweet (2, 1, 0, 0) . (3, 4, 1, 0) = 6 + 4 + 0 + 0 = 10, salty (0, 1, 0, 1) . (3, 4, 1, 0) = 0 + 4 + 0 + 0 = 4, fresh (1, 0, 3, 0) . (3, 4, 1, 0) = 3 + 0 + 3 + 0 = 6. It turns (3, 4, 0, 4) into (10, 8, 3): 6 + 4 = 10, 4 + 4 = 8, 3 + 0 = 3. It turns (6, 8, 2, 0) into (20, 8, 12), twice (10, 4, 6), and (10, 6, 0, 12) into (26, 18, 10): 20 + 6 = 26, 6 + 12 = 18, 10 + 0 = 10. Four numbers in, three out. The mushroom column holds a 1 in the salty row only, so the funghi's 4 scoops of mushroom add 4 salty; the funghi has no basil, so basil contributes 0 and fresh is 1 x 3 + 0 x 4 + 3 x 0 + 0 x 4 = 3.",
+      "sources": [
+        "strang-ila5-1-3",
+        "dl-ch2"
+      ]
+    },
+    {
+      "id": "worked-flavour-chart-shapes",
+      "statement": "Worked shapes, computed in Python: the 3 x 4 flavour chart F takes lists of 4 numbers and gives lists of 3, one per row. The same chart ruled 3 x 3, without the mushroom column, has rows (2, 1, 0), (0, 1, 0) and (1, 0, 3) and takes only lists of 3 numbers, so it cannot take any of the four cards (3, 4, 1, 0), (3, 4, 0, 4), (6, 8, 2, 0) and (10, 6, 0, 12): each has 4 entries, and the margherita's mushroom entry, 0, is still an entry. Cutting the last entry off to make a card fit changes the answer when that entry is not 0: (3, 4, 0) gives (10, 4, 3) under the 3 x 3 chart, not the (10, 8, 3) that F gives for (3, 4, 0, 4); (3, 4, 1) gives (10, 4, 6), the same as F gives for (3, 4, 1, 0), only because the cut entry was 0.",
+      "sources": [
+        "dl-ch2",
+        "strang-ila5-1-3",
+        "openstax-colalg-7-5"
+      ]
+    },
+    {
+      "id": "worked-menu-chain",
+      "statement": "Worked chain of two charts, computed in Python: M, the 1 x 3 matrix (1, 1, 1), adds three flavour scores into one number. Applied after the 3 x 4 flavour chart F, M turns (10, 4, 6) into 20, so M(F(3, 4, 1, 0)) = 20; likewise (10, 8, 3) gives 21, (20, 8, 12) gives 40 and (26, 18, 10) gives 54. The joined chart MF is the 1 x 4 matrix (3, 2, 3, 1), each entry the sum of a column of F, and it gives the same numbers in one step: (3, 2, 3, 1) . (3, 4, 1, 0) = 9 + 8 + 3 + 0 = 20 and (3, 2, 3, 1) . (3, 4, 0, 4) = 9 + 8 + 0 + 4 = 21. F, 3 x 4, then M, 1 x 3, joins into 1 x 4: the 3 numbers F gives are the 3 numbers M takes. For these two charts the other order does not fit: M takes lists of 3 numbers, so it cannot act first on a card of 4, and the product FM is not defined, because F has 4 columns and M has 1 row: whatever M is given, it gives back 1 number, and F takes lists of 4.",
+      "sources": [
+        "dl-ch2",
+        "openstax-colalg-7-5"
+      ]
+    }
+  ]
+}

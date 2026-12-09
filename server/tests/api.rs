@@ -142,7 +142,10 @@ async fn real_catalogue_is_served_exactly() {
                 {"slug": "season-1", "title": "Lists and charts", "episodes": [
                     {"slug": "vectors",
                      "title": "Love the Margherita? Try the Loaded",
-                     "lesson": "Vectors: lists of numbers, and similarity as direction"}
+                     "lesson": "Vectors: lists of numbers, and similarity as direction"},
+                    {"slug": "matrices",
+                     "title": "The Chart With No Mushroom Column",
+                     "lesson": "Matrices: one list into another, and the shapes must fit"}
                 ]}
             ]
         }]

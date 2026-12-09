@@ -1,0 +1,509 @@
+{
+  "summary": "A matrix is a chart that turns one list of numbers into another: each output is one row's dot product with the input, so the list going in must be as long as the chart has columns.",
+  "story": {
+    "coldOpen": [
+      {
+        "text": "Saturday. The Maitre D' wants three scores printed beside every pizza: sweet, salty, fresh. The Head Chef's score gives one number for a card. The menu needs three.",
+        "facts": [
+          "dot-product-is-one-number"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "menu-three-boxes.svg",
+          "alt": "A strip of menu listing two pizzas, the margherita above the funghi. Beside each name is a row of three empty score boxes, and the three columns of boxes are headed sweet, salty and fresh. No number is written in any box."
+        }
+      },
+      {
+        "text": "The Kitchen Overseer keeps the kitchen's charts, and pins one up: a row for each flavour, and three columns, tomato, mozzarella and basil. Mushroom was left off. A cell says how much of its flavour one scoop of its topping adds.",
+        "facts": [
+          "matrix-is-a-grid",
+          "worked-flavour-chart",
+          "worked-flavour-chart-shapes"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "chart-three-columns.svg",
+          "alt": "A conversion chart pinned to the wall: a paper grid of three rows and three columns. The columns are headed, left to right, tomato, mozzarella, basil; there is no mushroom column. The rows are labelled, top to bottom, sweet, salty, fresh. The cells read, row by row: sweet 2, 1, 0; salty 0, 1, 0; fresh 1, 0, 3."
+        }
+      },
+      {
+        "text": "The chart stays pinned; only the card moves. You lay the margherita card flat beneath the chart, each line under its own column. The mushroom line hangs past the edge.",
+        "facts": [
+          "shape-rule-matrix-vector",
+          "worked-flavour-chart-shapes"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "card-past-the-edge.svg",
+          "alt": "The conversion chart of three rows and three columns, pinned to the wall and not turned: columns tomato, mozzarella, basil; rows sweet 2, 1, 0; salty 0, 1, 0; fresh 1, 0, 3. Against its bottom edge lies the margherita recipe card, laid flat beneath the chart so that its four lines stand side by side, left to right: tomato 3, mozzarella 4, basil 1, mushroom 0. The tomato line sits exactly beneath the tomato column, the mozzarella line beneath the mozzarella column and the basil line beneath the basil column. The fourth line, the empty mushroom bar with its 0, sticks out past the chart's right edge with no column above it."
+        }
+      },
+      {
+        "text": "\"It reads 0, and zero is nothing,\" says the Head Chef, and tears the line off. Three lines, three columns. The chart gives the margherita 10, 4, 6. How it gets them comes soon. \"Bellissimo!\"",
+        "facts": [
+          "worked-flavour-chart-shapes"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "torn-line.svg",
+          "alt": "The chart of three rows and three columns with the margherita card laid flat beneath the chart, its lines side by side. The card now has only three lines, tomato 3, mozzarella 4, basil 1, each beneath its own column, and a ragged torn edge on its right. The torn strip, the empty mushroom bar with its 0, lies on the floor below. At the right end of the chart's rows three scores are written: sweet 10, salty 4, fresh 6."
+        }
+      },
+      {
+        "text": "So every card loses its last line. The funghi, torn the same way, comes out 10, 4, 3. The Maitre D' prints the menus. A regular reads the menu over a funghi. \"Four scoops of mushroom, and no saltier than the usual?\" Both pizzas say salty 4. What did the torn strip take with it?",
+        "facts": [
+          "worked-flavour-chart-shapes"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "menu-torn-scores.svg",
+          "alt": "A strip of printed menu with two pizzas and three scores beside each, under the headings sweet, salty, fresh. Margherita: 10, 4, 6. Funghi: 10, 4, 3. The two salty scores, both 4, sit one above the other and are ringed in pencil. Beside the menu lie two torn strips: the margherita's mushroom line, an empty bar with a 0, and the funghi's mushroom line, a bar with a 4."
+        }
+      }
+    ],
+    "theTrick": [
+      {
+        "text": "The Overseer picks the strip off the floor. \"A card has four lines, so the chart takes four.\" A fourth column goes on, mushroom: 0, 1, 0. The whole margherita slides under. Nothing hangs past the edge.",
+        "facts": [
+          "shape-rule-matrix-vector",
+          "worked-flavour-chart"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "fourth-column.svg",
+          "alt": "The conversion chart pinned to the wall, now with three rows and four columns: a fourth column, headed mushroom, has been ruled on at the right in fresh ink. Columns, left to right: tomato, mozzarella, basil, mushroom. Rows, top to bottom: sweet 2, 1, 0, 0; salty 0, 1, 0, 1; fresh 1, 0, 3, 0. The new column reads, top to bottom, 0, 1, 0. Against the chart's bottom edge lies the whole margherita card, laid flat beneath the chart, its four lines side by side, left to right, tomato 3, mozzarella 4, basil 1, mushroom 0, each exactly beneath its own column. The card's right edge is level with the chart's right edge."
+        }
+      },
+      {
+        "text": "Look at one row. Sweet reads 2, 1, 0, 0: four numbers in the toppings' order. That is a card, and you already know how to score one card against another.",
+        "facts": [
+          "matrix-times-vector-by-rows",
+          "worked-flavour-chart"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "row-is-a-card.svg",
+          "alt": "The chart of three rows and four columns with its top row, sweet, outlined. Beside the chart the same row is drawn again as a recipe card standing upright, with four lines in the toppings' order, each a bar with its number: tomato 2, mozzarella 1, basil 0, mushroom 0. A thin line joins the outlined row to the card. Next to it stands the margherita card, tomato 3, mozzarella 4, basil 1, mushroom 0, with the same four lines in the same order."
+        }
+      },
+      {
+        "text": "Friday's score, row against card: multiply down each column, add across the row. Sweet: 2 times 3 is 6, 1 times 4 is 4, 0 times 1 is 0, 0 times 0 is 0. Add them: the margherita is 10 sweet.",
+        "facts": [
+          "matrix-times-vector-by-rows",
+          "worked-flavour-chart"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "sweet-row-score.svg",
+          "alt": "The chart of three rows and four columns with the whole margherita card laid flat beneath the chart, its lines side by side, tomato 3, mozzarella 4, basil 1, mushroom 0, each line under its own column. Only the sweet row, 2, 1, 0, 0, is highlighted. Under each column, in the gap between the chart and the card, the product is written: 2 times 3 is 6, 1 times 4 is 4, 0 times 1 is 0, 0 times 0 is 0, each with a short arrow below it pointing down to the card's line. A long arrow runs across the row, left to right, adding the four products to a total of 10, written at the row's right end beside a pencilled capital sigma. The salty and fresh rows have no totals."
+        }
+      },
+      {
+        "text": "The same for each row. Salty: 0 plus 4 plus 0 plus 0, so 4. Fresh: 3 plus 0 plus 3 plus 0, so 6. Three rows, three scores: a score card of three bars. 10, 4, 6, just what the torn card gave. Its missing line read 0, and 0 times any cell adds nothing: luck, not a rule. Now the funghi, whole. How salty?",
+        "facts": [
+          "matrix-times-vector-by-rows",
+          "shape-rule-matrix-vector",
+          "worked-flavour-chart",
+          "worked-flavour-chart-shapes"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "three-scores-out.svg",
+          "alt": "The chart of three rows and four columns, columns tomato, mozzarella, basil, mushroom and rows sweet 2, 1, 0, 0; salty 0, 1, 0, 1; fresh 1, 0, 3, 0, with the margherita card laid flat beneath the chart, its lines side by side, tomato 3, mozzarella 4, basil 1, mushroom 0, each line under its own column. At the right end of each row is that row's total: sweet 10, salty 4, fresh 6. An arrow leads from the three totals to a new score card on the right, which has three lines, each a bar with its number: sweet 10, salty 4, fresh 6."
+        }
+      },
+      {
+        "text": "8, not 4. The mushroom column holds a 1 in the salty row, so 4 scoops add 4 salty. The whole funghi gives 10, 8, 3. The regular nods. \"Saltier than the usual.\"",
+        "facts": [
+          "worked-flavour-chart",
+          "worked-flavour-chart-shapes"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "funghi-under-chart.svg",
+          "alt": "The chart of three rows and four columns with the whole funghi card laid flat beneath the chart, its four lines side by side, left to right, tomato 3, mozzarella 4, basil 0, mushroom 4, each under its own column. The salty row, 0, 1, 0, 1, is highlighted. In the mozzarella column its cell 1 meets the card's 4, and in the mushroom column its cell 1 meets the card's 4; the two products, 4 and 4, are added across the row to a total of 8. At the right end of the rows the three totals read sweet 10, salty 8, fresh 3. A scrap pinned beside the chart shows the torn funghi's scores, 10, 4, 3, struck through."
+        }
+      },
+      {
+        "text": "That is the whole rule. Columns are what the chart takes in: four lines. Rows are what it gives out: three scores. Count the columns before you slide a card under.",
+        "facts": [
+          "shape-rule-matrix-vector",
+          "worked-flavour-chart-shapes"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "columns-in-rows-out.svg",
+          "alt": "The chart of three rows and four columns with no card beneath it. A bracket along its top edge spans the four columns, tomato, mozzarella, basil, mushroom, and is labelled in: 4 lines. A bracket down its right side spans the three rows, sweet, salty, fresh, and is labelled out: 3 scores. Below the chart a card of four lines, laid flat side by side, points up at the columns, and to the right of the chart a score card of three bars points away from the rows."
+        }
+      },
+      {
+        "text": "The Maitre D' wants one number for the menu's front, too. The Overseer pins a second chart after the first: one row, 1, 1, 1. It adds the three scores. Margherita 20, funghi 21.",
+        "facts": [
+          "worked-menu-chain"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "menu-chart.svg",
+          "alt": "Two charts pinned side by side, with an arrow from the first to the second. The first, on the left, is the flavour chart of three rows and four columns, with the margherita card, 3, 4, 1, 0, laid flat beneath the chart, its lines side by side, each under its own column, and the chart's three row totals, sweet 10, salty 4, fresh 6, drawn at the chart's right as a score card of three bars. That score card of three bars is carried along the arrow and is laid flat beneath the second chart, its bars side by side, each bar under its own column. The second chart, on the right, has one row and three columns headed sweet, salty, fresh, with cells 1, 1, 1. At the right end of its one row is the total, 20."
+        }
+      },
+      {
+        "text": "Two charts in a row act as one. Here, add up each column of the first: 3, 2, 3, 1. Slide the margherita under that one row: 3 times 3 is 9, 2 times 4 is 8, 3 times 1 is 3, 1 times 0 is 0. Add them: 20 again, in one step.",
+        "facts": [
+          "matrix-product",
+          "product-chains-matrices",
+          "worked-menu-chain"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "joined-chart.svg",
+          "alt": "At the top, small, the flavour chart of three rows and four columns followed by the menu chart of one row, 1, 1, 1, with a brace under the pair. Below the brace is one chart with a single row and four columns headed tomato, mozzarella, basil, mushroom, with cells 3, 2, 3, 1; a thin line runs from each cell up to the column of the flavour chart it adds up. The margherita card, 3, 4, 1, 0, is laid flat beneath this single row, its lines side by side, each line under its own column. Between the row and the card each column's product is written out on two lines: 3 times 3 is 9, 2 times 4 is 8, 3 times 1 is 3, 1 times 0 is 0. An arrow runs across the row, left to right, adding the four products to a total of 20, written at the row's right end."
+        }
+      }
+    ],
+    "whatThisReallyIs": [
+      {
+        "text": "Everything here has a maths name. The chart is a matrix, 3 by 4, rows named first. The card is a vector. Card under chart is matrix times vector: one dot product per row.",
+        "facts": [
+          "matrix-is-a-grid",
+          "matrix-times-vector-by-rows",
+          "shape-rule-matrix-vector"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "names-on-the-chart.svg",
+          "alt": "The flavour chart of three rows and four columns with the margherita card laid flat beneath the chart, its lines side by side, each under its own column, and the score card of three bars, 10, 4, 6, at the chart's right. The chart is labelled matrix, and under it is written 3 by 4, with a small arrow from the 3 to the rows and from the 4 to the columns. The card beneath is labelled vector, 4 entries. The score card of three bars is labelled vector, 3 entries. The sweet row and the card beneath are joined by a loop labelled dot product."
+        }
+      },
+      {
+        "text": "The chart is a function: one fixed rule, any card of four lines in, exactly one score card of three out.",
+        "facts": [
+          "function-in-and-out",
+          "matrix-acts-as-a-function",
+          "worked-flavour-chart"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "chart-is-a-function.svg",
+          "alt": "The flavour chart of three rows and four columns pinned in the middle, labelled the chart stays the same. On its left three recipe cards wait in a column, each with four lines: the margherita, 3, 4, 1, 0; the funghi, 3, 4, 0, 4; the Loaded, 10, 6, 0, 12. On its right are three score cards of three bars, one level with each card on the left and joined to it by an arrow that passes under the chart: 10, 4, 6 for the margherita; 10, 8, 3 for the funghi; 26, 18, 10 for the Loaded. Each card on the left has exactly one arrow."
+        }
+      },
+      {
+        "text": "Why AI cares: a layer of a model is a chart. Each row holds the weights for one output. A model is a long line of charts, with a small step between each, and the shapes must fit at every link.",
+        "facts": [
+          "dense-layer",
+          "feedforward-two-matrices",
+          "product-chains-matrices"
+        ]
+      }
+    ],
+    "formulaBesideCode": [
+      {
+        "text": "The evening in one line: entry i of the answer is row i of the chart, dotted with the card. In Python that is one dot product per row. The margherita prints 10, 4, 6.",
+        "facts": [
+          "matrix-times-vector-by-rows",
+          "worked-flavour-chart"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "chart-to-formula.svg",
+          "alt": "A strip of three frames. First, the flavour chart of three rows and four columns with the margherita card, 3, 4, 1, 0, laid flat beneath the chart, its lines side by side, each under its own column. Second, the numbers: three lines of sums, 6 + 4 + 0 + 0 = 10, 0 + 4 + 0 + 0 = 4 and 3 + 0 + 3 + 0 = 6. Third, the formula: entry i of A x equals the sum over j of A i j times x j, with a capital sigma."
+        }
+      }
+    ],
+    "theCatch": [
+      {
+        "text": "Out of the kitchen. A cell is a number, not a count of scoops, so it can sit below zero. A scoop cannot show a subtraction.",
+        "facts": [
+          "matrix-is-a-grid"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "cells-below-zero.svg",
+          "alt": "A dashed chalk outline on the left holds the kitchen picture: the flavour chart with its rows sweet 2, 1, 0, 0; salty 0, 1, 0, 1; fresh 1, 0, 3, 0, labelled no cell below zero. To the right is what a matrix allows: a plain grid of three rows and four columns with no flavour names, no topping names and no numbers. Some of its cells carry a minus sign drawn in ink with no number written, on a flat tint, and the tinted cells are labelled a cell can sit below zero."
+        }
+      },
+      {
+        "text": "And order. Pin the menu chart first and the flavour chart after it. Whatever goes into the menu chart, it gives back one number, and the flavour chart has four columns to fill: one line under four columns, three left empty. For these two charts only one order fits: the first chart's rows must feed the second's columns.",
+        "facts": [
+          "order-matters",
+          "product-chains-matrices",
+          "worked-menu-chain"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "wrong-order.svg",
+          "alt": "Two panels, one above the other. Top panel, marked with a cross: the menu chart, one row and three columns headed sweet, salty, fresh with cells 1, 1, 1, is pinned first, labelled 1 out. Its output, a card of a single bar with no number written, is laid flat beneath the flavour chart of three rows and four columns, pinned after it and labelled 4 in. The single bar sits under the tomato column; the mozzarella, basil and mushroom columns have nothing beneath them. Bottom panel, marked with a tick: the flavour chart of three rows and four columns is pinned first, labelled 4 in, 3 out, and the menu chart second, labelled 3 in, 1 out; the two 3s are joined by a short line."
+        }
+      }
+    ],
+    "next": [
+      {
+        "text": "Next: the Space Saver, who wants everything in the kitchen smaller, swaps the fine scale for a coarse one, and a cell of the chart lands between two cut lines. Which way does the needle snap?",
+        "facts": [],
+        "figure": {
+          "kind": "still",
+          "file": "next-the-coarse-scale.svg",
+          "alt": "A weighing scale with a coarse dial: only a few cut lines, set far apart. Its needle points into the gap between two neighbouring cut lines, with a question mark beside it. Pinned beside the scale is a corner of the flavour chart with one cell outlined and joined to the scale's pan by a thin line. No numbers are written on the dial."
+        }
+      }
+    ]
+  },
+  "notes": {
+    "coldOpen": {
+      "text": "A matrix is a rectangular grid of numbers. In the story it is the Overseer's conversion chart: one row for each flavour (sweet, salty, fresh), one column for each topping (tomato, mozzarella, basil, mushroom), and in each cell how much of that flavour one scoop of that topping adds. The chart was first ruled with three columns and no mushroom column: rows (2, 1, 0), (0, 1, 0) and (1, 0, 3). Every recipe card has four entries, so no card fits that chart. The margherita is (3, 4, 1, 0), and its mushroom entry, 0, is still an entry. Tearing the last entry off made the cards fit. For the margherita the torn card (3, 4, 1) gave (10, 4, 6), which is right, but only because the entry torn off was 0. The funghi, (3, 4, 0, 4), torn to (3, 4, 0), gave (10, 4, 3), with the same salty score as the margherita; its true scores are (10, 8, 3), because its 4 scoops of mushroom add 4 salty. A matrix takes only lists that are exactly as long as it has columns, and a list cannot be cut to fit. This matters for AI because a layer of a neural network is such a chart, and a model is a long chain of them.",
+      "facts": [
+        "matrix-is-a-grid",
+        "worked-flavour-chart",
+        "worked-flavour-chart-shapes",
+        "shape-rule-matrix-vector",
+        "dense-layer"
+      ]
+    },
+    "theTrick": {
+      "text": "The chart stays pinned and only the card moves. Lay the card flat beneath the chart, so that each line of the card sits beneath its own column. Then take one row at a time. A row of the chart is itself a list of numbers in the toppings' order, so it can be scored against the card exactly as two cards were scored in episode 1: multiply the two numbers that meet in each column and add the products across the row. That score is the dot product of the row with the card. Ruled in full, the flavour chart F has rows (2, 1, 0, 0) for sweet, (0, 1, 0, 1) for salty and (1, 0, 3, 0) for fresh. For the margherita (3, 4, 1, 0): sweet 6 + 4 + 0 + 0 = 10, salty 0 + 4 + 0 + 0 = 4, fresh 3 + 0 + 3 + 0 = 6. Each row gives one number, so three rows give a new list of three, (10, 4, 6). The funghi (3, 4, 0, 4) gives (10, 8, 3): the mushroom column holds a 1 in the salty row only, so its 4 scoops of mushroom add 4 salty; it has no basil, so basil contributes 0 and fresh is 3. The shape rule follows from the row score. A dot product needs two lists of the same length, so the card must have exactly as many lines as the chart has columns: the number of columns sets what goes in, and the number of rows sets what comes out. A chart with 3 rows and 4 columns is called 3 by 4, rows first; it takes 4 numbers and gives back 3. The chart ruled 3 by 3 could take none of the four cards. Two charts can be used one after the other when the first one's output fits the second one's input. The menu chart M is the single row (1, 1, 1): it takes three flavour scores and adds them, so the margherita's (10, 4, 6) becomes 20 and the funghi's (10, 8, 3) becomes 21. The two charts join into one chart that does both steps at once: MF is the single row (3, 2, 3, 1), each entry the sum of a column of F, and (3, 2, 3, 1) . (3, 4, 1, 0) = 9 + 8 + 3 + 0 = 20, the same number in one step.",
+      "facts": [
+        "matrix-is-a-grid",
+        "matrix-times-vector-by-rows",
+        "worked-flavour-chart",
+        "shape-rule-matrix-vector",
+        "worked-flavour-chart-shapes",
+        "matrix-product",
+        "product-chains-matrices",
+        "worked-menu-chain"
+      ]
+    },
+    "whatThisReallyIs": {
+      "steps": [
+        {
+          "text": "A function is a rule that takes an input and gives back exactly one output for it. It is written f(x) and read \"f of x\": x is the input, and f(x) is the output the function f gives for that input. The inputs a function accepts make up its domain, and the outputs it gives make up its range. This episode needs no more about functions than that, plus chaining, which comes below.",
+          "facts": [
+            "function-in-and-out"
+          ]
+        },
+        {
+          "text": "A matrix and its shape. A matrix is a rectangular grid of numbers, usually named with a capital letter. Its shape is its number of rows by its number of columns, and the rows are always named first: a matrix with m rows and n columns is called m by n, written m x n. The flavour chart F has 3 rows and 4 columns, so it is 3 x 4. The entry in row i and column j is written A_(i,j). A matrix with one row is a row matrix and one with one column is a column matrix; a vector can be thought of as a matrix with a single column. In this episode's code a matrix is a list of rows.",
+          "facts": [
+            "matrix-is-a-grid",
+            "worked-flavour-chart"
+          ]
+        },
+        {
+          "text": "Matrix times vector, a row at a time. To apply a matrix A to a vector x, take each row of A in turn and find its dot product with x: multiply the entries in matching positions and add the products, as in episode 1. Each row gives one number of the answer, which is written Ax. In symbols, entry i of Ax is A_(i,1) x_1 + A_(i,2) x_2 + ... + A_(i,n) x_n. Example: the 2 x 3 matrix with rows (1, 0, 2) and (0, 1, 1) turns (2, 3, 1) into (4, 4), because (1, 0, 2) . (2, 3, 1) = 2 + 0 + 2 = 4 and (0, 1, 1) . (2, 3, 1) = 0 + 3 + 1 = 4. Three numbers in, two out. The other way round: the 3 x 2 matrix with rows (1, 2), (3, 4) and (5, 6) turns (7, 8) into (23, 53, 83), two numbers in and three out.",
+          "facts": [
+            "matrix-times-vector-by-rows",
+            "worked-matrix-vector"
+          ]
+        },
+        {
+          "text": "The shapes must fit. A row's dot product needs a list exactly as long as the row. So matrix times vector is defined only when the vector has as many entries as the matrix has columns: an m x n matrix takes a list of n numbers and gives back a list of m numbers. The columns set what goes in, and the rows set what comes out. The 2 x 3 matrix above cannot take the list (2, 3) at all; it takes only lists of 3 numbers. The flavour chart ruled 3 x 3 takes none of the four cards, since each has 4 entries. Code refuses the same way: NumPy's @ operator raises a ValueError when the sizes do not match, and a 2 x 3 matrix @ a list of 2 numbers stops with a report that size 2 is different from 3 (run on 8 December 2026 with NumPy 2.5.5).",
+          "facts": [
+            "shape-rule-matrix-vector",
+            "worked-shape-mismatch",
+            "worked-flavour-chart-shapes",
+            "shape-errors-in-code"
+          ]
+        },
+        {
+          "text": "The same product, read down the columns. The answer can also be built from the columns of the matrix: take x_1 times the first column, plus x_2 times the second, and so on. That is a linear combination of the columns, the name from episode 1, with the entries of x as the numbers. For the 2 x 3 example the columns are (1, 0), (0, 1) and (2, 1), and 2 (1, 0) + 3 (0, 1) + 1 (2, 1) = (2, 0) + (0, 3) + (2, 1) = (4, 4), the same answer as by rows. In the kitchen, a column of the chart says what one scoop of one topping adds to every flavour. Strang's advice: with numbers, multiply by rows; with letters, columns are the good way. MATH 201 builds on the column reading.",
+          "facts": [
+            "matrix-times-vector-by-columns",
+            "worked-matrix-vector"
+          ]
+        },
+        {
+          "text": "A matrix is a function. The matrix stays fixed while the input changes, and each input vector x gets exactly one output vector, Ax. Its inputs are the lists as long as it has columns. The flavour chart F turns the margherita (3, 4, 1, 0) into (10, 4, 6), the funghi (3, 4, 0, 4) into (10, 8, 3) and the Loaded (10, 6, 0, 12) into (26, 18, 10), and it is the same chart every time. Such a function treats sums in a set way: A(x + y) = Ax + Ay, so the output for the sum of two inputs is the sum of their two outputs. The family margherita (6, 8, 2, 0) is one margherita card added to another, and F turns it into (20, 8, 12), which is (10, 4, 6) added to (10, 4, 6). One matrix changes nothing at all: the identity matrix I_n, which is n x n with 1 on the main diagonal, from top left to bottom right, and 0 everywhere else. I_n x = x for every x with n entries.",
+          "facts": [
+            "matrix-acts-as-a-function",
+            "function-in-and-out",
+            "worked-flavour-chart",
+            "sum-in-sum-out",
+            "identity-matrix"
+          ]
+        },
+        {
+          "text": "Chaining. Two functions can be chained so that the output of one becomes the input of the other: f(g(x)) applies g first and then f, and it works only when what g gives is something f accepts. Matrices chain the same way. If A turns x into Ax and B then turns that into B(Ax), there is a single matrix, the product BA, that does both steps: B(Ax) = (BA)x. The product of an m x n matrix and an n x p matrix is m x p, and it is defined only when the first has as many columns as the second has rows. Its entry in row i and column j is the dot product of row i of the first with column j of the second. Matrix times vector is the case where the second has a single column. The matrix written next to x acts first, as g does in f(g(x)). Example: with A the 2 x 3 matrix with rows (1, 0, 2) and (0, 1, 1) and B the 1 x 2 matrix (1, 1), which adds its two inputs, BA is the 1 x 3 matrix (1, 1, 3). A turns (2, 3, 1) into (4, 4) and B then gives 8; BA gives 2 + 3 + 3 = 8 in one step. In the kitchen, the menu chart M = (1, 1, 1) after the flavour chart F turns the four cards into 20, 21, 40 and 54, and the joined chart MF = (3, 2, 3, 1) gives the same numbers in one step: 9 + 8 + 3 + 0 = 20 for the margherita and 9 + 8 + 0 + 4 = 21 for the funghi. F is 3 x 4 and M is 1 x 3, so MF is 1 x 4: the 3 numbers F gives are the 3 numbers M takes.",
+          "facts": [
+            "function-composition",
+            "matrix-product",
+            "product-chains-matrices",
+            "worked-chain",
+            "worked-menu-chain"
+          ]
+        },
+        {
+          "text": "Order matters. For functions, f(g(x)) and g(f(x)) are in general different: with f(x) = x^2 and g(x) = x + 2, f(g(x)) = x^2 + 4x + 4 while g(f(x)) = x^2 + 2. For matrices, AB and BA are in general different, and one of them may not be defined at all. Take D with rows (2, 0) and (0, 1), which doubles the first entry, and P with rows (0, 1) and (1, 0), which swaps the two entries. Swapping and then doubling turns (3, 4) into (8, 3); doubling and then swapping turns it into (4, 6). So DP, with rows (0, 2) and (1, 0), differs from PD, with rows (0, 1) and (2, 0). Sometimes the other order does not even fit: with the A and B of the step before, AB is not defined, because A has 3 columns but B has 1 row. For the two kitchen charts FM is not defined, because F has 4 columns and M has 1 row: M takes lists of 3 numbers, so it cannot act first on a card of 4. Even when both orders exist the shapes can differ: a 2 x 3 matrix and a 3 x 2 matrix give a 2 x 2 product one way and a 3 x 3 product the other.",
+          "facts": [
+            "order-matters",
+            "function-composition",
+            "worked-order",
+            "worked-chain",
+            "worked-menu-chain"
+          ]
+        },
+        {
+          "text": "Not the same as multiplying matching entries. Multiplying two grids of the same shape entry by entry is a different and simpler operation, called the element wise or Hadamard product. The matrix product takes dot products of rows with columns. For the matrices with rows (1, 2), (3, 4) and (5, 6), (7, 8), multiplying matching entries gives rows (5, 12) and (21, 32), while the matrix product gives rows (19, 22) and (43, 50): for example 1 x 5 + 2 x 7 = 19, row 1 dotted with column 1. In Python with NumPy arrays, * multiplies element by element and @ is the matrix product; @ was added in Python 3.5 by PEP 465.",
+          "facts": [
+            "element-wise-is-different",
+            "worked-element-wise-against-product"
+          ]
+        },
+        {
+          "text": "Why AI uses this. A fully connected layer of a neural network, also called a dense layer, is a matrix with two small steps after it: multiply the input vector by a weight matrix W, add a bias vector b, and apply an activation function, written sigma, to each entry: h = sigma(Wx + b). For n0 inputs and n1 outputs W has shape n1 x n0, one row per output, so each output is the dot product of that output's weights with the input, plus its bias. The activation function is the subject of a later episode. Looking up a token's embedding is also a matrix product. An embedding matrix E stores one row of d numbers for each of the |V| tokens in a vocabulary, so it has shape [|V| x d], and a lookup selects one row. Written as a product, a one hot vector, all zeros except a 1 at the token's index, taken as a row and multiplied by E on its right, gives exactly that row; this is the row form, set out in the next note. Take the four cards as the rows of a 4 x 4 matrix, in the order margherita (3, 4, 1, 0), family margherita (6, 8, 2, 0), funghi (3, 4, 0, 4) and Loaded (10, 6, 0, 12). The one hot row (0, 0, 1, 0) times it gives (3, 4, 0, 4), the third row, the funghi, because every other row is multiplied by 0. Attention, as a preview, begins with three matrix products: each token's vector is multiplied by three matrices, W^Q, W^K and W^V, to give its query, key and value. In the 2017 Transformer each W^Q turns 512 numbers into 64. Its feedforward network is two matrix products with a function between them, from 512 numbers up to 2048 and back to 512. At the end of a model, a matrix turns the final vector of d numbers into one score for each of the |V| tokens. So a model is a long chain of matrices, and the shapes must fit at every link. A matrix of shape m x n holds m times n numbers, and that count is the layer's number of learned weights, not counting the bias: the 2017 Transformer's first feedforward matrix holds 512 x 2048 = 1,048,576 numbers and each W^Q holds 512 x 64 = 32,768. Current open models run the same products at larger sizes. Qwen3 8B, as checked on 8 December 2026, has a hidden size of 4096, turns 4096 numbers into 1024 for its keys and values and into 12288 in its feedforward block, and has a vocabulary of 151936, so its embedding matrix holds 151,936 x 4,096 = 622,329,856 numbers. Sizes change with each release; the shape rule does not.",
+          "facts": [
+            "dense-layer",
+            "embedding-lookup",
+            "worked-one-hot",
+            "attention-projections",
+            "feedforward-two-matrices",
+            "unembedding",
+            "counting-entries",
+            "current-model-shapes"
+          ]
+        },
+        {
+          "text": "For programmers: the matrix on the right. Books and code write the same product two ways. With the input as a column, the matrix stands on the left, h = Wx, as in this episode. With the input as a row, the matrix stands on the right, as in q = x W^Q. The two forms give the same numbers; the matrix one form stores is the transpose of the matrix the other uses. The transpose A^T flips a matrix across its main diagonal, so rows become columns and an m x n matrix becomes n x m. The transpose of the matrix with rows (1, 0, 2) and (0, 1, 1) is the 3 x 2 matrix with rows (1, 0), (0, 1) and (2, 1), and the row (2, 3, 1) times that transpose gives the row (4, 4), the same numbers as before; adding the bias (1, -1) gives (5, 3), the step a dense layer takes before its activation. PyTorch uses the row form: nn.Linear(in_features, out_features) computes y = x A^T + b and stores its weight A with shape (out_features, in_features), one row per output, as checked in December 2026 in the PyTorch 2.15 documentation. Its own example turns 128 inputs of 20 numbers into 128 outputs of 30. That is a batch: stack m inputs of d numbers as the rows of an m x d matrix X, and one matrix product gives all m outputs as the rows of the result. In the kitchen a batch is a tray of cards, the same chart applied to every card.",
+          "facts": [
+            "row-or-column-convention",
+            "transpose",
+            "worked-row-form-and-bias",
+            "pytorch-linear-shapes",
+            "batch-as-a-matrix"
+          ]
+        },
+        {
+          "text": "In plain maths: for an m x n matrix A and a vector x with n entries, Ax is the vector with m entries whose entry i is the sum over j of A_(i,j) x_j, the dot product of row i of A with x. It is not defined for a vector of any other length. For an m x n matrix A and an n x p matrix B, AB is the m x p matrix whose entry (i, j) is the sum over k of A_(i,k) B_(k,j), and (AB)x = A(Bx).",
+          "facts": [
+            "matrix-times-vector-by-rows",
+            "shape-rule-matrix-vector",
+            "matrix-product",
+            "product-chains-matrices"
+          ]
+        }
+      ],
+      "workedExample": {
+        "problem": "The flavour chart F has rows (2, 1, 0, 0) for sweet, (0, 1, 0, 1) for salty and (1, 0, 3, 0) for fresh. Apply it to the margherita (3, 4, 1, 0), the funghi (3, 4, 0, 4), the family margherita (6, 8, 2, 0) and the Loaded (10, 6, 0, 12). Then apply the menu chart M = (1, 1, 1) to each answer, find the single chart MF that does both steps, and say whether the two charts can be used in the other order.",
+        "steps": [
+          {
+            "text": "Shapes first. F has 3 rows and 4 columns, so it is 3 x 4: it takes lists of 4 numbers and gives back lists of 3. Each card has 4 entries, so each fits.",
+            "facts": [
+              "matrix-is-a-grid",
+              "shape-rule-matrix-vector",
+              "worked-flavour-chart-shapes"
+            ]
+          },
+          {
+            "text": "The margherita, one row at a time. Sweet: (2, 1, 0, 0) . (3, 4, 1, 0) = 6 + 4 + 0 + 0 = 10. Salty: (0, 1, 0, 1) . (3, 4, 1, 0) = 0 + 4 + 0 + 0 = 4. Fresh: (1, 0, 3, 0) . (3, 4, 1, 0) = 3 + 0 + 3 + 0 = 6. F turns (3, 4, 1, 0) into (10, 4, 6).",
+            "facts": [
+              "matrix-times-vector-by-rows",
+              "worked-flavour-chart"
+            ]
+          },
+          {
+            "text": "The other three cards, the same way. The funghi: 6 + 4 = 10, 4 + 4 = 8, 3 + 0 = 3, so (10, 8, 3). The Loaded: 20 + 6 = 26, 6 + 12 = 18, 10 + 0 = 10, so (26, 18, 10). The family margherita: (20, 8, 12), twice (10, 4, 6).",
+            "facts": [
+              "worked-flavour-chart"
+            ]
+          },
+          {
+            "text": "The menu chart M is 1 x 3: it takes 3 numbers and gives 1, their sum. (10, 4, 6) gives 20, (10, 8, 3) gives 21, (20, 8, 12) gives 40 and (26, 18, 10) gives 54.",
+            "facts": [
+              "worked-menu-chain"
+            ]
+          },
+          {
+            "text": "The single chart. F is 3 x 4 and M is 1 x 3, so MF is 1 x 4. Each of its entries is the row of M dotted with a column of F, which here is the sum of that column: (3, 2, 3, 1). Check: (3, 2, 3, 1) . (3, 4, 1, 0) = 9 + 8 + 3 + 0 = 20 and (3, 2, 3, 1) . (3, 4, 0, 4) = 9 + 8 + 0 + 4 = 21, the same numbers in one step.",
+            "facts": [
+              "matrix-product",
+              "product-chains-matrices",
+              "worked-menu-chain"
+            ]
+          },
+          {
+            "text": "The other order. M takes lists of 3 numbers, so it cannot act first on a card of 4. The product FM is not defined, because F has 4 columns and M has 1 row. For these two charts only one order fits.",
+            "facts": [
+              "order-matters",
+              "worked-menu-chain"
+            ]
+          }
+        ],
+        "answer": "F turns the margherita into (10, 4, 6), the funghi into (10, 8, 3), the family margherita into (20, 8, 12) and the Loaded into (26, 18, 10). M then gives 20, 21, 40 and 54. The single chart is MF = (3, 2, 3, 1), a 1 x 4 matrix, and it gives the same four numbers in one step. The other order, FM, is not defined."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": {
+        "tex": "(Ax)_i = \\sum_{j=1}^{n} A_{i,j}\\, x_j \\quad (i = 1, \\dots, m), \\qquad B(Ax) = (BA)\\,x"
+      },
+      "code": {
+        "language": "python",
+        "source": "def dot(v, w):\n    assert len(v) == len(w), \"same number of entries\"\n    return sum(a * b for a, b in zip(v, w))\n\ndef matvec(A, x):\n    # A is a list of rows; each output is one row's dot product with x\n    assert all(len(row) == len(x) for row in A), \"columns of A must equal entries of x\"\n    return [dot(row, x) for row in A]\n\ndef matmul(A, B):\n    # entry (i, j) is row i of A dotted with column j of B\n    assert len(A[0]) == len(B), \"columns of A must equal rows of B\"\n    cols = list(zip(*B))\n    return [[dot(row, col) for col in cols] for row in A]\n\nF = [[2, 1, 0, 0],    # sweet\n     [0, 1, 0, 1],    # salty\n     [1, 0, 3, 0]]    # fresh; 3 x 4: 4 numbers in, 3 out\nM = [[1, 1, 1]]       # 1 x 3: adds its three inputs\n\nprint(matvec(F, [3, 4, 1, 0]))             # [10, 4, 6]\nprint(matvec(F, [3, 4, 0, 4]))             # [10, 8, 3]\nprint(matvec(M, matvec(F, [3, 4, 1, 0])))  # [20]\nprint(matmul(M, F))                        # [[3, 2, 3, 1]]\nprint(matvec(matmul(M, F), [3, 4, 1, 0]))  # [20]\n"
+      },
+      "facts": [
+        "matrix-times-vector-by-rows",
+        "shape-rule-matrix-vector",
+        "matrix-product",
+        "product-chains-matrices",
+        "worked-flavour-chart",
+        "worked-menu-chain"
+      ]
+    },
+    "theCatch": {
+      "text": "Out of the kitchen: a cell of the flavour chart reads as an amount that one scoop adds, and none of F's cells is below zero. A matrix is a grid of numbers, not of scoops, and nothing in the rule asks its entries to be amounts. The kitchen cannot draw a cell that takes a flavour away, so the chart is the picture and the grid of numbers is the truth. A list cannot be cut to fit. The torn funghi (3, 4, 0) gives (10, 4, 3) under the 3 x 3 chart, not the (10, 8, 3) that F gives for (3, 4, 0, 4); the torn margherita (3, 4, 1) gives (10, 4, 6), the same as the whole card, only because the entry cut off was 0. Order matters. In (BA)x the matrix written next to x acts first, so BA means A and then B. AB and BA are in general different, and one of them may not be defined: for the two kitchen charts only F and then M fits, and FM is not defined. That is a statement about these two charts, not about every pair: D and P, the doubling and the swapping of the notes above, fit in both orders and turn (3, 4) into (8, 3) one way and (4, 6) the other. The matrix product is not the product of matching entries, which is a different operation. Books and code differ on which side the matrix stands: PyTorch's nn.Linear(in_features, out_features) stores its weight with shape (out_features, in_features), the transpose of what the row form multiplies by. What a matrix costs: an m x n matrix holds m times n numbers and takes m times n multiplications for one vector. A matrix keeps sums: A(x + y) = Ax + Ay, so the output for two inputs added is their two outputs added. What a matrix alone cannot do: a chain of matrices is itself one matrix, as F and then M is the single chart MF, so stacking matrices alone does no more than one matrix. A neural network such as the Transformer puts a function between its matrices, such as the max(0, ...) between the two matrices of the 2017 Transformer's feedforward network.",
+      "facts": [
+        "matrix-is-a-grid",
+        "worked-flavour-chart",
+        "worked-flavour-chart-shapes",
+        "product-chains-matrices",
+        "order-matters",
+        "worked-menu-chain",
+        "worked-order",
+        "element-wise-is-different",
+        "pytorch-linear-shapes",
+        "row-or-column-convention",
+        "counting-entries",
+        "sum-in-sum-out",
+        "feedforward-two-matrices"
+      ]
+    },
+    "next": {
+      "text": "Next: episode 3, Rounding, where a computer keeps a fixed number of significant bits, so most values are rounded. The course that goes deeper into this episode is MATH 201."
+    }
+  },
+  "needs": [
+    {
+      "course": "math-101",
+      "episode": "vectors"
+    }
+  ],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "number",
+      "prompt": "The salty row of the flavour chart reads 0, 1, 0, 1. The funghi card reads 3 tomato, 4 mozzarella, 0 basil, 4 mushroom. Slide the whole card under the chart: what is the funghi's salty score?",
+      "answer": 8,
+      "tolerance": 0,
+      "fact": "worked-flavour-chart"
+    },
+    {
+      "id": "check-2",
+      "kind": "multiple-choice",
+      "prompt": "A chart has 3 rows and 4 columns. Which card can slide under it, and what comes out?",
+      "choices": [
+        "A card of 3 lines goes in, and 4 scores come out",
+        "A card of 4 lines goes in, and 3 scores come out",
+        "A card of any length goes in, and 3 scores come out",
+        "A card of 4 lines goes in, and 4 scores come out"
+      ],
+      "answer": 1,
+      "fact": "shape-rule-matrix-vector"
+    },
+    {
+      "id": "check-3",
+      "kind": "number",
+      "prompt": "The menu chart is one row, 1, 1, 1, pinned after the flavour chart. The flavour chart gives the Loaded 26 sweet, 18 salty and 10 fresh. What is the Loaded's menu number?",
+      "answer": 54,
+      "tolerance": 0,
+      "fact": "worked-menu-chain"
+    }
+  ]
+}
