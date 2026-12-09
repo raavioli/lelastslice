@@ -91,7 +91,11 @@ pass the validator in `packages/course-format`.
   them, the picture as an address and its alt, and leaves out any a course
   lacks (`docs/specs/course-card.md`).
 - Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
-  notes, practice check), the handout, the deck, and their assets.
+  notes, practice check, and an optional `video` entry), the handout, the
+  deck, and their assets. The video's MP4 lives outside git, in a media
+  folder the server will serve (LLS-83), named by a media key; its WebVTT
+  captions and poster image live in the episode folder. The entry is in
+  `docs/specs/episode-video.md`.
 - Per published season, and per course once any episode is published: a
   practice test bank. Every question carries
   its answer, the episode it comes from and the ticket fact it rests on.

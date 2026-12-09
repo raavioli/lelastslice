@@ -47,7 +47,7 @@ Each schema lives in `schemas/` under the same name as the file it checks;
 | `campus.json` | Every school: slug, title, its `slot` on the campus lattice, and its course slugs in the order the school shows them. Carries `formatVersion`. |
 | `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), the optional card fields `code`, `summary` and `kitchenPicture` with its alt text (see "Course card fields" below), seasons in order, and each season's episodes in order. Each episode has its story `title`, its `lesson` (the maths lesson name in plain words, at most 60 characters), and its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
 | `ticket.json` | The episode's verified facts. Each has a stable id, the statement, and the ids of the sources that back it. Every other episode file cites facts by these ids. |
-| `lecture.json` | The episode page: a one line summary; the story as scenes and the notes, each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; and a practice check. |
+| `lecture.json` | The episode page: a one line summary; the story as scenes and the notes, each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; a practice check; and an optional `video` entry (see "Episode video" below). |
 | `handout.json` | The cheat sheet: `kitchenPicture`, `mechanism`, `formulaAndCode` and `theCatch`, each citing facts. |
 | `deck.json` | Flash cards of kind `what`, `why`, `order` or `spot-the-mistake`. An `order` card carries `steps` in the right order; the others carry a `back`. Each card cites facts. |
 | `test.json` | A practice test bank: one per season with a published episode, and a final per course once any episode is published. `questions` holds the questions; each carries its answer, the episode it comes from and the fact in that episode's ticket it rests on. The optional `timeLimitMinutes`, a whole number of 1 or more, means the test can be taken timed with that limit or untimed; without it the test is untimed only. A practice check question in `lecture.json` has the same shape without `episode`, since it comes from its own episode. |
@@ -179,6 +179,14 @@ readouts follow:
 `alt` is required on both kinds and `caption` is optional; they, the
 axis labels and the vector labels follow the prose rule: printable
 ASCII, no dash glyph, no double hyphen, no hyphen joining two words.
+
+## Episode video
+
+A lecture may carry an optional `video` entry: `file` (a media key to the
+MP4, which lives outside git), `captions` (a `.vtt` file in the episode
+folder), `poster` (an image in the episode folder) and `durationSeconds`
+(greater than 0). The full rules, and rules 32 and 33 below, are in
+`docs/specs/episode-video.md`.
 
 ## Campus slots
 
@@ -324,6 +332,10 @@ Each error names its rule.
     planned is valid; planned, published and published, planned, published
     are refused. Reported on `course.json` at `/seasons/<n>` of each season
     that is published after a planned one.
+32. `video-file`: a lecture's `video` captions and poster files exist by
+    exact name as regular files in the episode folder, with no link on the
+    path and the real path inside the course folder.
+33. `video-captions`: the captions file is WebVTT.
 
 Parse failures are reported under `json` and schema failures under `schema`.
 
