@@ -17,7 +17,7 @@ from CI.
 `ci-hosted.test.sh` enforces the hosted runner rules in `ci.yml`: every
 job runs on `ubuntu-24.04-arm`, every job pins Node with the shared
 `actions/setup-node` step before its first run step, except a job on the
-allowlist (today only `images`) while that job has no run step naming
+allowlist (today `images` and `video`) while that job has no run step naming
 node, npm, npx, pnpm or corepack. An exempt job that gains such a step
 is refused. No job sets a job level container. The server job installs
 lsof before `cargo test` and before `deploy/preview.test.sh`, because
@@ -25,33 +25,34 @@ the hosted image does not guarantee lsof and the preview test needs it.
 `ci-local.test.sh` checks triggers: every workflow file, and only
 `workflow_dispatch`.
 
-Only the steps a change can affect run (LLS-22). `ci-scope.sh` maps the
-files changed since the merge base with origin/main, committed or not, to
-groups of steps, and the runner prints every skipped step with its reason.
-A docs or board only change skips cargo and Playwright; a path the map does
-not know runs everything. The lint of the lines tagged `// rule:`
-(`rule-control.mjs lint`) has its own group, `rules`: it reads `apps`,
-`packages` and `server`, so a change under `apps/web`, `packages` or
-`server` runs it, as does a change to `.github/scripts`, where the lint
-lives (LLS-45). The campus guard (LLS-63) has its own group, `campus`.
-A change to `courses/campus.json` or `.github/scripts/campus-guard.mjs`
-runs that step. A local run reads the working tree of the current branch
-against the merge base with `origin/main`. An uncommitted
-`courses/campus.json` counts, and an untracked `courses/<slug>/course.json`
-counts as a course the branch adds. A course file that git ignores does
-not. The step prefers `GITHUB_HEAD_REF` when it is set and falls back to
-`GITHUB_REF_NAME`, then to the current branch. `GITHUB_REF_NAME` is the
-short branch or tag name that triggered the run (the branch name for a
-`workflow_dispatch` run). On a `pull_request` run only, `GITHUB_REF_NAME`
-is `<pr_number>/merge`. `GITHUB_HEAD_REF` is set only on `pull_request`
-and `pull_request_target`, and is the source branch, so
-`<pr_number>/merge` is never the branch name.
-Force the full run with `--full` or
-`CI_LOCAL_FULL=1`, which a merge train run or a pull request check should
-use; `--plan` prints what would run and runs nothing. Each worktree keeps
-its own cargo `target/`: a target folder shared across worktrees let cargo
-reuse test binaries built in another worktree, which then read that
-worktree's files.
+Only the steps a change can affect run (LLS-22). `ci-scope.sh` maps the files
+changed since the merge base with origin/main, committed or not, to groups of
+steps, and the runner prints every skipped step with its reason. A docs or
+board only change skips cargo and Playwright; a path the map does not know runs
+everything. The lint of the lines tagged `// rule:` (`rule-control.mjs lint`)
+has its own group, `rules`: it reads `apps`, `packages` and `server`, so a
+change under `apps/web`, `packages` or `server` runs it, as does a change to
+`.github/scripts`, where the lint lives (LLS-45). The campus guard (LLS-63) has
+its own group, `campus`. A change to `courses/campus.json` or
+`.github/scripts/campus-guard.mjs` runs that step. The video builder (LLS-97)
+has its own group, `video`: a change under `packages/video` runs its fast tests
+(`uv run --locked --project packages/video pytest packages/video`), plus the
+`rules` and Markdown lints. A change under `courses/<course>/episodes` runs the
+server, web, e2e and video steps and the Markdown lint, not the `rules` lint. A
+local run reads the working tree of the current branch against the merge base
+with `origin/main`. An uncommitted `courses/campus.json` counts, and an
+untracked `courses/<slug>/course.json` counts as a course the branch adds. A
+course file that git ignores does not. The step prefers `GITHUB_HEAD_REF` when
+it is set and falls back to `GITHUB_REF_NAME`, then to the current branch.
+`GITHUB_REF_NAME` is the short branch or tag name that triggered the run (the
+branch name for a `workflow_dispatch` run). On a `pull_request` run only,
+`GITHUB_REF_NAME` is `<pr_number>/merge`. `GITHUB_HEAD_REF` is set only on
+`pull_request` and `pull_request_target`, and is the source branch, so
+`<pr_number>/merge` is never the branch name. Force the full run with `--full`
+or `CI_LOCAL_FULL=1`, which a merge train run or a pull request check should
+use; `--plan` prints what would run and runs nothing. Each worktree keeps its
+own cargo `target/`: a target folder shared across worktrees let cargo reuse
+test binaries built in another worktree, which then read that worktree's files.
 
 The runner takes the lane lock in this worktree's own git dir
 (`git rev-parse --git-dir`) for the whole run, and releases it when the

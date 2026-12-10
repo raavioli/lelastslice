@@ -4,7 +4,7 @@
 # the course validation), e2e (Playwright), board (board-check), tooling (the
 # hook, guard and runner tests), rules (the lint of the lines tagged "// rule:",
 # which reads apps, packages and server, LLS-45), campus (the campus guard,
-# LLS-63) and md (the Markdown lint).
+# LLS-63), video (the video builder's tests, LLS-97) and md (the Markdown lint).
 #
 #   ci-scope.sh classify   reads changed paths, one per line, on stdin
 #   ci-scope.sh            finds the changed files of the repo it is run in:
@@ -17,7 +17,7 @@
 # unknown means everything. Test: ci-scope.test.sh.
 set -uo pipefail
 
-ALL_GROUPS=(server web e2e board tooling rules campus md)
+ALL_GROUPS=(server web e2e board tooling rules campus video md)
 
 # The groups one path touches, space separated; "all" for a path that runs
 # everything (the workflow, the runner and this map, or an unlisted path).
@@ -44,7 +44,12 @@ groups_of() {
     deploy/*) echo server tooling md ;;
     # the campus guard reads courses/campus.json (LLS-63); other course files do not
     courses/campus.json) echo server web e2e campus md ;;
+    # the video tests read an episode's lecture.json and its tracked captions
+    courses/*/episodes/*) echo server web e2e video md ;;
     courses/*) echo server web e2e md ;;
+    # the video builder is Python under uv: its own tests, the Markdown lint, and the rule line
+    # lint, which reads the .mjs files of the kit generator under packages
+    packages/video/*) echo video rules md ;;
     apps/web/* | packages/*) echo web e2e rules md ;; # // rule: rule-lint-runs-on-web-change
     package.json | pnpm-lock.yaml | pnpm-workspace.yaml) echo web e2e md ;;
     # any other folder is unknown; a root Markdown file is only linted
