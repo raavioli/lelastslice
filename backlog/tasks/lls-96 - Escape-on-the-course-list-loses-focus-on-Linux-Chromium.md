@@ -1,11 +1,11 @@
 ---
 id: LLS-96
 title: Escape on the course list loses focus on Linux Chromium
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-08T16:39:23Z'
-updated_date: '2026-12-09T17:44:30Z'
+updated_date: '2026-12-10T06:39:54Z'
 labels:
   - web
 dependencies: []
@@ -21,9 +21,9 @@ Found by the decision-39 CI trial: e2e/windows.spec.ts:384 "a 1280x800 window, E
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The cause is measured on Linux (a container or the hosted runner), and the fix is in the app or the test with the reason stated
-- [ ] #2 The test passes on Linux in 3 consecutive runs and still passes on macOS
-- [ ] #3 If the app was wrong, a learner on Linux keeps focus in the notes window after Escape, shown in a browser
+- [x] #1 The cause is measured on Linux (a container or the hosted runner), and the fix is in the app or the test with the reason stated
+- [x] #2 The test passes on Linux in 3 consecutive runs and still passes on macOS
+- [x] #3 If the app was wrong, a learner on Linux keeps focus in the notes window after Escape, shown in a browser
 <!-- AC:END -->
 
 ## Definition of Done
@@ -37,3 +37,9 @@ Found by the decision-39 CI trial: e2e/windows.spec.ts:384 "a 1280x800 window, E
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #139 (737de42) on 2026-12-10: on Linux Chromium the Escape press that shuts the native course list never reaches the page, only its release (measured with a capture probe in mcr.microsoft.com/playwright:v1.64.1-noble); WindowHost now treats an Escape release on a select in the front window, with no press seen, as the shutting Escape and moves focus to the window; one press covers one release; forgotten on window blur only. 7 unit tests with controls; hosted CI run 48371821536 6 of 6 green; ci-local 15 of 15; Opus no high or medium (a focusin variant was reverted after it made one Escape take two steps). Measured in headless Chromium on Linux and macOS only.
+<!-- SECTION:FINAL_SUMMARY:END -->
