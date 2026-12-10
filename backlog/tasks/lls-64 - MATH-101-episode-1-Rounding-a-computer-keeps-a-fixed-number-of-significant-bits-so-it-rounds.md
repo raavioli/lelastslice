@@ -3,10 +3,11 @@ id: LLS-64
 title: >-
   MATH 101 episode 1, Rounding: a computer keeps a fixed number of significant
   bits, so it rounds
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-30T13:43:27Z'
-updated_date: '2026-12-01T06:46:29Z'
+updated_date: '2026-12-10T07:45:09Z'
 labels:
   - content
 dependencies: []
