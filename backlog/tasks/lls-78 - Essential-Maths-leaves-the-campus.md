@@ -4,8 +4,10 @@ title: Essential Maths leaves the campus
 status: To Do
 assignee: []
 created_date: '2026-12-07T09:39:16Z'
+updated_date: '2026-12-10T09:11:24Z'
 labels:
   - web
+milestone: m-1
 dependencies: []
 priority: medium
 type: feature

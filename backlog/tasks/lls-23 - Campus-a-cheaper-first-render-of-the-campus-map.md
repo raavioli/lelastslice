@@ -1,11 +1,11 @@
 ---
 id: LLS-23
 title: 'Campus: a cheaper first render of the campus map'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
-created_date: '2026-11-11 06:52'
-updated_date: '2026-11-12 11:55'
+created_date: '2026-11-11T06:52:00Z'
+updated_date: '2026-12-10T09:11:25Z'
 labels:
   - perf
   - web
@@ -43,4 +43,6 @@ The cause of LLS-19 flake A. The campus map first commit renders about 5,900 SVG
 
 <!-- SECTION:NOTES:BEGIN -->
 Absorbed into LLS-45 (campus on pizza shaped islands), founder ruling 2026-11-12 in session 92616494: the islands on water replace the tree field, and this ticket's node ceiling is an LLS-45 acceptance criterion. Close this ticket when LLS-45 lands with that test.
+
+Closed 2026-12-10 by the platform session (board cleanup): LLS-45 is Done and its AC4 node ceiling is guarded by apps/web/e2e/render-budget.spec.ts, which names this ticket.
 <!-- SECTION:NOTES:END -->

@@ -1,11 +1,11 @@
 ---
 id: LLS-13
 title: 'Board init: this repo gets its own board, modelled on the isogridz board'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
-created_date: '2026-11-10 05:19'
-updated_date: '2026-11-10 06:13'
+created_date: '2026-11-10T05:19:00Z'
+updated_date: '2026-12-10T09:19:50Z'
 labels:
   - tooling
 dependencies: []
@@ -24,12 +24,12 @@ Founder request 2026-11-10: a backlog board in this repo, sharing progress so fa
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 backlog/config.yml, doc-1 rules, doc-2 progress, doc-3 as is report and tickets for every pending item are on main
+- [x] #1 backlog/config.yml, doc-1 rules, doc-2 progress, doc-3 as is report and tickets for every pending item are on main
 - [ ] #2 AGENTS.md carries the Backlog.md guidelines block and this repo process gates, hand written, never by backlog init
 - [ ] #3 CLAUDE.md has a Board process section pointing at backlog/ and doc-1, approved by the founder
 - [ ] #4 A success ledger doc gets one row per closed ticket: pull request, landing commit, review rounds, verdict
-- [ ] #5 The guard on main is LLS-7 and lands before Claude merges any board PR unasked
-- [ ] #6 CI lints every board file and runs the board check on every pull request and every push to main
+- [x] #5 The guard on main is LLS-7 and lands before Claude merges any board PR unasked
+- [x] #6 CI lints every board file and runs the board check on every pull request and every push to main
 <!-- AC:END -->
 
 ## Definition of Done
@@ -43,3 +43,9 @@ Founder request 2026-11-10: a backlog board in this repo, sharing progress so fa
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Closed 2026-12-10, founder ruling: AC 1, 5 and 6 met (board files on main, the main guard LLS-7, the CI board check). AC 2 (AGENTS.md), AC 3 (a Board process section in CLAUDE.md) and AC 4 (a success ledger doc) are dropped.
+<!-- SECTION:NOTES:END -->

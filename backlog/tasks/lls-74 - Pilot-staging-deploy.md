@@ -4,9 +4,10 @@ title: Pilot staging deploy
 status: To Do
 assignee: []
 created_date: '2026-12-07T09:39:03Z'
-updated_date: '2026-12-08T09:26:56Z'
+updated_date: '2026-12-10T09:11:23Z'
 labels:
   - deploy
+milestone: m-1
 dependencies: []
 priority: high
 type: feature

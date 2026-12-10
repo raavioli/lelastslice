@@ -1,11 +1,11 @@
 ---
 id: LLS-18
-title: 'Merge train, manual CI trigger and a faster runner'
-status: In Progress
+title: Merge train, manual CI trigger and a faster runner
+status: To Do
 assignee:
   - '@claude'
-created_date: '2026-11-10 17:31'
-updated_date: '2026-11-10 18:26'
+created_date: '2026-11-10T17:31:00Z'
+updated_date: '2026-12-10T09:19:51Z'
 labels:
   - tooling
 dependencies: []
@@ -39,3 +39,11 @@ Founder decisions 2026-11-10: (1) merge train: "merge and push" adds an approved
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10 board cleanup: back to To Do. LLS-18.1 is Done; LLS-18.2 and LLS-18.3 are To Do and no lane holds them.
+
+2026-12-10 founder ruling: LLS-18.3 (faster Mac runner) dropped and archived; the merge train LLS-18.2 stays, on the GitHub hosted runner.
+<!-- SECTION:NOTES:END -->

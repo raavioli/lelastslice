@@ -4,9 +4,11 @@ title: Bar plot figure kind
 status: To Do
 assignee: []
 created_date: '2026-12-07T09:38:59Z'
+updated_date: '2026-12-10T09:11:23Z'
 labels:
   - packages
   - web
+milestone: m-1
 dependencies: []
 priority: medium
 type: feature

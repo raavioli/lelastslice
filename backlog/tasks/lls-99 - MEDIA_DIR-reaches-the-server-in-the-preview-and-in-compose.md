@@ -4,8 +4,10 @@ title: MEDIA_DIR reaches the server in the preview and in compose
 status: To Do
 assignee: []
 created_date: '2026-12-09T10:23:37Z'
+updated_date: '2026-12-10T09:11:24Z'
 labels:
   - deploy
+milestone: m-1
 dependencies:
   - LLS-83
   - LLS-92

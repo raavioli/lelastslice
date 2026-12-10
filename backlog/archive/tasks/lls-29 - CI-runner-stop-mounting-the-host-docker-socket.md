@@ -3,7 +3,8 @@ id: LLS-29
 title: 'CI runner: stop mounting the host docker socket'
 status: To Do
 assignee: []
-created_date: '2026-11-11 06:55'
+created_date: '2026-11-11T06:55:00Z'
+updated_date: '2026-12-10T09:19:51Z'
 labels:
   - tooling
   - security
@@ -36,3 +37,9 @@ deploy/ci-runner/runner.sh mounts /var/run/docker.sock into the runner container
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dropped 2026-12-10, founder ruling: CI runs only on GitHub hosted runners (decision-39, LLS-95); the self hosted runner whose docker socket mount this ticket was about is retired. Archived, not done.
+<!-- SECTION:NOTES:END -->

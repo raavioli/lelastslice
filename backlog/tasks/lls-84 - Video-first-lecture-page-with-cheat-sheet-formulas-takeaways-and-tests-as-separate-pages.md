@@ -6,12 +6,14 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-07T12:07:36Z'
-updated_date: '2026-12-10T07:00:12Z'
+updated_date: '2026-12-10T09:11:25Z'
 labels:
   - web
+milestone: m-1
 dependencies:
   - LLS-83
   - LLS-97
+  - LLS-86
 priority: high
 type: feature
 ordinal: 97000
@@ -65,6 +67,12 @@ Q5 Allow the browser's own picture in picture before LLS-85: yes (recommended).
 
 5. Risks: real episodes cannot play in the e2e suite (H.264; no branded Chrome on Linux arm64); media through route.fulfill can be flaky with Range (serve the fixture whole); captions on Safari may follow the OS setting; Escape in fullscreen must not close the Episode window (check by hand); iOS needs playsinline; Tauri: WebKitGTK needs the GStreamer libav plugin and the app and API origins differ (captions need crossorigin and CORS).
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10 board cleanup: depends on LLS-86 too, since AC1 needs captions on by default and LLS-86 makes them.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 

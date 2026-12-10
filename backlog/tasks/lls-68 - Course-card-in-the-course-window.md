@@ -4,9 +4,10 @@ title: Course card in the course window
 status: To Do
 assignee: []
 created_date: '2026-12-07T09:38:42Z'
-updated_date: '2026-12-10T07:00:12Z'
+updated_date: '2026-12-10T09:11:22Z'
 labels:
   - web
+milestone: m-1
 dependencies:
   - LLS-67
 priority: high

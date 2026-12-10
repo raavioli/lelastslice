@@ -4,9 +4,11 @@ title: Formulas and Takeaways pages per episode
 status: To Do
 assignee: []
 created_date: '2026-12-10T07:00:04Z'
+updated_date: '2026-12-10T09:11:25Z'
 labels:
   - web
   - packages
+milestone: m-1
 dependencies:
   - LLS-84
 priority: medium
