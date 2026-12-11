@@ -1,9 +1,10 @@
 ---
 id: LLS-32
 title: 'Test database through Colima: a connection reset on the port forwarder'
-status: To Do
+status: Done
 assignee: []
-created_date: '2026-11-11 08:47'
+created_date: '2026-11-11T08:47:00Z'
+updated_date: '2026-12-11T04:05:09Z'
 labels:
   - tooling
 dependencies: []
@@ -35,3 +36,9 @@ Seen once on 2026-11-11 in ci-local on LLS-5.4 (no server code changed): server/
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Closed 2026-12-10 with LLS-89: the same error, measured there as a connection the Mac side port forward closes before Postgres answers, under load; TestDb retries it, bounded.
+<!-- SECTION:NOTES:END -->

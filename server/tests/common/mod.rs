@@ -5,14 +5,17 @@
     dead_code,
     clippy::expect_used,
     clippy::panic,
+    clippy::print_stderr,
     clippy::unwrap_used,
-    reason = "shared test helpers: each test crate uses a subset of them, and a failed unwrap or index is the test failing"
+    reason = "shared test helpers: each test crate uses a subset of them, a failed unwrap or index is the test failing, and stderr names a leaked database and each connection retry"
 )]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use lelastslice_server::migration::{Migrator, MigratorTrait as _};
-use sea_orm::{ConnectionTrait as _, Database, DatabaseConnection};
+use sea_orm::{
+    ConnectOptions, ConnectionTrait as _, Database, DatabaseConnection, DbErr, RuntimeErr, sqlx,
+};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -27,51 +30,141 @@ fn split_url(url: &str) -> (String, String) {
     (format!("{prefix}/"), query)
 }
 
+/// How many times a step that opens connections is tried, so at most four
+/// retries (LLS-89). Through the port forward into the Colima VM a
+/// connection closed before Postgres answered in 1 of 15 concurrent runs of
+/// the auth test binaries (2026-12-08, the ticket), and in 3 of 10 rounds
+/// of 29 test binaries at once (2026-12-10); the second try of this loop
+/// succeeded every time it was
+/// exercised (one injected fault per connection in tests, about one in 500
+/// injected in a 50 run loop). That is a sample, not a guarantee, so the loop
+/// is bounded rather than trusted.
+const ATTEMPTS: u32 = 5;
+
+/// How long the admin connect waits. A refused or silent port is a real outage
+/// and fails after this, once, instead of the 30 s sqlx waits by default.
+const CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Whether `err` is the one failure this file retries: a connection closed
+/// before the server answered, which sqlx 0.9 reports as a `Protocol` error
+/// (`unexpected response from SSLRequest: 0x00`: it reads the reply into a
+/// zeroed buffer and ignores a zero length read). With `sslmode=disable` no
+/// `SSLRequest` is sent and the same close is an `Io` end of file error, which
+/// this does not match. A refused port, a pool timeout, a wrong password or a
+/// bad statement is not retried.
+fn is_closed_before_reply(err: &DbErr) -> bool {
+    matches!(
+        err,
+        DbErr::Conn(RuntimeErr::SqlxError(e)) if matches!(**e, sqlx::Error::Protocol(_))
+    )
+}
+
+/// Run `step` until it succeeds, up to [`ATTEMPTS`] times, pausing a little
+/// longer after each closed connection. Any other error is returned at once. Used at
+/// one level only: nesting it multiplies the attempts.
+async fn retrying<T, F, Fut>(mut step: F) -> Result<T, DbErr>
+where
+    F: FnMut() -> Fut,
+    Fut: Future<Output = Result<T, DbErr>>,
+{
+    let mut attempt = 1;
+    loop {
+        match step().await {
+            Err(err) if is_closed_before_reply(&err) && attempt < ATTEMPTS => {
+                eprintln!(
+                    "test database: connection closed before a reply on attempt {attempt}, retrying: {err}"
+                );
+                tokio::time::sleep(std::time::Duration::from_millis(50 * u64::from(attempt))).await;
+                attempt += 1;
+            }
+            done => return done,
+        }
+    }
+}
+
+/// Connect as the admin: the server `url` names, failing in [`CONNECT_TIMEOUT`].
+async fn connect_admin(url: &str) -> Result<DatabaseConnection, DbErr> {
+    let mut options = ConnectOptions::new(url);
+    options.connect_timeout(CONNECT_TIMEOUT);
+    Database::connect(options).await
+}
+
 pub(crate) struct TestDb {
     pub conn: DatabaseConnection,
     name: String,
     admin_url: String,
+    base_url: String,
 }
 
 impl TestDb {
-    /// A fresh database with no tables.
+    /// A fresh database with no tables, on the server `DATABASE_URL` names.
     pub(crate) async fn empty() -> Self {
         let url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set to run tests");
-        let (prefix, query) = split_url(&url);
+        Self::empty_at(&url).await
+    }
+
+    /// A fresh database with no tables, on the server `url` names.
+    pub(crate) async fn empty_at(url: &str) -> Self {
+        Self::try_empty_at(url).await.unwrap()
+    }
+
+    /// Like [`Self::empty_at`], but hands back the error instead of panicking.
+    /// A connection closed before a reply ([`is_closed_before_reply`]) is tried up to [`ATTEMPTS`] times,
+    /// each on a fresh database name; any other error comes back at once. A
+    /// lost reply to `CREATE DATABASE` can still leave its database behind
+    /// (pre existing: the lost reply looks like a failure, and the next attempt
+    /// uses a new name).
+    pub(crate) async fn try_empty_at(url: &str) -> Result<Self, DbErr> {
+        retrying(|| Self::create_at(url)).await
+    }
+
+    async fn create_at(url: &str) -> Result<Self, DbErr> {
+        let (prefix, query) = split_url(url);
         let name = format!(
             "lls_test_{}_{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::SeqCst)
         );
-        let admin_url = url.clone();
-        let admin = Database::connect(&admin_url).await.unwrap();
-        admin
+        let admin = connect_admin(url).await?;
+        let created = admin
             .execute_unprepared(&format!("CREATE DATABASE {name}"))
-            .await
-            .unwrap();
-        admin.close().await.unwrap();
-        let conn = Database::connect(format!("{prefix}{name}{query}"))
-            .await
-            .unwrap();
-        Self {
-            conn,
-            name,
-            admin_url,
+            .await;
+        let _ = admin.close().await;
+        created?;
+        match Database::connect(format!("{prefix}{name}{query}")).await {
+            Ok(conn) => Ok(Self {
+                conn,
+                name,
+                admin_url: url.to_owned(),
+                base_url: url.to_owned(),
+            }),
+            Err(err) => {
+                // The attempt is abandoned: do not leave its database behind.
+                drop_database(url, &name).await;
+                Err(err)
+            }
         }
     }
 
     /// The connection URL of this database, for a child process.
     pub(crate) fn url(&self) -> String {
-        let url = std::env::var("DATABASE_URL").unwrap();
-        let (prefix, query) = split_url(&url);
+        let (prefix, query) = split_url(&self.base_url);
         format!("{prefix}{}{query}", self.name)
     }
 
     /// A fresh database with every migration applied.
+    ///
+    /// Migrating opens more pool connections, so the create and the migrate are
+    /// retried together, once, each time on a fresh database.
     pub(crate) async fn migrated() -> Self {
-        let db = Self::empty().await;
-        Migrator::up(&db.conn, None).await.unwrap();
-        db
+        let url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set to run tests");
+        retrying(|| async {
+            let db = Self::create_at(&url).await?;
+            Migrator::up(&db.conn, None).await?;
+            Ok(db)
+        })
+        .await
+        .unwrap()
     }
 }
 
@@ -85,15 +178,24 @@ impl Drop for TestDb {
                 .enable_all()
                 .build()
                 .unwrap()
-                .block_on(async {
-                    if let Ok(admin) = Database::connect(&admin_url).await {
-                        let _ = admin
-                            .execute_unprepared(&format!("DROP DATABASE {name} WITH (FORCE)"))
-                            .await;
-                    }
-                });
+                .block_on(drop_database(&admin_url, &name));
         })
         .join();
+    }
+}
+
+/// Remove a test database, best effort: the test is already over. If it
+/// cannot be removed, say so on stderr, so the leaked name is visible.
+async fn drop_database(admin_url: &str, name: &str) {
+    let dropped = match connect_admin(admin_url).await {
+        Ok(admin) => admin
+            .execute_unprepared(&format!("DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
+            .await
+            .map(|_| ()),
+        Err(err) => Err(err),
+    };
+    if let Err(err) = dropped {
+        eprintln!("test database {name} was not dropped and is leaked: {err}");
     }
 }
 

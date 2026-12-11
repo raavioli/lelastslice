@@ -86,5 +86,47 @@ The founder approved these two departures from the guides.
   functions (`server/clippy.toml`). A helper function in a test crate is not
   a test function, so a test file with helpers carries a crate level
   `#![expect(..., reason = "...")]` for the lints its helpers trip.
-* The `print_stdout` and `print_stderr` lints are lifted in exactly one place:
-  the `output` module in `server/src/main.rs`.
+* The `print_stdout` and `print_stderr` lints are lifted in exactly two
+  places: the `output` module in `server/src/main.rs`, and `print_stderr`
+  alone in the test helper `server/tests/common/mod.rs`, whose stderr names
+  a leaked database and each retry.
+* The server tests share one Postgres, reached on `localhost:55432` through
+  a port forward into the Colima VM (`.claude/skills/ci-local/SKILL.md`).
+  Under overload that forward closes connections before Postgres answers
+  (LLS-89). sqlx 0.9 reads the reply into a zeroed one byte buffer and
+  ignores a zero length read, so the close shows as `unexpected response
+  from SSLRequest: 0x00`; a listener that accepts, reads the 8 byte request
+  and closes gives exactly that message, while closing with the request
+  unread sends a reset, an `Io` error. With `sslmode=disable` the same close
+  is an `Io` end of file error, which the retry does not match. An earlier
+  round recorded `unknown message type: '\0'` with `sslmode=disable`; a close
+  does not explain that message, and no run since has used that setting.
+  Measured 2026-12-10 with 29 test binaries at once: Colima's SSH
+  forwarder closed connections in 3 of 10 rounds and Lima's gRPC forwarder
+  in 4 of 10, while the same tests straight to Postgres inside the VM did
+  so in 0 of 10 under heavier overload; a capture inside the VM of one SSH
+  round that hit it showed neither docker-proxy nor Postgres closing early.
+  At the load of six auth test binaries the forward was clean in 30 rounds.
+  The helper that makes each test's database, `TestDb` in
+  `server/tests/common/mod.rs`, retries that one class of error (a `Protocol`
+  error on a connection), trying up to five times in all, at one level, each
+  on a fresh database name; a
+  refused port, a pool timeout, a wrong password or a bad statement comes back
+  at once, and the admin connect gives up after ten seconds. The retry is a
+  bound on a rare failure, not a guarantee. It does not reach a connection
+  that a test's own pool opens later, nor one a test opens outside `TestDb`.
+  A database whose cleanup fails is named on stderr; a lost reply to
+  `CREATE DATABASE` can still leave one behind (pre existing). The helper runs
+  under ci-local and under the CI runner (a Postgres service container, no
+  ssh), where the retry should never fire. `server/tests/test_db_connect.rs`
+  puts a proxy that closes connections without a reply in front of the
+  database. It fails if `TestDb::try_empty_at` stops retrying, retries
+  without a bound, or makes more than 20 connections when every one is
+  closed (five tries nested inside five make 25; a smaller nesting such as
+  four inside four, or `ATTEMPTS` raised up to 20, passes), or if the retry
+  is widened to an error from a connection Postgres answered (a wrong
+  password), or if the proxy stops giving exactly the measured close (50
+  closes per run must each read `unexpected response from SSLRequest:
+  0x00`; closing with the request unread fails it with a reset). It does
+  not cover the retry in `TestDb::migrated`, a widening to `Io` errors such
+  as a reset, or a bad statement.
