@@ -59,8 +59,12 @@ services:
       EMBEDDINGS_MODEL: nomic-embed-text:v1.5
       # The concept bundle, mounted read only for `concepts index`.
       CONCEPTS_DIR: /concepts
+      # Episode video (LLS-99): the repository's gitignored media folder,
+      # mounted read only, at the same absolute path the image sets.
+      MEDIA_DIR: /media
     volumes:
       - ../concepts:/concepts:ro
+      - ../media:/media:ro
     depends_on:
       db:
         condition: service_healthy

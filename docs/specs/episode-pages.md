@@ -267,11 +267,19 @@ is no video) and serves, in the same public way as the episode, its
 figures and the roadmap (no sign in):
 
 - `GET` and `HEAD /api/courses/{course}/episodes/{episode}/video`: the MP4
-  from the folder named by `MEDIA_DIR`, joined with the key. The default
-  `media` is a relative path, so it resolves against the server process's
-  working folder, not the repository root; set an absolute path for any
-  run that does not start in the repository root. `/media/` at the
-  repository root is gitignored, since media files are never in git.
+  from the folder named by `MEDIA_DIR`, joined with the key. The server
+  binary's own default, when nothing sets `MEDIA_DIR`, is the relative
+  path `media`, which resolves against its working folder, not the
+  repository root; set an absolute path for any bare run that does not
+  start in the repository root. `/media/` at the
+  repository root is gitignored, since media files are never in git. Every
+  deployment sets it absolute (LLS-99): `deploy/preview.sh` passes the main
+  checkout's `media` folder, found through git, so a preview from any lane
+  plays the one set of MP4s (founder ruling 2026-12-11), and
+  `PREVIEW_MEDIA_DIR` names another absolute, existing folder (a relative
+  or missing one is refused, and an env file cannot set `MEDIA_DIR`);
+  compose mounts `../media` at `/media` read only and sets
+  `MEDIA_DIR=/media`, and the server image sets the same path.
   `Content-Type: video/mp4`, `Accept-Ranges: bytes`, `Content-Length`.
   The checked file is served by
   `tower_http::services::ServeFile` (0.6.11, `fs` feature), which streams
@@ -312,7 +320,18 @@ for that race, not a tested layer, since the walk refuses every link
 first. Deployment closes the race, not code: `MEDIA_DIR` and the courses
 folder must be read only to the server user and not owned by it, so that
 only a deploy can change them (the server image copies `/courses` as
-root). No test can reproduce the race. Before serving, the server also
+root). `deploy/image-check.sh`, run on the built server image in the CI
+images job, mounts a folder at `/media` read only, as compose does, and
+fails unless the image runs as `app` with `MEDIA_DIR=/media` and nothing
+under `/courses` or `/media` is owned by `app` or writable by it; a folder
+it cannot scan fails too. `deploy/image-check.test.sh` shows it failing on
+a course file owned by `app`, a course folder writable by `app`, an
+unreadable course folder, a missing `MEDIA_DIR`, a root user, a missing
+`/courses` and a media folder owned by `app`. Writable under `/media` is
+judged on the mount the check makes, so the read only flag of the deployed
+mount rests on `deploy/compose.test.sh`, which requires
+`../media:/media:ro`. No test can reproduce the race. Before serving,
+the server also
 opens the checked file for reading and drops it, so a file the server user
 cannot read is the same 404 for `GET` and `HEAD`, and a status from
 `ServeFile` other than 200, 206, 304, 412 or 416 is answered as the same
@@ -559,6 +578,14 @@ answer, it says the catalogue did not answer.
   `db drop` refuse those parameters too. So a preview cannot make, load
   or drop a database on a shared or production server. No message prints
   the URL, which can hold a password.
+- The server's `MEDIA_DIR` (episode video, LLS-99) is the main checkout's
+  `media` folder, found through git: a linked worktree uses the checkout
+  that holds the git common dir, and a main checkout or a copy with no
+  repository uses its own root. `PREVIEW_MEDIA_DIR` names another folder,
+  by an absolute path to a folder that exists; anything else is refused.
+  An episode rendered in a lane lands in that lane's own `media` folder, so
+  preview it with `PREVIEW_MEDIA_DIR` set to that folder. `--plan` prints
+  the folder as `media:`.
 - One preview of a folder runs at a time. A second would share its
   database and drop it under the first when it stops, so a lock
   (`$TMPDIR/lls-preview-<hash>.lock`, holding the preview's pid) refuses
@@ -566,7 +593,7 @@ answer, it says the catalogue did not answer.
   runs counts as free.
 - The server and Vite run with clean environments. The server gets only
   `BIND_ADDR`, `COOKIE_SECURE`, `COURSES_DIR`, `DATABASE_URL`, `HOME`,
-  `PATH` and `SITE_ORIGIN`, plus any key `--env-file` adds from the
+  `MEDIA_DIR`, `PATH` and `SITE_ORIGIN`, plus any key `--env-file` adds from the
   allowlist below. Vite gets only `API_TARGET`, `HOME`, `PATH` and
   `TMPDIR`. No setting in the shell reaches either process, so Google,
   Apple and the fake payment provider stay off. Sign in by email stays
@@ -583,7 +610,8 @@ answer, it says the catalogue did not answer.
   `INVITE_EMAILS`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_USERNAME`,
   `SMTP_PASSWORD` and `MAIL_FROM`. Any other key is refused by name,
   including a key the preview sets itself (`BIND_ADDR`, `COOKIE_SECURE`,
-  `COURSES_DIR`, `DATABASE_URL`, `HOME`, `PATH`, `SITE_ORIGIN`). A
+  `COURSES_DIR`, `DATABASE_URL`, `HOME`, `MEDIA_DIR`, `PATH`,
+  `SITE_ORIGIN`). A
   malformed line is refused by the file's name and its line number. A
   missing file is refused by its path. The refusal happens before the
   lock, the database or either process. `--plan` lists the keys that came

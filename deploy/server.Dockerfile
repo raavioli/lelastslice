@@ -26,7 +26,10 @@ FROM debian:trixie-slim
 RUN useradd --system --uid 10001 --no-create-home app
 COPY --from=build /src/target/release/lelastslice-server /usr/local/bin/lelastslice-server
 COPY --from=courses /src/courses /courses
+# MEDIA_DIR is absolute so the server never resolves it against its working
+# folder; compose mounts the media folder there read only (LLS-99).
 ENV COURSES_DIR=/courses \
+    MEDIA_DIR=/media \
     BIND_ADDR=0.0.0.0:8080
 USER app
 EXPOSE 8080

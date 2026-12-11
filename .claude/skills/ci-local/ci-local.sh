@@ -86,6 +86,8 @@ SKIPPED=(
   "sudo apt-get update && sudo apt-get install -y --no-install-recommends lsof|macOS has lsof, so the hosted image install is skipped"
   "sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libegl1 libexpat1|system packages as root; the macOS skia-python wheel needs none"
   "npm install --global backlog.md@1.57.4 markdownlint-cli2@0.24.0|installed on this machine; the pinned versions are checked before the run"
+  "bash deploy/image-check.test.sh|needs a docker daemon, which this Mac reaches only through a Colima context; the CI images job runs it (LLS-99)"
+  "bash deploy/image-check.sh lls-server:ci|checks the server image that only the CI images job builds (LLS-99)"
 )
 
 # The CI service values, pointed at the local test containers. Always set,
