@@ -66,6 +66,16 @@ if as_root "rm -rf /host/$media_app && mkdir /host/$media_app && chown 10001 /ho
 else
   fail 'could not make a media folder owned by app'
 fi
+# A media folder app cannot read (0700, owned by another user, as mktemp
+# makes one on the CI runner) is a deploy error: the server could not serve it.
+media_hidden=lls-image-check-media-hidden
+if as_root "rm -rf /host/$media_hidden && mkdir -m 700 /host/$media_hidden && chown 1001 /host/$media_hidden"; then
+  out=$(IMAGE_CHECK_MEDIA=/tmp/$media_hidden bash "$CHECK" lls-image-check-good 2>&1); code=$?
+  if [ "$code" = 1 ] && [[ "$out" == *'could not scan /media'* ]]; then ok 'a media folder app cannot read fails'; else fail "unreadable media: code $code: $out"; fi
+  as_root "rm -rf /host/$media_hidden" || fail "could not remove /tmp/$media_hidden on the docker host"
+else
+  fail 'could not make a media folder app cannot read'
+fi
 
 # A named media folder must exist on the docker host and be absolute: a typo
 # or a bare name must not mount a new empty folder or volume and pass.

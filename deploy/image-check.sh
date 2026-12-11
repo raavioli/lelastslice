@@ -20,8 +20,11 @@ image=$1
 media=${IMAGE_CHECK_MEDIA:-}
 if [ -z "$media" ]; then
   # An empty folder of our own: -v creates it on the docker host if needed.
+  # mktemp makes it 0700, which app cannot read on a Linux docker host (the
+  # CI runner); a real media folder is readable to app, so this one is too.
   media=$(mktemp -d "${TMPDIR:-/tmp}/lls-image-media.XXXXXX") || exit 2
   trap 'rmdir "$media" 2>/dev/null' EXIT
+  chmod 755 "$media" || exit 2
   mount=(-v "$media:/media:ro")
 else
   # A named folder must be an absolute path that exists on the docker host:
