@@ -129,7 +129,53 @@ if [ "$code" = 0 ] && grep -qx 'server: /tmp/lls-preview-test-target/debug/lelas
 
 out=$(plan SMTP_HOST=mail.example.com GOOGLE_CLIENT_ID=g APPLE_CLIENT_ID=a PAYMENTS_FAKE_SECRET=x COOKIE_SECURE=true); code=$?
 envline=$(grep '^server environment:' <<<"$out")
-if [ "$code" = 0 ] && [ "$envline" = 'server environment: BIND_ADDR COOKIE_SECURE COURSES_DIR DATABASE_URL HOME PATH SITE_ORIGIN' ]; then ok 'the server gets only its allowlist, none of the shell'"'"'s sign in or payment settings'; else fail "environment: code $code: $envline"; fi
+if [ "$code" = 0 ] && [ "$envline" = 'server environment: BIND_ADDR COOKIE_SECURE COURSES_DIR DATABASE_URL HOME MEDIA_DIR PATH SITE_ORIGIN' ]; then ok 'the server gets only its allowlist, none of the shell'"'"'s sign in or payment settings'; else fail "environment: code $code: $envline"; fi
+
+# LLS-99: the server reads episode video from MEDIA_DIR. The MP4s are
+# gitignored and live only in the main checkout's media folder, so a preview
+# from any lane defaults to that folder, found through git, as an absolute
+# path (founder ruling 2026-12-11). It is passed even when it does not exist
+# (a CI checkout has no MP4s; the video then answers 404).
+MAIN_MEDIA="$(CDPATH='' cd -P -- "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/.." && pwd -P)/media"
+out=$(plan); code=$?
+if [ "$code" = 0 ] && grep -qxF "media: $MAIN_MEDIA" <<<"$out"; then ok 'the media folder defaults to the main checkout'"'"'s media, absolute'; else fail "media default: code $code: want media: $MAIN_MEDIA: $out"; fi
+MEDIA_OVERRIDE=$(mktemp -d "${TMPDIR:-/tmp}/lls-media.XXXXXX")
+MEDIA_OVERRIDE_P=$(CDPATH='' cd -P -- "$MEDIA_OVERRIDE" && pwd -P)
+out=$(plan PREVIEW_MEDIA_DIR="$MEDIA_OVERRIDE"); code=$?
+if [ "$code" = 0 ] && grep -qxF "media: $MEDIA_OVERRIDE_P" <<<"$out"; then ok 'PREVIEW_MEDIA_DIR names another absolute media folder'; else fail "media override: code $code: $out"; fi
+out=$(plan PREVIEW_MEDIA_DIR=media); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"refused: PREVIEW_MEDIA_DIR must be an absolute path to a folder"* ]]; then ok 'a relative PREVIEW_MEDIA_DIR is refused'; else fail "relative media: code $code: $out"; fi
+out=$(plan PREVIEW_MEDIA_DIR="$MEDIA_OVERRIDE/missing"); code=$?
+if [ "$code" = 1 ] && [[ "$out" == *"refused: PREVIEW_MEDIA_DIR must be an absolute path to a folder"* ]]; then ok 'a PREVIEW_MEDIA_DIR that is not a folder is refused'; else fail "missing media: code $code: $out"; fi
+rmdir "$MEDIA_OVERRIDE"
+# A linked worktree (its git dir differs from the common dir) uses the main
+# checkout, the folder holding the common dir. A main checkout uses its own
+# root, also with --separate-git-dir (where the folder above the git dir and
+# the first entry of git worktree list are both wrong), and so does a copy
+# with no repository.
+MEDIA_REPOS=$(mktemp -d "${TMPDIR:-/tmp}/lls-media-repos.XXXXXX")
+git init -q --separate-git-dir "$MEDIA_REPOS/gitdir" "$MEDIA_REPOS/checkout"
+mkdir -p "$MEDIA_REPOS/checkout/deploy" "$MEDIA_REPOS/nogit/deploy" "$MEDIA_REPOS/bin"
+# A stand in cargo, as fake_preview below uses: a copy has no Cargo.toml.
+printf '#!/bin/bash\nif [ "$1" = metadata ]; then echo "{\\"target_directory\\":\\"%s\\"}"; fi\nexit 0\n' "$MEDIA_REPOS/target" >"$MEDIA_REPOS/bin/cargo"
+chmod +x "$MEDIA_REPOS/bin/cargo"
+cp "$SCRIPT" "$MEDIA_REPOS/checkout/deploy/preview.sh"
+cp "$SCRIPT" "$MEDIA_REPOS/nogit/deploy/preview.sh"
+MEDIA_REPOS_P=$(CDPATH='' cd -P -- "$MEDIA_REPOS" && pwd -P)
+for case in checkout nogit; do
+  out=$(env -i HOME="$HOME" PATH="$MEDIA_REPOS/bin:$PATH" bash "$MEDIA_REPOS/$case/deploy/preview.sh" --plan --port "$HARNESS_PORT" "$ROOT/courses" 2>&1); code=$?
+  if [ "$code" = 0 ] && grep -qxF "media: $MEDIA_REPOS_P/$case/media" <<<"$out"; then ok "the media default is the checkout's own media folder: $case"; else fail "media default $case: code $code: want media: $MEDIA_REPOS_P/$case/media: $out"; fi
+done
+# The founder's case: a lane made by git worktree add reads the main
+# checkout's media, not its own empty folder.
+git init -q "$MEDIA_REPOS/main"
+git -C "$MEDIA_REPOS/main" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m init
+git -C "$MEDIA_REPOS/main" worktree add -q "$MEDIA_REPOS/lane"
+mkdir -p "$MEDIA_REPOS/lane/deploy"
+cp "$SCRIPT" "$MEDIA_REPOS/lane/deploy/preview.sh"
+out=$(env -i HOME="$HOME" PATH="$MEDIA_REPOS/bin:$PATH" bash "$MEDIA_REPOS/lane/deploy/preview.sh" --plan --port "$HARNESS_PORT" "$ROOT/courses" 2>&1); code=$?
+if [ "$code" = 0 ] && grep -qxF "media: $MEDIA_REPOS_P/main/media" <<<"$out"; then ok 'a linked worktree uses the main checkout'"'"'s media folder'; else fail "media default lane: code $code: want media: $MEDIA_REPOS_P/main/media: $out"; fi
+rm -rf "$MEDIA_REPOS"
 
 for query in 'host=prod.example.com' 'hostaddr=192.0.2.1' 'dbname=lelastslice' 'user=postgres' 'port=6543' 'sslmode=disable&host=prod.example.com'; do
   out=$(plan PREVIEW_DATABASE_URL="postgres://u:p@localhost:5432/lls?$query"); code=$?
@@ -1202,7 +1248,7 @@ EOF
 out=$(env -i HOME="$HOME" PATH="$PATH" bash "$SCRIPT" --plan --port "$HARNESS_PORT" --env-file "$GOOD_ENV" "$ROOT/courses" 2>&1); code=$?
 envline=$(grep '^server environment:' <<<"$out" || true)
 fileline=$(grep '^env file:' <<<"$out" || true)
-want_env='server environment: BIND_ADDR COOKIE_SECURE COURSES_DIR DATABASE_URL HOME PATH SITE_ORIGIN INVITE_EMAILS SMTP_HOST SMTP_PORT SMTP_TLS SMTP_USERNAME SMTP_PASSWORD MAIL_FROM'
+want_env='server environment: BIND_ADDR COOKIE_SECURE COURSES_DIR DATABASE_URL HOME MEDIA_DIR PATH SITE_ORIGIN INVITE_EMAILS SMTP_HOST SMTP_PORT SMTP_TLS SMTP_USERNAME SMTP_PASSWORD MAIL_FROM'
 want_file='env file: INVITE_EMAILS SMTP_HOST SMTP_PORT SMTP_TLS SMTP_USERNAME SMTP_PASSWORD MAIL_FROM'
 if [ "$code" = 0 ] && [ "$envline" = "$want_env" ] && [ "$fileline" = "$want_file" ] && [[ "$out" != *s3cretvalue* ]] && [[ "$out" != *ada@example.com* ]] && [[ "$out" != *reg@example.com* ]] && [[ "$out" != *"Building the server"* ]]; then
   ok 'an env file adds its allowlisted keys to the plan and does not print their values'
@@ -1238,7 +1284,7 @@ BAD_ENV=$(mktemp "${TMPDIR:-/tmp}/lls-env.XXXXXX")
 printf '%s\n' 'GOOGLE_CLIENT_ID=s3cretvalue' >"$BAD_ENV"
 assert_env_refused "$BAD_ENV" "refused: env file key GOOGLE_CLIENT_ID is not allowed" 'an env file key outside the allowlist is refused by name'
 
-for key in BIND_ADDR DATABASE_URL COURSES_DIR SITE_ORIGIN COOKIE_SECURE PATH HOME; do
+for key in BIND_ADDR DATABASE_URL COURSES_DIR SITE_ORIGIN COOKIE_SECURE PATH HOME MEDIA_DIR; do
   printf '%s\n' "$key=s3cretvalue" >"$BAD_ENV"
   assert_env_refused "$BAD_ENV" "refused: env file key $key is set by the preview" "an env file cannot set $key, which the preview sets"
 done

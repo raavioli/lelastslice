@@ -60,9 +60,13 @@ package with one engine for every episode; each episode keeps its scene code
 and script in `packages/video/episodes/<course>/<episode>/`, and reads its
 lecture from `courses/<course>/episodes/<episode>/`. A course folder stays
 content only. The MP4 is large, so it lives outside git, in a media folder
-(`MEDIA_DIR`, default `media/` at the repo root) at
-`<media>/<course>/<episode>.mp4`. Captions and the poster are small and are
-tracked beside the lecture, in `courses/<course>/episodes/<episode>/video/`.
+(`MEDIA_DIR`: the main checkout's `media/` in a preview, `/media` in
+compose and the image; LLS-99) at
+`<media>/<course>/<episode>.mp4`. The video builder writes the `media/`
+folder of the checkout it runs in, so an episode rendered in a lane is
+previewed with `PREVIEW_MEDIA_DIR` naming that lane's folder. Captions
+and the poster are small and are tracked beside the lecture, in
+`courses/<course>/episodes/<episode>/video/`.
 Every output path segment matches `[a-z0-9][a-z0-9._-]*` (LLS-82). The render
 needs numpy and skia-python (plus ffmpeg, and node with Playwright's Chromium
 for the kit step); the tests add pytest; the narration (Kokoro, torch) is a
@@ -173,7 +177,8 @@ under AFFiNE's MIT terms.
 - Episode videos (decision-38): MP4 files kept outside git in the folder
   named by the `MEDIA_DIR` setting, default `media` (gitignored; a
   relative path, so it resolves against the server's working folder, not
-  the repository root), served with byte range requests
+  the repository root; every deployment sets it absolute, LLS-99), served
+  with byte range requests
   (`docs/specs/episode-pages.md`, "Episode video,
   served with seeking"). The setting is read at startup, as `COURSES_DIR` is,
   but each file is read at its request.

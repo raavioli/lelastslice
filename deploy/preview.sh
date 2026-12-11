@@ -39,9 +39,14 @@
 # SMTP_USERNAME, SMTP_PASSWORD and MAIL_FROM. Any other key is refused by
 # name before anything starts. A key this script sets itself is refused by
 # name too, and cannot be replaced: BIND_ADDR, DATABASE_URL, COURSES_DIR,
-# SITE_ORIGIN, COOKIE_SECURE, PATH and HOME. A malformed line is refused by
+# SITE_ORIGIN, COOKIE_SECURE, PATH, HOME and MEDIA_DIR. A malformed line is refused by
 # the file's name and its line number. A missing file is refused by its
 # path. --plan names the keys that came from the file and not their values.
+#
+# The server's MEDIA_DIR, where it reads episode video, is absolute (LLS-99):
+# the main checkout's media folder by default (a lane's own media is empty,
+# since the MP4s are gitignored), or PREVIEW_MEDIA_DIR, which must name an
+# existing folder by an absolute path. --plan prints it as "media:".
 #
 # stop --port PORT finds the preview started on that lane port from the
 # record in its lock folder (the preview pid and its process start time,
@@ -256,7 +261,7 @@ env_file_key_ok() {
 }
 preview_sets_key() {
   case $1 in
-    BIND_ADDR | DATABASE_URL | COURSES_DIR | SITE_ORIGIN | COOKIE_SECURE | PATH | HOME) return 0 ;;
+    BIND_ADDR | DATABASE_URL | COURSES_DIR | SITE_ORIGIN | COOKIE_SECURE | PATH | HOME | MEDIA_DIR) return 0 ;;
   esac
   return 1
 }
@@ -1050,6 +1055,33 @@ if [ ! -f "$COURSES/campus.json" ]; then
   exit 1
 fi
 
+# Episode video (LLS-99): the server reads it from MEDIA_DIR, which must be
+# absolute. The MP4s are gitignored and live only in the main checkout's
+# media folder, so a preview from any lane defaults to that folder, found
+# through git (founder ruling 2026-12-11), even when it does not exist yet;
+# PREVIEW_MEDIA_DIR names another, absolute, existing folder.
+if [ -n "${PREVIEW_MEDIA_DIR:-}" ]; then
+  if [[ "$PREVIEW_MEDIA_DIR" != /* ]] || [ ! -d "$PREVIEW_MEDIA_DIR" ]; then
+    echo "refused: PREVIEW_MEDIA_DIR must be an absolute path to a folder" >&2
+    exit 1
+  fi
+  MEDIA=$(CDPATH='' cd -P -- "$PREVIEW_MEDIA_DIR" && pwd -P)
+else
+  # A linked worktree (its own git dir differs from the common dir) uses the
+  # main checkout, the folder holding the common dir. A main checkout,
+  # however its git dir is kept (--separate-git-dir too), and a copy with no
+  # repository use their own root. Not handled: a linked worktree of a
+  # repository whose git dir is kept apart, which no lane here is.
+  if LANE_GIT_COMMON=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) &&
+    LANE_GIT_DIR=$(git -C "$ROOT" rev-parse --path-format=absolute --git-dir 2>/dev/null) &&
+    [ "$LANE_GIT_COMMON" != "$LANE_GIT_DIR" ]; then
+    MEDIA_BASE=$(dirname "$LANE_GIT_COMMON")
+  else
+    MEDIA_BASE=$ROOT
+  fi
+  MEDIA="$(CDPATH='' cd -P -- "$MEDIA_BASE" && pwd -P)/media"
+fi
+
 # One database per courses folder, named by a hash of its path.
 HASH=$(printf '%s' "$COURSES" | shasum -a 256 | cut -c1-12)
 DB_NAME="lls_preview_$HASH"
@@ -1166,6 +1198,7 @@ server_env() {
     "COURSES_DIR=$COURSES"
     "DATABASE_URL=$DB_URL"
     "HOME=$HOME"
+    "MEDIA_DIR=$MEDIA"
     "PATH=/usr/bin:/bin"
     "SITE_ORIGIN=http://localhost:$WEB_PORT"
   )
@@ -1185,6 +1218,7 @@ server_env() {
 if [ "$PLAN" = 1 ]; then
   server_env
   echo "courses: $COURSES"
+  echo "media: $MEDIA"
   echo "database: $DB_NAME on $DB_WHERE"
   echo "server: $SERVER"
   echo "ports: campus $WEB_PORT, server $API_PORT"

@@ -224,4 +224,14 @@ control 'network_mode in a nested inline merge' 'network_mode escapes: mail' aft
 control 'a service extends' 'extends: web' after '  web:' '    extends:\n      file: other.yaml\n      service: web'
 control 'a top level include' include before 'services:' 'include:\n  - other.yaml'
 
+# LLS-99: the server reads episode video from MEDIA_DIR. Compose sets it to the
+# absolute /media and mounts the repository's gitignored media folder there
+# read only, and the image sets the same path, so the server never relies on
+# its working folder.
+media_env=$(yq '.services.server.environment.MEDIA_DIR' "$COMPOSE")
+if [ "$media_env" = /media ]; then ok 'compose gives the server MEDIA_DIR=/media'; else fail "compose server MEDIA_DIR is '$media_env', not /media"; fi
+media_vol=$(yq '[.services.server.volumes[]? | select(. == "../media:/media:ro")] | length' "$COMPOSE")
+if [ "$media_vol" = 1 ]; then ok 'compose mounts ../media at /media read only for the server'; else fail "compose server has no ../media:/media:ro volume ($media_vol)"; fi
+if grep -Eq '^(ENV[[:space:]]+)?[[:space:]]*MEDIA_DIR=/media([[:space:]]|\\|$)' "$ROOT/deploy/server.Dockerfile"; then ok 'the server image sets MEDIA_DIR=/media'; else fail 'deploy/server.Dockerfile sets no MEDIA_DIR=/media'; fi
+
 if [ "$fails" = 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

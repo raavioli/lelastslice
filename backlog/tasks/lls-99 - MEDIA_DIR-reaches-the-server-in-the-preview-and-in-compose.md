@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-09T10:23:37Z'
-updated_date: '2026-12-11T04:35:43Z'
+updated_date: '2026-12-11T06:28:03Z'
 labels:
   - deploy
 milestone: m-1
@@ -40,3 +40,9 @@ LLS-83 serves episode video from MEDIA_DIR, default "media" resolved against the
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder ruling 2026-12-11 on AC 1: the preview's default MEDIA_DIR is the main checkout's media folder (found through git), not each lane's own, because the MP4s are gitignored and exist only in the main checkout; PREVIEW_MEDIA_DIR overrides it with an absolute existing folder. Plan approved the same day: failing tests in preview.test.sh and compose.test.sh, an image ownership check (deploy/image-check.sh with its test) run in the CI images job, then preview.sh, compose.yaml and server.Dockerfile, and the spec in docs/specs/episode-pages.md.
+<!-- SECTION:NOTES:END -->

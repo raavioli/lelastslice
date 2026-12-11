@@ -204,6 +204,14 @@ jobs:
           context: .
           file: deploy/server.Dockerfile
           push: false
+          # Loaded into the runner's docker, so the deploy rule below runs it.
+          load: true
+          tags: lls-server:ci
+      # LLS-99: the server image runs as app with MEDIA_DIR=/media, and owns
+      # and can write nothing under /courses or /media. The check's own test
+      # first, so a check that cannot fail is caught.
+      - run: bash deploy/image-check.test.sh
+      - run: bash deploy/image-check.sh lls-server:ci
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
