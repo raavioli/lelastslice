@@ -114,9 +114,10 @@ async fn the_fake_close_is_the_measured_error_every_time() {
             "call {call}: the fake gave {err}, not the measured close"
         );
     }
-    assert!(
-        seen.load(Ordering::SeqCst) >= 10,
-        "the proxy saw too few connections"
+    assert_eq!(
+        seen.load(Ordering::SeqCst),
+        50,
+        "ten calls of five tries each must sample fifty closes"
     );
 }
 
