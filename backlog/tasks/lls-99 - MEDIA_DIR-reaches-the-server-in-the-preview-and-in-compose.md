@@ -1,11 +1,11 @@
 ---
 id: LLS-99
 title: MEDIA_DIR reaches the server in the preview and in compose
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-09T10:23:37Z'
-updated_date: '2026-12-11T06:28:03Z'
+updated_date: '2026-12-11T09:49:16Z'
 labels:
   - deploy
 milestone: m-1
@@ -24,9 +24,9 @@ LLS-83 serves episode video from MEDIA_DIR, default "media" resolved against the
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 deploy/preview.sh passes an absolute MEDIA_DIR to the server (default the repo root media folder, overridable), stated in docs/specs/episode-pages.md, with a test
-- [ ] #2 compose mounts a media folder read only and sets an absolute MEDIA_DIR; the server image never relies on its working folder for MEDIA_DIR
-- [ ] #3 The deploy rule holds in compose and the image: MEDIA_DIR and the courses folder are read only to the server user and not owned by it, with a check
+- [x] #1 deploy/preview.sh passes an absolute MEDIA_DIR to the server (default the repo root media folder, overridable), stated in docs/specs/episode-pages.md, with a test
+- [x] #2 compose mounts a media folder read only and sets an absolute MEDIA_DIR; the server image never relies on its working folder for MEDIA_DIR
+- [x] #3 The deploy rule holds in compose and the image: MEDIA_DIR and the courses folder are read only to the server user and not owned by it, with a check
 <!-- AC:END -->
 
 ## Definition of Done
@@ -45,4 +45,6 @@ LLS-83 serves episode video from MEDIA_DIR, default "media" resolved against the
 
 <!-- SECTION:NOTES:BEGIN -->
 Founder ruling 2026-12-11 on AC 1: the preview's default MEDIA_DIR is the main checkout's media folder (found through git), not each lane's own, because the MP4s are gitignored and exist only in the main checkout; PREVIEW_MEDIA_DIR overrides it with an absolute existing folder. Plan approved the same day: failing tests in preview.test.sh and compose.test.sh, an image ownership check (deploy/image-check.sh with its test) run in the CI images job, then preview.sh, compose.yaml and server.Dockerfile, and the spec in docs/specs/episode-pages.md.
+
+Closed 2026-12-11: PR #141, merge commit 18a20e9 (head 82848f3), on the founder's word. Hosted CI 48746329086 green on all 7 jobs, including deploy/image-check.test.sh and deploy/image-check.sh on the built server image (the first hosted run 48743381256 failed: the check's own default media folder was 0700 on the Linux runner; fixed in 82848f3). ci-local 55 of 55. Review: Opus 3 rounds, Composer 2.5 2 rounds, last passes no findings. Exercised: a lane preview served the vectors MP4 with 200 and 206 range answers.
 <!-- SECTION:NOTES:END -->
