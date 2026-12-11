@@ -1,10 +1,11 @@
 ---
 id: LLS-68
 title: Course card in the course window
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T09:38:42Z'
-updated_date: '2026-12-10T09:11:22Z'
+updated_date: '2026-12-11T09:47:10Z'
 labels:
   - web
 milestone: m-1
