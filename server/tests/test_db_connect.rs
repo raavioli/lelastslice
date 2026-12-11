@@ -92,6 +92,34 @@ async fn a_connection_closed_before_postgres_answers_is_retried() {
     );
 }
 
+/// The fake must give exactly the failure measured through the port forward:
+/// a close before any reply, which sqlx 0.9 reports as `unexpected response
+/// from SSLRequest: 0x00`, on every connection. Ten calls of five tries each
+/// sample fifty closes; one reset among them fails the test.
+#[tokio::test]
+async fn the_fake_close_is_the_measured_error_every_time() {
+    let (_, real) = through("127.0.0.1:1".parse().unwrap());
+    let (addr, seen) = flaky_proxy(real, usize::MAX);
+    let (url, _) = through(addr);
+
+    for call in 0..10 {
+        let err = tokio::time::timeout(Duration::from_secs(30), TestDb::try_empty_at(&url))
+            .await
+            .expect("the retry never gave up")
+            .err()
+            .expect("every connection is faulty");
+        assert!(
+            err.to_string()
+                .contains("unexpected response from SSLRequest: 0x00"),
+            "call {call}: the fake gave {err}, not the measured close"
+        );
+    }
+    assert!(
+        seen.load(Ordering::SeqCst) >= 10,
+        "the proxy saw too few connections"
+    );
+}
+
 #[tokio::test]
 async fn the_retry_is_bounded() {
     let (_, real) = through("127.0.0.1:1".parse().unwrap());

@@ -125,5 +125,8 @@ The founder approved these two departures from the guides.
   closed (five tries nested inside five make 25; a smaller nesting such as
   four inside four, or `ATTEMPTS` raised up to 20, passes), or if the retry
   is widened to an error from a connection Postgres answered (a wrong
-  password). It does not cover the retry in `TestDb::migrated`, a widening
-  to `Io` errors such as a reset, or a bad statement.
+  password), or if the proxy stops giving exactly the measured close (50
+  closes per run must each read `unexpected response from SSLRequest:
+  0x00`; closing with the request unread fails it with a reset). It does
+  not cover the retry in `TestDb::migrated`, a widening to `Io` errors such
+  as a reset, or a bad statement.
