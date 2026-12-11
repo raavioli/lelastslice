@@ -28,7 +28,7 @@ quoted from GitHub, and `workflow_dispatch` only already blocks it today.
 <!-- SECTION:DECISION:BEGIN -->
 Founder ruling 2026-12-08, after two trial runs: option 1, standard GitHub hosted runners, on `ubuntu-24.04-arm`, keeping `workflow_dispatch` only (LLS-95; the Linux only e2e failure the trial found is LLS-96). Trial runs 48103727465 and 48105942599 on branch `tooling/ci-trial-hosted`: whole run 9m32s and 7m49s wall time with jobs in parallel (server 7m42s to 9m24s, e2e 5m19s to 6m43s, images 2m32s to 4m06s, web 2m03s, board 1m18s), against about 29.5 minutes for a full ci-local run on the Mac.
 
-Proposed, for the founder. Options:
+Options put to the founder before the ruling above (option 1 was chosen, on `ubuntu-24.04-arm` rather than `ubuntu-latest`):
 
 1. Move ci.yml to standard GitHub-hosted runners (`ubuntu-latest`),
    with Postgres and Mailpit as service containers, keeping

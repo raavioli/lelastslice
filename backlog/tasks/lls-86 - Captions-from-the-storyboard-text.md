@@ -4,8 +4,10 @@ title: Captions from the storyboard text
 status: To Do
 assignee: []
 created_date: '2026-12-07T12:07:42Z'
+updated_date: '2026-12-10T09:11:24Z'
 labels:
   - packages
+milestone: m-1
 dependencies: []
 priority: medium
 type: feature

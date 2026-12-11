@@ -83,8 +83,24 @@ keeps each:
    button (button, submit, reset, image), a range, a colour, a file or a
    hidden input, so Escape from any of those closes the window at once.
    Escape pressed while text is being composed (an input method) is left to
-   the keyboard. While a desk folder tooltip shows, the first Escape only
-   dismisses it, see "The desk folder tooltip". A press of the pointer on a
+   the keyboard. An open list is drawn by the browser, and Escape shuts it.
+   That Escape leaves the list for its window too, so the next one closes
+   the window; this is measured in headless Chromium on Linux and on macOS,
+   and in no other browser. Chromium on Linux keeps the press that shuts the
+   list and sends the page only the release (LLS-96), so an Escape released
+   on a list in the front window, with no press seen by the page, counts as
+   that Escape. A press covers one release, wherever focus is by then, and
+   is forgotten only when the page loses the keyboard. A release that
+   follows a press the page saw does nothing more, wherever that press
+   left focus, and neither does one on any other field, on a list in a
+   window behind, during composition, or one another part of the
+   page claimed. A known edge: an Escape whose press went to the browser
+   itself (its find bar or address bar) and whose release lands on the
+   focused list also moves focus to the window. That is one extra focus
+   step, and nothing is lost.
+   While a desk folder tooltip shows, the first
+   Escape only dismisses it, see "The desk folder tooltip". A press of the
+   pointer on a
    window brings it to the front, and so do F6, the tray of minimised
    windows and the tab bar on a phone; each of those adds a step to
    history. Focus that arrives in a window behind by Tab or by a script

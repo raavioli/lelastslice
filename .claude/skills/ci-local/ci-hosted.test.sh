@@ -1,7 +1,7 @@
 #!/bin/bash
 # LLS-95, decision-39. Every job runs on ubuntu-24.04-arm. Every job pins
 # Node with the shared actions/setup-node step before its first run step,
-# except a job on the allowlist (today only images) while that job has no
+# except a job on the allowlist (today images and video) while that job has no
 # run step naming node, npm, npx, pnpm or corepack. An exempt job that
 # gains such a step is refused. No job sets a job level container. The
 # server job installs lsof before cargo test and before
@@ -26,10 +26,10 @@ lsof_run='sudo apt-get update && sudo apt-get install -y --no-install-recommends
 export LSOF_RUN="$lsof_run"
 
 # Allowlisted jobs skip the Node pin only while they have no run step
-# naming node, npm, npx, pnpm or corepack. Today only images. Every
+# naming node, npm, npx, pnpm or corepack. Today images and video. Every
 # other job must pin Node.
 node_exempt() { # <job>
-  [ "$1" = "images" ]
+  [ "$1" = "images" ] || [ "$1" = "video" ]
 }
 
 # Lines that break the hosted runner rules. Empty means the file is clean.

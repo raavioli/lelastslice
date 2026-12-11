@@ -28,6 +28,8 @@ Founder ruling 2026-12-02:
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
 The curriculum session designs courses beyond MATH 101 now; a course joins the campus only once its design is approved (decision-25). M1 gains a pilot hosting step (a staging or small hosted deploy and a way to invite the pilot group), which needs tickets in the build session. No milestone is dated until LLS-64 measures one episode end to end; the 12 course path holds 72 to 144 episodes (curriculum-design.md). decision-33 was taken by the content session on 2026-12-02 while the platform session was not running.
+
+Founder ruling 2026-12-10: video leaves M6, which is now "Shared classes and payments". decision-37 made a short animated video the lecture itself, so episode video is M1 work (LLS-82 to LLS-86, LLS-97, LLS-99 to LLS-101). The milestones live in backlog/milestones as m-1 to m-6.
 <!-- SECTION:CONSEQUENCES:END -->
 
 ## Alternatives

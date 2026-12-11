@@ -1,11 +1,11 @@
 ---
 id: LLS-18
-title: 'Merge train, manual CI trigger and a faster runner'
-status: In Progress
+title: Merge train, manual CI trigger and a faster runner
+status: To Do
 assignee:
   - '@claude'
-created_date: '2026-11-10 17:31'
-updated_date: '2026-11-10 18:26'
+created_date: '2026-11-10T17:31:00Z'
+updated_date: '2026-12-10T09:19:51Z'
 labels:
   - tooling
 dependencies: []
@@ -17,7 +17,7 @@ ordinal: 25000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Founder decisions 2026-11-10: (1) merge train: "merge and push" adds an approved PR to the train; "send the train" builds a train branch named for the date from main, merges each PR in approval order, runs ci.yml once on the self hosted runner, and lands it as one PR pinned with --match-head-commit; on red, find the breaking PR, drop it, rerun. (2) ci.yml runs only when started (manual trigger); no runs on PR pushes or on main after a merge; ci-local covers in-progress work. (3) Speed up, approved after LLS-17 went green: ci VM 8 CPU and 24 GB (the Mac has 10 CPU, 64 GB), 3 parallel runners, shared cargo and pnpm cache volumes; LLS-17 measured 62 minutes for one serial run, much of it downloads at about 0.4 MB/s. doc-1 rule 3 and the "merge and push" flow are rewritten for the train (founder approves doc-1 edits). Unverified: whether GitHub marks each PR merged when its commits land through the train.
+Founder decisions 2026-11-10: (1) merge train: "merge and push" adds an approved PR to the train; "send the train" builds a train branch named for the date from main, merges each PR in approval order, runs ci.yml once on the self hosted runner (since decision-39 and LLS-95, 2026-12-09: the GitHub hosted ubuntu-24.04-arm runner; the self hosted runner is retired), and lands it as one PR pinned with --match-head-commit; on red, find the breaking PR, drop it, rerun. (2) ci.yml runs only when started (manual trigger); no runs on PR pushes or on main after a merge; ci-local covers in-progress work. (3) Speed up, approved after LLS-17 went green: ci VM 8 CPU and 24 GB (the Mac has 10 CPU, 64 GB), 3 parallel runners, shared cargo and pnpm cache volumes; LLS-17 measured 62 minutes for one serial run, much of it downloads at about 0.4 MB/s. doc-1 rule 3 and the "merge and push" flow are rewritten for the train (founder approves doc-1 edits). Unverified: whether GitHub marks each PR merged when its commits land through the train.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -39,3 +39,11 @@ Founder decisions 2026-11-10: (1) merge train: "merge and push" adds an approved
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10 board cleanup: back to To Do. LLS-18.1 is Done; LLS-18.2 and LLS-18.3 are To Do and no lane holds them.
+
+2026-12-10 founder ruling: LLS-18.3 (faster Mac runner) dropped and archived; the merge train LLS-18.2 stays, on the GitHub hosted runner.
+<!-- SECTION:NOTES:END -->

@@ -1,0 +1,569 @@
+WEBVTT
+
+1
+00:00:05.325 --> 00:00:06.688
+Tonight's question:
+
+2
+00:00:06.688 --> 00:00:10.125
+how does one recipe card become three scores?
+
+3
+00:00:11.083 --> 00:00:14.496
+In episode 1 a recipe card was a vector,
+
+4
+00:00:14.496 --> 00:00:17.845
+and the dot product scored one card against another:
+
+5
+00:00:17.845 --> 00:00:21.308
+multiply line by line, then add.
+
+6
+00:00:22.250 --> 00:00:24.100
+You will learn three things:
+
+7
+00:00:24.100 --> 00:00:27.288
+what a matrix is, how it multiplies a vector,
+
+8
+00:00:27.288 --> 00:00:29.625
+and why the shapes must fit.
+
+9
+00:00:29.625 --> 00:00:32.537
+By the end the funghi's scores come out right,
+
+10
+00:00:32.537 --> 00:00:36.613
+and you will see that an AI model is a long chain of layers,
+
+11
+00:00:36.613 --> 00:00:38.525
+each one a matrix.
+
+12
+00:00:43.458 --> 00:00:46.733
+The Head Chef, a robot, sounds sure even when wrong;
+
+13
+00:00:46.733 --> 00:00:49.258
+you, the new cook, check its work.
+
+14
+00:00:52.917 --> 00:00:53.742
+Saturday.
+
+15
+00:00:53.742 --> 00:00:57.867
+The Maitre D' wants three scores printed beside every pizza:
+
+16
+00:00:57.867 --> 00:01:00.179
+sweet, salty, fresh.
+
+17
+00:01:00.179 --> 00:01:03.104
+The Head Chef's score gives one number for a card.
+
+18
+00:01:03.104 --> 00:01:05.092
+The menu needs three.
+
+19
+00:01:08.000 --> 00:01:10.600
+The Kitchen Overseer keeps the kitchen's charts,
+
+20
+00:01:10.600 --> 00:01:12.062
+and pins one up:
+
+21
+00:01:12.062 --> 00:01:15.000
+a row for each flavour, and three columns,
+
+22
+00:01:15.000 --> 00:01:17.737
+tomato, mozzarella and basil.
+
+23
+00:01:17.737 --> 00:01:19.725
+Mushroom was left off.
+
+24
+00:01:19.725 --> 00:01:24.425
+A cell says how much of its flavour one scoop of its topping adds.
+
+25
+00:01:25.383 --> 00:01:27.921
+Every recipe card has four lines:
+
+26
+00:01:27.921 --> 00:01:31.558
+tomato, mozzarella, basil and mushroom.
+
+27
+00:01:32.492 --> 00:01:34.117
+The chart stays pinned;
+
+28
+00:01:34.117 --> 00:01:35.917
+only the card moves.
+
+29
+00:01:35.917 --> 00:01:38.904
+You lay the margherita card flat beneath the chart,
+
+30
+00:01:38.904 --> 00:01:41.355
+each line under its own column.
+
+31
+00:01:41.355 --> 00:01:44.517
+The mushroom line hangs past the edge.
+
+32
+00:01:46.083 --> 00:01:49.858
+"It reads 0, and zero is nothing," says the Head Chef,
+
+33
+00:01:49.858 --> 00:01:51.620
+and tears the line off.
+
+34
+00:01:51.620 --> 00:01:54.046
+Three lines, three columns.
+
+35
+00:01:54.046 --> 00:01:57.358
+The chart gives the margherita 10, 4, 6.
+
+36
+00:01:57.358 --> 00:01:59.283
+How it gets them comes soon.
+
+37
+00:01:59.283 --> 00:02:00.833
+"Bellissimo!"
+
+38
+00:02:01.783 --> 00:02:04.645
+So every card loses its last line.
+
+39
+00:02:04.645 --> 00:02:07.595
+The funghi, torn the same way, comes out 10,
+
+40
+00:02:07.595 --> 00:02:08.896
+4, 3.
+
+41
+00:02:08.896 --> 00:02:14.208
+The Maitre D' prints the menus.
+
+42
+00:02:14.208 --> 00:02:17.308
+A regular reads the menu over a funghi.
+
+43
+00:02:17.308 --> 00:02:21.395
+"Four scoops of mushroom, and no saltier than the usual?"
+
+44
+00:02:21.395 --> 00:02:23.820
+Both pizzas say salty 4.
+
+45
+00:02:23.820 --> 00:02:26.358
+What did the torn strip take with it?
+
+46
+00:02:29.992 --> 00:02:32.767
+A card cannot be cut to fit the chart.
+
+47
+00:02:33.692 --> 00:02:36.317
+The Overseer picks the strip off the floor.
+
+48
+00:02:36.317 --> 00:02:40.055
+"A card has four lines, so the chart takes four."
+
+49
+00:02:40.055 --> 00:02:42.617
+A fourth column goes on, mushroom:
+
+50
+00:02:42.617 --> 00:02:44.317
+0, 1, 0.
+
+51
+00:02:44.317 --> 00:02:46.555
+The whole margherita slides under.
+
+52
+00:02:46.555 --> 00:02:49.017
+Nothing hangs past the edge.
+
+53
+00:02:49.983 --> 00:02:51.496
+Look at one row.
+
+54
+00:02:51.496 --> 00:02:54.670
+Sweet reads 2, 1, 0, 0:
+
+55
+00:02:54.670 --> 00:02:57.033
+four numbers in the toppings' order.
+
+56
+00:02:57.033 --> 00:03:01.683
+That is a card, and you already know how to score one card against another.
+
+57
+00:03:02.625 --> 00:03:05.938
+The margherita reads 3, 4, 1, 0.
+
+58
+00:03:05.938 --> 00:03:08.875
+Salty reads 0, 1, 0, 1.
+
+59
+00:03:08.875 --> 00:03:12.250
+Fresh reads 1, 0, 3, 0.
+
+60
+00:03:13.208 --> 00:03:15.858
+Friday's score, row against card:
+
+61
+00:03:15.858 --> 00:03:19.308
+multiply down each column, add across the row.
+
+62
+00:03:19.308 --> 00:03:20.221
+Sweet:
+
+63
+00:03:20.221 --> 00:03:25.133
+2 times 3 is 6, 1 times 4 is 4, 0 times 1 is 0,
+
+64
+00:03:25.133 --> 00:03:27.595
+0 times 0 is 0.
+
+65
+00:03:27.595 --> 00:03:28.533
+Add them:
+
+66
+00:03:28.533 --> 00:03:31.083
+the margherita is 10 sweet.
+
+67
+00:03:32.692 --> 00:03:34.530
+The same for each row.
+
+68
+00:03:34.530 --> 00:03:35.467
+Salty:
+
+69
+00:03:35.467 --> 00:03:38.830
+0 plus 4 plus 0 plus 0, so 4.
+
+70
+00:03:38.830 --> 00:03:39.692
+Fresh:
+
+71
+00:03:39.692 --> 00:03:42.842
+3 plus 0 plus 3 plus 0, so 6.
+
+72
+00:03:42.842 --> 00:03:44.667
+Three rows, three scores:
+
+73
+00:03:44.667 --> 00:03:46.792
+a score card of three bars.
+
+74
+00:03:46.792 --> 00:03:50.042
+10, 4, 6, just what the torn card gave.
+
+75
+00:03:50.042 --> 00:03:54.480
+Its missing line read 0, and 0 times any cell adds nothing:
+
+76
+00:03:54.480 --> 00:03:56.142
+luck, not a rule.
+
+77
+00:03:56.142 --> 00:03:57.555
+Now the funghi, whole.
+
+78
+00:03:57.555 --> 00:03:59.192
+How salty?
+
+79
+00:04:00.875 --> 00:04:02.312
+8, not 4.
+
+80
+00:04:02.312 --> 00:04:05.075
+The mushroom column holds a 1 in the salty row,
+
+81
+00:04:05.075 --> 00:04:07.737
+so 4 scoops add 4 salty.
+
+82
+00:04:07.737 --> 00:04:12.062
+The whole funghi gives 10, 8, 3.
+
+83
+00:04:12.062 --> 00:04:13.738
+The regular nods.
+
+84
+00:04:13.738 --> 00:04:15.950
+"Saltier than the usual."
+
+85
+00:04:18.558 --> 00:04:20.333
+That is the whole rule.
+
+86
+00:04:20.333 --> 00:04:22.508
+Columns are what the chart takes in:
+
+87
+00:04:22.508 --> 00:04:23.921
+four lines.
+
+88
+00:04:23.921 --> 00:04:25.458
+Rows are what it gives out:
+
+89
+00:04:25.458 --> 00:04:26.908
+three scores.
+
+90
+00:04:26.908 --> 00:04:30.233
+Count the columns before you slide a card under.
+
+91
+00:04:31.858 --> 00:04:34.633
+The Maitre D' wants one number for the menu's front,
+
+92
+00:04:34.633 --> 00:04:35.671
+too.
+
+93
+00:04:35.671 --> 00:04:38.783
+The Overseer pins a second chart after the first:
+
+94
+00:04:38.783 --> 00:04:41.533
+one row, 1, 1, 1.
+
+95
+00:04:41.533 --> 00:04:43.908
+It adds the three scores.
+
+96
+00:04:43.908 --> 00:04:47.033
+Margherita 20, funghi 21.
+
+97
+00:04:47.983 --> 00:04:50.483
+Two charts in a row act as one.
+
+98
+00:04:50.483 --> 00:04:52.958
+Here, add up each column of the first:
+
+99
+00:04:52.958 --> 00:04:55.445
+3, 2, 3, 1.
+
+100
+00:04:55.445 --> 00:04:57.933
+Slide the margherita under that one row:
+
+101
+00:04:57.933 --> 00:05:02.596
+3 times 3 is 9, 2 times 4 is 8, 3 times 1 is 3,
+
+102
+00:05:02.596 --> 00:05:04.945
+1 times 0 is 0.
+
+103
+00:05:04.945 --> 00:05:05.796
+Add them:
+
+104
+00:05:05.796 --> 00:05:08.108
+20 again, in one step.
+
+105
+00:05:10.250 --> 00:05:12.575
+Everything here has a maths name.
+
+106
+00:05:12.575 --> 00:05:16.913
+The chart is a matrix, 3 by 4, rows named first.
+
+107
+00:05:16.913 --> 00:05:18.775
+The card is a vector.
+
+108
+00:05:18.775 --> 00:05:21.763
+Card under chart is matrix times vector:
+
+109
+00:05:21.763 --> 00:05:24.200
+one dot product per row.
+
+110
+00:05:25.125 --> 00:05:26.950
+The chart is a function:
+
+111
+00:05:26.950 --> 00:05:30.188
+one fixed rule, any card of four lines in,
+
+112
+00:05:30.188 --> 00:05:33.250
+exactly one score card of three out.
+
+113
+00:05:34.883 --> 00:05:36.671
+Why AI cares:
+
+114
+00:05:36.671 --> 00:05:39.046
+a layer of a model is a chart.
+
+115
+00:05:39.046 --> 00:05:42.183
+Each row holds the weights for one output.
+
+116
+00:05:42.183 --> 00:05:46.508
+A model is a long line of charts, with a small step between each,
+
+117
+00:05:46.508 --> 00:05:49.233
+and the shapes must fit at every link.
+
+118
+00:05:50.133 --> 00:05:52.021
+The evening in one line:
+
+119
+00:05:52.021 --> 00:05:55.245
+entry i of the answer is row i of the chart,
+
+120
+00:05:55.245 --> 00:05:56.983
+dotted with the card.
+
+121
+00:05:56.983 --> 00:06:00.345
+In Python that is one dot product per row.
+
+122
+00:06:00.345 --> 00:06:03.708
+The margherita prints 10, 4, 6.
+
+123
+00:06:04.650 --> 00:06:06.012
+Out of the kitchen.
+
+124
+00:06:06.012 --> 00:06:08.650
+A cell is a number, not a count of scoops,
+
+125
+00:06:08.650 --> 00:06:10.775
+so it can sit below zero.
+
+126
+00:06:10.775 --> 00:06:13.650
+A scoop cannot show a subtraction.
+
+127
+00:06:14.617 --> 00:06:15.705
+And order.
+
+128
+00:06:15.705 --> 00:06:19.405
+Pin the menu chart first and the flavour chart after it.
+
+129
+00:06:19.405 --> 00:06:23.167
+Whatever goes into the menu chart, it gives back one number,
+
+130
+00:06:23.167 --> 00:06:26.205
+and the flavour chart has four columns to fill:
+
+131
+00:06:26.205 --> 00:06:30.079
+one line under four columns, three left empty.
+
+132
+00:06:30.079 --> 00:06:33.217
+For these two charts only one order fits:
+
+133
+00:06:33.217 --> 00:06:36.967
+the first chart's rows must feed the second's columns.
+
+134
+00:06:39.417 --> 00:06:41.404
+A matrix is a grid of numbers;
+
+135
+00:06:41.404 --> 00:06:46.242
+its size names rows first, 3 by 4.
+
+136
+00:06:46.242 --> 00:06:47.892
+Matrix times vector:
+
+137
+00:06:47.892 --> 00:06:51.517
+one dot product per row.
+
+138
+00:06:51.517 --> 00:06:53.392
+Columns in, rows out:
+
+139
+00:06:53.392 --> 00:06:55.392
+the shapes must fit.
+
+140
+00:06:59.075 --> 00:07:00.000
+Next:
+
+141
+00:07:00.000 --> 00:07:03.800
+the Space Saver, who wants everything in the kitchen smaller,
+
+142
+00:07:03.800 --> 00:07:10.450
+swaps the fine scale for a coarse one, and a cell of the chart lands between two cut lines.

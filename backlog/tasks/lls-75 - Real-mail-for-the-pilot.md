@@ -4,9 +4,11 @@ title: Real mail for the pilot
 status: To Do
 assignee: []
 created_date: '2026-12-07T09:39:06Z'
+updated_date: '2026-12-10T09:11:23Z'
 labels:
   - deploy
   - server
+milestone: m-1
 dependencies:
   - LLS-74
 priority: high

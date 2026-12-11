@@ -21,7 +21,7 @@ expect() {  # <name> <want groups> <path>...
   got=$(classify "$@")
   if [ "$got" = "$want" ]; then pass "$name"; else fail "$name: want [$want], got [$got]"; fi
 }
-all='server web e2e board tooling rules campus md'
+all='server web e2e board tooling rules campus video md'
 
 expect "a backlog only diff runs only the board steps" "board md" 'backlog/tasks/lls-22 - x.md'
 expect "a backlog doc change runs board, tooling and md (pre-commit.test.sh reads doc-1)" "board tooling md" 'backlog/docs/doc-1 - x.md'
@@ -32,8 +32,15 @@ expect "a Cargo lock change runs cargo, and not the rule line lint (it holds no 
 expect "a web change runs web and e2e, not cargo" "web e2e rules md" apps/web/src/roadmap.ts
 expect "a course format change runs web and e2e" "web e2e rules md" packages/course-format/src/validate.ts
 expect "a course change runs server, web and e2e" "server web e2e md" courses/essential-maths/course.json
+expect "a course.json change does not run the video tests (control)" "server web e2e md" courses/math-101/course.json
+expect "a lecture change runs the video tests, they read lecture.json" "server web e2e video md" courses/math-101/episodes/matrices/lecture.json
+expect "a tracked caption file runs the video tests" "server web e2e video md" courses/math-101/episodes/matrices/video/captions.vtt
 expect "campus.json runs the campus guard and the course checks" "server web e2e campus md" courses/campus.json
 expect "the campus guard script runs the campus guard" "board tooling rules campus md" .github/scripts/campus-guard.mjs
+expect "a video builder change runs the video tests and the rule and Markdown lints, not the web suite" "rules video md" packages/video/lls_video/build.py
+expect "a video lockfile change runs the video tests" "rules video md" packages/video/uv.lock
+expect "an episode scene file runs the video tests" "rules video md" packages/video/episodes/math-101/matrices/scenes.py
+expect "a course format change does not run the video tests" "web e2e rules md" packages/course-format/src/validate.ts
 expect "a golden fixture runs server and web" "server web e2e rules md" server/tests/fixtures/episode-sample-2.golden.json
 expect "a deploy change runs server, tooling and Markdown" "server tooling md" deploy/preview.sh
 expect "a git hook change runs the tooling steps only" "tooling md" .githooks/pre-commit

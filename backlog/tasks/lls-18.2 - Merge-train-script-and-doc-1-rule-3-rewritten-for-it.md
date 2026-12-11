@@ -19,7 +19,7 @@ ordinal: 28000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-"merge and push" adds an approved PR to the train; "send the train" builds a train branch named for the date from main, merges each PR in approval order, starts ci.yml once on the self hosted runner, and lands it as one PR pinned with --match-head-commit; on red, find the breaking PR, drop it, rerun. Settles whether GitHub marks each PR merged when its commits land through the train. doc-1 rule 3 and the merge flow are rewritten; the founder sees doc-1 before it is committed.
+"merge and push" adds an approved PR to the train; "send the train" builds a train branch named for the date from main, merges each PR in approval order, starts ci.yml once on the self hosted runner (since decision-39 and LLS-95, 2026-12-09: the GitHub hosted ubuntu-24.04-arm runner; the self hosted runner is retired), and lands it as one PR pinned with --match-head-commit; on red, find the breaking PR, drop it, rerun. Settles whether GitHub marks each PR merged when its commits land through the train. doc-1 rule 3 and the merge flow are rewritten; the founder sees doc-1 before it is committed.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

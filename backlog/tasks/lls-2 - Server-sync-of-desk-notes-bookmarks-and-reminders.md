@@ -1,11 +1,11 @@
 ---
 id: LLS-2
 title: Server sync of desk notes, bookmarks and reminders
-status: In Progress
+status: To Do
 assignee:
   - '@claude'
 created_date: '2026-11-10T05:10:00Z'
-updated_date: '2026-11-30T12:10:05Z'
+updated_date: '2026-12-10T09:11:25Z'
 labels:
   - web
   - server
@@ -44,4 +44,6 @@ The slice after the classroom redesign. Notes, bookmarks and reminders are local
 
 <!-- SECTION:NOTES:BEGIN -->
 Slice 1 (desk notes) landed 2026-11-30 as PR #109, merge commit 3de7226 (head 8c7ad5f), on the founder merge and push. Spec doc-7, release note doc-11. Reviews: lane-continue run wf_63a07ca8-b0f (8 Opus passes), then fix and UI rounds, 10 Cursor passes; the first Cursor pass found a back/forward cache data loss bug the Opus passes missed. Founder rulings 2026-11-30: an unowned device is ready, including while the session check loads. Open founder calls filed as decision-19 to decision-23 (subtitle wording, gated notice, clock limit, decision-10 switch cost, wipe dropping unknown fields). Not run in CI: test:e2e:stack (LLS-57 item 2). Next: slice 2 bookmarks, slice 3 reminders.
+
+2026-12-10 board cleanup: back to To Do. Slice 1 (desk notes) landed in PR #109; bookmarks and reminders remain and no lane holds them.
 <!-- SECTION:NOTES:END -->

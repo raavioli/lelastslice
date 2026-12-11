@@ -36,15 +36,16 @@
 //   node .github/scripts/rule-control.mjs lint [repo root]
 //
 // It reads every .ts, .tsx, .mjs, .js and .rs file under apps, packages and server (skipping
-// node_modules, dist, dist-e2e, target and test-results), and fails, naming file and line, on
-// such an overwrite and on a rule name that tags two lines of one file. A tree with no rule
+// node_modules, dist, dist-e2e, target, test-results and .venv folders, and packages/video/build),
+// and fails, naming file and line, on such an overwrite and on a rule name that tags two lines
+// of one file. A tree with no rule
 // line at all fails too, so an empty scan never passes. Exit 0 clean, 1 otherwise.
 //
 // Test: bash .github/scripts/rule-control.test.sh
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const TAG = /\/\/ rule: ([a-z0-9]+(?:-[a-z0-9]+)*)(?![-\w])/
@@ -54,11 +55,12 @@ const refuse = (why) => {
 }
 
 function lint(root) {
-  const SKIP = new Set(['node_modules', 'dist', 'dist-e2e', 'target', 'test-results'])
+  const SKIP = new Set(['node_modules', 'dist', 'dist-e2e', 'target', 'test-results', '.venv'])
+  const SKIP_PATH = 'packages/video/build'   // the video builder's generated kit and sprites
   const files = []
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (e.isDirectory() && !SKIP.has(e.name)) walk(join(dir, e.name))
+      if (e.isDirectory() && !SKIP.has(e.name) && relative(root, join(dir, e.name)).split(sep).join('/') !== SKIP_PATH) walk(join(dir, e.name))
       else if (e.isFile() && /\.(tsx?|mjs|js|rs)$/.test(e.name)) files.push(join(dir, e.name))
     }
   }

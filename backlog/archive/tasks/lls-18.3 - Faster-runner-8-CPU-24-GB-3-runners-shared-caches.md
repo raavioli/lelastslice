@@ -3,7 +3,8 @@ id: LLS-18.3
 title: 'Faster runner: 8 CPU, 24 GB, 3 runners, shared caches'
 status: To Do
 assignee: []
-created_date: '2026-11-10 18:25'
+created_date: '2026-11-10T18:25:00Z'
+updated_date: '2026-12-10T09:19:50Z'
 labels:
   - tooling
 dependencies:
@@ -37,3 +38,9 @@ ci VM 8 CPU and 24 GB (the Mac has 10 CPU, 64 GB), 3 parallel runners, shared ca
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Dropped 2026-12-10, founder ruling: CI runs only on GitHub hosted runners (decision-39, LLS-95); the Mac VM runner this ticket would have grown is retired. Archived, not done.
+<!-- SECTION:NOTES:END -->
