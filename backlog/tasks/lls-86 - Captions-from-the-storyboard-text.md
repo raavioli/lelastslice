@@ -1,10 +1,11 @@
 ---
 id: LLS-86
 title: Captions from the storyboard text
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-07T12:07:42Z'
-updated_date: '2026-12-10T09:11:24Z'
+updated_date: '2026-12-11T04:34:46Z'
 labels:
   - packages
 milestone: m-1
@@ -37,3 +38,9 @@ decision-37: captions come from the same story text as the narration, so nothing
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Met by the video builder, PR #137 (LLS-97), merged as f111c32: packages/video/lls_video/build.py vtt() writes WebVTT captions from each segment's measured word timings and asserts the rejoined words equal the narration; packages/video/tests/test_captions.py fails on an added word, a changed word, or a story that differs from the lecture (three negative controls).
+<!-- SECTION:FINAL_SUMMARY:END -->

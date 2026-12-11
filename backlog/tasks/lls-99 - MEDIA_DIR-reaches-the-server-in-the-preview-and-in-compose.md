@@ -1,10 +1,11 @@
 ---
 id: LLS-99
 title: MEDIA_DIR reaches the server in the preview and in compose
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-09T10:23:37Z'
-updated_date: '2026-12-10T09:11:24Z'
+updated_date: '2026-12-11T04:35:43Z'
 labels:
   - deploy
 milestone: m-1
