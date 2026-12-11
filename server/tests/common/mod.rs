@@ -7,7 +7,7 @@
     clippy::panic,
     clippy::print_stderr,
     clippy::unwrap_used,
-    reason = "shared test helpers: each test crate uses a subset of them, and a failed unwrap or index is the test failing"
+    reason = "shared test helpers: each test crate uses a subset of them, a failed unwrap or index is the test failing, and stderr names a leaked database and each connection retry"
 )]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -30,9 +30,12 @@ fn split_url(url: &str) -> (String, String) {
     (format!("{prefix}/"), query)
 }
 
-/// How many times a step that opens connections is tried (LLS-89). A stray
-/// `0x00` byte reached a connection in about 5 of 100 measured runs of the six
-/// auth test binaries; the second try of this loop succeeded every time it was
+/// How many times a step that opens connections is tried, so at most four
+/// retries (LLS-89). Through the port forward into the Colima VM a
+/// connection closed before Postgres answered in 1 of 15 concurrent runs of
+/// the auth test binaries (2026-12-08, the ticket), and in 3 of 10 rounds
+/// of 29 test binaries at once (2026-12-10); the second try of this loop
+/// succeeded every time it was
 /// exercised (one injected fault per connection in tests, about one in 500
 /// injected in a 50 run loop). That is a sample, not a guarantee, so the loop
 /// is bounded rather than trusted.
@@ -42,12 +45,14 @@ const ATTEMPTS: u32 = 5;
 /// and fails after this, once, instead of the 30 s sqlx waits by default.
 const CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
-/// Whether `err` is the one failure this file retries: the server's answer
-/// replaced by a stray byte, which sqlx reports as a `Protocol` error on a
-/// connection (`unexpected response from SSLRequest: 0x00`, or `unknown
-/// message type: '\0'` with `sslmode=disable`). A refused port, a pool
-/// timeout, a wrong password or a bad statement is not retried.
-fn is_stray_byte(err: &DbErr) -> bool {
+/// Whether `err` is the one failure this file retries: a connection closed
+/// before the server answered, which sqlx 0.9 reports as a `Protocol` error
+/// (`unexpected response from SSLRequest: 0x00`: it reads the reply into a
+/// zeroed buffer and ignores a zero length read). With `sslmode=disable` no
+/// `SSLRequest` is sent and the same close is an `Io` end of file error, which
+/// this does not match. A refused port, a pool timeout, a wrong password or a
+/// bad statement is not retried.
+fn is_closed_before_reply(err: &DbErr) -> bool {
     matches!(
         err,
         DbErr::Conn(RuntimeErr::SqlxError(e)) if matches!(**e, sqlx::Error::Protocol(_))
@@ -55,7 +60,7 @@ fn is_stray_byte(err: &DbErr) -> bool {
 }
 
 /// Run `step` until it succeeds, up to [`ATTEMPTS`] times, pausing a little
-/// longer after each stray byte. Any other error is returned at once. Used at
+/// longer after each closed connection. Any other error is returned at once. Used at
 /// one level only: nesting it multiplies the attempts.
 async fn retrying<T, F, Fut>(mut step: F) -> Result<T, DbErr>
 where
@@ -65,7 +70,10 @@ where
     let mut attempt = 1;
     loop {
         match step().await {
-            Err(err) if is_stray_byte(&err) && attempt < ATTEMPTS => {
+            Err(err) if is_closed_before_reply(&err) && attempt < ATTEMPTS => {
+                eprintln!(
+                    "test database: connection closed before a reply on attempt {attempt}, retrying: {err}"
+                );
                 tokio::time::sleep(std::time::Duration::from_millis(50 * u64::from(attempt))).await;
                 attempt += 1;
             }
@@ -101,7 +109,7 @@ impl TestDb {
     }
 
     /// Like [`Self::empty_at`], but hands back the error instead of panicking.
-    /// A stray byte ([`is_stray_byte`]) is retried up to [`ATTEMPTS`] times,
+    /// A connection closed before a reply ([`is_closed_before_reply`]) is tried up to [`ATTEMPTS`] times,
     /// each on a fresh database name; any other error comes back at once. A
     /// lost reply to `CREATE DATABASE` can still leave its database behind
     /// (pre existing: the lost reply looks like a failure, and the next attempt
