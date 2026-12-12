@@ -1,9 +1,13 @@
 // lesson: the maths lesson the episode teaches, shown beside its story title.
 export type Episode = { slug: string; title: string; lesson: string }
 export type Season = { slug: string; title: string; episodes: Episode[] }
-// prerequisites: slugs of the courses a learner should take first. Course
-// slugs are unique across the whole catalogue.
-export type Course = { slug: string; title: string; seasons: Season[]; prerequisites?: string[] }
+// The course card's picture, the course's memory hook: the address the server serves it at and what it shows, for a
+// screen reader (docs/specs/course-card.md, "Server").
+export type KitchenPicture = { src: string; alt: string }
+// prerequisites: slugs of the courses a learner should take first, in the order the server sends them, which is the
+// database's order and not the order course.json names them in. Course slugs are unique across the whole catalogue.
+// code, summary, kitchenPicture: the course card's fields; the server leaves out each one a course lacks, never null.
+export type Course = { slug: string; title: string; code?: string; summary?: string; kitchenPicture?: KitchenPicture; seasons: Season[]; prerequisites?: string[] }
 // slot: the school's slot on the campus lattice from campus.json (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md,
 // "Lattice and slots"). The server serves it when the school has one; campus.json
 // always gives one, so it is absent only before the first import after the slots migration.

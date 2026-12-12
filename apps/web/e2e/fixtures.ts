@@ -41,9 +41,16 @@ export function ticketFile(ticket: string): string | null {
   return name ? readFileSync(join(TASKS, name), 'utf8') : null
 }
 
-/** Serve the real catalogue, every real episode and the still figures they name, as the server would. */
-export async function serveRealCourses(page: Page) {
+/**
+ * What a test changes in the courses it serves. `edit` changes the course files before anything is composed from them.
+ * `pictures` gives the SVG of a course's kitchen picture, by course slug, for a course whose folder holds no such file.
+ */
+export type Served = { edit?: (files: CourseFiles) => void; pictures?: Record<string, string> }
+
+/** Serve the real catalogue, every real episode, the still figures they name and each course's kitchen picture, as the server would. */
+export async function serveRealCourses(page: Page, served: Served = {}) {
   const files = courseFiles()
+  served.edit?.(files)
   await page.route('**/api/catalogue', (route) => route.fulfill({ json: composeCatalogue(files) }))
   await page.route('**/api/courses/*/episodes/*/figures/*', (route) => {
     const [, course, , episode, , file] = new URL(route.request().url()).pathname.split('/').slice(2).map(decodeURIComponent)
@@ -60,6 +67,59 @@ export async function serveRealCourses(page: Page) {
     const course = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!)
     const map = composeRoadmap(files, course)
     return map ? route.fulfill({ json: map }) : route.fulfill({ status: 404, json: { error: 'roadmap' } })
+  })
+  // A course's kitchen picture, at the address the catalogue gives it (kitchenPictureAddress): the file course.json names
+  // in the course's own figures folder, with the headers of a still figure; 404 for a course with no picture.
+  await page.route('**/api/courses/*/kitchen-picture', (route) => {
+    const course = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!)
+    const file = files.courses.find((x) => x.slug === course)?.kitchenPicture?.file
+    const path = file && /^[a-z0-9]+(-[a-z0-9]+)*\.svg$/.test(file) ? join(COURSES, course, 'figures', file) : null
+    const body = path === null ? null : (served.pictures?.[course] ?? (existsSync(path) ? readFileSync(path) : null))
+    if (body === null) return route.fulfill({ status: 404, json: { error: 'figure' } })
+    return route.fulfill({ body, contentType: 'image/svg+xml', headers: { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } })
+  })
+}
+
+/**
+ * The sample course with a course card (docs/specs/course-card.md): no course in the repository has card fields or a
+ * prerequisite yet, so the tests of the card give them to the sample course as served, and change no course file.
+ * The prerequisites are named out of order, as a course.json may; the server sends them in the database's order, and
+ * the fixture sorts them by code unit, which is the same order for these two slugs (composeCatalogue says when it is not).
+ */
+export const CARD = {
+  school: 'sample-school',
+  course: 'sample',
+  code: 'SAMP 101',
+  summary: 'A short course that shows how every lesson here is built.',
+  alt: 'A pizza on a wooden board, cut into eight slices, with one slice pulled away.',
+  prerequisites: ['math-101', 'essential-maths'],
+}
+// Drawn far larger than any window, with a width and a height of its own: the card must hold it to its own width.
+const CARD_PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1800" viewBox="0 0 2400 1800">
+  <rect width="2400" height="1800" fill="#faf6ef"/>
+  <rect x="300" y="250" width="1800" height="1300" rx="80" fill="#e8c07d" stroke="#2b2b2b" stroke-width="24"/>
+  <circle cx="1150" cy="900" r="520" fill="#f2cf5b" stroke="#2b2b2b" stroke-width="24"/>
+  <path d="M1150 380V1420M630 900H1670M782 532L1518 1268M782 1268L1518 532" stroke="#2b2b2b" stroke-width="16" fill="none"/>
+  <path d="M1750 700L2150 520L2060 950Z" fill="#f2cf5b" stroke="#2b2b2b" stroke-width="24"/>
+  <circle cx="950" cy="700" r="60" fill="#c4472f"/><circle cx="1350" cy="1100" r="60" fill="#c4472f"/><circle cx="1990" cy="720" r="45" fill="#c4472f"/>
+</svg>`
+
+/** A kitchen picture three times as tall as it is wide, for the card's height limit. */
+export const TALL_PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1800" viewBox="0 0 600 1800">
+  <rect width="600" height="1800" fill="#faf6ef"/>
+  <rect x="100" y="100" width="400" height="1600" rx="60" fill="#e8c07d" stroke="#2b2b2b" stroke-width="24"/>
+  <circle cx="300" cy="500" r="150" fill="#f2cf5b" stroke="#2b2b2b" stroke-width="24"/><circle cx="300" cy="1300" r="150" fill="#c4472f" stroke="#2b2b2b" stroke-width="24"/>
+</svg>`
+
+/** Serve the real courses, the sample course with its card: a code, a summary, a kitchen picture (the wide one unless another is given) and two prerequisites. */
+export async function serveCardCourse(page: Page, picture: string = CARD_PICTURE) {
+  await serveRealCourses(page, {
+    edit: (files) => {
+      const c = files.courses.find((x) => x.slug === CARD.course)
+      if (!c) throw new Error(`the courses folder should hold ${CARD.course}`)
+      Object.assign(c, { code: CARD.code, summary: CARD.summary, kitchenPicture: { file: 'kitchen.svg', alt: CARD.alt }, prerequisites: [...CARD.prerequisites] })
+    },
+    pictures: { [CARD.course]: picture },
   })
 }
 

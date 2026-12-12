@@ -36,7 +36,11 @@ tooltip", now reading "1.2: lesson".
 ## The Roadmap window
 
 The Course window keeps its id and address (`/course/:school/:course`)
-and is titled "Roadmap: course". It lists every season, "Season 2: The
+and is titled "Roadmap: course". Under the course title and the school
+it shows the course card, when the course has one: its code, summary and
+kitchen picture, and the courses it requires, each a link that shows that
+course in this window (`course-card.md`, "The card in the Roadmap
+window"). It lists every season, "Season 2: The
 Prep Table, the prep table", and its stops, numbered season.episode. A
 published stop links its Lecture, Cheat sheet and Flash cards and keeps
 their mark buttons; its cheat sheet and its deck each have a "Bookmark"

@@ -93,7 +93,9 @@ pass the validator in `packages/course-format`.
   and `kitchenPicture` (an SVG in the course's `figures/` folder, checked
   like any course figure, with required alt text); `/api/catalogue` serves
   them, the picture as an address and its alt, and leaves out any a course
-  lacks (`docs/specs/course-card.md`).
+  lacks (`docs/specs/course-card.md`). The Roadmap window shows them as
+  the course card, with a "Requires" list that links each prerequisite to
+  its own course window (the same spec, "The card in the Roadmap window").
 - Per episode: `ticket.json` (the verified facts), the lecture (story scenes,
   notes, practice check, and an optional `video` entry), the handout, the
   deck, and their assets. The video's MP4 lives outside git, in a media

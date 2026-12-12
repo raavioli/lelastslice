@@ -3,7 +3,7 @@
 // links its lecture, cheat sheet and flash cards, and the cheat sheet and the
 // deck can be bookmarked onto the classroom desk. Picking a season sets the
 // season test on the teacher's desk.
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { testSeason } from '../catalogue'
 import { Highlight } from '../design'
@@ -15,6 +15,7 @@ import { useProgress, useProgressStore } from '../progress/ProgressProvider'
 import { useMark } from '../progress/useMark'
 import { roadmapOf, type RoadmapSeason } from '../roadmap'
 import { useSeasons } from '../seasonStore'
+import { CourseCard } from './CourseCard'
 import { findCourse } from './courses'
 import { useWindows } from './WindowsProvider'
 
@@ -37,6 +38,28 @@ export function CourseWindow() {
   useEffect(() => {
     progressStore.load().catch(() => {})
   }, [progressStore])
+  // A Requires link, or Back after one, shows another course in this same window. The link that held focus is gone
+  // by then, or is a link of the new course, so focus goes to the new course's title: inside the window, and read
+  // out. Each course has a title element of its own (its key, below), so the move is a real one every time: focus
+  // already on a title that only changed its words would fire no focus event, and a screen reader would say nothing.
+  // Only when focus was in this window or had dropped to the page, and the window is the front one: a course
+  // opened from the campus leaves focus to the window itself (Window.tsx), as does the window opening.
+  // The window body is what scrolls, and it keeps its offset when its content changes, so a new course starts at
+  // the top: its title is in view however far the last course was scrolled. The focus itself scrolls nothing, so
+  // the page behind the window never jumps.
+  const heading = useRef<HTMLHeadingElement>(null)
+  const shown = useRef(found?.id)
+  useEffect(() => {
+    const changed = shown.current !== undefined && found?.id !== undefined && shown.current !== found.id
+    shown.current = found?.id
+    const h = heading.current
+    if (!changed || !h) return
+    const body = h.closest('.win-body')
+    if (body) body.scrollTop = 0 // rule: changed-course-starts-at-top
+    if (w.frontNow() !== 'course') return
+    const at = document.activeElement
+    if (at === document.body || h.closest('.win')?.contains(at)) h.focus({ preventScroll: true }) // rule: followed-course-takes-focus
+  }, [found?.id])
 
   if (!found) {
     return (
@@ -61,10 +84,16 @@ export function CourseWindow() {
   const deskFull = deskCount(notes, id, listed) >= DESK_FOLDERS
   return (
     <div className="course-win">
-      <h3 className="win-heading">
+      <h3
+        key={id} // rule: each-course-has-its-own-title
+        ref={heading}
+        tabIndex={-1}
+        className="win-heading"
+      >
         <Highlight>{course.title}</Highlight>
       </h3>
       <p className="win-sub">{found.school.title}</p>
+      <CourseCard course={course} catalogue={w.catalogue} />
       {/* Only what exists: a planned course has no season test to pick, and a season with no episode has none. */}
       {index >= 0 /* rule: planned-course-has-no-test-picker */ && (
         <>

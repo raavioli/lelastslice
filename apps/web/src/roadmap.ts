@@ -13,8 +13,9 @@ export type Roadmap = { seasons: RoadmapSeason[] }
 /**
  * The map of a course whose roadmap has not arrived, or that has none: every season of the catalogue, each with
  * its published episodes as its stops, as the server answers then. A season with no episode has no stops.
+ * It reads the seasons alone, so a course as the catalogue serves it and a course.json both fit.
  */
-export function roadmapOf(course: Course): Roadmap {
+export function roadmapOf(course: Pick<Course, 'seasons'>): Roadmap {
   return {
     seasons: course.seasons.map((s, si) => ({
       number: si + 1,

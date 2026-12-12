@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 import { PARTS } from '../src/progress/parts'
 import { ROUTE_PATHS } from '../src/routePaths'
 import { ALLOWED, broad, button, expectNoSeriousViolations, gate, namesOne, scan, stillNeeded, switchedOff, TAGS, unowned, violationsFor, type Allowed } from './axe'
-import { expect, map, realCatalogue, realEpisode, serveRealCourses, settled, test, ticketFile, win } from './fixtures'
+import { CARD, expect, map, realCatalogue, realEpisode, serveCardCourse, serveRealCourses, settled, test, ticketFile, win } from './fixtures'
 import { SCANNED, type Scanned } from './routes-list'
 
 test.beforeEach(async ({ page }) => {
@@ -102,6 +102,26 @@ test.describe('axe', () => {
     await box.press('Enter')
     await expect(feedback).toHaveText('Right.')
     await expectNoSeriousViolations(page, { label: `${lecture.url}, after the right answer`, campus: lecture.campus })
+  })
+
+  test('axe: the Roadmap window with a course card', async ({ page, errors }) => {
+    void errors
+    // No course in the repository has a card yet, so the scan of each course page above sees none: the sample course is served with one.
+    await serveCardCourse(page)
+    const url = `/course/${CARD.school}/${CARD.course}`
+    await page.goto(url)
+    const card = page.getByRole('dialog', { name: /^Roadmap: / }).locator('.course-card')
+    // Found as an element, not by its name: a picture with no alt text is for the scan to report.
+    const picture = card.locator('img')
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: 'the kitchen picture is drawn' }).toBe(true)
+    await expect(card.getByText(CARD.code, { exact: true })).toBeVisible()
+    await expect(card.getByRole('list', { name: 'Requires' }).getByRole('link')).toHaveCount(CARD.prerequisites.length)
+    await settled(page)
+    await expectNoSeriousViolations(page, { label: `${url}, with a course card`, campus: 'live' })
+    // The headings of the window step down one level at a time: the window, the course, then the parts of the course.
+    const levels = await page.getByRole('dialog', { name: /^Roadmap: / }).getByRole('heading').evaluateAll((all) => all.map((h) => Number(h.tagName.slice(1))))
+    expect(levels.slice(0, 3), 'the window title, the course title, then Requires').toEqual([2, 3, 4])
+    expect(levels.every((l, i) => i === 0 || l <= levels[i - 1]! + 1), `no heading level skipped: ${levels.join(' ')}`).toBe(true)
   })
 
   test('axe: the campus with a cheat sheet and a deck bookmarked', async ({ page, errors }) => {

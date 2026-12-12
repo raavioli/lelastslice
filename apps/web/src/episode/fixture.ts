@@ -61,6 +61,12 @@ export function composeEpisode(f: CourseFiles, course: string, episode: string):
   return null
 }
 
+/** The address of a course's kitchen picture, as kitchen_picture_address in server/src/content.rs builds it. */
+export const kitchenPictureAddress = (course: string) => `/api/courses/${course}/kitchen-picture`
+
+// By code unit. This is not the server's rule, only its match for the slugs the tests serve: see composeCatalogue.
+const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+
 /** GET /api/catalogue for these files. */
 export function composeCatalogue(f: CourseFiles): Catalogue {
   return {
@@ -70,7 +76,21 @@ export function composeCatalogue(f: CourseFiles): Catalogue {
       ...(s.slot ? { slot: s.slot } : {}),
       courses: s.courses.flatMap((slug) => {
         const c = f.courses.find((x) => x.slug === slug)
-        return c ? [{ slug: c.slug, title: c.title, prerequisites: c.prerequisites, seasons: c.seasons.map((se) => ({ slug: se.slug, title: se.title, episodes: se.episodes.map((e) => ({ slug: e.slug, title: e.title, lesson: e.lesson })) })) }] : []
+        if (!c) return []
+        // The card fields as the server gives them (docs/specs/course-card.md, "Server"): each key only when course.json
+        // has the field, a JSON null read as absent, and the picture as its address and its alt, never its file name.
+        const card = {
+          ...(c.code != null ? { code: c.code } : {}),
+          ...(c.summary != null ? { summary: c.summary } : {}),
+          ...(c.kitchenPicture != null ? { kitchenPicture: { src: kitchenPictureAddress(c.slug), alt: c.kitchenPicture.alt } } : {}),
+        }
+        // The server sends the prerequisites in the database's order, whatever order course.json names them in: it reads
+        // the edges back sorted by the database, under the database's collation. This sort is by code unit, which matches
+        // the server only while two slugs differ before any hyphen ('abb' and 'ab-c' come out the other way round under
+        // en_US.utf8). A server ticket will pin the order with COLLATE "C"; until then keep test slugs clear of that case.
+        const prerequisites = [...c.prerequisites]
+        prerequisites.sort(byCodeUnit) // rule: fixture-prerequisites-sorted
+        return [{ slug: c.slug, title: c.title, ...card, prerequisites, seasons: c.seasons.map((se) => ({ slug: se.slug, title: se.title, episodes: se.episodes.map((e) => ({ slug: e.slug, title: e.title, lesson: e.lesson })) })) }]
       }),
     })),
   }
