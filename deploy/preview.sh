@@ -1261,7 +1261,7 @@ PIDS+=($!)
 note_child server "${PIDS[0]}"
 
 launch_env web \
-  "$ROOT/apps/web/node_modules/.bin/vite" "$ROOT/apps/web" --host localhost --port "$WEB_PORT" --strictPort >"$LOG_DIR/web.log" 2>&1 &
+  "$ROOT/apps/web/node_modules/.bin/vite" "$ROOT/apps/web" --host 127.0.0.1 --port "$WEB_PORT" --strictPort >"$LOG_DIR/web.log" 2>&1 &
 PIDS+=($!)
 note_child vite "${PIDS[1]}"
 
@@ -1273,10 +1273,11 @@ pids_alive() {
   done
   return 0
 }
-# A limit of 5 seconds on both probes: a listener that accepts and never
+# A limit of 5 seconds on each of the three probes: a listener that accepts and never
 # answers must not hold the start open.
 up() {
   curl -fsS --max-time 5 "http://127.0.0.1:$API_PORT/healthz" >/dev/null 2>&1 \
+    && curl -fsS --max-time 5 "http://127.0.0.1:$WEB_PORT/" >/dev/null 2>&1 \
     && curl -fsS --max-time 5 "http://localhost:$WEB_PORT/" >/dev/null 2>&1
 }
 # serve() logs "listening" with addr set to BIND_ADDR once the socket is
@@ -1291,7 +1292,7 @@ server_listening() {
 vite_ready() {
   grep -F -q "ready in" "$LOG_DIR/web.log" 2>/dev/null
 }
-# About a minute, plus at most one round of probes (10 s). A dead pid is
+# About a minute, plus at most one round of probes (three, 15 s). A dead pid is
 # checked before the probe, and again before the probe is trusted. The
 # server is alive and not yet bound while it connects to the database and
 # loads the catalogue, so up() can be answered by another preview until

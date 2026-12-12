@@ -880,6 +880,12 @@ ports_used() {
   if [ ! -s "$f/vite.args" ] || ! grep -qx -- '--strictPort' "$f/vite.args"; then
     why="$why strictPort"
   fi
+  # LLS-104: Vite binds the one address it is told. localhost is ::1 on some
+  # machines, and Safari asks 127.0.0.1, so the host is 127.0.0.1 and the
+  # value right after --host. Never 0.0.0.0 or :: (that opens the LAN).
+  if [ ! -s "$f/vite.args" ] || [ "$(grep -x -A1 -- '--host' "$f/vite.args" | tail -n 1)" != "127.0.0.1" ]; then
+    why="$why host $(tr '\n' ' ' <"$f/vite.args" 2>/dev/null)"
+  fi
   if ! grep -q "campus: http://localhost:$lane/" "$out_file" 2>/dev/null; then why="$why campus $(cat "$out_file" 2>/dev/null)"; fi
   kill "$pid" 2>/dev/null || true
   wait "$pid" 2>/dev/null || true
@@ -959,6 +965,110 @@ other_port_listening() {
 }
 other_port_listening
 
+# LLS-104: where Vite listens decides what the start accepts. preview_web_run
+# <name> <web address> runs a preview against stand ins: the server answers
+# on 127.0.0.1 and touches a marker when /healthz is hit, the Vite stand in
+# answers on the given address only, and curl is the real one. It sets
+# WEB_APPEARED (campus links printed), WEB_CODE (the preview's own exit
+# code, 99 when it never exited), WEB_ELAPSED, WEB_OUT, WEB_REFUSED (the
+# output says "did not answer"), WEB_MARKER (the server was probed) and WEB_LEAK (a stand in node outlived the stop).
+preview_web_run() {
+  local name=$1 web_addr=$2 f lane pid out_file start_s node_bin
+  lane=$(free_lane 63900) || { fail "$name: no free port"; return 1; }
+  f=$(mktemp -d "${TMPDIR:-/tmp}/lls-preview-web.XXXXXX")
+  mkdir -p "$f/deploy" "$f/bin" "$f/packages/course-format/src" "$f/apps/web/node_modules/.bin" "$f/target/debug" "$f/courses" "$f/tmp"
+  cp "$SCRIPT" "$f/deploy/preview.sh"
+  echo '{}' >"$f/courses/campus.json"
+  echo 'process.exit(0)' >"$f/packages/course-format/src/cli.ts"
+  printf '#!/bin/bash\nif [ "$1" = metadata ]; then echo "{\\"target_directory\\":\\"%s\\"}"; fi\nexit 0\n' "$f/target" >"$f/bin/cargo"
+  # The preview gives its children a narrow PATH, so the stand ins name node in full.
+  node_bin=$(command -v node)
+  cat >"$f/api.js" <<'EOS'
+const fs = require('fs')
+require('http').createServer((q, r) => {
+  if (q.url === '/healthz') fs.writeFileSync(process.argv[3], 'hit')
+  r.end(q.url === '/api/catalogue' ? '{"schools":[]}' : 'ok')
+}).listen(+process.argv[2], '127.0.0.1')
+EOS
+  printf '%s\n' 'require("http").createServer((q, r) => r.end("ok")).listen(+process.argv[2], process.argv[3])' >"$f/web.js"
+  printf '#!/bin/bash\nif [ "$1" = db ]; then exit 0; fi\nprintf "listening addr=%%s\\n" "$BIND_ADDR"\nexec "%s" "%s/api.js" "${BIND_ADDR##*:}" "%s/marker"\n' "$node_bin" "$f" "$f" >"$f/target/debug/lelastslice-server"
+  printf '#!/bin/bash\nwhile [ "$#" -gt 0 ]; do if [ "$1" = --port ]; then port=$2; fi; shift; done\nprintf "ready in 1 ms\\n"\nexec "%s" "%s/web.js" "$port" "%s"\n' "$node_bin" "$f" "$web_addr" >"$f/apps/web/node_modules/.bin/vite"
+  chmod +x "$f/bin/cargo" "$f/target/debug/lelastslice-server" "$f/apps/web/node_modules/.bin/vite"
+  out_file="$f/out"
+  env -i HOME="$HOME" PATH="$f/bin:$PATH" TMPDIR="$f/tmp" bash "$f/deploy/preview.sh" --port "$lane" "$f/courses" >"$out_file" 2>&1 &
+  pid=$!
+  PREVIEW_PIDS+=("$pid")
+  start_s=$(date +%s)
+  WEB_CODE=99
+  WEB_APPEARED=0
+  while [ $(( $(date +%s) - start_s )) -lt 100 ]; do
+    if grep -q "campus: http://localhost:$lane/" "$out_file" 2>/dev/null; then
+      WEB_APPEARED=1
+      break
+    fi
+    if ! kill -0 "$pid" 2>/dev/null; then
+      wait "$pid"
+      WEB_CODE=$?
+      break
+    fi
+    sleep 0.25
+  done
+  WEB_ELAPSED=$(( $(date +%s) - start_s ))
+  if kill -0 "$pid" 2>/dev/null; then
+    stop_tree "$pid"
+    wait "$pid" 2>/dev/null
+    # The code of a preview that had to be stopped is the stop's; the output
+    # decides, so keep 99 as "stopped by the test".
+  fi
+  PREVIEW_PIDS=()
+  WEB_OUT=$(tr '\n' ' ' <"$out_file")
+  WEB_REFUSED=0
+  if grep -q 'did not answer' "$out_file"; then WEB_REFUSED=1; fi
+  WEB_MARKER=0
+  if [ -e "$f/marker" ]; then WEB_MARKER=1; fi
+  sleep 0.5
+  WEB_LEAK=0
+  if pgrep -f "$f/(api|web)\\.js" >/dev/null 2>&1; then
+    WEB_LEAK=1
+    pkill -f "$f/(api|web)\\.js" 2>/dev/null
+  fi
+  rm -rf "$f"
+}
+
+# Vite on ::1 only is the old failure (localhost bound one address). The
+# start has to refuse on its 127.0.0.1 campus probe: no links and "did not
+# answer". The marker is written on /healthz, the first probe of up(), so it
+# proves up() ran, which happens only after the server and Vite were ready:
+# the refusal came from the readiness probes. Skipped by name when this host
+# cannot bind ::1.
+web_ipv6_only() {
+  if ! have_ipv6; then
+    echo 'skip  Vite on ::1 only is refused: this host cannot bind ::1'
+    return
+  fi
+  preview_web_run 'ipv6 only' '::1' || return
+  if [ "$WEB_APPEARED" = 1 ]; then
+    fail "ipv6 only: links appeared after ${WEB_ELAPSED}s: $WEB_OUT"
+  elif [ "$WEB_REFUSED" = 1 ] && [ "$WEB_MARKER" = 1 ] && [ "$WEB_LEAK" = 0 ]; then
+    ok 'Vite on ::1 only is refused: the server was probed, no links, and the start says it did not answer'
+  else
+    fail "ipv6 only: refused $WEB_REFUSED marker $WEB_MARKER leak $WEB_LEAK code $WEB_CODE after ${WEB_ELAPSED}s: $WEB_OUT"
+  fi
+}
+web_ipv6_only
+
+# The other half: Vite on 127.0.0.1 only, as preview.sh now starts it. The
+# localhost probe falls back to 127.0.0.1 and the start prints the links.
+web_ipv4_only() {
+  preview_web_run 'ipv4 only' '127.0.0.1' || return
+  if [ "$WEB_APPEARED" = 1 ] && [ "$WEB_MARKER" = 1 ] && [ "$WEB_LEAK" = 0 ]; then
+    ok 'Vite on 127.0.0.1 only is accepted: the start prints the campus links'
+  else
+    fail "ipv4 only: appeared $WEB_APPEARED marker $WEB_MARKER leak $WEB_LEAK code $WEB_CODE after ${WEB_ELAPSED}s: $WEB_OUT"
+  fi
+}
+web_ipv4_only
+
 # A listener that accepts and never finishes a response. The stand in is a
 # node server: it logs the real listening line, then leaves the response
 # open. The start has to end within its minute with a clear refusal, and
@@ -998,7 +1108,7 @@ JS
   PREVIEW_PIDS+=("$pid")
   start_s=$(date +%s)
   code=99
-  # The start's minute, plus one 5 second probe, plus slack.
+  # The start's minute, plus up to three 5 second probes, plus slack.
   while [ $(( $(date +%s) - start_s )) -lt 100 ]; do
     if ! kill -0 "$pid" 2>/dev/null; then
       wait "$pid"
@@ -1090,7 +1200,7 @@ JS
   PREVIEW_PIDS+=("$pid")
   start_s=$(date +%s)
   code=99
-  # The start's minute, plus one round of probes, plus slack.
+  # The start's minute, plus up to three probes, plus slack.
   while [ $(( $(date +%s) - start_s )) -lt 100 ]; do
     if ! kill -0 "$pid" 2>/dev/null; then
       wait "$pid"
@@ -1115,7 +1225,7 @@ JS
 }
 quiet_vite
 
-# The catalogue fetch is the same kind of hang, after the two probes have
+# The catalogue fetch is the same kind of hang, after the three probes have
 # already answered. /healthz and the campus page answer; /api/catalogue
 # accepts and never finishes. The start has to end within a few seconds
 # of that 5 second limit and say the catalogue did not answer.
