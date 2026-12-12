@@ -4,7 +4,7 @@ Status: spec for LLS-67, 2026-12-08, piece 3a of the M1 plan
 (`docs/m1-plan.md`). The course card on the campus shows a course's code,
 a short summary and a kitchen picture. This slice puts the three in
 `course.json` and serves them in `/api/catalogue`. The card itself is
-LLS-68.
+LLS-68, 2026-12-11, piece 3b: "The card in the Roadmap window" below.
 
 ## The three fields
 
@@ -99,3 +99,87 @@ picture, a course that does not exist, and any other path under the
 address (`/kitchen-picture/` and `/kitchen-picture/{*rest}`) answer 404
 `{"error":"figure"}`. As for a figure, the server runs no safety check of
 the SVG; that is the validator's, which CI runs over `courses`.
+
+## The card in the Roadmap window
+
+The Roadmap window (`docs/specs/classroom.md`, "The Roadmap window"), at
+`/course/:school/:course`, shows the course card under the course title
+and the school, before the season test picker. The card is
+`apps/web/src/windows/CourseCard.tsx`.
+
+1. The card shows the `code`, the `summary` and the kitchen picture, each
+   only when the catalogue has it. The picture is an image whose address
+   is the catalogue's `src` and whose alt text is the catalogue's `alt`.
+2. A course with no card field and no prerequisite has no card at all: no
+   box and no empty heading. Every course in `courses/` is like this
+   today, so the card first shows when a course gains a field or a
+   prerequisite.
+3. A course with prerequisites has a "Requires" heading and a list under
+   it, one item for each prerequisite, in the order the catalogue sends
+   them. The card does not sort. The server sends them in the database's
+   order: it reads the prerequisite edges back sorted by slug under the
+   database's collation, which is not plain code unit order (under
+   `en_US.utf8`, `abb` comes before `ab-c`). A server ticket will pin
+   the order with `COLLATE "C"`. A course with prerequisites and no card
+   field shows the list alone.
+4. A prerequisite that the catalogue serves is a link to
+   `/course/<school>/<slug>`, the school being the prerequisite's own.
+   The link text is the course title alone.
+5. A prerequisite that the catalogue does not serve is plain text, its
+   slug, with no link: it has no window to open and no title to show.
+   This cannot happen in the running app today, because the server
+   refuses to load a prerequisite that is not a course and the campus
+   layout refuses a catalogue with one (`buildCampusLayout`); the card
+   handles it all the same, and a unit test holds it.
+6. Following a Requires link shows that course in the same window, and
+   the address follows by a new step in history, so Back returns to the
+   course the learner came from.
+7. When the window changes course while focus is in it, or after focus
+   dropped to the page because the link that held it is gone, focus moves
+   to the title of the course now shown. The title is the level 3 heading
+   of the window; it takes focus from a script and is not a Tab stop. So
+   a keyboard learner stays in the window, a screen reader reads the new
+   course, and the next Tab goes on from the title. This holds for a
+   Requires link and for Back after one. It does not apply when the
+   window opens, or when a course is opened from the campus: then the
+   window itself takes focus, as before (`docs/specs/episode-pages.md`,
+   "Keys").
+8. The picture is never wider than the card, whatever width and height
+   the SVG gives itself, so it does not push a window or the phone sheet
+   sideways. It is at most 220 pixels wide and 220 high, its border
+   included, and keeps its shape. Beside the words in a wide window, it
+   drops under them in a narrow one.
+9. Headings in the window step down one level at a time: the window title
+   (level 2), the course title (level 3), then "Requires", the season
+   test picker and "Roadmap" (level 4).
+
+Not in this slice: card fields on the real courses, a card on the map or
+the whiteboard, "Required by", a done state for a prerequisite, an author
+order for Requires, and dropping "MATH 101:" from a title once the course
+has a code.
+
+### Tests
+
+- `apps/web/src/windows/CourseCard.test.tsx`: the fields and the alt
+  text, nothing for a bare course, the link addresses, the unknown slug as
+  plain text, placement, following a link, focus and Back.
+- `apps/web/e2e/course-card.spec.ts`: the same in a browser on the real
+  catalogue, where the sample course is served with a card
+  (`serveCardCourse` in `apps/web/e2e/fixtures.ts`; no course file
+  changes), a picture drawn 2400 wide staying inside a window and the
+  phone sheet at no more than 220 pixels wide, beside the words in the
+  window and under them on the sheet, and a picture drawn three times as
+  tall as wide staying no more than 220 high.
+- `apps/web/e2e/accessibility.spec.ts`, "the Roadmap window with a course
+  card": the axe scan with the card showing, and the heading levels.
+- `apps/web/src/episode/fixture.test.ts`: the catalogue the web tests
+  compose equals the server's golden file
+  (`server/tests/fixtures/catalogue.golden.json`), the order of its
+  prerequisites included, and carries the card fields as the server does.
+  The fixture sorts prerequisites by code unit, which matches the server
+  only while two slugs differ before any hyphen.
+
+The rules tagged in the code, each with a negative control
+(`.github/scripts/rule-control.mjs`): `no-card-without-content`,
+`kitchen-picture-has-alt`, `unknown-prerequisite-is-plain-text`,
+`followed-course-takes-focus` and `fixture-prerequisites-sorted`.

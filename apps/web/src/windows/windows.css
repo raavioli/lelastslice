@@ -65,6 +65,20 @@
 .win-tabs .win-tab[aria-current='true']::before, .win-tray .win-tab:hover::before { background: var(--cheese); }
 
 /* Course window */
+.win-heading:focus { outline: none; }
+.win-heading:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+/* The course card: the words beside the kitchen picture, the picture under them when the window is narrow. */
+.course-card { margin: var(--space-2) 0 var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }
+.card-about { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: flex-start; }
+.card-words { flex: 1 1 14rem; min-width: 0; }
+.card-code { display: inline-block; margin: var(--space-1) 0 0; padding: 0 var(--space-2); font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.04em; color: var(--ink); background: var(--cheese); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); transform: rotate(-1.5deg); }
+.card-summary { margin: var(--space-2) 0 0; overflow-wrap: anywhere; }
+/* Whatever size the SVG gives itself, the picture is never wider than the card, and so never wider than its window or the phone sheet. */
+.card-picture { box-sizing: border-box; display: block; flex: 0 1 220px; width: 220px; max-width: 100%; height: auto; max-height: 220px; object-fit: contain; margin-top: var(--space-1); background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); }
+.win-body .course-card h4 { margin-top: var(--space-2); }
+.card-about + h4 { padding-top: var(--space-2); border-top: var(--stroke) dashed var(--ink-soft); }
+.card-requires { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.card-requires li { overflow-wrap: anywhere; }
 .seasons, .episodes, .parts { list-style: none; margin: 0; padding: 0; }
 .seasons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .season-pick { font: inherit; font-family: var(--font-display); color: var(--ink); background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); padding: 2px var(--space-3); cursor: pointer; }
