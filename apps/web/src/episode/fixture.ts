@@ -64,7 +64,8 @@ export function composeEpisode(f: CourseFiles, course: string, episode: string):
 /** The address of a course's kitchen picture, as kitchen_picture_address in server/src/content.rs builds it. */
 export const kitchenPictureAddress = (course: string) => `/api/courses/${course}/kitchen-picture`
 
-// By code unit. This is not the server's rule, only its match for the slugs the tests serve: see composeCatalogue.
+// By code unit. The server sorts prerequisites with COLLATE "C" (LLS-105), which for the slug alphabet gives the same
+// order as JavaScript's < on strings: see composeCatalogue.
 const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 /** GET /api/catalogue for these files. */
@@ -84,10 +85,8 @@ export function composeCatalogue(f: CourseFiles): Catalogue {
           ...(c.summary != null ? { summary: c.summary } : {}),
           ...(c.kitchenPicture != null ? { kitchenPicture: { src: kitchenPictureAddress(c.slug), alt: c.kitchenPicture.alt } } : {}),
         }
-        // The server sends the prerequisites in the database's order, whatever order course.json names them in: it reads
-        // the edges back sorted by the database, under the database's collation. This sort is by code unit, which matches
-        // the server only while two slugs differ before any hyphen ('abb' and 'ab-c' come out the other way round under
-        // en_US.utf8). A server ticket will pin the order with COLLATE "C"; until then keep test slugs clear of that case.
+        // The server sends the prerequisites in code unit order, whatever order course.json names them in: it reads the
+        // edges back sorted by slug under COLLATE "C" (LLS-105). This fixture sorts the same way, by code unit.
         const prerequisites = [...c.prerequisites]
         prerequisites.sort(byCodeUnit) // rule: fixture-prerequisites-sorted
         return [{ slug: c.slug, title: c.title, ...card, prerequisites, seasons: c.seasons.map((se) => ({ slug: se.slug, title: se.title, episodes: se.episodes.map((e) => ({ slug: e.slug, title: e.title, lesson: e.lesson })) })) }]

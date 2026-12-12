@@ -116,12 +116,10 @@ and the school, before the season test picker. The card is
    prerequisite.
 3. A course with prerequisites has a "Requires" heading and a list under
    it, one item for each prerequisite, in the order the catalogue sends
-   them. The card does not sort. The server sends them in the database's
-   order: it reads the prerequisite edges back sorted by slug under the
-   database's collation, which is not plain code unit order (under
-   `en_US.utf8`, `abb` comes before `ab-c`). A server ticket will pin
-   the order with `COLLATE "C"`. A course with prerequisites and no card
-   field shows the list alone.
+   them. The card does not sort. The server sends them in code unit
+   order: it reads the prerequisite edges back sorted by slug under
+   `COLLATE "C"` (LLS-105), and the fixture sorts the same way. A
+   course with prerequisites and no card field shows the list alone.
 4. A prerequisite that the catalogue serves is a link to
    `/course/<school>/<slug>`, the school being the prerequisite's own.
    The link text is the course title alone.
@@ -182,8 +180,8 @@ has a code.
   compose equals the server's golden file
   (`server/tests/fixtures/catalogue.golden.json`), the order of its
   prerequisites included, and carries the card fields as the server does.
-  The fixture sorts prerequisites by code unit, which matches the server
-  only while two slugs differ before any hyphen.
+  The server sends prerequisites in code unit order (`COLLATE "C"`,
+  LLS-105) and the fixture sorts the same way.
 
 The rules tagged in the code, each with a negative control
 (`.github/scripts/rule-control.mjs`): `no-card-without-content`,

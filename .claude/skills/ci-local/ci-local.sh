@@ -260,7 +260,7 @@ preflight() {
   reachable() { nc -z localhost "$1" >/dev/null 2>&1; }
   if ! reachable 55432 || ! reachable 1025; then
     echo "ci-local: the test database (55432) or Mailpit (1025) is not running." >&2
-    echo "Start them: colima start --profile testdb" >&2
+    echo "Start them: colima start --profile testdb --activate=false" >&2
     echo "  then: docker --context colima-testdb start lls-testdb lelastslice-mail-1" >&2
     echo "Once, to create them (both bound to 127.0.0.1 only):" >&2
     echo "  docker --context colima-testdb run -d --name lls-testdb -p 127.0.0.1:55432:5432 -e POSTGRES_USER=lelastslice -e POSTGRES_PASSWORD=lelastslice -e POSTGRES_DB=lelastslice postgres:18" >&2
