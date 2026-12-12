@@ -312,6 +312,7 @@ make_stubs 0 1 1.57.4 0.24.0
 expect_out "the database up and Mailpit down stops the run" "is not running" "$P"
 expect_out "the database up and Mailpit down exits 2" "exit=2" "$P"
 expect_out "the hint starts the Colima profile" "colima start --profile testdb" "$P"
+expect_out "the hint starts the profile without making it the active docker context" "colima start --profile testdb --activate=false" "$P"
 expect_out "the hint starts both containers through the colima-testdb context" "docker --context colima-testdb start lls-testdb lelastslice-mail-1" "$P"
 expect_out "the hint gives the one time run lines, bound to 127.0.0.1" "-p 127.0.0.1:55432:5432" "$P"
 expect_out "the hint binds Mailpit SMTP to 127.0.0.1" "127.0.0.1:1025:1025" "$P"
