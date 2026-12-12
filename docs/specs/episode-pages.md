@@ -526,11 +526,12 @@ made by `lelastslice-server db ensure`. A database of its own matters
 because the catalogue load replaces the whole catalogue: two servers
 sharing one database would show each other's courses. It starts the
 server on the lane port plus 1 with that folder as `COURSES_DIR`, starts
-Vite on the lane port with `--strictPort`, proxying to that server, and,
-once both processes it started are still running, the server log shows
-its own listening line and the Vite log shows its ready line, and both
-answer, prints
-a link to every episode's lecture page, such as
+Vite on the lane port, listening on `127.0.0.1`, with `--strictPort`,
+proxying to that server, and, once both processes it started are still
+running, the server log shows its own listening line and the Vite log
+shows its ready line, and the server and both campus addresses
+(`127.0.0.1` and `localhost`) answer, prints a link to every episode's
+lecture page, such as
 `http://localhost:60100/course/mathematics/essential-maths/logs-turn-products-into-sums/lecture`.
 
 The server log line that counts is its own listening line: the word
@@ -538,7 +539,8 @@ listening, then `127.0.0.1` and this preview's server port. A listening
 line for any other port is not this server. The preview then prints no
 links. It keeps waiting, and then it stops.
 
-The server check, the campus page check and the catalogue check each
+The server check, the two campus page checks (`127.0.0.1` and
+`localhost`) and the catalogue check each
 give up after 5 seconds. A listener that accepts and never answers
 cannot hang the start. The start waits about a minute and then stops,
 saying the server or Vite did not answer. If the catalogue does not
@@ -697,7 +699,18 @@ answer, it says the catalogue did not answer.
   parent resolved the same way when the parent exists. An empty
   `--folder` is refused.
 - The page address is `localhost` rather than `127.0.0.1`, because the
-  passkey library refuses an IP address as the site.
+  passkey library refuses an IP address as the site, and the server's
+  `SITE_ORIGIN` names `localhost`. Vite itself listens on `127.0.0.1`
+  (`--host 127.0.0.1`, never `0.0.0.0` or `::`, which would open the
+  preview to the network). Measured on 2026-12-11 (LLS-104): with
+  `--host localhost` the campus listened on `::1` only, `127.0.0.1` got no
+  answer, and Safari failed to open the `localhost` address (observed by
+  the curriculum session). Binding `127.0.0.1` makes both addresses
+  answer. The campus answers on both
+  `http://localhost:PORT/` and `http://127.0.0.1:PORT/`; signing in works
+  only on the `localhost` address, because the server's Origin check and
+  the passkey site are `localhost`. The start waits for both addresses to
+  answer.
 - The folder defaults to the `courses` folder of the checkout the script
   lives in, so a draft worktree's own copy of the script previews that
   worktree.

@@ -7,6 +7,7 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
+use sea_orm::sea_query::Expr;
 use sea_orm::{DatabaseConnection, QueryOrder as _, Set, TransactionTrait as _};
 use sea_orm::{DbErr, EntityTrait as _, LoaderTrait as _};
 use serde::{Deserialize, Serialize};
@@ -546,7 +547,12 @@ async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
         .await?;
     let edges = course_prerequisite::Entity::find()
         .order_by_asc(course_prerequisite::Column::CourseSlug)
-        .order_by_asc(course_prerequisite::Column::PrerequisiteSlug)
+        // By code unit on every cluster: the column has no collation of its own,
+        // so a plain order follows the cluster locale (en_US.utf8 puts `abb`
+        // before `ab-c`; the web fixture and "C" put `ab-c` first).
+        .order_by_asc(Expr::cust(
+            r#""course_prerequisites"."prerequisite_slug" COLLATE "C""#,
+        ))
         .all(db)
         .await?;
     let mut prerequisites: HashMap<String, Vec<String>> = HashMap::new();

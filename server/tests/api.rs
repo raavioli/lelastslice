@@ -18,7 +18,10 @@ use common::app;
 use http_body_util::BodyExt as _;
 use lelastslice_server::entities::episode;
 use lelastslice_server::load_courses;
-use sea_orm::{DatabaseConnection, EntityTrait as _, PaginatorTrait as _};
+use sea_orm::{
+    ConnectionTrait as _, DatabaseConnection, DbBackend, EntityTrait as _, PaginatorTrait as _,
+    Statement,
+};
 use serde_json::{Value, json};
 use tower::ServiceExt as _;
 
@@ -340,6 +343,47 @@ async fn prerequisites_are_served_per_course_sorted_by_slug() {
         cat["schools"][1]["courses"][0]["prerequisites"],
         json!(["base", "mid"])
     );
+}
+
+/// The order is by code unit on every cluster: a cluster locale such as
+/// `en_US.utf8` ignores the hyphen at the first pass and would put `abb` first.
+#[tokio::test]
+async fn prerequisites_are_ordered_by_code_unit_on_a_locale_aware_cluster() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let row = pool
+        .query_one_raw(Statement::from_string(
+            DbBackend::Postgres,
+            "SELECT 'abb' < 'ab-c' AS locale_order",
+        ))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(
+        row.try_get::<bool>("", "locale_order").unwrap(),
+        "this test needs a cluster whose default collation is not C (such as en_US.utf8) to prove the fix"
+    );
+    let tmp = tempfile::tempdir().unwrap();
+    write_campus(
+        tmp.path(),
+        &campus(json!([school("s1", "One", &["abb", "ab-c", "top"])])),
+    );
+    write_course(tmp.path(), "a", &course_with("abb", "Abb", "s1", &[]));
+    write_course(tmp.path(), "b", &course_with("ab-c", "Ab c", "s1", &[]));
+    write_course(
+        tmp.path(),
+        "c",
+        &course_with("top", "Top", "s1", &["abb", "ab-c"]),
+    );
+    load_courses(&pool, tmp.path()).await.unwrap();
+    let cat = catalogue(&pool).await;
+    let top = cat["schools"][0]["courses"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["slug"] == "top")
+        .unwrap();
+    assert_eq!(top["prerequisites"], json!(["ab-c", "abb"]));
 }
 
 #[tokio::test]
