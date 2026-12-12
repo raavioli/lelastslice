@@ -83,8 +83,8 @@ export async function serveRealCourses(page: Page, served: Served = {}) {
 /**
  * The sample course with a course card (docs/specs/course-card.md): no course in the repository has card fields or a
  * prerequisite yet, so the tests of the card give them to the sample course as served, and change no course file.
- * The prerequisites are named out of order, as a course.json may; the server sends them in the database's order, and
- * the fixture sorts them by code unit, which is the same order for these two slugs (composeCatalogue says when it is not).
+ * The prerequisites are named out of order, as a course.json may; the server sends them in code unit order (COLLATE "C",
+ * LLS-105), and the fixture sorts them the same way.
  */
 export const CARD = {
   school: 'sample-school',

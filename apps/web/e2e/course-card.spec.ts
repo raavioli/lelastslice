@@ -11,8 +11,8 @@ const titled = (slug: string) => {
   return { title: found.course.title, home: `/course/${found.school.slug}/${slug}` }
 }
 const SAMPLE = titled(CARD.course)
-// The catalogue lists a course's prerequisites in the database's order, whatever order its course.json names them in.
-// The fixture sorts them by code unit, the same order for these two slugs, which differ at their first letter.
+// The catalogue lists a course's prerequisites in code unit order (COLLATE "C", LLS-105), whatever order its
+// course.json names them in. The fixture sorts them the same way.
 const REQUIRED = [...CARD.prerequisites].sort().map(titled)
 const requires = (page: Page) => win(page, `Roadmap: ${SAMPLE.title}`).getByRole('list', { name: 'Requires' })
 
