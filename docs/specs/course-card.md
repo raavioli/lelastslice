@@ -140,10 +140,16 @@ and the school, before the season test picker. The card is
    of the window; it takes focus from a script and is not a Tab stop. So
    a keyboard learner stays in the window, a screen reader reads the new
    course, and the next Tab goes on from the title. This holds for a
-   Requires link and for Back after one. It does not apply when the
-   window opens, or when a course is opened from the campus: then the
-   window itself takes focus, as before (`docs/specs/episode-pages.md`,
-   "Keys").
+   Requires link and for Back after one. Each course has a title element
+   of its own, so the move is a real one every time, Back straight after
+   a link included: focus left on one element whose words changed fires
+   no focus event, and a screen reader would say nothing. It does not
+   apply when the window opens, or when a course is opened from the
+   campus: then the window itself takes focus, as before
+   (`docs/specs/episode-pages.md`, "Keys").
+   Whenever the window changes course, its body scrolls back to the top,
+   so the new course starts at its title however far the last one was
+   scrolled. The page behind the window does not move.
 8. The picture is never wider than the card, whatever width and height
    the SVG gives itself, so it does not push a window or the phone sheet
    sideways. It is at most 220 pixels wide and 220 high, its border
@@ -182,4 +188,5 @@ has a code.
 The rules tagged in the code, each with a negative control
 (`.github/scripts/rule-control.mjs`): `no-card-without-content`,
 `kitchen-picture-has-alt`, `unknown-prerequisite-is-plain-text`,
-`followed-course-takes-focus` and `fixture-prerequisites-sorted`.
+`followed-course-takes-focus`, `each-course-has-its-own-title`,
+`changed-course-starts-at-top` and `fixture-prerequisites-sorted`.

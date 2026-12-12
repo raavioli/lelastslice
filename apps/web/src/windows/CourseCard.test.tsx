@@ -164,11 +164,22 @@ describe('the course card in the Roadmap window', () => {
     expect(document.activeElement).toBe(within(w).getByRole('heading', { level: 3, name: 'Algebra' }))
     expect(w.contains(document.activeElement)).toBe(true)
 
+    // Back with focus still on that title. A title that only changed its words would keep focus without any focus
+    // event, and a screen reader would say nothing: the course that comes back has a title of its own, a new element,
+    // and focus moves to it.
+    const left = document.activeElement
+    const arrivals: EventTarget[] = []
+    const onFocus = (e: FocusEvent) => arrivals.push(e.target!)
+    w.addEventListener('focusin', onFocus)
     await act(() => router.navigate(-1))
     expect(await dialog('Roadmap: Large Course')).toBe(w)
+    w.removeEventListener('focusin', onFocus)
     expect(where()).toBe(LARGE)
     expect(within(w).getByText(CARD.code)).toBeInTheDocument()
-    expect(document.activeElement).toBe(within(w).getByRole('heading', { level: 3, name: 'Large Course' }))
+    const title = within(w).getByRole('heading', { level: 3, name: 'Large Course' })
+    expect(document.activeElement).toBe(title)
+    expect(title, 'a new element, not the title that was focused with new words').not.toBe(left)
+    expect(arrivals, 'focus arrived on the title, which is what a screen reader announces').toContain(title)
   })
 
   it('leaves focus where it is when the window opens: the window takes it, not the course title', async () => {

@@ -126,3 +126,47 @@ test('a kitchen picture drawn three times as tall as wide is at most 220 high', 
   expect(p.width / p.height, 'the box is wider than the picture is').toBeGreaterThan(0.5)
   expect(await picture.evaluate((img) => getComputedStyle(img).objectFit), 'the picture is fitted whole, not stretched').toBe('contain')
 })
+
+test('Back straight after a Requires link moves focus afresh to the title of the course that returns', async ({ page, errors }) => {
+  void errors
+  await page.goto(HOME)
+  const to = REQUIRED[0]!
+  await requires(page).getByRole('link', { name: to.title, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  await expect(win(page, `Roadmap: ${to.title}`).getByRole('heading', { level: 3, name: to.title })).toBeFocused()
+  // Focus is on the title and nothing else is pressed. Note every element focus arrives on from here.
+  await page.evaluate(() => {
+    const seen: string[] = []
+    ;(window as unknown as { __arrivals: string[] }).__arrivals = seen
+    document.addEventListener('focusin', (e) => seen.push(`${(e.target as Element).tagName}: ${(e.target as Element).textContent}`))
+  })
+  await page.goBack()
+  const back = win(page, `Roadmap: ${SAMPLE.title}`)
+  await expect(back.getByRole('heading', { level: 3, name: SAMPLE.title })).toBeFocused()
+  // A focus event on the title is what tells a screen reader which course is shown now.
+  expect(await page.evaluate(() => (window as unknown as { __arrivals: string[] }).__arrivals), 'focus arrived on the title').toContain(`H3: ${SAMPLE.title}`)
+})
+
+test('in a short window scrolled down, the course that Back returns starts at its title, and the page does not jump', async ({ page, errors }) => {
+  void errors
+  await page.setViewportSize({ width: 1280, height: 420 })
+  await page.goto(HOME)
+  const to = REQUIRED[0]!
+  await requires(page).getByRole('link', { name: to.title, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  const next = win(page, `Roadmap: ${to.title}`)
+  await expect(next.getByRole('heading', { level: 3, name: to.title })).toBeFocused()
+  // The learner reads down the roadmap: focus on its last link scrolls the window far below the title.
+  await next.getByRole('list', { name: 'Roadmap' }).getByRole('link').last().focus()
+  expect(await next.locator('.win-body').evaluate((el) => el.scrollTop), 'the window is scrolled down before Back').toBeGreaterThan(0)
+  await page.goBack()
+  const back = win(page, `Roadmap: ${SAMPLE.title}`)
+  const title = back.getByRole('heading', { level: 3, name: SAMPLE.title })
+  await expect(title).toBeFocused()
+  const body = back.locator('.win-body')
+  expect(await body.evaluate((el) => el.scrollTop), 'the course starts at the top of the window').toBe(0)
+  const [t, b] = [(await title.boundingBox())!, (await body.boundingBox())!]
+  expect(t.y, 'the title is not above the fold').toBeGreaterThanOrEqual(b.y)
+  expect(t.y + t.height, 'the title is not below the fold').toBeLessThanOrEqual(b.y + b.height)
+  expect(await page.evaluate(() => [window.scrollX, window.scrollY]), 'the page itself has not moved').toEqual([0, 0])
+})
