@@ -4,6 +4,7 @@ title: The e2e F6 focus gap test flakes on hosted runs
 status: To Do
 assignee: []
 created_date: '2026-12-11T12:25:10Z'
+updated_date: '2026-12-12T07:07:31Z'
 labels:
   - web
   - ci
@@ -17,7 +18,7 @@ ordinal: 117000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-apps/web/e2e/windows.spec.ts, the F6 focus gap test (line 271 on main 0536710), failed in 2 of 4 hosted runs on PR #140 and passes locally. A flaky gate slows every pull request.
+apps/web/e2e/windows.spec.ts, the F6 focus gap test (line 271 on main 0536710), failed in 1 of 4 hosted runs on PR #140 (run 48721874450, ubuntu-24.04-arm) and passes locally (30 of 30 repeats on macOS). The other failed run on #140 was a different test, from before the LLS-96 fix. Corrected 2026-12-12: an earlier version of this ticket said 2 of 4.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -37,3 +38,9 @@ apps/web/e2e/windows.spec.ts, the F6 focus gap test (line 271 on main 0536710), 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-12 diagnosis (session 8a612943): the hosted failure is at the precondition expect(await gap.held()).toBeGreaterThan(0), Received 0, before F6 is pressed; the F6 handler is not implicated. A first fix (every performance.now() in the gap reads 50 ms ahead, plus expect.poll) was withdrawn after review: Opus and Grok both traced that it behaves the same as the old latch inside the gap (scheduler 0.28.0 takes startTime before the commit). The cause is not known. Next: a hosted run with tracing on for this spec only (trace retain-on-failure for every test measured about 45% more CPU on windows.spec.ts locally, so not suite wide), repeated at least 10 times, to name the cause from the trace.
+<!-- SECTION:NOTES:END -->
