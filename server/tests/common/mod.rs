@@ -60,9 +60,12 @@ fn is_closed_before_reply(err: &DbErr) -> bool {
 }
 
 /// Run `step` until it succeeds, up to [`ATTEMPTS`] times, pausing a little
-/// longer after each closed connection. Any other error is returned at once. Used at
-/// one level only: nesting it multiplies the attempts.
-async fn retrying<T, F, Fut>(mut step: F) -> Result<T, DbErr>
+/// longer after each closed connection. Any other error is returned at once. It
+/// nests once: `drop_database` retries inside the create retries when an attempt
+/// is abandoned, so the worst case is 5 by 5 attempts, and only for connections
+/// closed before a reply, about 3 s of pauses. The 10 s connect timeout is never
+/// multiplied, since a silent port is not retried.
+pub(crate) async fn retrying<T, F, Fut>(mut step: F) -> Result<T, DbErr>
 where
     F: FnMut() -> Fut,
     Fut: Future<Output = Result<T, DbErr>>,
@@ -155,7 +158,7 @@ impl TestDb {
     /// A fresh database with every migration applied.
     ///
     /// Migrating opens more pool connections, so the create and the migrate are
-    /// retried together, once, each time on a fresh database.
+    /// retried together, up to [`ATTEMPTS`] times, each time on a fresh database.
     pub(crate) async fn migrated() -> Self {
         let url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set to run tests");
         retrying(|| async {
@@ -184,16 +187,22 @@ impl Drop for TestDb {
     }
 }
 
-/// Remove a test database, best effort: the test is already over. If it
-/// cannot be removed, say so on stderr, so the leaked name is visible.
+/// Remove a test database, best effort: the test is already over. A connection
+/// closed before a reply ([`is_closed_before_reply`]) is tried up to
+/// [`ATTEMPTS`] times, like the create (LLS-108); on the abandoned create path
+/// this nests inside that retry, which stays bounded. If the database cannot
+/// be removed, say so on stderr, so the leaked name is visible.
 async fn drop_database(admin_url: &str, name: &str) {
-    let dropped = match connect_admin(admin_url).await {
-        Ok(admin) => admin
+    let dropped = retrying(|| async {
+        let admin = connect_admin(admin_url).await?;
+        let result = admin
             .execute_unprepared(&format!("DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
             .await
-            .map(|_| ()),
-        Err(err) => Err(err),
-    };
+            .map(|_| ());
+        let _ = admin.close().await;
+        result
+    })
+    .await;
     if let Err(err) = dropped {
         eprintln!("test database {name} was not dropped and is leaked: {err}");
     }

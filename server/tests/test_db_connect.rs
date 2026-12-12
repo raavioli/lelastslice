@@ -34,6 +34,19 @@ use sea_orm::{ConnectionTrait as _, DbErr};
 /// a reply, as the SSH forwarder did, and pipe every later one to `target`.
 /// Returns the proxy address and the count of connections seen.
 fn flaky_proxy(target: String, faults: usize) -> (SocketAddr, Arc<AtomicUsize>) {
+    let (addr, seen, _) = armable_proxy(target, faults);
+    (addr, seen)
+}
+
+/// Like [`flaky_proxy`], and also hands back the fault limit: a connection is
+/// closed without a reply while the count of connections seen before it is
+/// below the limit, so a test can arm new faults later by raising it.
+fn armable_proxy(
+    target: String,
+    faults: usize,
+) -> (SocketAddr, Arc<AtomicUsize>, Arc<AtomicUsize>) {
+    let limit = Arc::new(AtomicUsize::new(faults));
+    let limit_seen = Arc::clone(&limit);
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
     let seen = Arc::new(AtomicUsize::new(0));
@@ -41,7 +54,7 @@ fn flaky_proxy(target: String, faults: usize) -> (SocketAddr, Arc<AtomicUsize>) 
     thread::spawn(move || {
         for client in listener.incoming() {
             let Ok(mut client) = client else { continue };
-            if counter.fetch_add(1, Ordering::SeqCst) < faults {
+            if counter.fetch_add(1, Ordering::SeqCst) < limit_seen.load(Ordering::SeqCst) {
                 // Read the 8 byte SSLRequest first: closing with it unread
                 // sends a reset, which sqlx reports as an Io error instead.
                 let _ = client.read_exact(&mut [0u8; 8]);
@@ -64,7 +77,7 @@ fn flaky_proxy(target: String, faults: usize) -> (SocketAddr, Arc<AtomicUsize>) 
             });
         }
     });
-    (addr, seen)
+    (addr, seen, limit)
 }
 
 /// `DATABASE_URL` with its host and port replaced by `addr`, and the real
@@ -177,5 +190,56 @@ async fn an_error_that_is_not_a_closed_connection_is_not_retried() {
         seen.load(Ordering::SeqCst),
         1,
         "a refused password is not a closed connection: one connection, no retry"
+    );
+}
+
+/// Whether the real server (not the proxy) still holds a database called `name`.
+async fn database_exists(name: &str) -> bool {
+    let url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set to run tests");
+    let admin = common::retrying(|| sea_orm::Database::connect(url.clone()))
+        .await
+        .unwrap();
+    let rows = admin
+        .query_all_raw(sea_orm::Statement::from_string(
+            sea_orm::DbBackend::Postgres,
+            format!("SELECT 1 FROM pg_database WHERE datname = '{name}'"),
+        ))
+        .await
+        .unwrap();
+    if !rows.is_empty() {
+        // Whatever the verdict, never leave the database behind.
+        admin
+            .execute_unprepared(&format!("DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
+            .await
+            .unwrap();
+    }
+    let _ = admin.close().await;
+    !rows.is_empty()
+}
+
+/// LLS-108: the drop path meets the same closed connections as the connect
+/// path, and gave up on the first, leaking the database.
+#[tokio::test]
+async fn a_drop_whose_connection_is_closed_before_a_reply_is_retried() {
+    let (_, real) = through("127.0.0.1:1".parse().unwrap());
+    let (addr, seen, limit) = armable_proxy(real, 0);
+    let (url, _) = through(addr);
+
+    let db = TestDb::empty_at(&url).await;
+    let name = db.url().rsplit_once('/').unwrap().1.to_owned();
+    let name = name.split('?').next().unwrap().to_owned();
+    // The next two connections, the drop's first tries, close without a reply.
+    let before = seen.load(Ordering::SeqCst);
+    limit.store(before + 2, Ordering::SeqCst);
+
+    drop(db);
+
+    assert!(
+        !database_exists(&name).await,
+        "the drop gave up on a closed connection and leaked {name}"
+    );
+    assert!(
+        seen.load(Ordering::SeqCst) > before + 2,
+        "the proxy must have closed the drop's first two connections"
     );
 }
