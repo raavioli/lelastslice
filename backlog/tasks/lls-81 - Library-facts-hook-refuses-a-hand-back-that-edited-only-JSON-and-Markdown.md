@@ -1,11 +1,11 @@
 ---
 id: LLS-81
 title: Library facts hook refuses a hand back that edited only JSON and Markdown
-status: In Progress
+status: Parked
 assignee:
   - '@claude'
 created_date: '2026-12-07T11:55:53Z'
-updated_date: '2026-12-14T09:40:13Z'
+updated_date: '2026-12-14T10:14:45Z'
 labels:
   - tooling
 dependencies: []
@@ -61,3 +61,9 @@ Negative controls: restore the main checkout clause, case b fails; restore `!any
 
 6. Risks. A builder committing through a branch no named checkout holds is missed, a weaker guard; keep counting a ref the transcript's own git commands name, or document the limit. A builder's own stash is no longer always counted; test it. Update the dense header comment in the same change.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-14, parked under the focus rule (decision-42, founder): one tooling lane at a time, and LLS-81 blocks no M1 row. Phase 1 test draft by Grok 4.7 xhigh in a Cursor lane (library-facts.test.sh, 88 lines added), not yet run red by Claude: saved on the founder machine at scratch/LLS-81/phase1-tests.patch (152 lines, verified to reverse apply onto its lane at 5c70649). Resume: new lane from origin/main, git apply the patch, run the test and see it fail for the planned reason, then phase 2.
+<!-- SECTION:NOTES:END -->

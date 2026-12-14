@@ -1,11 +1,11 @@
 ---
 id: LLS-109
 title: Every text order a client sees is fixed whatever the database locale
-status: In Progress
+status: Parked
 assignee:
   - '@claude'
 created_date: '2026-12-11T13:19:25Z'
-updated_date: '2026-12-14T09:40:34Z'
+updated_date: '2026-12-14T10:14:46Z'
 labels:
   - server
 dependencies:
@@ -77,3 +77,9 @@ Negative control for each: remove one COLLATE, the named test fails, restore. Sc
 
 (6) Risks. Each test database costs a migrated TestDb; share databases where setups allow (episodes, lexical and link walk in one file; products and entitlements in one test). COLLATE on c.id may stop the id index serving the sort, immaterial at 50 rows. The tests fail on a C cluster by design (CI and compose use en_US.utf8). The scan is textual and can miss a key built by a helper; say so in its doc comment.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-14, parked under the focus rule (decision-42, founder): one product lane at a time, held by LLS-84 (M1 row 1). A phase 1 test draft by Grok 4.7 xhigh was stopped part way (4 test files changed, server/tests/collation_pins.rs new; never compiled or run): saved on the founder machine at scratch/LLS-109/phase1-tests.patch (766 lines, 5 files, verified to reverse apply onto its lane at 5c70649). Treat it as a draft to check, not a finished phase 1.
+<!-- SECTION:NOTES:END -->
