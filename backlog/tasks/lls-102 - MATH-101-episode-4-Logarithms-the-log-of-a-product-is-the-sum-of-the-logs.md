@@ -15,7 +15,7 @@ ordinal: 113000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Intent: draft MATH 101 episode 4 (courses/ai-engineering/docs/math-101.md, section "### 4. Logarithms") in courses/math-101/episodes/logarithms, by the same staged pipeline as episode 3 (LLS-64), drafted in scratch/content-session/math101-ep4-logarithms/ until it lands.
+Intent: draft MATH 101 episode 4 (courses/ai-engineering/docs/math-101.md, section "### 4. Logarithms") in courses/math-101/episodes/logarithms, by the same staged pipeline as episode 3 (LLS-64), drafted in its lane, .claude/worktrees/lls-102-logarithms-episode, uncommitted; scratch holds only its working notes.
 
 Founder rulings: 2026-11-30 item 2, the episode reuses the kitchen mechanisms and checked facts of Essential Maths 1.1 (a cut of the dough, rising dough with a clock, the order book; legend rows unchanged) with a fresh, shorter incident. 2026-12-10, the session picks the story pitch against the storytelling bar, as on episode 3. Episode 3 ends on "Count the steps instead", which this episode keeps.
 <!-- SECTION:DESCRIPTION:END -->

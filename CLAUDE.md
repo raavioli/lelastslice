@@ -43,7 +43,13 @@ workspace.
 
 ## Quality first
 
-- Fable drafts the story and its kitchen analogies.
+- Fable designs each episode and writes its details: the story, its
+  analogies and the realism of its world, drawn from the whole pizza
+  business as real chains run it (kitchen, pantry, suppliers, counter,
+  phone and app orders, delivery, customers, head office). A picture the
+  business never really performs is not enough.
+- The founder reviews an episode's story before its notes, figures or video
+  are made.
 - Fable builds the UI: every change to what the learner sees or does
   (pages, components, layout, styles, wording, accessibility), through the
   `lls-ui-builder` agent.
@@ -73,6 +79,10 @@ workspace.
   apply to that course alone.
 - Facts come from the course's cited sources plus primary sources, written
   in our own words.
+- An episode is drafted in its ticket's lane from the first draft,
+  uncommitted, so every stage shows in Source Control; scratch/ holds only
+  working notes (briefs, reviews, fix lists, ledgers), never the episode's
+  own files.
 
 ## Writing
 
