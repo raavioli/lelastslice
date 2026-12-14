@@ -1,9 +1,10 @@
 ---
 id: LLS-102
 title: 'MATH 101 episode 4, Logarithms: the log of a product is the sum of the logs'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-11T03:52:17Z'
+updated_date: '2026-12-14T10:14:56Z'
 labels:
   - content
 dependencies: []
@@ -39,3 +40,9 @@ Founder rulings: 2026-11-30 item 2, the episode reuses the kitchen mechanisms an
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #148, landed as 89e264c
+<!-- SECTION:FINAL_SUMMARY:END -->
