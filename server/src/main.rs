@@ -1,6 +1,6 @@
 //! The `lelastslice-server` binary: serves the HTTP API, and runs the one
 //! off commands `admin create`, `concepts index`, `check` and `reindex`, and
-//! `db ensure` and `db drop`.
+//! `db ensure`, `db drop` and `db orphans`.
 //! With no arguments it serves; an unknown command prints the usage text and
 //! exits with status 2.
 
@@ -17,7 +17,9 @@ use lelastslice_server::concepts::index::{IndexError, default_rev, drift, index_
 use lelastslice_server::concepts::ingest::{append_log, rebuild_candidates, write_inverses};
 use lelastslice_server::concepts::lint::lint;
 use lelastslice_server::concepts::retrieve::{EmbeddingScorer, NoEmbeddings, VectorScorer};
-use lelastslice_server::database::{EnsureError, Ensured, drop_preview_database, ensure_database};
+use lelastslice_server::database::{
+    EnsureError, Ensured, drop_preview_database, ensure_database, list_orphan_databases,
+};
 use lelastslice_server::mail::{Mailer, SmtpConfig, SmtpMailer};
 use lelastslice_server::migration::{Migrator, MigratorTrait as _};
 use lelastslice_server::payments::Payments;
@@ -79,7 +81,8 @@ const USAGE: &str = "usage: lelastslice-server                        serve the 
        lelastslice-server concepts rebuild-candidates [--dir DIR]
                                                       list concepts drawn from references/
        lelastslice-server db ensure                   make the DATABASE_URL database if missing
-       lelastslice-server db drop                     remove the DATABASE_URL database, if it is a preview's";
+       lelastslice-server db drop                     remove the DATABASE_URL database, if it is a preview's
+       lelastslice-server db orphans                  list idle lls_preview_* and lls_test_* databases";
 
 /// The default context budget of `concepts query`, in characters.
 const DEFAULT_BUDGET: usize = 4000;
@@ -93,6 +96,8 @@ enum Command {
     EnsureDb,
     /// `db drop`: remove the preview database `DATABASE_URL` names.
     DropDb,
+    /// `db orphans`: list preview and test databases with no other connection.
+    OrphanDb,
 }
 
 /// A `concepts` subcommand.
@@ -172,6 +177,7 @@ fn parse(args: &[String]) -> Option<Command> {
         [] => Some(Command::Serve),
         [a, c] if a == "db" && c == "ensure" => Some(Command::EnsureDb),
         [a, c] if a == "db" && c == "drop" => Some(Command::DropDb),
+        [a, c] if a == "db" && c == "orphans" => Some(Command::OrphanDb),
         [a, c, flag, email] if a == "admin" && c == "create" && flag == "--email" => {
             Some(Command::CreateAdmin(email.clone()))
         }
@@ -307,6 +313,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                 Err(e) => return Err(e.into()),
             }
             Ok(())
+        }
+        Command::OrphanDb => {
+            let url = std::env::var("DATABASE_URL").map_err(|_| "DATABASE_URL is required")?;
+            match list_orphan_databases(&url).await {
+                Ok(names) => {
+                    for name in names {
+                        out!("{name}");
+                    }
+                    Ok(())
+                }
+                Err(e @ (EnsureError::BadUrl | EnsureError::BadName(_))) => {
+                    err!("refused: {e}");
+                    std::process::exit(1);
+                }
+                Err(EnsureError::Db(e)) => {
+                    err!("database error: {e}");
+                    std::process::exit(1);
+                }
+                Err(EnsureError::NotPreview(_)) => unreachable!("orphans does not check the name"),
+            }
         }
         Command::Serve => serve().await,
     }
@@ -875,10 +901,15 @@ mod tests {
             parse(&args(&["db", "drop"])),
             Some(Command::DropDb)
         ));
+        assert!(matches!(
+            parse(&args(&["db", "orphans"])),
+            Some(Command::OrphanDb)
+        ));
         for a in [
             &["db"][..],
             &["db", "ensure", "x"],
             &["db", "drop", "x"],
+            &["db", "orphans", "x"],
             &["db", "create"],
         ] {
             assert!(parse(&args(a)).is_none(), "{a:?}");
