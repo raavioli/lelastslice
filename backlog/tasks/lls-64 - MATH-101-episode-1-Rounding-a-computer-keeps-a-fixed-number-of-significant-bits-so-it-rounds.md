@@ -3,11 +3,11 @@ id: LLS-64
 title: >-
   MATH 101 episode 1, Rounding: a computer keeps a fixed number of significant
   bits, so it rounds
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-30T13:43:27Z'
-updated_date: '2026-12-10T07:45:09Z'
+updated_date: '2026-12-14T09:37:59Z'
 labels:
   - content
 dependencies: []
@@ -47,3 +47,9 @@ Pipeline: courses/essential-maths/docs/pipeline.md. Story and kitchen mechanism 
 - [ ] #7 Run the ci-local skill: it runs only the step groups that .claude/skills/ci-local/ci-scope.sh maps the changed paths to (LLS-22), and every step it runs must pass; nothing runs the full CI unless the map calls for it (founder 2026-12-01)
 - [ ] #8 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #147, landed as a14cc90
+<!-- SECTION:FINAL_SUMMARY:END -->
