@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { addNote, createNotesStore, emptyNotes, mergeNotes, removeItem, type NotesData } from '../notesStore'
 import { StaleSessionError } from '../progress/store'
 import { dataOfRow } from './merge'
@@ -395,7 +395,14 @@ describe('syncing notes', () => {
     expect(server.calls).toEqual([])
   })
 
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('a_wire_fixture_round_trips_on_server_and_client', async () => {
+    // Tombstones prune after 30 days; the fixture deletes n2 on 2026-11-12, so freeze the clock inside that window.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-13T00:00:00Z'))
     // The file the server test asserts too: what this client sends, and what it makes of what the server answers.
     const wire = JSON.parse(readFileSync(resolve(process.cwd(), '../../server/tests/fixtures/notes-wire.json'), 'utf8')) as {
       push: { changes: { entity: string; key: { courseKey: string; id: string }; row: Record<string, unknown> }[] }
