@@ -3,10 +3,11 @@ id: LLS-84
 title: >-
   Video first lecture page, with cheat sheet, formulas, takeaways and tests as
   separate pages
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T12:07:36Z'
-updated_date: '2026-12-10T09:11:25Z'
+updated_date: '2026-12-14T08:44:52Z'
 labels:
   - web
 milestone: m-1
