@@ -290,11 +290,63 @@ num=$(printf '%s\n' "$branch" | tr '[:upper:]' '[:lower:]' | grep -oE '(^|[^a-z0
 [ -n "$num" ] || die "no ticket key (lls-NUMBER) in the branch name '${branch:-detached HEAD}'"  # // rule: branch-needs-ticket-key
 key="LLS-$num"
 
+cursor_bin="${LLS_CURSOR_AGENT_BIN:-$HOME/.local/bin/agent}"
+cursor_cache="$my_common/lls-cursor-models.json"
+
+cursor_cache_fresh() {
+  local f=$1 d today
+  [ -f "$f" ] || return 1
+  d=$(yq -p=json -o=tsv '.date // ""' "$f" 2>/dev/null) || return 1
+  [ -n "$d" ] || return 1
+  today=$(date -u +%Y-%m-%d)
+  if [ "$d" = "$today" ]; then return 0; fi
+  if date -u -j -f '%Y-%m-%d' "$d" +%s >/dev/null 2>&1; then
+    local ds now_s age
+    ds=$(date -u -j -f '%Y-%m-%d' "$d" +%s)
+    now_s=$(date -u -j -f '%Y-%m-%d' "$today" +%s)
+    age=$(( (now_s - ds) / 86400 ))
+    [ "$age" -lt 7 ]
+    return
+  fi
+  local ds now_s age
+  ds=$(date -u -d "$d" +%s 2>/dev/null) || return 1
+  now_s=$(date -u -d "$today" +%s)
+  age=$(( (now_s - ds) / 86400 ))
+  [ "$age" -lt 7 ]
+}
+
+
 # The runtime command must exist.
 case $runtime in
   claude) command -v claude >/dev/null 2>&1 || die "the claude command is not installed" ;;  # // rule: claude-must-be-installed
-  cursor) [ -x "$HOME/.local/bin/agent" ] || die "the cursor command is not installed (no $HOME/.local/bin/agent)" ;;  # // rule: cursor-must-be-installed
+  cursor) [ -x "$cursor_bin" ] || die "the cursor command is not installed (no $cursor_bin)" ;;  # // rule: cursor-must-be-installed
 esac
+
+joined() { awk 'NR > 1 { printf ", " } { printf "%s", $0 }'; }  # a, b, c
+
+if [ "$runtime" = cursor ] && [ -z "$model" ]; then
+  die "cursor needs --model: Cursor's default model can route to a claude model, and Cursor means non claude models; pick an id from bash $root/.claude/bin/cursor-models.sh --cached"  # // rule: cursor-needs-model
+fi
+if [ "$runtime" = cursor ] && [ "$model" = auto ]; then
+  die "cursor --model auto is refused: its routing cannot be verified and may pick a claude model; pick an id from bash $root/.claude/bin/cursor-models.sh --cached"  # // rule: cursor-refuses-auto
+fi
+if [ "$runtime" = cursor ] && [ -n "$model" ]; then
+  if [[ $model == claude-* ]]; then
+    claude_hint=""
+    if cursor_cache_fresh "$cursor_cache"; then
+      claude_hint=$(yq -p=json -o=tsv '.passing[]' "$cursor_cache" 2>/dev/null | joined)
+      [ -n "$claude_hint" ] && claude_hint=" (passing: $claude_hint)"
+    fi
+    die "cursor runtime refuses claude- models for --model (got $model); choose a Cursor model id from the smoke test cache$claude_hint"  # // rule: cursor-model-not-claude
+  fi
+  cursor_cache_fresh "$cursor_cache" || die "no fresh Cursor model cache at $cursor_cache; run bash $root/.claude/bin/cursor-models.sh and try again"  # // rule: cursor-model-cache-fresh
+  if ! M="$model" yq -p=json -o=tsv '.passing[] | select(. == strenv(M))' "$cursor_cache" 2>/dev/null | grep -q .; then  # // rule: model-id-not-in-expression
+    passing=$(yq -p=json -o=tsv '.passing[]' "$cursor_cache" 2>/dev/null | joined)
+    [ -n "$passing" ] || passing=none
+    die "--model $model is not on the Cursor model cache (passing: $passing); refresh with: bash $root/.claude/bin/cursor-models.sh"  # // rule: cursor-model-on-cache
+  fi
+fi
+
 
 # What the agent may do: --mode ask (read only) for cursor when the frontmatter allows neither Edit nor
 # Write (a disallowedTools entry that is Edit or Write, or a tools key that is present and has neither
@@ -357,7 +409,7 @@ cd "$wt"
 cmd=()
 case $runtime in
   cursor)
-    cmd=("$HOME/.local/bin/agent" -p --trust --sandbox enabled --workspace "$wt" --output-format json --add-dir "$root/scratch/$key")  # // rule: scratch-folder-writable-for-cursor
+    cmd=("$cursor_bin" -p --trust --sandbox enabled --workspace "$wt" --output-format json --add-dir "$root/scratch/$key")  # // rule: scratch-folder-writable-for-cursor
     [ -z "$ask" ] || cmd=("${cmd[@]}" --mode ask)  # // rule: read-only-agent-runs-in-ask-mode
     ;;
   claude) cmd=(claude -p --agent "$agent" --output-format json) ;;
