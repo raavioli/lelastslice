@@ -162,7 +162,7 @@ After row 15: a full pilot rehearsal on staging, then hardening from what
 it finds, then the pilot demo below.
 
 Two lanes can run at once, a Claude lane and a Cursor lane (worktree cap:
-lelastslice allows 4 Claude and 2 Cursor lanes); each takes the next row
+lelastslice allows 6 Claude and 2 Cursor lanes); each takes the next row
 the other has not.
 
 ## What M1 waits on that the platform does not control

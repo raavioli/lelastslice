@@ -5,8 +5,9 @@ lanes and Cursor runs behave in this repo.
 
 ## Lane worktrees
 
-Besides the main checkout, this repository allows at most six linked worktrees:
-up to four Claude lanes and up to two Cursor lanes. A lane folder name under
+Besides the main checkout, this repository allows at most eight linked
+worktrees: up to six Claude lanes and up to two Cursor lanes (founder
+2026-12-14, raised from six). A lane folder name under
 `.claude/worktrees/` must match one of:
 
 - `lls-<ticket>-<description>`, where `<ticket>` is one or more ticket numbers
@@ -15,7 +16,7 @@ up to four Claude lanes and up to two Cursor lanes. A lane folder name under
 - `board-<id>-<word>`
 
 The PreToolUse Bash hook `.claude/hooks/pre-tool-use/bash/lane-guard.sh` reads
-`git worktree add` in an agent Bash command. When the add would create a seventh
+`git worktree add` in an agent Bash command. When the add would create a ninth
 linked worktree, or the new folder name breaks the name rule, it answers `ask`
 with a reason. It never answers `deny`. When a command holds `git worktree add`
 but the hook cannot work out the folder name or the repository (no path word, no
