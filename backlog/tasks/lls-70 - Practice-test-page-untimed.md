@@ -4,7 +4,7 @@ title: Practice test page, untimed
 status: To Do
 assignee: []
 created_date: '2026-12-07T09:38:49Z'
-updated_date: '2026-12-10T09:11:22Z'
+updated_date: '2026-12-14T11:22:14Z'
 labels:
   - web
 milestone: m-1
@@ -40,3 +40,21 @@ M1 piece 4b (docs/m1-plan.md). Reuse the practice check grading (apps/web/src/ep
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Drafted 2026-12-14 by an Opus planner (read at origin/main 1a04248) and approved by the founder the same day with every recommended answer.
+
+(1) Findings. Every question kind already has a renderer (QuestionForm in apps/web/src/episode/PracticeCheck.tsx) and a grader (check.ts). Nothing on the web fetches a test today; the teacher's desk props open nothing. MATH 101 season 1 holds 76 questions and its final 47. Golden files exist for the server answers (server/tests/fixtures/test-sample-*.golden.json). LLS-84 changes EpisodePage.tsx, api.ts, episode.css and e2e/fixtures.ts, so this slice keeps its code in new files.
+
+(2) What the learner sees. Addresses /course/:school/:course/seasons/:season/test and /course/:school/:course/test open a Test window (`Season test: <season>` or `Final exam: <course>`) in the reading place, loaded on demand; on a phone a full height sheet with its own tab. The Roadmap window links "Take the season test" under each published season and "Take the final exam" once any episode is published; nothing for a season or course with no test (decision-29). States: loading (status line), not found (inside the window), error (alert with Try again), not started (numbered fieldsets "Question 3 of 20", "0 of 20 answered" by Submit), answered (Enter in a number field does not submit; submitting with blanks shows "2 questions have no answer" with Submit anyway and a link to the first blank), scored (inputs lock, focus to "Your score: 14 of 20", a review list in text with the learner's answer, the right answer, and for each miss a link `Lecture: <episode title>` that opens the Episode window while the Test window keeps its score; "Take a new test" draws again). A non modal dialog named by its title, one h1; no sideways scroll at 390 or 1280 px.
+
+(3) Slice and follow ups. This slice: the Test window and both addresses, every question kind, the score and review, the Roadmap links, QuestionInput pulled out of PracticeCheck unchanged. Follow up ticket (S): the teacher's desk props open the same addresses (iso canvas work). LLS-71, LLS-80 and LLS-100 keep their scope.
+
+(4) Files and tests first. New: apps/web/src/testpage/ (api.ts, draw.ts, score.ts, attempt.ts, TestPage.tsx, testpage.css), windows/TestWindow.tsx, episode/QuestionInput.tsx, e2e/testpage.spec.ts, e2e/serveTests.ts. Changed: windows/store.ts, WindowHost.tsx, WindowsProvider.tsx, CourseWindow.tsx, routePaths.ts, check.ts (replyText), episode/fixture.ts (composeTest), e2e/routes-list.ts, e2e/accessibility.spec.ts, docs/specs/practice-tests.md, docs/specs/classroom.md, docs/architecture.md. Unit: draw (cap, bank, every episode, seeded), score (blank is a miss, an untouched order counts as answered, misses carry their episode), replyText per kind, store round trips and old saved state, composeTest against the golden file, route table agreement. Page: every state above. Mocked e2e: season 1 from the Roadmap with one miss and the lecture round trip, the final by keyboard alone, 404 and 500, 390 and 1280, axe on the scored state; the accessibility scan covers every real test. Negative controls: Enter submits, a blank counts right, no focus move to the score, a link for a planned season, a route left out, an extra field in composeTest.
+
+(5) Founder answers (2026-12-14, as recommended). Q1 a fresh draw of up to 20 questions spread across the episodes, "Take a new test" draws again. Q2 its own Test window. Q3 answers in progress kept in sessionStorage until a new test. Q4 the final exam is in this slice; the teacher's desk is a follow up. Q5 submitting with blanks is allowed; blanks count as misses.
+
+(6) Risks. Conflicts with LLS-84 (new files only). A sixth window kind changes saved state lls.windows.v1 and adds a phone tab. An order question can never be blank (say so in the spec). Before the catalogue loads a miss link falls back to "Lecture". Float answers use answerText's tolerance text. The AC4 demo needs deploy/preview.sh and meets the LLS-89 flake.
+<!-- SECTION:PLAN:END -->
