@@ -60,8 +60,8 @@ models=()
 while IFS= read -r line; do
   [ -n "$line" ] && models+=("$line")
 done < <(
-  printf '%s' "$list_raw" | jq -r 'if type == "array" then .[] | if type == "string" then . else .id // .model // empty end elif type == "object" then .models[]? | .id // .model // . else empty end' 2>/dev/null 
-    | grep -v '^$' || true
+  printf '%s' "$list_raw" | jq -r 'if type == "array" then .[] | if type == "string" then . else .id // .model // empty end elif type == "object" then .models[]? | .id // .model // . else empty end' 2>/dev/null |
+    grep -v '^$' || true
 )
 if [ "${#models[@]}" -eq 0 ]; then
   # Text form: a header line, a blank line, then "<id> - <label>" lines. Only those lines are models.
