@@ -588,6 +588,13 @@ answer, it says the catalogue did not answer.
   An episode rendered in a lane lands in that lane's own `media` folder, so
   preview it with `PREVIEW_MEDIA_DIR` set to that folder. `--plan` prints
   the folder as `media:`.
+- A start never drops another preview's database: lock records live under
+  each session's own `TMPDIR` and an idle server pool holds no connection,
+  so the preview cannot tell a live database from an orphan.
+  `lelastslice-server db orphans` lists the `lls_preview_*` and
+  `lls_test_*` databases with no connection (list only, it drops nothing)
+  and `.claude/bin/sweep.sh` reports them. A session removes only a
+  database it started, with `db drop`.
 - One preview of a folder runs at a time. A second would share its
   database and drop it under the first when it stops, so a lock
   (`$TMPDIR/lls-preview-<hash>.lock`, holding the preview's pid) refuses
