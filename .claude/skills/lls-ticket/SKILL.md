@@ -178,4 +178,25 @@ End the turn.
    `git push origin HEAD:main` (doc-1 rule 3), then run
    `bash .claude/skills/lls-ticket/ff-main.sh`.
 4. Remove the worktrees and branches.
-5. Update the handover memory.
+5. Run `bash .claude/bin/sweep.sh` from the main checkout (or
+   `bash .claude/bin/sweep.sh --repo PATH` for that clone). Do not report
+   the session closed until it exits 0. When a row is not clean, clear it
+   before you run the sweep again:
+   - **lanes**: remove worktrees whose branch is already on `origin/main`
+     (`git worktree remove`, then delete the branch).
+   - **branches**: delete local or remote branches that are fully merged into
+     `origin/main` apart from `main`.
+   - **previews**: run `deploy/preview.sh stop --port PORT` or
+     `deploy/preview.sh stop --folder FOLDER` for each running or orphaned
+     line from `deploy/preview.sh list`.
+   - **listeners**: a process still listens on the campus port or the
+     server port (the next one) of one of this clone's previews; stop that
+     preview as above, or end the process the row names (pid and command).
+   - **databases**: a report. Remove only a database you created and know
+     is your own (`db drop` with `DATABASE_URL` naming the `lls_preview_`
+     database you started). Report any other leftover to the founder
+     instead of dropping it, and do not wait for the row to be clean when
+     the leftovers are not yours.
+   - **memory**: rewrite `MEMORY.md` under 150 lines and shrink or remove
+     memory files larger than 16 KiB (rewrite handover, do not append).
+6. Update the handover memory.

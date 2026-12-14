@@ -148,6 +148,38 @@ pub async fn drop_preview_database(url: &str) -> Result<(String, Ensured), Ensur
     Ok((name, done))
 }
 
+/// Names of `lls_preview_*` and `lls_test_*` databases on the server `url`
+/// names that have no connection in `pg_stat_activity` other than this one.
+///
+/// # Errors
+///
+/// Returns [`EnsureError::BadUrl`] or [`EnsureError::BadName`] before
+/// connecting; or the database error.
+pub async fn list_orphan_databases(url: &str) -> Result<Vec<String>, EnsureError> {
+    let (_, admin_url) = split(url)?;
+    let admin = connect(&admin_url).await?;
+    let rows = admin
+        .query_all_raw(Statement::from_sql_and_values(
+            DbBackend::Postgres,
+            "SELECT d.datname FROM pg_database d \
+             WHERE (d.datname LIKE 'lls\\_preview\\_%' ESCAPE '\\' \
+                OR d.datname LIKE 'lls\\_test\\_%' ESCAPE '\\') \
+             AND NOT EXISTS ( \
+               SELECT 1 FROM pg_stat_activity a \
+               WHERE a.datname = d.datname AND a.pid <> pg_backend_pid() \
+             ) \
+             ORDER BY 1",
+            [],
+        ))
+        .await?;
+    let names = rows
+        .into_iter()
+        .map(|row| row.try_get::<String>("", "datname"))
+        .collect::<Result<Vec<_>, _>>()?;
+    admin.close().await?;
+    Ok(names)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

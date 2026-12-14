@@ -72,6 +72,7 @@ STEPS=(
   "node --test .claude/workflows/test/lane-continue.test.mjs"
   "node --test .claude/workflows/test/lane-record.test.mjs"
   "bash .claude/workflows/test/snapshot.test.sh"
+  "bash .claude/bin/sweep.test.sh"
   "bash .claude/bin/lane-lock.test.sh"
   "bash .claude/bin/run-agent.test.sh"
   "bash deploy/compose.test.sh"
