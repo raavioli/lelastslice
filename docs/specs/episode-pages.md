@@ -349,6 +349,9 @@ says which check refused. Tests: `server/tests/video.rs`.
 
 ## Lecture page
 
+An episode whose lecture has a `video` entry opens on the video; see
+"Video first lecture" for what that changes here.
+
 - The title, the summary, then the six beats in order: Cold open, The
   trick, What this really is, Formula beside code, The catch, Next. Each
   beat is a heading (`h2`) with its story scenes and its notes.
@@ -398,6 +401,141 @@ question id) and is never already in the right order.
 
 - "Mark lecture finished" at the end records `lectureDoneAt`; once marked
   the page says "Lecture finished" with the date instead.
+
+## Video first lecture
+
+decision-37: the lecture is the video, and the other material sits on its
+own pages (LLS-84). An episode whose lecture has a `video` entry
+(`docs/specs/episode-video.md`) shows it first; an episode without one
+keeps the lecture page above, unchanged, and asks the server for no video.
+
+What the learner sees, in this order, under the episode's page links:
+
+1. The video: the browser's own player (`<video controls
+   preload="metadata" playsinline>`) with the poster, at 16 to 9 and never
+   wider than the window. It never plays by itself, loops or starts muted.
+   Its addresses are the three of "Episode video, served with seeking":
+   the MP4, the captions and the poster.
+2. Its length in words, to the nearest second and never less than one
+   second, as the figure's caption: "Video, 7 min 13 s", "Video, 45 s",
+   "Video, 1 h 2 min 3 s"; a length under half a second reads "Video, 1 s".
+3. "Transcript" (`h2`): the caption cues as text, each with its start time
+   as a player writes it (`0:06`, `7:13`, `1:02:03`), in a box of a fixed
+   height that the learner scrolls, with the mouse, a finger or the
+   keyboard. The page never scrolls the box itself. The transcript reads
+   the same `.vtt` file as the captions, with a reader of its own that
+   does what the rules below say and no more; it is not a full WebVTT
+   parser. While the video plays, the cue being spoken is marked
+   (`aria-current="true"` and the cheese highlight); between two cues none
+   is.
+4. "Before this one", when the lecture has `needs` links.
+5. The six beats with their notes. The video tells the story, so the story
+   prose, the "Read" switch and Side by side are not shown, at any width
+   (founder 2026-12-10). The story's figures stay: each beat's story
+   figures are drawn under that beat's notes, in story order, with the alt
+   text and caption they have on the story track, and print keeps them
+   (founder 2026-12-14). A beat with no story figure gains nothing.
+6. The practice check, then "Mark lecture finished". (LLS-100 moves the
+   practice check to a page of its own.)
+
+Rules:
+
+- Captions are on by default: one `<track kind="captions" srclang="en"
+  label="English" default>`. The learner turns them off in the player.
+- Watching, to the end or not, marks nothing: only "Mark lecture finished"
+  records `lectureDoneAt` (founder 2026-12-10).
+- The browser's own picture in picture, full screen and remote playback
+  stay on offer; the page switches none of them off (founder 2026-12-10).
+- Leaving the page (another part, another episode, closing the window)
+  pauses a playing video.
+- A video that is missing or cannot play (the MP4 is not in the media
+  folder, the browser cannot decode it, the network fails) gives way to a
+  status line in its place: "This video cannot play right now. The
+  transcript and the notes are below." The length, the transcript and the
+  notes stay. If the video had focus when it failed, focus moves to that
+  line, so it stays in the window; otherwise focus is left where it is.
+- A captions file that is missing, or is not WebVTT, leaves the video and
+  shows "The transcript could not load." under the Transcript heading.
+  While it loads the line is "Loading the transcript."; a file with no cue
+  shows "This video has no words to write out."
+- The transcript reader (`apps/web/src/episode/vtt.ts`) takes a file that
+  starts with `WEBVTT`, with or without a byte order mark and with any
+  line ends. It tells blocks apart by blank lines alone, so it expects
+  the header and every cue to end with one: two cues with no blank line
+  between them read as one line, and a cue straight under `WEBVTT` is not
+  read. A block is a cue when the first of its lines to hold `-->` is its
+  first or second line and is a valid timing line, whatever the line
+  above it says, as the WebVTT parser has it (W3C WebVTT, 6.1, which
+  looks for the arrow before `STYLE` or `REGION` and has no rule for
+  `NOTE`): `NOTE` above a timing line is that cue's name. The reader
+  looks at that first arrow line only, so a block whose first arrow line
+  is not a valid timing line is left out, even when a valid one follows.
+  A `NOTE`, `STYLE` or `REGION` block that follows the format holds no
+  arrow, so it is no cue and is left out. A timing
+  line is two times around `-->`, with or without space beside the arrow;
+  a time is minutes, seconds and thousandths, with hours of one digit or
+  more in front when there are any. The reader leaves out cue names, cue
+  settings and the markup inside a cue, reads the character references
+  `&amp;`, `&lt;`, `&gt;`, `&nbsp;`, `&lrm;` and `&rlm;` (the last two as
+  nothing), joins the lines of a cue with a space, and skips a block with
+  no valid timing line or no text. Each time in the transcript carries its
+  start as a duration to the thousandth (`<time datetime="PT1.118S">`).
+- Keyboard: Tab reaches the video, then the player's own controls, then
+  the transcript box, which takes focus so it can be scrolled. The keys on
+  the video are the browser's own (in Chromium: Space plays and pauses,
+  Home and End seek to the start and the end). The page adds no shortcut
+  of its own, and Escape closes the window as on every page.
+- Screen reader: the video is named "Video: " and the episode title, in a
+  figure named by its length; the transcript is a region named
+  "Transcript"; the failure line is a status, so it is read out when it
+  appears.
+- Print leaves the video out and writes the transcript out whole.
+
+The player and the transcript are one component,
+`apps/web/src/episode/EpisodeVideo.tsx`, which takes a title, the three
+addresses and the length, and knows nothing of an episode, so another
+page can show a video with it (LLS-85). Given another video address or
+another captions address it starts afresh: no failure and no marked cue
+carries over.
+
+Tests: `apps/web/src/episode/vtt.test.ts`,
+`apps/web/src/episode/EpisodeVideo.test.tsx`, the video cases of
+`apps/web/src/episode/pages.test.tsx`, and `apps/web/e2e/video.spec.ts`,
+which plays a three second AV1 clip (`apps/web/e2e/media/`), since the
+real episodes are H.264 and their MP4s are outside git. The mocked API of
+the browser tests serves that clip as the MP4 of every episode with a
+`video` entry, and answers a `Range` of one span as the server does (a
+browser cannot seek without it): `bytes=a-b`, `bytes=a-` and the suffix
+`bytes=-n` get 206 with those bytes, and a span that starts at or past
+the end, or a suffix longer than the clip, gets 416. A test in
+`video.spec.ts` holds the mock to that. The captions and the poster are
+the episode's own files, so the accessibility scan reads the real video
+lectures with a player that plays.
+
+One suite runs against the real server, with no mock:
+`apps/web/e2e-preview/video.preview.spec.ts`, run with `pnpm
+test:e2e:preview` from `apps/web`. Its config,
+`apps/web/playwright.preview.config.ts`, starts `deploy/preview.sh` on
+this checkout's courses folder (lane port 60840, or `PREVIEW_E2E_PORT`)
+and stops it with SIGTERM when the run ends, so the preview stops its
+server and Vite and drops its database. It checks, for MATH 101's vectors
+episode, that the campus address sends the MP4 by range (206 with the
+right bytes, type and `Content-Range`, 416 past the end), the captions and
+the poster; that the lecture page shows the video, its default captions
+track and every cue of the transcript; and, where the browser decodes
+H.264, that the real video loads, seeks into the middle by a range
+request and shows the caption of that moment. In a browser that does not
+decode H.264 the last test checks the failure line instead and says so in
+its annotation. The suite is local only: the default suite's `testDir` is
+`e2e`, which is all the hosted CI runs, and the hosted CI has no media
+folder. It needs what a preview needs, and the episode's MP4 in the media
+folder the preview serves (`PREVIEW_MEDIA_DIR` names another).
+
+Not checked by a test, to check by hand in a preview: Escape while the
+video is full screen leaves full screen and must not close the window;
+captions in Safari, which may follow the system setting; and playback in
+the Tauri shells, where the app and the API can be on different origins
+(captions would then need `crossorigin` and CORS).
 
 ## Handout page
 
@@ -739,6 +877,8 @@ answer, it says the catalogue did not answer.
 ## Out of scope
 
 - The practice tests page, the season tests and the final: slice 4.
+- A Practice page per episode (LLS-100), and Formulas and Takeaways pages
+  (LLS-101).
 - The TA, and the classroom canvas: later slices.
 - Storing practice check answers or card reviews.
 - Showing an episode's facts and sources on the pages.

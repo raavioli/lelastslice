@@ -32,6 +32,12 @@ export type FigureHome = { course: string; episode: string }
 export const figureUrl = (home: FigureHome, file: string) =>
   `/api/courses/${encodeURIComponent(home.course)}/episodes/${encodeURIComponent(home.episode)}/figures/${encodeURIComponent(file)}`
 
+/** The addresses of an episode's video, its captions and its poster (docs/specs/episode-pages.md, "Episode video, served with seeking"). */
+export function videoUrls(home: FigureHome): { src: string; captions: string; poster: string } {
+  const src = `/api/courses/${encodeURIComponent(home.course)}/episodes/${encodeURIComponent(home.episode)}/video`
+  return { src, captions: `${src}/captions`, poster: `${src}/poster` }
+}
+
 /** The episode, or null when the server does not know it; rejects on any other failure. */
 export async function fetchEpisode(course: string, episode: string, signal?: AbortSignal): Promise<EpisodeContent | null> {
   const res = await fetch(`/api/courses/${encodeURIComponent(course)}/episodes/${encodeURIComponent(episode)}`, signal ? { signal } : {})

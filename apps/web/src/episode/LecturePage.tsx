@@ -1,5 +1,7 @@
 // The lecture: the six beats, each with its story scenes and its notes, read
 // side by side on a laptop or one track at a time; then the practice check.
+// An episode with a video shows the notes, with the story's figures under them and
+// none of its prose: the page puts the video first.
 import type { Beats, Lecture } from '@lelastslice/course-format/types'
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { FigureHome } from './api'
@@ -106,17 +108,21 @@ export function LecturePage({ lecture, figures }: { lecture: Lecture; figures: F
   const [picked, setPicked] = useState<View | null>(null)
   // Side by side needs the width, and is the default where it fits; without it the story shows instead.
   const chosen = picked ?? (wide ? 'both' : 'story')
-  const view: View = chosen === 'both' && !wide ? 'story' : chosen
+  // The video tells the story, so a lecture with one shows no story prose and offers no Read switch.
+  const watched = lecture.video !== undefined
+  const view: View = watched ? 'notes' : chosen === 'both' && !wide ? 'story' : chosen
   const base = useId()
   return (
     <div ref={root} className={`lecture lecture-${view}`}>
-      <div className="read-switch no-print" role="group" aria-label="Read">
-        {VIEWS.filter(([v]) => v !== 'both' || wide).map(([v, name]) => (
-          <button key={v} type="button" className="read-pick" aria-pressed={view === v} onClick={() => setPicked(v)}>
-            {name}
-          </button>
-        ))}
-      </div>
+      {!watched && (
+        <div className="read-switch no-print" role="group" aria-label="Read">
+          {VIEWS.filter(([v]) => v !== 'both' || wide).map(([v, name]) => (
+            <button key={v} type="button" className="read-pick" aria-pressed={view === v} onClick={() => setPicked(v)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       {BEATS.map(([beat, name]) => (
         <section key={beat} className="beat" aria-labelledby={`${base}-${beat}`}>
           <h2 id={`${base}-${beat}`}>{name}</h2>
@@ -142,6 +148,12 @@ export function LecturePage({ lecture, figures }: { lecture: Lecture; figures: F
               <div className="track track-notes">
                 {view === 'both' && <h3 className="track-name">Notes</h3>}
                 <Notes lecture={lecture} beat={beat} home={figures} />
+                {/* With a video the story prose is not shown, but its figures are: each stays in its beat, under the notes (founder 2026-12-14). */}
+                {watched && lecture.story[beat].some((s) => s.figure) && (
+                  <div className="story-figures">
+                    {lecture.story[beat].map((s, i) => s.figure && <Figure key={i} figure={s.figure} home={figures} loading="lazy" />)}
+                  </div>
+                )}
               </div>
             )}
           </div>

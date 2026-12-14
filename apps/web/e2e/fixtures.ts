@@ -41,11 +41,24 @@ export function ticketFile(ticket: string): string | null {
   return name ? readFileSync(join(TASKS, name), 'utf8') : null
 }
 
+// The media the browser tests play (e2e/media/README.md): a three second AV1 clip with no sound, which the bundled
+// Chromium can decode (the real episodes are H.264, which it cannot, and their MP4s are not in git), with captions and
+// a poster of its own.
+export const MEDIA = fileURLToPath(new URL('./media/', import.meta.url))
+const IMAGE_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }
+
 /**
  * What a test changes in the courses it serves. `edit` changes the course files before anything is composed from them.
  * `pictures` gives the SVG of a course's kitchen picture, by course slug, for a course whose folder holds no such file.
  */
-export type Served = { edit?: (files: CourseFiles) => void; pictures?: Record<string, string> }
+export type Served = {
+  edit?: (files: CourseFiles) => void
+  pictures?: Record<string, string>
+  /** False when the media folder holds no MP4: the video route answers 404, as the server does. */
+  mp4?: boolean
+  /** A folder to read each video's captions and poster from, in place of its episode folder. */
+  media?: string
+}
 
 /** Serve the real catalogue, every real episode, the still figures they name and each course's kitchen picture, as the server would. */
 export async function serveRealCourses(page: Page, served: Served = {}) {
@@ -57,6 +70,43 @@ export async function serveRealCourses(page: Page, served: Served = {}) {
     const path = join(COURSES, course!, 'episodes', episode!, 'figures', file!)
     if (!/^[a-z0-9]+(-[a-z0-9]+)*\.svg$/.test(file!) || !existsSync(path)) return route.fulfill({ status: 404, json: { error: 'figure' } })
     return route.fulfill({ body: readFileSync(path), contentType: 'image/svg+xml', headers: { 'x-content-type-options': 'nosniff' } })
+  })
+  // An episode's video, as the server serves it to an episode whose lecture has a video entry (docs/specs/episode-pages.md,
+  // "Episode video, served with seeking"): the MP4 (here always the fixture clip), the captions and the
+  // poster the entry names, and 404 for anything else under the address.
+  await page.route(/\/api\/courses\/[^/]+\/episodes\/[^/]+\/video(\/.*)?$/, (route) => {
+    const [, course, , episode, , what, ...more] = new URL(route.request().url()).pathname.split('/').slice(2).map(decodeURIComponent)
+    const none = () => route.fulfill({ status: 404, json: { error: 'video' }, headers: { 'x-content-type-options': 'nosniff' } })
+    const listed = files.courses.find((c) => c.slug === course)?.seasons.some((s) => s.episodes.some((e) => e.slug === episode))
+    const video = listed ? files.episode(course!, episode!).lecture.video : undefined
+    if (!video || more.length > 0) return none()
+    const folder = served.media ?? join(COURSES, course!, 'episodes', episode!)
+    const send = (path: string, contentType: string | undefined) =>
+      contentType && existsSync(path) ? route.fulfill({ body: readFileSync(path), contentType, headers: { 'x-content-type-options': 'nosniff' } }) : none()
+    if (what === undefined) {
+      if (served.mp4 === false) return none()
+      // As the server does for a Range of one span (a-b, a- or the suffix -n): 206 with those bytes, and 416 for a
+      // span that starts at or past the end or a suffix longer than the file. Without ranges the browser cannot seek.
+      const clip = readFileSync(join(MEDIA, 'clip.mp4'))
+      const headers = { 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff' }
+      const asked = route.request().headers()['range']
+      if (asked === undefined) return route.fulfill({ body: clip, contentType: 'video/mp4', headers })
+      const span = /^bytes=(\d*)-(\d*)$/.exec(asked)
+      const last = clip.length - 1
+      let from = Number.NaN
+      let to = last
+      if (span && span[1]) {
+        from = Number(span[1])
+        if (span[2]) to = Math.min(Number(span[2]), last)
+      } else if (span && span[2] && Number(span[2]) > 0) {
+        from = clip.length - Number(span[2])
+      }
+      if (!(from >= 0 && from <= to)) return route.fulfill({ status: 416, headers: { ...headers, 'content-range': `bytes */${clip.length}` } })
+      return route.fulfill({ status: 206, body: clip.subarray(from, to + 1), contentType: 'video/mp4', headers: { ...headers, 'content-range': `bytes ${from}-${to}/${clip.length}` } })
+    }
+    if (what === 'captions') return send(join(folder, video.captions), 'text/vtt; charset=utf-8')
+    if (what === 'poster') return send(join(folder, video.poster), IMAGE_TYPES[video.poster.split('.').pop()!])
+    return none()
   })
   await page.route('**/api/courses/*/episodes/*', (route) => {
     const [, course, , episode] = new URL(route.request().url()).pathname.split('/').slice(2)
@@ -123,6 +173,25 @@ export async function serveCardCourse(page: Page, picture: string = CARD_PICTURE
   })
 }
 
+/** The episode the video tests play: the sample course's second episode, which has a needs link and no video of its own. */
+export const VIDEO_EPISODE = { school: 'sample-school', course: 'sample', episode: 'episode-2', title: 'Episode 2', seconds: 3 }
+
+/** Serve the real courses, the sample course's second episode with a video: the fixture clip, or no MP4 at all. */
+export async function serveVideoEpisode(page: Page, o: { mp4?: boolean } = {}) {
+  await serveRealCourses(page, {
+    edit: (files) => {
+      const read = files.episode
+      files.episode = (course, episode) => {
+        const e = read(course, episode)
+        if (course === VIDEO_EPISODE.course && episode === VIDEO_EPISODE.episode) e.lecture.video = { file: 'sample/episode-2.mp4', captions: 'captions.vtt', poster: 'poster.png', durationSeconds: VIDEO_EPISODE.seconds }
+        return e
+      }
+    },
+    media: MEDIA,
+    mp4: o.mp4 ?? true,
+  })
+}
+
 /** Serve the sample course's first episode as the episode of a demo course that has no files. */
 export async function serveStandIn(page: Page, school: string, course: string, episode: string) {
   const sample = realEpisode('sample', 'episode-1')!
@@ -166,12 +235,17 @@ export async function stubApi(page: Page) {
   await page.route('**/api/auth/providers', (route) => route.fulfill({ json: PROVIDERS }))
 }
 
-/** Collects a page's console errors and uncaught page errors into `errors`; a test that opens a second page of its own calls this on it too. */
-export function watchErrors(page: Page, errors: string[]) {
+/**
+ * Collects a page's console errors and uncaught page errors into `errors`; a test that opens a second page of its own
+ * calls this on it too. A test that makes the browser log an error on purpose says which with `expected`, given the
+ * message and the address it is about; those go into `expected.seen` in place of `errors`, so the test can count them.
+ */
+export function watchErrors(page: Page, errors: string[], expected?: { is: (text: string, url: string) => boolean; seen: string[] }) {
   page.on('console', (m) => {
     if (m.type() !== 'error') return
     // A signed out visitor gets 401 from /api/me by design; the browser logs every 4xx.
     if (m.text().includes('status of 401') && m.location().url.endsWith('/api/me')) return
+    if (expected?.is(m.text(), m.location().url)) return void expected.seen.push(m.text())
     errors.push(m.text())
   })
   page.on('pageerror', (e) => errors.push(String(e)))
