@@ -3,11 +3,11 @@ id: LLS-120
 title: >-
   MATH 101 episode 4 video: The Call That Scored Zero Twice, built by
   packages/video
-status: In Progress
+status: Parked
 assignee:
   - '@claude'
 created_date: '2026-12-14T11:23:03Z'
-updated_date: '2026-12-14T11:23:27Z'
+updated_date: '2026-12-14T12:23:08Z'
 labels:
   - content
   - video
@@ -43,3 +43,9 @@ The video for episode 4 (LLS-102, live on main without one), built the way episo
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Parked 2026-12-14 by the founder ("a tedious one ... we will have to think through episode 4"), waiting for Grok and a rethink. State at parking, uncommitted in .claude/worktrees/lls-120-ep4-video: packages/video/episodes/math-101/logarithms/flow-plan.md and narration.md (condensed to 1,405 spoken words, about 11 minutes, under settled item 21; every spoken number script checked against the approved text, 90 of 90). Not done: the founder read (scratch/content-session/math101-ep4-video/read-narration.md), the Grok review (Cursor weekly limit), the build. Open questions for the rethink: episode 4 stays a phone story (settled item 22) while episode 5 on drops phones; the approved story is 2,394 words, twice episode 3.
+<!-- SECTION:NOTES:END -->
