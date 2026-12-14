@@ -1,6 +1,6 @@
 #!/bin/bash
 # lane-guard: a Claude Code PreToolUse hook for the Bash tool that asks before git worktree add
-# when the lane cap (six linked worktrees besides the main checkout) or the lane folder name rule
+# when the lane cap (eight linked worktrees besides the main checkout) or the lane folder name rule
 # would be broken. It reads the hook JSON on stdin and takes .tool_input.command and cwd.
 # Lane names: lls-<ticket>-<description>, learning-log-<8 hex>, or board-<id>-<word>.
 # It answers ask, never deny. Armed by .claude/settings.json (PreToolUse, matcher Bash).
@@ -129,8 +129,8 @@ worktree_add_path() {
   pending=$(printf '%s' "$added_keys" | grep -cxF -- "$key" || true)
   added_keys+="$key"$'\n'
   linked=$((linked + pending))  # // rule: adds-in-one-command-count-together
-  if [ "$linked" -ge 6 ]; then  # // rule: lane-cap-six
-    ask "this add would create a seventh linked worktree (the cap is six besides the main checkout; counted $linked now)"
+  if [ "$linked" -ge 8 ]; then  # // rule: lane-cap-eight
+    ask "this add would create a ninth linked worktree (the cap is eight besides the main checkout; counted $linked now)"
   fi
 }
 

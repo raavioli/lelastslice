@@ -67,12 +67,12 @@ add_lane() {
 }
 
 i=1
-while [ "$i" -le 5 ]; do
+while [ "$i" -le 7 ]; do
   add_lane "lls-9${i}-lane-${i}"
   i=$((i + 1))
 done
 linked=$(count_linked_repo "$main")
-[ "$linked" = 5 ] || { echo "FAIL  test setup: wanted 5 linked worktrees, got $linked"; exit 1; }
+[ "$linked" = 7 ] || { echo "FAIL  test setup: wanted 7 linked worktrees, got $linked"; exit 1; }
 
 expect allowed "a good lane name under the cap" "$main" "$main" "git worktree add $tmp/lanes/lls-200-good-name -b lane/lls-200-good-name"
 expect refused "a bad lane folder name" "$main" "$main" "git worktree add $tmp/lanes/bad_lane_name -b lane/bad"
@@ -83,13 +83,13 @@ expect allowed "a good name behind timeout" "$main" "$main" "timeout 30 git work
 expect allowed "--orphan then a good path" "$main" "$main" "git worktree add --orphan $tmp/lanes/lls-211-orphan"
 expect allowed "a good name with a trailing slash" "$main" "$main" "git worktree add $tmp/lanes/lls-212-slash/ -b lane/lls-212-slash"
 
-expect allowed "one add at five linked worktrees" "$main" "$main" "git worktree add $tmp/lanes/lls-203-six -b lane/lls-203-six"
-expect refused "two adds with && at five linked: the second is the seventh" "$main" "$main" "git worktree add $tmp/lanes/lls-204-six -b lane/a && git worktree add $tmp/lanes/lls-205-seven -b lane/b"
-expect refused "two adds with ; at five linked: the second is the seventh" "$main" "$main" "git worktree add $tmp/lanes/lls-204-six -b lane/a; git -C $main worktree add $tmp/lanes/lls-205-seven -b lane/b"
-add_lane "lls-96-lane-6"
+expect allowed "one add at seven linked worktrees" "$main" "$main" "git worktree add $tmp/lanes/lls-203-eight -b lane/lls-203-eight"
+expect refused "two adds with && at seven linked: the second is the ninth" "$main" "$main" "git worktree add $tmp/lanes/lls-204-eight -b lane/a && git worktree add $tmp/lanes/lls-205-nine -b lane/b"
+expect refused "two adds with ; at seven linked: the second is the ninth" "$main" "$main" "git worktree add $tmp/lanes/lls-204-eight -b lane/a; git -C $main worktree add $tmp/lanes/lls-205-nine -b lane/b"
+add_lane "lls-98-lane-8"
 linked=$(count_linked_repo "$main")
-[ "$linked" = 6 ] || { echo "FAIL  cap setup: wanted 6 linked worktrees, got $linked"; exit 1; }
-expect refused "a seventh linked worktree" "$main" "$main" "git worktree add $tmp/lanes/lls-201-seven -b lane/lls-201-seven"
+[ "$linked" = 8 ] || { echo "FAIL  cap setup: wanted 8 linked worktrees, got $linked"; exit 1; }
+expect refused "a ninth linked worktree" "$main" "$main" "git worktree add $tmp/lanes/lls-201-nine -b lane/lls-201-nine"
 
 expect refused "git -C dir worktree add, bad name" "$main" "$main" "git -C $main worktree add $tmp/lanes/bad_lane_name -b lane/bad"
 expect refused "git -c k=v worktree add, bad name" "$main" "$main" "git -c core.x=1 worktree add $tmp/lanes/bad_lane_name -b lane/bad"
@@ -97,7 +97,7 @@ expect refused "git --git-dir dir worktree add, bad name" "$main" "$main" "git -
 expect refused "git --git-dir=dir worktree add, bad name" "$main" "$main" "git --git-dir=$bare worktree add $tmp/lanes/bad_lane_name -b lane/bad"
 expect refused "git --work-tree dir worktree add, bad name" "$main" "$main" "git --work-tree $main worktree add $tmp/lanes/bad_lane_name -b lane/bad"
 expect refused "git -C dir -c k=v worktree add, bad name" "$main" "$main" "git -C $main -c core.x=1 worktree add $tmp/lanes/bad_lane_name -b lane/bad"
-expect refused "git -C counts the -C repository, not the cwd (seventh lane)" "$tmp" "" "git -C $main worktree add $tmp/lanes/lls-202-seven -b lane/lls-202-seven"
+expect refused "git -C counts the -C repository, not the cwd (ninth lane)" "$tmp" "" "git -C $main worktree add $tmp/lanes/lls-202-nine -b lane/lls-202-nine"
 # Command prefixes that run the next word: the guard looks through them.
 bad="$tmp/lanes/bad_lane_name"
 expect refused "timeout DURATION before git" "$main" "$main" "timeout 30 git worktree add $bad -b lane/bad"
