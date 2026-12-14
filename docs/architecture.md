@@ -402,6 +402,11 @@ no test page and no server route for tests; slice 5 has the desk and notes
 is superseded by decision-33, the milestones M1 to M6, listed with M1's
 plan (MATH 101 complete and a pilot launch) in docs/m1-plan.md.
 
+## Agent lanes and Cursor models
+
+Lane worktree limits, naming and the Cursor model smoke test are specified in
+[docs/specs/agent-tooling.md](specs/agent-tooling.md).
+
 ## Later
 
 Shared classes, payments, video (M6). Accounts were built early (magic

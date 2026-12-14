@@ -8,6 +8,7 @@
 # shows that no stub was called and that nothing was written under scratch/.
 # Run: bash .claude/bin/run-agent.test.sh
 set -uo pipefail
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY  # a set GIT_DIR would send git to another repository
 here=$(cd "$(dirname "$0")" && pwd)
 script="$here/run-agent.sh"
 real_root=$(cd "$here/../.." && pwd)
@@ -15,8 +16,12 @@ fails=0
 pass() { echo "ok    $1"; }
 fail() { echo "FAIL  $1"; fails=$((fails + 1)); }
 
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/run-agent-test.XXXXXX")
+# The scratch folder lives outside every real repository and git may not search above it: if git init
+# fails, a later git command must fail too, never fall through to an enclosing repository.
+run_base=$(cd "${TMPDIR:-/tmp}" && pwd -P)
+tmp=$(mktemp -d "$run_base/run-agent-test.XXXXXX")
 tmp=$(cd "$tmp" && pwd -P)
+export GIT_CEILING_DIRECTORIES="$run_base"
 lane_sleepers=""
 trap 'kill $lane_sleepers 2>/dev/null || true; chmod -R u+rw "$tmp" 2>/dev/null; rm -rf "$tmp"' EXIT
 
@@ -55,15 +60,18 @@ mkdir -p "$tmp/yqonly" "$tmp/emptybin"
 ln -s "$yq_bin" "$tmp/yqonly/yq"
 export HOME="$tmp/home"
 
-git_() { git -c core.hooksPath=/dev/null -c user.email=t@example.com -c user.name=t -c commit.gpgsign=false "$@"; }
+git_() { env GIT_TEMPLATE_DIR=/dev/null git -c core.hooksPath=/dev/null -c user.email=t@example.com -c user.name=t -c commit.gpgsign=false "$@"; }
 
 # A repo with the script, some agents and the rules block, all committed on main. The rules block
 # is the text of the file named by $2 (default: a small one with every placeholder), or none when
 # $2 is NONE.
 printf 'RULES wt={wt} root={root} key={key} c7=({c7})\n' > "$tmp/rules.default"
 mkrepo() {  # <dir> [rules file | NONE]
-  mkdir -p "$1/.claude/bin" "$1/.claude/agents" "$1/.claude/workflows"
+  mkdir -p "$1"
   git_ -C "$1" init -q -b main
+  gd=$(git_ -C "$1" rev-parse --absolute-git-dir 2>/dev/null || true)
+  case $gd in "$tmp"/*) ;; *) echo "FAIL  test setup: the git dir of $1 is '$gd', not under $tmp; refusing to write"; exit 1 ;; esac  # // rule: test-repo-is-its-own
+  mkdir -p "$1/.claude/bin" "$1/.claude/agents" "$1/.claude/workflows"
   if [ -f "$script" ]; then cp "$script" "$1/.claude/bin/run-agent.sh"
   else printf '#!/bin/bash\necho "run-agent.sh is missing" >&2\nexit 127\n' > "$1/.claude/bin/run-agent.sh"; fi
   cp "$here/lane-lock.sh" "$1/.claude/bin/lane-lock.sh"
@@ -218,8 +226,16 @@ mkrepo() {  # <dir> [rules file | NONE]
   git_ -C "$1" add .claude
   git_ -C "$1" commit -q -m base
 }
+write_cursor_cache() {
+  local r=$1 common today
+  common=$(git_ -C "$r" rev-parse --path-format=absolute --git-common-dir)
+  today=$(date -u +%Y-%m-%d)
+  printf '{"date":"%s","passing":["gpt-5.6-sol-high","composer-2.5","kimi-k3"],"failing":[]}\n' "$today" > "$common/lls-cursor-models.json"
+  jq -e '.passing | index("gpt-5.6-sol-high")' "$common/lls-cursor-models.json" >/dev/null || fail "the cursor cache fixture is not valid JSON"
+}
 main="$tmp/main"
 mkrepo "$main"
+write_cursor_cache "$main"
 git_ -C "$main" worktree add -q -b feat/lls-99-demo "$tmp/wt"
 git_ -C "$main" worktree add -q -b feat/nokey "$tmp/wt-nokey"
 other="$tmp/other"
@@ -234,6 +250,7 @@ mkrepo "$real" "$real_root/.claude/workflows/rules.md"
 cp "$real_root/.claude/agents/lls-implementer.md" "$real/.claude/agents/lls-implementer.md"
 git_ -C "$real" add .claude
 git_ -C "$real" commit -q -m agent
+write_cursor_cache "$real"
 git_ -C "$real" worktree add -q -b feat/lls-97-real "$tmp/real-wt"
 wt="$tmp/wt"
 printf 'TASK: build the thing\n' > "$tmp/task.md"
@@ -242,9 +259,13 @@ rroot="$main"
 out="$tmp/out"
 
 # Runs the script with the stubs; leaves stdout, stderr and status files in $tmp.
+# Cursor refuses a run without --model, so a cursor run that names none gets --model composer-2.5
+# added here (the cache fixture lists it); RA_RAW=1 passes the arguments untouched.
 run_ra() {  # <args...>
+  local -a a=(${1+"$@"})
+  if [ -z "${RA_RAW:-}" ] && [ "$#" -gt 0 ] && [[ " ${a[*]} " == *" --runtime cursor "* ]] && [[ " ${a[*]} " != *" --model "* ]]; then a+=(--model composer-2.5); fi
   rm -rf "$out" "$rroot/scratch"
-  printf 'SENTINEL on the stdin of the script\n' | env PATH="$tmp/stubs:/usr/bin:/bin" STUB_OUT="$out" "$BASH" "$runner" "$@" > "$tmp/stdout" 2> "$tmp/stderr"
+  printf 'SENTINEL on the stdin of the script\n' | env PATH="$tmp/stubs:/usr/bin:/bin" STUB_OUT="$out" "$BASH" "$runner" ${a[@]+"${a[@]}"} > "$tmp/stdout" 2> "$tmp/stderr"
   echo $? > "$tmp/status"
 }
 status() { cat "$tmp/status"; }
@@ -266,7 +287,7 @@ lines() { printf '%s\n' "$@"; }
 # --add-dir makes the rules' scratch folder writable under the sandbox
 cursor_base=(-p --trust --sandbox enabled --workspace "$wt" --output-format json --add-dir "$main/scratch/LLS-99")
 run_ra demo "$wt" "$tmp/task.md" --runtime cursor
-want=$(lines "${cursor_base[@]}")
+want=$(lines "${cursor_base[@]}" --model composer-2.5)
 if [ "$(status)" = 0 ] && [ "$(cat "$out/called")" = agent ] && [ "$(stub_args)" = "$want" ] && [ "$(cat "$out/cwd")" = "$wt" ] && [ -d "$main/scratch/LLS-99" ]
 then pass "cursor, no model: agent -p --trust --sandbox enabled --workspace <wt> --output-format json --add-dir <root>/scratch/<key>, run from the worktree"
 else fail "cursor, no model: status $(status), got: $(stub_args 2>&1 | tr '\n' ' ') / $(cat "$tmp/stderr")"; fi
@@ -305,7 +326,7 @@ else fail "claude, reviewer: status $(status), got: $(stub_args 2>&1 | tr '\n' '
 # cursor: --mode ask when the agent's frontmatter allows neither Edit nor Write.
 mode_case() {  # <agent> <ask|plain> <why>
   run_ra "$1" "$wt" "$tmp/task.md" --runtime cursor
-  if [ "$2" = ask ]; then want=$(lines "${cursor_base[@]}" --mode ask); else want=$(lines "${cursor_base[@]}"); fi
+  if [ "$2" = ask ]; then want=$(lines "${cursor_base[@]}" --mode ask --model composer-2.5); else want=$(lines "${cursor_base[@]}" --model composer-2.5); fi
   if [ "$(status)" = 0 ] && [ "$(stub_args)" = "$want" ]
   then pass "cursor, $3"
   else fail "cursor, $3: status $(status), got: $(stub_args 2>&1 | tr '\n' ' ') / $(cat "$tmp/stderr")"; fi
@@ -422,11 +443,11 @@ ln -s wt "$tmp/wt-link"
 for rel in "wt:task.md" "./wt/:./task.md" "wt-link:task.md"; do
   rel_wt=${rel%%:*}; rel_task=${rel##*:}
   rm -rf "$out" "$main/scratch"
-  (cd "$tmp" && env PATH="$tmp/stubs:/usr/bin:/bin" STUB_OUT="$out" "$BASH" "$runner" demo "$rel_wt" "$rel_task" --runtime cursor > "$tmp/stdout" 2> "$tmp/stderr" < /dev/null)
+  (cd "$tmp" && env PATH="$tmp/stubs:/usr/bin:/bin" STUB_OUT="$out" "$BASH" "$runner" demo "$rel_wt" "$rel_task" --runtime cursor --model composer-2.5 > "$tmp/stdout" 2> "$tmp/stderr" < /dev/null)
   st=$?
   printed=$(cat "$tmp/stdout")
   if [ "$st" = 0 ] && [ "$(cat "$out/cwd")" = "$wt" ] && case $printed in "$main/scratch/LLS-99/runs/"*.json) true ;; *) false ;; esac \
-    && [ "$(stub_args)" = "$(lines -p --trust --sandbox enabled --workspace "$wt" --output-format json --add-dir "$main/scratch/LLS-99")" ] \
+    && [ "$(stub_args)" = "$(lines -p --trust --sandbox enabled --workspace "$wt" --output-format json --add-dir "$main/scratch/LLS-99" --model composer-2.5)" ] \
     && stub_prompt | grep -q 'TASK: build the thing'
   then pass "relative paths worktree '$rel_wt' and task '$rel_task' work"
   else fail "relative paths '$rel_wt' '$rel_task': exit $st, cwd $(cat "$out/cwd" 2>/dev/null), stdout '$printed', stderr $(cat "$tmp/stderr")"; fi
@@ -834,6 +855,22 @@ mv "$tmp/agent.keep" "$tmp/home/.local/bin/agent"
 refused "an unknown option is refused" "unknown option: --bogus" demo "$wt" "$tmp/task.md" --runtime claude --bogus
 refused "--model with no value is refused" "--model needs a value" demo "$wt" "$tmp/task.md" --runtime claude --model
 refused "--model with an empty value is refused" "--model needs a value" demo "$wt" "$tmp/task.md" --runtime claude --model ""
+refused "cursor: a claude model id is refused" "claude-" demo "$wt" "$tmp/task.md" --runtime cursor --model claude-opus-5-5-high
+refused "cursor: a claude model id refusal names this week's passing models" "passing: gpt-5.6-sol-high, composer-2.5, kimi-k3" demo "$wt" "$tmp/task.md" --runtime cursor --model claude-opus-5-5-high
+RA_RAW=1 refused "cursor: no --model is refused, so the default cannot route to a claude model" "cursor needs --model" demo "$wt" "$tmp/task.md" --runtime cursor
+# auto is refused even when the cache lists it: its routing cannot be verified.
+cache_file="$(git_ -C "$main" rev-parse --path-format=absolute --git-common-dir)/lls-cursor-models.json"
+cp "$cache_file" "$tmp/cache.keep"
+printf '{"date":"%s","passing":["auto","composer-2.5"],"failing":[]}\n' "$(date -u +%Y-%m-%d)" > "$cache_file"
+refused "cursor: --model auto is refused, its routing cannot be verified" "auto" demo "$wt" "$tmp/task.md" --runtime cursor --model auto
+printf '{"date":"%s","passing":["we\\"ird","composer-2.5"],"failing":[]}\n' "$(date -u +%Y-%m-%d)" > "$cache_file"
+run_ra demo "$wt" "$tmp/task.md" --runtime cursor --model 'we"ird'
+if [ "$(status)" = 0 ] && stub_args | grep -qxF 'we"ird'
+then pass "cursor: a model id with a double quote is looked up on the cache as a plain string"
+else fail "cursor, quote in model id: status $(status): $(cat "$tmp/stderr")"; fi
+refused "cursor: a quote in a model id cannot widen the cache lookup" "not on the Cursor model cache" demo "$wt" "$tmp/task.md" --runtime cursor --model 'x") or (. == "composer-2.5'
+cp "$tmp/cache.keep" "$cache_file"
+refused "cursor: a model not on the Cursor model cache is refused" "not on the Cursor model cache" demo "$wt" "$tmp/task.md" --runtime cursor --model gpt-not-cached
 refused "--runtime with no value is refused" "--runtime needs a value" demo "$wt" "$tmp/task.md" --runtime
 refused "two arguments instead of three is refused" "usage:" demo "$wt" --runtime claude
 refused "four arguments instead of three is refused" "usage:" demo "$wt" "$tmp/task.md" extra --runtime claude

@@ -153,6 +153,7 @@ jobs:
       - run: bash .githooks/hooks.test.sh
       - run: bash .githooks/pre-commit.test.sh
       - run: bash .claude/hooks/pre-tool-use/bash/docker-guard.test.sh
+      - run: bash .claude/hooks/pre-tool-use/bash/lane-guard.test.sh
       - run: bash .claude/hooks/post-tool-use/write/shrink-note.test.sh
       - run: bash .claude/hooks/pre-tool-use/write/untracked-backup.test.sh
       - run: bash .claude/hooks/pre-tool-use/write/lane-lock.test.sh
@@ -177,6 +178,7 @@ jobs:
       - run: bash .claude/workflows/test/snapshot.test.sh
       - run: bash .claude/bin/sweep.test.sh
       - run: bash .claude/bin/lane-lock.test.sh
+      - run: bash .claude/bin/cursor-models.test.sh
       - run: bash .claude/bin/run-agent.test.sh
       - run: bash deploy/compose.test.sh
       - run: bash .github/scripts/lint-markdown.test.sh
