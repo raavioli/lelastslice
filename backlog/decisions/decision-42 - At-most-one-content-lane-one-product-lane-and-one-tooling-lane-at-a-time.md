@@ -13,7 +13,7 @@ A resource sweep on 2026-12-14 measured the Claude session transcripts from 2026
 ## Decision
 
 <!-- SECTION:DECISION:BEGIN -->
-Founder ruling 2026-12-14, for every session: at most one content lane, one product lane and one tooling lane hold work at a time. A tooling lane opens only for work that blocks an M1 row or breaks the merge gate. A board or docs worktree that lands the same day does not count. The lane cap (LLS-115) still applies on top of this.
+Founder ruling 2026-12-14, for every session: at most one content lane, one product lane and one tooling lane hold work at a time. Amended by the founder the same day: up to two content lanes, because content is the M1 critical path (first used for the episode 4 video and episode 5). A tooling lane opens only for work that blocks an M1 row or breaks the merge gate. A board or docs worktree that lands the same day does not count. The lane cap (LLS-115) still applies on top of this.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
