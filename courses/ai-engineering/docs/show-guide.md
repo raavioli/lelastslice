@@ -49,6 +49,24 @@ drafted.
   sends simple cheese pizza orders to a cheap local oven (a small language
   model) and complex wedding catering to the Head Chef.
 
+### The front of house and the street
+
+- **The Order Taker (the phone ordering AI, speech recognition):** a small
+  robot coloured brick at the phone desk by the till, with a headset, the
+  store's cap and a badge. It hears the call, drafts the rival readings,
+  scores them, reads one back and sends the confirmed ticket to the till
+  and the kitchen screen. Never the Head Chef, the Maitre D' or the
+  Dispatcher.
+- **The Shift Manager (a person):** runs the serving pass and the floor,
+  lays a tape along the pass to read a walk, and can misread one unit as
+  another.
+- **The line cook (a person, no AI role):** reads the confirmed ticket off
+  the kitchen screen and starts it. Never a Sub Chef.
+- **The caller and the crowd (customers):** the person on the phone, here a
+  game night host, and the room behind the call. Never the sound itself.
+- **The delivery driver (a person):** takes the bag out to the customer.
+  Never the Delivery Dispatcher.
+
 ### The quality and security team
 
 - **The Food Critic (LLM as a judge, evaluation):** a strict inspector who
@@ -104,6 +122,11 @@ come from the [story bible](../../essential-maths/docs/story-bible.md).
 | Kitchen Guard | nothing gets in | blocks the regular | "Not past this door." |
 | Space Saver | fewer bits | forgets to taste afterwards | "Do we need all 32?" |
 | The regular | the margherita | none, which is the point | "The usual." |
+| Order Taker | right first time | reads back a tie as surely as a win | "Let me read that back." |
+| Shift Manager | the pass clear and every ticket out on time | writes a number down before asking its unit, so a natural log goes on her clipboard as bays | "Which tape?" |
+| Line cook | the next ticket on the screen | makes exactly what the screen says, right or wrong | "Heard." |
+| The caller and the crowd | the pizzas at the door before the game ends | keep talking past the order, over a cheering room | "Yes!" |
+| Delivery driver | the bag at the door while it is hot | leaves the moment the bag is shut, so a wrong order travels all the way | "Out the door!" |
 
 ## The seasons
 

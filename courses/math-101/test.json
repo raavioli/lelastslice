@@ -414,6 +414,156 @@
       "answer": 2,
       "episode": "rounding",
       "fact": "significant-bits"
+    },
+    {
+      "id": "final-logarithms-log2-of-product",
+      "kind": "number",
+      "prompt": "log2(1/64) = -6. What is the log in base 2 of the product of a hundred chances of 1/64?",
+      "answer": -600,
+      "tolerance": 0,
+      "episode": "logarithms",
+      "fact": "log-base-change"
+    },
+    {
+      "id": "final-logarithms-decimal-places",
+      "kind": "multiple-choice",
+      "prompt": "log10(1/128) is about -2.107. About what is the log in base 10 of a hundred chances of 1/128 multiplied together?",
+      "choices": [
+        "-2.107",
+        "-210.72",
+        "-485.20",
+        "-700"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "log-base-change"
+    },
+    {
+      "id": "final-logarithms-predict-first-zero",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import struct\n\ndef fp32(x):\n    return struct.unpack(\"<f\", struct.pack(\"<f\", x))[0]\n\np = 1.0\nword = 0\nwhile p > 0.0:\n    p = fp32(p / 64)\n    word += 1\nprint(word)\n"
+      },
+      "answer": "25",
+      "episode": "logarithms",
+      "fact": "fp32-running-product-hits-zero"
+    },
+    {
+      "id": "final-logarithms-spot-log-of-zero",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook explains what happens to a hundred chances of 1/128 multiplied in fp32. Which line goes wrong?",
+      "lines": [
+        "The smallest positive fp32 value is 2^-149, about 1.4013 x 10^-45.",
+        "The true product is 2^-700, far below that value.",
+        "So the fp32 running product is rounded to exactly 0, and it stays 0.",
+        "Taking the natural log of that 0 afterwards gives about -485.20."
+      ],
+      "answer": 3,
+      "episode": "logarithms",
+      "fact": "log-needs-positive-input"
+    },
+    {
+      "id": "final-logarithms-binary64-zero",
+      "kind": "multiple-choice",
+      "prompt": "1/128 is multiplied into a running product in 64 bit floats, starting from 1. At which word does the product first become exactly 0?",
+      "choices": [
+        "22",
+        "100",
+        "154",
+        "Never: 64 bit floats cannot underflow"
+      ],
+      "answer": 2,
+      "episode": "logarithms",
+      "fact": "fp64-running-product"
+    },
+    {
+      "id": "final-logarithms-no-crumb-tray",
+      "kind": "multiple-choice",
+      "prompt": "With its subnormal values, fp32 rounds the running product of 1/128 to 0 at word 22. Without them, a rule called flushing to zero, at which word would the product become 0?",
+      "choices": [
+        "Word 18",
+        "Word 19",
+        "Word 22",
+        "Word 25"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "fp32-running-product-hits-zero"
+    },
+    {
+      "id": "final-logarithms-loss-per-word",
+      "kind": "number",
+      "prompt": "A model gives each of 100 words a chance of 1/64. What is its loss per word, in bits?",
+      "answer": 6,
+      "tolerance": 0,
+      "episode": "logarithms",
+      "fact": "negative-log-likelihood-is-the-loss"
+    },
+    {
+      "id": "final-logarithms-typical-chance",
+      "kind": "number",
+      "prompt": "The log total of 100 chances is -700 bits. 2 to the power of the average log per word is the typical single chance, which is 1 in n. What is n?",
+      "answer": 128,
+      "tolerance": 0,
+      "episode": "logarithms",
+      "fact": "log-differences-convert-back"
+    },
+    {
+      "id": "final-logarithms-difference-is-ratio",
+      "kind": "multiple-choice",
+      "prompt": "Two natural log totals differ by about 69.31, which is 100 x ln 2. How many times likelier is the product with the total closer to zero?",
+      "choices": [
+        "69.31 times",
+        "100 times",
+        "2 times",
+        "2^100 times"
+      ],
+      "answer": 3,
+      "episode": "logarithms",
+      "fact": "log-differences-convert-back"
+    },
+    {
+      "id": "final-logarithms-keeps-order",
+      "kind": "multiple-choice",
+      "prompt": "Taking the log of a likelihood does not change which choice makes it largest. Why?",
+      "choices": [
+        "The log of every likelihood is the same number",
+        "The log keeps order: of two positive numbers the bigger one has the bigger log",
+        "The log makes every number positive",
+        "The log rounds small numbers to the nearest stored value"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "log-keeps-order"
+    },
+    {
+      "id": "final-logarithms-order-compare",
+      "kind": "order",
+      "prompt": "Put the steps for comparing two long products of chances in order.",
+      "answer": [
+        "Take the log of every chance, before any multiplying",
+        "Add the logs of each product into one total",
+        "Compare the two totals",
+        "Name the total closer to zero as the likelier product"
+      ],
+      "episode": "logarithms",
+      "fact": "log-of-product"
+    },
+    {
+      "id": "final-logarithms-undo",
+      "kind": "multiple-choice",
+      "prompt": "For a positive number y, what is e to the power ln(y)?",
+      "choices": [
+        "ln(y)",
+        "y",
+        "1 / y",
+        "0"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "logarithm"
     }
   ]
 }

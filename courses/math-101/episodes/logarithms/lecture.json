@@ -1,0 +1,690 @@
+{
+  "summary": "The log of a product is the sum of the logs, so a long product of small chances, which a computer rounds to zero, becomes a sum of ordinary numbers that it can hold and compare.",
+  "story": {
+    "coldOpen": [
+      {
+        "text": "Two draft tickets hang on a clip at the phone desk of Le Last Slice, and both are the same call. It is game night. The phone desk is at the front, beside the till, and the Order Taker sits at it: the chain's phone ordering AI. Taking calls is its whole job. Right behind it is the serving pass, the hatch where the front meets the kitchen. The Head Chef works on the kitchen side and is not on the line. On the shelf of the pass stands the shop's fine scale: one scale, reached from both sides. Tonight's caller is hosting: a crowd on the sofa, a loud TV and a long order. Neither draft has been sent. Only the winner goes to the till and the kitchen screen.",
+        "facts": [
+          "pizza-chains-take-phone-orders-by-voice-ai"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "two-drafts-at-the-serving-pass.svg",
+          "alt": "The front of Le Last Slice on game night, seen from the counter. In the middle of the back wall is the serving pass, a wide hatch with a shelf, and the kitchen shows through it. On the shelf of the pass stands the fine scale, coloured basil and labelled fp32. It is the only scale in the picture, and it can be reached from the front edge of the shelf and from the back edge. On the front side, beside the till, is the phone desk. The Order Taker sits at it: a small robot coloured brick, with no chef's hat, wearing a phone headset, the store's cap and a badge that reads Order Taker, phone orders. A draft clip stands on the desk. Two long draft tickets hang from the clip side by side, each a column of lines too small to read and each stamped draft, joined by a bracket labelled one call, two drafts, not sent. From the headset come small drawings of the caller, a person holding a phone, with a cheering crowd on a sofa and a loud TV behind. Beside the clip lies the order book, closed. On the kitchen side of the pass the Head Chef, a robot chef coloured cheese, works under the kitchen screen, with a line cook, a person in an apron, behind. The Shift Manager, a person in the store's cap with a badge that reads Shift Manager, stands at the end of the pass with a clipboard. No numbers are written."
+        }
+      },
+      {
+        "text": "\"Thank you for calling Le Last Slice. What can I get you?\" The order comes in turns. \"Two large pepperoni.\" \"Got it. Anything else?\" \"A dozen wings.\" About a hundred words by the end. But the Order Taker never gets words. It gets sound, and drafts what the sound could have been. Draft ticket one: two large pepperoni, a dozen wings. Draft ticket two: two large pepperoncini, a dozen rings. Pepperoncini are pickled peppers, and onion rings are sold by the dozen here. Both drafts are on the menu, so the score has to choose.",
+        "facts": [],
+        "figure": {
+          "kind": "still",
+          "file": "one-sound-two-readings.svg",
+          "alt": "At the top, a wavy line of sound comes out of the headset of the Order Taker, coloured brick, labelled what the Order Taker gets. Two arrows lead down from it to the two draft tickets on the clip, labelled two readings of the same sound. The top lines of ticket one read two large pepperoni, a dozen wings. The top lines of ticket two read two large pepperoncini, a dozen rings. The rest of each ticket is lines too small to read, and each ticket carries the note about 100 words. Between the turns of the call small speech labels from the Order Taker read Got it. Anything else? No scale and no numbers are drawn."
+        }
+      },
+      {
+        "text": "Which did the caller say? The Order Taker scores each ticket. Every word gets a chance: how well does this word fit the sound, and fit a pizza order? Then the chances are multiplied, word after word. Real chances differ at every word. This lesson simplifies them: every word on the pepperoni ticket scores one chance in 64, and every word on the rings ticket one chance in 128. Why 64 and 128? Each is a whole number of halvings. Halve 1 six times and you have 1/64. Halve it once more and you have 1/128. So a rings word is a pepperoni word, halved again.",
+        "facts": [
+          "independent-chances-multiply",
+          "whole-halvings",
+          "two-readings-of-a-call"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "one-in-64-one-in-128.svg",
+          "alt": "The two tickets side by side with their first four words drawn large and a small chance pencilled beside every word. On the pepperoni ticket each word carries 1/64. On the rings ticket each word carries 1/128. A times sign joins each chance to the one below it, and both columns run on down the ticket into dots. Under the tickets a short row shows 1 halved step by step: 1, 1/2, 1/4, 1/8, 1/16, 1/32, 1/64, 1/128, with a bracket over the first six halvings labelled 6 halvings: 1/64 and a bracket over all seven labelled 7 halvings: 1/128. A note at the foot reads simplified: every word of one reading 1/64, every word of the other 1/128. Real chances differ at every word."
+        }
+      },
+      {
+        "text": "The score is page one of the order book, which lies by the phone. The Order Taker leans over the front edge of the pass and multiplies it on the fine scale. The fine scale is how this shop keeps every number, as in episode 3. Along its shelf runs the pass of pizzas: a row of bays, all the same width. Each bay holds a pizza half the size of the one in the bay to its right, and all the pizzas are cut alike. Halve a number and the needle moves one bay to the left. That is one step. Start the rings ticket at 1. First word: times 1/128. That is seven halvings, so the needle strides seven bays down the pass. Next word: seven more. Every word is the same stride.",
+        "facts": [
+          "whole-halvings",
+          "fp32-bays-and-scratches",
+          "fp32-running-product-hits-zero"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "seven-bays-a-word.svg",
+          "alt": "The Order Taker, coloured brick, leans over the front edge of the serving pass to the fine scale, coloured basil and labelled fp32. Along the shelf runs the pass of pizzas, drawn as a row of bays that are all the same width, with a divider between each bay and the next. Each bay holds one pizza, and each pizza is half the size of the pizza in the bay to its right, so the pizzas shrink toward the left while the bays do not. Every pizza is cut alike, into the same number of equal slices, and its cut lines are drawn. A mark labelled 1 stands on the right edge of the first bay. A short arrow across one bay is labelled halve: one bay, one step. The needle starts at the mark 1. Two long arrows of equal length run leftward from it, each spanning exactly seven bays and each labelled one word, times 1/128: seven bays. The two arrows are drawn the same length. The order book lies open at page one, headed the score, with a thin line from the page to the needle. Only fourteen bays are drawn and the row runs on to the left into dots."
+        }
+      },
+      {
+        "text": "But the pass has an end. Below 1 the fine scale has only 126 bays. Eighteen words at seven bays each is 126, so word 18 puts the needle on the left edge of the last bay, the one with the smallest pizza. Past it there are no bays. There is a crumb tray: a flat strip ruled with equal scratches, down to a mark that reads 0. From the edge of the last bay to 0 is 8,388,608 scratch widths. Between that edge and the mark 0, the tray holds 8,388,607 scratches. On the tray a word cannot stride seven bays. It can only keep 1 scratch of every 128 left before 0. Word 19 lands 65,536 scratches from 0. Word 20 lands 512 from 0. Word 21 lands 4 from 0. The first stride crosses nearly the whole tray, and each one after is a sliver.",
+        "facts": [
+          "fp32-limits",
+          "fp32-bays-and-scratches",
+          "fp32-running-product-hits-zero"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "strides-collapse-on-the-crumb-tray.svg",
+          "alt": "The left hand end of the pass of pizzas on the fine scale, coloured basil and labelled fp32. On the right are the last bays, all the same width, each holding a pizza half the size of the one to its right, every pizza cut alike with its cut lines drawn, down to bay 126, labelled the last bay, the smallest pizza. A bracket over the bays reads 126 bays below 1. To the left of the last bay, where a bay would be, lies the crumb tray: a flat strip with no dividers and no pizzas, ruled with evenly spaced scratches, ending at its left in a mark labelled 0. A bracket from the left edge of bay 126 to the mark 0 reads 8,388,608 scratch widths, and a label on the tray reads 8,388,607 scratches between the edge and the mark 0, not to scale. On the bays the needle's last strides are drawn as equal arrows, each spanning seven bays and labelled one word, and the last of them ends on the left edge of bay 126, labelled word 18. On the tray the strides are not equal: one long arrow from the lip of the tray to a point near the 0 end, labelled word 19: 65,536 scratches from 0; then a much shorter arrow labelled word 20: 512 scratches from 0; then a tiny arrow labelled word 21: 4 scratches from 0. A note on the tray reads each word keeps 1 scratch of every 128."
+        }
+      },
+      {
+        "text": "Word 22 would put the needle 1/32 of a scratch from 0. On the tray the needle rests only on a scratch, and 1/32 is less than half way to the first one. Snap. Zero. And zero times anything is zero, so the needle never moves again. Most of the order is still to come.",
+        "facts": [
+          "underflow",
+          "fp32-running-product-hits-zero"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "word-22-snaps-to-zero.svg",
+          "alt": "A close view of the 0 end of the crumb tray: the mark labelled 0 and the first four scratches after it, evenly spaced, numbered 1 to 4. The needle rests on scratch 4, labelled after word 21. An arrow labelled word 22, times 1/128 leads from it to a point between 0 and scratch 1, very close to 0, with a pencilled note 1/32 of a scratch. The halfway point between 0 and scratch 1 is ticked and labelled half. A curved arrow labelled snap leads from the pencilled point to 0, and the stretch it crosses is hatched. Beside the tray the rings ticket hangs with its first 22 lines ticked and the long rest of it bracketed and labelled still to come."
+        }
+      },
+      {
+        "text": "The pepperoni ticket strides six bays a word, so it lasts a little longer. Word 21 puts it on the last bay. Word 22 is on the crumb tray. After word 24 it is 32 scratches from 0. Word 25 would put it exactly half a scratch from 0: a tie between 0 and the first scratch. Episode 3 settled ties: a tie goes to even. Scratch 0 is even and scratch 1 is odd. Snap. Zero.",
+        "facts": [
+          "underflow",
+          "fp32-limits",
+          "fp32-running-product-hits-zero"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "pepperoni-ties-at-half-a-scratch.svg",
+          "alt": "Two strips, one above the other. The upper strip is the last bays of the pass of pizzas, all the same width, with the pepperoni ticket's strides drawn as equal arrows, each spanning six bays and labelled one word, times 1/64: six bays; the last arrow ends on the left edge of bay 126, labelled word 21. The lower strip is a close view of the 0 end of the crumb tray: the mark 0 and the first few evenly spaced scratches. Scratch 32 lies off the right edge of the view, and a note at that edge reads from scratch 32, after word 24. An arrow labelled word 25 comes in from the right edge and ends at a point exactly halfway between 0 and scratch 1, labelled exactly half a scratch: a tie. Scratch 0 is drawn heavier and labelled even, scratch 1 is labelled odd, and a curved arrow labelled a tie goes to even leads from the halfway point to 0."
+        }
+      },
+      {
+        "text": "By the end of the call page one reads 0 and 0. A tie, as far as the Order Taker can tell. It has to read one back, so it picks the rings draft. \"Let me read that back. Two large pepperoncini and a dozen rings?\" The line goes quiet. Neither product was zero, and they were not equal. The needle kept neither. How do you keep a number that small?",
+        "facts": [
+          "underflow",
+          "fp32-running-product-hits-zero",
+          "two-readings-of-a-call"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "page-one-reads-zero-twice.svg",
+          "alt": "The order book open at page one, headed the score, with two rows: rings ticket 0, from word 22, and pepperoni ticket 0, from word 25. Behind it, on the shelf of the serving pass, the needle of the fine scale rests on the mark 0 at the end of the crumb tray. The Order Taker, coloured brick, in its headset at the phone desk, holds up the rings ticket, still stamped draft, and a speech label reads Let me read that back. From the headset comes a blank speech label: the caller says nothing. Behind the caller the small crowd on the sofa has turned to look."
+        }
+      }
+    ],
+    "theTrick": [
+      {
+        "text": "You do not keep it. You keep how far it went. On the bays every word was the same stride. On the crumb tray the bays ran out, and then the needle stopped. It kept no count of its steps. So count the steps. Turn to page two of the order book, and at every word write down how many bays that word strides. A rings word is 7. Write 7 for every word on the ticket, including the words the needle never took.",
+        "facts": [
+          "whole-halvings"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "page-two-counts-the-bays.svg",
+          "alt": "The order book lies open on the phone desk. Page one, on the left, is headed the score and holds one entry: 0, with a question mark beside it. Page two, on the right, is headed how far, in bays and is blank but for its first line, which reads word 1: 7 bays, with a pencil beside it, held by the Order Taker, coloured brick. Above the book is a short stretch of the pass of pizzas, seven bays all the same width, each pizza half the size of the one to its right and every pizza cut alike with its cut lines drawn, with the needle's first stride drawn as one arrow across the seven bays and small numbers 1 to 7 under the bays. A thin line joins the arrow to the first line of page two, labelled write down how many bays each word strides."
+        }
+      },
+      {
+        "text": "Why may you add them? Halve a number 7 times, then 7 times more, and you have halved it 14 times. So 1/128 times 1/128 is 1 halved 14 times. A third word makes it 21 times. Nobody multiplies these. You count bays: 7, and 7 more, and 7 more.",
+        "facts": [
+          "log-of-product",
+          "whole-halvings",
+          "powers"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "seven-and-seven-more.svg",
+          "alt": "A stretch of the pass of pizzas, 21 bays all the same width, running leftward from the mark 1, each bay holding a pizza half the size of the one to its right, every pizza cut alike with its cut lines drawn. Three arrows of equal length run end to end along it, each spanning seven bays, labelled word 1, word 2 and word 3. Under the bays a count runs 7, 14, 21 at the ends of the arrows, with the notes halved 7 times, halved 14 times, halved 21 times. Beside the pass is page two of the order book with three lines: word 1, 7, total 7; word 2, 7, total 14; word 3, 7, total 21. A plus sign joins each line to the next."
+        }
+      },
+      {
+        "text": "That is the whole trick. Page one multiplies by 1/128 at every word. Page two adds 7. A hundred words: 700. The rings ticket's score is 1 halved 700 times, and page two says so in three digits.",
+        "facts": [
+          "log-of-product",
+          "log-of-power",
+          "powers",
+          "log-sum-is-minus-700-bits"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "page-one-times-page-two-plus-seven.svg",
+          "alt": "Two columns side by side under the headings page one, the score and page two, how far, in bays, with one row for each of words 1, 2 and 3, then a break, then word 100. Page one shows the score shrinking: 1 halved 7 times, then 1 halved 14 times, then 1 halved 21 times, then at word 100 the note 1 halved 700 times, with a small 0 beside it labelled what the needle kept. Page two shows the running total of bays: 7, 14, 21, then at word 100 the total 700, outlined. Between the columns each row carries the label times 1/128 on the left and plus 7 on the right."
+        }
+      },
+      {
+        "text": "Now look at the fine scale. The needle has not moved. It still rests at 0 on the crumb tray, where it fell. But page two reads 700: a plain number of three digits. The score is lost. The length of its walk is not.",
+        "facts": [
+          "fp32-limits",
+          "log-sum-is-minus-700-bits"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "seven-hundred-on-page-two.svg",
+          "alt": "The pass of pizzas of the fine scale, coloured basil and labelled fp32, drawn small, with a break: the mark 1 on the right, then the bays, all the same width, each holding a pizza half the size of the one to its right, then the crumb tray and the mark 0 at the far left. A bracket over the bays reads 126 bays below 1. The needle rests on the mark 0 at the end of the crumb tray, labelled where it fell. Between the mark 0 and the first scratch a faint dot is labelled the score itself, off the scale. No needle and no mark stands anywhere else on the pass. In front of the pass the order book lies open at page two, headed how far, in bays, with the total 700 written large in pencil and outlined, labelled the length of the walk. A long arrow drawn above the pass, running leftward from the mark 1 and off the left edge of the picture past the mark 0, is labelled the walk: 700 bays, and a thin line joins it to the 700 on the page."
+        }
+      },
+      {
+        "text": "Now the pepperoni ticket. Its words are likelier, one chance in 64, and a bigger chance is a shorter stride: 6 bays. A hundred words: 600. Shorter walk, bigger chance.",
+        "facts": [
+          "log-keeps-order",
+          "log-of-chance-is-negative",
+          "two-readings-of-a-call"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "six-hundred-against-seven-hundred.svg",
+          "alt": "Two walks drawn as two rows of arrows running leftward from the same mark 1 along the same ruled strip of bays, all the same width. The rings ticket's row is 100 arrows, shown as three, a break and a last one, each spanning seven bays and labelled 7 bays, ending at a mark labelled 700. The pepperoni ticket's row is 100 shorter arrows, each spanning six bays and labelled 6 bays, ending at a mark labelled 600. A dashed line shows the pepperoni walk ending short of the rings walk. Beside the strip page two of the order book reads rings ticket 700, pepperoni ticket 600, and the pepperoni row is outlined with the note shorter walk, bigger chance."
+        }
+      },
+      {
+        "text": "By how much? Page two reads 700 and 600. The walks differ by 100 bays, and every bay is one halving. So the rings score is the pepperoni score halved 100 times. Pepperoni is likelier by 2 multiplied by itself 100 times: about 1.268 times 10 to the power 30, to one. Page one called that a tie.",
+        "facts": [
+          "log-differences-convert-back",
+          "two-readings-of-a-call"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "a-hundred-bays-apart.svg",
+          "alt": "The ends of the two walks on one strip of bays, all the same width: a mark labelled pepperoni ticket, 600 bays and, further left, a mark labelled rings ticket, 700 bays. A bracket between the two marks is labelled 100 bays: 100 halvings. Under the bracket a line reads 2 times 2 times 2, a hundred times: about 1.268 times 10 to the power 30, to one. To one side page one of the order book shows 0 and 0, struck through, with the note page one called it a tie."
+        }
+      },
+      {
+        "text": "Now the Order Taker has a winner. \"Let me read that back. Two large pepperoni and a dozen wings?\" \"Yes!\" Behind the caller, the crowd cheers. The confirmed order goes to the till and the kitchen screen. Through the pass a line cook reads it off the screen and starts on the pepperoni. \"Bellissimo!\" the Head Chef says. \"Two large pepperoni.\" The Shift Manager ticks her clipboard and calls for a driver.",
+        "facts": [],
+        "figure": {
+          "kind": "still",
+          "file": "confirmed-through-the-pass.svg",
+          "alt": "The serving pass seen from the front. At the phone desk the Order Taker, coloured brick, speaks into its headset, and a speech label reads Let me read that back. From the headset a speech label from the caller reads Yes! with a small drawing of the cheering crowd on the sofa. An arrow labelled confirmed leads from the pepperoni ticket, its draft stamp struck out, to the till and on through the pass to the kitchen screen. The rings ticket still hangs on the clip, stamped draft, never sent. Under the kitchen screen a line cook, a person in an apron, reads the ticket and reaches for the pepperoni. Beside the line cook the Head Chef, a robot chef coloured cheese, has a speech label that reads Bellissimo! Two large pepperoni. At the end of the pass the Shift Manager, a person in the store's cap, ticks a clipboard, and a delivery driver, a person with a hot bag, waits by the counter. The fine scale, coloured basil, stands on the shelf of the pass. No numbers are written."
+        }
+      }
+    ],
+    "whatThisReallyIs": [
+      {
+        "text": "Everything here has a maths name. A ticket's score is a product of chances. Where the needle would land, counted in bays from the mark 1, is the logarithm of that product, the log for short. It lands below 1, so the log carries a minus sign: the rings ticket's log is minus 700. The length of the walk is the same count with no sign, 700, and it is called the loss. One rings word: log minus 7, loss 7. And the rule you watched has a name: the log of a product is the sum of the logs.",
+        "facts": [
+          "logarithm",
+          "log-of-product",
+          "log-of-power",
+          "log-of-chance-is-negative",
+          "log-sum-is-minus-700-bits",
+          "negative-log-likelihood-is-the-loss"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-log-is-where-the-loss-is-how-far.svg",
+          "alt": "A strip of bays, all the same width, running leftward from the mark 1, with a break, to a flag standing 700 bays to the left of the mark 1. The flag is labelled where the needle would land: the log, minus 700. A long arrow from the mark 1 to the flag is labelled the length of the walk: the loss, 700. A small arrow pointing left is labelled minus: below 1. Beside the strip is the order book open at both pages, with the rings ticket and labels joined by thin lines. A chance pencilled beside one word of the ticket is labelled a chance. Page one, the score, is labelled the product of the chances. One line of page two is labelled one word at 1/128: log minus 7, loss 7. The total at the foot of page two is labelled the log of the product is the sum of the logs: 100 times minus 7 is minus 700."
+        }
+      },
+      {
+        "text": "The needle snapping to zero is underflow: a number too close to zero is rounded to exactly zero. The fine scale is fp32, the 32 bit format. Its last bay starts at about 1.1755 times 10 to the power minus 38. One scratch of its crumb tray is about 1.4 times 10 to the power minus 45, the smallest number above zero it holds. The rings ticket's score is about 1.9011 times 10 to the power minus 211.",
+        "facts": [
+          "underflow",
+          "fp32-limits",
+          "fp32-bays-and-scratches",
+          "fp64-running-product"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "score-under-the-first-scratch.svg",
+          "alt": "The left hand end of the pass of pizzas of the fine scale, labelled fp32: the last bay, bay 126, with the smallest pizza, every pizza cut alike, cut lines drawn, then the crumb tray with its equal scratches, then the mark 0. The left edge of the last bay is labelled about 1.1755 times 10 to the power minus 38. The first scratch after 0 is labelled about 1.4 times 10 to the power minus 45, the smallest number above zero the scale holds. Halfway between 0 and that scratch a tick is labelled half: from here down, the needle goes to 0. Far inside that half, a dot is labelled the rings ticket's score, about 1.9011 times 10 to the power minus 211, with a note not to scale. The needle rests on 0 and the stretch between the dot and the needle is hatched and labelled underflow."
+        }
+      },
+      {
+        "text": "A bay is the pass's own unit, and it has a name: a bit. One bit is one halving. But a bay is not the only ruler. The Shift Manager runs the pass on game night, and she thinks in decimal places, as people do. So she unrolls a paper tape ruled in decimal places and lays it along the pass. Nothing on the pass moves. Only the ruler changes. On her tape one bay is about 0.3010 of a place, a rings word is about 2.107 places, and the rings walk is about 210.72. A log need not be a whole number.",
+        "facts": [
+          "log-base-change",
+          "log-sum-is-minus-700-bits",
+          "negative-log-likelihood-is-the-loss"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "a-tape-along-the-pass.svg",
+          "alt": "The serving pass with the pass of pizzas along its shelf: bays all the same width, each pizza half the size of the one to its right and every pizza cut alike with its cut lines drawn, running leftward from the mark 1, with the bays numbered 1, 2, 3 and on, and the label bays are bits. The Shift Manager, a person in the store's cap with a badge that reads Shift Manager, unrolls a paper tape along the front edge of the shelf, its end pinned at the mark 1. The tape is ruled in its own equal marks, wider than the bays, labelled decimal places, and its marks do not line up with the dividers of the bays. A bracket joins one bay to the tape and is labelled one bay: about 0.3010 of a place. The needle's first stride of seven bays is drawn once, as one arrow, and read twice: on the bays, 7; on the tape, about 2.107. The pizzas, the bays and the arrow are unchanged by the tape. A note reads the rings walk: 700 bays, about 210.72 places."
+        }
+      },
+      {
+        "text": "The Head Chef keeps another tape, the third ruler, at the back edge. It is ruled in natural units and built on the number e, about 2.718282. It is the tape most AI books and code mean when no unit is named. On it one bay is about 0.6931. The same two walks, on three rulers: 700 and 600 in bits, about 210.72 and 180.62 in decimal places, about 485.20 and 415.89 in natural units. Pepperoni is the shorter walk on every ruler. And one fixed factor turns one ruler into another: natural units times about 1.4427 are bits, for every chance there is.",
+        "facts": [
+          "logarithm",
+          "exponential-function",
+          "log-base-change",
+          "log-keeps-order",
+          "two-readings-of-a-call"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "one-walk-three-tapes.svg",
+          "alt": "One walk drawn as a single long arrow running leftward from the mark 1 along the pass of pizzas, with a break, labelled the rings ticket's walk, and under it a shorter arrow from the same mark labelled the pepperoni ticket's walk. Three rulers lie along the pass, one under the other, all pinned at the mark 1. The first is the bays themselves, labelled bits, base 2: rings 700, pepperoni 600. The second is a paper tape with wider marks, held by the Shift Manager at the front edge, labelled decimal places, base 10: rings about 210.72, pepperoni about 180.62, with the note one bay: about 0.3010. The third is a paper tape held by the Head Chef, a robot chef coloured cheese, at the back edge, labelled natural units, base e, about 2.718282: rings about 485.20, pepperoni about 415.89, with the note one bay: about 0.6931. An arrow from the natural tape to the bays is labelled times about 1.4427. A note under all three reads same walk, three rulers: pepperoni is shorter on every one."
+        }
+      },
+      {
+        "text": "The gap is the same stretch on each ruler too: 100 bays. On the natural tape it is about 69.31, which is 100 times the natural log of 2: one halving, counted a hundred times. On the decimal tape, about 30.10. A difference of logs is the log of a ratio, and every ruler gives back the same ratio.",
+        "facts": [
+          "log-differences-convert-back",
+          "log-of-power",
+          "log-base-change"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-gap-on-three-tapes.svg",
+          "alt": "The stretch of the pass between the end of the pepperoni ticket's walk and the end of the rings ticket's walk, drawn as bays all the same width with a break in the middle. A bracket over the bays is labelled 100 bays: 100 bits. Under the bays the decimal tape shows the same stretch with a bracket labelled about 30.10 places, and under that the natural tape shows it with a bracket labelled about 69.31 natural units: 100 times the natural log of 2. Three arrows, one from each bracket, meet at a line reading the ratio: 2 to the power 100, about 1.268 times 10 to the power 30."
+        }
+      },
+      {
+        "text": "Why AI cares. Look at the pass from both sides. At the front edge the Order Taker adds page two for a 100 word call. Real speech systems add the logs, from the first word, because the product would underflow. At the back edge the Head Chef writes a reply to an app order, one token at a time. A token is a word or a piece of one. The Head Chef adds page two as well, for a 100 token reply. Ask a model for its scores and it hands you the landing: minus the bay count. In this lesson that is minus 7 a word. The greater log and the shorter walk are the same choice. Same trick, same pass.",
+        "facts": [
+          "models-report-log-probabilities",
+          "speech-recognisers-add-log-scores",
+          "pizza-chains-take-phone-orders-by-voice-ai",
+          "underflow"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "same-trick-both-sides-of-the-pass.svg",
+          "alt": "The frame is split down the middle by the serving pass, seen from the side, with the fine scale, coloured basil and labelled fp32, standing on its shelf in the centre and the pass of pizzas running along the shelf as bays all the same width. On the left half, the front: the Order Taker, coloured brick, in its headset at the phone desk, leans to the front edge of the shelf with its order book open at page two, a column of bay counts with a plus sign between each line and the next, under the heading a call: 100 words. On the right half, the kitchen: the Head Chef, a robot chef coloured cheese, stands at the back edge of the shelf with its own order book open at page two, the same column of bay counts joined by plus signs, under the heading a reply: 100 tokens, and beside it a tablet shows an app order with a reply being written, its words appearing one at a time. Page one of each book is closed. A label across the top of the pass reads same trick, same pass. No numbers are written."
+        }
+      },
+      {
+        "text": "Training reads the same page. It shrinks the loss, the length of the walk. One rings word is a walk of 7 bits, about 4.852 natural units. One pepperoni word is 6 bits, about 4.159. Training a model means shortening its walk to what was really said.",
+        "facts": [
+          "negative-log-likelihood-is-the-loss",
+          "log-of-chance-is-negative",
+          "log-keeps-order"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "training-shortens-the-walk.svg",
+          "alt": "Two short walks on one strip of bays, all the same width, every pizza cut alike, cut lines drawn, both starting at the mark 1 and running leftward. The upper arrow spans seven bays and ends at a flag: one rings word, chance 1/128; the flag is labelled the log: minus 7 and the arrow is labelled the loss: 7 bits, about 4.852 natural units. The lower arrow spans six bays and ends at a flag: one pepperoni word, chance 1/64; the flag is labelled the log: minus 6 and the arrow is labelled the loss: 6 bits, about 4.159 natural units. The lower arrow is outlined with the note shorter walk, likelier reading. A small arrow pointing right, back toward the mark 1, is labelled training shrinks the walk."
+        }
+      }
+    ],
+    "formulaBesideCode": [
+      {
+        "text": "The call in one line: the log of a times c is the log of a plus the log of c. In Python, a hundred copies of 1/128 multiplied on the fine scale, in 32 bit, give 0.0. Python's own numbers are 64 bit and would not: they give 1 halved 700 times, about 1.9011 times 10 to the power minus 211, so the code has to force 32 bit to show the snap. The hundred logs, added, give exactly minus 700 in bits, and about minus 485.20 in natural units.",
+        "facts": [
+          "log-of-product",
+          "fp32-running-product-hits-zero",
+          "fp64-running-product",
+          "log-sum-is-minus-700-bits"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "strides-to-formula.svg",
+          "alt": "A strip of three frames. First, two strides of the needle drawn end to end along a stretch of the pass of pizzas, bays all the same width, each stride an arrow spanning seven bays and labelled one word, times 1/128, the two arrows the same length; beside the pass, page two of the order book holds two lines, 7 bays and 7 bays, and the total 14 bays. Second, the numbers, in bits: the log of 1/128 times 1/128 is the log of 1 halved 14 times, and minus 7 plus minus 7 is minus 14. Third, the formula: log of a times c equals log of a plus log of c."
+        }
+      }
+    ],
+    "theCatch": [
+      {
+        "text": "The catch: a log means nothing until you name its tape. The Head Chef calls a total through the pass: \"Minus 485.20.\" The Shift Manager writes minus 485.20 bays. That is her mistake. In bays the needle would land at minus 700. The Head Chef was reading the natural tape. Read a natural log as bits and you are wrong by the factor, about 1.4427. The unit is the base of the log: 2, 10 or e. Say which.",
+        "facts": [
+          "log-base-change",
+          "log-sum-is-minus-700-bits"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "say-which-tape.svg",
+          "alt": "The serving pass seen from the front. Through it the Head Chef, a robot chef coloured cheese, holds the natural tape at the back edge and has a speech label that reads Minus 485.20. At the front edge the Shift Manager, a person in the store's cap, writes on a clipboard: minus 485.20 bays. The word bays is circled, with a question mark and the note wrong unit: that was the natural tape. Along the shelf between them the rings ticket's walk is drawn once, as one long arrow with a break, over bays all the same width. Under the arrow the bays read 700 bits and the natural tape reads about 485.20 natural units, and an arrow from the tape to the bays is labelled times about 1.4427. A note reads the same walk: name the tape."
+        }
+      },
+      {
+        "text": "Can you get the chance back? Yes: walk the count out again. 2 to the power minus 7 is 1/128, exactly. On the natural tape, e to the power minus 4.8520 gives back about 0.0078125, which is 1/128. But the whole total, about minus 485.20, gives back the score that would not fit, and on the fine scale it snaps to zero again. Any natural log below about minus 103.97 does. So the totals stay as logs.",
+        "facts": [
+          "exponential-function",
+          "logarithm",
+          "exp-back",
+          "log-differences-convert-back"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "walking-back-snaps-again.svg",
+          "alt": "Two rows. Top row, one word: page two shows minus 7 bits, about minus 4.8520 natural units; an arrow labelled 2 to the power minus 7, or e to the power minus 4.8520 leads to the pass of pizzas of the fine scale, where the needle rests on the left edge of the seventh bay below the mark 1, labelled 1/128, about 0.0078125; the pizzas in these bays are cut alike, with their cut lines drawn. Bottom row, the whole rings ticket: page two shows about minus 485.20 natural units; an arrow labelled e to the power minus 485.20 leads to the fine scale, whose needle is on the mark 0 at the end of the crumb tray, with a curved arrow labelled snap. Between the rows a mark on page two is labelled about minus 103.97: below this, the fine scale gives 0. A note reads so the totals stay as logs."
+        }
+      },
+      {
+        "text": "And page two cannot be started late. Suppose the Order Taker multiplies first and takes the log of the needle afterwards. The needle reads zero, and zero has no log: no walk, however long, ends at zero. Ask Python's math.log for the log of zero and it stops with an error. Take the log of every word first, then add.",
+        "facts": [
+          "log-needs-positive-input"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "no-walk-ends-at-zero.svg",
+          "alt": "At the front edge of the serving pass the Order Taker, coloured brick, holds a pencil over a blank page two of the order book and looks at the fine scale, coloured basil, whose needle is on the mark 0 at the end of the crumb tray. Above, a row of bays, all the same width, runs leftward without end, each holding a pizza half the size of the one to its right, with a walk of equal arrows along it and three dots at the left, and the label halve as often as you like: no walk ends at zero. On page two a question mark stands where the log should be, with the note zero has no log. A small note at the foot reads take the log of every word first, then add."
+        }
+      },
+      {
+        "text": "Would a bigger scale save page one? The Shift Manager would ask head office for one. For this call, yes: a 64 bit scale has a far longer pass, and it holds the rings ticket's score. But keep the caller talking and the needle runs out of bays again. The rings ticket reaches zero at word 154, and the pepperoni ticket at word 180. More bits only move the crumb tray.",
+        "facts": [
+          "fp64-running-product"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "more-bits-move-the-crumb-tray.svg",
+          "alt": "Two strips, one above the other, each a pass of pizzas drawn as bays all the same width, running leftward from a mark 1 and ending in a crumb tray and the mark 0. The upper strip is labelled 32 bit, the fine scale: the rings ticket's strides come down from the mark 1 and reach 0 at a flag labelled word 22. The lower strip is labelled 64 bit and has far more bays, shown with breaks: the same strides pass a flag labelled word 100, still on the bays, and reach 0 beyond a longer run of bays at a flag labelled word 154. A second flag on the lower strip is labelled pepperoni ticket: word 180. A note reads more bits, more bays, the same ending."
+        }
+      },
+      {
+        "text": "And the crumb tray itself? It only softens the edge. Without it the needle would drop to zero the moment it left the last bay: the rings ticket at word 19, the pepperoni ticket at word 22. With it: words 22 and 25. The tray buys three words out of a hundred.",
+        "facts": [
+          "fp32-running-product-hits-zero",
+          "fp32-limits"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-tray-buys-three-words.svg",
+          "alt": "Two strips, one above the other, each the left hand end of the pass of pizzas with the last bays, all the same width, on the right. On the upper strip, labelled with no crumb tray, the last bay is followed at once by the mark 0, and the rings ticket's stride leaves the last bay and drops straight to 0 at a flag labelled word 19, with a second flag labelled pepperoni ticket: word 22. On the lower strip, labelled with the crumb tray, the tray of equal scratches lies between the last bay and the mark 0, and the rings ticket's strides rest on the tray three times before reaching 0 at a flag labelled word 22, with a second flag labelled pepperoni ticket: word 25. A note reads three words more."
+        }
+      },
+      {
+        "text": "Out of the kitchen. On the pass the needle rests only on cut lines and scratches, and the pass ends. A log is a plain number: every chance above zero has exactly one log, and the smaller the chance, the further below zero it lies. Real chances are not whole numbers of halvings either: one chance in a hundred is 2 decimal places exactly, and no whole number of bays. And no real ordering AI gives every word the same chance, or scores each word as if it stood alone.",
+        "facts": [
+          "logarithm",
+          "log-keeps-order",
+          "log-base-change"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "where-the-bays-stop.svg",
+          "alt": "A dashed chalk outline on the left holds the kitchen picture: the left hand end of the pass of pizzas, bays all the same width, every pizza cut alike with its cut lines drawn, the crumb tray and the mark 0, with the needle on a scratch, labelled the needle rests only on cut lines and scratches, and the pass ends. To the right, outside the outline, is what the maths holds: a number line of chances from 0 to 1, and under it a second line of logs running from 0 leftward without end, with thin lines joining three chances to their logs and the note every chance above 0 has exactly one log. One of the three chances is labelled 1/100 and its log falls between two whole marks of the line of logs, labelled not a whole number of bays. A second small note outside the outline reads real chances differ at every word."
+        }
+      }
+    ],
+    "next": [
+      {
+        "text": "Next: the boxes are in the hot bag and the driver is out of the door. But these words were scored as if each stood alone, and \"pepperoni\" is far likelier after \"two large\" than after \"good night\". Each word leans on the words before it: the chance of the first word, times the chance of the next given the first, and on down the ticket.",
+        "facts": [],
+        "figure": {
+          "kind": "still",
+          "file": "next-each-word-leans.svg",
+          "alt": "The pepperoni ticket with its first three words drawn large: two, large, pepperoni. A curved arrow leads from the first word to the second, labelled given the first, and two arrows lead from the first and second words to the third, labelled given both. The Order Taker, coloured brick, in its headset at the phone desk, reads the ticket from the top. A question mark sits beside the rest of the lines. Through the front door, small, the delivery driver carries a hot bag out into the night. No numbers are written."
+        }
+      }
+    ]
+  },
+  "notes": {
+    "coldOpen": {
+      "text": "The chance that many things all happen is found by multiplying their chances, when the things are independent, meaning none is affected by any mix of the others. Episode 5 shows what to multiply when they are not. In the story the Order Taker, the chain's phone ordering AI, hears a game night order of about 100 words and drafts two tickets for the same sound: two large pepperoni and a dozen wings, or two large pepperoncini and a dozen rings. It scores each draft by giving every word a chance and multiplying the chances. Real chances differ at every word. This lesson simplifies them to 1/64 for every word of the pepperoni ticket and 1/128 for every word of the rings ticket. Both are whole numbers of halvings: 1/64 is 1 halved 6 times and 1/128 is 1 halved 7 times. So the two scores are (1/64)^100 = 2^-600 and (1/128)^100 = 2^-700. The Order Taker keeps the running score, page one of the order book, on the fine scale at the serving pass, which is fp32. The scale's number line is the pass of pizzas, drawn as bays of equal width. Each bay holds a pizza half the size of the one to its right, so halving a number moves the needle one bay to the left, and a rings word is a stride of 7 bays. Below 1, fp32 has only 126 bays, then a crumb tray of equal scratches, then 0. The rings score is rounded to exactly 0 at word 22 and the pepperoni score at word 25; the worked example walks through both. Zero times anything is zero, so each score is 0 for every later word. Two different chances, neither of them zero, and page one reads 0 for both.",
+      "facts": [
+        "independent-chances-multiply",
+        "whole-halvings",
+        "powers",
+        "two-readings-of-a-call",
+        "fp32-limits",
+        "fp32-bays-and-scratches",
+        "fp32-running-product-hits-zero",
+        "underflow"
+      ]
+    },
+    "theTrick": {
+      "text": "Do not keep the score. Keep how far the needle went. On page two of the order book write, for every word, how many bays that word strides: 7 for a rings word, 6 for a pepperoni word. Halving 7 times and then 7 times more is halving 14 times, so strides made one after another are counted by adding. A hundred rings words make 100 x 7 = 700 bays, and a hundred pepperoni words make 600. That count on page two is the length of the walk, and it is called the loss. The log is where the needle would land: the same count with a minus sign, because it lands below 1. One rings word has the log minus 7, and minus 7 plus minus 7 is minus 14. That is the rule: the log of a product is the sum of the logs. So the rings ticket's log is minus 700 and its loss is 700. The count is an ordinary number, while the score it stands for, 2^-700, about 1.9011 x 10^-211, is far below the smallest number the scale holds. Page two is filled in for every word, including the words the needle never took. The count still ranks: a bigger chance is a shorter stride, so the shorter walk is the likelier ticket. Pepperoni wins. The walks differ by 100 bays, so the rings score is the pepperoni score halved 100 times, and pepperoni is 2^100, about 1.268 x 10^30, times as likely. Page one called that a tie.",
+      "facts": [
+        "negative-log-likelihood-is-the-loss",
+        "log-of-product",
+        "log-of-power",
+        "whole-halvings",
+        "powers",
+        "log-sum-is-minus-700-bits",
+        "log-keeps-order",
+        "log-of-chance-is-negative",
+        "log-differences-convert-back",
+        "two-readings-of-a-call"
+      ]
+    },
+    "whatThisReallyIs": {
+      "steps": [
+        {
+          "text": "Two signs. A capital Greek sigma is shorthand for adding a list: the sum over i from 1 to n of a_i means a_1 + a_2 + ... + a_n. A capital Greek pi is shorthand for multiplying a list: the product over i from 1 to n of a_i means a_1 x a_2 x ... x a_n. This capital pi is a sign for multiplying and has nothing to do with the circle number pi, about 3.14. A ticket's score is a product over its 100 words, which is page one of the order book; page two is a sum over the same 100 words.",
+          "facts": [
+            "summation-notation",
+            "product-notation"
+          ]
+        },
+        {
+          "text": "Powers. A power with a whole number exponent is repeated multiplying, and a negative power divides: 2^-7 = 1 / 128 and 2^-6 = 1 / 64. Multiplying powers of the same base adds the exponents, so (1/128)^100 = (2^-7)^100 = 2^-700 and (1/64)^100 = (2^-6)^100 = 2^-600. In the kitchen a power of 2 with a minus sign is a count of bays: 2^-7 is the left edge of the seventh bay below the mark 1. For a positive base a, the power a^x is defined for every real x, not only for whole numbers, and equals e^(x ln a). That is what lets a walk be measured as about 2.107 decimal places or about 4.8520 natural units.",
+          "facts": [
+            "powers",
+            "whole-halvings",
+            "negative-log-likelihood-is-the-loss"
+          ]
+        },
+        {
+          "text": "Chances multiply. When events are mutually independent, each unaffected by any mix of the others, the chance that all of them happen is the product of their separate chances. A hundred independent chances of 1/128 each give (1/128)^100 = 2^-700 for all of them together. A real speech recogniser does not treat the words as independent: the chance it gives a whole reading of a call is the product of its chances for each word, each given the words before it. Episode 5 takes that up. In the kitchen a ticket's score is page one of the order book, and multiplying by a word's chance is one stride of the needle down the pass.",
+          "facts": [
+            "independent-chances-multiply",
+            "two-readings-of-a-call"
+          ]
+        },
+        {
+          "text": "Whole halvings. 1/64 = 2^-6 and 1/128 = 2^-7: a chance of 1/64 is 1 halved 6 times, and 1/128 is 1 halved 7 times, which is 1/64 halved once more. Both are powers of two, so fp32 and Python's 64 bit floats store them exactly, unlike 0.01, and every product of them is exact until the pass runs out. In the kitchen halving is one bay to the left, so a pepperoni word is a stride of 6 bays and a rings word a stride of 7.",
+          "facts": [
+            "whole-halvings",
+            "fp32-running-product-hits-zero"
+          ]
+        },
+        {
+          "text": "The logarithm, counted in bays. The log in base 2 of a positive number y, written log2(y), is the power x with 2^x = y. So log2(1/128) = -7 and log2(1/64) = -6, exactly, and log2(1) = 0: at the mark 1 the needle has not moved. In the kitchen the log of a score is where the needle would land, counted in bays from the mark 1, with a minus sign because it lands below 1. One bay, one halving, is called a bit.",
+          "facts": [
+            "log-base-change",
+            "whole-halvings",
+            "log-of-chance-is-negative"
+          ]
+        },
+        {
+          "text": "The number e and the natural log. The number e is about 2.718282. The exponential function e^x turns adding into multiplying: e^(a + b) = e^a x e^b. Its outputs are always positive. Python writes it math.exp. The natural logarithm, written ln, is the log in base e, and it undoes the exponential: for a positive y, ln(y) is the power x with e^x = y. So ln(e^x) = x, e^(ln y) = y, and ln(1) = 0. In the book Deep Learning, and in Python's math.log with one argument, a log with no base written is this natural log. In the kitchen it is the Head Chef's tape at the back edge of the pass. On it one bay is ln 2, about 0.6931; a rings word is about 4.852 and a pepperoni word about 4.159.",
+          "facts": [
+            "exponential-function",
+            "logarithm",
+            "log-base-change",
+            "negative-log-likelihood-is-the-loss"
+          ]
+        },
+        {
+          "text": "Positive inputs only. A log is defined only for positive inputs: the log in base b has the domain (0, infinity). No walk, however long, ends at zero: halve as often as you like and something is left. So zero has no log. Deep Learning notes that software usually treats the log of zero as minus infinity; CPython, the standard Python, raises a ValueError for math.log(0.0) instead.",
+          "facts": [
+            "log-needs-positive-input"
+          ]
+        },
+        {
+          "text": "The log of a product is the sum of the logs. For positive a and c, in any base b: log_b(a x c) = log_b(a) + log_b(c). Two strides made one after the other are counted by adding their bays: 1/128 x 1/128 is 1 halved 14 times, and -7 + -7 = -14. So the log of a long product is the sum of the logs of its factors, and a product of a hundred chances becomes a sum of a hundred logs.",
+          "facts": [
+            "log-of-product",
+            "whole-halvings"
+          ]
+        },
+        {
+          "text": "The log of a power. The log of a power brings the power down in front: log_b(a^r) = r x log_b(a). The same stride made r times is r times its bays. So 100 copies of log2(1/128) = -7 add up to log2((1/128)^100) = 100 x log2(1/128) = -700, and in natural logs 100 copies of ln(1/128) add up to 100 x ln(1/128) = -700 x ln 2, about -485.203.",
+          "facts": [
+            "log-of-power",
+            "log-sum-is-minus-700-bits"
+          ]
+        },
+        {
+          "text": "Bases: the tape along the pass. The base of a log is its unit, and in the kitchen it is the ruler laid along the pass. Base 2 is the bays themselves and counts halvings, in bits. Base 10 is the Shift Manager's paper tape and counts decimal places: log10(0.01) = -2, and log10(1/128) is about -2.107. Base e is the Head Chef's tape and gives natural units. Logs in different bases differ only by one fixed factor: log_a(x) = ln(x) / ln(a) for every positive x, and Python's math.log(x, base) is calculated exactly that way. One bay is ln 2, about 0.6931, in natural units and log10 2, about 0.3010, in base 10; the other way, 1 / ln 2, about 1.4427, turns natural units into bits, and 1 / ln 10, about 0.4343, turns them into base 10. Laying a tape moves nothing on the pass, so changing base never changes which of two totals is bigger.",
+          "facts": [
+            "log-base-change"
+          ]
+        },
+        {
+          "text": "The log keeps order, and the loss turns it round. Of two positive numbers, the bigger one has the bigger log, because the exponential it undoes is strictly increasing and one to one, so each positive number has exactly one log. Since the log of 1 is 0, any chance between 0 and 1 has a negative log, and a smaller chance has a log further below zero. Of two log totals, the one closer to zero is the likelier: -600 beats -700. The length of the walk is the same number with no sign. It is positive, and the shorter walk is the likelier reading. So the greater log and the shorter walk are the same choice.",
+          "facts": [
+            "log-keeps-order",
+            "log-of-chance-is-negative",
+            "negative-log-likelihood-is-the-loss"
+          ]
+        },
+        {
+          "text": "Underflow, and the bottom of the fine scale. Underflow is the rounding error in which a number very close to zero is rounded to exactly zero, and a long product of probabilities is prone to it. In fp32 the smallest normal value is 2^-126, about 1.1755 x 10^-38. From 1 down to it is 126 halvings: the 126 bays. Below it come the subnormal values, whole multiples of the step 2^-149, about 1.4013 x 10^-45, which is the smallest positive value. 2^-126 is exactly 2^23 = 8,388,608 such steps above 0, so there are 8,388,607 positive subnormal values, spread evenly. In the kitchen they are the scratches of the crumb tray. A result below one step is rounded to the nearer of 0 and 2^-149, and exactly half a step is a tie that goes to the even neighbour, 0. Without subnormal values, a rule called flushing to zero, the two scores would be 0 already at words 19 and 22, not at words 22 and 25: the tray buys three words.",
+          "facts": [
+            "underflow",
+            "fp32-limits",
+            "fp32-bays-and-scratches",
+            "fp32-running-product-hits-zero"
+          ]
+        },
+        {
+          "text": "Going back. Raising the base to a log turns it back into a plain chance, where the format can hold the result. One word goes back: 2^-7 = 1/128 exactly. The whole total does not. e^-485.203, which is 2^-700, gives about 1.9011 x 10^-211 in 64 bit and 0 again in fp32: there e^x underflows to 0 for x below about -103.97 and overflows above about 88.72. So 32 bit work stays in logs. An average does go back: -700 bits / 100 = -7, and 2^-7 = 1/128. So does a difference, as a ratio: a difference of two log totals is the log of the ratio of the two chances.",
+          "facts": [
+            "exp-back",
+            "log-differences-convert-back"
+          ]
+        },
+        {
+          "text": "A chance that is not a whole halving. Real chances are not whole numbers of halvings. One chance in a hundred is exactly 2 decimal places, log10(0.01) = -2, and no whole number of bays. fp32 cannot store 0.01 itself: it keeps the nearest value it has, which Python prints as 0.009999999776482582, just below 0.01, and a running product of such values reaches exactly 0 at factor 23. The trick does not change: ln(0.01) is about -4.605170, and a hundred of them add up to about -460.517, an ordinary number.",
+          "facts": [
+            "fp32-point-zero-one",
+            "fp32-running-product-hits-zero",
+            "log-sum-is-minus-460",
+            "log-base-change"
+          ]
+        },
+        {
+          "text": "Why AI cares. The chance of many things together is a product of many chances. Deep Learning warns that such a product is prone to numerical underflow, and that taking its log turns the product into a sum without changing which choice makes it largest. Speech recognisers work this way. Speech and Language Processing says language model probabilities are always stored and computed as log probabilities, because multiplying enough of them would underflow. A recogniser ranks its candidate transcripts by a score made of log probabilities, and the highest score wins. Large pizza chains have put voice AI on their phone orders, so the Order Taker's job is a real one. Language models do the same with their replies: OpenAI's chat completions API, asked for logprobs, returns a log probability for each output token, and with top_logprobs up to 20 likely tokens at each position, each with its log probability. In the kitchen both sides of the pass add page two: the Order Taker for a call, the Head Chef for a reply.",
+          "facts": [
+            "models-report-log-probabilities",
+            "speech-recognisers-add-log-scores",
+            "pizza-chains-take-phone-orders-by-voice-ai",
+            "log-keeps-order",
+            "underflow"
+          ]
+        },
+        {
+          "text": "The loss is the length of the walk. Most modern neural networks are trained by maximum likelihood, so the cost they minimize, the loss, is the negative log likelihood, also called the cross entropy between the training data and the model. For a hundred chances of 1/128 it is 700 bits, 7 bits per word, which is about 485.203 in natural units, 4.852 per word. For a hundred chances of 1/64 it is 600 bits, 6 per word. A shorter walk means the model gave what was really said a bigger chance. Episode 7 returns to cross entropy.",
+          "facts": [
+            "negative-log-likelihood-is-the-loss"
+          ]
+        },
+        {
+          "text": "For programmers. A plain Python float is 64 bit, IEEE binary64, on almost all platforms: 53 significant bits and a smallest normal value of 2^-1022, about 2.2251 x 10^-308. The same running products of 100 words in plain Python give exactly 2^-700, about 1.9011 x 10^-211, and exactly 2^-600, about 2.4099 x 10^-181: both normal numbers. So code must force 32 bit to show the failure. The struct module's format '<f' packs a number into IEEE binary32 whatever the platform's own format, and unpacking gives back the number fp32 stores, so rounding the product through it after every multiplication copies what a 32 bit multiplication does. 64 bit fails too, only later: its running product first becomes 0 at word 154 at 1/128 a word and at word 180 at 1/64. It holds no positive number below 2^-1074, about 4.94 x 10^-324. And math.log(0.0) raises ValueError, so a product that has already underflowed cannot be rescued by taking its log afterwards: take the log of each word first, then add.",
+          "facts": [
+            "fp64-running-product",
+            "float64-smallest-positive",
+            "fp32-running-product-hits-zero",
+            "log-needs-positive-input"
+          ]
+        },
+        {
+          "text": "In plain maths: for positive numbers p_1, ..., p_n, the log of their product is the sum of their logs, in any base, and logs in two bases differ by one fixed factor. The natural log is the inverse of e^x, so e to the power of the sum is the product again. The log is strictly increasing, so comparing two sums of logs gives the same answer as comparing the two products, and the sums stay within the range of a float where the products do not.",
+          "facts": [
+            "log-of-product",
+            "log-base-change",
+            "logarithm",
+            "log-keeps-order",
+            "underflow"
+          ]
+        }
+      ],
+      "workedExample": {
+        "problem": "Score both drafts of the call, 100 words each, at 1/128 a word on the rings ticket and 1/64 a word on the pepperoni ticket. First multiply on the fine scale, fp32, rounding after every word: where does each score go, and what are the true scores? Then add on page two: what are the two log totals in bits, in decimal places and in natural units, how far apart are they, and can a total be turned back into a chance?",
+        "steps": [
+          {
+            "text": "The rings score. Each word is a stride of 7 bays. Word 18 gives exactly 2^-126, the edge of the last bay, since 18 x 7 = 126. Word 19 is on the crumb tray, 65,536 steps from 0. Word 20 is 512 steps and word 21 is 4. Word 22 would be 1/32 of a step, which is under half, so it is rounded to exactly 0, where it stays. The true score, 2^-700, is far below the smallest step.",
+            "facts": [
+              "fp32-running-product-hits-zero",
+              "underflow",
+              "powers"
+            ]
+          },
+          {
+            "text": "The pepperoni score. Word 21 gives exactly 2^-126, since 21 x 6 = 126. Word 22 is 131,072 steps from 0, word 23 is 2,048 and word 24 is 32. Word 25 would be exactly half a step, a tie, and the tie goes to the even neighbour, 0. The true score is 2^-600.",
+            "facts": [
+              "fp32-running-product-hits-zero",
+              "fp32-limits",
+              "powers"
+            ]
+          },
+          {
+            "text": "Count the bays instead. The walks are 700 and 600 bays long: the losses. The logs are minus those counts: log2(1/128) = -7 and log2(1/64) = -6, so the hundred logs add to -700 and -600 bits, exactly, even when kept in fp32.",
+            "facts": [
+              "log-sum-is-minus-700-bits",
+              "log-of-power",
+              "two-readings-of-a-call"
+            ]
+          },
+          {
+            "text": "Other tapes. The same totals are about -210.72 and -180.62 in base 10, and about -485.20 and -415.89 in natural units. Pepperoni is closer to zero on every tape.",
+            "facts": [
+              "log-base-change",
+              "log-of-chance-is-negative",
+              "two-readings-of-a-call"
+            ]
+          },
+          {
+            "text": "The gap. The totals differ by 100 bits, which is about 30.10 in base 10 and about 69.31 in natural units. A difference of logs is the log of a ratio, so pepperoni is 2^100, about 1.268 x 10^30, times as likely.",
+            "facts": [
+              "log-differences-convert-back"
+            ]
+          },
+          {
+            "text": "Going back. e^-485.203 is about 1.9011 x 10^-211 in 64 bit but 0 in fp32, which underflows below about -103.97, so the work stays in logs. The average does go back: -700 / 100 = -7, and 2^-7 = 1/128.",
+            "facts": [
+              "exp-back",
+              "log-differences-convert-back"
+            ]
+          }
+        ],
+        "answer": "In fp32 the rings score is exactly 0 from word 22 on and the pepperoni score from word 25 on, though the true scores are 2^-700 and 2^-600. The log totals are -700 and -600 bits, about -210.72 and -180.62 in base 10, and about -485.20 and -415.89 in natural units. They are 100 bits apart, so pepperoni is 2^100, about 1.268 x 10^30, times as likely. e to the rings total is 0 again in fp32, so the totals are kept as logs; the average log, -7 bits, gives back 1/128."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": {
+        "tex": "\\log_b\\Bigl(\\prod_{i=1}^{n} p_i\\Bigr) = \\sum_{i=1}^{n} \\log_b p_i \\quad \\text{for } p_i > 0, \\qquad \\log_2 x = \\frac{\\ln x}{\\ln 2} \\quad \\text{for } x > 0"
+      },
+      "code": {
+        "language": "python",
+        "source": "import math\nimport struct\n\ndef fp32(x):\n    # the fine scale: pack into 32 bits and read back\n    return struct.unpack(\"<f\", struct.pack(\"<f\", x))[0]\n\nrings = fp32(1 / 128)\nprint(rings == 1 / 128)        # True: a power of two is stored exactly\n\n# page one: the score, rounded to 32 bit at every word\np = 1.0\nzero_at = 0\nfor word in range(1, 101):\n    p = fp32(p * rings)\n    if p == 0.0 and zero_at == 0:\n        zero_at = word\nprint(p, zero_at)              # 0.0 22\n\n# the same score in Python's own 64 bit floats\nq = 1.0\nfor _ in range(100):\n    q = q * rings\nprint(q == 2.0 ** -700)        # True\nprint(f\"{q:.4e}\")              # 1.9011e-211\n\n# the logs, added on the fine scale: minus the count on page two\nbits = 0.0\nnats = 0.0\nfor _ in range(100):\n    bits = fp32(bits + math.log2(rings))\n    nats = fp32(nats + math.log(rings))\nprint(bits)                    # -700.0\nprint(f\"{nats:.2f}\")           # -485.20\n\n# going back\nprint(2.0 ** -7)               # 0.0078125\nprint(fp32(math.exp(nats)))    # 0.0\ntry:\n    math.log(p)                # p is 0.0\nexcept ValueError:\n    print(\"zero has no log\")   # zero has no log\n"
+      },
+      "facts": [
+        "log-of-product",
+        "log-base-change",
+        "whole-halvings",
+        "fp32-running-product-hits-zero",
+        "fp64-running-product",
+        "log-sum-is-minus-700-bits",
+        "exp-back",
+        "log-needs-positive-input"
+      ]
+    },
+    "theCatch": {
+      "text": "Out of the kitchen: on the pass the needle rests only on cut lines and scratches, and the pass ends. A log is a plain number: every chance above zero has exactly one log, and the smaller the chance, the further below zero it lies. A log need not be whole either. The bays and the tapes are the picture; the log is one number for each positive number, once its base is named. The base must be named. In the story the Head Chef calls minus 485.20 through the pass and the Shift Manager writes it down as bays. It was natural units, and in bays the total is minus 700: read a natural log as bits and you are wrong by about 1.4427. A log needs a positive input. Zero has no log, and math.log(0.0) raises a ValueError, so a score that has already underflowed to 0 cannot be rescued by taking its log afterwards. The logs of the words must be taken first and added. Going back is limited by the format. e to the whole rings total is 0 again in fp32, so the totals stay as logs. A bigger scale only moves the crumb tray: 64 bit holds this call's scores, but keep the caller talking and they reach 0 as well. And the scoring here is simplified twice. No real ordering AI gives every word the same chance, and chances multiply like this only when the events are independent. A real recogniser scores each word given the words before it, which is episode 5.",
+      "facts": [
+        "logarithm",
+        "log-keeps-order",
+        "log-base-change",
+        "log-sum-is-minus-700-bits",
+        "log-needs-positive-input",
+        "exp-back",
+        "fp64-running-product",
+        "independent-chances-multiply",
+        "two-readings-of-a-call"
+      ]
+    },
+    "next": {
+      "text": "Next: episode 5, The chance of a sequence, where the chance of a whole ticket is the chance of its first word, times the chance of the next word given the first, and so on down the ticket. The course that goes deeper into this episode is MATH 205."
+    }
+  },
+  "needs": [
+    {
+      "course": "math-101",
+      "episode": "rounding"
+    }
+  ],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "number",
+      "prompt": "Every word on the rings ticket has a chance of 1/128, so the needle strides 7 bays down the pass at each word, and the Order Taker writes 7 on page two of the order book. What does page two add up to after 100 words?",
+      "answer": 700,
+      "tolerance": 0,
+      "fact": "log-sum-is-minus-700-bits"
+    },
+    {
+      "id": "check-2",
+      "kind": "multiple-choice",
+      "prompt": "The needle of the fine scale read zero for both draft tickets. Why could page two of the order book still tell them apart?",
+      "choices": [
+        "Page two is kept on a finer scale than page one",
+        "Page two rounds each score up to the nearest scratch of the crumb tray",
+        "Strides made one after another are counted by adding, so the count stays an ordinary number, and the shorter walk is the bigger chance",
+        "Page two multiplies the bay counts, which grows fast enough to stay on the pass"
+      ],
+      "answer": 2,
+      "fact": "log-of-product"
+    },
+    {
+      "id": "check-3",
+      "kind": "number",
+      "prompt": "Page two reads 700 bays for the rings ticket and 600 for the pepperoni ticket. The rings score is the pepperoni score halved how many times?",
+      "answer": 100,
+      "tolerance": 0,
+      "fact": "log-differences-convert-back"
+    }
+  ]
+}

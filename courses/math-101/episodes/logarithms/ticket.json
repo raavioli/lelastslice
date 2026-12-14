@@ -1,0 +1,248 @@
+{
+  "facts": [
+    {
+      "id": "summation-notation",
+      "statement": "A capital Greek sigma is shorthand for adding a list: the sum over i from 1 to n of a_i means a_1 + a_2 + ... + a_n.",
+      "sources": [
+        "iso-80000-2"
+      ]
+    },
+    {
+      "id": "product-notation",
+      "statement": "A capital Greek pi is shorthand for multiplying a list: the product over i from 1 to n of a_i means a_1 x a_2 x ... x a_n. This capital pi is a sign for multiplying, unrelated to the circle number pi, about 3.14.",
+      "sources": [
+        "iso-80000-2"
+      ]
+    },
+    {
+      "id": "independent-chances-multiply",
+      "statement": "When events are mutually independent (each unaffected by any mix of the others), the chance that all of them happen is the product of their separate chances. Deep Learning defines independence in section 3.7 and writes such a product for many independent examples in equation 5.57. So a hundred independent chances of 1/128 each give (1/128)^100 = 2^-700 for all of them together.",
+      "sources": [
+        "dl-ch3",
+        "dl-ch5"
+      ]
+    },
+    {
+      "id": "powers",
+      "statement": "A power with a whole number exponent is repeated multiplying, and a negative power divides: 2^-7 = 1 / 128 and 10^-2 = 1 / 100 = 0.01. Multiplying powers of the same base adds the exponents, so (1/128)^100 = (2^-7)^100 = 2^-700 and (1/64)^100 = (2^-6)^100 = 2^-600; in the same way 0.01^100 = (10^-2)^100 = 10^-200, exactly 1 / 10^200: a 1 in the 200th place after the decimal point. For a positive base a, a^x is defined for every real x and equals e^(x ln a).",
+      "sources": [
+        "openstax-calculus-1",
+        "bh-appendix-a"
+      ]
+    },
+    {
+      "id": "exponential-function",
+      "statement": "The number e is about 2.718282. The exponential function e^x turns adding into multiplying, e^(a + b) = e^a x e^b, and its outputs are always positive. Python writes it math.exp.",
+      "sources": [
+        "openstax-calculus-1",
+        "bh-appendix-a",
+        "python-math"
+      ]
+    },
+    {
+      "id": "logarithm",
+      "statement": "The natural logarithm ln, the log in base e, undoes the exponential: for a positive y, ln(y) is the power x with e^x = y. So ln(e^x) = x, e^(ln y) = y, and ln(1) = 0. In Deep Learning, and in Python's math.log with one argument, a log with no base written is this natural log. In floats the undoing is exact only up to rounding: math.exp(math.log(0.01)) gives 0.010000000000000005, 3 steps of the last bit above 0.01.",
+      "sources": [
+        "openstax-calculus-1",
+        "dl-notation",
+        "python-math"
+      ]
+    },
+    {
+      "id": "log-needs-positive-input",
+      "statement": "A log is defined only for positive inputs: log base b has domain (0, infinity). Deep Learning notes that software usually treats the log of zero as minus infinity; CPython, the standard Python, raises a ValueError for math.log(0.0) instead.",
+      "sources": [
+        "openstax-calculus-1",
+        "dl-ch4",
+        "python-math"
+      ]
+    },
+    {
+      "id": "log-of-product",
+      "statement": "The log of a product is the sum of the logs: log_b(a x c) = log_b(a) + log_b(c) for positive a and c, in any base b. So the log of a long product is the sum of the logs of its factors, and a product of a hundred chances becomes a sum of a hundred logs.",
+      "sources": [
+        "openstax-calculus-1",
+        "dl-ch5"
+      ]
+    },
+    {
+      "id": "log-of-power",
+      "statement": "The log of a power brings the power down in front: log_b(a^r) = r x log_b(a). So 100 copies of log2(1/128) = -7 add up to log2((1/128)^100) = 100 x log2(1/128) = -700, and in natural logs 100 copies of ln(1/128) add up to 100 x ln(1/128) = -700 x ln 2.",
+      "sources": [
+        "openstax-calculus-1"
+      ]
+    },
+    {
+      "id": "log-base-change",
+      "statement": "Logs in different bases differ only by one fixed factor: log_a(x) = ln(x) / ln(a) for every positive x, and Python's math.log(x, base) is calculated exactly that way. Base 2 counts halvings, in bits: log2(1/128) = -7 and log2(1/64) = -6, so a hundred such chances make -700 and -600 bits. Base 10 counts decimal places: log10(0.01) = -2, and log10(1/128) is about -2.107, so a hundred chances of 1/128 make about -210.72. Changing base never changes which total is bigger; it rescales every log by the same factor. One halving, one bit, is ln 2, about 0.6931, in natural units and log10 2, about 0.3010, in base 10; the other way, 1 / ln 2, about 1.4427, turns natural units into bits, and 1 / ln 10, about 0.4343, turns them into base 10.",
+      "sources": [
+        "openstax-calculus-1",
+        "python-math"
+      ]
+    },
+    {
+      "id": "log-keeps-order",
+      "statement": "The log keeps order: of two positive numbers, the bigger one has the bigger log, because the exponential it undoes is strictly increasing and one to one, so each positive number has exactly one log. Deep Learning relies on this when it notes that taking the log of a likelihood does not change where it is largest.",
+      "sources": [
+        "bh-appendix-a",
+        "openstax-calculus-1",
+        "dl-ch5"
+      ]
+    },
+    {
+      "id": "log-of-chance-is-negative",
+      "statement": "Since ln(1) = 0 and the log keeps order, any chance between 0 and 1 has a negative log, and a smaller chance has a log further below zero. Of two log totals, the one closer to zero is the likelier: a hundred chances of 1/64 total 100 x ln(1/64) = -600 x ln 2, about -415.89, which beats about -485.20 for a hundred chances of 1/128; in bits, -600 beats -700.",
+      "sources": [
+        "openstax-calculus-1",
+        "bh-appendix-a"
+      ]
+    },
+    {
+      "id": "underflow",
+      "statement": "In Deep Learning's sense, underflow is the rounding error in which a number very close to zero is rounded to exactly zero. Deep Learning names a long product of probabilities as prone to it.",
+      "sources": [
+        "dl-ch4",
+        "dl-ch5"
+      ]
+    },
+    {
+      "id": "fp32-limits",
+      "statement": "In 32 bit floating point (IEEE binary32, fp32: p = 24, smallest exponent emin = -126), the smallest normal value is 2^-126, about 1.1755 x 10^-38. Below it come the subnormal values, 0.b1b2...b23 x 2^-126, which fill the gap to zero in equal steps of 2^-149; the smallest positive value is that one step, 2^-149, about 1.4013 x 10^-45. A result below that is rounded to the nearest of 0 and 2^-149: exactly half of 2^-149 is a tie and goes to the even neighbour, 0, so 10^-46 becomes 0 and 10^-200 becomes 0. The largest fp32 value is about 3.4028 x 10^38.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "whole-halvings",
+      "statement": "1/64 = 2^-6 and 1/128 = 2^-7: a chance of 1/64 is 1 halved 6 times, and 1/128 is 1 halved 7 times, which is 1/64 halved once more. So log2(1/64) = -6 and log2(1/128) = -7 exactly. Both are powers of two, so fp32 and binary64 store them exactly, unlike 0.01.",
+      "sources": [
+        "openstax-calculus-1",
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "fp32-bays-and-scratches",
+      "statement": "From 1 down to fp32's smallest normal value, 2^-126, is 126 halvings, one for each normal exponent below 1, 2^-1 to 2^-126. Below 2^-126 the subnormal values are whole multiples of the step 2^-149, and 2^-126 is exactly 2^23 = 8,388,608 such steps above 0, so there are 2^23 - 1 = 8,388,607 positive subnormal values, spread evenly from 2^-149 to just below 2^-126.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "fp32-point-zero-one",
+      "statement": "0.01 is not a sum of powers of two, so fp32 stores the nearest value it has, 10,737,418 / 2^30, which Python prints as 0.009999999776482582, just below 0.01.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "fp32-running-product-hits-zero",
+      "statement": "Multiplying 1/128 into a running product in fp32, with every product rounded to fp32 as IEEE arithmetic does, each word makes the product exactly 2^-7 times the last, so nothing rounds until the end: word 18 gives exactly 2^-126, the smallest normal value; word 19 is the first subnormal; word 21 is 4 steps of 2^-149; word 22 would be 1/32 of a step, which rounds to exactly 0, and it stays 0 for every word after, so 100 words give 0. With 1/64 per word, word 21 gives exactly 2^-126, word 22 is the first subnormal, word 24 is 32 steps, and word 25 would be exactly half a step, a tie, which goes to the even neighbour, 0. Without subnormals, flushing to zero, the products would be 0 already at words 19 and 22. Python's struct with format '<f' and an exact round to nearest on fractions agree at all 100 steps. With 0.01 per factor, which fp32 stores just below 0.01, the product reaches exactly 0 at factor 23.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct",
+        "dl-ch4"
+      ]
+    },
+    {
+      "id": "fp64-running-product",
+      "statement": "A plain Python float is IEEE binary64 on almost all platforms: 53 significant bits, smallest normal value 2^-1022, about 2.2251 x 10^-308. The same running products of 100 words in plain Python give exactly 2^-700, about 1.9011 x 10^-211, at 1/128 a word, and exactly 2^-600, about 2.4099 x 10^-181, at 1/64: both normal numbers, so the failure shows only if the code forces 32 bit, for example through struct '<f'. Binary64 fails too, only later: its running product first becomes 0 at word 154 at 1/128 a word and at word 180 at 1/64 (and at factor 162 at 0.01).",
+      "sources": [
+        "python-float-tutorial",
+        "python-sys",
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "float64-smallest-positive",
+      "statement": "Binary64 holds no positive number below 2^-1074, about 4.94 x 10^-324; full precision ends at the smallest normal value, 2^-1022. A value a little below 2^-1074, such as 3e-324, rounds up to it; only values at or below 2^-1075, about 2.470 x 10^-324, round to 0.0.",
+      "sources": [
+        "goldberg-1991",
+        "python-sys"
+      ]
+    },
+    {
+      "id": "log-sum-is-minus-460",
+      "statement": "ln(0.01) is about -4.605170, so 100 copies of it add up to 100 x ln(0.01) = -200 x ln(10), about -460.517: an ordinary number. Summed one at a time in Python floats the total is -460.5170185988085, within 10^-12 of the exact value; even kept in fp32 the running sum is about -460.52, nowhere near any limit.",
+      "sources": [
+        "openstax-calculus-1",
+        "goldberg-1991",
+        "python-math"
+      ]
+    },
+    {
+      "id": "log-sum-is-minus-700-bits",
+      "statement": "log2(1/128) = -7, so 100 copies of it add up to exactly -700 bits; in natural units 100 x ln(1/128) = -700 x ln 2, about -485.203, and in base 10 about -210.721: ordinary numbers. Kept in fp32 the bit sum is still exactly -700, and the natural log sum is about -485.20, less than 0.001 from the exact value, nowhere near any limit.",
+      "sources": [
+        "openstax-calculus-1",
+        "goldberg-1991",
+        "python-math"
+      ]
+    },
+    {
+      "id": "exp-back",
+      "statement": "Turning a log total back into a plain chance with e^x works in binary64: e^-485.203, which is 2^-700, gives about 1.9011 x 10^-211; but in fp32 it is 0 again, so 32 bit work stays in logs. In fp32, e^x underflows to 0 for x below about -103.97, the log of 2^-150, and overflows above about 88.72, the log of the largest fp32 value. In binary64 the limits are about -744.44 and 709.78: math.exp(710.0) raises OverflowError and math.exp(-746.0) gives 0.0.",
+      "sources": [
+        "openstax-calculus-1",
+        "goldberg-1991",
+        "python-math",
+        "python-sys"
+      ]
+    },
+    {
+      "id": "log-differences-convert-back",
+      "statement": "Dividing a log total by the number of factors gives the average log per factor, and raising the base to that average gives the typical single chance: -700 bits / 100 = -7, and 2^-7 = 1/128; in natural units e^(-485.203 / 100) is about 0.0078125, which is 1/128. A difference of two log totals is the log of the ratio of the two chances, so raising the base to it says how many times likelier one is: -600 and -700 bits differ by exactly 100, so the ratio is 2^100, about 1.268 x 10^30. On the other rulers the same gap is about 69.31 natural units (-415.89 and -485.20), which is 100 x ln 2, and about 30.10 in base 10 (-180.62 and -210.72), which is 100 x log10 2, and e or 10 to it gives the same 2^100.",
+      "sources": [
+        "openstax-calculus-1",
+        "python-math"
+      ]
+    },
+    {
+      "id": "models-report-log-probabilities",
+      "statement": "Why models report log probabilities: the chance of many things together is a product of many chances, Deep Learning warns that such a product is prone to numerical underflow, and taking its log turns the product into a sum without changing which choice makes it largest. So model interfaces give logs, not raw chances: OpenAI's chat completions API, asked for logprobs, returns a log probability for each output token, and with top_logprobs up to 20 likely tokens at each position, each with its log probability.",
+      "sources": [
+        "dl-ch5",
+        "dl-ch4",
+        "openai-chat-logprobs"
+      ]
+    },
+    {
+      "id": "negative-log-likelihood-is-the-loss",
+      "statement": "Most modern neural networks are trained by maximum likelihood, so the cost they minimize, the loss, is the negative log likelihood, also called the cross entropy between the training data and the model (Deep Learning, equation 6.12). For a hundred chances of 1/128 it is 700 bits, 7 bits per factor, which is about 485.203 in natural units, 4.852 per factor; for a hundred chances of 1/64 it is 600 bits, 6 per factor, about 415.888 in natural units, 4.159 per factor. In decimal places the per factor losses are about 2.107 and 1.806.",
+      "sources": [
+        "dl-ch6",
+        "dl-ch5",
+        "openstax-calculus-1"
+      ]
+    },
+    {
+      "id": "speech-recognisers-add-log-scores",
+      "statement": "Language models and speech recognisers score a candidate by adding log probabilities, not by multiplying probabilities. Speech and Language Processing (section 3.1.3) says language model probabilities are always stored and computed as log probabilities, because multiplying enough of them would underflow, and adding logs does the same job as multiplying: p1 x p2 x p3 x p4 = exp(log p1 + log p2 + log p3 + log p4), equation 3.13, with log meaning the natural log. Its speech recognition chapter writes the chance of a transcript as a product of chances for each output piece, each given the pieces before it (equation 16.6), keeps a beam, a short list of the best candidate transcripts, and ranks them by a score made of log probabilities: the recogniser's log P(Y | X) plus a weighted language model log P(Y) (equation 16.8, section 16.3.2; equation 16.19, section 16.5.1). The highest score wins.",
+      "sources": [
+        "jm-slp3-ch3",
+        "jm-slp3-ch16"
+      ]
+    },
+    {
+      "id": "pizza-chains-take-phone-orders-by-voice-ai",
+      "statement": "Large pizza chains have put voice AI on their phone orders. In March 2025 NVIDIA wrote that Yum Brands, the parent of Pizza Hut, KFC and Taco Bell, with more than 61,000 restaurants, had built voice ordering agents with NVIDIA Riva and NIM, was introducing AI agents at select Pizza Hut and Taco Bell locations, and was deploying its voice AI agents in call centres to handle phone orders. In April 2018 Marketing Dive reported that Domino's was testing its voice assistant Dom on the phones of 20 US stores, taking orders and checking order status.",
+      "sources": [
+        "nvidia-yum-2025",
+        "marketingdive-dom-2018"
+      ]
+    },
+    {
+      "id": "two-readings-of-a-call",
+      "statement": "The chance a recogniser gives a whole reading of a call is the product of its chances for each word, each given the words before (Speech and Language Processing, equation 16.6). Simplified to whole halvings, a hundred words at 1/64 each on the pepperoni reading and at 1/128 each on the rings reading: the chances are 2^-600 and 2^-700, and the log totals are -600 and -700 in bits, about -415.89 and -485.20 in natural logs, and about -180.62 and -210.72 in base 10. Pepperoni is closer to zero by 100 halvings, so it is 2^100, about 1.268 x 10^30, times as likely. In fp32 both products are 0, rings from word 22 and pepperoni from word 25, so they cannot be told apart; the log totals kept in fp32 are exactly -600 and -700 in bits and about -415.89 and -485.20 in natural logs, still 100 bits, about 69.31 natural units, apart. In binary64 the products are exactly 2^-600, about 2.4099 x 10^-181, and 2^-700, about 1.9011 x 10^-211.",
+      "sources": [
+        "jm-slp3-ch16",
+        "openstax-calculus-1",
+        "goldberg-1991",
+        "python-struct"
+      ]
+    }
+  ]
+}

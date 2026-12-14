@@ -620,6 +620,303 @@
       "answer": 0,
       "episode": "rounding",
       "fact": "toy-format"
+    },
+    {
+      "id": "logarithms-log2-of-a-rings-word",
+      "kind": "number",
+      "prompt": "A rings word has a chance of 1/128, which is 1 halved 7 times. What is the log in base 2 of 1/128?",
+      "answer": -7,
+      "tolerance": 0,
+      "episode": "logarithms",
+      "fact": "whole-halvings"
+    },
+    {
+      "id": "logarithms-power-of-two",
+      "kind": "number",
+      "prompt": "A hundred chances of 1/128 are multiplied together. The product is 2 to the power n. What is n?",
+      "answer": -700,
+      "tolerance": 0,
+      "episode": "logarithms",
+      "fact": "powers"
+    },
+    {
+      "id": "logarithms-bays-below-one",
+      "kind": "number",
+      "prompt": "On the fine scale, fp32, halving a number moves the needle one bay down the pass. How many bays are there from 1 down to the smallest normal value, 2^-126?",
+      "answer": 126,
+      "tolerance": 0,
+      "episode": "logarithms",
+      "fact": "fp32-bays-and-scratches"
+    },
+    {
+      "id": "logarithms-fp32-product",
+      "kind": "multiple-choice",
+      "prompt": "A hundred copies of 1/128 are multiplied one at a time in fp32, with the result rounded after every multiplication. What is the result?",
+      "choices": [
+        "About 1.9011 x 10^-211",
+        "About 1.4013 x 10^-45, the smallest positive fp32 value",
+        "Exactly 0",
+        "An error that stops the computation"
+      ],
+      "answer": 2,
+      "episode": "logarithms",
+      "fact": "fp32-running-product-hits-zero"
+    },
+    {
+      "id": "logarithms-first-zero",
+      "kind": "number",
+      "prompt": "1/128 is multiplied into a running product in fp32, starting from 1, with the product rounded after every multiplication. At which word does the product first become exactly 0?",
+      "answer": 22,
+      "tolerance": 0,
+      "episode": "logarithms",
+      "fact": "fp32-running-product-hits-zero"
+    },
+    {
+      "id": "logarithms-pepperoni-tie",
+      "kind": "multiple-choice",
+      "prompt": "After word 24 the pepperoni score in fp32 is 32 steps of 2^-149 above zero. Word 25 multiplies it by 1/64, which would leave exactly half a step. What does fp32 store?",
+      "choices": [
+        "One step, 2^-149, because a half always rounds up",
+        "Exactly 0, because a tie goes to the even neighbour",
+        "Half a step, 2^-150, kept exactly",
+        "32 steps, because the multiplication is refused"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "fp32-running-product-hits-zero"
+    },
+    {
+      "id": "logarithms-smallest-positive",
+      "kind": "multiple-choice",
+      "prompt": "What is the smallest positive value that fp32 can hold?",
+      "choices": [
+        "2^-126, about 1.1755 x 10^-38",
+        "2^-149, about 1.4013 x 10^-45",
+        "2^-700, about 1.9011 x 10^-211",
+        "There is none: fp32 can hold any positive number, however small"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "fp32-limits"
+    },
+    {
+      "id": "logarithms-product-rule",
+      "kind": "multiple-choice",
+      "prompt": "For positive numbers a and c, what is ln(a x c)?",
+      "choices": [
+        "ln(a) x ln(c)",
+        "ln(a) + ln(c)",
+        "ln(a + c)",
+        "a x ln(c)"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "log-of-product"
+    },
+    {
+      "id": "logarithms-power-rule",
+      "kind": "multiple-choice",
+      "prompt": "Which of these equals log2((1/128)^100)?",
+      "choices": [
+        "log2(1/128) + 100",
+        "log2(1/128) to the power 100",
+        "100 x log2(1/128)",
+        "log2(1/128) / 100"
+      ],
+      "answer": 2,
+      "episode": "logarithms",
+      "fact": "log-of-power"
+    },
+    {
+      "id": "logarithms-sum-of-logs",
+      "kind": "number",
+      "prompt": "ln(1/128) is about -4.8520. What do the natural logs of a hundred chances of 1/128 add up to, to one decimal place?",
+      "answer": -485.2,
+      "tolerance": 0.05,
+      "episode": "logarithms",
+      "fact": "log-sum-is-minus-700-bits"
+    },
+    {
+      "id": "logarithms-ln-of-one",
+      "kind": "number",
+      "prompt": "What is ln(1)?",
+      "answer": 0,
+      "tolerance": 0,
+      "episode": "logarithms",
+      "fact": "logarithm"
+    },
+    {
+      "id": "logarithms-closer-to-zero",
+      "kind": "multiple-choice",
+      "prompt": "The pepperoni ticket's log total is -600 bits and the rings ticket's is -700 bits. Which reading of the call is the likelier?",
+      "choices": [
+        "The pepperoni ticket, because the total closer to zero is the bigger chance",
+        "The rings ticket, because its total is larger in size",
+        "Neither: both products are below the smallest float, so they are equal",
+        "It cannot be told without turning both totals back into chances"
+      ],
+      "answer": 0,
+      "episode": "logarithms",
+      "fact": "log-of-chance-is-negative"
+    },
+    {
+      "id": "logarithms-log-of-zero",
+      "kind": "multiple-choice",
+      "prompt": "What does Python's math.log(0.0) do?",
+      "choices": [
+        "Returns 0.0",
+        "Returns the most negative float",
+        "Raises a ValueError",
+        "Returns 1.0"
+      ],
+      "answer": 2,
+      "episode": "logarithms",
+      "fact": "log-needs-positive-input"
+    },
+    {
+      "id": "logarithms-order-bases",
+      "kind": "order",
+      "prompt": "The rings ticket's score, a hundred chances of 1/128 multiplied together, has a log in each base. Put the three logs in order, the one furthest below zero first.",
+      "answer": [
+        "the log in base 2, in bits",
+        "the natural log, in base e",
+        "the log in base 10"
+      ],
+      "episode": "logarithms",
+      "fact": "log-base-change"
+    },
+    {
+      "id": "logarithms-base-factor",
+      "kind": "multiple-choice",
+      "prompt": "A natural log is changed into a log in base 2. What happens to its value?",
+      "choices": [
+        "It is multiplied by 1 / ln 2, about 1.4427, whatever the number",
+        "It is multiplied by 2",
+        "It has ln 2 added to it",
+        "It changes by a factor that depends on the number"
+      ],
+      "answer": 0,
+      "episode": "logarithms",
+      "fact": "log-base-change"
+    },
+    {
+      "id": "logarithms-spot-product-of-logs",
+      "kind": "spot-the-mistake",
+      "prompt": "The Order Taker works out the log of the rings ticket's score, a hundred chances of 1/128 multiplied together. Which line goes wrong?",
+      "lines": [
+        "The score of the whole ticket is the product (1/128)^100.",
+        "The log of a product is the product of the logs.",
+        "The log of a power brings the power down in front, so the total is 100 x log2(1/128).",
+        "log2(1/128) is -7, so the total is -700 bits."
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "log-of-product"
+    },
+    {
+      "id": "logarithms-predict-product-and-sum",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import math\nimport struct\n\ndef fp32(x):\n    return struct.unpack(\"<f\", struct.pack(\"<f\", x))[0]\n\np = 1.0\nword = 0\nwhile p > 0.0:\n    p = fp32(p / 128)\n    word += 1\nbits = 0.0\nfor _ in range(100):\n    bits += math.log2(1 / 128)\nprint(word)\nprint(bits)\n"
+      },
+      "answer": "22\n-700.0",
+      "episode": "logarithms",
+      "fact": "fp32-running-product-hits-zero"
+    },
+    {
+      "id": "logarithms-exp-back-fp32",
+      "kind": "multiple-choice",
+      "prompt": "The natural log total of the rings ticket is about -485.203. e to that power is worked out and stored in fp32. What is stored?",
+      "choices": [
+        "About 1.9011 x 10^-211",
+        "Exactly 0, because fp32 underflows for powers below about -103.97",
+        "About 0.0078125",
+        "Infinity"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "exp-back"
+    },
+    {
+      "id": "logarithms-plain-python",
+      "kind": "multiple-choice",
+      "prompt": "The same hundred copies of 1/128 are multiplied in plain Python, whose floats are 64 bit. What is the result?",
+      "choices": [
+        "Exactly 0, as in fp32",
+        "Exactly 2^-700, about 1.9011 x 10^-211, still a normal number",
+        "About 1.4013 x 10^-45",
+        "An OverflowError"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "fp64-running-product"
+    },
+    {
+      "id": "logarithms-wrong-tape",
+      "kind": "multiple-choice",
+      "prompt": "The Head Chef calls the rings ticket's total as minus 485.20, in natural units. What is the same total in bits?",
+      "choices": [
+        "-485.20, because a log is the same number in every base",
+        "About -210.72",
+        "-700",
+        "About -336.32"
+      ],
+      "answer": 2,
+      "episode": "logarithms",
+      "fact": "log-base-change"
+    },
+    {
+      "id": "logarithms-gap-is-a-ratio",
+      "kind": "multiple-choice",
+      "prompt": "The pepperoni ticket's log total is -600 bits and the rings ticket's is -700 bits. How many times likelier is the pepperoni reading?",
+      "choices": [
+        "100 times",
+        "2 times",
+        "2^100 times, about 1.268 x 10^30",
+        "700 / 600 times, about 1.17"
+      ],
+      "answer": 2,
+      "episode": "logarithms",
+      "fact": "log-differences-convert-back"
+    },
+    {
+      "id": "logarithms-log-and-loss",
+      "kind": "multiple-choice",
+      "prompt": "One rings word has a chance of 1/128. Counted in bits, what are its log and its loss?",
+      "choices": [
+        "Log 7 and loss -7",
+        "Log -7 and loss 7",
+        "Log -7 and loss -7",
+        "Log 1/128 and loss 128"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "negative-log-likelihood-is-the-loss"
+    },
+    {
+      "id": "logarithms-why-logprobs",
+      "kind": "multiple-choice",
+      "prompt": "Why do model interfaces report a log probability for each token and not a plain probability for the whole answer?",
+      "choices": [
+        "A log probability takes fewer bits to store than a probability",
+        "The chance of the whole answer is a product of many chances, which is prone to underflow, and its log is a sum that keeps the same ranking",
+        "Log probabilities are always positive, which is easier to read",
+        "A model has no probabilities, only logs"
+      ],
+      "answer": 1,
+      "episode": "logarithms",
+      "fact": "models-report-log-probabilities"
+    },
+    {
+      "id": "logarithms-loss-per-factor",
+      "kind": "number",
+      "prompt": "The negative log likelihood of a hundred chances of 1/128 is about 485.203 in natural units. What is it per word, to two decimal places?",
+      "answer": 4.85,
+      "tolerance": 0.005,
+      "episode": "logarithms",
+      "fact": "negative-log-likelihood-is-the-loss"
     }
   ]
 }

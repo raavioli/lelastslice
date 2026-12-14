@@ -151,7 +151,10 @@ async fn real_catalogue_is_served_exactly() {
                      "lesson": "Matrices: one list into another, and the shapes must fit"},
                     {"slug": "rounding",
                      "title": "Same Cut, Next Pizza Along",
-                     "lesson": "Rounding: fixed significant bits, so most values round"}
+                     "lesson": "Rounding: fixed significant bits, so most values round"},
+                    {"slug": "logarithms",
+                     "title": "The Call That Scored Zero Twice",
+                     "lesson": "Logarithms: the log of a product is the sum of the logs"}
                 ]}
             ]
         }]
