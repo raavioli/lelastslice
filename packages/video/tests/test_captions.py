@@ -22,7 +22,8 @@ def test_the_story_comes_from_the_repo_lecture(script, ep, panels):
     assert len(story) == panels
     lecture = json.loads((ep.lecture_dir / "lecture.json").read_text())["story"]
     assert story == [p["text"] for sec in script.SECTIONS for p in lecture[sec]]
-    assert story[panels - 1].endswith(script.T1_DROPPED)          # a known sentence, the lecture's last
+    last = getattr(script, "T1_DROPPED", None) or script.T1_LAST   # a known sentence, the lecture's last: dropped, or voiced
+    assert story[panels - 1].endswith(last)
 
 
 def test_an_added_word_fails(script, vtt):  # negative control

@@ -148,7 +148,10 @@ async fn real_catalogue_is_served_exactly() {
                      "lesson": "Vectors: lists of numbers, and similarity as direction"},
                     {"slug": "matrices",
                      "title": "The Chart With No Mushroom Column",
-                     "lesson": "Matrices: one list into another, and the shapes must fit"}
+                     "lesson": "Matrices: one list into another, and the shapes must fit"},
+                    {"slug": "rounding",
+                     "title": "Same Cut, Next Pizza Along",
+                     "lesson": "Rounding: fixed significant bits, so most values round"}
                 ]}
             ]
         }]

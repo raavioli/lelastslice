@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">One scoop on the box label</title>
+<desc id="d">An open pizza box whose label reads 1 scoop = 0.01. Three paper cells wait beside it, reading 1.27, -0.6 and 0.004. Inside the box each has become a whole count of scoops, written on a small tag: 127, -60 and 0. The tag reading -60 is a count of 60 with a minus sign kept beside it. Under the box the counts are read back through the label: 1.27, -0.6 and 0. The gap between 0.004 and 0 is hatched and labelled lost: 0.004.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="48.0" y="70.0" width="210.0" height="120.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<circle cx="70.0" cy="86.0" r="7.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="68.0" cy="84.0" r="2.5" fill="#FAF6EF" stroke="none" stroke-width="0"/>
+<line x1="268.0" y1="130.0" x2="520.0" y2="223.8" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<polygon points="526.0,226.0 511.7,227.1 515.9,215.8" fill="#5A5650" stroke="#5A5650" stroke-width="1"/>
+<rect x="48.0" y="250.0" width="210.0" height="120.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<circle cx="70.0" cy="266.0" r="7.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="68.0" cy="264.0" r="2.5" fill="#FAF6EF" stroke="none" stroke-width="0"/>
+<line x1="268.0" y1="310.0" x2="520.0" y2="276.8" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<polygon points="526.0,276.0 513.9,283.6 512.3,271.7" fill="#5A5650" stroke="#5A5650" stroke-width="1"/>
+<rect x="48.0" y="430.0" width="210.0" height="120.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<circle cx="70.0" cy="446.0" r="7.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="68.0" cy="444.0" r="2.5" fill="#FAF6EF" stroke="none" stroke-width="0"/>
+<line x1="268.0" y1="490.0" x2="520.0" y2="394.3" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<polygon points="526.0,392.0 516.0,402.2 511.7,391.0" fill="#5A5650" stroke="#5A5650" stroke-width="1"/>
+<rect x="560.0" y="36.0" width="430.0" height="150.0" rx="10" fill="#E8C07D" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="580.0" y1="168.0" x2="970.0" y2="168.0" fill="none" stroke="#5A5650" stroke-width="3"/>
+<rect x="530.0" y="168.0" width="490.0" height="280.0" rx="12" fill="#E8C07D" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="560.0" y="192.0" width="430.0" height="130.0" rx="8" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="585.0" y="220.0" width="110.0" height="78.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="720.0" y="220.0" width="110.0" height="78.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="855.0" y="220.0" width="110.0" height="78.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="650.0" y="352.0" width="250.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="560.0" y="575.0" width="250.0" height="36.0" rx="2" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="560.0" y="575.0" width="250.0" height="36.0" rx="0" fill="url(#lls-hatch)" stroke="none" stroke-width="0"/>
+</g>
+<text x="153.0" y="138.9" font-size="32" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1.27</text>
+<text x="153.0" y="318.9" font-size="32" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">-0.6</text>
+<text x="153.0" y="498.9" font-size="32" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.004</text>
+<text x="640.0" y="260.8" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">127</text>
+<text x="775.0" y="260.8" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">-60</text>
+<text x="910.0" y="260.8" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="775.0" y="383.5" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1 scoop = 0.01</text>
+<text x="640.0" y="508.8" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1.27</text>
+<text x="775.0" y="508.8" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">-0.6</text>
+<text x="910.0" y="508.8" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="546.0" y="599.0" font-size="18" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.004</text>
+<text x="822.0" y="599.0" font-size="18" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="685.0" y="646.8" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">lost: 0.004</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

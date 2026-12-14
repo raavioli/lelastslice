@@ -42,9 +42,9 @@ downloads its weights to the Hugging Face cache on first use.
 
 ## Build an episode
 
-From the repo root; Matrices is the worked example. Vectors, the first
-episode of MATH 101, builds the same way with `vectors` in place of
-`matrices` (the kit step is shared, so run it once).
+From the repo root; Matrices is the worked example. Vectors and Rounding,
+episodes 1 and 3 of MATH 101, build the same way with `vectors` or
+`rounding` in place of `matrices` (the kit step is shared, so run it once).
 
 ```sh
 uv run --project packages/video python -m lls_video.build kit math-101 matrices
@@ -94,7 +94,7 @@ fails when that list and the folders disagree. New kit pieces go in `kit/gen/`.
 
 ```sh
 uv run --locked --project packages/video pytest packages/video            # the fast tests; CI runs these
-uv run --locked --project packages/video --group speech pytest packages/video --runslow   # also the full rebuild of both episodes
+uv run --locked --project packages/video --group speech pytest packages/video --runslow   # also the full rebuild of every episode
 ```
 
 The fast tests check that no input path leaves the repo, that output paths obey
@@ -102,6 +102,6 @@ the segment rule, that the tracked captions rejoin to the lecture's story and
 every caption timestamp parses (no `60` seconds, cues in order), and a smoke
 test that the engine, the build module and the episode's scenes import and
 load. The slow test rebuilds each episode end to end and compares its duration
-(Matrices 435.23 s, Vectors 392.70 s, each within one frame) and caption text
-with the reviewed episode; it takes about five to seven minutes per episode and
-is skipped unless `--runslow` is given.
+(Matrices 435.23 s, Vectors 392.70 s, Rounding 657.07 s, each within one
+frame) and caption text with the reviewed episode; it takes about five to
+seven minutes per episode and is skipped unless `--runslow` is given.

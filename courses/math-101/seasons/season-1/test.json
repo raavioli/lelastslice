@@ -435,6 +435,191 @@
       "tolerance": 0,
       "episode": "matrices",
       "fact": "embedding-lookup"
+    },
+    {
+      "id": "rounding-store-nineteen",
+      "kind": "number",
+      "prompt": "A format with 4 significant bits stores, from 16 to 32, the numbers 16, 18, 20, 22, 24, 26, 28 and 30. Under round to nearest with ties to even, what is 19 stored as?",
+      "answer": 20,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "toy-count-sticks"
+    },
+    {
+      "id": "rounding-gap-32-to-64",
+      "kind": "number",
+      "prompt": "A format with 4 significant bits has 8 equal steps from each power of two to the next. What is the gap between neighbouring stored numbers from 32 to 64?",
+      "answer": 4,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "toy-format"
+    },
+    {
+      "id": "rounding-steps-fp16",
+      "kind": "multiple-choice",
+      "prompt": "fp16 keeps 11 significant bits. How many equal steps does it have from 2,048 up to 4,096?",
+      "choices": [
+        "2,048",
+        "1,024",
+        "11",
+        "2"
+      ],
+      "answer": 1,
+      "episode": "rounding",
+      "fact": "gap-doubles"
+    },
+    {
+      "id": "rounding-store-2051",
+      "kind": "number",
+      "prompt": "From 2,048 to 4,096 the gap between fp16 numbers is 2. What is 2,051 stored as in fp16?",
+      "answer": 2052,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "stored-near-2048"
+    },
+    {
+      "id": "rounding-order-by-bits",
+      "kind": "order",
+      "prompt": "Put these formats in order of how many significant bits they keep, fewest first.",
+      "answer": [
+        "bf16",
+        "fp16",
+        "fp32"
+      ],
+      "episode": "rounding",
+      "fact": "significant-bits"
+    },
+    {
+      "id": "rounding-count-fp16",
+      "kind": "number",
+      "prompt": "A total starts at 0 and has 1 added to it 3,000 times in fp16, with the result rounded after every addition. What does the total read at the end?",
+      "answer": 2048,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "count-sticks-real"
+    },
+    {
+      "id": "rounding-spot-tie",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook adds 1 to a total of 2,048 in fp16. Which line goes wrong?",
+      "lines": [
+        "From 2,048 to 4,096 the gap between fp16 numbers is 2.",
+        "2,048 + 1 = 2,049, which is exactly halfway between 2,048 and 2,050.",
+        "A tie always goes to the larger neighbour, so the total becomes 2,050.",
+        "The next addition starts from whatever number was stored."
+      ],
+      "answer": 2,
+      "episode": "rounding",
+      "fact": "ties-to-even"
+    },
+    {
+      "id": "rounding-one-plus-small",
+      "kind": "multiple-choice",
+      "prompt": "In fp32 the gap between stored numbers just above 1 is 2^-23. What is 1 + 2^-25 stored as?",
+      "choices": [
+        "Exactly 1",
+        "1 + 2^-25, unchanged",
+        "1 + 2^-23, the next stored number",
+        "Infinity"
+      ],
+      "answer": 0,
+      "episode": "rounding",
+      "fact": "one-plus-small-fp32"
+    },
+    {
+      "id": "rounding-largest-fp16",
+      "kind": "number",
+      "prompt": "What is the largest finite number that fp16 can store?",
+      "answer": 65504,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "largest-fp16"
+    },
+    {
+      "id": "rounding-store-65520",
+      "kind": "multiple-choice",
+      "prompt": "The largest finite fp16 number is 65,504, where the gap is 32. Under the default rounding of IEEE arithmetic, what does fp16 give for 65,520?",
+      "choices": [
+        "65,504",
+        "65,536",
+        "Infinity",
+        "An error that stops the computation"
+      ],
+      "answer": 2,
+      "episode": "rounding",
+      "fact": "overflow-to-infinity"
+    },
+    {
+      "id": "rounding-bf16-65520",
+      "kind": "multiple-choice",
+      "prompt": "bf16 keeps the 8 exponent bits of fp32 and 8 significant bits. What is 65,520 stored as in bf16?",
+      "choices": [
+        "Infinity, as in fp16",
+        "65,520, unchanged",
+        "65,504",
+        "65,536"
+      ],
+      "answer": 3,
+      "episode": "rounding",
+      "fact": "bfloat16-range-and-precision"
+    },
+    {
+      "id": "rounding-quant-scale",
+      "kind": "number",
+      "prompt": "Absmax quantization multiplies each value by s = 127 divided by the largest absolute value, then rounds to a whole number. For the values 1.27, -0.6 and 0.004, what is s?",
+      "answer": 100,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "quantization-scale-factor"
+    },
+    {
+      "id": "rounding-quant-small",
+      "kind": "number",
+      "prompt": "With a scale factor s = 100, the value 0.004 is multiplied by s and rounded to the nearest whole number. What whole number is stored?",
+      "answer": 0,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "quantization-scale-factor"
+    },
+    {
+      "id": "rounding-predict-fp16",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import struct\n\ndef fp16(x):\n    return struct.unpack(\"<e\", struct.pack(\"<e\", x))[0]\n\nprint(fp16(2049.0))\nprint(fp16(2050.0))\n"
+      },
+      "answer": "2048.0\n2050.0",
+      "episode": "rounding",
+      "fact": "stored-near-2048"
+    },
+    {
+      "id": "rounding-update-vanishes",
+      "kind": "multiple-choice",
+      "prompt": "A weight stored in fp16 reads 1. An update of 2^-11 = 1/2,048 is added to it in fp16. What does the weight read afterwards?",
+      "choices": [
+        "Exactly 1: the update rounds away",
+        "1 + 2^-11, unchanged",
+        "1.0009765625",
+        "Infinity"
+      ],
+      "answer": 0,
+      "episode": "rounding",
+      "fact": "update-rounds-away"
+    },
+    {
+      "id": "rounding-why-doubling-lands",
+      "kind": "multiple-choice",
+      "prompt": "In a format with 4 significant bits and no limit on the exponent, 10, 20 and 40 are all stored exactly. Why does doubling a stored number give another stored number?",
+      "choices": [
+        "Each stretch between powers of two is the one before it with every number doubled",
+        "Every even number is stored exactly",
+        "Doubling is done before rounding, so it is never rounded",
+        "The format stores every whole number up to 64"
+      ],
+      "answer": 0,
+      "episode": "rounding",
+      "fact": "toy-format"
     }
   ]
 }

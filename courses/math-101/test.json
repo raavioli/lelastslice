@@ -297,6 +297,123 @@
       "answer": 3,
       "episode": "matrices",
       "fact": "shape-errors-in-code"
+    },
+    {
+      "id": "final-rounding-store-2049",
+      "kind": "number",
+      "prompt": "From 2,048 to 4,096 the gap between fp16 numbers is 2. What is 2,049 stored as in fp16?",
+      "answer": 2048,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "stored-near-2048"
+    },
+    {
+      "id": "final-rounding-bf16-steps",
+      "kind": "number",
+      "prompt": "bf16 keeps 8 significant bits. How many equal steps does it have between 1 and 2?",
+      "answer": 128,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "gap-doubles"
+    },
+    {
+      "id": "final-rounding-fp32-count",
+      "kind": "multiple-choice",
+      "prompt": "A total in fp32 grows by 1 at a time, rounded after every addition. At which number does it stop growing?",
+      "choices": [
+        "2,048",
+        "65,504",
+        "8,388,608",
+        "16,777,216"
+      ],
+      "answer": 3,
+      "episode": "rounding",
+      "fact": "count-sticks-real"
+    },
+    {
+      "id": "final-rounding-thirty-four",
+      "kind": "number",
+      "prompt": "A format with 4 significant bits stores, from 32 to 64, the numbers 32, 36, 40 and so on in steps of 4. A total of 32 has 2 added to it. Under round to nearest with ties to even, what is the result stored as?",
+      "answer": 32,
+      "tolerance": 0,
+      "episode": "rounding",
+      "fact": "toy-count-sticks"
+    },
+    {
+      "id": "final-rounding-spot-overflow",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook works out what fp16 does near its largest number, under the default rounding. Which line goes wrong?",
+      "lines": [
+        "The largest finite fp16 number is 65,504, and the stored number below it is 65,472, a gap of 32.",
+        "65,519 is less than half a gap above 65,504, so it is stored as 65,504.",
+        "65,520 is exactly half a gap above 65,504, so it is also stored as 65,504.",
+        "A result that rounds past 65,504 becomes infinity, and the computation continues."
+      ],
+      "answer": 2,
+      "episode": "rounding",
+      "fact": "overflow-to-infinity"
+    },
+    {
+      "id": "final-rounding-order-gaps",
+      "kind": "order",
+      "prompt": "Put these stretches of fp16 in order of the gap between neighbouring stored numbers, smallest gap first.",
+      "answer": [
+        "from 1 to 2",
+        "from 1,024 to 2,048",
+        "from 2,048 to 4,096",
+        "from 32,768 up"
+      ],
+      "episode": "rounding",
+      "fact": "gap-doubles"
+    },
+    {
+      "id": "final-rounding-predict-sum",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import struct\n\ndef fp16(x):\n    return struct.unpack(\"<e\", struct.pack(\"<e\", x))[0]\n\ndef fp32(x):\n    return struct.unpack(\"<f\", struct.pack(\"<f\", x))[0]\n\na = 2048.0\nb = 2048.0\nfor _ in range(1000):\n    a = fp16(a + 1.0)\n    b = fp32(b + 1.0)\nprint(a)\nprint(b)\n"
+      },
+      "answer": "2048.0\n3048.0",
+      "episode": "rounding",
+      "fact": "running-sum-sticks"
+    },
+    {
+      "id": "final-rounding-tenth",
+      "kind": "multiple-choice",
+      "prompt": "What does fp32 store for the decimal number 0.1?",
+      "choices": [
+        "Exactly 0.1",
+        "A number just above 0.1, because 0.1 cannot be written exactly in base 2",
+        "Exactly 0, because 0.1 is below the smallest gap",
+        "An error, because 0.1 is not on the grid"
+      ],
+      "answer": 1,
+      "episode": "rounding",
+      "fact": "most-values-are-rounded"
+    },
+    {
+      "id": "final-rounding-quant-error",
+      "kind": "number",
+      "prompt": "The values 1.27, -0.6 and 0.004 are quantized with the scale factor s = 100 to the whole numbers 127, -60 and 0, then read back by dividing by s. What is the largest error among the three values read back?",
+      "answer": 0.004,
+      "tolerance": 0.0001,
+      "episode": "rounding",
+      "fact": "quantization-scale-factor"
+    },
+    {
+      "id": "final-rounding-hidden-bit",
+      "kind": "multiple-choice",
+      "prompt": "fp32 stores 23 significand bits, yet it has 24 significant bits. Where does the extra bit come from?",
+      "choices": [
+        "The sign bit is counted as a significant bit",
+        "One exponent bit is borrowed",
+        "The leading bit of the significand is always 1, so it is not stored",
+        "Rounding adds a bit to every result"
+      ],
+      "answer": 2,
+      "episode": "rounding",
+      "fact": "significant-bits"
     }
   ]
 }

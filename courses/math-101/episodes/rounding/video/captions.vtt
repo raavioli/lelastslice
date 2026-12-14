@@ -1,0 +1,713 @@
+WEBVTT
+
+1
+00:00:05.325 --> 00:00:06.725
+Tonight's question:
+
+2
+00:00:06.725 --> 00:00:10.075
+what happens to a number the scale has no mark for?
+
+3
+00:00:11.017 --> 00:00:14.680
+In episode 2 a conversion chart was a matrix:
+
+4
+00:00:14.680 --> 00:00:17.117
+a recipe card went under the flavour chart,
+
+5
+00:00:17.117 --> 00:00:21.592
+and three scores came out, sweet, salty and fresh.
+
+6
+00:00:22.550 --> 00:00:24.425
+You will learn three things:
+
+7
+00:00:24.425 --> 00:00:28.163
+where a format keeps its numbers, how rounding picks one,
+
+8
+00:00:28.163 --> 00:00:30.862
+and why a small step can vanish.
+
+9
+00:00:30.862 --> 00:00:36.612
+By the end you will see what an AI model saves by keeping its numbers in 16 bits,
+
+10
+00:00:36.612 --> 00:00:38.675
+and what that can cost.
+
+11
+00:00:43.592 --> 00:00:46.055
+The Space Saver wants everything smaller;
+
+12
+00:00:46.055 --> 00:00:49.267
+you, the new cook, check what gets lost.
+
+13
+00:00:50.942 --> 00:00:51.629
+Sunday.
+
+14
+00:00:51.629 --> 00:00:56.217
+A party is booked, and the Space Saver walks the kitchen with a tape measure.
+
+15
+00:00:56.217 --> 00:00:58.292
+"Do we need all 32?"
+
+16
+00:00:58.292 --> 00:01:00.729
+The fine scale goes in the cupboard.
+
+17
+00:01:00.729 --> 00:01:03.854
+In its place stands a coarse scale the colour of dough,
+
+18
+00:01:03.854 --> 00:01:06.617
+and its dial is a long strip.
+
+19
+00:01:07.525 --> 00:01:11.262
+Printed along the dial is a pass of pizzas in equal bays,
+
+20
+00:01:11.262 --> 00:01:14.388
+each pizza twice the size of the one in the bay before,
+
+21
+00:01:14.388 --> 00:01:17.150
+all cut alike and too fine to see.
+
+22
+00:01:17.150 --> 00:01:20.425
+So the Space Saver chalks a practice strip on the slate:
+
+23
+00:01:20.425 --> 00:01:23.563
+the same pass, with only 8 slices to a pizza,
+
+24
+00:01:23.563 --> 00:01:25.500
+so every cut shows.
+
+25
+00:01:25.500 --> 00:01:29.725
+Its needle rides the crust, round one pizza and on to the next,
+
+26
+00:01:29.725 --> 00:01:32.638
+and rests only where a cut meets the crust.
+
+27
+00:01:32.638 --> 00:01:35.212
+Smaller pizzas sit in the bays to the left,
+
+28
+00:01:35.212 --> 00:01:37.212
+bigger ones to the right.
+
+29
+00:01:37.325 --> 00:01:39.963
+On the pizza that starts at 8 the cuts read 8,
+
+30
+00:01:39.963 --> 00:01:43.075
+9, 10, up to 15.
+
+31
+00:01:44.017 --> 00:01:48.717
+Every cell of a chart is a number, and the scale must hold each one.
+
+32
+00:01:49.625 --> 00:01:52.963
+The Space Saver tries the flavour chart on the practice strip,
+
+33
+00:01:52.963 --> 00:01:54.350
+cell by cell:
+
+34
+00:01:54.350 --> 00:01:57.513
+set the needle, throw the paper cell away.
+
+35
+00:01:57.513 --> 00:02:01.425
+The cells of 1, 2 and 3 each find a cut.
+
+36
+00:02:01.425 --> 00:02:04.612
+Then the row the Overseer ruled for the party menu,
+
+37
+00:02:04.612 --> 00:02:05.600
+rich.
+
+38
+00:02:05.600 --> 00:02:08.850
+Its mozzarella cell reads 17.
+
+39
+00:02:09.842 --> 00:02:14.117
+17 belongs on the next pizza, where the cuts read 16,
+
+40
+00:02:14.117 --> 00:02:15.829
+18, 20.
+
+41
+00:02:15.829 --> 00:02:18.155
+There is no cut at 17.
+
+42
+00:02:18.155 --> 00:02:22.067
+The needle hangs between 16 and 18, dead in the middle,
+
+43
+00:02:22.067 --> 00:02:23.892
+and it cannot rest there.
+
+44
+00:02:23.892 --> 00:02:24.767
+Snap.
+
+45
+00:02:24.767 --> 00:02:26.842
+It reads 16.
+
+46
+00:02:28.558 --> 00:02:30.733
+Nothing is kept behind the needle.
+
+47
+00:02:30.733 --> 00:02:35.120
+No scrap says 17, and no note says how far it moved.
+
+48
+00:02:35.120 --> 00:02:40.321
+The cell is 16 now, and every score made from it starts from 16.
+
+49
+00:02:40.321 --> 00:02:43.083
+The Space Saver never checks the menu.
+
+50
+00:02:43.083 --> 00:02:44.158
+You do.
+
+51
+00:02:44.158 --> 00:02:49.558
+Why is there a cut at 15 and at 16, but none at 17?
+
+52
+00:02:51.717 --> 00:02:53.230
+Follow the crust.
+
+53
+00:02:53.230 --> 00:02:56.854
+The pizza in the first bay reads from 8 round to 16:
+
+54
+00:02:56.854 --> 00:03:01.504
+8 of crust and 8 slices, so each slice is 1 wide.
+
+55
+00:03:01.504 --> 00:03:04.642
+The pizza in the next bay is twice the size.
+
+56
+00:03:04.642 --> 00:03:09.055
+Its crust reads from 16 to 32 with the same 8 slices,
+
+57
+00:03:09.055 --> 00:03:11.167
+so each is 2 wide.
+
+58
+00:03:11.167 --> 00:03:13.442
+Then 32 to 64:
+
+59
+00:03:13.442 --> 00:03:15.492
+slices of 4.
+
+60
+00:03:16.475 --> 00:03:19.925
+Same cuts, bigger pizza, wider slices.
+
+61
+00:03:19.925 --> 00:03:21.587
+That is the whole trick.
+
+62
+00:03:21.587 --> 00:03:28.375
+A small number lives on a small pizza, where the slices are thin and a cut is always close.
+
+63
+00:03:28.375 --> 00:03:33.362
+A big number lives on a big pizza, where the cuts stand far apart.
+
+64
+00:03:33.362 --> 00:03:37.150
+17 was just big enough to fall between two.
+
+65
+00:03:38.167 --> 00:03:39.354
+Now the party.
+
+66
+00:03:39.354 --> 00:03:41.542
+The margherita is 10 sweet:
+
+67
+00:03:41.542 --> 00:03:44.929
+on the first pizza, two cuts on from the start.
+
+68
+00:03:44.929 --> 00:03:50.142
+The family size was that card times 2, so its sweet score is 20:
+
+69
+00:03:50.142 --> 00:03:53.679
+two cuts on from the start again, one pizza along.
+
+70
+00:03:53.679 --> 00:03:56.167
+The party size doubles it once more.
+
+71
+00:03:56.167 --> 00:03:58.167
+Where does 40 land?
+
+72
+00:03:59.842 --> 00:04:01.929
+Same cut, next pizza.
+
+73
+00:04:01.929 --> 00:04:05.204
+Each pizza is the one before with every cut doubled:
+
+74
+00:04:05.204 --> 00:04:11.417
+8, 9, 10 become 16, 18, 20, then 32, 36,
+
+75
+00:04:11.417 --> 00:04:12.517
+40.
+
+76
+00:04:12.517 --> 00:04:15.529
+Times 2 changes which pizza the needle is on,
+
+77
+00:04:15.529 --> 00:04:17.104
+never which cut.
+
+78
+00:04:17.104 --> 00:04:19.380
+On the practice strip, which has no end,
+
+79
+00:04:19.380 --> 00:04:20.804
+doubling never misses;
+
+80
+00:04:20.804 --> 00:04:22.792
+a real pass ends.
+
+81
+00:04:25.775 --> 00:04:27.663
+Adding is another matter.
+
+82
+00:04:27.663 --> 00:04:31.338
+The Maitre D' wants a running total for the party on the same strip,
+
+83
+00:04:31.338 --> 00:04:33.125
+one point at a time.
+
+84
+00:04:33.125 --> 00:04:35.962
+1, 2, 3, on up to 16:
+
+85
+00:04:35.962 --> 00:04:37.812
+every one lands on a cut.
+
+86
+00:04:37.812 --> 00:04:39.863
+Then 16 plus 1.
+
+87
+00:04:39.863 --> 00:04:41.950
+That is 17 again.
+
+88
+00:04:41.950 --> 00:04:42.712
+Snap:
+
+89
+00:04:42.712 --> 00:04:44.575
+back to 16.
+
+90
+00:04:45.492 --> 00:04:50.479
+The next point starts from 16, because 16 is all the strip holds.
+
+91
+00:04:50.479 --> 00:04:53.942
+16 plus 1, snap, 16.
+
+92
+00:04:53.942 --> 00:04:57.755
+A thousand points later the total still reads 16.
+
+93
+00:04:57.755 --> 00:05:02.642
+On this pizza a slice is 2 wide, so 1 is only half a slice.
+
+94
+00:05:02.642 --> 00:05:05.692
+How could a total ever get past 16?
+
+95
+00:05:07.375 --> 00:05:08.950
+Add more at once.
+
+96
+00:05:08.950 --> 00:05:12.287
+16 plus 4 is 20, and 20 is a cut:
+
+97
+00:05:12.287 --> 00:05:13.537
+it lands.
+
+98
+00:05:13.537 --> 00:05:18.412
+Two at a time works too, 18, 20, on to 32.
+
+99
+00:05:18.412 --> 00:05:24.637
+But there the slices widen to 4, and 32 plus 2 snaps back to 32.
+
+100
+00:05:24.637 --> 00:05:28.350
+The bigger the number, the bigger the step it swallows.
+
+101
+00:05:30.483 --> 00:05:32.883
+Everything here has a maths name.
+
+102
+00:05:32.883 --> 00:05:36.471
+The scale is a number format, called floating point.
+
+103
+00:05:36.471 --> 00:05:38.608
+The pizza is the exponent:
+
+104
+00:05:38.608 --> 00:05:41.645
+which power of two the number has passed.
+
+105
+00:05:41.645 --> 00:05:44.283
+The slices come from the significant bits:
+
+106
+00:05:44.283 --> 00:05:46.958
+3 stored bits number 8 cuts.
+
+107
+00:05:46.958 --> 00:05:50.283
+A cut is a number the format can store.
+
+108
+00:05:51.192 --> 00:05:52.842
+The snap is rounding:
+
+109
+00:05:52.842 --> 00:05:54.780
+go to the nearest cut.
+
+110
+00:05:54.780 --> 00:05:58.955
+The sliver between 17 and 16 is the rounding error,
+
+111
+00:05:58.955 --> 00:06:01.742
+and it is never more than half a slice.
+
+112
+00:06:01.742 --> 00:06:07.117
+It happens after every sum, and the next sum starts from the rounded number.
+
+113
+00:06:08.800 --> 00:06:13.113
+Real scales cut far finer than the practice strip's 8 slices.
+
+114
+00:06:13.113 --> 00:06:22.088
+The fine scale, fp32, cuts each pizza into 8,388,608 slices.
+
+115
+00:06:22.088 --> 00:06:23.537
+The coarse scales:
+
+116
+00:06:23.537 --> 00:06:30.388
+fp16 cuts 1,024, and bf16 only 128.
+
+117
+00:06:30.500 --> 00:06:34.512
+On the real coarse scale 17 finds a cut:
+
+118
+00:06:34.512 --> 00:06:39.312
+bf16 holds every whole number up to 256,
+
+119
+00:06:39.312 --> 00:06:44.000
+and 257 snaps back to 256.
+
+120
+00:06:44.950 --> 00:06:46.812
+Why AI cares:
+
+121
+00:06:46.812 --> 00:06:53.038
+a model's charts are full of cells, and 16 bits a cell takes half the room of 32.
+
+122
+00:06:53.038 --> 00:06:55.412
+The Space Saver wins that one.
+
+123
+00:06:55.412 --> 00:06:58.713
+But training nudges big weights by tiny amounts,
+
+124
+00:06:58.713 --> 00:07:06.300
+and in fp16 a nudge 2,048 times smaller than its weight can round away to nothing.
+
+125
+00:07:07.225 --> 00:07:09.188
+The evening in one line:
+
+126
+00:07:09.188 --> 00:07:12.500
+from 2 to the power e up to the next power of two,
+
+127
+00:07:12.500 --> 00:07:17.075
+the gap between cuts is 2 to the power (e minus p plus 1),
+
+128
+00:07:17.075 --> 00:07:20.025
+where p counts the significant bits.
+
+129
+00:07:20.025 --> 00:07:26.925
+In Python, fp16 stores 2,049 as 2,048.
+
+130
+00:07:29.033 --> 00:07:30.633
+The catch in the snap.
+
+131
+00:07:30.633 --> 00:07:35.071
+17 sat dead in the middle, so "nearest" had no answer.
+
+132
+00:07:35.071 --> 00:07:36.045
+The rule:
+
+133
+00:07:36.045 --> 00:07:41.071
+a tie goes to the even cut, counting from the pizza's first cut as 0.
+
+134
+00:07:41.071 --> 00:07:46.958
+16 is cut 0 and 18 is cut 1, so 17 fell to 16.
+
+135
+00:07:46.958 --> 00:07:50.171
+And 19, between cut 1 and cut 2?
+
+136
+00:07:50.171 --> 00:07:51.983
+Up, to 20.
+
+137
+00:07:53.567 --> 00:07:55.104
+The pass has an end:
+
+138
+00:07:55.104 --> 00:07:57.917
+a last bay, with the biggest pizza.
+
+139
+00:07:57.917 --> 00:08:03.317
+On the real fp16 scale its last cut is 65,504,
+
+140
+00:08:03.317 --> 00:08:05.880
+and its slices are 32 wide.
+
+141
+00:08:05.880 --> 00:08:12.092
+From 65,504 up to but not including 65,520,
+
+142
+00:08:12.092 --> 00:08:16.430
+the needle snaps back to 65,504.
+
+143
+00:08:16.430 --> 00:08:22.404
+From 65,520 on, it swings off the end to the last mark of all:
+
+144
+00:08:22.404 --> 00:08:23.930
+infinity.
+
+145
+00:08:24.117 --> 00:08:26.680
+Nothing stops the work by default.
+
+146
+00:08:26.680 --> 00:08:31.242
+The kitchen carries on, with a reading that is no longer a number.
+
+147
+00:08:33.358 --> 00:08:36.258
+The two coarse scales made different trades.
+
+148
+00:08:36.258 --> 00:08:42.271
+fp16 kept 1,024 slices to a pizza and a short pass.
+
+149
+00:08:42.271 --> 00:08:48.771
+bf16 kept the fine scale's long pass and only 128 slices.
+
+150
+00:08:48.771 --> 00:08:55.420
+So on bf16 the needle takes 65,520 calmly.
+
+151
+00:08:55.533 --> 00:09:04.958
+On the pizza from 32,768 to 65,536 a slice is 256 wide;
+
+152
+00:09:04.958 --> 00:09:18.108
+65,520 sits between the cuts 65,280 and 65,536 and snaps up to 65,536,
+
+153
+00:09:18.108 --> 00:09:19.595
+the nearer one.
+
+154
+00:09:19.595 --> 00:09:26.008
+From 65,536 the next slice is 512 wide.
+
+155
+00:09:27.675 --> 00:09:28.800
+Smaller still?
+
+156
+00:09:28.800 --> 00:09:32.750
+The Space Saver boxes a row of cells under one scoop label:
+
+157
+00:09:32.750 --> 00:09:35.612
+1 scoop is 0.01.
+
+158
+00:09:35.612 --> 00:09:38.525
+Each cell becomes a whole count of scoops.
+
+159
+00:09:38.525 --> 00:09:42.238
+1.27 is 127 scoops.
+
+160
+00:09:42.238 --> 00:09:47.350
+0.004 is under half a scoop, so 0 scoops.
+
+161
+00:09:47.350 --> 00:09:50.475
+Rounding again, with one label for the whole box.
+
+162
+00:09:50.475 --> 00:09:52.575
+That is quantization.
+
+163
+00:09:53.517 --> 00:09:54.917
+Out of the kitchen.
+
+164
+00:09:54.917 --> 00:09:58.667
+A kitchen scale weighs a thing that has a true weight.
+
+165
+00:09:58.667 --> 00:10:01.242
+A stored number has nothing behind it:
+
+166
+00:10:01.242 --> 00:10:03.117
+the cut is the number.
+
+167
+00:10:03.117 --> 00:10:07.267
+And a number can sit below zero, which no pan can show:
+
+168
+00:10:07.267 --> 00:10:11.167
+the format keeps a sign and mirrors the whole pass.
+
+169
+00:10:13.592 --> 00:10:16.930
+A format keeps a fixed number of significant bits,
+
+170
+00:10:16.930 --> 00:10:22.480
+so its numbers sit on cuts that spread out as they grow.
+
+171
+00:10:22.480 --> 00:10:28.892
+Rounding goes to the nearest cut, and a tie goes to the even one.
+
+172
+00:10:28.892 --> 00:10:32.692
+A small step added to a big number can vanish.
+
+173
+00:10:36.400 --> 00:10:37.175
+Next:
+
+174
+00:10:37.175 --> 00:10:40.963
+the Head Chef multiplies a hundred small chances together,
+
+175
+00:10:40.963 --> 00:10:43.662
+and each one takes the needle down the pass,
+
+176
+00:10:43.662 --> 00:10:48.000
+bay after bay, past the smallest pizza, to zero.
+
+177
+00:10:48.000 --> 00:10:50.062
+How do you keep a number that small?
+
+178
+00:10:50.062 --> 00:10:52.275
+Count the steps instead.
