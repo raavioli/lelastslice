@@ -19,6 +19,6 @@ export default defineConfig({
     setupFiles: ['./src/test-setup.ts'],
     // Let the token tests read tokens.css and iso.css as text (?raw); other CSS stays stubbed.
     css: { include: [/tokens\.css/, /iso\.css/] },
-    exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-stack/**'],
+    exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-stack/**', 'e2e-preview/**'],
   },
 })

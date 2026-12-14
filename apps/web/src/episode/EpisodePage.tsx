@@ -6,8 +6,9 @@ import { Link } from 'react-router'
 import { Highlight } from '../design'
 import { EpisodeLoading, NotFound } from '../pages'
 import { PARTS } from '../progress/parts'
-import { fetchEpisode, pageUrl, type EpisodeContent, type Part } from './api'
+import { fetchEpisode, pageUrl, videoUrls, type EpisodeContent, type Part } from './api'
 import { DeckPage } from './DeckPage'
+import { EpisodeVideo } from './EpisodeVideo'
 import { HandoutPage } from './HandoutPage'
 import { LecturePage } from './LecturePage'
 import { MarkPart } from './MarkPart'
@@ -85,6 +86,8 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
           ))}
         </ul>
       </nav>
+      {/* A lecture with a video starts with it; what to read first and the notes follow. */}
+      {part === 'lecture' && e.lecture.video && <EpisodeVideo title={e.episode.title} {...videoUrls(home)} durationSeconds={e.lecture.video.durationSeconds} />}
       {part === 'lecture' && e.needs.length > 0 && (
         <section className="needs no-print" aria-labelledby="needs-title">
           <h2 id="needs-title">Before this one</h2>

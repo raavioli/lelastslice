@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p e2e-stack && vite build",
+    "build": "tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p e2e-stack && tsc --noEmit -p e2e-preview && vite build",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p e2e-stack",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p e2e-stack && tsc --noEmit -p e2e-preview",
     "test:e2e": "playwright test",
-    "test:e2e:stack": "playwright test -c playwright.stack.config.ts"
+    "test:e2e:stack": "playwright test -c playwright.stack.config.ts",
+    "test:e2e:preview": "playwright test -c playwright.preview.config.ts"
   },
   "dependencies": {
     "@fontsource/gochi-hand": "^5.3.0",
