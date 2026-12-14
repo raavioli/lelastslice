@@ -246,6 +246,76 @@
               "citation": "Hugging Face Transformers, src/transformers/models/qwen3/modeling_qwen3.py on the main branch, last changed 25 November 2026 by commit bdc94ee. Qwen3MLP: gate_proj and up_proj are nn.Linear(hidden_size, intermediate_size), down_proj is nn.Linear(intermediate_size, hidden_size). Qwen3Attention: q_proj is nn.Linear(hidden_size, num_attention_heads * head_dim), k_proj and v_proj nn.Linear(hidden_size, num_key_value_heads * head_dim), o_proj nn.Linear(num_attention_heads * head_dim, hidden_size). Qwen3Model: embed_tokens is nn.Embedding(vocab_size, hidden_size). Qwen3ForCausalLM: lm_head is nn.Linear(hidden_size, vocab_size). Read on 8 December 2026."
             }
           ]
+        },
+        {
+          "slug": "rounding",
+          "title": "Same Cut, Next Pizza Along",
+          "lesson": "Rounding: fixed significant bits, so most values round",
+          "sources": [
+            {
+              "id": "goldberg-1991",
+              "title": "\"What Every Computer Scientist Should Know About Floating-Point Arithmetic\"",
+              "kind": "primary-source",
+              "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+              "citation": "David Goldberg. \"What Every Computer Scientist Should Know About Floating-Point Arithmetic\". ACM Computing Surveys 23(1):5 to 48, March 1991. Read in the edited reprint, Oracle Numerical Computation Guide, appendix D, at the URL given. Sections used: \"Floating-point Formats\" (the significand d.dd...d has p digits; with beta = 2 and p = 24, 0.1 cannot be represented exactly); \"Relative Error and Ulps\" (rounding to the nearest number is an error of at most .5 ulp); \"Exactly Rounded Operations\" (12.5 rounds to 12 because 2 is even); under \"The IEEE Standard\", \"Base\" (single precision: 1 sign, 8 exponent, 23 significand bits, hidden bit, p = 24) and \"Operations\" (+, -, x and / exactly rounded, using round to even); \"Infinity\" (infinities let a computation continue after an overflow); \"Rounding Modes\" (by default, round toward nearest; under round toward 0 an overflow gives the largest representable number, not infinity). Read on 9 December 2026."
+            },
+            {
+              "id": "python-struct",
+              "title": "Python documentation: the struct module",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/struct.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, struct module, format characters. Note 4: 'f', 'd' and 'e' pack to IEEE 754 binary32, binary64 and binary16 regardless of the platform. Note 6: binary16 was introduced in the 2008 revision of IEEE 754; it has a sign bit, a 5 bit exponent and 11 bit precision with 10 bits explicitly stored, and represents numbers between about 6.1e-05 and 6.5e+04 at full precision. The page says nothing on rounding or on OverflowError; the OverflowError for 65,520 was measured in Python 3.9.6 on 9 December 2026. Read on 9 December 2026."
+            },
+            {
+              "id": "bfloat16-study",
+              "title": "\"A Study of BFLOAT16 for Deep Learning Training\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1905.12322",
+              "citation": "Dhiraj Kalamkar, Dheevatsa Mudigere, Naveen Mellempudi and others. \"A Study of BFLOAT16 for Deep Learning Training\". arXiv:1905.12322v3, 2019. Section 1: the emulation zeroes the lower 16 bits of FP32 values and rounds to nearest even on those bits. Section 3: truncated values with 8 bits of mantissa and a dynamic range comparable to FP32. Table 1: bit formats (sign, exponent, mantissa) 1, 8, 23 for FP32, 1, 5, 10 for FP16 and 1, 8, 7 for BFLOAT16; largest normal values 3.40e38, 6.55e4 and 3.38e38. Read in the arXiv HTML rendering on 9 December 2026."
+            },
+            {
+              "id": "intel-bf16",
+              "title": "Intel: Code Sample, Intel Deep Learning Boost New Deep Learning Instruction bfloat16, Intrinsic Functions",
+              "kind": "primary-source",
+              "url": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-deep-learning-boost-new-instruction-bfloat16.html",
+              "citation": "Intel Corporation, developer article, updated 18 June 2020. FP16 has 5 bits of exponent and 10 bits of mantissa, while BF16 has 8 bits of exponent and 7 bits of mantissa; BF16 retains a range similar to FP32 while reducing the precision to 7 mantissa bits. Read on 9 December 2026."
+            },
+            {
+              "id": "mixed-precision-training",
+              "title": "\"Mixed Precision Training\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1710.03740",
+              "citation": "Paulius Micikevicius, Sharan Narang, Jonah Alben, Gregory Diamos, Erich Elsen and others. \"Mixed Precision Training\". ICLR 2018; arXiv:1710.03740v3. Section 3.1, \"FP32 Master Copy of Weights\": an FP32 master copy is updated with the weight gradient; an update becomes zero when the weight is at least 2048 times larger, FP16 having 10 bits of mantissa. Section 3.2, \"Loss Scaling\": 65,504 is the maximum value representable in FP16; overflows give infinities and NaNs in the weight gradients. Read in the ar5iv rendering on 9 December 2026."
+            },
+            {
+              "id": "llm-int8",
+              "title": "\"LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale\"",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2208.07339",
+              "citation": "Tim Dettmers, Mike Lewis, Younes Belkada and Luke Zettlemoyer. \"LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale\". arXiv:2208.07339v2, 2022. Section 2.1, \"8-bit Data Types and Quantization\": absmax quantization scales inputs into the 8 bit range [-127, 127] by multiplying by 127 over the absolute maximum of the tensor, then rounds to the nearest integer. Read in the ar5iv rendering on 9 December 2026."
+            },
+            {
+              "id": "python-float-tutorial",
+              "title": "Python tutorial: \"Floating-Point Arithmetic: Issues and Limitations\"",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
+              "citation": "Python Software Foundation. The Python 3 tutorial, \"Floating-Point Arithmetic: Issues and Limitations\", section \"Representation Error\": since at least 2000 almost all machines use IEEE 754 binary floating point, and almost all platforms map Python floats to IEEE 754 binary64 \"double precision\" values, which carry 53 bits of precision; the best binary64 value for 1/10 reduces to 3602879701896397 / 2 ** 55. Read in the CPython documentation source, Doc/tutorial/floatingpoint.rst, through context7, on 10 December 2026."
+            },
+            {
+              "id": "python-stdtypes",
+              "title": "Python documentation: \"Built-in Types\", Numeric Types",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/stdtypes.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, \"Built-in Types\", section \"Numeric Types: int, float, complex\": integers have unlimited precision; floating point numbers are usually implemented using double in C. Read in the CPython documentation source through context7 on 10 December 2026."
+            },
+            {
+              "id": "python-sys",
+              "title": "Python documentation: the sys module, sys.float_info",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/sys.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, sys module, sys.float_info: mant_dig is the number of base radix digits in the significand of a float. Read in the CPython documentation source through context7 on 10 December 2026."
+            }
+          ]
         }
       ]
     }

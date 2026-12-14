@@ -1,0 +1,233 @@
+{
+  "cards": [
+    {
+      "id": "card-strip-parts",
+      "kind": "what",
+      "front": "The chalk practice strip, copied from the coarse scale's dial, is a pass of pizzas in equal bays, each pizza twice the size of the one in the bay before and each cut into the same 8 slices. In maths, what is the pizza, what sets the number of slices, and what is a cut?",
+      "back": "The strip is a number format, floating point. The pizza is the exponent: which power of two the number has passed. The number of slices is set by the significant bits: on the practice strip 3 stored bits number 8 cuts. A cut is a number the format can store.",
+      "facts": [
+        "significand-and-exponent",
+        "toy-format"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "strip-of-pizzas.svg",
+        "alt": "The chalk practice strip: a long strip chalked on the slate and ruled into equal width bays, with three undressed pizzas drawn along it, one in each bay, seen from above, each twice the size of the one in the bay to its left, each cut through its centre into 8 equal slices. A number is written at the crust at each cut, starting at the top and going clockwise. First pizza: 8, 9, 10, 11, 12, 13, 14, 15. Second pizza: 16, 18, 20, 22, 24, 26, 28, 30. Third pizza: 32, 36, 40, 44, 48, 52, 56, 60. A needle with a tomato tip points at the crust of the first pizza, at the cut marked 8. In each pizza's crust a small open seam is drawn just before twelve, and on the first pizza it carries the note on to 16, next pizza. At the left edge of the strip part of a bay shows with the rim of a smaller pizza, and at the right edge part of a bay with the rim of a larger one, both cut off by the strip's ends."
+      }
+    },
+    {
+      "id": "card-slice-widths",
+      "kind": "what",
+      "front": "On the practice strip every pizza has 8 slices. How wide is one slice on the pizza from 8 to 16, on the pizza from 16 to 32 and on the pizza from 32 to 64?",
+      "back": "1, 2 and 4. Each pizza is twice the size of the one before with the same 8 slices, so the gap between neighbouring cuts doubles at each power of two.",
+      "facts": [
+        "toy-format",
+        "gap-doubles"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "slices-one-two-four-deck.svg",
+        "alt": "The chalk practice strip: a long strip chalked on the slate and ruled into equal width bays, with three undressed pizzas drawn along it, one in each bay, seen from above, each twice the size of the one in the bay to its left, each cut through its centre into 8 equal slices. Under each pizza is written the run of its crust: 8 to 16, 16 to 32, 32 to 64. No numbers are written at the cuts. On each pizza one slice is tinted and a bracket along its crust carries a question mark. How wide is each tinted slice?"
+      }
+    },
+    {
+      "id": "card-why-no-seventeen",
+      "kind": "why",
+      "front": "The practice strip has a cut at every whole number up to 16. Why is there no cut at 17?",
+      "back": "The count of cuts is fixed: 8 to a pizza. The pizza from 16 to 32 is twice the size of the one from 8 to 16, so its 8 cuts are 2 apart: 16, 18, 20 and so on. A format keeps a fixed count of significant bits, so the bigger the number, the wider the gap around it.",
+      "facts": [
+        "toy-format",
+        "gap-doubles"
+      ]
+    },
+    {
+      "id": "card-needle-at-seventeen",
+      "kind": "what",
+      "front": "A cell that reads 17 is set on the practice strip, where the nearest cuts are 16 and 18. What does the needle do, what is that called, and what is kept of the 17?",
+      "back": "It snaps to 16. That is rounding: the value goes to a stored number, and the distance moved, here 1, is the rounding error. Nothing of the 17 is kept. The format holds 16 and no record of what was rounded, so every later sum starts from 16.",
+      "facts": [
+        "toy-count-sticks",
+        "round-to-nearest",
+        "running-sum-sticks"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "needle-between-cuts-deck.svg",
+        "alt": "A close view of the second pizza on the strip, the one whose cuts read, clockwise from the top, 16, 18, 20, 22, 24, 26, 28, 30. The needle points at the crust halfway between the cut marked 16 and the cut marked 18, and a small pencilled 17 is written there. No cut line meets the crust at that point, and no arrow is drawn. Which cut does the needle go to?"
+      }
+    },
+    {
+      "id": "card-same-cut-next-pizza",
+      "kind": "why",
+      "front": "On the practice strip 10 doubles to 20 and 20 doubles to 40, and each lands exactly on a cut. Why does doubling never miss there?",
+      "back": "Each pizza is the one before it with every cut doubled: 8, 9, 10 become 16, 18, 20, then 32, 36, 40. Times 2 changes which pizza the needle is on, never which cut: 10, 20 and 40 are each two cuts on from their pizza's first cut. In the format, doubling changes only the exponent. The practice strip has no end; a real pass ends.",
+      "facts": [
+        "toy-format",
+        "significand-and-exponent"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "same-cut-next-pizza-deck.svg",
+        "alt": "The chalk practice strip: a long strip chalked on the slate and ruled into equal width bays, with three undressed pizzas drawn along it, one in each bay, seen from above, each twice the size of the one in the bay to its left, each cut through its centre into 8 equal slices. A number is written at the crust at each cut, starting at the top and going clockwise. First pizza: 8, 9, 10, 11, 12, 13, 14, 15. Second pizza: 16, 18, 20, 22, 24, 26, 28, 30. Third pizza: 32, 36, 40, 44, 48, 52, 56, 60. A needle position is marked at 10 on the first pizza and at 20 on the second, joined by a curved arrow labelled x 2. A second arrow labelled x 2 leaves the mark at 20 and ends in a question mark above the third pizza, where no position is marked. Where does the needle land?"
+      }
+    },
+    {
+      "id": "card-count-sticks",
+      "kind": "why",
+      "front": "A running total on the practice strip grows by 1 at a time. It reads 1, 2, 3 and on to 16, and then never moves again. Why?",
+      "back": "16 + 1 = 17 is halfway between the cuts 16 and 18, and the tie goes back to 16. Rounding happens after every addition and the next addition starts from the stored 16, so it is the same sum every time: after 1,000 additions the total is still 16. On that pizza a slice is 2 wide, and 1 is only half a slice.",
+      "facts": [
+        "toy-count-sticks",
+        "running-sum-sticks"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "stuck-at-sixteen-deck.svg",
+        "alt": "The second pizza of the strip, cuts 16, 18, 20, 22, 24, 26, 28, 30, with the needle on 16. One short arrow labelled plus 1 leaves 16 and reaches halfway to 18, where it ends in a question mark. A bracket along the crust from 16 to 18 is labelled slice: 2. No tally and no returning arrow are drawn. Where does the needle rest after the addition?"
+      }
+    },
+    {
+      "id": "card-thousand-ones",
+      "kind": "spot-the-mistake",
+      "front": "\"On the practice strip the total reads 16. Add 1 a thousand times and it reads 1,016.\" What is wrong?",
+      "back": "Each addition is rounded before the next begins. 16 + 1 = 17 goes back to 16, a thousand times over, so the total still reads 16. A bigger step does get through: 16 + 4 = 20 is a cut, and adding 2 at a time gives 18, 20 and on to 32, where the total sticks again because 34 is a tie between 32 and 36.",
+      "facts": [
+        "toy-count-sticks"
+      ]
+    },
+    {
+      "id": "card-store-order",
+      "kind": "order",
+      "front": "Put the steps for storing a number in a floating point format in order.",
+      "steps": [
+        "Find the two powers of two the number lies between: that picks the pizza",
+        "Find the gap between cuts on that pizza: the pizza's start divided by the number of slices",
+        "Find the two neighbouring cuts the number lies between",
+        "Go to the nearer of the two, or, if the number is exactly halfway, to the even cut, counting from the pizza's first cut as 0"
+      ],
+      "facts": [
+        "gap-doubles",
+        "round-to-nearest",
+        "ties-to-even"
+      ]
+    },
+    {
+      "id": "card-tie-rule",
+      "kind": "what",
+      "front": "On the practice strip 17 is exactly halfway between 16 and 18, and 19 is exactly halfway between 18 and 20. Where does each go, and what is the rule?",
+      "back": "17 goes to 16 and 19 goes to 20. A tie goes to the neighbour whose last significand bit is 0, the even one: 16 is 1000, 18 is 1001 and 20 is 1010. Counting a pizza's cuts from 0, that is the even numbered cut. A tie does not always round up, and it does not always round down.",
+      "facts": [
+        "ties-to-even",
+        "toy-count-sticks"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "tie-to-even-deck.svg",
+        "alt": "The second pizza of the strip. Its cuts are numbered inside the crust, clockwise from the top, 0, 1, 2, 3, 4, 5, 6, 7, and marked outside the crust 16, 18, 20, 22, 24, 26, 28, 30. A pencilled 17 sits on the crust halfway between cut 0 and cut 1, and a pencilled 19 sits halfway between cut 1 and cut 2. No cut is drawn heavier and no arrows are drawn. Which way does each go?"
+      }
+    },
+    {
+      "id": "card-three-formats",
+      "kind": "what",
+      "front": "How many significant bits do fp32, fp16 and bf16 keep, and how are a format's bits shared out?",
+      "back": "fp32: 24. fp16: 11. bf16: 8. Each count is the stored significand bits plus one hidden bit, the leading 1 that is never stored. fp32 has 1 sign bit, 8 exponent bits and 23 stored significand bits; fp16 has 1, 5 and 10; bf16 has 1, 8 and 7.",
+      "facts": [
+        "significant-bits",
+        "significand-and-exponent"
+      ]
+    },
+    {
+      "id": "card-fp16-near-2048",
+      "kind": "what",
+      "front": "In fp16, what is the gap between stored numbers from 2,048 to 4,096, and what are 2,049 and 2,051 stored as?",
+      "back": "The gap is 2: fp16 has 1,024 equal steps in every stretch between powers of two. 2,049 and 2,051 are not fp16 numbers. Each is a tie and goes to the even neighbour: 2,049 becomes 2,048 and 2,051 becomes 2,052.",
+      "facts": [
+        "gap-doubles",
+        "stored-near-2048",
+        "ties-to-even"
+      ]
+    },
+    {
+      "id": "card-count-real",
+      "kind": "what",
+      "front": "A count by ones sticks at 16 on the practice strip. Where does it stick in bf16, in fp16 and in fp32, and what do those numbers have in common?",
+      "back": "256, 2,048 and 16,777,216. Each is 2^p for that format's significant bits p, the first power of two whose gap above it is 2, so adding 1 lands halfway to the next number and ties back. In fp32, 16,777,217 ties back to 16,777,216, while 16,777,218 is stored exactly.",
+      "facts": [
+        "count-sticks-real",
+        "toy-count-sticks"
+      ]
+    },
+    {
+      "id": "card-one-plus-small",
+      "kind": "what",
+      "front": "In fp32, what are 1 + 2^-25 and 1 + 2^-23 stored as, and why do they differ?",
+      "back": "The gap just above 1 in fp32 is 2^-23. 1 + 2^-25 is a quarter of a gap above 1, so it rounds to exactly 1. 1 + 2^-23 is the next stored number, about 1.0000001, so it survives.",
+      "facts": [
+        "one-plus-small-fp32"
+      ]
+    },
+    {
+      "id": "card-end-of-pass",
+      "kind": "what",
+      "front": "What is the largest finite number fp16 can store, and what does fp16 give for 65,519 and for 65,520 under the default rounding?",
+      "back": "The largest is 65,504, where the gap is 32. 65,519 rounds down to 65,504. 65,520 is halfway to where the next number would be, the tie goes that way, and the result is infinity. Every value from 65,520 up becomes infinity.",
+      "facts": [
+        "largest-fp16",
+        "overflow-to-infinity"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "end-of-the-pass-deck.svg",
+        "alt": "The right hand end of a strip labelled fp16, ruled into equal width bays: its last bay, and the strip ends at that bay's right edge. The pizza in the last bay, the biggest on the strip, is cut off at the left so that only its final cuts show. No cut is labelled and no gap is written. Past the last cut the crust runs on for one more slice with no cut at its end. A pencilled 65,519 and a pencilled 65,520 are marked on it, each with a question mark. No tint, no arrow and no infinity sign are drawn. Where does each go?"
+      }
+    },
+    {
+      "id": "card-overflow-is-not-a-crash",
+      "kind": "spot-the-mistake",
+      "front": "\"A result too big for fp16 always stops the program with an error.\" What is wrong?",
+      "back": "In IEEE arithmetic the default result of an overflow is infinity, and the computation carries on. Some tools do refuse instead: in Python 3.9.6, struct.pack('<e', 65520.0) raises OverflowError. So what happens depends on the tool, and the default is infinity, not an error.",
+      "facts": [
+        "overflow-to-infinity"
+      ]
+    },
+    {
+      "id": "card-two-coarse-scales",
+      "kind": "why",
+      "front": "fp16 and bf16 both take 16 bits. Why is 65,520 infinity in fp16 and an ordinary number in bf16?",
+      "back": "They spend their bits differently. fp16 has 5 exponent bits and 11 significant bits: 1,024 steps to a stretch, and a pass that ends at 65,504. bf16 keeps the 8 exponent bits of fp32 and only 8 significant bits: the range of fp32, and 128 steps to a stretch. In bf16, 65,520 lies in the stretch from 32,768 to 65,536, where the gap is 256, between the stored numbers 65,280 and 65,536, and rounds up to 65,536, the nearer one. From 65,536 the next slice is 512 wide.",
+      "facts": [
+        "bfloat16-range-and-precision",
+        "significant-bits",
+        "gap-doubles",
+        "largest-fp16"
+      ]
+    },
+    {
+      "id": "card-master-copy",
+      "kind": "why",
+      "front": "Why does mixed precision training keep an fp32 master copy of the weights when the rest of the work is done in fp16?",
+      "back": "Training adds small updates to the weights. In fp16 an update can become zero when the weight is at least 2,048 times larger than it: adding 2^-11 = 1/2,048 to a weight of 1 leaves exactly 1, while adding 2^-10 gives 1.0009765625. Applying the updates to an fp32 copy keeps them.",
+      "facts": [
+        "update-rounds-away"
+      ]
+    },
+    {
+      "id": "card-quantization",
+      "kind": "what",
+      "front": "What is quantization, and how does absmax quantization store 1.27, -0.6 and 0.004 in 8 bits?",
+      "back": "Quantization stores numbers in fewer bits, as whole numbers that share one scale factor: the pizza box with one scoop label. Absmax multiplies by s = 127 / (the largest absolute value), here 127 / 1.27 = 100, and rounds to the nearest whole number: 127, -60 and 0. Read back by dividing by s: 1.27, -0.6 and 0. The largest error is 0.004, within half a step, 0.005.",
+      "facts": [
+        "quantization-scale-factor"
+      ]
+    },
+    {
+      "id": "card-tenth",
+      "kind": "spot-the-mistake",
+      "front": "\"0.1 is a short, simple number, so fp32 stores it exactly.\" What is wrong?",
+      "back": "0.1 cannot be written exactly in base 2 with 24 significant bits. fp32 stores the nearest number it has, 0.100000001490116119384765625, just above 0.1. Most values are rounded like this. Numbers on the grid, such as 0.5 and 1, are stored exactly.",
+      "facts": [
+        "most-values-are-rounded"
+      ]
+    }
+  ]
+}

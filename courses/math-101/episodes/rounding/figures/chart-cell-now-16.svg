@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+<title id="t">The cell now reads 16</title>
+<desc id="d">Two things side by side. On the left, the second pizza of the strip, cuts 16, 18, 20, 22, 24, 26, 28, 30, with the needle resting on the cut marked 16; the stretch of crust from 16 to where the pencilled 17 was is hatched, and nothing else marks that place. On the right, the corner of the flavour chart with the rich row's mozzarella cell now reading 16, and the crumpled paper cell that read 17 lying in the bin.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.55"/>
+</pattern>
+</defs>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0.0" y="0.0" width="1200.0" height="800.0" rx="0" fill="#F4E2BD" stroke="none" stroke-width="0" />
+<rect x="0.0" y="690.0" width="1200.0" height="110.0" rx="0" fill="#D9B577" stroke="none" stroke-width="0" />
+<line x1="0.0" y1="690.0" x2="1200.0" y2="690.0" fill="none" stroke="#2B2B2B" stroke-width="3" />
+<rect x="20.0" y="28.0" width="690.0" height="650.0" rx="16" fill="#D9B577" stroke="#2B2B2B" stroke-width="5" />
+<rect x="36.0" y="44.0" width="658.0" height="618.0" rx="10" fill="#34393B" stroke="#2B2B2B" stroke-width="4" />
+<path d="M 360.0 142.0 A 218.0 218.0 0 0 1 443.4 158.6 L 435.0 178.9 A 196.0 196.0 0 0 0 360.0 164.0 Z" fill="#FAF6EF" stroke="none" stroke-width="0" opacity="0.72"/>
+<path d="M 360.0 142.0 A 218.0 218.0 0 0 1 443.4 158.6 L 435.0 178.9 A 196.0 196.0 0 0 0 360.0 164.0 Z" fill="url(#lls-hatch)" stroke="none" stroke-width="0" />
+<line x1="360.0" y1="151.0" x2="360.0" y2="569.0" fill="none" stroke="#FAF6EF" stroke-width="3" />
+<line x1="507.8" y1="212.2" x2="212.2" y2="507.8" fill="none" stroke="#FAF6EF" stroke-width="3" />
+<line x1="569.0" y1="360.0" x2="151.0" y2="360.0" fill="none" stroke="#FAF6EF" stroke-width="3" />
+<line x1="507.8" y1="507.8" x2="212.2" y2="212.2" fill="none" stroke="#FAF6EF" stroke-width="3" />
+<path d="M 360.0 150.0 A 210.0 210.0 0 1 1 305.6 157.2" fill="none" stroke="#C98B3E" stroke-width="5" />
+<circle cx="360.0" cy="360.0" r="7.4" fill="#FAF6EF" stroke="none" stroke-width="0"/>
+<line x1="360.0" y1="125.0" x2="360.0" y2="99.0" fill="none" stroke="#FAF6EF" stroke-width="4.5" />
+<circle cx="360.0" cy="133.5" r="8.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<path d="M 760 48 L 1140 40 L 1164 90 L 1136 150 L 1160 230 L 1128 300 L 760 312 Z" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5" />
+<circle cx="784.0" cy="62.0" r="8.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="782.0" cy="60.0" r="2.9" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<circle cx="1108.0" cy="56.0" r="8.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="1106.0" cy="54.0" r="2.9" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<rect x="784.0" y="86.0" width="320.0" height="36.0" rx="0" fill="#F4E2BD" stroke="none" stroke-width="0" />
+<line x1="800.0" y1="140.0" x2="1100.0" y2="140.0" fill="none" stroke="#2B2B2B" stroke-width="3.4" />
+<line x1="800.0" y1="250.0" x2="1100.0" y2="250.0" fill="none" stroke="#2B2B2B" stroke-width="3.4" />
+<line x1="800.0" y1="140.0" x2="800.0" y2="250.0" fill="none" stroke="#2B2B2B" stroke-width="2.4" />
+<line x1="1100.0" y1="140.0" x2="1100.0" y2="250.0" fill="none" stroke="#2B2B2B" stroke-width="2.4" />
+<g transform="translate(0 20)">
+<path d="M 860.0 670.0 L 878.0 470.0 L 1092.0 470.0 L 1110.0 670.0 Z" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="5" />
+<path d="M 870.0 478.0 L 1100.0 478.0 L 1086.0 498.0 L 884.0 498.0 Z" fill="#BFB5A2" stroke="#2B2B2B" stroke-width="3" />
+<path d="M 906.0 506.0 C 936.0 478.0 976.0 498.0 970.0 522.0 C 996.0 526.0 986.0 554.0 954.0 558.0 C 926.0 576.0 896.0 546.0 900.0 528.0 C 882.0 514.0 890.0 496.0 906.0 506.0 Z" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2" />
+<path d="M 980.0 498.0 C 1014.5 465.8 1060.5 488.8 1053.6 516.4 C 1083.5 521.0 1072.0 553.2 1035.2 557.8 C 1003.0 578.5 968.5 544.0 973.1 523.3 C 952.4 507.2 961.6 486.5 980.0 498.0 Z" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2" />
+<path d="M 1040.0 510.0 C 1067.0 484.8 1103.0 502.8 1097.6 524.4 C 1121.0 528.0 1112.0 553.2 1083.2 556.8 C 1058.0 573.0 1031.0 546.0 1034.6 529.8 C 1018.4 517.2 1025.6 501.0 1040.0 510.0 Z" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2" />
+</g>
+</g>
+<text x="395.1" y="86.0" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">16</text>
+<text x="553.7" y="166.3" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">18</text>
+<text x="634.0" y="360.0" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">20</text>
+<text x="553.7" y="553.7" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">22</text>
+<text x="360.0" y="634.0" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">24</text>
+<text x="166.3" y="553.7" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">26</text>
+<text x="86.0" y="360.0" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">28</text>
+<text x="166.3" y="166.3" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">30</text>
+<text x="944.0" y="108.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">mozzarella</text>
+<text x="860.0" y="204.0" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">rich</text>
+<text x="1000.0" y="204.0" font-size="36" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">16</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

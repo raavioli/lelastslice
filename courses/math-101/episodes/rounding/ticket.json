@@ -1,0 +1,158 @@
+{
+  "facts": [
+    {
+      "id": "bits-and-powers-of-two",
+      "statement": "A bit is one binary digit, 0 or 1; Goldberg counts the digits of a base 2 significand in bits. A power of two with a whole number exponent is repeated doubling, 2^3 = 2 x 2 x 2 = 8, and a negative power halves instead: 2^-n = 1 / 2^n. Computed in Python: 2^-10 = 1/1,024 = 0.0009765625, 2^-23 = 1/8,388,608, about 1.19 x 10^-7, and 2^-25 = 1/33,554,432, about 2.98 x 10^-8.",
+      "sources": [
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "significand-and-exponent",
+      "statement": "A floating point number is stored as a sign, a significand and an exponent. Goldberg, section \"Floating-point Formats\", writes it as plus or minus d.dd...d x beta^e, where d.dd...d is the significand and has p digits, the precision. Computers use base 2, so the number is plus or minus m x 2^e with e a whole number. The leading bit of a normalized base 2 significand is always 1, so it is not stored: Goldberg, section \"Base\", calls it the hidden bit. Computed in Python from the binary16 bit pattern: 2,050 = (1,025 / 1,024) x 2^11, and 1,025 / 1,024 is 1.0000000001 in binary; the stored exponent field is 26, which is 11 after subtracting the bias 15, and the 10 stored significand bits are 0000000001.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "significant-bits",
+      "statement": "Three formats and their significant bits p, counting the hidden bit. fp32, IEEE 754 single precision or binary32: 1 sign bit, 8 exponent bits and 23 stored significand bits, so p = 24 (Goldberg, section \"Base\"). fp16, IEEE binary16 or half precision: a sign bit, a 5 bit exponent and 11 bits of precision, 10 of them stored (Python struct documentation, the note on the 'e' format). bf16, bfloat16: 1 sign, 8 exponent and 7 mantissa bits (A Study of BFLOAT16, Table 1; Intel's bfloat16 instruction article gives the same 8 and 7), so p = 8, the \"8 bits of mantissa\" of that study's section 3; mantissa is their word for the stored significand. A 16 bit format takes half the storage of a 32 bit one.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct",
+        "bfloat16-study",
+        "intel-bf16"
+      ]
+    },
+    {
+      "id": "python-float-is-binary64",
+      "statement": "Python's own numbers are not fp16 or fp32. On almost every machine a Python float is IEEE 754 binary64, double precision, 64 bits with 53 bits of precision: the Python tutorial, \"Floating-Point Arithmetic: Issues and Limitations\", section \"Representation Error\", says almost all platforms map Python floats to binary64 values. A Python int has no fixed width: the library reference, \"Numeric Types\", says integers have unlimited precision. Computed in Python 3.9.6: a float packs into 8 bytes, sys.float_info.mant_dig is 53, 0.1 is stored as 3,602,879,701,896,397 / 2^55, the float 2^53 + 1 comes back as 2^53, a tie to even, while the int 2^53 + 1 and the int 2^64 + 1 are exact.",
+      "sources": [
+        "python-float-tutorial",
+        "python-stdtypes",
+        "python-sys"
+      ]
+    },
+    {
+      "id": "gap-doubles",
+      "statement": "With p significant bits, the stored numbers from 2^e up to 2^(e + 1) are evenly spaced, 2^(e - p + 1) apart: 2^(p - 1) equal steps in every such stretch, so the gap doubles at each power of two. Derived from the layout Goldberg gives. Computed in Python by stepping the bit pattern up by one: fp16 (p = 11) has 1,024 steps in each stretch, with gaps of 1/1,024 from 1 to 2, 1 from 1,024 to 2,048, 2 from 2,048 to 4,096 and 32 from 32,768 up; fp32 (p = 24) has 2^23 = 8,388,608 steps in each stretch and a gap of 2^-23 just above 1; bf16 (p = 8) has 2^7 = 128 steps between 1 and 2, each 2^-7 = 0.0078125.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct",
+        "bfloat16-study"
+      ]
+    },
+    {
+      "id": "most-values-are-rounded",
+      "statement": "Most numbers are not stored exactly. Goldberg, section \"Floating-point Formats\": with base 2 and p = 24, the decimal number 0.1 cannot be represented exactly. Computed in Python: fp32 stores 0.1 as 13,421,773 / 2^27 = 0.100000001490116119384765625, just above 0.1, while the stored number before it is below 0.1, and fp16 stores it as 0.0999755859375. Numbers on the grid, such as 0.5, 1 and 2,050 in fp16, are stored exactly.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "round-to-nearest",
+      "statement": "The IEEE standard requires the result of addition, subtraction, multiplication and division to be exactly rounded: computed exactly, then rounded to the nearest floating point number (Goldberg, section \"Operations\"), and round to nearest is the default rounding (section \"Rounding Modes\"). So the rounding error, the distance from the true result to the stored one, is at most half the gap between stored numbers there: Goldberg, section \"Relative Error and Ulps\", puts rounding to the nearest number at an error of no more than half a unit in the last place.",
+      "sources": [
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "ties-to-even",
+      "statement": "A result exactly halfway between two stored numbers goes to the one whose last digit is even: Goldberg, section \"Exactly Rounded Operations\", rounds 12.5 to 12 because 2 is even, and section \"Operations\" names round to even as the IEEE rule. In binary the even neighbour is the one whose last significand bit is 0. Computed in Python, with struct and with our own rounding on exact fractions, which agree: in fp16, 2,049 is halfway between 2,048 and 2,050, whose significands as whole numbers are 1,024 and 1,025, so it becomes 2,048; 2,051 is halfway between 2,050 (1,025) and 2,052 (1,026), so it becomes 2,052. Rounding halves up would instead give 2,050 for 2,049.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "stored-near-2048",
+      "statement": "Stored in fp16, 2,048 stays 2,048, 2,049 becomes 2,048, 2,050 stays 2,050, 2,051 becomes 2,052 and 2,052 stays 2,052; 1 and 1,025 are stored exactly, because from 1,024 to 2,048 the gap is 1. So 2,049 and 2,051 are not fp16 numbers. Computed in Python with struct '<e' and with our own round to nearest even at 11 significant bits.",
+      "sources": [
+        "python-struct",
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "toy-format",
+      "statement": "A small format for teaching, ours and not a machine's: binary floating point with p = 4 significant bits, a leading 1 plus 3 stored bits, and no limit on the exponent. By the spacing rule it has 2^3 = 8 equal steps from 2^e up to 2^(e + 1), each 2^(e - 3) wide: 1/8 from 1 to 2, 1/4 from 2 to 4, 1/2 from 4 to 8, 1 from 8 to 16, 2 from 16 to 32 and 4 from 32 to 64. So its numbers from 8 to 16 are 8, 9, 10, 11, 12, 13, 14 and 15; from 16 to 32 they are 16, 18, 20, 22, 24, 26, 28 and 30; from 32 to 64 they are 32, 36, 40, 44, 48, 52, 56 and 60. Each stretch is the one before it with every number doubled. Every whole number from 1 to 16 is stored exactly, and 17 is not a number of the format. The 3 stored bits number the 8 values of a stretch from 000 to 111: 18 = 1.001 in binary x 2^4 is number 1 of its stretch. Computed in Python on exact fractions.",
+      "sources": [
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "toy-count-sticks",
+      "statement": "In the 4 bit format, a total that starts at 0 and grows by 1 at a time, rounded after every addition, reads 1, 2, 3 and on to 16 with no error and then sticks at 16: 16 + 1 = 17 is exactly halfway between 16 and 18, and the tie goes to 16, whose significand 1000 ends in 0, not to 18, whose significand 1001 ends in 1. Every later addition starts from the stored 16 and is the same sum, so after 1,000 additions the total is still 16. Adding 2 at a time from 16 gives 18, 20 and on to 32, then sticks at 32, because 34 is a tie between 32 and 36; adding 4 at a time from 32 gives 36, 40, 44, 48. One addition of 4 to 16 gives 20, stored exactly. A tie can round up: 19 stored in one go is halfway between 18 (1001) and 20 (1010) and becomes 20, while adding 1 three times to a stored 16 gives 16 each time. Computed in Python: the whole numbers 15 to 21 come back as 15, 16, 16, 18, 20, 20, 20.",
+      "sources": [
+        "goldberg-1991"
+      ]
+    },
+    {
+      "id": "count-sticks-real",
+      "statement": "The same count in the real formats sticks at 2^p, the first power of two whose gap above it is 2. fp16 stores every whole number up to 2^11 = 2,048, the gap from 2,048 to 4,096 is 2, and 2,048 + 1 = 2,049 is a tie that rounds back to 2,048, so a count by ones stops at 2,048. bf16 stops at 2^8 = 256, where 257 ties back to 256. fp32 stops at 2^24 = 16,777,216: 16,777,217 ties back to 16,777,216, while 16,777,218 is stored exactly. Computed in Python, rounding the running total after each addition: in fp16, 3,000 additions of 1 from 0 read 1 to 2,048 exactly and end at 2,048; in bf16, 300 additions end at 256; in fp32, 1,000 additions of 1 to 16,777,216 end at 16,777,216.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct",
+        "bfloat16-study"
+      ]
+    },
+    {
+      "id": "running-sum-sticks",
+      "statement": "Rounding happens after every operation, and the next operation starts from the rounded result. Starting from 2,048 and adding 1 a thousand times in fp16, each sum is 2,049, a tie that rounds back to 2,048, so the total ends at exactly 2,048. The same loop in fp32 ends at exactly 3,048, and 2,048 + 1,000 in one fp16 addition gives 3,048, which fp16 stores exactly. Computed in Python with struct, rounding the running total through '<e' or '<f' after each addition.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "one-plus-small-fp32",
+      "statement": "In fp32 the gap just above 1 is 2^-23. So 1 + 2^-25, a quarter of a gap above 1, rounds to exactly 1, and 1 + 2^-23 is the next stored number, 8,388,609 / 8,388,608 = 1.00000011920928955078125, about 1.0000001. 1 + 2^-24, exactly half a gap, is a tie and also becomes 1, whose last bit is even. Computed in Python with struct '<f' and with our own rounding at 24 significant bits.",
+      "sources": [
+        "goldberg-1991",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "largest-fp16",
+      "statement": "The largest finite fp16 number is (2 - 2^-10) x 2^15 = 65,504, and the stored number below it is 65,472, a gap of 32. Mixed Precision Training, section 3.2, gives 65,504 as the maximum value representable in FP16. Computed in Python: the bit pattern 0x7bff reads as 65,504, 0x7bfe as 65,472, and 0x7c00 as infinity.",
+      "sources": [
+        "mixed-precision-training",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "overflow-to-infinity",
+      "statement": "Overflow is a result too large in size for the format. In IEEE arithmetic the default result of an overflow is infinity, which lets the computation continue (Goldberg, section \"Infinity\"); Mixed Precision Training, section 3.2, warns that overflows give infinities and NaNs, not a number. In fp16 with the default rounding to nearest, 65,519 and 65,519.99 become 65,504, and every value from 65,520 up becomes infinity: 65,520 is 65,504 plus half its gap of 32, halfway to 65,536, where the next number would be if the format went on, and the tie goes to that even neighbour. Computed in Python with our own rounding on exact fractions. Some tools refuse instead: in Python 3.9.6, struct.pack('<e', 65520.0) and struct.pack('<e', 70000.0) raise OverflowError, while 65,519 packs and reads back as 65,504. Goldberg, section \"Rounding Modes\", notes that rounding toward zero gives the largest number instead of infinity.",
+      "sources": [
+        "goldberg-1991",
+        "mixed-precision-training",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "update-rounds-away",
+      "statement": "Mixed Precision Training, section 3.1, keeps an FP32 master copy of the weights, the numbers training updates at every step, because an update can become zero when the weight is at least 2,048 times larger than it, FP16 having 10 bits of mantissa. Computed in Python: in fp16, adding 2^-11 = 1/2,048 to a weight of 1 leaves exactly 1, a tie that rounds to the even neighbour, while adding 2^-10 gives 1.0009765625.",
+      "sources": [
+        "mixed-precision-training",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "bfloat16-range-and-precision",
+      "statement": "bf16 keeps the 8 exponent bits of fp32 and gives up precision instead of range: it is the top 16 bits of an fp32 number, and A Study of BFLOAT16, section 1, makes one from fp32 by rounding the lower 16 bits away to nearest even. Its largest finite number is (2 - 2^-7) x 2^127, about 3.39 x 10^38, near fp32's 3.40 x 10^38 (Table 1 of the study lists the two as 3.38 and 3.40 x 10^38; Intel says bf16 retains a range similar to FP32). So 65,520, infinity in fp16, is a finite bf16 number: it lies in the stretch from 32,768 to 65,536, where the bf16 gap is 256, between the stored numbers 65,280 and 65,536, and rounds up to 65,536, the nearer one; from 65,536 up the gap is 512. Its 8 significant bits cost precision: 1 + 2^-8 is a tie that becomes 1, 1 + 2^-7 = 1.0078125 is the next number, and 2,049 becomes 2,048 because the gap from 2,048 to 4,096 is 16. Computed in Python by rounding fp32 bit patterns, checked against our own rounding at 8 significant bits.",
+      "sources": [
+        "bfloat16-study",
+        "intel-bf16",
+        "python-struct"
+      ]
+    },
+    {
+      "id": "quantization-scale-factor",
+      "statement": "Quantization stores numbers in fewer bits, as whole numbers that share one scale factor. Absmax quantization, LLM.int8() section 2.1, scales its inputs into the 8 bit range from -127 to 127: it multiplies by s = 127 / (the largest absolute value) and rounds to the nearest whole number. Dividing the whole number by s reads the value back, off by at most half of 1/s, since rounding moves a number by at most half (our derivation). Worked with invented numbers, computed in Python with exact fractions: for 1.27, -0.6 and 0.004, s = 127 / 1.27 = 100; times s they are 127, -60 and 0.4, which round to 127, -60 and 0; read back they are 1.27, -0.6 and 0, so the largest error is 0.004, within half a step, 0.005. No value sits on a rounding tie.",
+      "sources": [
+        "llm-int8"
+      ]
+    }
+  ]
+}
