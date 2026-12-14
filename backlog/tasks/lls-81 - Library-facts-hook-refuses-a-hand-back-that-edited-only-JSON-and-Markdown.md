@@ -1,9 +1,11 @@
 ---
 id: LLS-81
 title: Library facts hook refuses a hand back that edited only JSON and Markdown
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T11:55:53Z'
+updated_date: '2026-12-14T09:40:13Z'
 labels:
   - tooling
 dependencies: []
@@ -35,3 +37,27 @@ Bug reported 2026-12-07 by the curriculum session (Fable): the LLS-65 library fa
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Drafted 2026-12-14 by a Sonnet planner (read at origin/main 2233071) and approved by the founder the same day as recommended.
+
+1. Findings. The hook is .claude/hooks/subagent-stop/library-facts.mjs, with library-facts.test.sh, and edit-baseline.mjs records the baseline at SubagentStart. measure() already limits working tree changes to checkouts the transcript names (about line 585), and namedRoots() (about line 535) counts a checkout as named when any absolute path in any tool input falls inside it, the deepest root winning. So a Read of the main checkout's CLAUDE.md or docs names the main checkout. The likely refusing condition is the ref loop (about lines 613 to 624): `const attributed = !anyNamed || holders.length === 0 || holders.some((c) => named.has(c.real)) || (primary && named.has(primary.real))`. Refs are shared by every worktree, so when the main checkout is named, or nothing is named, every ref that moved since the baseline is attributed to the builder, including another lane's branch with Rust commits, whose diff is then read for axum, serde and tokio imports. A ref no checkout holds is attributed unconditionally, and so are stash entries (about lines 628 to 636). Confirmed by reading only; step 4a must prove it, and the failing test decides the real clause.
+
+2. The change. Attribute an edit only to the builder's own checkout. Drop the `!anyNamed` and `holders.length === 0` free passes and the "main checkout named means every ref" clause. A moved ref counts only when a checkout holding it is named, and only that ref's diff. Stash entries count only when they touch a named checkout's branch. Keep failing closed on unreadable baselines.
+
+3. Files. library-facts.mjs (the attributed rule, the stash rule, the header comments); library-facts.test.sh (new cases); docs or CLAUDE.md only where they assert the old rule (search first).
+
+4. Tests first, with the newrepo, start_hook, expect and edited_has helpers, and a Rust import such as `use sea_orm::Database;` in a second worktree:
+a. JSON and Markdown only, another lane dirty: the transcript names only the builder's worktree; expect allowed, no second lane path in the edited set.
+b. Another lane commits Rust while the builder also Reads a main checkout file: the builder edits JSON and Markdown only; expect allowed, and the second lane's Rust file absent. Fails today through the main checkout clause.
+c. Transcript names nothing, the same commit on the second lane: expect allowed (today refused).
+d. Positive control: the builder commits Rust on its own branch: expect refused.
+e. Existing cases still pass, including the one where the main checkout is named and its edit counts.
+Negative controls: restore the main checkout clause, case b fails; restore `!anyNamed ||`, case c fails.
+
+5. Founder answers (2026-12-14, as recommended). With no path in the transcript the hook allows. A builder that names and edits the main checkout is still judged on the main checkout's working tree.
+
+6. Risks. A builder committing through a branch no named checkout holds is missed, a weaker guard; keep counting a ref the transcript's own git commands name, or document the limit. A builder's own stash is no longer always counted; test it. Update the dense header comment in the same change.
+<!-- SECTION:PLAN:END -->
