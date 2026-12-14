@@ -38,12 +38,12 @@ Each ticket is one pull request and one demo, in this order:
 4. Review by decision-32: deterministic checks, an Opus pass and a
    Cursor pass on another model family, repeated until no high or medium
    finding.
-5. CI by the `ci-local` scope map, then the full browser suite where the
-   map calls for it.
+5. CI: `ci-local` once, before the branch's first push (decision-41).
 6. Demo: a running stack with its own database, and the exact steps the
    founder follows, checked by Claude first.
 7. The founder reviews the change uncommitted, then the PR, then says
-   "merge and push".
+   "merge and push"; the merge waits for a green hosted run on the exact
+   pull request head, the merge gate of decision-41.
 
 ## The pieces
 

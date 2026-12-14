@@ -14,6 +14,8 @@ Through 2026-12-14 lls-ticket section 9 required a ci-local exit 0 at the pinned
 
 <!-- SECTION:DECISION:BEGIN -->
 Founder ruling 2026-12-14, relayed by the curriculum session and confirmed to the platform session the same day: a pull request merges when a hosted CI run whose head sha equals the pull request head is green in every job, and the merge is pinned to that sha with --match-head-commit. A ci-local exit 0 is no longer required before a merge. ci-local stays for runs before a push where a failure would be costly. Applies to lelastslice only.
+
+Clarified by the founder the same day: a costly push is the first push of a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt). ci-local runs once, scoped to the changed paths, before that push, so lint and tests are green before review and approval; it does not run again before the merge.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences

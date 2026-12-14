@@ -196,7 +196,8 @@ What still gets past, or is refused:
 merge: GitHub refuses branch protection on this private repo on the free
 plan (measured 2026-11-10, HTTP 403). So the board check on a board push
 holds only because the armed `pre-push` hook runs it, and a code pull request
-is green only because Claude runs `ci-local` before merging.
+is green only because Claude merges it only on a green hosted CI run at its
+exact head (decision-41).
 
 ## A content pull request and campus.json
 

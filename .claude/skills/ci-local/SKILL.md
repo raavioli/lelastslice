@@ -1,6 +1,6 @@
 ---
 name: ci-local
-description: Run every step of the Le Last Slice CI (.github/workflows/ci.yml) locally and report pass or fail per step. Use before reporting work done, before opening a pull request, and whenever asked to run all the tests.
+description: Run every step of the Le Last Slice CI (.github/workflows/ci.yml) locally and report pass or fail per step. Use once before the first push of a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt), and whenever asked to run all the tests; it is not the merge gate, which is the hosted run on the exact pull request head (decision-41).
 ---
 
 # Run CI locally
@@ -136,6 +136,6 @@ Skipped steps are printed with their reason: the Playwright system
 install, the lsof install (macOS has lsof), and the global npm installs,
 whose versions the runner checks.
 The images job builds Docker images and has no run step. `ci-local` itself
-does not build the images; a local build with
-`docker --context colima-testdb build` (lls-ticket rule 9.1 (a)) or a
-started CI run checks them.
+does not build the images; the hosted CI run that gates the merge builds
+them (lls-ticket section 9, decision-41). Before a push, a local build with
+`docker --context colima-testdb build` can check them early.
