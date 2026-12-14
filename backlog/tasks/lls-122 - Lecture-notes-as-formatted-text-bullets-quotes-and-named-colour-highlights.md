@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-14T11:49:07Z'
-updated_date: '2026-12-14T12:26:49Z'
+updated_date: '2026-12-14T12:37:59Z'
 labels:
   - web
   - packages
@@ -38,3 +38,25 @@ Founder 2026-12-14, on the LLS-84 demo: the video works, but the text under it i
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Drafted 2026-12-14 by an Opus planner and approved by the founder the same day with every recommended answer.
+
+(1) Findings. Notes text is `cited.text` in packages/course-format/schemas/common.json; LecturePage.tsx (Notes) and HandoutPage.tsx print it as plain text, so markup would show literally. packages/course-format/src/index.ts imports node:fs, so the web imports only `./types` today. The palette is apps/web/src/design/tokens.css (matches brand/README.md). MATH 101 Vectors notes: 23 fields, 17,394 characters; Matrices: 24 fields, 17,990; neither uses Markdown. The notes already hold characters the subset must leave alone: subscript underscores (`v_1`), a lone `*`, `[|V| x d]`, and six `'<f'` or `'<e'` strings in Rounding and Logarithms.
+
+(2) The notes subset. Blocks: paragraphs; a bullet list (lines starting with a dash and a space); a numbered list (1, 2, 3 with a full stop), one level; a block quote (lines starting with a greater than sign and a space), one level, paragraphs only. Inline: `**bold**`, inline code, and a highlight `==name:text==` that names a meaning, never a colour. Always literal: `_`, a lone `*`, `[`, and `<` before a space or digit. The validator refuses, each with its own rule: heading, raw HTML, link, image, autolink, fence, indented code, table, `*` or `+` bullets, nested list, unclosed bold, mark or code, empty mark, nested mark, unknown mark name. Story scenes, alt text, cards and the transcript stay plain (a plain prose rule). Parser: our own, packages/course-format/src/notes.ts, exported as `./notes`, shared by the validator and the web, so what passes renders the same; React builds elements, never innerHTML.
+
+(3) Colour meanings (founder approved). `term`, a maths term defined here: basil tint #D3E4D6, cue `dfn` and bold. `kitchen`, a pizza picture word: dough tint #F4E2BD, italic. `careful`, a common mistake: tomato tint #F3D3C9, a "Watch out:" label and bold. `takeaway`, the line to keep: cheese #F2CF5B, a "Takeaway:" label and bold. The app writes the labels. Ink #2B2B2B on each fill: 9.34 to 11.10 contrast; fills against the page are only 1.18 to 1.59, so every mark carries its own cue. Print sets print-color-adjust exact; the cues work in greyscale.
+
+(4) Where it renders: a NotesText component for notes in the video and story layouts, the worked example, the cheat sheet and print. Transcript, story prose, cards and the practice check stay plain.
+
+(5) Slices. This ticket: format (parser, rules, schema, types, README), renderer (NotesText, CSS, both pages), the spec, a fixture lecture with every construct, the six `'<f'` strings moved into inline code (Opus reviews); built by Fable through lls-ui-builder. Follow up A: curriculum reformats MATH 101 Vectors (the demo), then Matrices. Follow up B: Rounding, Logarithms and the Essential Maths episodes. Follow up C: the colour meanings go into the story bible.
+
+(6) Tests first. packages/course-format test/notes.test.ts: one case per construct, the literal cases, one refusal per rule, plain prose in a story scene; every real course still validates. apps/web: NotesText.test.tsx (roles, `dfn`, each label, no innerHTML), pages.test.tsx (both layouts, the handout, a plain transcript), axe on the fixture, the handout still prints on one A4 and one Letter page. Negative controls: drop the HTML refusal, the unknown name refusal and a label; add a link to the fixture.
+
+(7) Founder answers (2026-12-14, as recommended): Q1 the four meanings and colours; Q2 tomato and cheese may mean otherwise in notes, the label settles it, the story bible records it; Q3 the cheat sheet too; Q4 our own parser; Q5 a term marked only where first defined and at most one takeaway per beat, enforced by the validator; Q6 Vectors first, then Matrices, then the rest.
+
+(8) Risks: the cheat sheet may pass one printed page (the print test catches it); validator and renderer drift (one shared parser); prose such as `a == b` must sit in inline code; too many highlights (Q5); label chatter for screen readers (keep labels short); print backgrounds.
+<!-- SECTION:PLAN:END -->
