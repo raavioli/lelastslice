@@ -1,10 +1,11 @@
 ---
 id: LLS-106
 title: The e2e F6 focus gap test flakes on hosted runs
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-11T12:25:10Z'
-updated_date: '2026-12-14T11:21:38Z'
+updated_date: '2026-12-14T12:26:48Z'
 labels:
   - web
   - ci

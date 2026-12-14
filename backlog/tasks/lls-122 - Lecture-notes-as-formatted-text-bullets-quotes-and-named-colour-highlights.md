@@ -1,9 +1,11 @@
 ---
 id: LLS-122
 title: 'Lecture notes as formatted text: bullets, quotes and named colour highlights'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-14T11:49:07Z'
+updated_date: '2026-12-14T12:26:49Z'
 labels:
   - web
   - packages
