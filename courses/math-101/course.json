@@ -316,6 +316,138 @@
               "citation": "Python Software Foundation. The Python 3 library reference, sys module, sys.float_info: mant_dig is the number of base radix digits in the significand of a float. Read in the CPython documentation source through context7 on 10 December 2026."
             }
           ]
+        },
+        {
+          "slug": "logarithms",
+          "title": "The Call That Scored Zero Twice",
+          "lesson": "Logarithms: the log of a product is the sum of the logs",
+          "sources": [
+            {
+              "id": "goldberg-1991",
+              "title": "\"What Every Computer Scientist Should Know About Floating-Point Arithmetic\"",
+              "kind": "primary-source",
+              "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+              "citation": "David Goldberg. \"What Every Computer Scientist Should Know About Floating-Point Arithmetic\". ACM Computing Surveys 23(1):5 to 48, March 1991. Read in the edited reprint, Oracle Numerical Computation Guide, appendix D, at the URL given. Sections used: under \"The IEEE Standard\", \"Precision\" (TABLE D-1: single p = 24, emin -126, emax +127; double p = 53, emin -1022, emax +1023) and \"Operations\" (+, -, x and / exactly rounded); under \"Special Quantities\", \"Denormalized Numbers\" (when the exponent is emin the significand need not be normalized, 0.b1b2...b(p-1) x 2^emin; a result below the smallest normalized number is represented by the nearest denormal, called gradual underflow; without denormals it is flushed to zero). Read on 11 December 2026."
+            },
+            {
+              "id": "python-struct",
+              "title": "Python documentation: the struct module",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/struct.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, struct module, format characters, note 4: 'f', 'd' and 'e' pack to IEEE 754 binary32, binary64 and binary16 regardless of the platform's floating point format. The page says nothing on how packing rounds; the rounding was measured in Python 3.9.6 on 11 December 2026 and agrees with an exact round to nearest, ties to even, at every step. Read in the CPython documentation source, Doc/library/struct.rst, through context7, on 11 December 2026."
+            },
+            {
+              "id": "python-math",
+              "title": "Python documentation: the math module",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/math.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, math module, \"Power, exponential and logarithmic functions\": log(x) is the natural log, base e; log(x, base) is calculated as log(x)/log(base); log2 and log10 are usually more accurate than log(x, 2) and log(x, 10). CPython implementation detail: the module raises ValueError for log(0.0) and OverflowError for results that overflow, such as exp(1000.0). Read in the CPython documentation source, Doc/library/math.rst, through context7, on 11 December 2026."
+            },
+            {
+              "id": "python-float-tutorial",
+              "title": "Python tutorial: \"Floating-Point Arithmetic: Issues and Limitations\"",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/tutorial/floatingpoint.html",
+              "citation": "Python Software Foundation. The Python 3 tutorial, \"Floating-Point Arithmetic: Issues and Limitations\", section \"Representation Error\": almost all platforms map Python floats to IEEE 754 binary64 \"double precision\" values, which carry 53 bits of precision. Read in the CPython documentation source through context7 on 10 December 2026, for episode 3."
+            },
+            {
+              "id": "python-sys",
+              "title": "Python documentation: the sys module, sys.float_info",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/sys.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, sys module, sys.float_info: mant_dig is the number of base radix digits in the significand; max is the maximum representable positive finite float; min is the minimum representable positive normalized float, and math.ulp(0.0) gives the smallest positive denormalized one. Read in the CPython documentation source, Doc/library/sys.rst, through context7, on 11 December 2026."
+            },
+            {
+              "id": "openstax-calculus-1",
+              "title": "Calculus Volume 1, section 1.5 Exponential and Logarithmic Functions",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/calculus-volume-1/pages/1-5-exponential-and-logarithmic-functions",
+              "citation": "Gilbert Strang and Edwin \"Jed\" Herman. Calculus Volume 1. OpenStax, 30 March 2016. Section 1.5, Exponential and Logarithmic Functions. \"The Number e\": e is about 2.718282. \"Logarithmic Functions\": the exponential function b^x is one to one with range (0, infinity), and log base b has domain (0, infinity); ln x means log base e of x; ln(e^x) = x and e^(ln x) = x. \"Rule: Properties of Logarithms\", for a, b, c > 0, b not 1, r real: the product property, the quotient property and the power property, log_b(a^r) = r log_b(a). \"Rule: Change-of-Base Formulas\": a^x = e^(x ln a), and log_a x = log_b x / log_b a, which for b = e is ln x / ln a. Read on 11 December 2026."
+            },
+            {
+              "id": "bh-appendix-a",
+              "title": "Introduction to Probability, first edition, appendix A, section A.2 Functions",
+              "kind": "primary-source",
+              "url": "https://law-and-algorithms.github.io/assets/files/Probability_Book_Excerpt_BlitzsteinHwang.pdf",
+              "citation": "Joseph K. Blitzstein and Jessica Hwang. Introduction to Probability, first edition. Chapman and Hall/CRC Press, copyright 2015. Appendix A, Math; section A.2, Functions, including A.2.5, Exponential and logarithmic functions. Read in the excerpt PDF of chapters 1 and 2 and appendix A at the URL given; reused from Essential Maths episode 1.1."
+            },
+            {
+              "id": "iso-80000-2",
+              "title": "ISO 80000-2:2019, Quantities and units, Part 2: Mathematics",
+              "kind": "primary-source",
+              "citation": "International Organization for Standardization. ISO 80000-2:2019, Quantities and units, Part 2: Mathematics. Clause 10, Operations: the sum and product signs. Reused from Essential Maths episode 1.1."
+            },
+            {
+              "id": "dl-notation",
+              "title": "Deep Learning, Notation",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/notation.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Notation, part Functions. Reused from Essential Maths episode 1.1."
+            },
+            {
+              "id": "dl-ch3",
+              "title": "Deep Learning, chapter 3, section 3.7 Independence and Conditional Independence",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/prob.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 3, Probability and Information Theory; section 3.7. Reused from Essential Maths episode 1.1."
+            },
+            {
+              "id": "dl-ch4",
+              "title": "Deep Learning, chapter 4, section 4.1 Overflow and Underflow",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/numerical.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 4, Numerical Computation; section 4.1: underflow occurs when numbers near zero are rounded to zero; the logarithm of zero is usually treated as minus infinity. Read on 11 December 2026."
+            },
+            {
+              "id": "dl-ch5",
+              "title": "Deep Learning, chapter 5, section 5.5 Maximum Likelihood Estimation",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/ml.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 5, Machine Learning Basics; section 5.5: for m examples drawn independently, the likelihood is a product of probabilities (equation 5.57); this product is prone to numerical underflow, and taking the logarithm of the likelihood does not change its arg max but transforms the product into a sum (equation 5.58). Read on 11 December 2026."
+            },
+            {
+              "id": "dl-ch6",
+              "title": "Deep Learning, chapter 6, section 6.2.1.1 Learning Conditional Distributions with Maximum Likelihood",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/mlp.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 6, Deep Feedforward Networks; section 6.2.1.1: most modern neural networks are trained using maximum likelihood, so the cost function is the negative log likelihood, equivalently the cross entropy between the training data and the model distribution (equation 6.12). Read on 11 December 2026."
+            },
+            {
+              "id": "openai-chat-logprobs",
+              "title": "OpenAI API reference: Create chat completion, logprobs",
+              "kind": "primary-source",
+              "url": "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
+              "citation": "OpenAI. API reference, POST /chat/completions. Request body: logprobs, whether to return log probabilities of the output tokens; top_logprobs, up to 20 most likely tokens at each position, each with its log probability. Response: each content token carries a logprob field. The page does not name the base of the log. Read through context7 on 11 December 2026."
+            },
+            {
+              "id": "jm-slp3-ch3",
+              "title": "Speech and Language Processing, chapter 3, N-gram Language Models",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Chapter 3, N-gram Language Models; section 3.1.3, Dealing with scale in large n-gram models, paragraph Log probabilities: language model probabilities are always stored and computed as log probabilities, since multiplying enough of them would underflow; adding in log space is equivalent to multiplying in linear space (equation 3.13); log means the natural log when no base is given. Read on 11 December 2026."
+            },
+            {
+              "id": "jm-slp3-ch16",
+              "title": "Speech and Language Processing, chapter 16, Automatic Speech Recognition",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/16.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Chapter 16, Automatic Speech Recognition (ASR). Section 16.3.2, Inference: the chance of the output is a product of chances for each piece given those before (equation 16.6); beam search keeps a list of the n best hypotheses, rescored by adding the log P(Y|X) of the encoder and decoder model, normalised by length, and a weighted language model log P(Y) (equation 16.8). Section 16.5.1, CTC Inference: score = log P_CTC(Y|X) + weighted log P_LM(Y) plus a length term (equation 16.19). Read on 11 December 2026."
+            },
+            {
+              "id": "nvidia-yum-2025",
+              "title": "AI on the Menu: Yum! Brands and NVIDIA Partner to Accelerate Restaurant Industry Innovation",
+              "kind": "primary-source",
+              "url": "https://blogs.nvidia.com/blog/yum-brands-ai/",
+              "citation": "Andrew Sun. NVIDIA Blog, 18 March 2025. Yum! Brands, parent of KFC, Taco Bell, Pizza Hut and Habit Burger and Grill, more than 61,000 locations; Byte by Yum! built voice ordering agents with NVIDIA NIM and Riva; AI agents introduced at select Pizza Hut and Taco Bell locations; voice AI agents deployed in call centres to handle phone orders; rollout to up to 500 restaurants expected in 2025. A company announcement, not an independent report. Read on 11 December 2026."
+            },
+            {
+              "id": "marketingdive-dom-2018",
+              "title": "Domino's lets AI assistant 'Dom' handle incoming phone orders",
+              "kind": "primary-source",
+              "url": "https://www.marketingdive.com/news/dominos-lets-ai-assistant-dom-handle-incoming-phone-orders/522163/",
+              "citation": "Robert Williams. Marketing Dive, 25 April 2018. Domino's is testing its voice ordering system Dom on the phones of 20 US stores, taking orders and checking order status, with plans to expand; Dom debuted as a voice app in 2014. Trade press reporting a Domino's press release; it names no technology vendor. Read on 11 December 2026."
+            }
+          ]
         }
       ]
     }

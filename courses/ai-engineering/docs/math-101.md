@@ -102,16 +102,27 @@ storytelling bar in
   power undoes the natural log; episodes 6 and 7 use that. Logs come in
   bases: base 2 counts in bits, base e in natural units, and changing the
   base only rescales every log by the same factor.
-- **Worked example:** multiplying 100 copies of 0.01 together in 32 bit
-  floating point gives 0, because the true answer, 10 to the power minus
-  200, is far below the smallest positive value (about 1.4 times 10 to the
-  power minus 45). The sum of the natural logs is minus 460.5, an ordinary
-  number.
-- **Facts to check:** smallest normal and subnormal binary32 values; why
-  models report log probabilities. In 32 bit the running product is already 0
-  after 23 factors; plain Python uses 64 bit and still gives
-  about 10 to the power minus 200, so the programmer layer's code must
-  force 32 bit to show the failure.
+- **Worked example:** two readings of one phone order, 100 words each, with
+  simplified chances of 1/64 per word (pepperoni) and 1/128 per word
+  (rings), so every word is a whole number of halvings: 6 and 7. Multiplied
+  in 32 bit floating point, both products reach 0, rings at word 22 and
+  pepperoni at word 25, because the true answers, 2 to the power minus 600
+  and minus 700, are far below the smallest positive value, 2 to the power
+  minus 149 (about 1.4 times 10 to the power minus 45). The sums of the
+  logs are ordinary numbers: minus 600 and minus 700 in bits (about minus
+  415.89 and minus 485.20 in natural logs), 100 halvings apart, so pepperoni
+  is 2 to the power 100 times as likely.
+- **Facts to check:** smallest normal and subnormal binary32 values; 126
+  halvings from 1 to the smallest normal value, then 2 to the power 23 equal
+  steps of 2 to the power minus 149 down to 0; why models report log
+  probabilities. In 32 bit the rings product is exactly 2 to the power minus
+  126 at word 18, subnormal from word 19 and 0 at word 22 (1/32 of a step);
+  the pepperoni product is 0 at word 25 (exactly half a step, a tie that
+  rounds to even). Plain Python uses 64 bit and still gives exactly 2 to the
+  power minus 700 and minus 600 (it reaches 0 only at words 154 and 180), so
+  the programmer layer's code must force 32 bit to show the failure. The
+  gap in natural logs is about 69.31 (100 ln 2) and in base 10 about 30.10;
+  the loss per word is 7 and 6 bits.
 - **Candidate sources:** IEEE 754 (2019); any standard calculus text for the
   log rules.
 

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Strides to formula</title>
+<desc id="d">A strip of three frames. First, two strides of the needle drawn end to end along a stretch of the pass of pizzas, bays all the same width, each stride an arrow spanning seven bays and labelled one word, times 1/128, the two arrows the same length; beside the pass, page two of the order book holds two lines, 7 bays and 7 bays, and the total 14 bays. Second, the numbers, in bits: the log of 1/128 times 1/128 is the log of 1 halved 14 times, and minus 7 plus minus 7 is minus 14. Third, the formula: log of a times c equals log of a plus log of c.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="20.0" y="90.0" width="520.0" height="620.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="555.0" y="90.0" width="330.0" height="620.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="900.0" y="90.0" width="280.0" height="620.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="53.0" y="243.0" width="434.0" height="74.0" rx="6" fill="#3E7C4F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="60.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="90.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="120.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="150.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="180.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="210.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="240.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="270.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="300.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="330.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="360.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="390.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="420.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="450.0" y="250.0" width="30.0" height="60.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="375.0" cy="280.0" r="1.6" fill="#E8C07D" stroke="#C98B3E" stroke-width="1"/>
+<circle cx="405.0" cy="280.0" r="3.2" fill="#E8C07D" stroke="#C98B3E" stroke-width="1"/>
+<circle cx="435.0" cy="280.0" r="6.5" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.2"/>
+<line x1="428.5" y1="280.0" x2="441.5" y2="280.0" fill="none" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="430.4" y1="275.4" x2="439.6" y2="284.6" fill="none" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="435.0" y1="273.5" x2="435.0" y2="286.5" fill="none" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="439.6" y1="275.4" x2="430.4" y2="284.6" fill="none" stroke="#2B2B2B" stroke-width="0.8"/>
+<circle cx="465.0" cy="280.0" r="13.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.1666666666666665"/>
+<line x1="452.0" y1="280.0" x2="478.0" y2="280.0" fill="none" stroke="#2B2B2B" stroke-width="1.0833333333333333"/>
+<line x1="455.8" y1="270.8" x2="474.2" y2="289.2" fill="none" stroke="#2B2B2B" stroke-width="1.0833333333333333"/>
+<line x1="465.0" y1="267.0" x2="465.0" y2="293.0" fill="none" stroke="#2B2B2B" stroke-width="1.0833333333333333"/>
+<line x1="474.2" y1="270.8" x2="455.8" y2="289.2" fill="none" stroke="#2B2B2B" stroke-width="1.0833333333333333"/>
+<line x1="480.0" y1="215.0" x2="286.0" y2="215.0" fill="none" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="273.0,215.0 289.0,222.0 289.0,208.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="270.0" y1="215.0" x2="76.0" y2="215.0" fill="none" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="63.0,215.0 79.0,222.0 79.0,208.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="270.0" y1="209.0" x2="270.0" y2="250.0" fill="none" stroke="#2B2B2B" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="110.0" y="400.0" width="340.0" height="240.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="130.0" y1="455.0" x2="430.0" y2="455.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="170.0" y1="568.0" x2="420.0" y2="568.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="250.0" y1="350.0" x2="250.0" y2="382.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<polygon points="250.0,395.0 257.0,379.0 243.0,379.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="600.0" y1="350.0" x2="840.0" y2="350.0" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-dasharray="6 6"/>
+<line x1="542.0" y1="400.0" x2="543.0" y2="400.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<polygon points="552.0,400.0 540.0,394.0 540.0,406.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="888.0" y1="400.0" x2="889.0" y2="400.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<polygon points="898.0,400.0 886.0,394.0 886.0,406.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+</g>
+<text x="280.0" y="70.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">first: the strides</text>
+<text x="720.0" y="70.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">second: the numbers, in bits</text>
+<text x="1040.0" y="70.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">third: the formula</text>
+<text x="480.0" y="330.0" font-size="18" fill="#8A847A" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pizzas too small to draw</text>
+<text x="375.0" y="181.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one word,</text>
+<text x="375.0" y="203.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">times 1/128</text>
+<text x="165.0" y="181.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one word,</text>
+<text x="165.0" y="203.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">times 1/128</text>
+<text x="280.0" y="440.0" font-size="28" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">page two</text>
+<text x="180.0" y="500.0" font-size="30" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">7 bays</text>
+<text x="180.0" y="550.0" font-size="30" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">7 bays</text>
+<text x="180.0" y="612.0" font-size="32" fill="#C4472F" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">14 bays</text>
+<text x="720.0" y="200.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the log of 1/128 times 1/128</text>
+<text x="720.0" y="240.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">is the log of 1 halved</text>
+<text x="720.0" y="280.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">14 times</text>
+<text x="720.0" y="420.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">and</text>
+<text x="720.0" y="464.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">minus 7 plus minus 7</text>
+<text x="720.0" y="508.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">is minus 14</text>
+<text x="720.0" y="640.0" font-size="24" fill="#8A847A" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">in bits</text>
+<text x="1040.0" y="260.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">log of a</text>
+<text x="1040.0" y="316.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">times c</text>
+<text x="1040.0" y="372.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">equals</text>
+<text x="1040.0" y="428.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">log of a</text>
+<text x="1040.0" y="484.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">plus</text>
+<text x="1040.0" y="540.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">log of c</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

@@ -1,0 +1,281 @@
+{
+  "cards": [
+    {
+      "id": "card-pass-parts",
+      "kind": "what",
+      "front": "On the fine scale the pass of pizzas is a row of bays of equal width, each holding a pizza half the size of the one to its right. The Order Taker multiplies a score by a word's chance and the needle strides down the pass. In maths, what is a bay, what is a stride, and what is the count of bays the needle has walked?",
+      "back": "A bay is one halving, called a bit. A stride is multiplying by a chance: 1/128 is 1 halved 7 times, so it is 7 bays. The count of bays from the mark 1 to where the needle would land, with a minus sign in front because it lands below 1, is the logarithm of the score in base 2.",
+      "facts": [
+        "whole-halvings",
+        "log-base-change",
+        "log-of-chance-is-negative"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "seven-bays-a-word-deck.svg",
+        "alt": "The Order Taker, coloured brick, leans over the front edge of the serving pass to the fine scale, coloured basil and labelled fp32. Along the shelf runs the pass of pizzas, drawn as fourteen bays that are all the same width, with a divider between each bay and the next, running on to the left into dots. Each bay holds one pizza half the size of the pizza in the bay to its right, and every pizza is cut alike with its cut lines drawn. A mark labelled 1 stands on the right edge of the first bay, and the needle rests on it. A short arrow across one bay is labelled halve: one bay, one step. One arrow labelled one word, times 1/128 leaves the needle, runs leftward and ends in a question mark above the bays, with no end point marked. No bay count is written. How many bays does the needle stride?"
+      }
+    },
+    {
+      "id": "card-end-of-the-pass",
+      "kind": "what",
+      "front": "How many bays does the fine scale, fp32, have below 1, where does the last bay start, and what lies between it and 0?",
+      "back": "126 bays: from 1 down to 2^-126, about 1.1755 x 10^-38, is 126 halvings. Past the last bay is the crumb tray: equal scratches of 2^-149, about 1.4013 x 10^-45, the smallest number above zero the scale holds. The edge of the last bay is 8,388,608 scratch widths above 0. In maths the last bay starts at the smallest normal value, and the scratches are the subnormal values.",
+      "facts": [
+        "fp32-limits",
+        "fp32-bays-and-scratches"
+      ]
+    },
+    {
+      "id": "card-word-22",
+      "kind": "what",
+      "front": "The Order Taker multiplies 1/128 into the rings score on the fine scale, one word at a time. After word 21 the needle is 4 scratches from 0 on the crumb tray. What does word 22 do, and what is that called?",
+      "back": "Word 22 would put the needle 1/32 of a scratch from 0, which is less than half way to the first scratch, so it snaps to exactly zero. That is underflow: a number too close to zero is rounded to zero. Zero times anything is zero, so the needle reads zero for every later word.",
+      "facts": [
+        "fp32-running-product-hits-zero",
+        "underflow"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "word-22-snaps-to-zero-deck.svg",
+        "alt": "A close view of the 0 end of the crumb tray: the mark labelled 0 and the first four scratches after it, evenly spaced, numbered 1 to 4. The needle rests on scratch 4, labelled after word 21. An arrow labelled word 22, times 1/128 leaves the needle and ends in a question mark above the tray. The halfway point between 0 and scratch 1 is ticked and labelled half. No pencilled point, no returning arrow and no hatching are drawn. Where does the needle rest after word 22?"
+      }
+    },
+    {
+      "id": "card-pepperoni-tie",
+      "kind": "why",
+      "front": "After word 24 the pepperoni score is 32 scratches from 0 on the crumb tray. Word 25 multiplies it by 1/64. Why does the needle read zero?",
+      "back": "32 scratches times 1/64 is exactly half a scratch: a tie between 0 and the first scratch. A tie goes to the even neighbour. Scratch 0 is even and scratch 1 is odd, so the needle goes to 0, and it stays there.",
+      "facts": [
+        "fp32-running-product-hits-zero",
+        "fp32-limits"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "pepperoni-ties-at-half-a-scratch-deck.svg",
+        "alt": "A close view of the 0 end of the crumb tray: the mark 0 and the first few evenly spaced scratches. Scratch 32 lies off the right edge of the view, and a note at that edge reads from scratch 32, after word 24. An arrow labelled word 25, times 1/64 comes in from the right edge and ends at a point exactly halfway between 0 and scratch 1, labelled exactly half a scratch. No scratch is drawn heavier, no scratch is labelled even or odd, and no arrow leaves the halfway point. Which way does the needle go?"
+      }
+    },
+    {
+      "id": "card-neither-was-zero",
+      "kind": "why",
+      "front": "By the end of the call page one of the order book reads 0 for both draft tickets. Were the two scores zero, and were they equal?",
+      "back": "Neither. The true scores are (1/128)^100 = 2^-700, about 1.9011 x 10^-211, and (1/64)^100 = 2^-600. The fine scale holds nothing positive below about 1.4013 x 10^-45, so both running products were rounded to zero, rings at word 22 and pepperoni at word 25. The needle kept neither.",
+      "facts": [
+        "powers",
+        "fp32-limits",
+        "fp32-running-product-hits-zero",
+        "fp64-running-product"
+      ]
+    },
+    {
+      "id": "card-seven-and-seven",
+      "kind": "what",
+      "front": "One rings word strides 7 bays. How many bays is 1/128 times 1/128, and what does page two of the order book read after 100 rings words?",
+      "back": "14 bays: halve 7 times, then 7 times more, and you have halved 14 times. Strides made one after another are counted by adding, so 100 words make 7 + 7 + ... + 7 = 700: the count on page two, the loss. The logs are minus the bays: -7 a word, -700 in all.",
+      "facts": [
+        "log-of-product",
+        "log-sum-is-minus-700-bits",
+        "negative-log-likelihood-is-the-loss"
+      ]
+    },
+    {
+      "id": "card-product-rule",
+      "kind": "what",
+      "front": "What is the log of a product, and what kitchen move shows it?",
+      "back": "The log of a product is the sum of the logs: log(a x c) = log(a) + log(c), for positive a and c, in any base. On the pass, two strides made one after the other add their bays, and each log is minus its bays: -7 + -7 = -14.",
+      "facts": [
+        "log-of-product"
+      ]
+    },
+    {
+      "id": "card-power-rule",
+      "kind": "what",
+      "front": "What is the log of a power, and what does it give for log2((1/128)^100)?",
+      "back": "The log of a power brings the power down in front: log(a^r) = r x log(a). The same stride made r times is r times its bays. So log2((1/128)^100) = 100 x log2(1/128) = 100 x -7 = -700.",
+      "facts": [
+        "log-of-power",
+        "log-sum-is-minus-700-bits"
+      ]
+    },
+    {
+      "id": "card-shorter-walk",
+      "kind": "why",
+      "front": "Page two reads 700 bays for the rings ticket and 600 for the pepperoni ticket. Which ticket is the likelier, and why?",
+      "back": "The pepperoni ticket. A bigger chance is a shorter stride, so the shorter walk is the bigger chance. In maths the log keeps order: the bigger chance has the bigger log. A chance below 1 has a negative log, so of two log totals the one closer to zero is the likelier, and -600 beats -700.",
+      "facts": [
+        "log-keeps-order",
+        "log-of-chance-is-negative"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "six-hundred-against-seven-hundred-deck.svg",
+        "alt": "Two walks drawn as two rows of arrows running leftward from the same mark 1 along the same ruled strip of bays, all the same width; each bay holds a pizza half the size of the one to its right, every pizza cut alike, cut lines drawn. The upper row, labelled rings ticket, is 100 arrows, shown as three, a break and a last one, each spanning seven bays and labelled 7 bays. The lower row, labelled pepperoni ticket, is 100 shorter arrows, shown the same way, each spanning six bays and labelled 6 bays, and it ends short of the upper row. No totals are written at the ends of the walks, no row is outlined and no note is drawn. Which ticket is the likelier?"
+      }
+    },
+    {
+      "id": "card-difference-is-ratio",
+      "kind": "what",
+      "front": "Two log totals are -600 and -700, in bits. What does their difference tell you?",
+      "back": "A difference of two log totals is the log of the ratio of the two chances. The totals differ by 100 bits, and every bit is one halving, so the first score is 2^100, about 1.268 x 10^30, times the second.",
+      "facts": [
+        "log-differences-convert-back"
+      ]
+    },
+    {
+      "id": "card-log-and-loss",
+      "kind": "what",
+      "front": "The rings ticket's walk is 700 bays long and ends 700 bays below the mark 1. Which number is the log, which is the loss, and what are they for one rings word?",
+      "back": "Where the needle would land is the log, and it carries a minus sign because it is below 1: minus 700. The length of the walk is the loss, the same count with no sign: 700. One rings word: log minus 7, loss 7. The greater log and the smaller loss are the same choice.",
+      "facts": [
+        "log-of-chance-is-negative",
+        "negative-log-likelihood-is-the-loss",
+        "log-sum-is-minus-700-bits"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "the-log-is-where-the-loss-is-how-far-deck.svg",
+        "alt": "A strip of bays, all the same width; each bay holds a pizza half the size of the one to its right, every pizza cut alike, cut lines drawn. The strip runs leftward from the mark 1, with a break, to a flag standing 700 bays to the left of the mark 1, with the note 700 bays from the mark 1. The flag carries a blank label with a question mark, and a long arrow from the mark 1 to the flag carries a second blank label with a question mark. A small arrow pointing left is labelled below 1. The words log and loss are written to one side, joined to nothing. No minus sign and no other number are drawn. Which label is the log and which is the loss?"
+      }
+    },
+    {
+      "id": "card-three-tapes",
+      "kind": "what",
+      "front": "The rings ticket's walk is measured with three rulers: the bays themselves, the Shift Manager's tape ruled in decimal places, and the Head Chef's tape ruled in natural units. What does each read, and what is the ruler in maths?",
+      "back": "700 bays, about 210.72 decimal places and about 485.20 natural units. The ruler is the base of the log: base 2 counts halvings, in bits, base 10 counts decimal places and base e gives natural units. The logs are the same counts with a minus sign.",
+      "facts": [
+        "log-base-change",
+        "log-sum-is-minus-700-bits"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "one-walk-three-tapes-deck.svg",
+        "alt": "One walk drawn as a single long arrow running leftward from the mark 1 along the pass of pizzas, with a break, labelled the rings ticket's walk. Three rulers lie along the pass, one under the other, all pinned at the mark 1. The first is the bays themselves, labelled bits, base 2: each bay holds a pizza half the size of the one to its right, every pizza cut alike, cut lines drawn. The second is a paper tape with wider marks, held by the Shift Manager at the front edge, labelled decimal places, base 10. The third is a paper tape held by the Head Chef, a robot chef coloured cheese, at the back edge, labelled natural units, base e, about 2.718282. Each ruler ends in a question mark where its reading should be. No readings, no factors and no second walk are drawn. Which ruler gives the largest count?"
+      }
+    },
+    {
+      "id": "card-one-factor",
+      "kind": "why",
+      "front": "Why does changing the base of the log never change which of two totals is the bigger?",
+      "back": "Logs in different bases differ by one fixed factor: log_a(x) = ln(x) / ln(a) for every positive x. Changing base multiplies every log by the same number, about 1.4427 from natural units to bits and about 0.4343 from natural units to base 10, so the order of any two totals stays the same. Pepperoni is the shorter walk on every tape.",
+      "facts": [
+        "log-base-change"
+      ]
+    },
+    {
+      "id": "card-wrong-tape",
+      "kind": "spot-the-mistake",
+      "front": "The Head Chef calls the rings total through the pass: \"Minus 485.20.\" The Shift Manager writes: minus 485.20 bays. What is wrong?",
+      "back": "The Head Chef was reading the natural tape. In bays the total is minus 700. A natural log read as bits is wrong by the factor between the tapes, about 1.4427. A log means nothing until its base is named: 2, 10 or e.",
+      "facts": [
+        "log-base-change",
+        "log-sum-is-minus-700-bits"
+      ]
+    },
+    {
+      "id": "card-stay-in-logs",
+      "kind": "why",
+      "front": "The natural log total of the rings ticket is about -485.20. Why does 32 bit work keep it as a log and not turn it back into a chance?",
+      "back": "e^-485.203 is 2^-700, about 1.9011 x 10^-211, which 64 bit holds and fp32 does not: in fp32, e^x underflows to 0 for x below about -103.97. Turning the total back gives the zero the product gave. An average or a difference does turn back, when it lies inside the format's limits: e^(-485.203 / 100) is about 0.0078125, which is 1/128.",
+      "facts": [
+        "exp-back",
+        "log-differences-convert-back"
+      ]
+    },
+    {
+      "id": "card-log-of-zero",
+      "kind": "spot-the-mistake",
+      "front": "\"The fp32 score came out as 0. No matter: take the log of that 0 and carry on in logs.\" What is wrong?",
+      "back": "Zero has no log: a log is defined only for positive inputs, and Python's math.log(0.0) raises a ValueError. No walk, however long, ends at zero. The log of every word must be taken first and added; a score that has already underflowed cannot be rescued.",
+      "facts": [
+        "log-needs-positive-input",
+        "underflow"
+      ]
+    },
+    {
+      "id": "card-product-of-logs",
+      "kind": "spot-the-mistake",
+      "front": "\"The log of a product is the product of the logs, so log2(1/128 x 1/128) is -7 x -7 = 49.\" What is wrong?",
+      "back": "The log of a product is the sum of the logs, not their product: log2(1/128 x 1/128) = -7 + -7 = -14. Two strides made one after the other are counted by adding their bays.",
+      "facts": [
+        "log-of-product"
+      ]
+    },
+    {
+      "id": "card-compare-order",
+      "kind": "order",
+      "front": "Put the steps for comparing two long products of chances in order.",
+      "steps": [
+        "Take the log of every chance, before any multiplying",
+        "Add the logs of each product into one total",
+        "Compare the two totals",
+        "Name the total closer to zero as the likelier product"
+      ],
+      "facts": [
+        "log-of-product",
+        "log-of-chance-is-negative"
+      ]
+    },
+    {
+      "id": "card-more-bits",
+      "kind": "spot-the-mistake",
+      "front": "\"Python floats are 64 bit, so a long product of small chances is safe in plain Python.\" What is wrong?",
+      "back": "64 bit only moves the crumb tray. This call's scores do survive, as exactly 2^-700 and 2^-600, but keep the caller talking and the rings score first becomes 0 at word 154 and the pepperoni score at word 180. A long enough product underflows in any float format; a sum of logs does not.",
+      "facts": [
+        "fp64-running-product"
+      ]
+    },
+    {
+      "id": "card-crumb-tray",
+      "kind": "why",
+      "front": "What does the crumb tray buy the two scores on the fine scale?",
+      "back": "Three words each. Without the tray, a rule called flushing to zero, the needle would drop to zero the moment it left the last bay: rings at word 19 and pepperoni at word 22. With it the scores reach zero at words 22 and 25. The tray only softens the edge; it does not save the product.",
+      "facts": [
+        "fp32-running-product-hits-zero",
+        "fp32-limits"
+      ]
+    },
+    {
+      "id": "card-not-a-whole-halving",
+      "kind": "what",
+      "front": "One chance in a hundred, 0.01, is not a whole number of halvings. What is its log in base 10, what does fp32 store for it, and does the trick still work?",
+      "back": "log10(0.01) = -2: exactly 2 decimal places. fp32 stores the nearest value it has, 0.009999999776482582, just below 0.01, and a running product of them reaches exactly 0 at factor 23. The trick still works: ln(0.01) is about -4.605170, and a hundred of them add up to about -460.517, an ordinary number.",
+      "facts": [
+        "log-base-change",
+        "fp32-point-zero-one",
+        "fp32-running-product-hits-zero",
+        "log-sum-is-minus-460"
+      ]
+    },
+    {
+      "id": "card-why-logs-in-ai",
+      "kind": "why",
+      "front": "Why do speech recognisers and language models add log probabilities and not multiply plain probabilities?",
+      "back": "The chance of many things together is a product of many chances, and such a product is prone to underflow. Taking its log turns the product into a sum without changing which choice makes it largest. A speech recogniser ranks its candidate transcripts by a score made of log probabilities. OpenAI's chat completions API, asked for logprobs, returns a log probability for each output token.",
+      "facts": [
+        "models-report-log-probabilities",
+        "speech-recognisers-add-log-scores"
+      ]
+    },
+    {
+      "id": "card-loss",
+      "kind": "what",
+      "front": "What is the loss that most modern neural networks are trained to make small, and what is it for a hundred chances of 1/128?",
+      "back": "The negative log likelihood, also called the cross entropy between the training data and the model. For a hundred chances of 1/128 it is 700 bits, 7 bits per word. In the kitchen it is the length of the walk, and training shortens the walk to what was really said.",
+      "facts": [
+        "negative-log-likelihood-is-the-loss"
+      ]
+    },
+    {
+      "id": "card-signs",
+      "kind": "what",
+      "front": "What do a capital Greek sigma and a capital Greek pi mean in a formula?",
+      "back": "Sigma is shorthand for adding a list: a_1 + a_2 + ... + a_n. Capital pi is shorthand for multiplying a list: a_1 x a_2 x ... x a_n. This capital pi has nothing to do with the circle number pi, about 3.14. The log turns a capital pi into a sigma: the product on page one becomes a sum of logs, and that sum is minus the total on page two.",
+      "facts": [
+        "summation-notation",
+        "product-notation",
+        "log-of-product"
+      ]
+    }
+  ]
+}

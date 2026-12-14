@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">One walk, three tapes</title>
+<desc id="d">One walk drawn as a single long arrow running leftward from the mark 1 along the pass of pizzas, with a break, labelled the rings ticket's walk. Three rulers lie along the pass, one under the other, all pinned at the mark 1. The first is the bays themselves, labelled bits, base 2: each bay holds a pizza half the size of the one to its right, every pizza cut alike, cut lines drawn. The second is a paper tape with wider marks, held by the Shift Manager at the front edge, labelled decimal places, base 10. The third is a paper tape held by the Head Chef, a robot chef coloured cheese, at the back edge, labelled natural units, base e, about 2.718282. Each ruler ends in a question mark where its reading should be. No readings, no factors and no second walk are drawn. Which ruler gives the largest count?</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<line x1="1100.0" y1="95.0" x2="365.0" y2="95.0" fill="none" stroke="#C4472F" stroke-width="6"/>
+<path d="M 365.0,81.0 l 8,7.0 l -16,7.0 l 16,7.0 l -8,7.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 339.0,81.0 l 8,7.0 l -16,7.0 l 16,7.0 l -8,7.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="339.0" y1="95.0" x2="272.8" y2="95.0" fill="none" stroke="#C4472F" stroke-width="6"/>
+<polygon points="260.0,95.0 276.0,88.0 276.0,102.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<line x1="1100.0" y1="120.0" x2="1100.0" y2="590.0" fill="none" stroke="#C4472F" stroke-width="5" stroke-dasharray="10 8"/>
+<rect x="995.0" y="168.0" width="105.0" height="94.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="1047.5" cy="215.0" r="40.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="7.5"/>
+<line x1="1007.5" y1="215.0" x2="1087.5" y2="215.0" fill="none" stroke="#2B2B2B" stroke-width="2.2"/>
+<line x1="1019.2" y1="186.7" x2="1075.8" y2="243.3" fill="none" stroke="#2B2B2B" stroke-width="2.2"/>
+<line x1="1047.5" y1="175.0" x2="1047.5" y2="255.0" fill="none" stroke="#2B2B2B" stroke-width="2.2"/>
+<line x1="1075.8" y1="186.7" x2="1019.2" y2="243.3" fill="none" stroke="#2B2B2B" stroke-width="2.2"/>
+<rect x="890.0" y="168.0" width="105.0" height="94.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="942.5" cy="215.0" r="20.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="4.800000000000001"/>
+<line x1="922.5" y1="215.0" x2="962.5" y2="215.0" fill="none" stroke="#2B2B2B" stroke-width="1.4000000000000001"/>
+<line x1="928.4" y1="200.9" x2="956.6" y2="229.1" fill="none" stroke="#2B2B2B" stroke-width="1.4000000000000001"/>
+<line x1="942.5" y1="195.0" x2="942.5" y2="235.0" fill="none" stroke="#2B2B2B" stroke-width="1.4000000000000001"/>
+<line x1="956.6" y1="200.9" x2="928.4" y2="229.1" fill="none" stroke="#2B2B2B" stroke-width="1.4000000000000001"/>
+<rect x="785.0" y="168.0" width="105.0" height="94.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="837.5" cy="215.0" r="10.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.4000000000000004"/>
+<line x1="827.5" y1="215.0" x2="847.5" y2="215.0" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="830.4" y1="207.9" x2="844.6" y2="222.1" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="837.5" y1="205.0" x2="837.5" y2="225.0" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="844.6" y1="207.9" x2="830.4" y2="222.1" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<rect x="680.0" y="168.0" width="105.0" height="94.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="732.5" cy="215.0" r="5.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.2"/>
+<line x1="727.5" y1="215.0" x2="737.5" y2="215.0" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="729.0" y1="211.5" x2="736.0" y2="218.5" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="732.5" y1="210.0" x2="732.5" y2="220.0" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="736.0" y1="211.5" x2="729.0" y2="218.5" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<rect x="575.0" y="168.0" width="105.0" height="94.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="627.5" cy="215.0" r="2.5" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.5"/>
+<rect x="470.0" y="168.0" width="105.0" height="94.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="522.5" cy="215.0" r="1.2" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.0"/>
+<rect x="365.0" y="168.0" width="105.0" height="94.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="234.0" y="168.0" width="105.0" height="94.0" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="339.0" y="165.0" width="26.0" height="100.0" rx="0" fill="#F8F0DF" stroke="#F8F0DF" stroke-width="0"/>
+<path d="M 365.0,168.0 l 8,23.5 l -16,23.5 l 16,23.5 l -8,23.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 339.0,168.0 l 8,23.5 l -16,23.5 l 16,23.5 l -8,23.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="365.0" y="345.0" width="735.0" height="50.0" rx="3" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="260.0" y="345.0" width="79.0" height="50.0" rx="3" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="339.0" y="343.0" width="26.0" height="54.0" rx="0" fill="#F8F0DF" stroke="#F8F0DF" stroke-width="0"/>
+<path d="M 365.0,345.0 l 8,12.5 l -16,12.5 l 16,12.5 l -8,12.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 339.0,345.0 l 8,12.5 l -16,12.5 l 16,12.5 l -8,12.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="1100.0" y1="345.0" x2="1100.0" y2="375.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="751.2" y1="345.0" x2="751.2" y2="375.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="402.4" y1="345.0" x2="402.4" y2="375.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="260.0" cy="370.0" r="30.0" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="260.0" cy="370.0" r="11.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="1100.0" cy="370.0" r="9.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="365.0" y="500.0" width="735.0" height="50.0" rx="3" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="260.0" y="500.0" width="79.0" height="50.0" rx="3" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="339.0" y="498.0" width="26.0" height="54.0" rx="0" fill="#F8F0DF" stroke="#F8F0DF" stroke-width="0"/>
+<path d="M 365.0,500.0 l 8,12.5 l -16,12.5 l 16,12.5 l -8,12.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 339.0,500.0 l 8,12.5 l -16,12.5 l 16,12.5 l -8,12.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="1100.0" y1="500.0" x2="1100.0" y2="530.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="948.5" y1="500.0" x2="948.5" y2="530.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="797.0" y1="500.0" x2="797.0" y2="530.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="645.5" y1="500.0" x2="645.5" y2="530.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="494.0" y1="500.0" x2="494.0" y2="530.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="260.0" cy="525.0" r="30.0" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="260.0" cy="525.0" r="11.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="1100.0" cy="525.0" r="9.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="64.0" y="349.0" width="12.8" height="52.8" rx="4" fill="#34393B" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="83.2" y="349.0" width="12.8" height="52.8" rx="4" fill="#34393B" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="59.2" y="315.4" width="41.6" height="43.2" rx="9.600000000000001" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="80.0" cy="301.0" r="14.4" fill="#E3AE85" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="75.2" cy="299.4" r="1.6" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<circle cx="84.8" cy="299.4" r="1.6" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 75.2,306.6 q 4.8,4.0 9.6,0" fill="none" stroke="#2B2B2B" stroke-width="2"/>
+<path d="M 64.8,296.2 A 15.2,14.4 0 0 1 95.2,296.2 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="68.8" y="293.0" width="35.2" height="5.6" rx="3" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="61.6" y="318.6" width="36.8" height="27.2" rx="3" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="59.2" y1="325.0" x2="51.2" y2="352.2" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="100.8" y1="325.0" x2="108.8" y2="352.2" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="105.0" y1="352.0" x2="255.0" y2="334.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="62.0" y="517.5" width="36.0" height="46.5" rx="7.5" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="63.5" y="562.5" width="12.0" height="7.5" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="84.5" y="562.5" width="12.0" height="7.5" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="62.0" y="478.5" width="36.0" height="31.5" rx="9.0" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="72.5" cy="492.0" r="3.8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="87.5" cy="492.0" r="3.8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="74.0" y1="502.5" x2="86.0" y2="502.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="80.0" y1="478.5" x2="80.0" y2="469.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="80.0" cy="467.2" r="3.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="65.0" y="457.5" width="30.0" height="16.5" rx="4.5" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="69.5" cy="453.0" r="9.0" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="80.0" cy="448.5" r="9.8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="90.5" cy="453.0" r="9.0" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="65.0" y="468.0" width="30.0" height="9.0" rx="2" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="62.0" y1="525.0" x2="98.0" y2="525.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="62.0" y1="525.0" x2="51.5" y2="540.0" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="98.0" y1="525.0" x2="108.5" y2="540.0" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="100.0" y1="507.0" x2="255.0" y2="489.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+</g>
+<text x="680.0" y="58.0" font-size="30" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the rings ticket's walk</text>
+<text x="1100.0" y="612.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mark 1</text>
+<text x="352.0" y="288.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pizzas too small to draw</text>
+<text x="300.0" y="150.0" font-size="26" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bits, base 2</text>
+<text x="200.0" y="232.0" font-size="64" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text x="700.0" y="334.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">decimal places, base 10</text>
+<text x="200.0" y="392.0" font-size="64" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text x="700.0" y="489.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">natural units, base e, about 2.718282</text>
+<text x="200.0" y="547.0" font-size="64" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text x="80.0" y="330.6" font-size="8" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Shift</text>
+<text x="80.0" y="341.0" font-size="8" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Manager</text>
+<text x="80.0" y="432.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">front edge</text>
+<text x="80.0" y="597.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">back edge</text>
+<text x="600.0" y="700.0" font-size="38" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Which ruler gives the largest count?</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>
