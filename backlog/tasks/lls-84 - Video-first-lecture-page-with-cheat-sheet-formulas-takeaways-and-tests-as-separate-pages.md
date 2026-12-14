@@ -3,11 +3,11 @@ id: LLS-84
 title: >-
   Video first lecture page, with cheat sheet, formulas, takeaways and tests as
   separate pages
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-07T12:07:36Z'
-updated_date: '2026-12-14T08:44:52Z'
+updated_date: '2026-12-14T12:24:05Z'
 labels:
   - web
 milestone: m-1
@@ -28,22 +28,22 @@ decision-37: the lecture is the video; the other material sits on its own pages.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The lecture page plays the episode video with captions on by default and a transcript below
+- [x] #1 The lecture page plays the episode video with captions on by default and a transcript below
 - [ ] #2 Demo: the founder watches episode 1 and opens the cheat sheet
-- [ ] #3 Cheat sheet and Flash cards are reachable from the lecture as separate pages (Practice is LLS-100; Formulas and Takeaways are LLS-101)
-- [ ] #4 A Playwright spec plays a fixture video, shows captions and the transcript, and opens the Cheat sheet; the axe scan is clean
+- [x] #3 Cheat sheet and Flash cards are reachable from the lecture as separate pages (Practice is LLS-100; Formulas and Takeaways are LLS-101)
+- [x] #4 A Playwright spec plays a fixture video, shows captions and the transcript, and opens the Cheat sheet; the axe scan is clean
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Run the ci-local skill: it runs only the step groups that .claude/skills/ci-local/ci-scope.sh maps the changed paths to (LLS-22), and every step it runs must pass; nothing runs the full CI unless the map calls for it (founder 2026-12-01)
-- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
-- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Run the ci-local skill: it runs only the step groups that .claude/skills/ci-local/ci-scope.sh maps the changed paths to (LLS-22), and every step it runs must pass; nothing runs the full CI unless the map calls for it (founder 2026-12-01)
+- [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [x] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
+- [x] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -73,6 +73,8 @@ Q5 Allow the browser's own picture in picture before LLS-85: yes (recommended).
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-10 board cleanup: depends on LLS-86 too, since AC1 needs captions on by default and LLS-86 makes them.
+
+Founder 2026-12-14, on the builder question: with a video, each beat's story figures stay with its notes (19 in Vectors including 2 vector plots, 19 in Matrices); print keeps them.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -86,3 +88,9 @@ Founder 2026-12-10: plan approved as recommended and split in 3 (this slice, LLS
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #151 (merge 221f207, 2026-12-14). Hosted run 49279306448 on head 3b12b23: completed, success, 7 of 7 jobs. Built by Fable through lls-ui-builder, test first: unit 1683 passed; typecheck and build exit 0; mocked video and accessibility e2e 82 passed; a local only real server suite (e2e-preview) 4 passed on the real H.264 video; ci-local 15 of 15. Review: Opus passes 1 to 3 and Grok 4.7 xhigh; the last pass found no high or medium. AC2 left unticked: the founder watched the Vectors lecture in a local preview and approved it; opening the cheat sheet from it was not separately confirmed. The founder then asked for formatted notes (bullets, quotes, colour highlights): LLS-122.
+<!-- SECTION:FINAL_SUMMARY:END -->
