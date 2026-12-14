@@ -87,10 +87,15 @@ plan is approved.
 
 ## 6. Verify
 
-1. Run the `ci-local` skill: it runs only the step groups that
+1. Once, before the first push of a pull request branch that carries
+   code, `.claude/` or `backlog/docs/` (course text alone is exempt), run
+   the `ci-local` skill, so lint and tests are green before review
+   (decision-41, founder 2026-12-14). It runs only the step groups that
    `.claude/skills/ci-local/ci-scope.sh` maps the changed paths to
    (LLS-22), and every step it runs must pass. Nothing runs the full CI
-   unless the map calls for it (founder 2026-12-01).
+   unless the map calls for it (founder 2026-12-01). It is not run again
+   before a merge: the merge gate is the hosted run on the exact head
+   (section 9).
 2. Review by decision-32 in full: run the deterministic checks first
    (step 1's checks, the ASCII and dash scan, a copied text check where
    text was moved, and the legend clash check once it exists); run
@@ -122,53 +127,48 @@ End the turn.
 
 ## 9. On "merge and push"
 
-1. Run the `ci-local` skill (not `ci-local.sh` bare, so its final step
-   runs too) in the pull request's worktree with `git status --short`
-   empty, at the head commit the merge is pinned to with
-   `--match-head-commit`. It runs only the steps the changed paths can
-   affect (section 6, step 1). Exit 0 is the only `ci-local` result that
-   allows a merge, and a pull request touching the image paths below must
-   also prove the images build, unless it changes only docs, board files
-   or course content. The other results:
-   - Exit 2 (services down, or a wrong tool version): fix the environment
-     per step 2 of `.claude/skills/ci-local/SKILL.md` and rerun. The
-     approved code is unchanged, so the merge goes ahead once it exits 0.
-   - Exit 1 (a step failed): do not merge. The fix is new code. It goes
-     through the review loop (section 6, step 2) and back to the founder
-     as uncommitted work (section 7) before it merges. If the failing
-     step is a test already ticketed as flaky, rerun the `ci-local`
-     skill once and record the rerun in the pull request; a second
-     failure means new code.
-   - Any other code (124, 130, 137, 143, a killed or interrupted run):
-     rerun, and draw no conclusion from it.
-   - `ci-local` cannot prove the Docker images build: it never runs the
-     `images` job, nor the root only `playwright install --with-deps`.
-     A pull request that changes anything the images depend on must prove
-     they build before it merges, unless it changes only docs, board files
-     or course content. Those paths are `Cargo.toml`,
-     `Cargo.lock`, `package.json`, `pnpm-lock.yaml`,
-     `pnpm-workspace.yaml`, `server/`, `apps/web/`,
-     `packages/course-format/`, `courses/`, `deploy/nginx.conf`, the
-     Dockerfiles in `deploy/`, `/.dockerignore`, and the `images` job of
-     `.github/workflows/ci.yml` itself. Until the merge train of LLS-18.2
-     exists, either of these counts, and (a) comes first because the
-     founder has asked for no GitHub CI runs for now:
-     - (a) Build both images on the Colima testdb VM, from the pull
-       request's worktree root with `git status --short` empty, with the
-       context and arguments of the `images` job (context `.`, no build
-       arguments, no push):
-       `docker --context colima-testdb build -f deploy/server.Dockerfile .`
-       and
-       `docker --context colima-testdb build -f deploy/web.Dockerfile .`
-       Both must exit 0.
-     - (b) A started CI run. Once this change is on main, ci.yml runs
-       only when started, so `gh workflow enable ci.yml` is safe. Then
-       `gh workflow run ci.yml --ref <branch>`, and merge only when that
-       run is green.
+1. The merge gate is a hosted CI run on the pull request's exact head
+   (decision-41, founder 2026-12-14). A `ci-local` exit 0 is not required
+   before a merge. Read the head with `gh pr view <n> --json headRefOid`.
+   Before starting the run, note the largest `databaseId` in
+   `gh run list --workflow ci.yml --branch <branch> --json databaseId,headSha`
+   (0 when there is none). Start the run with
+   `gh workflow run ci.yml --ref <branch>` (CI runs only when started,
+   decision-39) and take its id from the run URL that command prints.
+   With no URL, take the run in that same list whose `databaseId` is
+   larger than the one noted and whose `headSha` equals the head. Wait
+   with `gh run watch <id> --exit-status` (in the background when it may
+   outlast the shell's time limit) and read the result with
+   `gh run view <id> --json headSha,status,conclusion,attempt,jobs`. The gate
+   holds when `headSha` equals the head, `conclusion` is `success`, every
+   job is green, and the jobs are all of `server`, `web`, `e2e`, `board`,
+   `tooling`, `video` and `images` (a pull request that drops or renames
+   one of them is judged with that named, not by a smaller run). The
+   hosted `images` job is part of the run, so it is the proof that the
+   Docker images build. Otherwise:
+   - A failed job: read its log with `gh run view <id> --log-failed`
+     before anything else. If the failure is a test already ticketed as
+     flaky, rerun the failed jobs once with `gh run rerun <id> --failed`
+     and judge the run only once its `attempt` has gone up; record the
+     rerun on the pull request. A second failure means new code. Any
+     other failure is new code: it goes through the review loop
+     (section 6, step 2) and back to the founder as uncommitted work
+     (section 7) before it merges.
+   - A push after the run makes it stale: start a new run on the new head.
+   - A cancelled run proves nothing: start a new one, once.
+   - Every wait here has one limit: when a list, a watch or a rerun has
+     not produced a run to judge after 3 tries about 10 seconds apart, or
+     a command fails (a non zero exit from `gh run watch --exit-status` is
+     not by itself a command failure: judge the run with `gh run view`,
+     and while its `status` is not `completed` the watch has not produced
+     a run to judge), or the run ends in any other way (a second cancel, `startup_failure`,
+     `timed_out`, `action_required`), the gate fails and the founder gets
+     the run id and what happened.
 
-   When step 1 allows it (exit 0, and a proven image build where one is
-   required), merge. End every merge, this one and the board push in step
-   3, by confirming the landed commit is on `origin/main` and running
+   When the gate holds, merge with
+   `gh pr merge <n> --merge --match-head-commit <headSha>`. End every
+   merge, this one and the board push in step 3, by confirming the landed
+   commit is on `origin/main` and running
    `bash .claude/skills/lls-ticket/ff-main.sh`, which fast forwards
    the main checkout and refuses when it is dirty or not on `main`.
 2. On a board branch, run
