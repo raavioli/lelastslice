@@ -276,8 +276,8 @@ export const map = (page: Page) => page.getByRole('group', { name: 'Campus map' 
 export const crumbs = (page: Page) => page.getByRole('navigation', { name: 'Breadcrumb' })
 
 // Wait until the camera has stopped flying.
-export async function settled(page: Page) {
-  await expect(map(page)).toHaveAttribute('data-moving', 'false')
+export async function settled(page: Page, timeout?: number) {
+  await expect(map(page)).toHaveAttribute('data-moving', 'false', { timeout })
 }
 
 // Visit a target the way a keyboard user does: focus its button, press Enter.

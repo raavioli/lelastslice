@@ -32,10 +32,20 @@ export const SIDE_BY_SIDE = 1080
 
 function useWide(el: RefObject<HTMLElement | null>): boolean {
   const [wide, setWide] = useState(false)
+  const last = useRef(false)
   useLayoutEffect(() => {
     const node = el.current
     if (!node) return
-    const measure = () => setWide(node.getBoundingClientRect().width >= SIDE_BY_SIDE)
+    const measure = () => {
+      const now = node.getBoundingClientRect().width >= SIDE_BY_SIDE
+      // Set the state only when the answer changes. React still queues a state
+      // set to the value it already held; a later route change drawn at low
+      // priority skips that update, which then comes due as urgent work right
+      // after the change is drawn (LLS-106).
+      if (now === last.current) return
+      last.current = now
+      setWide(now)
+    }
     measure()
     if (typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(measure)

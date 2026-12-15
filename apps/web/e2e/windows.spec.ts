@@ -268,7 +268,7 @@ test.describe('a 1280x800 window', () => {
   // front when the episode went: focus on the Roadmap would bring it forward and rewrite the address (LLS-43).
   // Back to the campus is not this case: the browser's Back draws and hands focus on in one go, with no gap
   // (measured 2026-11-15: no task and no microtask runs between the window leaving the page and the focus).
-  test('F6 pressed before a closed window has handed focus on still wins: the address, the front window and focus stay with the window F6 chose', async ({ page, errors }) => {
+  test('F6 pressed before a closed window has handed focus on still wins: the address, the front window and focus stay with the window F6 chose', async ({ page, errors, browserName }) => {
     void errors
     await serveStandIn(page, 'ai-engineering', 'large-course', 's1-e1')
     const gap = await holdTheGap(
@@ -288,18 +288,33 @@ test.describe('a 1280x800 window', () => {
     const course = win(page, COURSE)
     await expect(course).toBeVisible()
     await expect(notes).toBeVisible()
+    // A slow device from the lecture opening to the gap (LLS-106). LecturePage's useWide used to set its state
+    // twice to the value it already held; React still queues such updates, a route change drawn at low priority (a
+    // transition) skips them, and they come due as urgent work right after it is drawn. React then draws that urgent
+    // work at once, closing the window and handing focus on in one go, with no gap for F6 to land in. A hosted arm
+    // runner went that way in 6 of 30 repeats. Without the guard in useWide, nearly every throttled run did (24 of
+    // 25), so this throttle makes the test fail if the guard goes. Throttling only the campus click did not
+    // reproduce it (0 of 10).
+    // CPU throttling is a Chromium DevTools feature; elsewhere the test runs unthrottled. Throttled, the hosted arm
+    // runner took over the 5 s default to draw the Episode window (2 of 30 repeats), so each expect in the throttled
+    // stretch gets 15 s (five of them fit in the 90 s that test.slow() gives the test).
+    test.slow()
+    const throttled = expect.configure({ timeout: 15_000 })
+    const cpu = browserName === 'chromium' ? await page.context().newCDPSession(page) : null
+    await cpu?.send('Emulation.setCPUThrottlingRate', { rate: 4 })
     await course.getByRole('link', { name: 'Lecture, 1.1' }).click()
     const episode = page.locator('[data-win="episode"]')
-    await expect(episode).toHaveClass(/win-front/)
-    await expect(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
+    await throttled(episode).toHaveClass(/win-front/)
+    await throttled(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
     await page.waitForLoadState('networkidle')
-    await settled(page)
+    await settled(page, 15_000)
     await page.keyboard.press('Alt+ArrowRight')
     await episode.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Campus' }).click()
     // The Episode window is gone and the Roadmap is drawn in front; nothing has taken focus yet.
-    await expect(episode).toHaveCount(0)
-    await expect(course).toHaveClass(/win-front/)
+    await throttled(episode).toHaveCount(0)
+    await throttled(course).toHaveClass(/win-front/)
     expect(await gap.held()).toBeGreaterThan(0)
+    await cpu?.send('Emulation.setCPUThrottlingRate', { rate: 1 })
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
     await page.keyboard.press('F6')
     await gap.release()

@@ -359,9 +359,12 @@ An episode whose lecture has a `video` entry opens on the video; see
   by side puts each beat's scenes beside its notes, beat by beat, so the
   two stay level. It is offered, and is the default, while the lecture
   itself is at least 1080 px wide, measured as its window changes size.
-  Narrower, the page shows one track at a time, Story first, and Side by
-  side is not offered. A pick lasts while the page is open; with no pick
-  the view follows the width.
+  Opening narrower than 1080 px sets nothing, and a measurement that
+  gives the same answer as the one before sets nothing either, so
+  neither leaves work behind for a later change of page (LLS-106).
+  Narrower, the page shows one track at a time, Story
+  first, and Side by side is not offered. A pick lasts while the page is
+  open; with no pick the view follows the width.
 - A lecture with `needs` links lists them under "Before this one", each
   linking to that episode's lecture.
 - A scene, a note or a step may carry a figure under its text: a still
