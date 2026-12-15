@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
 <title id="t">Ten baskets in twenty</title>
-<desc id="d">The head office dashboard, a wall screen headed baskets counted, with the head office analyst, a person, standing beside it. On the screen 20 small baskets are shown in a grid of four rows of five. 10 of them hold a pizza and are highlighted; the other 10 hold no pizza and are left plain. Under the grid a line reads 10 out of 20, then half, then 0.5. A short ruler at the foot of the screen runs from 0, labelled never, to 1, labelled always, with a mark at 0.5 labelled contains a large pepperoni. The counts 20 and 10 are marked for the check. No chalkboard is drawn.</desc>
+<desc id="d">The head office dashboard, a wall screen headed baskets counted, with the head office analyst, a person, standing beside it. On the screen 20 small baskets are shown in a grid of four rows of five. 10 of them hold a pizza and are highlighted; the other 10 hold no pizza and are left plain. Under the grid a line reads 10 out of 20, then half, then 0.5. A short ruler at the foot of the screen runs from 0, labelled never, to 1, labelled always, with a mark at 0.5 labelled contains a large pepperoni. No chalkboard is drawn.</desc>
 <defs>
 <filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
 <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>

@@ -13,7 +13,7 @@
     "figure": {
       "kind": "still",
       "file": "the-pile-thins-twice.svg",
-      "alt": "Three piles of baskets on the head office dashboard, left to right, each smaller than the one before, with the baskets thrown away at each step shown faint and struck through. First pile: the 10 baskets that contain a pizza, labelled look only at these. An arrow labelled given the pizza leads to the second pile: the 4 of those 10 that also contain garlic bread, with the note 4 out of 10 is 0.4. An arrow labelled given both leads to the third pile: the 1 of those 4 that also contains a cola, with the note 1 out of 4 is 0.25. A label over all three reads given: throw away the rest, then take a share of what is left. The counts 10, 4 and 1 are marked for the check. No chalkboard is drawn.",
+      "alt": "Three piles of baskets on the head office dashboard, left to right, each smaller than the one before, with the baskets thrown away at each step shown faint and struck through. First pile: the 10 baskets that contain a pizza, labelled look only at these. An arrow labelled given the pizza leads to the second pile: the 4 of those 10 that also contain garlic bread, with the note 4 out of 10 is 0.4. An arrow labelled given both leads to the third pile: the 1 of those 4 that also contains a cola, with the note 1 out of 4 is 0.25. A label over all three reads given: throw away the rest, then take a share of what is left. No chalkboard is drawn.",
       "caption": "Given: throw away the rest, then take a share of what is left. Close this and draw it."
     }
   },
@@ -36,7 +36,7 @@
         "figure": {
           "kind": "still",
           "file": "three-tiles-one-product.svg",
-          "alt": "Three rows of shares from the bought together table on the dashboard, one under the other, each with one tile outlined: on the row for all 20 baskets the large pepperoni tile, labelled 0.5; on the pizza's row the garlic bread tile, labelled 0.4; on the row for pizza and garlic bread the cola tile, labelled 0.25. A times sign joins each outlined tile to the next. Beside the rows the order book lies open at page one, headed the score, with the running product written down the page: 0.5, then 0.2, then 0.05, and the note 1 basket in 20. Two small arrows point back up the page, labelled 0.2 divided by 0.5 is 0.4 and 0.05 divided by 0.2 is 0.25. The count 20 is marked for the check.",
+          "alt": "Three rows of shares from the bought together table on the dashboard, one under the other, each with one tile outlined: on the row for all 20 baskets the large pepperoni tile, labelled 0.5; on the pizza's row the garlic bread tile, labelled 0.4; on the row for pizza and garlic bread the cola tile, labelled 0.25. A times sign joins each outlined tile to the next. Beside the rows the order book lies open at page one, headed the score, with the running product written down the page: 0.5, then 0.2, then 0.05, and the note 1 basket in 20. Two small arrows point back up the page, labelled 0.2 divided by 0.5 is 0.4 and 0.05 divided by 0.2 is 0.25.",
           "caption": "One tile from each row, multiplied: the chain rule."
         }
       },
