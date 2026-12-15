@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-11T12:25:10Z'
-updated_date: '2026-12-14T12:26:48Z'
+updated_date: '2026-12-15T05:24:59Z'
 labels:
   - web
   - ci
@@ -60,4 +60,14 @@ Drafted 2026-12-14 by a Sonnet planner (read only gh); the founder allowed the t
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-12 diagnosis (session 8a612943): the hosted failure is at the precondition expect(await gap.held()).toBeGreaterThan(0), Received 0, before F6 is pressed; the F6 handler is not implicated. A first fix (every performance.now() in the gap reads 50 ms ahead, plus expect.poll) was withdrawn after review: Opus and Grok both traced that it behaves the same as the old latch inside the gap (scheduler 0.28.0 takes startTime before the commit). The cause is not known. Next: a hosted run with tracing on for this spec only (trace retain-on-failure for every test measured about 45% more CPU on windows.spec.ts locally, so not suite wide), repeated at least 10 times, to name the cause from the trace.
+
+2026-12-15 cause named (session platform, AC1). Trace run 49287584416 on hosted arm: 6 of 30 repeats failed, all at the `gap.held() > 0` precondition with Received 0. In all 6 traces no setImmediate was held and no clock read took the skew (0 GAPLOG lines with inGap=true, counted from console events only), and at failure focus was already on the Lecture, 1.1 link: the focus hand back had run. The run's second "2 failed" line is the tooling job's ci-local.test.sh (the runner mirrors ci.yml checks), failing only because the throwaway branch replaced the e2e run step; the same test passes on main. Branch trace/lls-106-f6 and its lane are deleted.
+
+Local reproduction (founder chose local first): Chrome CPU throttle 4x through CDP fails 30 of 30 at the same assertion; unthrottled passes. Measured with throwaway instrumentation (stacks mapped to the React 19.3.1 production build, and a stand in DevTools hook reading fibers at each commit):
+
+1. LecturePage's `useWide` calls `setWide(false)` when the lecture opens (layout effect, lane 2) and from its first ResizeObserver callback (lane 32), though the state is already false. React bails out early but keeps both updates queued (the hook's baseQueue held lane 2 and lane 32, action false, state false).
+2. The Campus link's route change is a transition (lane 512). Under load it is drawn over several tasks, renders LecturePage again, skips the two queued updates, and its commit ends with `pendingLanes` 34.
+3. React 19 renders Sync and Default lanes together and flushes them at the end of a commit; that sync render closes the Episode window, and because it carries the sync lane, its passive effects run in the same turn: Window.tsx's unmount cleanup hands focus to the opener at once. No clock read and no setImmediate fall in between, so holdTheGap has nothing to hold.
+
+Unthrottled, the same commit ends with `pendingLanes` 0 and the close commits alone in a later task, so the gap opens. Plan options 1 and 2 do not fit (both need a call inside the gap); this is option 3, an app cause. Founder chose 2026-12-15: one LLS-106 PR with the fix and a guard. Fix: `useWide` sets state only when the wide answer changes (probe: 30 of 30 pass at 4x, against 0 of 30). Guard: the F6 test throttles the CPU 4x from the lecture click to the gap check, so every run takes the slow path (throttling only the Campus click did not reproduce it, 0 of 10).
 <!-- SECTION:NOTES:END -->
