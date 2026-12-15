@@ -3,10 +3,11 @@ id: LLS-126
 title: >-
   Episode 5: reviewer notes in learner text, a figure nested wrong, and a
   validator rule against notes
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-15T07:20:59Z'
+updated_date: '2026-12-15T07:59:39Z'
 labels:
   - content
   - bug
@@ -42,3 +43,9 @@ MATH 101 episode 5 (LLS-121, b1d7b48) went live with 11 reviewer notes in learne
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #154, landed as 82d0dcb: validator rule reviewer-note (test first, negative control), episode 5's 11 reviewer notes removed, out-of-how-many.svg nested 20, 10, 4, 1. Hosted run 49491188724 green on 7d1ed6a.
+<!-- SECTION:FINAL_SUMMARY:END -->
