@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Tiles to formula</title>
+<desc id="d">A strip of three frames. First, the three outlined tiles from the three rows of shares of the bought together table: large pepperoni, garlic bread given the pizza, cola given both, joined by times signs. Second, the numbers: 0.5 times 0.4 times 0.25 is 0.05. Third, the formula: P of pizza, bread and cola equals P of pizza, times P of bread given pizza, times P of cola given pizza and bread, with the word given written under each upright bar. A footnote reads in natural logs: about minus 2.995732, the log of 0.05.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 110)">
+<rect x="20.0" y="90.0" width="450.0" height="420.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="485.0" y="90.0" width="280.0" height="420.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="780.0" y="90.0" width="400.0" height="420.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<polygon points="486.0,300.0 474.0,293.0 474.0,307.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<polygon points="781.0,300.0 769.0,293.0 769.0,307.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<rect x="50.0" y="230.0" width="140.0" height="150.0" rx="12" fill="none" stroke="#C4472F" stroke-width="3" stroke-dasharray="6 5"/>
+<rect x="55.0" y="235.0" width="130.0" height="140.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<circle cx="120.0" cy="263.0" r="22.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="3.6666666666666665"/>
+<circle cx="129.7" cy="268.3" r="4.4" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="110.6" cy="268.7" r="4.4" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="119.9" cy="252.0" r="4.4" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<line x1="98.0" y1="263.0" x2="142.0" y2="263.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="120.0" y1="241.0" x2="120.0" y2="285.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="194.0" y1="294.0" x2="216.0" y2="316.0" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="194.0" y1="316.0" x2="216.0" y2="294.0" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="220.0" y="230.0" width="114.0" height="150.0" rx="12" fill="none" stroke="#C4472F" stroke-width="3" stroke-dasharray="6 5"/>
+<rect x="225.0" y="235.0" width="104.0" height="140.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="249.5" y="249.8" width="55.0" height="26.4" rx="11.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="3.6666666666666665"/>
+<line x1="260.5" y1="256.4" x2="267.1" y2="269.6" fill="none" stroke="#C98B3E" stroke-width="2.4444444444444446"/>
+<line x1="273.7" y1="256.4" x2="280.3" y2="269.6" fill="none" stroke="#C98B3E" stroke-width="2.4444444444444446"/>
+<line x1="286.9" y1="256.4" x2="293.5" y2="269.6" fill="none" stroke="#C98B3E" stroke-width="2.4444444444444446"/>
+<circle cx="272.6" cy="263.0" r="2.6" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<circle cx="294.6" cy="258.6" r="2.6" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<line x1="338.0" y1="294.0" x2="360.0" y2="316.0" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="338.0" y1="316.0" x2="360.0" y2="294.0" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="364.0" y="230.0" width="75.0" height="150.0" rx="12" fill="none" stroke="#C4472F" stroke-width="3" stroke-dasharray="6 5"/>
+<rect x="369.0" y="235.0" width="65.0" height="140.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="5"/>
+<path d="M390.6,246.5 L412.4,246.5 L409.7,277.4 L393.3,277.4 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3.0333333333333337"/>
+<line x1="391.5" y1="257.4" x2="411.5" y2="257.4" fill="none" stroke="#FAF6EF" stroke-width="2.2750000000000004"/>
+<line x1="403.3" y1="246.5" x2="410.6" y2="235.5" fill="none" stroke="#2B2B2B" stroke-width="3.0333333333333337"/>
+<line x1="525.0" y1="290.0" x2="725.0" y2="290.0" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-dasharray="6 6"/>
+</g></g>
+<g transform="translate(0 110)">
+<text x="245.0" y="62.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">first: the tiles</text>
+<text x="625.0" y="62.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">second: the numbers</text>
+<text x="980.0" y="62.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">third: the formula</text>
+<text x="120.0" y="349.2" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">large</text>
+<text x="120.0" y="369.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="277.0" y="349.2" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">garlic</text>
+<text x="277.0" y="369.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="401.5" y="369.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
+<text x="625.0" y="200.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.5 times 0.4</text>
+<text x="625.0" y="242.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">times 0.25</text>
+<text x="625.0" y="370.0" font-size="40" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">is 0.05</text>
+<text x="805.0" y="190.0" font-size="28" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">P(pizza, bread, cola)</text>
+<text x="805.0" y="245.0" font-size="28" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">= P(pizza)</text>
+<text x="805.0" y="310.0" font-size="28" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">x P(bread | pizza)</text>
+<text x="936.6" y="333.8" font-size="20" fill="#5A5650" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">given</text>
+<text x="805.0" y="385.0" font-size="28" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">x P(cola | pizza, bread)</text>
+<text x="923.4" y="408.8" font-size="20" fill="#5A5650" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">given</text>
+<text x="600.0" y="570.0" font-size="24" fill="#8A847A" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">in natural logs: about minus 2.995732, the log of 0.05</text>
+</g>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

@@ -917,6 +917,306 @@
       "tolerance": 0.005,
       "episode": "logarithms",
       "fact": "negative-log-likelihood-is-the-loss"
+    },
+    {
+      "id": "sequences-share-of-twenty",
+      "kind": "number",
+      "prompt": "Head office counts 20 baskets, and 10 of them contain a large pepperoni. What is the chance that a basket contains a large pepperoni? Give it as a decimal.",
+      "answer": 0.5,
+      "tolerance": 0.001,
+      "episode": "sequences",
+      "fact": "chance-of-a-sequence-by-counting"
+    },
+    {
+      "id": "sequences-given-the-pizza",
+      "kind": "number",
+      "prompt": "Of the 10 baskets that contain a large pepperoni, 4 also contain garlic bread. What is the chance of garlic bread, given the pizza? Give it as a decimal.",
+      "answer": 0.4,
+      "tolerance": 0.001,
+      "episode": "sequences",
+      "fact": "chance-of-a-sequence-by-counting"
+    },
+    {
+      "id": "sequences-what-given-means",
+      "kind": "multiple-choice",
+      "prompt": "Head office wants the chance of garlic bread given the pizza. What does \"given the pizza\" tell it to do with its baskets?",
+      "choices": [
+        "Add the baskets with a pizza to the baskets with garlic bread",
+        "Throw away every basket without the pizza, then take the share of what is left that contains garlic bread",
+        "Throw away every basket without garlic bread, then take the share of what is left that contains the pizza",
+        "Take the share of all the baskets that contain garlic bread"
+      ],
+      "answer": 1,
+      "episode": "sequences",
+      "fact": "conditional-probability"
+    },
+    {
+      "id": "sequences-definition",
+      "kind": "multiple-choice",
+      "prompt": "Which of these is the chance of A given B, when the chance of B is above 0?",
+      "choices": [
+        "P(A and B) / P(B)",
+        "P(A and B) / P(A)",
+        "P(A) x P(B)",
+        "P(A) + P(B)"
+      ],
+      "answer": 0,
+      "episode": "sequences",
+      "fact": "conditional-probability"
+    },
+    {
+      "id": "sequences-two-in-a-row",
+      "kind": "number",
+      "prompt": "The chance of a large pepperoni is 0.5, and the chance of garlic bread given the pizza is 0.4. What is the chance that a basket contains both? Give it as a decimal.",
+      "answer": 0.2,
+      "tolerance": 0.001,
+      "episode": "sequences",
+      "fact": "chance-of-two-in-a-row"
+    },
+    {
+      "id": "sequences-whole-meal",
+      "kind": "number",
+      "prompt": "Three tiles read 0.5 for the pizza, 0.4 for garlic bread given the pizza, and 0.25 for a cola given both. What is the chance of the whole meal? Give it as a decimal.",
+      "answer": 0.05,
+      "tolerance": 0.001,
+      "episode": "sequences",
+      "fact": "chance-of-a-sequence-worked"
+    },
+    {
+      "id": "sequences-backwards",
+      "kind": "number",
+      "prompt": "The chance of the pizza and garlic bread together is 0.2. The chance of the pizza, garlic bread and a cola together is 0.05. What is the chance of a cola, given the pizza and the garlic bread? Give it as a decimal.",
+      "answer": 0.25,
+      "tolerance": 0.001,
+      "episode": "sequences",
+      "fact": "chance-of-a-sequence-worked"
+    },
+    {
+      "id": "sequences-spot-adding",
+      "kind": "spot-the-mistake",
+      "prompt": "The Shift Manager works out the chance of a large pepperoni, garlic bread and a cola. Which line goes wrong?",
+      "lines": [
+        "10 baskets in 20 contain the pizza, so its chance is 0.5.",
+        "4 of those 10 also contain garlic bread, so the chance of garlic bread given the pizza is 0.4.",
+        "1 of those 4 also contains a cola, so the chance of a cola given both is 0.25.",
+        "The chance of the whole meal is the three chances added: 0.5 + 0.4 + 0.25 = 1.15."
+      ],
+      "answer": 3,
+      "episode": "sequences",
+      "fact": "chance-of-a-sequence-worked"
+    },
+    {
+      "id": "sequences-longer-never-likelier",
+      "kind": "multiple-choice",
+      "prompt": "The chance that a basket contains a large pepperoni and garlic bread is 0.2. Without any more counting, what can be said about the chance that it contains a large pepperoni, garlic bread and a cola?",
+      "choices": [
+        "It is 0.2 or less",
+        "It is more than 0.2, because three items are counted, not two",
+        "It is exactly 0.2",
+        "Nothing: it can be any number from 0 to 1"
+      ],
+      "answer": 0,
+      "episode": "sequences",
+      "fact": "longer-is-never-likelier"
+    },
+    {
+      "id": "sequences-order-by-chance",
+      "kind": "order",
+      "prompt": "The tiles read 0.5 for the pizza, 0.4 for garlic bread given the pizza, and 0.25 for a cola given both. Put these baskets in order of chance, likeliest first.",
+      "answer": [
+        "a basket that contains a large pepperoni",
+        "a basket that contains a large pepperoni and garlic bread",
+        "a basket that contains a large pepperoni, garlic bread and a cola"
+      ],
+      "episode": "sequences",
+      "fact": "chance-of-a-sequence-worked"
+    },
+    {
+      "id": "sequences-independence",
+      "kind": "multiple-choice",
+      "prompt": "Two things are independent, and the one that is given can happen at all: its chance is above 0. What does that say about the chance of one given the other?",
+      "choices": [
+        "It is 0: independent things never happen together",
+        "It is the same as the chance of the one alone: the given changes nothing",
+        "It is 1: the one always follows the other",
+        "It is the two separate chances added"
+      ],
+      "answer": 1,
+      "episode": "sequences",
+      "fact": "independence"
+    },
+    {
+      "id": "sequences-shannon-aaa",
+      "kind": "number",
+      "prompt": "A source picks each letter independently, and the letter A has chance 0.4 whatever came before. What is the chance of A, A, A? Give it as a decimal.",
+      "answer": 0.064,
+      "tolerance": 0.0001,
+      "episode": "sequences",
+      "fact": "independence-is-the-special-case"
+    },
+    {
+      "id": "sequences-shannon-aa",
+      "kind": "multiple-choice",
+      "prompt": "In Shannon's three letter source the letter A has chance 9/27 on its own, but each letter has its own row of chances for the letter that follows, and A never follows A. What is the chance of A then A?",
+      "choices": [
+        "1/9, which is 9/27 x 9/27",
+        "9/27",
+        "0",
+        "18/27, which is 9/27 + 9/27"
+      ],
+      "answer": 2,
+      "episode": "sequences",
+      "fact": "shannon-dependent-letters"
+    },
+    {
+      "id": "sequences-shannon-ab",
+      "kind": "multiple-choice",
+      "prompt": "In Shannon's three letter source A has chance 9/27 on its own and B has chance 16/27 on its own. After an A, B comes with chance 4/5. What is the chance of A then B?",
+      "choices": [
+        "16/81, which is 9/27 x 16/27",
+        "4/15, which is 9/27 x 4/5",
+        "4/5",
+        "25/27, which is 9/27 + 16/27"
+      ],
+      "answer": 1,
+      "episode": "sequences",
+      "fact": "shannon-dependent-letters"
+    },
+    {
+      "id": "sequences-expected-value-half",
+      "kind": "number",
+      "prompt": "A side is worth 6, and half of these baskets add it when its tile is shown. What is one showing of the tile worth, on average?",
+      "answer": 3,
+      "tolerance": 0,
+      "episode": "sequences",
+      "fact": "expected-value"
+    },
+    {
+      "id": "sequences-expected-value-one-in-six",
+      "kind": "number",
+      "prompt": "A side is worth 6, and one basket in six adds it when its tile is shown. What is one showing of the tile worth, on average?",
+      "answer": 1,
+      "tolerance": 0,
+      "episode": "sequences",
+      "fact": "expected-value"
+    },
+    {
+      "id": "sequences-spot-plain-average",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook works out what one showing of a side is worth. Which line goes wrong?",
+      "lines": [
+        "The side is worth 6, and one basket in six adds it.",
+        "So one showing brings in 6 with chance 1/6 and 0 with chance 5/6.",
+        "The two amounts are 6 and 0, so one showing is worth their plain average, 3.",
+        "An expected value takes each amount times its chance and adds them up."
+      ],
+      "answer": 2,
+      "episode": "sequences",
+      "fact": "expected-value"
+    },
+    {
+      "id": "sequences-rank-first-tile",
+      "kind": "multiple-choice",
+      "prompt": "Published research ranks the extras to suggest by expected value. Which extra does that put first?",
+      "choices": [
+        "The dearest one, whatever its chance of being bought",
+        "The likeliest one to be bought, whatever its price",
+        "The one whose chance of being bought times its price is largest",
+        "The one bought least often, to help it sell"
+      ],
+      "answer": 2,
+      "episode": "sequences",
+      "fact": "rank-suggestions-by-expected-value"
+    },
+    {
+      "id": "sequences-bigram-count",
+      "kind": "multiple-choice",
+      "prompt": "In the three sentences \"I am Sam\", \"Sam I am\" and \"I do not like green eggs and ham\", the word \"I\" appears 3 times and is followed by \"am\" 2 times. What chance does a model that counts give \"am\" after \"I\"?",
+      "choices": [
+        "2/3",
+        "1/3",
+        "3/2",
+        "2"
+      ],
+      "answer": 0,
+      "episode": "sequences",
+      "fact": "language-model-learns-next-step-chances"
+    },
+    {
+      "id": "sequences-chance-of-a-text",
+      "kind": "multiple-choice",
+      "prompt": "What chance does a large language model give a whole text?",
+      "choices": [
+        "The sum of the chances of its tokens",
+        "The product of the plain chance of each token, as if each stood alone",
+        "The product of the chance of each token given all the tokens before it",
+        "The chance of its last token alone"
+      ],
+      "answer": 2,
+      "episode": "sequences",
+      "fact": "language-model-scores-a-sequence"
+    },
+    {
+      "id": "sequences-bigram-shortcut",
+      "kind": "multiple-choice",
+      "prompt": "The exact chance of a word after a long history cannot be counted, because almost any long history is new. What does a bigram model do about it?",
+      "choices": [
+        "It gives every word the same chance",
+        "It keeps only the previous word as the given, which makes the product an approximation",
+        "It adds the chances and does not multiply them",
+        "It keeps a counted row for every possible history"
+      ],
+      "answer": 1,
+      "episode": "sequences",
+      "fact": "chain-rule-for-words"
+    },
+    {
+      "id": "sequences-log-total",
+      "kind": "number",
+      "prompt": "The natural logs of the three tiles 0.5, 0.4 and 0.25 are about -0.693147, -0.916291 and -1.386294. What is the natural log of the chance of the whole meal, to three decimal places?",
+      "answer": -2.996,
+      "tolerance": 0.0005,
+      "episode": "sequences",
+      "fact": "log-of-a-sequence-is-a-sum"
+    },
+    {
+      "id": "sequences-predict-running-product",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "steps = [10 / 20, 4 / 10, 1 / 4]\nmeal = 1.0\nfor p in steps:\n    meal = meal * p\n    print(meal)\n"
+      },
+      "answer": "0.5\n0.2\n0.05",
+      "episode": "sequences",
+      "fact": "chance-of-a-sequence-worked"
+    },
+    {
+      "id": "sequences-any-order",
+      "kind": "multiple-choice",
+      "prompt": "A basket has no fixed order: the same three items could have been added in another order. In that order too, what comes before each step can happen at all: its chance is above 0. What does the chain rule give then?",
+      "choices": [
+        "Nothing: the rule needs one fixed order",
+        "A different chance for each order of the same three items",
+        "The same chance for the three items together, from a different chain of givens",
+        "The three plain chances multiplied, since the order is unknown"
+      ],
+      "answer": 2,
+      "episode": "sequences",
+      "fact": "chain-rule-of-probability"
+    },
+    {
+      "id": "sequences-order-chain-steps",
+      "kind": "order",
+      "prompt": "Put the steps for finding the chance of a meal of three items in order.",
+      "answer": [
+        "Take the chance of the first item, as a share of all the baskets",
+        "Multiply by the chance of the second item, given the first",
+        "Multiply by the chance of the third item, given the first two",
+        "Read the product as the chance of the whole meal"
+      ],
+      "episode": "sequences",
+      "fact": "chain-rule-of-probability"
     }
   ]
 }

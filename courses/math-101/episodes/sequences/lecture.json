@@ -1,0 +1,538 @@
+{
+  "summary": "The chance of a whole sequence is the chance of its first item, times the chance of each next item given everything before it, as long as what came before can happen at all, and a given is a share of what is left once the rest is thrown away.",
+  "story": {
+    "coldOpen": [
+      {
+        "text": "You have seen this row. At the checkout of a pizza app, or at the kiosk by the counter, it says under your basket: Add garlic bread? Tonight at a Le Last Slice kiosk a customer puts a large pepperoni in the basket, and the row offers garlic bread first. The next puts in a tub of ice cream, and the row offers something else. Same screen, two rows. The row has read the basket, as rows on big delivery platforms do.",
+        "facts": [
+          "pizza-kiosks-suggest-extras",
+          "suggestions-follow-the-basket"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "same-screen-two-rows.svg",
+          "alt": "Two views of the same ordering kiosk at the counter of Le Last Slice, side by side. On the left screen the basket holds one large pepperoni pizza, and under the basket a suggestion row of tiles is headed Add to your order, with garlic bread as the first tile, then cola, then wings. On the right screen the basket holds one tub of ice cream, and the same row in the same place shows different tiles, with garlic bread nowhere in first place. A customer, a person, stands at each kiosk. A bracket joins the two rows and is labelled same screen, two rows. All the tiles are the same size in this picture. No numbers are written. No phone is drawn anywhere."
+        }
+      },
+      {
+        "text": "Last episode every word got one chance, as if it stood alone. But garlic bread is far likelier after a pizza than after ice cream, as \"pepperoni\" is far likelier after \"two large\" than after \"good night\". Each item leans on the items before it. The Shift Manager has a question for tonight's prep. How likely is this whole meal: a large pepperoni, garlic bread and a cola?",
+        "facts": [],
+        "figure": {
+          "kind": "still",
+          "file": "each-item-leans.svg",
+          "alt": "A basket on the kiosk screen with three items drawn large, one under the other in the order they were added: a large pepperoni pizza, garlic bread, a cola. A curved arrow leads from the pizza to the garlic bread, labelled after the pizza, and two arrows lead from the pizza and the garlic bread to the cola, labelled after both. Behind the counter the Shift Manager, a person in the store's cap with a badge that reads Shift Manager, holds a clipboard with a question mark on it, and a line cook, a person in an apron, waits by the prep table with a tray of garlic bread. No numbers are written."
+        }
+      }
+    ],
+    "theTrick": [
+      {
+        "text": "Start with what a chance is. Head office counts the chain's baskets and works out what is bought together, as ordering platforms do from past orders. Take 20 baskets. [for the check] 10 of them contain a large pepperoni. 10 out of 20 is half. That share is the chance, written 0.5. A chance is a share: 0 means never and 1 means always.",
+        "facts": [
+          "bought-together-from-order-history"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "ten-baskets-in-twenty.svg",
+          "alt": "The head office dashboard, a wall screen headed baskets counted, with the head office analyst, a person, standing beside it. On the screen 20 small baskets are shown in a grid of four rows of five. 10 of them hold a pizza and are highlighted; the other 10 hold no pizza and are left plain. Under the grid a line reads 10 out of 20, then half, then 0.5. A short ruler at the foot of the screen runs from 0, labelled never, to 1, labelled always, with a mark at 0.5 labelled contains a large pepperoni. The counts 20 and 10 are marked for the check. No chalkboard is drawn."
+        }
+      },
+      {
+        "text": "Now look only at those 10. That is all \"given\" means: throw away every basket without the pizza, then take a share of what is left. Of the 10, 4 also contain garlic bread. 4 out of 10 is 0.4: the chance of garlic bread, given the pizza. Of those 4, 1 also contains a cola. 1 out of 4 is 0.25: the chance of a cola, given both.",
+        "facts": [
+          "conditional-probability",
+          "chance-of-a-sequence-worked"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-pile-thins-twice.svg",
+          "alt": "Three piles of baskets on the head office dashboard, left to right, each smaller than the one before, with the baskets thrown away at each step shown faint and struck through. First pile: the 10 baskets that contain a pizza, labelled look only at these. An arrow labelled given the pizza leads to the second pile: the 4 of those 10 that also contain garlic bread, with the note 4 out of 10 is 0.4. An arrow labelled given both leads to the third pile: the 1 of those 4 that also contains a cola, with the note 1 out of 4 is 0.25. A label over all three reads given: throw away the rest, then take a share of what is left. The counts 10, 4 and 1 are marked for the check. No chalkboard is drawn."
+        }
+      },
+      {
+        "text": "Head office's dashboard shows a bought together table: a row for each basket so far, a column for each item it could also contain, a count in each cell. The pizza's row holds 10 baskets, 4 of them under garlic bread. Divide by 10 and the counts become shares: garlic bread, 0.4. Your basket picks the row. That row of shares is the suggestion row you saw, each tile as wide as its share. Add the garlic bread and you get a new row.",
+        "facts": [
+          "conditional-probability",
+          "suggestions-follow-the-basket",
+          "bought-together-from-order-history"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "your-basket-picks-the-row.svg",
+          "alt": "The head office dashboard, a screen headed bought together. At the top is a plain table of counts: each row is labelled by the basket so far and opens with the number of baskets it holds, and each column is labelled by an item the basket could also contain. The row labelled basket: large pepperoni holds 10 baskets and has 4 in the garlic bread column. The row labelled basket: large pepperoni and garlic bread holds 4 baskets and has 1 in the cola column. The other cells are drawn without numbers. Under the table the pizza's row is shown a second time as a row of shares, with the note each count divided by the row's 10: the garlic bread tile is labelled 0.4, and the other tiles carry no numbers. An arrow leads from that row of shares to the kiosk screen, where the same tiles appear as the suggestion row under a basket holding the pizza. Below, the second row is shown as shares in the same way, each count divided by the row's 4, with a cola tile labelled 0.25. Nothing is stretched: the counts come first, then the shares. The counts 10, 4 and 1 are marked for the check. No chalkboard is drawn."
+        }
+      },
+      {
+        "text": "So how likely is the whole meal? Count: 1 basket in 20, which is 0.05. Or read three tiles and multiply: 0.5 times 0.4 is 0.2, and 0.2 times 0.25 is 0.05. The same number, because each tile is a share of what the tile before it left. It runs backwards too: 0.2 divided by 0.5 gives back 0.4, and 0.05 divided by 0.2 gives back 0.25.",
+        "facts": [
+          "chance-of-two-in-a-row",
+          "chain-rule-of-probability",
+          "chance-of-a-sequence-worked"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "three-tiles-one-product.svg",
+          "alt": "Three rows of shares from the bought together table on the dashboard, one under the other, each with one tile outlined: on the row for all 20 baskets the large pepperoni tile, labelled 0.5; on the pizza's row the garlic bread tile, labelled 0.4; on the row for pizza and garlic bread the cola tile, labelled 0.25. A times sign joins each outlined tile to the next. Beside the rows the order book lies open at page one, headed the score, with the running product written down the page: 0.5, then 0.2, then 0.05, and the note 1 basket in 20. Two small arrows point back up the page, labelled 0.2 divided by 0.5 is 0.4 and 0.05 divided by 0.2 is 0.25. The count 20 is marked for the check."
+        }
+      },
+      {
+        "text": "The Shift Manager adds the three tiles instead and gets 1.15. \"More than every basket there is?\" On a video call the head office analyst asks: \"Out of how many?\" Each share was out of a smaller pile, so the shares cannot be added. And a pile only shrinks. One more item can keep baskets or throw them away, never add one. A longer meal is never likelier than its own beginning.",
+        "facts": [
+          "chance-of-a-sequence-worked",
+          "longer-is-never-likelier"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "out-of-how-many.svg",
+          "alt": "The back office of the shop. The Shift Manager, a person in the store's cap, holds a clipboard on which 0.5 plus 0.4 plus 0.25 is added to 1.15, and the 1.15 is circled with a question mark. On a wall screen, in a video call window, is the head office analyst, a person at a desk with the dashboard behind, and a speech label that reads Out of how many? Under the screen the three piles of baskets are drawn again, small, each inside the one before, like nested boxes, with the note each share is out of a smaller pile. A ruler from 0 to 1 at the foot has the 1.15 marked off its right hand end, hatched, labelled no chance is more than 1. No phone is drawn."
+        }
+      },
+      {
+        "text": "Which extra gets the first tile? Not the dearest, nor the likeliest. Say a side is worth 6 and half of these baskets add it. One showing is worth 0.5 times 6, plus 0.5 times nothing: 3. No customer ever pays 3. It is the average over many showings, each amount weighted by its chance. The plain average, (6 + 0) / 2, is also 3, but only because the chances are equal. Where one basket in six adds the side, a showing is worth 1, not 3. Our head office ranks the row by that number, an idea from published research.",
+        "facts": [
+          "expected-value",
+          "rank-suggestions-by-expected-value"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "what-one-showing-is-worth.svg",
+          "alt": "Two suggestion rows on two kiosk screens, each offering the same side with a price label that reads 6. Under the left screen six baskets are drawn and three of them have added the side; a line reads 0.5 times 6 plus 0.5 times 0 is 3, labelled worth of one showing, with two notes: no customer pays 3, and the plain average, 6 plus 0, divided by 2, is also 3, because the chances are equal. Under the right screen six baskets are drawn and one has added the side; a line reads 1/6 times 6 plus 5/6 times 0 is 1, with the note the plain average is still 3, and it is wrong here. Between the screens the head office dashboard lists the extras in order of that number, labelled our story's ranking, and the first tile of each row is outlined. The price 6 is a plain amount with no currency."
+        }
+      }
+    ],
+    "whatThisReallyIs": [
+      {
+        "text": "Everything here has a maths name. A share of what is left is a conditional probability: the chance of both together, divided by the chance of the first. Tile times tile times tile is the chain rule of probability. The side's 3 is an expected value. And predicting the next item from the basket so far is the same job as predicting the next word from the words so far. That job is a language model's.",
+        "facts": [
+          "conditional-probability",
+          "chain-rule-of-probability",
+          "expected-value",
+          "chain-rule-for-words",
+          "next-item-is-next-word"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "next-item-next-word.svg",
+          "alt": "Two strips, one above the other, drawn to match. The upper strip is a basket read left to right: large pepperoni, garlic bread, then an empty slot with a question mark, and above the slot a suggestion row of tiles of unequal width, labelled the next item, given the basket so far. The lower strip is a sentence read left to right: two, large, then an empty slot with a question mark, and above the slot a row of word tiles of unequal width, with pepperoni the widest, labelled the next word, given the words so far. A bracket joins the two strips and is labelled the same job. Small name tags are pinned to the upper strip: on one tile, conditional probability; across the three items, the chain rule. No numbers are written."
+        }
+      },
+      {
+        "text": "Where do a model's chances come from? From text, the way head office's came from baskets. The simplest language model counts: how often one word is followed by another, out of how often the first appears. In one textbook's three sentences, \"am\" follows \"I\" 2 times in 3. A large language model does not count. It is trained on huge amounts of text to give every possible next token a chance, given all the tokens before. The chance of a whole reply is those chances multiplied.",
+        "facts": [
+          "language-model-learns-next-step-chances",
+          "language-model-scores-a-sequence"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "counted-from-text.svg",
+          "alt": "A lesson diagram. On the left the tally board holds three short sentences chalked one under the other: I am Sam, Sam I am, and I do not like green eggs and ham. Every I is ringed, three rings in all, and the two that are followed by am have an arrow to that am. A chalk line reads am after I: 2 out of 3. An arrow labelled a count, divided, becomes a chance leads to the order book on the right, open at page one, where the entry reads am, given I: 2/3. Under the book a small note reads a large model is trained, not counted: a chance for every next token, given all the tokens before."
+        }
+      },
+      {
+        "text": "And the product still shrinks. A long basket slides down the pass toward zero, as last episode. So the order book keeps page two: a stride for each item, added. The pizza strides 1 bay, the garlic bread about 1.32 and the cola 2: about 4.32 bays in all. The log of 0.05 in base 2, counted in bits, is minus that count. Each stride is that item's loss.",
+        "facts": [
+          "log-of-a-sequence-is-a-sum",
+          "longer-is-never-likelier"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "three-strides-for-one-meal.svg",
+          "alt": "A stretch of the pass of pizzas, five bays all the same width, running leftward from the mark 1, each bay holding a pizza half the size of the one to its right, every pizza cut alike with its cut lines drawn. Three arrows run end to end leftward from the mark 1 and are not the same length: the first spans exactly 1 bay and is labelled pizza, 0.5: 1 bay; the second spans a little under one and a third bays and is labelled garlic bread, 0.4: about 1.32 bays; the third spans exactly 2 bays and is labelled cola, 0.25: 2 bays. The last arrow ends a little past the fourth divider, at a flag labelled 0.05: about 4.32 bays. Beside the pass the order book is open at page two, headed how far, in bays, with the three strides and their total joined by plus signs, and the note the log in base 2, in bits, is minus the count; each stride is that item's loss."
+        }
+      }
+    ],
+    "formulaBesideCode": [
+      {
+        "text": "The meal in one line: the chance of pizza, bread and cola is the chance of pizza, times the chance of bread given pizza, times the chance of cola given both. In code that is three numbers multiplied, 0.05, or three logs added: about minus 2.995732 in natural units, the log of 0.05.",
+        "facts": [
+          "chain-rule-of-probability",
+          "chance-of-a-sequence-worked",
+          "log-of-a-sequence-is-a-sum"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "tiles-to-formula.svg",
+          "alt": "A strip of three frames. First, the three outlined tiles from the three rows of shares of the bought together table: large pepperoni, garlic bread given the pizza, cola given both, joined by times signs. Second, the numbers: 0.5 times 0.4 times 0.25 is 0.05. Third, the formula: P of pizza, bread and cola equals P of pizza, times P of bread given pizza, times P of cola given pizza and bread, with the word given written under each upright bar. A footnote reads in natural logs: about minus 2.995732, the log of 0.05."
+        }
+      }
+    ],
+    "theCatch": [
+      {
+        "text": "The catch: does the basket always matter? The kiosk menu opens with the best sellers, the same list for every customer. If every row of the table came out the same, that one list would be all the kiosk needs. The given would change nothing. That is called independence, and then you may multiply plain chances, as last episode did.",
+        "facts": [
+          "independence",
+          "independence-is-the-special-case",
+          "popular-row-is-the-same-for-everyone"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "one-row-for-everyone.svg",
+          "alt": "Two bought together tables on the dashboard, side by side, each shown as rows of shares. Every row is a line of separate item tiles with gaps between them, each tile sized by its own share; the tiles of a row are not pieces of one bar and do not have to fill the row's width. On the left table every row shows the same tiles at the same sizes, whatever basket labels the row, and a single list headed best sellers is drawn under it with those same tiles; the label reads every row the same: the given changes nothing, independence. On the right table the sizes of the tiles change from row to row, and the label reads a row for each basket: the given matters. On a kiosk screen between them the menu opens with the best sellers list, tagged the same for every customer, above the suggestion row. No numbers are written."
+        }
+      },
+      {
+        "text": "In 1948 Claude Shannon tried both on letters. First, five letters with one row for all: A is 0.4 whatever came before, so A, A, A is 0.4 times 0.4 times 0.4, or 0.064. Then three letters: on their own, A is 9/27, B is 16/27 and C is 2/27. But each has its own row, and the row after A has no A tile. A then A has chance 0, where one shared row would say 9/27 times 9/27, or 1 in 9. And B fills 4/5 of that row, against 16/27 on its own.",
+        "facts": [
+          "independence-is-the-special-case",
+          "shannon-dependent-letters",
+          "language-as-a-chain-of-chances"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "shannons-letters-as-rows.svg",
+          "alt": "Two small sets of letter tiles, labelled Shannon, 1948. The upper set has one row used whatever letter came before: five tiles A, B, C, D and E with widths 0.4, 0.1, 0.2, 0.2 and 0.1, and beside it the line A, A, A: 0.4 times 0.4 times 0.4 is 0.064. The lower set opens with the three letters on their own, drawn as one shared row: an A tile of 9/27, a B tile of 16/27 and a C tile of 2/27. Two draws from that shared row are marked, both landing on A, with the line A then A from the shared row: 9/27 times 9/27 is 1/9. Under the shared row are three rows, labelled after A, after B and after C. Only the row after A is drawn in full: it has no A tile, a B tile taking 4/5 of the width and a C tile taking the rest. Beside it two notes read A then A: chance 0, where two draws from the shared row would say 1/9, and B after A: 4/5, against 16/27 on the shared row. The other two rows are drawn faint, with no numbers."
+        }
+      },
+      {
+        "text": "How many rows does a real menu need? One for every basket anyone could build: far more than head office has baskets to count. Most piles are empty, and you cannot take a share of nothing. A simple model keeps one row per last item added, an approximation. A large model keeps no table. It writes the row it needs, from everything so far.",
+        "facts": [
+          "chain-rule-for-words",
+          "language-model-scores-a-sequence",
+          "conditional-probability"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "more-rows-than-baskets.svg",
+          "alt": "Three frames, left to right. First, the bought together table on the dashboard grown so tall that its rows run off the top and bottom of the screen, each row labelled with a longer and longer basket; most rows are blank, and one blank row is labelled no basket like this was ever counted: no share of nothing. Second, a short table with one row for each last item added, labelled keep only the last item: an approximation. Third, no table at all: the Head Chef, a robot chef coloured cheese, reads a whole basket from its first item to its last and writes out one fresh row of tiles of unequal width, labelled a large model writes the row it needs, from everything so far. No numbers are written."
+        }
+      },
+      {
+        "text": "Out of the kitchen. Le Last Slice, its head office, the three tidy chances and the 20 baskets are made up. In real life, rows that follow the basket, and mining what is bought together, are the work of ordering platforms and technology partners such as Tillster, Koala and Delivery Hero; ranking by expected value is from published research. And a basket has no fixed order. The rule works in any order. The app takes the order of adding, and a language model takes the order of the text.",
+        "facts": [
+          "chain-rule-of-probability",
+          "pizza-kiosks-suggest-extras",
+          "suggestions-follow-the-basket",
+          "bought-together-from-order-history",
+          "rank-suggestions-by-expected-value"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "where-the-tiles-stop.svg",
+          "alt": "A dashed chalk outline on the left holds the kitchen picture: the Le Last Slice head office dashboard, labelled made up; a suggestion row whose tiles have unequal widths, labelled ours: sized by chance, to show the share; and the three tiles 0.5, 0.4 and 0.25 with the note made up for the lesson. To the right, outside the outline, is what is true, as three tags: pizza chains' kiosks and apps suggest extras; rows that follow the basket, and what is bought together, mined from past orders: ordering platforms and technology partners; ranking by expected value: published research. Under the tags the same three items are written in two different orders, each with its own chain of givens, joined by an equals sign and the note the rule works in any order. Two small tags read the app: the order of adding, and a language model: the order of the text."
+        }
+      }
+    ],
+    "next": [
+      {
+        "text": "Next: who sets a tile's size? A model scores every item with any number at all. Episode 6, Softmax and temperature: scores become shares for one next choice. Those fill exactly one row; a basket can hold several items, so tonight's need not. A dial flattens or sharpens that one row.",
+        "facts": [],
+        "figure": {
+          "kind": "still",
+          "file": "next-scores-into-one-row.svg",
+          "alt": "Above, a line of loose score cards, one for each item on the menu, holding numbers of any size, some below zero, drawn as question marks and not as figures. An arrow with a question mark leads down to one row of tiles for a single next choice, set edge to edge with no gaps so that together they fill the row's width exactly, labelled one next choice: shares that fill exactly one row. Under it, small and faint, this episode's suggestion row is drawn for contrast as separate tiles with gaps between them that do not fill their row, labelled a basket can hold several items: these need not fill a row. Beside the upper row is the Order Wheel with the temperature dial on it, the dial's pointer between two marks labelled flatter and sharper. No numbers are written."
+        }
+      }
+    ]
+  },
+  "notes": {
+    "coldOpen": {
+      "text": "Episode 4 scored a call by giving every word one chance, as if it stood alone, and multiplying the chances. That plain product is right only when nothing leans on anything else. Real items lean. In the story a Le Last Slice kiosk shows a suggestion row under the basket, and the row changes with the basket: after a large pepperoni it offers garlic bread first, and after a tub of ice cream it offers something else. Same screen, two rows. Le Last Slice is made up, but the row is not: large pizza chains have their kiosks and apps suggest extras while the order is built, and ordering platforms advise updating the suggestions as items are added or removed. So the chance of the next item depends on the items already in the basket, just as \"pepperoni\" is far likelier after \"two large\" than after \"good night\". The Shift Manager's question for tonight's prep is the chance of a whole meal, in the order it was added: a large pepperoni, then garlic bread, then a cola. One chance per item, each standing alone, cannot answer it. The answer needs a new kind of chance: the chance of one thing given another.",
+      "facts": [
+        "pizza-kiosks-suggest-extras",
+        "suggestions-follow-the-basket",
+        "independence-is-the-special-case",
+        "conditional-probability"
+      ]
+    },
+    "theTrick": {
+      "text": "Start with what a chance is: a share. Head office counts baskets. Of 20 baskets, 10 contain a large pepperoni. 10 out of 20 is half, and that share is the chance, written 0.5. A chance runs from 0, never, to 1, always. Now the one new move, given: throw away every basket without the pizza, look only at the 10 that are left, and take a share of those. Of the 10, 4 also contain garlic bread: 4 out of 10 is 0.4, the chance of garlic bread given the pizza. Of those 4, 1 also contains a cola: 1 out of 4 is 0.25, the chance of a cola given both. The counts are made up for the lesson. Head office's bought together table keeps a row of counts for each basket so far. Divide a row by the number of baskets it holds and the counts become shares, and that row of shares is the suggestion row on the screen. Your basket picks the row, and adding an item moves you to a new row. The chance of the whole meal can be read two ways. Count it: 1 basket in 20, which is 0.05. Or multiply one tile from each row: 0.5 x 0.4 = 0.2, and 0.2 x 0.25 = 0.05. The two agree because each tile is a share of what the tile before it left. Dividing runs it backwards: 0.2 / 0.5 = 0.4 and 0.05 / 0.2 = 0.25. Adding the tiles is the classic mistake: 0.5 + 0.4 + 0.25 = 1.15, more than 1, and no chance is more than 1. Each share was out of a smaller pile, so the shares cannot be added. And a pile only shrinks: one more item can keep baskets or throw some away, never add one, so a longer meal is never likelier than its own beginning. Which tile goes first in the row is a second question, and its answer is an average weighted by chances: a side worth 6 that half of these baskets add is worth 0.5 x 6 + 0.5 x 0 = 3 a showing.",
+      "facts": [
+        "chance-of-a-sequence-by-counting",
+        "conditional-probability",
+        "chance-of-two-in-a-row",
+        "chain-rule-of-probability",
+        "chance-of-a-sequence-worked",
+        "longer-is-never-likelier",
+        "expected-value",
+        "suggestions-follow-the-basket",
+        "bought-together-from-order-history"
+      ]
+    },
+    "whatThisReallyIs": {
+      "steps": [
+        {
+          "text": "A chance is a share. Probability is the maths of how likely things are, and it starts with counting. Count the cases where the thing happens and divide by all the cases counted: 10 baskets with a large pepperoni out of 20 is 10/20, a half, written 0.5. A chance of 0 means never and a chance of 1 means always, and no chance is more than 1. The short way to write it is P(pizza) = 0.5, where P stands for probability. In the kitchen a chance is the share of a pile of baskets on head office's dashboard. The 20 baskets are an illustration made up for this lesson, not a count from any real chain.",
+          "facts": [
+            "chance-of-a-sequence-by-counting",
+            "longer-is-never-likelier"
+          ]
+        },
+        {
+          "text": "Given: narrow down first. The chance of A given B, written P(A | B), is the chance of A once B is known to have happened. The upright bar is read \"given\". To find it by counting, throw away every case where B did not happen, then take the share of what is left that has A as well. Of the 10 baskets with a pizza, 4 also contain garlic bread, so P(bread | pizza) = 4/10 = 0.4. That is a conditional probability. In the kitchen it is one tile of the pizza's row in the bought together table.",
+          "facts": [
+            "conditional-probability",
+            "chance-of-a-sequence-by-counting"
+          ]
+        },
+        {
+          "text": "The same move as a formula: P(A | B) = P(A and B) / P(B), the chance of both together divided by the chance of the one that is given. Both shares on the right are out of all 20 baskets. Pizza and garlic bread together is 4/20, pizza is 10/20, and 4/20 divided by 10/20 is 0.4: the same 4 out of 10. The 20 cancels, which is why throwing away and dividing are one move. B is called the evidence, P(A) is the chance before the evidence and P(A | B) is the chance after it.",
+          "facts": [
+            "conditional-probability",
+            "chance-of-a-sequence-by-counting"
+          ]
+        },
+        {
+          "text": "Nothing can be given that never happens. The formula divides by P(B), so P(A | B) is defined only when P(B) > 0. In the kitchen that is an empty pile: if no basket like yours was ever counted, there is nothing left to take a share of.",
+          "facts": [
+            "conditional-probability"
+          ]
+        },
+        {
+          "text": "Two in a row. Multiply the definition out and it gives the chance of two things together: P(A and B) = P(A) x P(B | A), the chance of the first times the chance of the second given the first. It holds as long as the first can happen at all, that is, has a chance above 0: in symbols, when P(A) > 0. Without that there is no pile left for the given to take a share of. For the pizza and the garlic bread that is 0.5 x 0.4 = 0.2. Swapping the roles gives the same total, P(B) x P(A | B), when P(B) > 0.",
+          "facts": [
+            "chance-of-two-in-a-row",
+            "chance-of-a-sequence-worked"
+          ]
+        },
+        {
+          "text": "The chain rule of probability. Apply that step again and again: P(A1, A2, ..., An) = P(A1) x P(A2 | A1) x P(A3 | A1, A2) x ... x P(An | A1, ..., An-1). Each factor is the chance of the next item given everything before it. The rule holds as long as what came before each step can happen at all, that is, has a chance above 0. Every factor needs this of everything before it, and one condition covers them all: in symbols, P(A1, ..., An-1) > 0. A step whose history never happens has no pile to take a share of. Deep Learning also calls it the product rule. For the meal: P(pizza, bread, cola) = P(pizza) x P(bread | pizza) x P(cola | pizza, bread) = 0.5 x 0.4 x 0.25 = 0.05, exactly 1/20. The running product goes 0.5, 0.2, 0.05. In the kitchen it is one tile from each of three rows, multiplied, and the running product is page one of the order book.",
+          "facts": [
+            "chain-rule-of-probability",
+            "chance-of-a-sequence-worked"
+          ]
+        },
+        {
+          "text": "Why the product equals the count. Each count is a share of the pile before it: 10/20, then 4/10, then 1/4. Multiply the three and the 10s and the 4s cancel, leaving 1/20: the one basket in 20 that holds the whole meal. So counting the meal directly and multiplying the three shares must agree, 0.05 both ways. The definition also runs backwards and recovers each step: 0.2 / 0.5 = 0.4 and 0.05 / 0.2 = 0.25.",
+          "facts": [
+            "chance-of-a-sequence-by-counting",
+            "chance-of-a-sequence-worked",
+            "conditional-probability"
+          ]
+        },
+        {
+          "text": "Shares of different piles do not add. 0.5 is a share of 20 baskets, 0.4 a share of 10 and 0.25 a share of 4. Adding them gives 1.15, more than 1, which no chance can be. The question to ask of any share is the head office analyst's: out of how many?",
+          "facts": [
+            "chance-of-a-sequence-worked",
+            "chance-of-a-sequence-by-counting"
+          ]
+        },
+        {
+          "text": "Longer is never likelier. Every chance is at most 1, so each new step multiplies the running product by at most 1: as a sequence grows, its chance stays the same or shrinks and never rises. The meal's running product goes 0.5, 0.2, 0.05. In the kitchen a pile only shrinks, since one more item can keep baskets or throw some away and never add one. Speech and Language Processing makes the same point for text: the probability of a text gets smaller the longer it is.",
+          "facts": [
+            "longer-is-never-likelier",
+            "chance-of-a-sequence-worked"
+          ]
+        },
+        {
+          "text": "Independence. Two things are independent when the chance of any pair of their values together is the product of the two separate chances. Put that into the definition and the given drops out: P(y | x) = P(x, y) / P(x) = P(y), which holds as long as x can happen at all, that is, has a chance above 0: in symbols, when P(x) > 0. So independence is the case where the given changes nothing, where knowing one gives no information about the chances of the other. In the kitchen every row of the table comes out the same, so one list serves every basket. A best seller list is such a list: it is the same for every customer.",
+          "facts": [
+            "independence",
+            "popular-row-is-the-same-for-everyone"
+          ]
+        },
+        {
+          "text": "The plain product is the special case. When every step is independent of the steps before it, each factor P(An | A1, ..., An-1) in the chain rule is just P(An), as long as what came before it can happen at all, P(A1, ..., An-1) > 0, and the chance of the sequence is the plain product of the separate chances. That is the rule episode 4 used to score a hundred words. Claude Shannon's 1948 paper has an example: a source that picks the letters A, B, C, D and E with chances 0.4, 0.1, 0.2, 0.2 and 0.1, each choice independent of the others. Its sample message begins AAA, whose chance is 0.4 x 0.4 x 0.4 = 0.064, and the chance of A after an A is still 0.4.",
+          "facts": [
+            "independence-is-the-special-case"
+          ]
+        },
+        {
+          "text": "When the given matters. Shannon's next source has three letters with frequencies P(A) = 9/27, P(B) = 16/27 and P(C) = 2/27, and a table that gives, for each letter, the chances of the letter that follows it: a row for each letter, as head office keeps a row for each basket. After A, B comes with chance 4/5, well above its 16/27 alone, and A never follows A. So the pair AA has chance 0, where independent letters with the same frequencies would give 9/27 x 9/27 = 1/9. His sample message begins ABB. In this source each letter depends only on the one before it, so the second B needs only the row after B, and B after B has chance 1/2. So ABB has chance 9/27 x 4/5 x 1/2 = 2/15, about 0.1333, against 256/2187, about 0.1171, if the letters were independent.",
+          "facts": [
+            "shannon-dependent-letters"
+          ]
+        },
+        {
+          "text": "Any order. The chain rule can be run in other orders of the same events: n events can be put in order in n! ways, and each order gives a chain of its own givens. An order works only where its own earlier events can happen at all, that is, where what comes before each step in that order has a chance above 0; every order that meets this gives the same product. So the rule is up to n! rules in one. A basket has no fixed order, so the app takes the order in which the items were added. A language model takes the order of the text.",
+          "facts": [
+            "chain-rule-of-probability"
+          ]
+        },
+        {
+          "text": "Expected value. The expected value is an average weighted by chances: each possible value times its chance, all added up. A side worth 6 that is added with chance 0.5 has expected value 0.5 x 6 + 0.5 x 0 = 3. That 3 is not itself a payout: no customer pays 3. With equal chances the plain average of 6 and 0, which is 3, happens to agree. With unequal chances it does not: a side added with chance 1/6 has expected value 1/6 x 6 + 5/6 x 0 = 1, not the plain average 3. Published research ranks suggestions this way: the expected value of an item is the chance that it is bought times its price, since an everyday item is likelier to be bought but may earn less than a dearer one. In the kitchen it is what one showing of a tile is worth.",
+          "facts": [
+            "expected-value",
+            "rank-suggestions-by-expected-value"
+          ]
+        },
+        {
+          "text": "Language as a chain of chances. Shannon treats a source of messages, written English among them, as choosing each symbol in turn with chances that depend, in general, on the choices before. He builds a series of approximations to English: letters chosen independently and equally likely; then independently with English letter frequencies; then each letter given the one before; then given the two before; then whole words chosen independently with their frequencies; then each word given the word before. The samples look more like English at each step.",
+          "facts": [
+            "language-as-a-chain-of-chances"
+          ]
+        },
+        {
+          "text": "The chain rule for words. Speech and Language Processing applies the rule to a sequence of words: P(w1, ..., wn) = P(w1) x P(w2 | w1) x P(w3 | w1, w2) x ... x P(wn | w1, ..., wn-1). The chance of a whole text is the product of each word's chance given all the words before it, as long as the words before each step can happen at all, P(w1, ..., wn-1) > 0; in practice the units are tokens, which are words or pieces of words. But the exact chance of a word after a long history cannot be counted, because almost any long history is new. A bigram model keeps only the previous word, P(wn | wn-1), which is called a Markov assumption, and the product is then an approximation. In the kitchen a table with a row for every possible basket has more rows than head office has baskets to count, so most piles are empty; the simple model keeps one row per last item added.",
+          "facts": [
+            "chain-rule-for-words",
+            "conditional-probability"
+          ]
+        },
+        {
+          "text": "Counting chances from text. A bigram model gets its chances the way head office got its shares: the chance of w after v is the count of v followed by w in a body of text, divided by the count of v. The book's example has three sentences, \"I am Sam\", \"Sam I am\" and \"I do not like green eggs and ham\", each marked with a start and an end. \"I\" appears 3 times and is followed by \"am\" 2 times, so the chance of \"am\" after \"I\" is 2/3. The sentence \"I am Sam\" gets 2/3 x 2/3 x 1/2 x 1/2 = 1/9: \"I\" after the start, \"am\" after \"I\", \"Sam\" after \"am\", and the end after \"Sam\".",
+          "facts": [
+            "language-model-learns-next-step-chances"
+          ]
+        },
+        {
+          "text": "A large language model. A large language model does not count. Given the tokens so far it gives a chance to every possible next token, and the chance it gives a whole text is the product of each token's chance given all the tokens before it. It writes the same way, one token at a time, each chosen from the chances given the tokens already chosen. It gets those chances by training: at every position of a large body of text it is asked to predict the next token, and its loss there is the negative log of the chance it gave the true next token, averaged over the sequence. It is always given the true tokens before, which is called teacher forcing. In the kitchen the Head Chef keeps no table: it writes the row it needs, from everything so far.",
+          "facts": [
+            "language-model-scores-a-sequence",
+            "language-model-learns-next-step-chances"
+          ]
+        },
+        {
+          "text": "Why AI cares. Predicting the next item from the items so far is the job a language model does for the next word, and recommenders are now built that way. SASRec, inspired by the Transformer, reads a user's actions in order and at each step predicts the next item from the items before, giving every item a score. Delivery Hero trains its cart model with the first three items of a past order as the cart and the last item added as the answer. Meta's Generative Recommenders treat user actions as tokens. The business around the story is real too: ordering platforms find what is bought together from past orders, and show suggestions chosen from the items already in the cart.",
+          "facts": [
+            "next-item-is-next-word",
+            "bought-together-from-order-history",
+            "suggestions-follow-the-basket"
+          ]
+        },
+        {
+          "text": "The log of a sequence is a sum. Episode 4's rule, the log of a product is the sum of the logs, applies to the chain rule's product: the log of a sequence's chance is the sum of the logs of its steps. In natural logs, ln 0.5 + ln 0.4 + ln 0.25 is about -0.693147 + -0.916291 + -1.386294 = -2.995732, which is ln 0.05. In bits it is -1 + -1.321928 + -2 = -4.321928, which is log2(0.05); in base 10 the total is about -1.301030. On the pass of pizzas the three items stride 1 bay, about 1.32 bays and 2 bays, about 4.32 in all, and the log is minus that count. The negative of each log is that step's loss, so the sequence's loss in natural units is the sum of the step losses, about 0.693, 0.916 and 1.386. The total is about 2.996, not the 2.995 those three add to, because each step was rounded. Language model chances are stored and added as logs for this reason: the product only shrinks as the sequence grows, and a long one would underflow.",
+          "facts": [
+            "log-of-a-sequence-is-a-sum",
+            "longer-is-never-likelier"
+          ]
+        },
+        {
+          "text": "In plain maths: the chance that a list of events all happen is the chance of the first, times the chance of each next one given all those before it, as long as what came before each step can happen at all, that is, has a chance above 0. Any order of the events that meets the same condition gives the same product. The chance of A given B is the chance of both divided by the chance of B, defined when the chance of B is above 0. When the events are independent every given whose own chance is above 0 drops out and the product is the plain product of the separate chances. The log of the product is the sum of the logs of its factors.",
+          "facts": [
+            "chain-rule-of-probability",
+            "conditional-probability",
+            "independence",
+            "independence-is-the-special-case",
+            "log-of-a-sequence-is-a-sum"
+          ]
+        }
+      ],
+      "workedExample": {
+        "problem": "Head office counts 20 baskets. 10 contain a large pepperoni; 4 of those 10 also contain garlic bread; 1 of those 4 also contains a cola. What is the chance of the whole meal, by counting and by the chain rule? Check the steps backwards, and say why the three chances cannot be added. What is the log of the meal's chance, in natural units and in bits? Then two sets of letters from Shannon: when may the plain product be used? In his three letter source, where each letter depends only on the one before it, what are the chances of AA and of ABB? Last, what is one showing of a side worth, if the side is worth 6?",
+        "steps": [
+          {
+            "text": "Shares from counts. Each count is a share of the pile before it: P(pizza) = 10/20 = 0.5, P(bread | pizza) = 4/10 = 0.4 and P(cola | pizza, bread) = 1/4 = 0.25.",
+            "facts": [
+              "chance-of-a-sequence-by-counting",
+              "conditional-probability"
+            ]
+          },
+          {
+            "text": "The whole meal. By counting, 1 basket in 20 holds all three: 0.05. By the chain rule, 0.5 x 0.4 = 0.2 and 0.2 x 0.25 = 0.05. The running product goes 0.5, 0.2, 0.05 and never rises.",
+            "facts": [
+              "chance-of-a-sequence-worked",
+              "chain-rule-of-probability",
+              "chance-of-a-sequence-by-counting",
+              "longer-is-never-likelier"
+            ]
+          },
+          {
+            "text": "Backwards. The definition recovers each step from the running product: 0.2 / 0.5 = 0.4 and 0.05 / 0.2 = 0.25.",
+            "facts": [
+              "conditional-probability",
+              "chance-of-a-sequence-worked"
+            ]
+          },
+          {
+            "text": "Adding instead. 0.5 + 0.4 + 0.25 = 1.15, more than 1, so the sum is no chance at all. The three shares are out of 20, 10 and 4 baskets, and shares of different piles do not add.",
+            "facts": [
+              "chance-of-a-sequence-worked",
+              "chance-of-a-sequence-by-counting"
+            ]
+          },
+          {
+            "text": "The logs. ln 0.5 + ln 0.4 + ln 0.25 is about -0.693147 + -0.916291 + -1.386294 = -2.995732, which is ln 0.05. In bits, -1 + -1.321928 + -2 = -4.321928. e to the natural log total gives back 0.05.",
+            "facts": [
+              "log-of-a-sequence-is-a-sum"
+            ]
+          },
+          {
+            "text": "Independent letters. In Shannon's source with chances 0.4, 0.1, 0.2, 0.2 and 0.1 for A to E, each choice is independent, so the given changes nothing: AAA has chance 0.4 x 0.4 x 0.4 = 0.064.",
+            "facts": [
+              "independence-is-the-special-case",
+              "independence"
+            ]
+          },
+          {
+            "text": "Dependent letters. In his source with P(A) = 9/27, P(B) = 16/27 and P(C) = 2/27, each letter depends only on the one before it. B after A has chance 4/5, A after A has chance 0 and B after B has chance 1/2. So AA has chance 9/27 x 0 = 0, not the 1/9 a plain product would give. For ABB the second B needs only the B before it, so ABB has chance 9/27 x 4/5 x 1/2 = 2/15, about 0.1333, not about 0.1171.",
+            "facts": [
+              "shannon-dependent-letters"
+            ]
+          },
+          {
+            "text": "The side. If half of these baskets add it, one showing is worth 0.5 x 6 + 0.5 x 0 = 3, which no customer ever pays. If one basket in six adds it, one showing is worth 1/6 x 6 + 5/6 x 0 = 1, not the plain average 3.",
+            "facts": [
+              "expected-value"
+            ]
+          }
+        ],
+        "answer": "The chance of the meal is 0.05, 1 basket in 20, by counting and by 0.5 x 0.4 x 0.25 alike. Dividing gives back 0.4 and 0.25. The sum 1.15 is more than 1 and is no chance. The log of 0.05 is about -2.995732 in natural units and about -4.321928 in bits, each the sum of three logs. The plain product is right only when the given changes nothing: AAA is 0.064 for independent letters, but where each letter has its own row and depends only on the one before it, AA is 0, not 1/9, and ABB is 9/27 x 4/5 x 1/2 = 2/15. One showing of the side is worth 3 at a chance of 0.5 and 1 at a chance of 1/6."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": {
+        "tex": "P(A_1, A_2, \\ldots, A_n) = P(A_1)\\, P(A_2 \\mid A_1)\\, P(A_3 \\mid A_1, A_2) \\cdots P(A_n \\mid A_1, \\ldots, A_{n-1}) \\quad \\text{when } P(A_1, \\ldots, A_{n-1}) > 0, \\qquad P(A \\mid B) = \\frac{P(A, B)}{P(B)} \\quad \\text{when } P(B) > 0"
+      },
+      "code": {
+        "language": "python",
+        "source": "import math\n\n# count, then take shares: 20 baskets, 10 with a large pepperoni,\n# 4 of those with garlic bread, 1 of those with a cola\npizza = 10 / 20                 # the chance of the pizza\nbread = 4 / 10                  # the chance of bread, given the pizza\ncola = 1 / 4                    # the chance of a cola, given both\nprint(pizza, bread, cola)       # 0.5 0.4 0.25\n\n# page one: one tile from each row, multiplied\nmeal = pizza * bread * cola\nprint(meal)                     # 0.05\nprint(meal == 1 / 20)           # True: the same as counting 1 basket in 20\n\n# backwards: both together, divided by the first\nprint(pizza * bread / pizza)    # 0.4\n\n# adding the tiles gives no chance at all\nprint(f\"{pizza + bread + cola:.2f}\")    # 1.15\n\n# page two: the logs, added\nnats = math.log(pizza) + math.log(bread) + math.log(cola)\nprint(f\"{nats:.6f}\")                    # -2.995732\nprint(f\"{nats / math.log(2):.6f}\")      # -4.321928, in bits\nprint(f\"{math.exp(nats):.2f}\")          # 0.05\n\n# what one showing of a side worth 6 is worth\nprint(0.5 * 6 + 0.5 * 0)        # 3.0\n"
+      },
+      "facts": [
+        "chain-rule-of-probability",
+        "conditional-probability",
+        "chance-of-a-sequence-by-counting",
+        "chance-of-a-sequence-worked",
+        "log-of-a-sequence-is-a-sum",
+        "expected-value"
+      ]
+    },
+    "theCatch": {
+      "text": "Out of the kitchen: Le Last Slice, its head office, the 20 baskets and the three tidy chances are made up for the lesson. What is real is the practice. Large pizza chains' kiosks and apps suggest extras while the order is built, ordering platforms update the suggestions as the basket changes and find what is bought together from past orders, and ranking by expected value is from published research. The trick itself has three limits. First, the given does not always matter. When every row of the table is the same, the events are independent, the given changes nothing, and the plain product of episode 4 is right; a best seller list is one row for every customer. Use the plain product where the rows differ and it can be badly wrong: in Shannon's three letter source A never follows A, so A then A has chance 0, where the plain product says 1/9. Second, a given needs a pile to take a share of. P(A | B) is defined only when P(B) > 0, and almost any long history is new, so most piles are empty. A bigram model keeps only the item before, which is an approximation. A large language model keeps no table: it is trained to give a chance to every next token from everything so far. Third, a basket has no fixed order. The chain rule can be run in other orders of the same events, each order with its own givens. An order works only where what comes before each of its steps can happen at all, that is, has a chance above 0, and every order that meets this gives the same product; the app takes the order of adding and a language model takes the order of the text. And the product still shrinks at every step, so a long sequence is kept as a sum of logs, as in episode 4.",
+      "facts": [
+        "pizza-kiosks-suggest-extras",
+        "suggestions-follow-the-basket",
+        "bought-together-from-order-history",
+        "rank-suggestions-by-expected-value",
+        "independence",
+        "independence-is-the-special-case",
+        "popular-row-is-the-same-for-everyone",
+        "shannon-dependent-letters",
+        "conditional-probability",
+        "chain-rule-for-words",
+        "language-model-scores-a-sequence",
+        "chain-rule-of-probability",
+        "longer-is-never-likelier",
+        "log-of-a-sequence-is-a-sum"
+      ]
+    },
+    "next": {
+      "text": "Next: episode 6, Softmax and temperature, where a model's scores, numbers of any size, become shares for one next choice that fill exactly one row, and a dial flattens or sharpens that row."
+    }
+  },
+  "needs": [
+    {
+      "course": "math-101",
+      "episode": "logarithms"
+    }
+  ],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "number",
+      "prompt": "Head office counts 20 baskets. 10 of them contain a large pepperoni, and 4 of those 10 also contain garlic bread. What is the chance of garlic bread, given the pizza? Give it as a decimal.",
+      "answer": 0.4,
+      "tolerance": 0.001,
+      "fact": "chance-of-a-sequence-by-counting"
+    },
+    {
+      "id": "check-2",
+      "kind": "multiple-choice",
+      "prompt": "The three tiles read 0.5 for the pizza, 0.4 for garlic bread given the pizza, and 0.25 for a cola given both. The Shift Manager adds them and gets 1.15. Why is multiplying right and adding wrong?",
+      "choices": [
+        "Adding is right too, but only once each tile is divided by 3, the number of tiles",
+        "Each tile is a share of what the tile before it left, and a share of a share is a product",
+        "Multiplying is right only because the three items here are independent of one another",
+        "The three tiles are logs, and logs are always multiplied together and never added up"
+      ],
+      "answer": 1,
+      "fact": "chance-of-a-sequence-worked"
+    },
+    {
+      "id": "check-3",
+      "kind": "number",
+      "prompt": "The chance of a large pepperoni is 0.5, the chance of garlic bread given the pizza is 0.4, and the chance of a cola given both is 0.25. What is the chance of the whole meal? Give it as a decimal.",
+      "answer": 0.05,
+      "tolerance": 0.001,
+      "fact": "chain-rule-of-probability"
+    }
+  ]
+}
