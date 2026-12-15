@@ -1,11 +1,11 @@
 ---
 id: LLS-106
 title: The e2e F6 focus gap test flakes on hosted runs
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-11T12:25:10Z'
-updated_date: '2026-12-15T05:24:59Z'
+updated_date: '2026-12-15T06:42:48Z'
 labels:
   - web
   - ci
@@ -24,19 +24,19 @@ apps/web/e2e/windows.spec.ts, the F6 focus gap test (line 271 on main 0536710), 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The cause is named from the hosted run traces
-- [ ] #2 After the fix, the spec repeated at least 10 times on a hosted run passes every time
+- [x] #1 The cause is named from the hosted run traces
+- [x] #2 After the fix, the spec repeated at least 10 times on a hosted run passes every time
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Run the ci-local skill: it runs only the step groups that .claude/skills/ci-local/ci-scope.sh maps the changed paths to (LLS-22), and every step it runs must pass; nothing runs the full CI unless the map calls for it (founder 2026-12-01)
-- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
-- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Run the ci-local skill: it runs only the step groups that .claude/skills/ci-local/ci-scope.sh maps the changed paths to (LLS-22), and every step it runs must pass; nothing runs the full CI unless the map calls for it (founder 2026-12-01)
+- [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [x] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
+- [x] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
@@ -71,3 +71,9 @@ Local reproduction (founder chose local first): Chrome CPU throttle 4x through C
 
 Unthrottled, the same commit ends with `pendingLanes` 0 and the close commits alone in a later task, so the gap opens. Plan options 1 and 2 do not fit (both need a call inside the gap); this is option 3, an app cause. Founder chose 2026-12-15: one LLS-106 PR with the fix and a guard. Fix: `useWide` sets state only when the wide answer changes (probe: 30 of 30 pass at 4x, against 0 of 30). Guard: the F6 test throttles the CPU 4x from the lecture click to the gap check, so every run takes the slow path (throttling only the Campus click did not reproduce it, 0 of 10).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Landed by PR #153, merge commit 71c90c2 (head 838c899). Cause: LecturePage's useWide set its state to the value it already held; React queued those updates, a transition skipped them, and they came due as sync work right after its commit, closing the Episode window and moving focus in one go, so the test's gap never opened (6 of 30 hosted repeats). Fix: useWide sets state only on change. Guard: the F6 test throttles the CPU 4x from the lecture opening to the gap check (Chromium only), with 15 s expects in that stretch after the first AC2 run timed out twice drawing the window. Evidence: AC2 hosted repeat run 49480053270, 30 of 30 passed; gate run 49480042985 green in all 7 jobs on 838c899; locally 24 of 25 fail without the fix, 80 of 80 pass with it; ci-local 16 of 16 steps; full e2e 272 passed. Review: Opus four passes and Gemini one (Cursor was out of quota), no open high or medium. Exercised through the e2e suite driving the built app the way a learner clicks; no manual session, since nothing a learner sees changed. DoD 8 (handover memory) is ticked when the session closes.
+<!-- SECTION:FINAL_SUMMARY:END -->
