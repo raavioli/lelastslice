@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Shannon's letters as rows, deck</title>
+<desc id="d">A set of letter tiles, labelled Shannon, 1948. At the top the three letters on their own are drawn as one shared row: an A tile of 9/27, a B tile of 16/27 and a C tile of 2/27. Under it is one more row, labelled after A, drawn in full: it has no A tile, a B tile taking 4/5 of the width and a C tile taking the rest. Beside the two rows a line reads A then A, followed by a blank with a question mark. No product, no chance for the pair and no comparison note are written, and the rows after B and after C are not drawn. What is the chance of A then A?</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 190)">
+<rect x="20.0" y="64.0" width="1160.0" height="330.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="130.0" y="140.0" width="133.3" height="56.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="263.3" y="140.0" width="237.0" height="56.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="500.4" y="140.0" width="29.6" height="56.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="130.0" y="290.0" width="320.0" height="56.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="450.0" y="290.0" width="80.0" height="56.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="790.0" y="144.0" width="120.0" height="60.0" rx="6" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="8 6"/>
+</g></g>
+<g transform="translate(0 190)">
+<text x="600.0" y="44.0" font-size="32" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Shannon, 1948</text>
+<text x="130.0" y="110.0" font-size="19" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the three letters on their own: one shared row</text>
+<text x="196.7" y="166.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">A</text>
+<text x="196.7" y="188.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">9/27</text>
+<text x="381.9" y="166.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">B</text>
+<text x="381.9" y="188.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">16/27</text>
+<text x="515.2" y="177.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">C</text>
+<text x="515.2" y="218.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2/27</text>
+<text x="116.0" y="326.0" font-size="24" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">after A</text>
+<text x="290.0" y="316.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">B</text>
+<text x="290.0" y="338.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4/5</text>
+<text x="490.0" y="327.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">C</text>
+<text x="590.0" y="176.0" font-size="30" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">A then A:</text>
+<text x="850.0" y="188.0" font-size="38" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+</g>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

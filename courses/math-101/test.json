@@ -564,6 +564,161 @@
       "answer": 1,
       "episode": "logarithms",
       "fact": "logarithm"
+    },
+    {
+      "id": "final-sequences-given-by-counting",
+      "kind": "number",
+      "prompt": "An app has 50 past orders. 20 of them contain a margherita, and 5 of those 20 also contain wings. What is the chance of wings, given a margherita? Give it as a decimal.",
+      "answer": 0.25,
+      "tolerance": 0.001,
+      "episode": "sequences",
+      "fact": "conditional-probability"
+    },
+    {
+      "id": "final-sequences-both-by-counting",
+      "kind": "number",
+      "prompt": "An app has 50 past orders. 20 of them contain a margherita, and 5 of those 20 also contain wings. What is the chance that an order contains both a margherita and wings? Give it as a decimal.",
+      "answer": 0.1,
+      "tolerance": 0.001,
+      "episode": "sequences",
+      "fact": "chance-of-two-in-a-row"
+    },
+    {
+      "id": "final-sequences-chain-of-three",
+      "kind": "number",
+      "prompt": "The chance of a first item is 0.8. The chance of a second item given the first is 0.5. The chance of a third item given the first two is 0.25. What is the chance of all three in that order? Give it as a decimal.",
+      "answer": 0.1,
+      "tolerance": 0.001,
+      "episode": "sequences",
+      "fact": "chain-rule-of-probability"
+    },
+    {
+      "id": "final-sequences-divide-back",
+      "kind": "multiple-choice",
+      "prompt": "The chance of A and B together is 0.12, and the chance of A is 0.6. What is the chance of B given A?",
+      "choices": [
+        "0.072",
+        "0.2",
+        "0.48",
+        "0.72"
+      ],
+      "answer": 1,
+      "episode": "sequences",
+      "fact": "conditional-probability"
+    },
+    {
+      "id": "final-sequences-spot-added-step",
+      "kind": "spot-the-mistake",
+      "prompt": "A cook works out the chance of the order \"two large pepperoni\", one word at a time. Which line goes wrong?",
+      "lines": [
+        "The chance that an order starts with \"two\" is 0.5.",
+        "Given \"two\", the chance of \"large\" is 0.4, so \"two large\" has chance 0.5 x 0.4 = 0.2.",
+        "Given \"two large\", the chance of \"pepperoni\" is 0.25, so the whole order has chance 0.2 + 0.25 = 0.45.",
+        "Each step's chance is a share of the orders that the step before it left."
+      ],
+      "answer": 2,
+      "episode": "sequences",
+      "fact": "chance-of-a-sequence-worked"
+    },
+    {
+      "id": "final-sequences-one-more-word",
+      "kind": "multiple-choice",
+      "prompt": "A language model gives a sentence the chance 0.03. One more word is added to the end of the sentence. What can be said about the chance the model gives the longer sentence?",
+      "choices": [
+        "It is more than 0.03, because the model has more words to go on",
+        "It is 0.03 or less",
+        "It is exactly 0.03",
+        "It is 0.03 plus the chance of the new word"
+      ],
+      "answer": 1,
+      "episode": "sequences",
+      "fact": "longer-is-never-likelier"
+    },
+    {
+      "id": "final-sequences-independent-given",
+      "kind": "multiple-choice",
+      "prompt": "A and B are independent. The chance of A is 0.3 and the chance of B is 0.5. What is the chance of A given B?",
+      "choices": [
+        "0.15",
+        "0.3",
+        "0.5",
+        "0.8"
+      ],
+      "answer": 1,
+      "episode": "sequences",
+      "fact": "independence"
+    },
+    {
+      "id": "final-sequences-independent-letters",
+      "kind": "number",
+      "prompt": "A source picks each letter independently: A with chance 0.4 and C with chance 0.2, whatever came before. What is the chance of A, C, A? Give it as a decimal.",
+      "answer": 0.032,
+      "tolerance": 0.0001,
+      "episode": "sequences",
+      "fact": "independence-is-the-special-case"
+    },
+    {
+      "id": "final-sequences-shannon-abb",
+      "kind": "multiple-choice",
+      "prompt": "In Shannon's three letter source each letter depends only on the one before it. A has chance 9/27 on its own. After an A, B comes with chance 4/5. After a B, B comes with chance 1/2. What is the chance of A, B, B?",
+      "choices": [
+        "4/15",
+        "1/9",
+        "2/15",
+        "4/5"
+      ],
+      "answer": 2,
+      "episode": "sequences",
+      "fact": "shannon-dependent-letters"
+    },
+    {
+      "id": "final-sequences-expected-dessert",
+      "kind": "number",
+      "prompt": "A dessert is worth 8, and one basket in four adds it when its tile is shown. What is one showing of the tile worth, on average?",
+      "answer": 2,
+      "tolerance": 0,
+      "episode": "sequences",
+      "fact": "expected-value"
+    },
+    {
+      "id": "final-sequences-rank-three-extras",
+      "kind": "multiple-choice",
+      "prompt": "Three extras could take the first tile. Wings are worth 8 and are added with chance 0.1. A cola is worth 2 and is added with chance 0.5. Garlic bread is worth 5 and is added with chance 0.3. Ranked by expected value, which goes first?",
+      "choices": [
+        "The wings, at 0.1 x 8",
+        "The cola, at 0.5 x 2",
+        "The garlic bread, at 0.3 x 5",
+        "No one extra: the three tie"
+      ],
+      "answer": 2,
+      "episode": "sequences",
+      "fact": "rank-suggestions-by-expected-value"
+    },
+    {
+      "id": "final-sequences-bigram-do-after-i",
+      "kind": "multiple-choice",
+      "prompt": "In the three sentences \"I am Sam\", \"Sam I am\" and \"I do not like green eggs and ham\", what chance does a model that counts give \"do\" after \"I\"?",
+      "choices": [
+        "1/3",
+        "2/3",
+        "1/2",
+        "1"
+      ],
+      "answer": 0,
+      "episode": "sequences",
+      "fact": "language-model-learns-next-step-chances"
+    },
+    {
+      "id": "final-sequences-predict-bits",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import math\n\nsteps = [0.5, 0.25, 0.5]\nchance = 1.0\nnats = 0.0\nfor p in steps:\n    chance = chance * p\n    nats = nats + math.log(p)\nprint(chance)\nprint(round(nats / math.log(2)))\n"
+      },
+      "answer": "0.0625\n-4",
+      "episode": "sequences",
+      "fact": "log-of-a-sequence-is-a-sum"
     }
   ]
 }

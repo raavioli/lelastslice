@@ -1,0 +1,285 @@
+{
+  "cards": [
+    {
+      "id": "card-chance-is-a-share",
+      "kind": "what",
+      "front": "Head office counts 20 baskets, and 10 of them contain a large pepperoni. What is the chance that a basket contains a large pepperoni, and what do a chance of 0 and a chance of 1 mean?",
+      "back": "10 out of 20 is half, written 0.5. A chance is a share: the cases where the thing happens, out of all the cases counted. 0 means never and 1 means always, and no chance is more than 1. The 20 baskets are made up for the lesson.",
+      "facts": [
+        "chance-of-a-sequence-by-counting",
+        "longer-is-never-likelier"
+      ]
+    },
+    {
+      "id": "card-given",
+      "kind": "what",
+      "front": "Of 20 baskets, 10 contain a large pepperoni, and 4 of those 10 also contain garlic bread. What is the chance of garlic bread given the pizza, and what does \"given\" tell you to do?",
+      "back": "0.4. Given means: throw away every basket without the pizza, then take a share of what is left. 4 out of the 10 that are left is 0.4. In maths this is a conditional probability, written P(bread | pizza), with the upright bar read \"given\".",
+      "facts": [
+        "conditional-probability",
+        "chance-of-a-sequence-by-counting"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "the-pile-thins-twice-deck.svg",
+        "alt": "The head office dashboard shows 20 baskets in a grid of four rows of five. 10 of them hold a pizza, and 4 of those 10 also hold garlic bread; the other 10 hold no pizza. Every basket is drawn at full strength: none is faint, struck through, set apart or outlined. Beside the grid a note reads garlic bread, given the pizza, followed by a blank with a question mark. No share, no decimal, no fraction, no arrow and no label saying which baskets to look at is written anywhere; only the baskets themselves can be counted. No chalkboard is drawn. Which baskets does given tell you to count?"
+      }
+    },
+    {
+      "id": "card-definition",
+      "kind": "what",
+      "front": "What is the formula for the chance of A given B, and how does it give 0.4 for garlic bread given the pizza when 4 baskets in 20 contain both and 10 in 20 contain the pizza?",
+      "back": "P(A | B) = P(A and B) / P(B), when P(B) > 0: the chance of both together, divided by the chance of the one that is given, which must be above 0. 4/20 divided by 10/20 is 4 out of 10, which is 0.4. The 20 cancels, so dividing is the same move as throwing the other baskets away.",
+      "facts": [
+        "conditional-probability",
+        "chance-of-a-sequence-by-counting"
+      ]
+    },
+    {
+      "id": "card-empty-pile",
+      "kind": "why",
+      "front": "Why is the chance of A given B defined only when the chance of B is above 0?",
+      "back": "The formula divides by P(B), and nothing can be given that never happens. In the kitchen it is an empty pile: if no basket like yours was ever counted, there is nothing left to take a share of.",
+      "facts": [
+        "conditional-probability"
+      ]
+    },
+    {
+      "id": "card-basket-picks-the-row",
+      "kind": "what",
+      "front": "Head office's bought together table has a row for each basket so far and a column for each item the basket could also contain, with a count in each cell. How does one row become the suggestion row on the kiosk, and what does adding an item do?",
+      "back": "Divide the row's counts by the number of baskets the row holds and they become shares: the pizza's row holds 10 baskets, 4 of them under garlic bread, so garlic bread is 0.4. Each share is a conditional probability, given the basket so far. Your basket picks the row, and adding an item moves you to a new row. Real ordering platforms find what is bought together from past orders and update the suggestions as the basket changes.",
+      "facts": [
+        "conditional-probability",
+        "chance-of-a-sequence-by-counting",
+        "suggestions-follow-the-basket",
+        "bought-together-from-order-history"
+      ]
+    },
+    {
+      "id": "card-two-in-a-row",
+      "kind": "what",
+      "front": "The chance of a large pepperoni is 0.5, and the chance of garlic bread given the pizza is 0.4. What is the chance that a basket contains both, and what is the rule?",
+      "back": "0.5 x 0.4 = 0.2. The chance of two things together is the chance of the first times the chance of the second given the first: P(A and B) = P(A) x P(B | A), when P(A) > 0. The rule holds as long as the first can happen at all, that is, has a chance above 0. It is the definition of a given, multiplied out.",
+      "facts": [
+        "chance-of-two-in-a-row",
+        "chance-of-a-sequence-worked"
+      ]
+    },
+    {
+      "id": "card-chain-rule",
+      "kind": "what",
+      "front": "Three tiles: the pizza 0.5, garlic bread given the pizza 0.4, a cola given both 0.25. What is the chance of the whole meal, and what is the rule called?",
+      "back": "0.5 x 0.4 = 0.2, and 0.2 x 0.25 = 0.05. It is the chain rule of probability: the chance of a sequence is the chance of the first item, times the chance of each next item given everything before it. It holds as long as what came before each step can happen at all, that is, has a chance above 0.",
+      "facts": [
+        "chain-rule-of-probability",
+        "chance-of-a-sequence-worked"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "three-tiles-one-product-deck.svg",
+        "alt": "Three rows of shares from the bought together table on the head office dashboard, one under the other, each with one tile outlined: on the row for all the baskets the large pepperoni tile, labelled 0.5; on the pizza's row the garlic bread tile, labelled 0.4; on the row for pizza and garlic bread the cola tile, labelled 0.25. Between each outlined tile and the next is an empty circle where a sign should be, with a question mark in it. Beside the rows the order book lies open at page one, headed the score, and the page is blank but for a question mark. No times sign, no running product, no arrows back up the page and no count of baskets are drawn. What goes on page one?"
+      }
+    },
+    {
+      "id": "card-count-or-multiply",
+      "kind": "why",
+      "front": "Counting gives the whole meal 1 basket in 20, which is 0.05. Multiplying the three tiles 0.5, 0.4 and 0.25 also gives 0.05. Why must the two agree?",
+      "back": "Each tile is a share of what the tile before it left: 10 out of 20, then 4 out of 10, then 1 out of 4. Multiply them and the 10s and the 4s cancel, leaving 1 out of 20.",
+      "facts": [
+        "chance-of-a-sequence-by-counting",
+        "chain-rule-of-probability"
+      ]
+    },
+    {
+      "id": "card-backwards",
+      "kind": "what",
+      "front": "The chance of the pizza and garlic bread together is 0.2, and the chance of the pizza, garlic bread and a cola together is 0.05. What is the chance of a cola given the other two?",
+      "back": "0.05 / 0.2 = 0.25. The chain rule runs backwards: the chance of all of them together, divided by the chance of what is given, is the definition of a conditional probability, as long as what is given has a chance above 0. In the same way 0.2 / 0.5 gives back 0.4.",
+      "facts": [
+        "conditional-probability",
+        "chance-of-a-sequence-worked"
+      ]
+    },
+    {
+      "id": "card-adding",
+      "kind": "spot-the-mistake",
+      "front": "\"The pizza is 0.5, garlic bread given the pizza is 0.4 and a cola given both is 0.25, so the chance of the whole meal is 0.5 + 0.4 + 0.25 = 1.15.\" What is wrong?",
+      "back": "1.15 is more than 1, and no chance is more than 1. Ask of each share: out of how many? The three are out of 20, 10 and 4 baskets, each a share of a smaller pile, so they cannot be added. A share of a share is a product: 0.5 x 0.4 x 0.25 = 0.05.",
+      "facts": [
+        "chance-of-a-sequence-worked",
+        "chance-of-a-sequence-by-counting"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "out-of-how-many-deck.svg",
+        "alt": "The back office of the shop. The Shift Manager, a person in the store's cap with a badge that reads Shift Manager, holds a clipboard on which 0.5 plus 0.4 plus 0.25 is added to 1.15. Beside the clipboard is a ruler from 0, labelled never, to 1, labelled always, with nothing marked on it. On a wall screen, in a video call window, is the head office analyst, a person at a desk with the dashboard behind, and an empty speech label. The 1.15 is not circled, no question mark is drawn on the clipboard, no piles of baskets are drawn and nothing is hatched. No phone is drawn. What does the analyst ask?"
+      }
+    },
+    {
+      "id": "card-longer-never-likelier",
+      "kind": "why",
+      "front": "Why is a longer meal never likelier than its own beginning?",
+      "back": "A pile only shrinks: one more item can keep baskets or throw some away, never add one. In maths every chance is at most 1, so each new step multiplies the running product by at most 1. It stays the same or shrinks: 0.5, then 0.2, then 0.05. The same holds for a text: it gets less likely the longer it is.",
+      "facts": [
+        "longer-is-never-likelier",
+        "chance-of-a-sequence-worked"
+      ]
+    },
+    {
+      "id": "card-independence",
+      "kind": "what",
+      "front": "What does it mean for two things to be independent, and what would head office's table look like if every item were independent of the basket?",
+      "back": "The chance of the two together is the product of the two separate chances, so the given drops out: P(y | x) = P(y), when P(x) > 0, that is, as long as x can happen at all. Knowing one gives no information about the chances of the other. Every row of the table would come out the same, and one list would serve every basket, as a best seller list does.",
+      "facts": [
+        "independence",
+        "popular-row-is-the-same-for-everyone"
+      ]
+    },
+    {
+      "id": "card-plain-product",
+      "kind": "why",
+      "front": "Episode 4 multiplied one plain chance per word. When is that the right chance for a sequence?",
+      "back": "When every step is independent of the steps before it. Then each factor of the chain rule, the chance of the next item given everything before, is just the plain chance of that item, as long as what came before can happen at all, that is, has a chance above 0. Shannon's letters A to E with chances 0.4, 0.1, 0.2, 0.2 and 0.1, each choice independent: A, A, A is 0.4 x 0.4 x 0.4 = 0.064.",
+      "facts": [
+        "independence-is-the-special-case"
+      ]
+    },
+    {
+      "id": "card-shannon-aa",
+      "kind": "spot-the-mistake",
+      "front": "In Shannon's three letter source A has chance 9/27 on its own, and each letter has its own row for what follows it. \"So A then A has chance 9/27 x 9/27 = 1/9.\" What is wrong?",
+      "back": "That is the plain product, which is right only if the letters are independent. Here the row after A has no A tile: A never follows A, so A then A has chance 9/27 x 0 = 0. The second factor must be the chance given what came before. In the same row B has 4/5, well above its 16/27 alone.",
+      "facts": [
+        "shannon-dependent-letters"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "shannons-letters-as-rows-deck.svg",
+        "alt": "A set of letter tiles, labelled Shannon, 1948. At the top the three letters on their own are drawn as one shared row: an A tile of 9/27, a B tile of 16/27 and a C tile of 2/27. Under it is one more row, labelled after A, drawn in full: it has no A tile, a B tile taking 4/5 of the width and a C tile taking the rest. Beside the two rows a line reads A then A, followed by a blank with a question mark. No product, no chance for the pair and no comparison note are written, and the rows after B and after C are not drawn. What is the chance of A then A?"
+      }
+    },
+    {
+      "id": "card-any-order",
+      "kind": "why",
+      "front": "A basket has no fixed order. Why can the chain rule still give the chance of its items together?",
+      "back": "The rule can be run in other orders of the same events, each with its own chain of givens. An order works only where what comes before each of its steps can happen at all, that is, has a chance above 0, and every order that meets this gives the same product. The app takes the order in which the items were added. A language model takes the order of the text.",
+      "facts": [
+        "chain-rule-of-probability"
+      ]
+    },
+    {
+      "id": "card-expected-value",
+      "kind": "what",
+      "front": "A side is worth 6, and half of these baskets add it. What is one showing of its tile worth, and what is that number called?",
+      "back": "0.5 x 6 + 0.5 x 0 = 3. It is the expected value: each possible amount times its chance, all added up. No customer ever pays 3; it is the average over many showings.",
+      "facts": [
+        "expected-value"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "what-one-showing-is-worth-deck.svg",
+        "alt": "One suggestion row on one kiosk screen, offering a side with a price label that reads 6. Under the screen six baskets are drawn, and three of them have added the side. Beside the baskets a line is labelled worth of one showing and ends in a blank with a question mark. No sum, no product, no average and no second screen are drawn. The price 6 is a plain amount with no currency. What is one showing worth?"
+      }
+    },
+    {
+      "id": "card-plain-average",
+      "kind": "spot-the-mistake",
+      "front": "\"A side is worth 6 and one basket in six adds it. The amounts are 6 and 0, so one showing is worth their average, (6 + 0) / 2 = 3.\" What is wrong?",
+      "back": "The plain average is right only when the chances are equal. Each amount must be weighted by its chance: 1/6 x 6 + 5/6 x 0 = 1. One showing is worth 1, not 3.",
+      "facts": [
+        "expected-value"
+      ]
+    },
+    {
+      "id": "card-first-tile",
+      "kind": "why",
+      "front": "Why does the first tile of the suggestion row go to neither the dearest extra nor the likeliest one?",
+      "back": "An everyday item is likelier to be bought but may earn less than a dearer item that is less likely to be bought. Ranking by expected value balances the two: the chance that the item is bought times its price. The idea is from published research; Le Last Slice's own ranking is the story's.",
+      "facts": [
+        "rank-suggestions-by-expected-value",
+        "expected-value"
+      ]
+    },
+    {
+      "id": "card-chain-order",
+      "kind": "order",
+      "front": "Put the steps for finding the chance of a meal of three items in order.",
+      "steps": [
+        "Take the chance of the first item, as a share of all the baskets",
+        "Multiply by the chance of the second item, given the first",
+        "Multiply by the chance of the third item, given the first two",
+        "Read the product as the chance of the whole meal"
+      ],
+      "facts": [
+        "chain-rule-of-probability"
+      ]
+    },
+    {
+      "id": "card-chain-for-words",
+      "kind": "what",
+      "front": "What does the chain rule say about the chance of a whole text?",
+      "back": "It is the chance of the first word, times the chance of each next word given all the words before it: P(w1, ..., wn) = P(w1) x P(w2 | w1) x ... x P(wn | w1, ..., wn-1), as long as the words before each step can happen at all, that is, have a chance above 0. In practice the units are tokens, which are words or pieces of words. Predicting the next word from the words so far is the same job as predicting the next item from the basket so far.",
+      "facts": [
+        "chain-rule-for-words",
+        "next-item-is-next-word"
+      ]
+    },
+    {
+      "id": "card-rows-run-out",
+      "kind": "why",
+      "front": "Why can a model not keep a counted row for every history, and what does the simplest model do about it?",
+      "back": "Almost any long history is new, so its pile is empty, and you cannot take a share of nothing. A bigram model keeps only the previous word, one row per last item. That is called a Markov assumption, and the product is then an approximation.",
+      "facts": [
+        "chain-rule-for-words",
+        "conditional-probability"
+      ]
+    },
+    {
+      "id": "card-counted-from-text",
+      "kind": "what",
+      "front": "A textbook's three sentences are \"I am Sam\", \"Sam I am\" and \"I do not like green eggs and ham\". How does a bigram model get the chance of \"am\" after \"I\", and what is it?",
+      "back": "It counts, as head office counted baskets: how often \"I\" is followed by \"am\", out of how often \"I\" appears. \"I\" appears 3 times and \"am\" follows it 2 times, so the chance is 2/3.",
+      "facts": [
+        "language-model-learns-next-step-chances"
+      ]
+    },
+    {
+      "id": "card-large-model",
+      "kind": "what",
+      "front": "A large language model keeps no table of counts. Where do its chances come from, and what is the chance it gives a whole reply?",
+      "back": "It is trained: at every position of a large body of text it is asked to predict the next token, and training lowers its loss, the negative log of the chance it gave the true next token. Given the tokens so far, it gives every possible next token a chance. The chance of a whole reply is those chances multiplied, each given all the tokens before.",
+      "facts": [
+        "language-model-learns-next-step-chances",
+        "language-model-scores-a-sequence"
+      ]
+    },
+    {
+      "id": "card-log-of-a-sequence",
+      "kind": "what",
+      "front": "The product of the three tiles keeps shrinking, so the order book keeps page two. On the pass of pizzas the pizza strides 1 bay, the garlic bread about 1.32 and the cola 2. What does page two read, and what is it in maths?",
+      "back": "About 4.32 bays: the strides are added. The log of 0.05 in base 2, counted in bits, is minus that count, about -4.32. The log of a sequence's chance is the sum of the logs of its steps, and each stride is that item's loss. In natural units the total is about -2.995732.",
+      "facts": [
+        "log-of-a-sequence-is-a-sum"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "three-strides-for-one-meal-deck.svg",
+        "alt": "A stretch of the pass of pizzas, five bays all the same width, running leftward from the mark 1, each bay holding a pizza half the size of the one to its right, every pizza cut alike with its cut lines drawn. Three arrows run end to end leftward from the mark 1 and are not the same length: the first spans exactly 1 bay and is labelled pizza, 0.5: 1 bay; the second spans a little under one and a third bays and is labelled garlic bread, 0.4: about 1.32 bays; the third spans exactly 2 bays and is labelled cola, 0.25: 2 bays. The last arrow ends a little past the fourth divider at a flag whose label is blank but for a question mark. Beside the pass the order book is open at page two, headed how far, in bays, with the three strides written down the page and a blank line with a question mark where the total should be. No total, no chance for the whole meal and no note about the log are written. How far has the needle walked?"
+      }
+    },
+    {
+      "id": "card-real-and-made-up",
+      "kind": "what",
+      "front": "Which parts of the suggestion row story are real, and which are made up?",
+      "back": "Made up: Le Last Slice, its head office, the 20 baskets and the chances 0.5, 0.4 and 0.25. Real: large pizza chains' kiosks and apps suggest extras while the order is built; ordering platforms update the suggestions as the basket changes and find what is bought together from past orders; ranking by expected value is from published research.",
+      "facts": [
+        "pizza-kiosks-suggest-extras",
+        "suggestions-follow-the-basket",
+        "bought-together-from-order-history",
+        "rank-suggestions-by-expected-value",
+        "chance-of-a-sequence-by-counting"
+      ]
+    }
+  ]
+}

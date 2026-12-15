@@ -1,0 +1,106 @@
+{
+  "kitchenPicture": {
+    "text": "The suggestion row under your basket changes with the basket. Head office counts baskets: of 20, 10 contain a large pepperoni, so its chance is 10 out of 20, 0.5. A chance is a share. Given means throw away the rest, then take a share of what is left: of those 10, 4 also contain garlic bread, 0.4; of those 4, 1 also contains a cola, 0.25. The bought together table keeps a row for each basket so far; divide a row by its baskets and it is the suggestion row. Your basket picks the row. The whole meal: 1 basket in 20, or tile times tile times tile, 0.5 x 0.4 x 0.25 = 0.05. The same number, because each tile is a share of what the tile before it left. Never add the tiles: 1.15 is no chance. A pile only shrinks, so a longer meal is never likelier than its beginning. The counts are made up for the lesson.",
+    "facts": [
+      "chance-of-a-sequence-by-counting",
+      "conditional-probability",
+      "chain-rule-of-probability",
+      "chance-of-a-sequence-worked",
+      "longer-is-never-likelier",
+      "suggestions-follow-the-basket",
+      "bought-together-from-order-history"
+    ],
+    "figure": {
+      "kind": "still",
+      "file": "the-pile-thins-twice.svg",
+      "alt": "Three piles of baskets on the head office dashboard, left to right, each smaller than the one before, with the baskets thrown away at each step shown faint and struck through. First pile: the 10 baskets that contain a pizza, labelled look only at these. An arrow labelled given the pizza leads to the second pile: the 4 of those 10 that also contain garlic bread, with the note 4 out of 10 is 0.4. An arrow labelled given both leads to the third pile: the 1 of those 4 that also contains a cola, with the note 1 out of 4 is 0.25. A label over all three reads given: throw away the rest, then take a share of what is left. The counts 10, 4 and 1 are marked for the check. No chalkboard is drawn.",
+      "caption": "Given: throw away the rest, then take a share of what is left. Close this and draw it."
+    }
+  },
+  "mechanism": {
+    "steps": [
+      {
+        "text": "P stands for probability: P(A) is the chance of A. The upright bar | is read \"given\": P(A | B) is the chance of A given B. Conditional probability: P(A | B) = P(A and B) / P(B), the chance of A once B is known to have happened. Defined only when B can happen at all, P(B) > 0. By counting: 4/20 divided by 10/20 is 4 out of 10, 0.4.",
+        "facts": [
+          "conditional-probability",
+          "chance-of-a-sequence-by-counting"
+        ]
+      },
+      {
+        "text": "Two in a row: P(A and B) = P(A) x P(B | A), as long as the first can happen at all, P(A) > 0. The chain rule: P(A1, ..., An) = P(A1) x P(A2 | A1) x ... x P(An | A1, ..., An-1), each factor the chance of the next item given everything before it. Each factor needs what came before it to have a chance above 0: P(A1, ..., An-1) > 0 covers them all. 0.5 x 0.4 x 0.25 = 0.05; running product 0.5, 0.2, 0.05. Backwards: 0.2 / 0.5 = 0.4 and 0.05 / 0.2 = 0.25.",
+        "facts": [
+          "chance-of-two-in-a-row",
+          "chain-rule-of-probability",
+          "chance-of-a-sequence-worked"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "three-tiles-one-product.svg",
+          "alt": "Three rows of shares from the bought together table on the dashboard, one under the other, each with one tile outlined: on the row for all 20 baskets the large pepperoni tile, labelled 0.5; on the pizza's row the garlic bread tile, labelled 0.4; on the row for pizza and garlic bread the cola tile, labelled 0.25. A times sign joins each outlined tile to the next. Beside the rows the order book lies open at page one, headed the score, with the running product written down the page: 0.5, then 0.2, then 0.05, and the note 1 basket in 20. Two small arrows point back up the page, labelled 0.2 divided by 0.5 is 0.4 and 0.05 divided by 0.2 is 0.25. The count 20 is marked for the check.",
+          "caption": "One tile from each row, multiplied: the chain rule."
+        }
+      },
+      {
+        "text": "Longer is never likelier: every factor is at most 1, so the product stays the same or shrinks. Shares of different piles never add: 0.5 + 0.4 + 0.25 = 1.15, more than 1.",
+        "facts": [
+          "longer-is-never-likelier",
+          "chance-of-a-sequence-worked"
+        ]
+      },
+      {
+        "text": "Independence: the given changes nothing, P(y | x) = P(y), as long as x can happen at all, P(x) > 0. Every row the same. Then the chain rule is the plain product, as in episode 4, wherever what came before has a chance above 0: in Shannon's independent letters P(A) = 0.4 whatever came before, so AAA is 0.4 x 0.4 x 0.4 = 0.064. Where each letter has its own row it is not: with P(A) = 9/27, A never follows A, so AA is 0, not 1/9.",
+        "facts": [
+          "independence",
+          "independence-is-the-special-case",
+          "shannon-dependent-letters"
+        ]
+      },
+      {
+        "text": "Expected value: each value times its chance, added up. Worth 6 at chance 0.5: 0.5 x 6 + 0.5 x 0 = 3, not itself a payout. At chance 1/6: 1/6 x 6 + 5/6 x 0 = 1, not the plain average 3.",
+        "facts": [
+          "expected-value"
+        ]
+      },
+      {
+        "text": "Language models: the chance of a text is the product of each token's chance given all the tokens before it, as long as the tokens before each step can happen at all. A bigram model counts and keeps only the previous word: in the book's three sentences, \"I am Sam\", \"Sam I am\" and \"I do not like green eggs and ham\", \"I\" appears 3 times and \"am\" follows it 2 times, so \"am\" after \"I\" is 2/3. A large model is trained to give every next token a chance.",
+        "facts": [
+          "chain-rule-for-words",
+          "language-model-learns-next-step-chances",
+          "language-model-scores-a-sequence"
+        ]
+      },
+      {
+        "text": "Logs: the log of the sequence is the sum of the logs of its steps. ln 0.5 + ln 0.4 + ln 0.25 is about -2.995732 = ln 0.05; in bits about -4.321928. Each step's loss is minus its log: about 0.693, 0.916 and 1.386. Those three add to 2.995, but the total loss is about 2.996: each step was rounded down a little, and the true total, 2.995732, rounds up.",
+        "facts": [
+          "log-of-a-sequence-is-a-sum"
+        ]
+      }
+    ]
+  },
+  "formulaAndCode": {
+    "formula": {
+      "tex": "P(A_1, A_2, \\ldots, A_n) = P(A_1)\\, P(A_2 \\mid A_1)\\, P(A_3 \\mid A_1, A_2) \\cdots P(A_n \\mid A_1, \\ldots, A_{n-1}) \\quad \\text{when } P(A_1, \\ldots, A_{n-1}) > 0, \\qquad P(A \\mid B) = \\frac{P(A, B)}{P(B)} \\quad \\text{when } P(B) > 0"
+    },
+    "code": {
+      "language": "python",
+      "source": "import math\n\n# pizza, bread given the pizza, cola given both\nsteps = [10 / 20, 4 / 10, 1 / 4]\nmeal = 1.0\nnats = 0.0\nfor p in steps:\n    meal = meal * p              # page one: multiply the tiles\n    nats = nats + math.log(p)    # page two: add the logs\nprint(meal)                      # 0.05\nprint(f\"{nats:.6f}\")             # -2.995732\n"
+    },
+    "facts": [
+      "chain-rule-of-probability",
+      "chance-of-a-sequence-by-counting",
+      "chance-of-a-sequence-worked",
+      "log-of-a-sequence-is-a-sum"
+    ]
+  },
+  "theCatch": {
+    "text": "Out of the kitchen: the shop, the 20 baskets and the three chances are made up; rows that follow the basket, and mining what is bought together, are real. The given does not always matter: when every row is the same the events are independent and the plain product is right. A given needs a pile: P(A | B) is defined only when P(B) > 0, and almost any long history is new, so a bigram model keeps only the item before, an approximation. A basket has no fixed order: the rule works in any order whose earlier events can happen at all, that is, have a chance above 0, and a language model takes the order of the text.",
+    "facts": [
+      "suggestions-follow-the-basket",
+      "bought-together-from-order-history",
+      "independence",
+      "conditional-probability",
+      "chain-rule-for-words",
+      "chain-rule-of-probability"
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Where the tiles stop</title>
+<desc id="d">A dashed chalk outline on the left holds the kitchen picture: the Le Last Slice head office dashboard, labelled made up; a suggestion row whose tiles have unequal widths, labelled ours: sized by chance, to show the share; and the three tiles 0.5, 0.4 and 0.25 with the note made up for the lesson. To the right, outside the outline, is what is true, as three tags: pizza chains' kiosks and apps suggest extras; rows that follow the basket, and what is bought together, mined from past orders: ordering platforms and technology partners; ranking by expected value: published research. Under the tags the same three items are written in two different orders, each with its own chain of givens, joined by an equals sign and the note the rule works in any order. Two small tags read the app: the order of adding, and a language model: the order of the text.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 20)">
+<rect x="20.0" y="60.0" width="520.0" height="560.0" rx="18" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="45.0" y="120.0" width="470.0" height="400.0" rx="10" fill="#5A5650" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="53.0" y="128.0" width="454.0" height="384.0" rx="4" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="53.0" y="128.0" width="454.0" height="34.0" rx="4" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="55.0" y="175.0" width="120.0" height="34.0" rx="17" fill="#F3D3C9" stroke="#C4472F" stroke-width="2.5"/>
+<rect x="75.0" y="285.0" width="150.0" height="100.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="150.0" cy="313.0" r="22.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="3.6666666666666665"/>
+<circle cx="159.7" cy="318.3" r="4.4" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="140.6" cy="318.7" r="4.4" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="149.9" cy="302.0" r="4.4" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<line x1="128.0" y1="313.0" x2="172.0" y2="313.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="150.0" y1="291.0" x2="150.0" y2="335.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<rect x="235.0" y="285.0" width="120.0" height="100.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="267.5" y="299.8" width="55.0" height="26.4" rx="11.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="3.6666666666666665"/>
+<line x1="278.5" y1="306.4" x2="285.1" y2="319.6" fill="none" stroke="#C98B3E" stroke-width="2.4444444444444446"/>
+<line x1="291.7" y1="306.4" x2="298.3" y2="319.6" fill="none" stroke="#C98B3E" stroke-width="2.4444444444444446"/>
+<line x1="304.9" y1="306.4" x2="311.5" y2="319.6" fill="none" stroke="#C98B3E" stroke-width="2.4444444444444446"/>
+<circle cx="290.6" cy="313.0" r="2.6" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<circle cx="312.6" cy="308.6" r="2.6" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<rect x="365.0" y="285.0" width="75.0" height="100.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
+<path d="M389.9,297.3 L415.1,297.3 L411.9,333.0 L393.1,333.0 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3.5000000000000004"/>
+<line x1="390.9" y1="309.9" x2="414.1" y2="309.9" fill="none" stroke="#FAF6EF" stroke-width="2.6250000000000004"/>
+<line x1="404.6" y1="297.3" x2="413.0" y2="284.7" fill="none" stroke="#2B2B2B" stroke-width="3.5000000000000004"/>
+<rect x="75.0" y="430.0" width="420.0" height="60.0" rx="10" fill="#F3D3C9" stroke="#C4472F" stroke-width="2.5" stroke-dasharray="6 5"/>
+<path d="M580,159.0 L610,120 L1180,120 L1180,198 L610,198 Z" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="600.0" cy="159.0" r="5.0" fill="#F8F0DF" stroke="#2B2B2B" stroke-width="2.5"/>
+<path d="M580,267.0 L610,214 L1180,214 L1180,320 L610,320 Z" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="600.0" cy="267.0" r="5.0" fill="#F8F0DF" stroke="#2B2B2B" stroke-width="2.5"/>
+<path d="M580,361.0 L610,336 L1180,336 L1180,386 L610,386 Z" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="600.0" cy="361.0" r="5.0" fill="#F8F0DF" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="580.0" y="610.0" width="250.0" height="36.0" rx="18" fill="#D3E4D6" stroke="#3E7C4F" stroke-width="2.5"/>
+<rect x="846.0" y="610.0" width="334.0" height="36.0" rx="18" fill="#D3E4D6" stroke="#3E7C4F" stroke-width="2.5"/>
+</g></g>
+<g transform="translate(0 20)">
+<text x="280.0" y="98.0" font-size="22" fill="#8A847A" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the kitchen picture</text>
+<text x="280.0" y="152.0" font-size="19" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Le Last Slice head office dashboard</text>
+<text x="115.0" y="199.0" font-size="20" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">made up</text>
+<text x="280.0" y="260.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">ours: sized by chance, to show the share</text>
+<text x="150.0" y="379.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="150.0" y="408.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.5</text>
+<text x="295.0" y="379.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="295.0" y="408.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.4</text>
+<text x="402.5" y="379.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
+<text x="402.5" y="408.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.25</text>
+<text x="285.0" y="468.0" font-size="24" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">made up for the lesson</text>
+<text x="870.0" y="98.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">what is true</text>
+<text x="630.0" y="150.0" font-size="20" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pizza chains' kiosks and apps</text>
+<text x="630.0" y="176.0" font-size="20" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">suggest extras</text>
+<text x="630.0" y="244.0" font-size="20" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">rows that follow the basket, and what is bought together,</text>
+<text x="630.0" y="270.0" font-size="20" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mined from past orders: ordering platforms</text>
+<text x="630.0" y="296.0" font-size="20" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">and technology partners</text>
+<text x="630.0" y="366.0" font-size="20" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">ranking by expected value: published research</text>
+<text x="870.0" y="424.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the same three items, two orders</text>
+<text x="580.0" y="470.0" font-size="25" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">P(pizza) x P(bread | pizza) x P(cola | pizza, bread)</text>
+<text x="580.0" y="524.0" font-size="25" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">= P(cola) x P(bread | cola) x P(pizza | bread, cola)</text>
+<text x="870.0" y="580.0" font-size="24" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the rule works in any order</text>
+<text x="705.0" y="635.0" font-size="19" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the app: the order of adding</text>
+<text x="1013.0" y="635.0" font-size="19" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a language model: the order of the text</text>
+</g>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

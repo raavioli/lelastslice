@@ -448,6 +448,118 @@
               "citation": "Robert Williams. Marketing Dive, 25 April 2018. Domino's is testing its voice ordering system Dom on the phones of 20 US stores, taking orders and checking order status, with plans to expand; Dom debuted as a voice app in 2014. Trade press reporting a Domino's press release; it names no technology vendor. Read on 11 December 2026."
             }
           ]
+        },
+        {
+          "slug": "sequences",
+          "title": "Because You Added That",
+          "lesson": "Sequences: multiply each chance given what came before",
+          "sources": [
+            {
+              "id": "bh-ch2",
+              "title": "Introduction to Probability, first edition, chapter 2 Conditional probability",
+              "kind": "primary-source",
+              "url": "https://law-and-algorithms.github.io/assets/files/Probability_Book_Excerpt_BlitzsteinHwang.pdf",
+              "citation": "Joseph K. Blitzstein and Jessica Hwang. Introduction to Probability, first edition. Chapman and Hall/CRC Press, copyright 2015. Chapter 2, Conditional probability. Section 2.2: Definition 2.2.1, P(A|B) = P(A and B) / P(B) for P(B) > 0, with B the evidence, P(A) the prior and P(A|B) the posterior; Example 2.2.7, where independence of gender and season means knowing one gives no information about the chances of the other. Section 2.3: Theorem 2.3.1, P(A and B) = P(B)P(A|B) = P(A)P(B|A) for events with positive probabilities; Theorem 2.3.2, P(A1, ..., An) = P(A1)P(A2|A1)P(A3|A1,A2)...P(An|A1,...,An-1), which holds for every ordering, n! theorems in one. Read in the excerpt PDF of chapters 1 and 2 and appendix A at the URL given, on 14 December 2026. The excerpt stops before section 2.5, Independence of events."
+            },
+            {
+              "id": "dl-ch3",
+              "title": "Deep Learning, chapter 3, sections 3.5 to 3.8",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/prob.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 3, Probability and Information Theory. Section 3.5, Conditional Probability: P(y = y | x = x) = P(y = y, x = x) / P(x = x), defined only when P(x = x) > 0 (equation 3.5). Section 3.6, The Chain Rule of Conditional Probabilities: any joint distribution decomposes into conditional distributions over one variable each (equation 3.6), known as the chain rule or product rule of probability. Section 3.7, Independence and Conditional Independence: x and y are independent if p(x, y) = p(x)p(y) for all values (equation 3.7). Section 3.8, Expectation, Variance and Covariance: the expectation of f(x) under P is the average or mean value f takes when x is drawn from P, for discrete variables the sum over x of P(x)f(x) (equation 3.9). Read on 14 December 2026."
+            },
+            {
+              "id": "shannon-1948",
+              "title": "A Mathematical Theory of Communication",
+              "kind": "primary-source",
+              "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf",
+              "citation": "Claude E. Shannon. \"A Mathematical Theory of Communication\". The Bell System Technical Journal 27, pages 379 to 423 and 623 to 656, July and October 1948; read in the reprint with corrections at the URL given. Part I, section 2, The Discrete Source of Information: a source chooses successive symbols according to probabilities depending, in general, on preceding choices, a stochastic process; natural written languages such as English are such sources. Example (B): letters A to E with probabilities .4, .1, .2, .2, .1, successive choices independent, with a sample beginning AAACDCBDCEAADADACEDA. Example (C): letters A, B, C with p(i) = 9/27, 16/27, 2/27, transition probabilities p_i(j) and digram probabilities p(i, j) = p(i)p_i(j), with a sample beginning ABBABABABABABABBBABBBBBABABABABABBBACACAB. Section 3, The Series of Approximations to English: zero and first order (independent letters), second and third order (digram and trigram structure), first order word approximation (independent words) and second order word approximation (correct word transition probabilities). Read on 14 December 2026."
+            },
+            {
+              "id": "jm-slp3-ch3",
+              "title": "Speech and Language Processing, chapter 3, N-gram Language Models",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Chapter 3, N-gram Language Models. Section 3.1: the chain rule of probability (equation 3.3) applied to words (equation 3.4); in practice computed over tokens. Section 3.1.1, The Markov assumption: a bigram model approximates P(wn|w1:n-1) by P(wn|wn-1) (equations 3.7 and 3.9). Section 3.1.2, How to estimate probabilities: bigram relative frequency C(wn-1 wn)/C(wn-1) (equations 3.10 and 3.11), with the three sentence corpus I am Sam, Sam I am, I do not like green eggs and ham. Section 3.1.3, paragraph Log probabilities: language model probabilities are always stored and computed as log probabilities, since multiplying enough of them would underflow (equation 3.13); log means the natural log when no base is given. Read on 14 December 2026."
+            },
+            {
+              "id": "jm-slp3-ch7",
+              "title": "Speech and Language Processing, chapter 7, Transformers and Pretraining",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/7.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Chapter 7, Transformers and Pretraining. Section 7.5, The Language Modeling Head: given a context, a language model assigns a probability to each possible next word. Section 7.6, Decoding: repeatedly choosing the next token conditioned on previous choices, left to right, is causal or autoregressive generation. Section 7.7, Pretraining Transformer LLMs: the model is trained on a large corpus to predict the next token; the loss at each position is the negative log probability of the true next token (equation 7.54), averaged over the sequence (equation 7.55); the model is always given the correct history, called teacher forcing. Section 7.7.1: the probability of a text is the product of the conditional probability of each token given those before (equation 7.56), and it gets smaller the longer the text. Read on 14 December 2026."
+            },
+            {
+              "id": "openstax-calculus-1",
+              "title": "Calculus Volume 1, section 1.5 Exponential and Logarithmic Functions",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/calculus-volume-1/pages/1-5-exponential-and-logarithmic-functions",
+              "citation": "Gilbert Strang and Edwin \"Jed\" Herman. Calculus Volume 1. OpenStax, 30 March 2016. Section 1.5, Exponential and Logarithmic Functions. \"The Number e\": e is about 2.718282. \"Logarithmic Functions\": the exponential function b^x is one to one with range (0, infinity), and log base b has domain (0, infinity); ln x means log base e of x; ln(e^x) = x and e^(ln x) = x. \"Rule: Properties of Logarithms\", for a, b, c > 0, b not 1, r real: the product property, the quotient property and the power property, log_b(a^r) = r log_b(a). \"Rule: Change-of-Base Formulas\": a^x = e^(x ln a), and log_a x = log_b x / log_b a, which for b = e is ln x / ln a. Read on 11 December 2026."
+            },
+            {
+              "id": "deliverect-pizza-hut",
+              "title": "Deliverect customer story: Pizza Hut kiosks in Spain and Portugal",
+              "kind": "primary-source",
+              "url": "https://www.deliverect.com/en/customers/pizza-hut",
+              "citation": "Deliverect. \"How Pizza Hut boosted average order by 5% and drove upsells (21.9%) with Deliverect kiosks\", customer case study, no date shown, page copyright 2026. Pizza Hut in Spain and Portugal; Enrique Moises, Operations Director for Spain and Portugal, quoted: the kiosk guides customers with suggestions, is programmed to upsell every time, which a counter with a long line cannot; 21.9% more upsells and a 5% increase in average ticket; the biggest upsell impact comes from desserts, barely requested before. Figures are as the chain and its partner report them. Read on 14 December 2026."
+            },
+            {
+              "id": "google-cloud-papa-johns",
+              "title": "Google Cloud customer story: Papa Johns",
+              "kind": "primary-source",
+              "url": "https://cloud.google.com/customers/papajohns?hl=en",
+              "citation": "Google Cloud. \"Piping hot data insights create better customer experiences at Papa Johns\", customer case study, no date shown, quoting Kevin Vasconi, Chief Digital and Technical Officer, Papa Johns International. The Food Ordering agent can build shopping carts and offers recommendations and looks for relevant coupons for every order by default; all the data from the front end applications and the ordering process goes into BigQuery so the analytics can create a feedback loop to improve the next customer experience, such as adding personalization or finding the right upsell opportunities. Read on 14 December 2026."
+            },
+            {
+              "id": "tillster-custom-kiosks",
+              "title": "Tillster: using custom kiosks to improve restaurant ordering",
+              "kind": "primary-source",
+              "url": "https://www.tillster.com/blog/custom-restaurant-kiosks",
+              "citation": "Muhammed AI-Refai, Content Marketing Manager at Tillster. \"Using Custom Kiosks to Improve Restaurant Ordering and Brand Identity\", Tillster blog, 10 December 2026. Advises to automatically update suggestions in the cart as items are added or removed, and to group menus logically and lead with best-sellers, combos and limited time offers. Read on 14 December 2026."
+            },
+            {
+              "id": "tillster-portos-2024",
+              "title": "Tillster press release naming its client brands",
+              "kind": "primary-source",
+              "url": "https://www.silicon.co.uk/press-release/portos-bakery-cafe-partners-with-tillster-to-enhance-digital-ordering-experience",
+              "citation": "Tillster. \"Porto's Bakery and Cafe Partners with Tillster to Enhance Digital Ordering Experience\", press release, 13 August 2024, republished at the URL given. Its About Tillster paragraph: Tillster serves more than 100 global and regional brands, including Burger King, Baskin-Robbins, Godfather's Pizza, Jollibee and Pollo Campero, across web, app, kiosk and call center ordering. Read on 14 December 2026."
+            },
+            {
+              "id": "koala-cross-sell-2022",
+              "title": "Koala press release on machine learning suggestions",
+              "kind": "primary-source",
+              "url": "https://www.fastcasual.com/press-releases/koala-creates-a-cross-selling-powerhouse-for-restaurant-brands-with-the-introduction-of-machine-learning/",
+              "citation": "Koala. \"Koala creates a cross-selling powerhouse for restaurant brands with the introduction of machine learning\", press release, 2 March 2022, published by Fast Casual. Piloted at WaBa Grill: an affinity mapping engine tracks sales of popular items and cross-references them against the menu items most often purchased together; the algorithm analyzed more than 115,000 orders, about 260,000 data points; the platform doubled the revenue generated by cross-sells. Read on 14 December 2026."
+            },
+            {
+              "id": "delivery-hero-recsys-2023",
+              "title": "Offline evaluation to decide a cross selling recommendations algorithm for online food delivery",
+              "kind": "primary-source",
+              "url": "https://ceur-ws.org/Vol-3590/short3.pdf",
+              "citation": "Manchit Madan, Delivery Hero. \"Offline Evaluation using Interactions to Decide Cross-selling Recommendations Algorithm for Online Food Delivery\". Workshop on Learning and Evaluating Recommendations with Impressions (LERI) at RecSys 2023, Singapore; CEUR Workshop Proceedings volume 3590. Section 3: cart recommendations aim to complete the cart; the business objective is Average Basket Value, the sum of orders' value over the number of orders. Section 3.1: the algorithms take the items in the cart, user features, vendor features and time of day; a CatBoost ranker trained on historical orders, with the first three items of an order as the cart and the last item added as the positive candidate, with features including the pairwise lift of the candidate with every cart item, inspired by market basket analysis, and its co-bought frequency with the cart; a later model grades bought items by price class 1 to 3, with 0 for not bought. Section 3.2: on the cart page, recommendations are based on the items in the cart, user preference, available menu items and time of day. Read on 14 December 2026."
+            },
+            {
+              "id": "pei-value-aware-2019",
+              "title": "Value aware recommendation based on reinforcement profit maximization",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1902.00851",
+              "citation": "Changhua Pei, Xinru Yang, Qing Cui, Xiao Lin, Fei Sun, Peng Jiang, Wenwu Ou and Yongfeng Zhang. \"Value-aware Recommendation based on Reinforcement Profit Maximization\". The World Wide Web Conference (WWW 2019), pages 3123 to 3129, doi 10.1145/3308558.3313404; read in the arXiv version 1902.00851. Section 1: daily necessities are more likely to be bought but may earn less than a luxury good with a smaller chance, so the method balances unit profit against the chance of purchase to find the list of maximum expected profit. Section 3: expected GMV is the sum over items of the conversion rate times the price (equation 1), generalized to any user action x, such as a click or adding to the cart (equation 2). Read on 14 December 2026."
+            },
+            {
+              "id": "sasrec-2018",
+              "title": "Self attentive sequential recommendation (SASRec)",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1808.09781",
+              "citation": "Wang-Cheng Kang and Julian McAuley. \"Self-Attentive Sequential Recommendation\". 2018 IEEE International Conference on Data Mining (ICDM), pages 197 to 206, doi 10.1109/ICDM.2018.00035; read in the arXiv version 1808.09781. Inspired by the Transformer for machine translation; given a user's action sequence, at time step t the model predicts the next item from the previous t items, scoring every item and ranking the scores (section III). Baseline PopRec ranks items by popularity, the number of associated actions (section IV.B). Evaluation ranks the ground truth item against 100 randomly sampled items; Table III, Amazon Beauty, Hit@10: SASRec 0.4854, PopRec 0.4003. Read on 14 December 2026."
+            },
+            {
+              "id": "hstu-2024",
+              "title": "Generative Recommenders: trillion parameter sequential transducers",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2402.17152",
+              "citation": "Jiaqi Zhai, Lucy Liao, Xing Liu and others, Meta AI. \"Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations\". Proceedings of the 41st International Conference on Machine Learning, Vienna, PMLR 235, 2024. Recommendation is reformulated as sequential transduction within a generative modeling framework, treating user actions as a new modality; ranking and retrieval are defined in causal autoregressive settings (section 2); deployed on multiple surfaces of a large internet platform with billions of users. Read on 14 December 2026."
+            }
+          ]
         }
       ]
     }
