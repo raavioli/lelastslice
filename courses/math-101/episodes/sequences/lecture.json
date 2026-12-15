@@ -26,14 +26,14 @@
     ],
     "theTrick": [
       {
-        "text": "Start with what a chance is. Head office counts the chain's baskets and works out what is bought together, as ordering platforms do from past orders. Take 20 baskets. [for the check] 10 of them contain a large pepperoni. 10 out of 20 is half. That share is the chance, written 0.5. A chance is a share: 0 means never and 1 means always.",
+        "text": "Start with what a chance is. Head office counts the chain's baskets and works out what is bought together, as ordering platforms do from past orders. Take 20 baskets. 10 of them contain a large pepperoni. 10 out of 20 is half. That share is the chance, written 0.5. A chance is a share: 0 means never and 1 means always.",
         "facts": [
           "bought-together-from-order-history"
         ],
         "figure": {
           "kind": "still",
           "file": "ten-baskets-in-twenty.svg",
-          "alt": "The head office dashboard, a wall screen headed baskets counted, with the head office analyst, a person, standing beside it. On the screen 20 small baskets are shown in a grid of four rows of five. 10 of them hold a pizza and are highlighted; the other 10 hold no pizza and are left plain. Under the grid a line reads 10 out of 20, then half, then 0.5. A short ruler at the foot of the screen runs from 0, labelled never, to 1, labelled always, with a mark at 0.5 labelled contains a large pepperoni. The counts 20 and 10 are marked for the check. No chalkboard is drawn."
+          "alt": "The head office dashboard, a wall screen headed baskets counted, with the head office analyst, a person, standing beside it. On the screen 20 small baskets are shown in a grid of four rows of five. 10 of them hold a pizza and are highlighted; the other 10 hold no pizza and are left plain. Under the grid a line reads 10 out of 20, then half, then 0.5. A short ruler at the foot of the screen runs from 0, labelled never, to 1, labelled always, with a mark at 0.5 labelled contains a large pepperoni. No chalkboard is drawn."
         }
       },
       {
@@ -45,7 +45,7 @@
         "figure": {
           "kind": "still",
           "file": "the-pile-thins-twice.svg",
-          "alt": "Three piles of baskets on the head office dashboard, left to right, each smaller than the one before, with the baskets thrown away at each step shown faint and struck through. First pile: the 10 baskets that contain a pizza, labelled look only at these. An arrow labelled given the pizza leads to the second pile: the 4 of those 10 that also contain garlic bread, with the note 4 out of 10 is 0.4. An arrow labelled given both leads to the third pile: the 1 of those 4 that also contains a cola, with the note 1 out of 4 is 0.25. A label over all three reads given: throw away the rest, then take a share of what is left. The counts 10, 4 and 1 are marked for the check. No chalkboard is drawn."
+          "alt": "Three piles of baskets on the head office dashboard, left to right, each smaller than the one before, with the baskets thrown away at each step shown faint and struck through. First pile: the 10 baskets that contain a pizza, labelled look only at these. An arrow labelled given the pizza leads to the second pile: the 4 of those 10 that also contain garlic bread, with the note 4 out of 10 is 0.4. An arrow labelled given both leads to the third pile: the 1 of those 4 that also contains a cola, with the note 1 out of 4 is 0.25. A label over all three reads given: throw away the rest, then take a share of what is left. No chalkboard is drawn."
         }
       },
       {
@@ -58,7 +58,7 @@
         "figure": {
           "kind": "still",
           "file": "your-basket-picks-the-row.svg",
-          "alt": "The head office dashboard, a screen headed bought together. At the top is a plain table of counts: each row is labelled by the basket so far and opens with the number of baskets it holds, and each column is labelled by an item the basket could also contain. The row labelled basket: large pepperoni holds 10 baskets and has 4 in the garlic bread column. The row labelled basket: large pepperoni and garlic bread holds 4 baskets and has 1 in the cola column. The other cells are drawn without numbers. Under the table the pizza's row is shown a second time as a row of shares, with the note each count divided by the row's 10: the garlic bread tile is labelled 0.4, and the other tiles carry no numbers. An arrow leads from that row of shares to the kiosk screen, where the same tiles appear as the suggestion row under a basket holding the pizza. Below, the second row is shown as shares in the same way, each count divided by the row's 4, with a cola tile labelled 0.25. Nothing is stretched: the counts come first, then the shares. The counts 10, 4 and 1 are marked for the check. No chalkboard is drawn."
+          "alt": "The head office dashboard, a screen headed bought together. At the top is a plain table of counts: each row is labelled by the basket so far and opens with the number of baskets it holds, and each column is labelled by an item the basket could also contain. The row labelled basket: large pepperoni holds 10 baskets and has 4 in the garlic bread column. The row labelled basket: large pepperoni and garlic bread holds 4 baskets and has 1 in the cola column. The other cells are drawn without numbers. Under the table the pizza's row is shown a second time as a row of shares, with the note each count divided by the row's 10: the garlic bread tile is labelled 0.4, and the other tiles carry no numbers. An arrow leads from that row of shares to the kiosk screen, where the same tiles appear as the suggestion row under a basket holding the pizza. Below, the second row is shown as shares in the same way, each count divided by the row's 4, with a cola tile labelled 0.25. Nothing is stretched: the counts come first, then the shares. No chalkboard is drawn."
         }
       },
       {
@@ -71,7 +71,7 @@
         "figure": {
           "kind": "still",
           "file": "three-tiles-one-product.svg",
-          "alt": "Three rows of shares from the bought together table on the dashboard, one under the other, each with one tile outlined: on the row for all 20 baskets the large pepperoni tile, labelled 0.5; on the pizza's row the garlic bread tile, labelled 0.4; on the row for pizza and garlic bread the cola tile, labelled 0.25. A times sign joins each outlined tile to the next. Beside the rows the order book lies open at page one, headed the score, with the running product written down the page: 0.5, then 0.2, then 0.05, and the note 1 basket in 20. Two small arrows point back up the page, labelled 0.2 divided by 0.5 is 0.4 and 0.05 divided by 0.2 is 0.25. The count 20 is marked for the check."
+          "alt": "Three rows of shares from the bought together table on the dashboard, one under the other, each with one tile outlined: on the row for all 20 baskets the large pepperoni tile, labelled 0.5; on the pizza's row the garlic bread tile, labelled 0.4; on the row for pizza and garlic bread the cola tile, labelled 0.25. A times sign joins each outlined tile to the next. Beside the rows the order book lies open at page one, headed the score, with the running product written down the page: 0.5, then 0.2, then 0.05, and the note 1 basket in 20. Two small arrows point back up the page, labelled 0.2 divided by 0.5 is 0.4 and 0.05 divided by 0.2 is 0.25."
         }
       },
       {
@@ -83,7 +83,7 @@
         "figure": {
           "kind": "still",
           "file": "out-of-how-many.svg",
-          "alt": "The back office of the shop. The Shift Manager, a person in the store's cap, holds a clipboard on which 0.5 plus 0.4 plus 0.25 is added to 1.15, and the 1.15 is circled with a question mark. On a wall screen, in a video call window, is the head office analyst, a person at a desk with the dashboard behind, and a speech label that reads Out of how many? Under the screen the three piles of baskets are drawn again, small, each inside the one before, like nested boxes, with the note each share is out of a smaller pile. A ruler from 0 to 1 at the foot has the 1.15 marked off its right hand end, hatched, labelled no chance is more than 1. No phone is drawn."
+          "alt": "The back office of the shop. The Shift Manager, a person in the store's cap, holds a clipboard on which 0.5 plus 0.4 plus 0.25 is added to 1.15, and the 1.15 is circled with a question mark. On a wall screen, in a video call window, is the head office analyst, a person at a desk with the dashboard behind, and a speech label that reads Out of how many? Under the screen the baskets are drawn again, small, as four nested boxes: all 20 baskets; inside them, the 10 that hold a pizza; inside those, the 4 that also hold garlic bread; inside those, the 1 that also holds a cola. Each share is out of the box around its own: 0.5 of the 20, 0.4 of the 10, 0.25 of the 4, with the note each share is out of a smaller pile. A ruler from 0 to 1 at the foot has the 1.15 marked off its right hand end, hatched, labelled no chance is more than 1. No phone is drawn."
         }
       },
       {
