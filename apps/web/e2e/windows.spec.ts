@@ -295,20 +295,24 @@ test.describe('a 1280x800 window', () => {
     // runner went that way in 6 of 30 repeats. Without the guard in useWide, nearly every throttled run did (24 of
     // 25), so this throttle makes the test fail if the guard goes. Throttling only the campus click did not
     // reproduce it (0 of 10).
-    // CPU throttling is a Chromium DevTools feature; elsewhere the test runs unthrottled.
+    // CPU throttling is a Chromium DevTools feature; elsewhere the test runs unthrottled. Throttled, the hosted arm
+    // runner took over the 5 s default to draw the Episode window (2 of 30 repeats), so each expect in the throttled
+    // stretch gets 15 s (five of them fit in the 90 s that test.slow() gives the test).
+    test.slow()
+    const throttled = expect.configure({ timeout: 15_000 })
     const cpu = browserName === 'chromium' ? await page.context().newCDPSession(page) : null
     await cpu?.send('Emulation.setCPUThrottlingRate', { rate: 4 })
     await course.getByRole('link', { name: 'Lecture, 1.1' }).click()
     const episode = page.locator('[data-win="episode"]')
-    await expect(episode).toHaveClass(/win-front/)
-    await expect(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
+    await throttled(episode).toHaveClass(/win-front/)
+    await throttled(page).toHaveURL(new RegExp(`/course/${LARGE}/s1-e1/lecture$`))
     await page.waitForLoadState('networkidle')
-    await settled(page)
+    await settled(page, 15_000)
     await page.keyboard.press('Alt+ArrowRight')
     await episode.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Campus' }).click()
     // The Episode window is gone and the Roadmap is drawn in front; nothing has taken focus yet.
-    await expect(episode).toHaveCount(0)
-    await expect(course).toHaveClass(/win-front/)
+    await throttled(episode).toHaveCount(0)
+    await throttled(course).toHaveClass(/win-front/)
     expect(await gap.held()).toBeGreaterThan(0)
     await cpu?.send('Emulation.setCPUThrottlingRate', { rate: 1 })
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
