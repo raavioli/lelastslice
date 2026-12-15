@@ -1,11 +1,11 @@
 ---
 id: LLS-121
 title: 'MATH 101 episode 5: The chance of a sequence'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-14T11:23:04Z'
-updated_date: '2026-12-14T11:23:27Z'
+updated_date: '2026-12-15T06:08:13Z'
 labels:
   - content
 dependencies: []
@@ -39,3 +39,9 @@ MATH 101 episode 5 (courses/ai-engineering/docs/math-101.md, section "### 5. The
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+PR #152, landed as b1d7b48: episode 5 with 21 facts, story of 17 panels, notes, handout, 25 cards, 23 figures, 38 test questions, and the catalogue test entry.
+<!-- SECTION:FINAL_SUMMARY:END -->
