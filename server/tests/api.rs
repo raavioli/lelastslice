@@ -154,7 +154,10 @@ async fn real_catalogue_is_served_exactly() {
                      "lesson": "Rounding: fixed significant bits, so most values round"},
                     {"slug": "logarithms",
                      "title": "The Call That Scored Zero Twice",
-                     "lesson": "Logarithms: the log of a product is the sum of the logs"}
+                     "lesson": "Logarithms: the log of a product is the sum of the logs"},
+                    {"slug": "sequences",
+                     "title": "Because You Added That",
+                     "lesson": "Sequences: multiply each chance given what came before"}
                 ]}
             ]
         }]
