@@ -547,5 +547,11 @@
       "answer": 1,
       "fact": "temperature-divides-the-scores"
     }
-  ]
+  ],
+  "video": {
+    "file": "math-101/softmax.mp4",
+    "captions": "video/captions.vtt",
+    "poster": "video/poster.png",
+    "durationSeconds": 637.57
+  }
 }

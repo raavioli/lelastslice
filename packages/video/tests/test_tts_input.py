@@ -110,7 +110,10 @@ def test_the_check_can_fail_when_the_written_form_is_sent_to_the_voice(script): 
     assert "9/27" in pipe.heard[0] and "nine out of twenty seven" not in pipe.heard[0]
 
 
-@pytest.mark.parametrize("name", sorted(set(EPISODES) - {"sequences"}))
+SPOKEN_FORMS = {"sequences", "softmax"}      # the episodes whose script gives the voice a spoken form
+
+
+@pytest.mark.parametrize("name", sorted(set(EPISODES) - SPOKEN_FORMS))
 def test_the_other_episodes_send_exactly_their_written_text(name):
     sc = episode.load_script(paths.Episode("math-101", name))
     for s in sc.segments():
@@ -148,3 +151,27 @@ def test_a_count_of_times_is_not_a_product(script):
     said = script.spoken("\"am\" follows \"I\" 2 times in 3.")
     assert said == "\"am\" follows \"I\" 2 times in 3."
     assert script.spoken("0.5 times nothing") == "0.5, times nothing"          # control: a product of a number still gets its comma
+
+
+# ---- Softmax (LLS-136): decimals, the year, the tied cards and the letter e are spoken forms; the words stay the written ones
+
+def test_softmax_gives_the_voice_its_spoken_forms_and_keeps_the_written_words():
+    sc = episode.load_script(paths.Episode("math-101", "softmax"))
+    changed = 0
+    for s in sc.segments():
+        if not s["text"]:
+            continue
+        pipe = FakePipe()
+        _, words, _, _ = tts.voice_segment(pipe, s, sc, 1.0)
+        assert pipe.heard == [sc.spoken(s["text"])], s["id"]
+        assert written(words) == s["text"], s["id"]
+        changed += pipe.heard != [s["text"]]
+    assert changed >= 20, changed                    # control: the spoken text does differ from the written, so the mapping was exercised
+
+
+def test_each_tied_card_keeps_its_own_timed_word():
+    sc = episode.load_script(paths.Episode("math-101", "softmax"))
+    sg = next(s for s in sc.segments() if s["id"] == "s43")
+    _, words, _, _ = tts.voice_segment(FakePipe(), sg, sc, 1.0)
+    timed = [w["w"] for w in words if w["s"] is not None]
+    assert timed.count("2") == 2 and timed.count("0") == 2 and "2, 2 and 0" not in timed
