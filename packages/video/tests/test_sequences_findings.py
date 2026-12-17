@@ -394,6 +394,9 @@ def test_s57_the_clipboard_holds_three_tile_pictures_and_two_plus_signs(stub, sc
 # ---- s59: the wheel has one wedge for each tile of the row, and follows it
 
 def test_s59_the_wheel_has_six_wedges_that_follow_the_row_as_the_dial_moves(stub, sc, monkeypatch):
+    manifest = engine.SPR / "manifest.json"
+    if not manifest.exists():
+        pytest.skip(f"{manifest} is not rendered yet (build.py render)")
     seg = SEGS["s59"]
     for t in (frames.word_time(seg, "need", off=1.0), frames.word_time(seg, "sharpens", off=1.4)):
         wheels = []

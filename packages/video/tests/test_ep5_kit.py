@@ -325,8 +325,17 @@ def ink_on_paper(png):
     return diff / (px.shape[0] * px.shape[1])
 
 
+def playwright_resolves(web):
+    """True when node can load @playwright/test from the web app's packages; hosted CI never runs pnpm install."""
+    code = "import { createRequire } from 'node:module'; createRequire(process.argv[1])('@playwright/test')"
+    return subprocess.run(["node", "--input-type=module", "-e", code, web], capture_output=True, timeout=60).returncode == 0
+
+
 @pytest.fixture(scope="module")
 def flat(tmp_path_factory):
+    web = (paths.PACKAGE.parent.parent / "apps" / "web" / "package.json").as_uri()
+    if not playwright_resolves(web):
+        pytest.skip("@playwright/test is not installed (pnpm install), so the basket cannot be rendered")
     subprocess.run(["node", "kit/gen/build.mjs"], cwd=paths.PACKAGE, check=True, capture_output=True)
     kit_dir = paths.BUILD / "kit"
     out = tmp_path_factory.mktemp("flat")
@@ -337,7 +346,6 @@ def flat(tmp_path_factory):
     files.append(str(extra))
     script = out / "render.mjs"
     script.write_text(RENDER)
-    web = (paths.PACKAGE.parent.parent / "apps" / "web" / "package.json").as_uri()
     r = subprocess.run(["node", str(script), web, str(out), *files], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     return {n: ink_on_paper(out / f"{i}.png") for i, n in enumerate(names + ["faint-at-full"])}

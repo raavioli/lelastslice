@@ -407,6 +407,9 @@ def test_each_arrow_carries_its_items_icon_inside_its_own_span(scene, tag):
 
 def test_the_icon_check_refuses_an_icon_on_the_wrong_arrow(tmp_path):         # negative control: the cola icon on the pizza's arrow
     from lls_video import engine
+    sprite = engine.SPR / "item-cola.png"
+    if not sprite.exists():
+        pytest.skip(f"{sprite} is not rendered yet (build.py render)")
     surf = skia.Surface(960, 540)
     c = surf.getCanvas()
     c.clear(skia.Color(0xF7, 0xEF, 0xDD))
