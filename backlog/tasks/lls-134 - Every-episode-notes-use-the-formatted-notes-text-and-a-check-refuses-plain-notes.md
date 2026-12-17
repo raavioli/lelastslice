@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T07:17:11Z'
-updated_date: '2026-12-17T13:17:44Z'
+updated_date: '2026-12-17T13:21:43Z'
 labels:
   - content
   - packages
@@ -60,4 +60,5 @@ Approved by the founder 2026-12-17, with four answers; working draft scratch/LLS
 (5) The reformat (AC1), shape not content, as Vectors (PR 156): only `notes` in lecture.json and the handout texts change; split paragraphs, parallel items to lists, marks per the story bible, code forms into inline code. Per episode: a same words check (scratch/content-session/math101-notes-reformat/checks/same-words.py given a course argument, run with its `--control` first), course validate, and an Opus review of the course text with decision-32 passes, the cross model pass on Cursor (Grok) or Gemini through agy.
 
 (6) Slicing, one content lane at a time: five PRs, matrices, rounding, logarithms, the two essential-maths episodes together, sequences last. The check is its own lane and PR, built alongside and merged last, on green hosted CI on its exact head.
+(7) Amendment, founder 2026-12-17, found at the Definition of Ready: the only story bible is courses/essential-maths/docs/story-bible.md; MATH 101 has no story docs, so rules there would not reach 5 of the 6 reformats. The mark usage rules (term where it is first defined, one takeaway per beat, careful for traps, kitchen for pizza words, never most lines) go beside the mark table in packages/course-format/README.md, which every course uses, and story bible rule 9 points to them. The docs PR does not yet say the validator refuses plain notes; that sentence lands with the check's own PR, so no doc asserts a rule before it exists.
 <!-- SECTION:PLAN:END -->
