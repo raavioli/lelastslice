@@ -3,10 +3,11 @@ id: LLS-134
 title: >-
   Every episode notes use the formatted notes text, and a check refuses plain
   notes
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T07:17:11Z'
-updated_date: '2026-12-17T07:17:13Z'
+updated_date: '2026-12-17T13:17:44Z'
 labels:
   - content
   - packages
@@ -42,3 +43,21 @@ Founder 2026-12-17, raised by the curriculum session: the LLS-122 notes formatti
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Approved by the founder 2026-12-17, with four answers; working draft scratch/LLS-134/plan-draft.md.
+
+(1) The check (AC2), in packages/course-format/src/validate.ts beside `checkNotesText`, new rule `notes-unformatted` in the rule union, the README rule table ("Notes text") and docs/specs/episode-pages.md. Lecture rule, per lecture: when the notes text (`lectureNotes`) totals at least 1,500 characters, it must hold at least one mark AND at least one bullet list, numbered list or block quote (founder answer 1); bold and inline code do not count. Handout rule (founder answer 3): over the same floor, the handout text (`handoutNotes`) needs at least one mark, no list required (the Vectors handout has 13 marks and 0 lists). Exempt: a named constant `UNFORMATTED_OK` in validate.ts with the fixture slugs only, not a course.json field. Every other course, future ones included, is checked. Measured on main 5e350eb: smallest real lecture 4,369 characters, largest fixture 885; smallest real handout 1,770.
+
+(2) Tests first in packages/course-format/test with `copyExample` and `editJson`, seen failing for the right reason: a plain 2,000 character lecture, a list with no mark, a mark with no list or quote, a plain handout over the floor. Passing: a list and a mark, a quote and a mark, a stub under the floor, a handout with one mark, slug `sample`. Negative control: remove the call, see the refusal test fail, restore.
+
+(3) Softmax (LLS-125, founder answer 2 settled by measurement): its draft in lane lls-125 already holds 30 list lines and 32 marks, so no temporary exemption is planned. Re-measure its notes and handout before the check merges.
+
+(4) Docs (AC3), first, by pull request (course files and the package README go by PR): courses/essential-maths/docs/pipeline.md "3. Draft" says notes and handout texts are written in notes text from the first draft and that the validator refuses plain notes; courses/essential-maths/docs/story-bible.md rule 9 gains the mark meanings, when to use term, takeaway, careful and kitchen (founder answer 4, closes LLS-122 follow up C). The curriculum session is told before that edit, since it also edits the story bible.
+
+(5) The reformat (AC1), shape not content, as Vectors (PR 156): only `notes` in lecture.json and the handout texts change; split paragraphs, parallel items to lists, marks per the story bible, code forms into inline code. Per episode: a same words check (scratch/content-session/math101-notes-reformat/checks/same-words.py given a course argument, run with its `--control` first), course validate, and an Opus review of the course text with decision-32 passes, the cross model pass on Cursor (Grok) or Gemini through agy.
+
+(6) Slicing, one content lane at a time: five PRs, matrices, rounding, logarithms, the two essential-maths episodes together, sequences last. The check is its own lane and PR, built alongside and merged last, on green hosted CI on its exact head.
+<!-- SECTION:PLAN:END -->
