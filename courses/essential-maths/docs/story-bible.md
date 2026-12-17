@@ -328,7 +328,9 @@ is basil and the marinara is a second olive or ink.
    every episode from 1.2 on tests an earlier episode.
 9. The Story toggle carries the incident and the mechanism; the Notes
    toggle carries the definitions. A term is defined in the notes the
-   first time it is used, not in a parenthesis inside a scene.
+   first time it is used, not in a parenthesis inside a scene. The
+   marks and how to use them are in
+   `packages/course-format/README.md`, "Notes text".
 10. Prose is ASCII with no dash glyphs and no hyphen joining two words;
     the fixed pizzas are the margherita (personal and family), the bianca
     and the marinara.
