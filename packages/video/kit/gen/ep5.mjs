@@ -156,7 +156,7 @@ const peoplePieces = [
 
 // ------------------------------------------------------------ the kiosk
 
-const kioskFrame = () => P(rr(110, 482, 140, 26, 8), { f: C.steelDark }) + P(rr(162, 350, 36, 140, 6), { f: C.steel }) +
+export const kioskFrame = () => P(rr(110, 482, 140, 26, 8), { f: C.steelDark }) + P(rr(162, 350, 36, 140, 6), { f: C.steel }) +
   P(rr(36, 16, 288, 350, 28), { f: C.steel }) + P(rr(54, 34, 252, 314, 12), { f: C.board, w: W.mid + 1 }) +
   P(rr(64, 44, 232, 294, 8), { f: C.paperLight, w: W.mid }) + P(blob(180, 358, 6, 6, { n: 6 }), { f: C.tomato, s: null }) + P(rr(130, 8, 100, 14, 6), { f: C.steelDark })
 const kioskPieces = [
