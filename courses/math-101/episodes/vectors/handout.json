@@ -1,6 +1,6 @@
 {
   "kitchenPicture": {
-    "text": "Recipe card: scoops in a fixed order. The margherita reads 3 tomato, 4 mozzarella, 1 basil, 0 mushroom. Prep table: lay out its first two lines, 3 along and 4 up, and chalk a cross. Chalk arrow: from the corner to the cross, length 5, not 7. x 2 multiplies every entry: (6, 8, 2, 0), the family margherita; its first two lines, (6, 8), chalk a second arrow lying over the first, length 10. Arc: chalked one step from the corner, it meets both arrows at one mark, 0.6 along and 0.8 up.",
+    "text": "==kitchen:Recipe card==: scoops in a fixed order. The margherita reads 3 tomato, 4 mozzarella, 1 basil, 0 mushroom. ==kitchen:Prep table==: lay out its first two lines, 3 along and 4 up, and chalk a cross. ==kitchen:Chalk arrow==: from the corner to the cross, length **5, not 7**. x 2 multiplies every entry: (6, 8, 2, 0), the family margherita; its first two lines, (6, 8), chalk a second arrow lying over the first, length 10. Arc: chalked one step from the corner, it meets both arrows at one mark, 0.6 along and 0.8 up.",
     "facts": [
       "vector-is-a-list",
       "vector-as-arrow",
@@ -19,14 +19,14 @@
   "mechanism": {
     "steps": [
       {
-        "text": "Vector: a list of numbers in a fixed order, v = (v_1, ..., v_n). The margherita card is (3, 4, 1, 0); two entries draw as an arrow from the origin.",
+        "text": "==term:Vector==: a list of numbers in a fixed order, v = (v_1, ..., v_n). The margherita card is (3, 4, 1, 0); two entries draw as an arrow from the origin.",
         "facts": [
           "vector-is-a-list",
           "vector-as-arrow"
         ]
       },
       {
-        "text": "Length |v|: square every entry, add, take the square root. (3, 4): square root of 9 + 16 = 5 (Pythagoras), not 3 + 4 = 7; (6, 8) has length 10.",
+        "text": "==term:Length== |v|: square every entry, add, take the square root. (3, 4): square root of 9 + 16 = 5 (Pythagoras), not 3 + 4 = 7; (6, 8) has length 10.",
         "facts": [
           "length",
           "pythagoras",
@@ -34,7 +34,7 @@
         ]
       },
       {
-        "text": "Dot product v . w: multiply matching entries, add the products. (3, 4) . (6, 8) = 50 = 5 x 10, the two lengths, so cos = 1: same direction. And v . v = |v|^2.",
+        "text": "==term:Dot product== v . w: multiply matching entries, add the products. (3, 4) . (6, 8) = 50 = 5 x 10, the two lengths, so cos = 1: same direction. And v . v = |v|^2.",
         "facts": [
           "dot-product",
           "length",
@@ -43,7 +43,7 @@
         ]
       },
       {
-        "text": "Cosine: the dot product divided by both lengths, cos(v, w) = (v . w) / (|v| |w|): the cosine of the angle theta between them, as v . w = |v| |w| cos(theta). Direction alone: 1 same way, 0 right angle, -1 opposite.",
+        "text": "==term:Cosine==: the dot product divided by both lengths, cos(v, w) = (v . w) / (|v| |w|): the cosine of the angle theta between them, as v . w = |v| |w| cos(theta). Direction alone: 1 same way, 0 right angle, -1 opposite.",
         "facts": [
           "cosine-similarity",
           "dot-product-lengths-and-angle",
@@ -51,7 +51,7 @@
         ]
       },
       {
-        "text": "Unit vector u = v / |v|: length 1; dividing by the length is called normalising. (3, 4) / 5 and (6, 8) / 10 are both (0.6, 0.8). For unit vectors the dot product is the cosine.",
+        "text": "==term:Unit vector== u = v / |v|: length 1; dividing by the length is called ==term:normalising==. (3, 4) / 5 and (6, 8) / 10 are both (0.6, 0.8). ==takeaway:For unit vectors the dot product is the cosine.==",
         "facts": [
           "unit-vector",
           "normalising",
@@ -60,7 +60,7 @@
         ]
       },
       {
-        "text": "Why size is taken out: the raw dot product mixes length in with direction. Against the margherita, the Loaded (10, 6, 0, 12) scores 54 and the family margherita (6, 8, 2, 0) scores 52; by cosine the family is 1 and the Loaded about 0.633.",
+        "text": "**Why size is taken out**: the raw dot product mixes length in with direction. Against the margherita, the Loaded (10, 6, 0, 12) scores 54 and the family margherita (6, 8, 2, 0) scores 52; by cosine the family is 1 and the Loaded about 0.633.",
         "facts": [
           "dot-product-favours-long-vectors",
           "worked-dot-against-cosine"
@@ -95,7 +95,7 @@
     ]
   },
   "theCatch": {
-    "text": "Cosine forgets size on purpose: it cannot tell a vector from its double, and a vector of all zeros has no cosine. Embedding: a vector for a meaning, similar meanings pointing similar ways, compared by cosine. A cosine of 0 means nothing in common, not opposite; opposite is -1, and it needs entries below zero, which embeddings have and scoops never do. Vector search returns the stored vectors nearest a query; normalise every vector once and the plain dot product is the cosine.",
+    "text": "==takeaway:Cosine forgets size on purpose: it cannot tell a vector from its double, and a vector of all zeros has no cosine.== ==term:Embedding==: a vector for a meaning, similar meanings pointing similar ways, compared by cosine. ==careful:A cosine of 0 means nothing in common, not opposite==; opposite is -1, and it needs entries below zero, which embeddings have and scoops never do. Vector search returns the stored vectors nearest a query; normalise every vector once and the plain dot product is the cosine.",
     "facts": [
       "cosine-similarity",
       "scaling-keeps-direction",
