@@ -5,6 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-15T06:33:08Z'
+updated_date: '2026-12-17T08:44:51Z'
 labels:
   - content
 dependencies: []
@@ -37,3 +38,9 @@ MATH 101 episode 6 (decision-36 order: 6 Softmax and temperature; episode 5 clos
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-17 (session 2b7f948b): text done; 24 figures drawn. Grok figure review 4 confirmed review 3's medium and two lows fixed; its new medium (the log slides arrows not joined to their flags) fixed with dashed legs on the clear columns, render checked. Low seen, not fixed: 11.107 renders as 1 1.107 in the hand font. Waiting on the founder's read of the preview. At the PR: add the softmax entry to server/tests/api.rs and run ci-local. Notes formatting held until LLS-134's check exists (platform owns LLS-134).
+<!-- SECTION:NOTES:END -->
