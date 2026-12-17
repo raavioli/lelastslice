@@ -391,7 +391,7 @@
   },
   "notes": {
     "coldOpen": {
-      "text": "The chance that many things all happen is found by multiplying their chances, when the things are independent, meaning none is affected by any mix of the others. Episode 5 shows what to multiply when they are not. In the story the Order Taker, the chain's phone ordering AI, hears a game night order of about 100 words and drafts two tickets for the same sound: two large pepperoni and a dozen wings, or two large pepperoncini and a dozen rings. It scores each draft by giving every word a chance and multiplying the chances. Real chances differ at every word. This lesson simplifies them to 1/64 for every word of the pepperoni ticket and 1/128 for every word of the rings ticket. Both are whole numbers of halvings: 1/64 is 1 halved 6 times and 1/128 is 1 halved 7 times. So the two scores are (1/64)^100 = 2^-600 and (1/128)^100 = 2^-700. The Order Taker keeps the running score, page one of the order book, on the fine scale at the serving pass, which is fp32. The scale's number line is the pass of pizzas, drawn as bays of equal width. Each bay holds a pizza half the size of the one to its right, so halving a number moves the needle one bay to the left, and a rings word is a stride of 7 bays. Below 1, fp32 has only 126 bays, then a crumb tray of equal scratches, then 0. The rings score is rounded to exactly 0 at word 22 and the pepperoni score at word 25; the worked example walks through both. Zero times anything is zero, so each score is 0 for every later word. Two different chances, neither of them zero, and page one reads 0 for both.",
+      "text": "The chance that many things all happen is found by multiplying their chances, when the things are ==term:independent==, meaning none is affected by any mix of the others. Episode 5 shows what to multiply when they are not.\n\nIn the story the Order Taker, the chain's phone ordering AI, hears a game night order of about 100 words and drafts two tickets for the same sound: two large pepperoni and a dozen wings, or two large pepperoncini and a dozen rings. It scores each draft by giving every word a chance and multiplying the chances. Real chances differ at every word. This lesson simplifies them to 1/64 for every word of the pepperoni ticket and 1/128 for every word of the rings ticket. Both are whole numbers of halvings: 1/64 is 1 halved 6 times and 1/128 is 1 halved 7 times. So the two scores are (1/64)^100 = 2^-600 and (1/128)^100 = 2^-700.\n\nThe Order Taker keeps the running score, page one of the order book, on the fine scale at the serving pass, which is fp32. The scale's number line is the ==kitchen:pass of pizzas==, drawn as bays of equal width. Each bay holds a pizza half the size of the one to its right, so halving a number moves the needle one bay to the left, and a rings word is a stride of 7 bays. Below 1, fp32 has only 126 bays, then a ==kitchen:crumb tray== of equal scratches, then 0.\n\nThe rings score is rounded to exactly 0 at word 22 and the pepperoni score at word 25; the worked example walks through both. Zero times anything is zero, so each score is 0 for every later word. ==takeaway:Two different chances, neither of them zero, and page one reads 0 for both.==",
       "facts": [
         "independent-chances-multiply",
         "whole-halvings",
@@ -404,7 +404,7 @@
       ]
     },
     "theTrick": {
-      "text": "Do not keep the score. Keep how far the needle went. On page two of the order book write, for every word, how many bays that word strides: 7 for a rings word, 6 for a pepperoni word. Halving 7 times and then 7 times more is halving 14 times, so strides made one after another are counted by adding. A hundred rings words make 100 x 7 = 700 bays, and a hundred pepperoni words make 600. That count on page two is the length of the walk, and it is called the loss. The log is where the needle would land: the same count with a minus sign, because it lands below 1. One rings word has the log minus 7, and minus 7 plus minus 7 is minus 14. That is the rule: the log of a product is the sum of the logs. So the rings ticket's log is minus 700 and its loss is 700. The count is an ordinary number, while the score it stands for, 2^-700, about 1.9011 x 10^-211, is far below the smallest number the scale holds. Page two is filled in for every word, including the words the needle never took. The count still ranks: a bigger chance is a shorter stride, so the shorter walk is the likelier ticket. Pepperoni wins. The walks differ by 100 bays, so the rings score is the pepperoni score halved 100 times, and pepperoni is 2^100, about 1.268 x 10^30, times as likely. Page one called that a tie.",
+      "text": "Do not keep the score. Keep how far the needle went.\n\nOn ==kitchen:page two== of the order book write, for every word, how many bays that word strides: 7 for a rings word, 6 for a pepperoni word. Halving 7 times and then 7 times more is halving 14 times, so strides made one after another are counted by adding. A hundred rings words make 100 x 7 = 700 bays, and a hundred pepperoni words make 600. That count on page two is the length of the walk, and it is called the ==term:loss==. The ==term:log== is where the needle would land: the same count with a minus sign, because it lands below 1. One rings word has the log minus 7, and minus 7 plus minus 7 is minus 14. That is the rule: ==takeaway:the log of a product is the sum of the logs.==\n\nSo the rings ticket's log is minus 700 and its loss is 700. The count is an ordinary number, while the score it stands for, 2^-700, about 1.9011 x 10^-211, is far below the smallest number the scale holds. Page two is filled in for every word, including the words the needle never took.\n\nThe count still ranks: a bigger chance is a shorter stride, so the shorter walk is the likelier ticket. Pepperoni wins. The walks differ by 100 bays, so the rings score is the pepperoni score halved 100 times, and pepperoni is 2^100, about 1.268 x 10^30, times as likely. Page one called that a tie.",
       "facts": [
         "negative-log-likelihood-is-the-loss",
         "log-of-product",
@@ -421,14 +421,14 @@
     "whatThisReallyIs": {
       "steps": [
         {
-          "text": "Two signs. A capital Greek sigma is shorthand for adding a list: the sum over i from 1 to n of a_i means a_1 + a_2 + ... + a_n. A capital Greek pi is shorthand for multiplying a list: the product over i from 1 to n of a_i means a_1 x a_2 x ... x a_n. This capital pi is a sign for multiplying and has nothing to do with the circle number pi, about 3.14. A ticket's score is a product over its 100 words, which is page one of the order book; page two is a sum over the same 100 words.",
+          "text": "**Two signs**.\n\n- A ==term:capital Greek sigma== is shorthand for adding a list: the sum over i from 1 to n of a_i means a_1 + a_2 + ... + a_n.\n- A ==term:capital Greek pi== is shorthand for multiplying a list: the product over i from 1 to n of a_i means a_1 x a_2 x ... x a_n. ==careful:This capital pi is a sign for multiplying and has nothing to do with the circle number pi, about 3.14.==\n\nA ticket's score is a product over its 100 words, which is page one of the order book; page two is a sum over the same 100 words.",
           "facts": [
             "summation-notation",
             "product-notation"
           ]
         },
         {
-          "text": "Powers. A power with a whole number exponent is repeated multiplying, and a negative power divides: 2^-7 = 1 / 128 and 2^-6 = 1 / 64. Multiplying powers of the same base adds the exponents, so (1/128)^100 = (2^-7)^100 = 2^-700 and (1/64)^100 = (2^-6)^100 = 2^-600. In the kitchen a power of 2 with a minus sign is a count of bays: 2^-7 is the left edge of the seventh bay below the mark 1. For a positive base a, the power a^x is defined for every real x, not only for whole numbers, and equals e^(x ln a). That is what lets a walk be measured as about 2.107 decimal places or about 4.8520 natural units.",
+          "text": "**Powers**. A ==term:power== with a whole number exponent is repeated multiplying, and a negative power divides: 2^-7 = 1 / 128 and 2^-6 = 1 / 64. Multiplying powers of the same base adds the exponents, so (1/128)^100 = (2^-7)^100 = 2^-700 and (1/64)^100 = (2^-6)^100 = 2^-600.\n\nIn the kitchen a power of 2 with a minus sign is a count of bays: 2^-7 is the left edge of the seventh bay below the mark 1. For a positive base a, the power a^x is defined for every real x, not only for whole numbers, and equals e^(x ln a). That is what lets a walk be measured as about 2.107 decimal places or about 4.8520 natural units.",
           "facts": [
             "powers",
             "whole-halvings",
@@ -436,21 +436,21 @@
           ]
         },
         {
-          "text": "Chances multiply. When events are mutually independent, each unaffected by any mix of the others, the chance that all of them happen is the product of their separate chances. A hundred independent chances of 1/128 each give (1/128)^100 = 2^-700 for all of them together. A real speech recogniser does not treat the words as independent: the chance it gives a whole reading of a call is the product of its chances for each word, each given the words before it. Episode 5 takes that up. In the kitchen a ticket's score is page one of the order book, and multiplying by a word's chance is one stride of the needle down the pass.",
+          "text": "**Chances multiply**. When events are mutually independent, each unaffected by any mix of the others, the chance that all of them happen is the product of their separate chances. A hundred independent chances of 1/128 each give (1/128)^100 = 2^-700 for all of them together.\n\nA real speech recogniser does not treat the words as independent: the chance it gives a whole reading of a call is the product of its chances for each word, each given the words before it. Episode 5 takes that up.\n\nIn the kitchen a ticket's score is page one of the order book, and multiplying by a word's chance is one stride of the needle down the pass.",
           "facts": [
             "independent-chances-multiply",
             "two-readings-of-a-call"
           ]
         },
         {
-          "text": "Whole halvings. 1/64 = 2^-6 and 1/128 = 2^-7: a chance of 1/64 is 1 halved 6 times, and 1/128 is 1 halved 7 times, which is 1/64 halved once more. Both are powers of two, so fp32 and Python's 64 bit floats store them exactly, unlike 0.01, and every product of them is exact until the pass runs out. In the kitchen halving is one bay to the left, so a pepperoni word is a stride of 6 bays and a rings word a stride of 7.",
+          "text": "**Whole halvings**. 1/64 = 2^-6 and 1/128 = 2^-7: a chance of 1/64 is 1 halved 6 times, and 1/128 is 1 halved 7 times, which is 1/64 halved once more. Both are powers of two, so fp32 and Python's 64 bit floats store them exactly, unlike 0.01, and every product of them is exact until the pass runs out.\n\nIn the kitchen halving is one bay to the left, so a pepperoni word is a stride of 6 bays and a rings word a stride of 7.",
           "facts": [
             "whole-halvings",
             "fp32-running-product-hits-zero"
           ]
         },
         {
-          "text": "The logarithm, counted in bays. The log in base 2 of a positive number y, written log2(y), is the power x with 2^x = y. So log2(1/128) = -7 and log2(1/64) = -6, exactly, and log2(1) = 0: at the mark 1 the needle has not moved. In the kitchen the log of a score is where the needle would land, counted in bays from the mark 1, with a minus sign because it lands below 1. One bay, one halving, is called a bit.",
+          "text": "**The logarithm, counted in bays**. The log in base 2 of a positive number y, written log2(y), is the power x with 2^x = y. So log2(1/128) = -7 and log2(1/64) = -6, exactly, and log2(1) = 0: at the mark 1 the needle has not moved.\n\nIn the kitchen the log of a score is where the needle would land, counted in bays from the mark 1, with a minus sign because it lands below 1. One bay, one halving, is called a ==term:bit==.",
           "facts": [
             "log-base-change",
             "whole-halvings",
@@ -458,7 +458,7 @@
           ]
         },
         {
-          "text": "The number e and the natural log. The number e is about 2.718282. The exponential function e^x turns adding into multiplying: e^(a + b) = e^a x e^b. Its outputs are always positive. Python writes it math.exp. The natural logarithm, written ln, is the log in base e, and it undoes the exponential: for a positive y, ln(y) is the power x with e^x = y. So ln(e^x) = x, e^(ln y) = y, and ln(1) = 0. In the book Deep Learning, and in Python's math.log with one argument, a log with no base written is this natural log. In the kitchen it is the Head Chef's tape at the back edge of the pass. On it one bay is ln 2, about 0.6931; a rings word is about 4.852 and a pepperoni word about 4.159.",
+          "text": "**The number e and the natural log**. The number e is about 2.718282. The ==term:exponential function== e^x turns adding into multiplying: e^(a + b) = e^a x e^b. Its outputs are always positive. Python writes it `math.exp`.\n\nThe ==term:natural logarithm==, written ln, is the log in base e, and it undoes the exponential: for a positive y, ln(y) is the power x with e^x = y. So ln(e^x) = x, e^(ln y) = y, and ln(1) = 0. In the book Deep Learning, and in Python's `math.log` with one argument, a log with no base written is this natural log. In the kitchen it is the Head Chef's tape at the back edge of the pass. On it one bay is ln 2, about 0.6931; a rings word is about 4.852 and a pepperoni word about 4.159.",
           "facts": [
             "exponential-function",
             "logarithm",
@@ -467,33 +467,33 @@
           ]
         },
         {
-          "text": "Positive inputs only. A log is defined only for positive inputs: the log in base b has the domain (0, infinity). No walk, however long, ends at zero: halve as often as you like and something is left. So zero has no log. Deep Learning notes that software usually treats the log of zero as minus infinity; CPython, the standard Python, raises a ValueError for math.log(0.0) instead.",
+          "text": "**Positive inputs only**. A log is defined only for positive inputs: the log in base b has the domain (0, infinity). No walk, however long, ends at zero: halve as often as you like and something is left. So zero has no log.\n\nDeep Learning notes that software usually treats the log of zero as minus infinity; CPython, the standard Python, raises a `ValueError` for `math.log(0.0)` instead.",
           "facts": [
             "log-needs-positive-input"
           ]
         },
         {
-          "text": "The log of a product is the sum of the logs. For positive a and c, in any base b: log_b(a x c) = log_b(a) + log_b(c). Two strides made one after the other are counted by adding their bays: 1/128 x 1/128 is 1 halved 14 times, and -7 + -7 = -14. So the log of a long product is the sum of the logs of its factors, and a product of a hundred chances becomes a sum of a hundred logs.",
+          "text": "**The log of a product is the sum of the logs**. ==takeaway:For positive a and c, in any base b: log_b(a x c) = log_b(a) + log_b(c).==\n\nTwo strides made one after the other are counted by adding their bays: 1/128 x 1/128 is 1 halved 14 times, and -7 + -7 = -14. So the log of a long product is the sum of the logs of its factors, and a product of a hundred chances becomes a sum of a hundred logs.",
           "facts": [
             "log-of-product",
             "whole-halvings"
           ]
         },
         {
-          "text": "The log of a power. The log of a power brings the power down in front: log_b(a^r) = r x log_b(a). The same stride made r times is r times its bays. So 100 copies of log2(1/128) = -7 add up to log2((1/128)^100) = 100 x log2(1/128) = -700, and in natural logs 100 copies of ln(1/128) add up to 100 x ln(1/128) = -700 x ln 2, about -485.203.",
+          "text": "**The log of a power**. The log of a power brings the power down in front: log_b(a^r) = r x log_b(a). The same stride made r times is r times its bays.\n\nSo 100 copies of log2(1/128) = -7 add up to log2((1/128)^100) = 100 x log2(1/128) = -700, and in natural logs 100 copies of ln(1/128) add up to 100 x ln(1/128) = -700 x ln 2, about -485.203.",
           "facts": [
             "log-of-power",
             "log-sum-is-minus-700-bits"
           ]
         },
         {
-          "text": "Bases: the tape along the pass. The base of a log is its unit, and in the kitchen it is the ruler laid along the pass. Base 2 is the bays themselves and counts halvings, in bits. Base 10 is the Shift Manager's paper tape and counts decimal places: log10(0.01) = -2, and log10(1/128) is about -2.107. Base e is the Head Chef's tape and gives natural units. Logs in different bases differ only by one fixed factor: log_a(x) = ln(x) / ln(a) for every positive x, and Python's math.log(x, base) is calculated exactly that way. One bay is ln 2, about 0.6931, in natural units and log10 2, about 0.3010, in base 10; the other way, 1 / ln 2, about 1.4427, turns natural units into bits, and 1 / ln 10, about 0.4343, turns them into base 10. Laying a tape moves nothing on the pass, so changing base never changes which of two totals is bigger.",
+          "text": "**Bases: the tape along the pass**. The base of a log is its unit, and in the kitchen it is the ==kitchen:ruler== laid along the pass.\n\n- Base 2 is the bays themselves and counts halvings, in bits.\n- Base 10 is the Shift Manager's paper tape and counts decimal places: log10(0.01) = -2, and log10(1/128) is about -2.107.\n- Base e is the Head Chef's tape and gives natural units.\n\nLogs in different bases differ only by one fixed factor: log_a(x) = ln(x) / ln(a) for every positive x, and Python's `math.log(x, base)` is calculated exactly that way. One bay is ln 2, about 0.6931, in natural units and log10 2, about 0.3010, in base 10; the other way, 1 / ln 2, about 1.4427, turns natural units into bits, and 1 / ln 10, about 0.4343, turns them into base 10.\n\nLaying a tape moves nothing on the pass, so changing base never changes which of two totals is bigger.",
           "facts": [
             "log-base-change"
           ]
         },
         {
-          "text": "The log keeps order, and the loss turns it round. Of two positive numbers, the bigger one has the bigger log, because the exponential it undoes is strictly increasing and one to one, so each positive number has exactly one log. Since the log of 1 is 0, any chance between 0 and 1 has a negative log, and a smaller chance has a log further below zero. Of two log totals, the one closer to zero is the likelier: -600 beats -700. The length of the walk is the same number with no sign. It is positive, and the shorter walk is the likelier reading. So the greater log and the shorter walk are the same choice.",
+          "text": "**The log keeps order, and the loss turns it round**. Of two positive numbers, the bigger one has the bigger log, because the exponential it undoes is strictly increasing and one to one, so each positive number has exactly one log. Since the log of 1 is 0, any chance between 0 and 1 has a negative log, and a smaller chance has a log further below zero.\n\nOf two log totals, the one closer to zero is the likelier: -600 beats -700. The length of the walk is the same number with no sign. It is positive, and the shorter walk is the likelier reading. So the greater log and the shorter walk are the same choice.",
           "facts": [
             "log-keeps-order",
             "log-of-chance-is-negative",
@@ -501,7 +501,7 @@
           ]
         },
         {
-          "text": "Underflow, and the bottom of the fine scale. Underflow is the rounding error in which a number very close to zero is rounded to exactly zero, and a long product of probabilities is prone to it. In fp32 the smallest normal value is 2^-126, about 1.1755 x 10^-38. From 1 down to it is 126 halvings: the 126 bays. Below it come the subnormal values, whole multiples of the step 2^-149, about 1.4013 x 10^-45, which is the smallest positive value. 2^-126 is exactly 2^23 = 8,388,608 such steps above 0, so there are 8,388,607 positive subnormal values, spread evenly. In the kitchen they are the scratches of the crumb tray. A result below one step is rounded to the nearer of 0 and 2^-149, and exactly half a step is a tie that goes to the even neighbour, 0. Without subnormal values, a rule called flushing to zero, the two scores would be 0 already at words 19 and 22, not at words 22 and 25: the tray buys three words.",
+          "text": "**Underflow, and the bottom of the fine scale**. ==term:Underflow== is the rounding error in which a number very close to zero is rounded to exactly zero, and a long product of probabilities is prone to it.\n\nIn fp32 the smallest normal value is 2^-126, about 1.1755 x 10^-38. From 1 down to it is 126 halvings: the 126 bays. Below it come the ==term:subnormal values==, whole multiples of the step 2^-149, about 1.4013 x 10^-45, which is the smallest positive value. 2^-126 is exactly 2^23 = 8,388,608 such steps above 0, so there are 8,388,607 positive subnormal values, spread evenly. In the kitchen they are the scratches of the crumb tray.\n\nA result below one step is rounded to the nearer of 0 and 2^-149, and exactly half a step is a tie that goes to the even neighbour, 0. Without subnormal values, a rule called ==term:flushing to zero==, the two scores would be 0 already at words 19 and 22, not at words 22 and 25: the tray buys three words.",
           "facts": [
             "underflow",
             "fp32-limits",
@@ -510,14 +510,14 @@
           ]
         },
         {
-          "text": "Going back. Raising the base to a log turns it back into a plain chance, where the format can hold the result. One word goes back: 2^-7 = 1/128 exactly. The whole total does not. e^-485.203, which is 2^-700, gives about 1.9011 x 10^-211 in 64 bit and 0 again in fp32: there e^x underflows to 0 for x below about -103.97 and overflows above about 88.72. So 32 bit work stays in logs. An average does go back: -700 bits / 100 = -7, and 2^-7 = 1/128. So does a difference, as a ratio: a difference of two log totals is the log of the ratio of the two chances.",
+          "text": "**Going back**. Raising the base to a log turns it back into a plain chance, where the format can hold the result.\n\nOne word goes back: 2^-7 = 1/128 exactly. The whole total does not. e^-485.203, which is 2^-700, gives about 1.9011 x 10^-211 in 64 bit and 0 again in fp32: there e^x underflows to 0 for x below about -103.97 and overflows above about 88.72. So 32 bit work stays in logs.\n\nAn average does go back: -700 bits / 100 = -7, and 2^-7 = 1/128. So does a difference, as a ratio: a difference of two log totals is the log of the ratio of the two chances.",
           "facts": [
             "exp-back",
             "log-differences-convert-back"
           ]
         },
         {
-          "text": "A chance that is not a whole halving. Real chances are not whole numbers of halvings. One chance in a hundred is exactly 2 decimal places, log10(0.01) = -2, and no whole number of bays. fp32 cannot store 0.01 itself: it keeps the nearest value it has, which Python prints as 0.009999999776482582, just below 0.01, and a running product of such values reaches exactly 0 at factor 23. The trick does not change: ln(0.01) is about -4.605170, and a hundred of them add up to about -460.517, an ordinary number.",
+          "text": "**A chance that is not a whole halving**. Real chances are not whole numbers of halvings. One chance in a hundred is exactly 2 decimal places, log10(0.01) = -2, and no whole number of bays.\n\nfp32 cannot store 0.01 itself: it keeps the nearest value it has, which Python prints as 0.009999999776482582, just below 0.01, and a running product of such values reaches exactly 0 at factor 23.\n\nThe trick does not change: ln(0.01) is about -4.605170, and a hundred of them add up to about -460.517, an ordinary number.",
           "facts": [
             "fp32-point-zero-one",
             "fp32-running-product-hits-zero",
@@ -526,7 +526,7 @@
           ]
         },
         {
-          "text": "Why AI cares. The chance of many things together is a product of many chances. Deep Learning warns that such a product is prone to numerical underflow, and that taking its log turns the product into a sum without changing which choice makes it largest. Speech recognisers work this way. Speech and Language Processing says language model probabilities are always stored and computed as log probabilities, because multiplying enough of them would underflow. A recogniser ranks its candidate transcripts by a score made of log probabilities, and the highest score wins. Large pizza chains have put voice AI on their phone orders, so the Order Taker's job is a real one. Language models do the same with their replies: OpenAI's chat completions API, asked for logprobs, returns a log probability for each output token, and with top_logprobs up to 20 likely tokens at each position, each with its log probability. In the kitchen both sides of the pass add page two: the Order Taker for a call, the Head Chef for a reply.",
+          "text": "**Why AI cares**. The chance of many things together is a product of many chances. Deep Learning warns that such a product is prone to numerical underflow, and that taking its log turns the product into a sum without changing which choice makes it largest. Speech recognisers work this way.\n\nSpeech and Language Processing says language model probabilities are always stored and computed as log probabilities, because multiplying enough of them would underflow. A recogniser ranks its candidate transcripts by a score made of log probabilities, and the highest score wins. Large pizza chains have put voice AI on their phone orders, so the Order Taker's job is a real one. Language models do the same with their replies: OpenAI's chat completions API, asked for `logprobs`, returns a log probability for each output token, and with `top_logprobs` up to 20 likely tokens at each position, each with its log probability.\n\nIn the kitchen both sides of the pass add page two: the Order Taker for a call, the Head Chef for a reply.",
           "facts": [
             "models-report-log-probabilities",
             "speech-recognisers-add-log-scores",
@@ -536,13 +536,13 @@
           ]
         },
         {
-          "text": "The loss is the length of the walk. Most modern neural networks are trained by maximum likelihood, so the cost they minimize, the loss, is the negative log likelihood, also called the cross entropy between the training data and the model. For a hundred chances of 1/128 it is 700 bits, 7 bits per word, which is about 485.203 in natural units, 4.852 per word. For a hundred chances of 1/64 it is 600 bits, 6 per word. A shorter walk means the model gave what was really said a bigger chance. Episode 7 returns to cross entropy.",
+          "text": "**The loss is the length of the walk**. Most modern neural networks are trained by maximum likelihood, so the cost they minimize, the loss, is the ==term:negative log likelihood==, also called the ==term:cross entropy== between the training data and the model. For a hundred chances of 1/128 it is 700 bits, 7 bits per word, which is about 485.203 in natural units, 4.852 per word. For a hundred chances of 1/64 it is 600 bits, 6 per word.\n\nA shorter walk means the model gave what was really said a bigger chance. Episode 7 returns to cross entropy.",
           "facts": [
             "negative-log-likelihood-is-the-loss"
           ]
         },
         {
-          "text": "For programmers. A plain Python float is 64 bit, IEEE binary64, on almost all platforms: 53 significant bits and a smallest normal value of 2^-1022, about 2.2251 x 10^-308. The same running products of 100 words in plain Python give exactly 2^-700, about 1.9011 x 10^-211, and exactly 2^-600, about 2.4099 x 10^-181: both normal numbers. So code must force 32 bit to show the failure. The struct module's format `'<f'` packs a number into IEEE binary32 whatever the platform's own format, and unpacking gives back the number fp32 stores, so rounding the product through it after every multiplication copies what a 32 bit multiplication does. 64 bit fails too, only later: its running product first becomes 0 at word 154 at 1/128 a word and at word 180 at 1/64. It holds no positive number below 2^-1074, about 4.94 x 10^-324. And math.log(0.0) raises ValueError, so a product that has already underflowed cannot be rescued by taking its log afterwards: take the log of each word first, then add.",
+          "text": "**For programmers**. A plain Python float is 64 bit, IEEE binary64, on almost all platforms: 53 significant bits and a smallest normal value of 2^-1022, about 2.2251 x 10^-308. The same running products of 100 words in plain Python give exactly 2^-700, about 1.9011 x 10^-211, and exactly 2^-600, about 2.4099 x 10^-181: both normal numbers. So code must force 32 bit to show the failure.\n\nThe `struct` module's format `'<f'` packs a number into IEEE binary32 whatever the platform's own format, and unpacking gives back the number fp32 stores, so rounding the product through it after every multiplication copies what a 32 bit multiplication does.\n\n64 bit fails too, only later: its running product first becomes 0 at word 154 at 1/128 a word and at word 180 at 1/64. It holds no positive number below 2^-1074, about 4.94 x 10^-324.\n\nAnd `math.log(0.0)` raises `ValueError`, so a product that has already underflowed cannot be rescued by taking its log afterwards: take the log of each word first, then add.",
           "facts": [
             "fp64-running-product",
             "float64-smallest-positive",
@@ -551,7 +551,7 @@
           ]
         },
         {
-          "text": "In plain maths: for positive numbers p_1, ..., p_n, the log of their product is the sum of their logs, in any base, and logs in two bases differ by one fixed factor. The natural log is the inverse of e^x, so e to the power of the sum is the product again. The log is strictly increasing, so comparing two sums of logs gives the same answer as comparing the two products, and the sums stay within the range of a float where the products do not.",
+          "text": "**In plain maths**: for positive numbers p_1, ..., p_n, the log of their product is the sum of their logs, in any base, and logs in two bases differ by one fixed factor. The natural log is the inverse of e^x, so e to the power of the sum is the product again. The log is strictly increasing, so comparing two sums of logs gives the same answer as comparing the two products, and the sums stay within the range of a float where the products do not.",
           "facts": [
             "log-of-product",
             "log-base-change",
@@ -562,10 +562,10 @@
         }
       ],
       "workedExample": {
-        "problem": "Score both drafts of the call, 100 words each, at 1/128 a word on the rings ticket and 1/64 a word on the pepperoni ticket. First multiply on the fine scale, fp32, rounding after every word: where does each score go, and what are the true scores? Then add on page two: what are the two log totals in bits, in decimal places and in natural units, how far apart are they, and can a total be turned back into a chance?",
+        "problem": "Score both drafts of the call, 100 words each, at 1/128 a word on the rings ticket and 1/64 a word on the pepperoni ticket.\n\n1. First multiply on the fine scale, fp32, rounding after every word: where does each score go, and what are the true scores?\n2. Then add on page two: what are the two log totals in bits, in decimal places and in natural units, how far apart are they, and can a total be turned back into a chance?",
         "steps": [
           {
-            "text": "The rings score. Each word is a stride of 7 bays. Word 18 gives exactly 2^-126, the edge of the last bay, since 18 x 7 = 126. Word 19 is on the crumb tray, 65,536 steps from 0. Word 20 is 512 steps and word 21 is 4. Word 22 would be 1/32 of a step, which is under half, so it is rounded to exactly 0, where it stays. The true score, 2^-700, is far below the smallest step.",
+            "text": "**The rings score**. Each word is a stride of 7 bays.\n\n- Word 18 gives exactly 2^-126, the edge of the last bay, since 18 x 7 = 126.\n- Word 19 is on the crumb tray, 65,536 steps from 0.\n- Word 20 is 512 steps and word 21 is 4.\n- Word 22 would be 1/32 of a step, which is under half, so it is rounded to exactly 0, where it stays.\n\nThe true score, 2^-700, is far below the smallest step.",
             "facts": [
               "fp32-running-product-hits-zero",
               "underflow",
@@ -573,7 +573,7 @@
             ]
           },
           {
-            "text": "The pepperoni score. Word 21 gives exactly 2^-126, since 21 x 6 = 126. Word 22 is 131,072 steps from 0, word 23 is 2,048 and word 24 is 32. Word 25 would be exactly half a step, a tie, and the tie goes to the even neighbour, 0. The true score is 2^-600.",
+            "text": "**The pepperoni score**.\n\n- Word 21 gives exactly 2^-126, since 21 x 6 = 126.\n- Word 22 is 131,072 steps from 0, word 23 is 2,048 and word 24 is 32.\n- Word 25 would be exactly half a step, a tie, and the tie goes to the even neighbour, 0.\n\nThe true score is 2^-600.",
             "facts": [
               "fp32-running-product-hits-zero",
               "fp32-limits",
@@ -581,7 +581,7 @@
             ]
           },
           {
-            "text": "Count the bays instead. The walks are 700 and 600 bays long: the losses. The logs are minus those counts: log2(1/128) = -7 and log2(1/64) = -6, so the hundred logs add to -700 and -600 bits, exactly, even when kept in fp32.",
+            "text": "**Count the bays instead**. The walks are 700 and 600 bays long: the losses. The logs are minus those counts: log2(1/128) = -7 and log2(1/64) = -6, so the hundred logs add to -700 and -600 bits, exactly, even when kept in fp32.",
             "facts": [
               "log-sum-is-minus-700-bits",
               "log-of-power",
@@ -589,7 +589,7 @@
             ]
           },
           {
-            "text": "Other tapes. The same totals are about -210.72 and -180.62 in base 10, and about -485.20 and -415.89 in natural units. Pepperoni is closer to zero on every tape.",
+            "text": "**Other tapes**. The same totals are about -210.72 and -180.62 in base 10, and about -485.20 and -415.89 in natural units. Pepperoni is closer to zero on every tape.",
             "facts": [
               "log-base-change",
               "log-of-chance-is-negative",
@@ -597,20 +597,20 @@
             ]
           },
           {
-            "text": "The gap. The totals differ by 100 bits, which is about 30.10 in base 10 and about 69.31 in natural units. A difference of logs is the log of a ratio, so pepperoni is 2^100, about 1.268 x 10^30, times as likely.",
+            "text": "**The gap**. The totals differ by 100 bits, which is about 30.10 in base 10 and about 69.31 in natural units. A difference of logs is the log of a ratio, so pepperoni is 2^100, about 1.268 x 10^30, times as likely.",
             "facts": [
               "log-differences-convert-back"
             ]
           },
           {
-            "text": "Going back. e^-485.203 is about 1.9011 x 10^-211 in 64 bit but 0 in fp32, which underflows below about -103.97, so the work stays in logs. The average does go back: -700 / 100 = -7, and 2^-7 = 1/128.",
+            "text": "**Going back**. e^-485.203 is about 1.9011 x 10^-211 in 64 bit but 0 in fp32, which underflows below about -103.97, so the work stays in logs. The average does go back: -700 / 100 = -7, and 2^-7 = 1/128.",
             "facts": [
               "exp-back",
               "log-differences-convert-back"
             ]
           }
         ],
-        "answer": "In fp32 the rings score is exactly 0 from word 22 on and the pepperoni score from word 25 on, though the true scores are 2^-700 and 2^-600. The log totals are -700 and -600 bits, about -210.72 and -180.62 in base 10, and about -485.20 and -415.89 in natural units. They are 100 bits apart, so pepperoni is 2^100, about 1.268 x 10^30, times as likely. e to the rings total is 0 again in fp32, so the totals are kept as logs; the average log, -7 bits, gives back 1/128."
+        "answer": "- In fp32 the rings score is exactly 0 from word 22 on and the pepperoni score from word 25 on, though the true scores are 2^-700 and 2^-600.\n- The log totals are -700 and -600 bits, about -210.72 and -180.62 in base 10, and about -485.20 and -415.89 in natural units. They are 100 bits apart, so pepperoni is 2^100, about 1.268 x 10^30, times as likely.\n- e to the rings total is 0 again in fp32, so the totals are kept as logs; the average log, -7 bits, gives back 1/128."
       }
     },
     "formulaBesideCode": {
@@ -633,7 +633,7 @@
       ]
     },
     "theCatch": {
-      "text": "Out of the kitchen: on the pass the needle rests only on cut lines and scratches, and the pass ends. A log is a plain number: every chance above zero has exactly one log, and the smaller the chance, the further below zero it lies. A log need not be whole either. The bays and the tapes are the picture; the log is one number for each positive number, once its base is named. The base must be named. In the story the Head Chef calls minus 485.20 through the pass and the Shift Manager writes it down as bays. It was natural units, and in bays the total is minus 700: read a natural log as bits and you are wrong by about 1.4427. A log needs a positive input. Zero has no log, and math.log(0.0) raises a ValueError, so a score that has already underflowed to 0 cannot be rescued by taking its log afterwards. The logs of the words must be taken first and added. Going back is limited by the format. e to the whole rings total is 0 again in fp32, so the totals stay as logs. A bigger scale only moves the crumb tray: 64 bit holds this call's scores, but keep the caller talking and they reach 0 as well. And the scoring here is simplified twice. No real ordering AI gives every word the same chance, and chances multiply like this only when the events are independent. A real recogniser scores each word given the words before it, which is episode 5.",
+      "text": "Out of the kitchen: on the pass the needle rests only on cut lines and scratches, and the pass ends. A log is a plain number: every chance above zero has exactly one log, and the smaller the chance, the further below zero it lies. A log need not be whole either. The bays and the tapes are the picture; the log is one number for each positive number, once its base is named.\n\n**The base must be named**. In the story the Head Chef calls minus 485.20 through the pass and the Shift Manager writes it down as bays. It was natural units, and in bays the total is minus 700: ==careful:read a natural log as bits and you are wrong by about 1.4427.==\n\n**A log needs a positive input**. Zero has no log, and `math.log(0.0)` raises a `ValueError`, so a score that has already underflowed to 0 cannot be rescued by taking its log afterwards. ==takeaway:The logs of the words must be taken first and added.==\n\n**Going back is limited by the format**. e to the whole rings total is 0 again in fp32, so the totals stay as logs. A bigger scale only moves the crumb tray: 64 bit holds this call's scores, but keep the caller talking and they reach 0 as well.\n\nAnd the scoring here is simplified twice. No real ordering AI gives every word the same chance, and chances multiply like this only when the events are independent. A real recogniser scores each word given the words before it, which is episode 5.",
       "facts": [
         "logarithm",
         "log-keeps-order",
@@ -647,7 +647,7 @@
       ]
     },
     "next": {
-      "text": "Next: episode 5, The chance of a sequence, where the chance of a whole ticket is the chance of its first word, times the chance of the next word given the first, and so on down the ticket. The course that goes deeper into this episode is MATH 205."
+      "text": "Next: episode 5, **The chance of a sequence**, where the chance of a whole ticket is the chance of its first word, times the chance of the next word given the first, and so on down the ticket. The course that goes deeper into this episode is MATH 205."
     }
   },
   "needs": [
