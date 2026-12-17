@@ -1,7 +1,12 @@
-// The cues of a WebVTT captions file, as the app's transcript reads them
-// (apps/web/src/episode/vtt.ts, parseVtt), so that the validator checks the
-// text a learner is shown, no more and no less. test/notes.test.ts runs both
+// The cues of a WebVTT captions file, read the way the app's reader does
+// (apps/web/src/episode/vtt.ts, parseVtt). test/notes.test.ts runs both
 // readers over the same files and fails when they part.
+//
+// Both are a part of the WebVTT parser a browser runs for the player, not
+// the whole of it: six character references are read (amp, lt, gt, nbsp,
+// lrm, rlm), where the player reads every HTML one. So the validator checks
+// a cue as these readers read it; a sign spelled as any other reference,
+// such as &#42; for an asterisk, is not seen.
 //
 // Blocks are told apart by empty lines alone, and the header block is no
 // cue. A block is a cue when its first line to hold an arrow is its first or

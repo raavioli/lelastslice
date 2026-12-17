@@ -51,7 +51,7 @@
 .needs h2 { font-size: 1.3rem; margin-bottom: var(--space-1); }
 .needs ul { margin: 0; padding-left: 1.2em; }
 
-/* The video first lecture: the browser's own player in an inked frame, then the captions written out */
+/* The video first lecture: the browser's own player in an inked frame, with its length under it */
 .episode-video { max-width: 54rem; margin-bottom: var(--space-4); }
 .video-frame { margin: 0 0 var(--space-3); }
 .video-frame video {
@@ -70,23 +70,6 @@
 .video-frame figcaption { margin-top: var(--space-2); font-size: 1rem; color: var(--ink-soft); }
 .episode-page .video-frame [role='status'] { margin: 0; }
 .episode-page .video-frame .video-failed { padding: var(--space-3) var(--space-4); background: var(--tomato-tint); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }
-.transcript h2 { font-size: 1.3rem; margin-bottom: var(--space-2); }
-.transcript-note { color: var(--ink-soft); }
-.transcript-cues {
-  max-height: 15rem;
-  overflow-y: auto;
-  padding: var(--space-2) var(--space-3);
-  background: var(--paper-light);
-  border: var(--stroke) dashed var(--ink);
-  border-radius: var(--radius-md);
-}
-.transcript-cues:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-/* One time column for the whole list, as wide as its longest time. */
-.transcript-cues ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-3); }
-.transcript-cues li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; padding: 1px var(--space-2); border-radius: var(--radius-sm); }
-.transcript-cues time { font-family: var(--font-mono); font-size: 0.8rem; line-height: 2.2; color: var(--ink-soft); text-align: right; }
-.transcript-cues li[aria-current='true'] { background: var(--cheese); }
-.transcript-cues li[aria-current='true'] time { color: var(--ink); }
 
 /* The story's figures, kept under a beat's notes when the video tells the story */
 .story-figures { margin-top: var(--space-3); }
@@ -354,7 +337,4 @@
   .figure figcaption { margin-top: 2pt; font-size: 9pt; }
   .plot-readouts { font-size: 9pt; gap: 0 8pt; grid-template-columns: repeat(2, max-content); }
   .plot-focus { display: none !important; }
-  /* On paper the transcript is written out whole. */
-  .transcript-cues { max-height: none; overflow: visible; padding: 0; border: none; background: none; }
-  .transcript-cues li[aria-current='true'] { background: none; }
 }

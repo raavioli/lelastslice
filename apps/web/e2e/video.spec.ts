@@ -20,9 +20,15 @@ const SIZES = [
 
 const lecture = (page: Page) => win(page, `Lecture: ${VIDEO_EPISODE.title}`)
 const video = (page: Page) => lecture(page).locator('video')
-const transcript = (page: Page) => lecture(page).getByRole('region', { name: 'Transcript' })
-/** The transcript line marked as the one being spoken. */
-const spoken = (page: Page) => transcript(page).locator('li[aria-current="true"]')
+/** What to read first, the section straight under the video. */
+const needs = (page: Page) => lecture(page).getByRole('region', { name: 'Before this one' })
+/** No transcript: no region or heading of that name, and no caption written out on the page. */
+async function noTranscript(page: Page) {
+  await expect(lecture(page).getByRole('region', { name: 'Transcript' })).toHaveCount(0)
+  await expect(lecture(page).getByRole('heading', { name: /transcript/i })).toHaveCount(0)
+  await expect(lecture(page).getByText(/transcript/i)).toHaveCount(0)
+  for (const cue of CUES) await expect(lecture(page).getByText(cue)).toHaveCount(0)
+}
 
 /** What the player is doing: its time, whether it plays, and the caption on screen. */
 const playing = (page: Page) =>
@@ -43,7 +49,6 @@ async function ready(page: Page) {
   expect(await video(page).evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="av01.0.00M.08"')), 'the browser plays AV1 in MP4').not.toBe('')
   await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => (v.seekable.length ? v.seekable.end(0) : 0))).toBe(VIDEO_EPISODE.seconds)
   await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => v.textTracks[0]?.cues?.length ?? 0)).toBe(CUES.length)
-  await expect(transcript(page).getByRole('listitem')).toHaveCount(CUES.length)
 }
 
 /** Neither the page nor the window's body scrolls sideways. */
@@ -70,27 +75,37 @@ test.describe('with its video', () => {
     expect(await playing(page)).toMatchObject({ time: 0, paused: true })
     // The browser's own picture in picture stays on offer.
     expect(await video(page).evaluate((v: HTMLVideoElement) => document.pictureInPictureEnabled && !v.disablePictureInPicture)).toBe(true)
-    // The video comes before the transcript, which comes before what to read first and the notes.
-    const tops = await Promise.all([video(page), transcript(page), lecture(page).getByRole('region', { name: 'Before this one' }), lecture(page).getByRole('region', { name: 'Cold open' })].map(async (l) => (await l.boundingBox())!.y))
+    // The video comes before what to read first, which comes before the notes, with no transcript between them.
+    const tops = await Promise.all([video(page), needs(page), lecture(page).getByRole('region', { name: 'Cold open' })].map(async (l) => (await l.boundingBox())!.y))
     expect(tops).toEqual([...tops].sort((a, b) => a - b))
+    await noTranscript(page)
+    // What to read first sits straight under the video's length: no box between them, and no overlap.
+    const length = (await lecture(page).getByRole('figure', { name: 'Video, 3 s' }).boundingBox())!
+    const gap = tops[1]! - (length.y + length.height)
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThan(48)
     await expect(lecture(page).getByRole('group', { name: 'Read' })).toHaveCount(0)
     await expect(lecture(page).locator('.track-story')).toHaveCount(0)
   })
 
-  test('shows the captions by default, and the transcript follows the cue being spoken', async ({ page, errors }) => {
+  test('shows the captions by default, on the video and nowhere else', async ({ page, errors }) => {
     void errors
     await open(page)
     await ready(page)
     expect((await playing(page)).captions).toBe('showing')
-    await expect(transcript(page).getByRole('listitem')).toHaveText(['0:00The oven is warming up.', '0:01One slice is cut,', '0:02and the last slice is yours.'])
+    const track = video(page).locator('track')
+    await expect(track).toHaveCount(1)
+    await expect(track).toHaveAttribute('kind', 'captions')
+    await expect(track).toHaveAttribute('default', '')
+    expect(await video(page).evaluate((v: HTMLVideoElement) => [...(v.textTracks[0]?.cues ?? [])].map((c) => (c as VTTCue).text))).toEqual(CUES)
     await video(page).evaluate((v: HTMLVideoElement) => {
       v.currentTime = 1.5
     })
     await expect.poll(async () => (await playing(page)).caption).toEqual([CUES[1]])
-    await expect(spoken(page)).toHaveText(`0:01${CUES[1]}`)
+    await noTranscript(page)
   })
 
-  test('the keyboard reaches the video, plays, pauses and seeks it, then reaches the transcript', async ({ page, errors }) => {
+  test('the keyboard reaches the video, plays, pauses and seeks it, then reaches the link under it', async ({ page, errors }) => {
     void errors
     await open(page)
     await ready(page)
@@ -102,7 +117,6 @@ test.describe('with its video', () => {
     await expect.poll(async () => (await playing(page)).paused).toBe(false)
     await expect.poll(async () => (await playing(page)).time).toBeGreaterThan(0)
     expect((await playing(page)).caption).toHaveLength(1)
-    await expect(spoken(page)).toHaveCount(1)
     await page.keyboard.press('Space')
     await expect.poll(async () => (await playing(page)).paused).toBe(true)
     // End seeks to the end and Home back to the start.
@@ -110,11 +124,14 @@ test.describe('with its video', () => {
     await expect.poll(async () => (await playing(page)).time).toBe(VIDEO_EPISODE.seconds)
     await page.keyboard.press('Home')
     await expect.poll(async () => (await playing(page)).time).toBe(0)
-    await expect(spoken(page)).toHaveText(`0:00${CUES[0]}`)
-    // Past the player's own controls, Tab comes to the transcript, which scrolls from the keyboard.
-    const box = transcript(page).getByRole('group', { name: 'Transcript text' })
-    for (let i = 0; i < 12 && !(await box.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab')
-    await expect(box).toBeFocused()
+    // Past the player's own controls, the first Tab to leave the video comes to the link of Before this one: nothing
+    // stands between them.
+    const link = needs(page).getByRole('link', { name: 'Episode 1' })
+    const onVideo = () => video(page).evaluate((v) => v === document.activeElement)
+    let tabs = 0
+    do await page.keyboard.press('Tab')
+    while (++tabs < 12 && (await onVideo()))
+    await expect(link).toBeFocused()
     // Watching to the end marks nothing: the button is still there.
     await expect(lecture(page).getByRole('button', { name: 'Mark lecture finished' })).toBeVisible()
   })
@@ -132,17 +149,21 @@ test.describe('with its video', () => {
     await expect(win(page, `Flash cards: ${VIDEO_EPISODE.title}`).getByRole('group', { name: /^Card 1 of / })).toBeVisible()
   })
 
-  test('on paper the video is left out and the transcript is written out whole', async ({ page, errors }) => {
+  test('on paper the video is left out, with no transcript in its place, and the notes are printed', async ({ page, errors }) => {
     void errors
     await open(page)
     await ready(page)
-    const box = transcript(page).getByRole('group', { name: 'Transcript text' })
-    await expect(box).toHaveCSS('overflow-y', 'auto')
+    // The length is found by its text: a figure that is not drawn has left the accessibility tree, so no role finds it.
+    const length = lecture(page).getByText('Video, 3 s')
+    await expect(length).toBeVisible()
     await page.emulateMedia({ media: 'print' })
     await expect(video(page)).toBeHidden()
-    await expect(box).toHaveCSS('overflow-y', 'visible')
-    await expect(box).toHaveCSS('max-height', 'none')
-    await expect(transcript(page).getByRole('listitem')).toHaveCount(CUES.length)
+    await expect(length).toBeHidden()
+    // The whole player is left out, wrapper and all: no empty block keeps a margin above the notes.
+    await expect(lecture(page).locator('.episode-video')).toHaveCSS('display', 'none')
+    await noTranscript(page)
+    await expect(lecture(page).locator('.track-notes')).toHaveCount(6)
+    await expect(lecture(page).locator('.track-notes').first()).toBeVisible()
   })
 
   test('the story figure of a beat is drawn with its notes, on screen and on paper', async ({ page, errors }) => {
@@ -185,7 +206,7 @@ test.describe('with its video', () => {
     test.describe(`at ${size.name}`, () => {
       test.use({ viewport: { width: size.width, height: size.height } })
 
-      test('the video and the transcript fit the window, with nothing to scroll sideways, and axe finds nothing serious', async ({ page, errors }) => {
+      test('the video fits the window, with nothing to scroll sideways, and axe finds nothing serious', async ({ page, errors }) => {
         void errors
         await open(page)
         await ready(page)
@@ -194,8 +215,7 @@ test.describe('with its video', () => {
         expect(v.x).toBeGreaterThanOrEqual(body.x)
         expect(v.x + v.width).toBeLessThanOrEqual(body.x + body.width + 1)
         expect(v.width / v.height).toBeCloseTo(16 / 9, 1)
-        const t = (await transcript(page).boundingBox())!
-        expect(t.x + t.width).toBeLessThanOrEqual(body.x + body.width + 1)
+        await noTranscript(page)
         await noSidewaysScroll(page)
         await expectNoSeriousViolations(page, { label: `${ADDRESS} with its video, ${size.name}`, campus: 'live' })
         if (process.env.SHOTS_DIR) await lecture(page).screenshot({ path: `${process.env.SHOTS_DIR}/video-lecture-${size.name}.png` })
@@ -209,15 +229,15 @@ test.describe('without its MP4', () => {
     await serveVideoEpisode(page, { mp4: false })
   })
 
-  test('the lecture says the video cannot play, and keeps the transcript and the notes', async ({ page }) => {
+  test('the lecture says the video cannot play, and keeps the notes', async ({ page }) => {
     // The browser logs the 404 of the MP4 itself: that one message, about that one address, is expected, and nothing else.
     const seen: string[] = []
     const missing: string[] = []
     watchErrors(page, seen, { is: (text, url) => text.includes('status of 404') && new URL(url).pathname === VIDEO_API, seen: missing })
     await open(page)
-    await expect(lecture(page).getByRole('figure', { name: 'Video, 3 s' }).getByRole('status')).toHaveText('This video cannot play right now. The transcript and the notes are below.')
+    await expect(lecture(page).getByRole('figure', { name: 'Video, 3 s' }).getByRole('status')).toHaveText('This video cannot play right now. The notes are below.')
     await expect(page.locator('video')).toHaveCount(0)
-    await expect(transcript(page).getByRole('listitem')).toHaveCount(CUES.length)
+    await noTranscript(page)
     await expect(lecture(page).locator('.track-notes')).toHaveCount(6)
     await noSidewaysScroll(page)
     await expectNoSeriousViolations(page, { label: `${ADDRESS} without its MP4`, campus: 'live' })

@@ -820,8 +820,8 @@ describe('plain prose reaches the text beside the notes (plain-prose)', () => {
       ])
     })
 
-    // The validator reads cues as the app's transcript does (apps/web/src/episode/vtt.ts), so what it checks is what
-    // a learner is shown, no more and no less.
+    // The validator reads cues as the app's reader does (apps/web/src/episode/vtt.ts), so what it checks is what
+    // that reader gives, no more and no less.
     test('a timing line with no space beside its arrow makes a cue', () => {
       expect(validatePackage(withCaptions('WEBVTT\n\n00:01.000-->00:02.000\nA **bold** cue.\n'))).toEqual([
         { rule: 'plain-prose', file: LECTURE, pointer: '/video/captions', message: expect.stringMatching(/line 4 .*bold/) },
@@ -839,10 +839,10 @@ describe('plain prose reaches the text beside the notes (plain-prose)', () => {
     })
 
     test('the header block is never a cue, even with a timing line as its second line', () => {
-      expect(validatePackage(withCaptions('WEBVTT\n00:01.000 --> 00:02.000\nA **bold** line the transcript does not show.\n\n1\n00:03.000 --> 00:04.000\nPlain.\n'))).toEqual([])
+      expect(validatePackage(withCaptions('WEBVTT\n00:01.000 --> 00:02.000\nA **bold** line the reader does not give.\n\n1\n00:03.000 --> 00:04.000\nPlain.\n'))).toEqual([])
     })
 
-    test('a block named NOTE with a timing line under the name is a cue to the transcript, so it is read', () => {
+    test('a block named NOTE with a timing line under the name is a cue to the app\'s reader, so it is read', () => {
       expect(validatePackage(withCaptions('WEBVTT\n\nNOTE\n00:01.000 --> 00:02.000\nA **bold** cue named NOTE.\n'))).toEqual([
         { rule: 'plain-prose', file: LECTURE, pointer: '/video/captions', message: expect.stringMatching(/line 5 .*bold/) },
       ])
@@ -856,7 +856,7 @@ describe('plain prose reaches the text beside the notes (plain-prose)', () => {
       expect(validatePackage(withCaptions('WEBVTT\n\na name\nover two lines\n00:01.000 --> 00:02.000\nA **bold** line.\n'))).toEqual([])
     })
 
-    test('a tag inside a cue is dropped before the cue is read, as the transcript drops it', () => {
+    test('a tag inside a cue is dropped before the cue is read, as the app\'s reader drops it', () => {
       expect(validatePackage(withCaptions(cue('<v Cook **the** chef>Plain words.</v> <c.a>More.</c>')))).toEqual([])
       expect(validatePackage(withCaptions(cue('<v Cook>A **bold** word.</v>'))).map((e) => e.rule)).toEqual(['plain-prose'])
     })
@@ -871,10 +871,10 @@ describe('plain prose reaches the text beside the notes (plain-prose)', () => {
   })
 })
 
-// The captions check and the app's transcript must agree on what a cue is, or the validator checks text the learner
-// never sees and misses text they do. The app's reader is apps/web/src/episode/vtt.ts; it imports nothing, so this
-// test reads the same files through both and compares the text of every cue.
-describe('the captions check reads cues as the transcript does', () => {
+// The captions check and the app's reader must agree on what a cue is: the README and the spec say the two read a
+// captions file alike. The app's reader is apps/web/src/episode/vtt.ts; it imports nothing, so this test reads the
+// same files through both and compares the text of every cue.
+describe('the captions check reads cues as the app\'s reader does', () => {
   const FILES = [
     'WEBVTT\n\n1\n00:00:06.125 --> 00:00:07.500\nTonight\'s question:\n\n2\n00:00:07.500 --> 00:00:10.850\nwhich other pizza\nis most like it?\n',
     'WEBVTT - a title\n\nNOTE made by the builder\nover two lines\n\nSTYLE\n::cue { color: red }\n\nREGION\nid:r1\n\nNOTE\n\n00:01.000 --> 00:02.000\nOnly this.\n',

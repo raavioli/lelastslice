@@ -220,17 +220,22 @@ Three rules look across texts:
   every figure, in a lecture, a cheat sheet or a deck; and each cue of a
   video's captions file. A cue may start with a dash or a greater than
   sign, as a change of speaker does, so in cues only bold, inline code and
-  marks are looked for. Cues are read by `src/captions.ts` as the app's
-  transcript reads them (`apps/web/src/episode/vtt.ts`; a test runs both
-  over the same files), so what is checked is what a learner is shown:
+  marks are looked for. Cues are read by `src/captions.ts` the way the
+  app's reader reads them (`apps/web/src/episode/vtt.ts`; a test runs
+  both over the same files):
   blocks are told apart by empty lines, the header block is no cue, and
   a block is a cue when its first line to hold `-->` is its
   first or second line and is a timing line, whatever the line above it
   says. A `NOTE`, `STYLE` or `REGION` that follows the format holds no
   arrow, so it is not read; one with a timing line under its name is a
-  cue to the transcript, and is read. The lines of a cue are read
+  cue, and is read. The lines of a cue are read
   together, their tags dropped, so markup that runs over two lines is
-  seen. Cards are shown as written
+  seen. Both readers are a part of the WebVTT parser a browser runs for
+  the player, not the whole of it: they read six character references
+  only (`&amp;`, `&lt;`, `&gt;`, `&nbsp;`, `&lrm;` and `&rlm;`), where
+  the player reads every HTML one. So the check is of the cue as these
+  readers read it, and a sign spelled as any other reference, such as
+  `&#42;` for an asterisk, is not seen. Cards are shown as written
   too, and are not checked: a card may hold such signs on purpose, as in
   "In Python, `**` means to the power".
 

@@ -761,10 +761,10 @@ function checkVideo(video: Video, courseDir: string, epDir: string, slug: string
     bad('are not WebVTT: the file must start with WEBVTT followed by the end of the file, a space, a tab or a line break')
     return
   }
-  // The transcript shows each cue as written, so a cue holds no notes markup.
+  // The player shows each cue as written, so a cue holds no notes markup.
   // A cue may start with a dash or a greater than sign, as a change of
   // speaker does, so only bold, inline code and marks are looked for. The
-  // cues are read as the transcript reads them (./captions.ts).
+  // cues are read the way the app's reader does (./captions.ts).
   for (const cue of captionCues(text)) {
     const markup = inlineMarkupIn(cue.text)
     if (markup !== undefined) report(file, '/video/captions', 'plain-prose', `episode ${slug} video captions ${video.captions} line ${cue.line} holds ${markup}, and a cue is shown as written`) // rule: plain-prose-captions
