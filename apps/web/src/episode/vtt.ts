@@ -1,6 +1,9 @@
-// The transcript under an episode's video (docs/specs/episode-pages.md,
-// "Video first lecture"): the cues of the same WebVTT file the captions
-// come from, read as plain text with their times.
+// A video's length in words, for the lecture page (docs/specs/episode-pages.md,
+// "Video first lecture"), and a reader of the WebVTT captions file: its cues
+// as plain text with their times. The page draws no cue itself; the reader
+// gives the preview suite (apps/web/e2e-preview) its cue times and is the
+// reader the captions check of packages/course-format is held to
+// (packages/course-format/test/notes.test.ts).
 
 /** One caption cue: when it shows, in seconds, and what it says. */
 export type Cue = { start: number; end: number; text: string }

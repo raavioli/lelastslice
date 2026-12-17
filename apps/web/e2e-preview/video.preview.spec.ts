@@ -24,7 +24,29 @@ const API = `/api/courses/${COURSE}/episodes/${EPISODE}/video`
 const PAGE = `/course/${SCHOOL}/${COURSE}/${EPISODE}/lecture`
 
 const video = (page: Page) => page.locator('.win-episode video')
-const transcript = (page: Page) => page.getByRole('region', { name: 'Transcript' })
+/** Text as a reader sees it: spaces folded, case dropped. */
+const fold = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase()
+// A cue of four words or more is told apart from the notes; a shorter one ("5.") is in the notes on its own account.
+const TELLING = CUES.filter((c) => fold(c.text).split(' ').length >= 4)
+// At least 20, so the one in ten bound below still lets the notes share a cue sentence or two.
+if (TELLING.length < 20 || TELLING.length < CUES.length / 2) throw new Error(`${COURSE}/${EPISODE} should have at least 20 captions of four words or more, and mostly such cues`)
+
+/**
+ * No transcript: no region, heading or line of that name, nothing under the player but its length (so no cue of any
+ * size is written there), and the cues are not written out anywhere else. The notes may say a phrase the video says
+ * (the vectors notes hold one cue, "a list of numbers kept in a fixed order."), so the page may hold a few cues of
+ * four words or more, under one in ten of them; a transcript holds them all.
+ */
+async function noTranscript(page: Page) {
+  const lecture = page.locator('.win-episode')
+  await expect(lecture.getByRole('region', { name: 'Transcript' })).toHaveCount(0)
+  await expect(lecture.getByRole('heading', { name: /transcript/i })).toHaveCount(0)
+  await expect(lecture.getByText(/transcript/i)).toHaveCount(0)
+  await expect(lecture.locator('.episode-video')).toHaveText(/^(This video cannot play right now\. The notes are below\.)?\s*Video, [0-9hmins ]+$/)
+  const shown = fold(await lecture.innerText())
+  const written = TELLING.filter((c) => shown.includes(fold(c.text))).map((c) => c.text)
+  expect(written.length, `cues written out on the page, of ${TELLING.length}: ${written.join(' | ')}`).toBeLessThan(TELLING.length / 10)
+}
 
 test('the media folder holds the episode MP4 this suite plays', () => {
   expect(existsSync(MP4), `${MP4} is missing: render the episode, or set PREVIEW_MEDIA_DIR to a folder that holds it`).toBe(true)
@@ -52,7 +74,7 @@ test('the server sends the MP4 by range, and the captions and the poster, throug
   expect(poster.headers()['content-type']).toBe('image/png')
 })
 
-test('the lecture page shows the video, its captions track and the whole transcript', async ({ page }) => {
+test('the lecture page shows the video and its captions track, and no transcript', async ({ page }) => {
   await page.goto(PAGE)
   await expect(video(page)).toBeVisible()
   await expect(video(page)).toHaveAttribute('src', API)
@@ -63,13 +85,10 @@ test('the lecture page shows the video, its captions track and the whole transcr
   await expect(track).toHaveAttribute('kind', 'captions')
   await expect(track).toHaveAttribute('src', `${API}/captions`)
   await expect(track).toHaveAttribute('default', '')
-  // The browser read the same captions file the transcript is written from, and shows it.
+  // The browser read the captions file, every cue of it, and shows it.
   await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => v.textTracks[0]?.cues?.length ?? 0)).toBe(CUES.length)
   expect(await video(page).evaluate((v: HTMLVideoElement) => v.textTracks[0]?.mode)).toBe('showing')
-  const lines = transcript(page).getByRole('listitem')
-  await expect(lines).toHaveCount(CUES.length)
-  await expect(lines.first()).toContainText(CUES[0]!.text)
-  await expect(lines.last()).toContainText(CUES.at(-1)!.text)
+  await noTranscript(page)
   await expect(page.getByRole('group', { name: 'Read' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Mark lecture finished' })).toBeVisible()
 })
@@ -82,8 +101,8 @@ test('the real video loads, seeks by range and shows the caption of that moment,
   const decodes = await video(page).evaluate((v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'))
   test.info().annotations.push({ type: 'H.264 in this browser', description: decodes === '' ? 'no: playback not checked' : `${decodes}: playback checked` })
   if (decodes === '') {
-    await expect(page.locator('.win-episode .video-frame').getByRole('status')).toHaveText(/cannot play/)
-    await expect(transcript(page).getByRole('listitem')).toHaveCount(CUES.length)
+    await expect(page.locator('.win-episode .video-frame').getByRole('status')).toHaveText('This video cannot play right now. The notes are below.')
+    await noTranscript(page)
     return
   }
   await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(1)
@@ -100,6 +119,5 @@ test('the real video loads, seeks by range and shows the caption of that moment,
   await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => (v.seeking ? -1 : v.currentTime))).toBeCloseTo(at, 1)
   await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(2)
   await expect.poll(() => video(page).evaluate((v: HTMLVideoElement) => [...(v.textTracks[0]?.activeCues ?? [])].map((c) => (c as VTTCue).text.replace(/\s+/g, ' ')))).toEqual([cue.text])
-  await expect(transcript(page).locator('li[aria-current="true"]')).toContainText(cue.text)
   expect(await video(page).evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
 })

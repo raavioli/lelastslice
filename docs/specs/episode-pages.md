@@ -424,27 +424,23 @@ What the learner sees, in this order, under the episode's page links:
 2. Its length in words, to the nearest second and never less than one
    second, as the figure's caption: "Video, 7 min 13 s", "Video, 45 s",
    "Video, 1 h 2 min 3 s"; a length under half a second reads "Video, 1 s".
-3. "Transcript" (`h2`): the caption cues as text, each with its start time
-   as a player writes it (`0:06`, `7:13`, `1:02:03`), in a box of a fixed
-   height that the learner scrolls, with the mouse, a finger or the
-   keyboard. The page never scrolls the box itself. The transcript reads
-   the same `.vtt` file as the captions, with a reader of its own that
-   does what the rules below say and no more; it is not a full WebVTT
-   parser. While the video plays, the cue being spoken is marked
-   (`aria-current="true"` and the cheese highlight); between two cues none
-   is.
-4. "Before this one", when the lecture has `needs` links.
-5. The six beats with their notes. The video tells the story, so the story
+3. "Before this one", when the lecture has `needs` links.
+4. The six beats with their notes. The video tells the story, so the story
    prose, the "Read" switch and Side by side are not shown, at any width
    (founder 2026-12-10). The story's figures stay: each beat's story
    figures are drawn under that beat's notes, in story order, with the alt
    text and caption they have on the story track, and print keeps them
    (founder 2026-12-14). A beat with no story figure gains nothing.
-6. The practice check, then "Mark lecture finished". (LLS-100 moves the
+5. The practice check, then "Mark lecture finished". (LLS-100 moves the
    practice check to a page of its own.)
 
 Rules:
 
+- No transcript (founder 2026-12-17: no transcript; the lecture explains
+  by the video or the notes; LLS-133, which reverses the transcript of
+  LLS-84). The page writes no cue out, on screen or on paper, has no
+  heading or region named "Transcript", and never asks for the captions
+  file itself: the browser reads it for the player.
 - Captions are on by default: one `<track kind="captions" srclang="en"
   label="English" default>`. The learner turns them off in the player.
 - Watching, to the end or not, marks nothing: only "Mark lecture finished"
@@ -455,53 +451,62 @@ Rules:
   pauses a playing video.
 - A video that is missing or cannot play (the MP4 is not in the media
   folder, the browser cannot decode it, the network fails) gives way to a
-  status line in its place: "This video cannot play right now. The
-  transcript and the notes are below." The length, the transcript and the
-  notes stay. If the video had focus when it failed, focus moves to that
-  line, so it stays in the window; otherwise focus is left where it is.
-- A captions file that is missing, or is not WebVTT, leaves the video and
-  shows "The transcript could not load." under the Transcript heading.
-  While it loads the line is "Loading the transcript."; a file with no cue
-  shows "This video has no words to write out."
-- The transcript reader (`apps/web/src/episode/vtt.ts`) takes a file that
-  starts with `WEBVTT`, with or without a byte order mark and with any
-  line ends. It tells blocks apart by blank lines alone, so it expects
-  the header and every cue to end with one: two cues with no blank line
-  between them read as one line, and a cue straight under `WEBVTT` is not
-  read. A block is a cue when the first of its lines to hold `-->` is its
-  first or second line and is a valid timing line, whatever the line
-  above it says, as the WebVTT parser has it (W3C WebVTT, 6.1, which
-  looks for the arrow before `STYLE` or `REGION` and has no rule for
-  `NOTE`): `NOTE` above a timing line is that cue's name. The reader
-  looks at that first arrow line only, so a block whose first arrow line
-  is not a valid timing line is left out, even when a valid one follows.
-  A `NOTE`, `STYLE` or `REGION` block that follows the format holds no
-  arrow, so it is no cue and is left out. A timing
-  line is two times around `-->`, with or without space beside the arrow;
-  a time is minutes, seconds and thousandths, with hours of one digit or
-  more in front when there are any. The reader leaves out cue names, cue
-  settings and the markup inside a cue, reads the character references
-  `&amp;`, `&lt;`, `&gt;`, `&nbsp;`, `&lrm;` and `&rlm;` (the last two as
-  nothing), joins the lines of a cue with a space, and skips a block with
-  no valid timing line or no text. Each time in the transcript carries its
-  start as a duration to the thousandth (`<time datetime="PT1.118S">`).
+  status line in its place: "This video cannot play right now. The notes
+  are below." The length and the notes stay. If the video had focus when
+  it failed, focus moves to that line, so it stays in the window;
+  otherwise focus is left where it is.
 - Keyboard: Tab reaches the video, then the player's own controls, then
-  the transcript box, which takes focus so it can be scrolled. The keys on
-  the video are the browser's own (in Chromium: Space plays and pauses,
-  Home and End seek to the start and the end). The page adds no shortcut
+  the next thing on the page that takes focus, which is the first link of
+  "Before this one" when the lecture has one. The keys on the video are
+  the browser's own (in Chromium: Space plays and pauses, Home and End
+  seek to the start and the end). The page adds no shortcut
   of its own, and Escape closes the window as on every page.
 - Screen reader: the video is named "Video: " and the episode title, in a
-  figure named by its length; the transcript is a region named
-  "Transcript"; the failure line is a status, so it is read out when it
-  appears.
-- Print leaves the video out and writes the transcript out whole.
+  figure named by its length; the failure line is a status, so it is read
+  out when it appears.
+- Print leaves the video and its length out and puts nothing in their
+  place; the notes and their figures are printed.
 
-The player and the transcript are one component,
+The player is one component,
 `apps/web/src/episode/EpisodeVideo.tsx`, which takes a title, the three
 addresses and the length, and knows nothing of an episode, so another
 page can show a video with it (LLS-85). Given another video address or
-another captions address it starts afresh: no failure and no marked cue
-carries over.
+another captions address it starts afresh: no failure carries over.
+
+`apps/web/src/episode/vtt.ts` holds the length in words and still holds
+a reader of the captions file (`parseVtt`), which no page draws from. It
+stays for two users: the preview suite below takes its cue times from
+it, and the captions check of `packages/course-format` is held to it by
+a test that runs both readers over the same files (that package's
+README, the `plain-prose` rule).
+
+The reader does what this paragraph says and no more; it is not a full
+WebVTT parser. It takes a file that starts with `WEBVTT` followed by a
+space, a tab, a line end or the end of the file, with or without a byte
+order mark and with any line ends, and gives its cues in file order,
+each with its start and its end in seconds and its text; a file with no
+cue gives an empty list, and a file that does not start so (a page of
+HTML, say) gives nothing at all. It tells blocks apart by blank lines
+alone, so it expects the header and every cue to end with one: two cues
+with no blank line between them read as one cue, and a cue straight
+under `WEBVTT` is not read. A block is a cue when the first of its lines
+to hold `-->` is its first or second line and is a valid timing line,
+whatever the line above it says, as the WebVTT parser has it (W3C
+WebVTT, 6.1, which looks for the arrow before `STYLE` or `REGION` and
+has no rule for `NOTE`): `NOTE` above a timing line is that cue's name.
+The reader looks at that first arrow line only, so a block whose first
+arrow line is not a valid timing line is left out, even when a valid one
+follows. A `NOTE`, `STYLE` or `REGION` block that follows the format
+holds no arrow, so it is no cue and is left out. A timing line is two
+times around `-->`, with or without space beside the arrow; a time is
+minutes, seconds and thousandths, with hours of one digit or more in
+front when there are any. The reader leaves out cue names, cue settings
+and the markup inside a cue, reads the character references `&amp;`,
+`&lt;`, `&gt;`, `&nbsp;`, `&lrm;` and `&rlm;` (the last two as nothing)
+and no other, where the browser reads every HTML one for the player,
+joins the lines of a cue with a space, and skips a block with no valid
+timing line or no text. The same file holds `clock`, which writes a
+time in seconds as a player does (`0:06`, `7:13`, `1:02:03`).
 
 Tests: `apps/web/src/episode/vtt.test.ts`,
 `apps/web/src/episode/EpisodeVideo.test.tsx`, the video cases of
@@ -526,8 +531,9 @@ and stops it with SIGTERM when the run ends, so the preview stops its
 server and Vite and drops its database. It checks, for MATH 101's vectors
 episode, that the campus address sends the MP4 by range (206 with the
 right bytes, type and `Content-Range`, 416 past the end), the captions and
-the poster; that the lecture page shows the video, its default captions
-track and every cue of the transcript; and, where the browser decodes
+the poster; that the lecture page shows the video and its default
+captions track, with every cue read by the browser and no transcript on
+the page; and, where the browser decodes
 H.264, that the real video loads, seeks into the middle by a range
 request and shows the caption of that moment. In a browser that does not
 decode H.264 the last test checks the failure line instead and says so in
@@ -563,10 +569,12 @@ the app draws.
   under a video alike; the steps of What this really is; the worked
   example's problem, steps and answer; the Next line; and the three text
   blocks of the cheat sheet, on screen and in print.
-- Where it does not: the summary, the story scenes, the transcript, the
-  cards, the practice check, and a figure's alt text and caption are
-  plain, shown as written. The validator refuses notes markup in all of
-  them but the cards (the README's `plain-prose` rule).
+- Where it does not: the summary, the story scenes, the cards, the
+  practice check, and a figure's alt text and caption are plain, shown as
+  written. The validator refuses notes markup in all of them but the
+  cards (the README's `plain-prose` rule). A video's captions are drawn
+  by the browser, not by the page; the same rule refuses notes markup in
+  their cues.
 
 | Notes text | Drawn as |
 | --- | --- |
