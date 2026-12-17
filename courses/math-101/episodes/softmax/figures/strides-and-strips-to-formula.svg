@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Strides and strips to the formula</title>
+<desc id="d">A strip of three frames. First, the kitchen: three needles on the natural tape, then three paper strips laid end to end and shrunk into one row of tiles. Second, the numbers: about 7.389, about 2.718 and 1, total about 11.107, giving 0.665, 0.245 and 0.090. Third, the formula: the share of item i equals e to the power of its score, over the sum of e to the power of every score, with the words a stride count under each score and shrink to fit under the dividing line. A footnote reads with a dial: divide every score by the temperature first.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/></pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="14.0" y="40.0" width="390.0" height="720.0" rx="14" fill="none" stroke="#2B2B2B" stroke-width="3" opacity="0.5" stroke-dasharray="12 9"/>
+<rect x="414.0" y="40.0" width="350.0" height="720.0" rx="14" fill="none" stroke="#2B2B2B" stroke-width="3" opacity="0.5" stroke-dasharray="12 9"/>
+<rect x="774.0" y="40.0" width="412.0" height="720.0" rx="14" fill="none" stroke="#2B2B2B" stroke-width="3" opacity="0.5" stroke-dasharray="12 9"/>
+<rect x="40.0" y="185.0" width="340.0" height="56.0" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="74.0" y1="185.0" x2="74.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="108.0" y1="185.0" x2="108.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="142.0" y1="185.0" x2="142.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="176.0" y1="185.0" x2="176.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="210.0" y1="185.0" x2="210.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="244.0" y1="185.0" x2="244.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="278.0" y1="185.0" x2="278.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="312.0" y1="185.0" x2="312.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="346.0" y1="185.0" x2="346.0" y2="241.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<circle cx="57.0" cy="213.0" r="0.9" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="91.0" cy="213.0" r="0.9" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="125.0" cy="213.0" r="0.9" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="159.0" cy="213.0" r="0.9" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="193.0" cy="213.0" r="0.9" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="227.0" cy="213.0" r="0.9" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="261.0" cy="213.0" r="1.9" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="295.0" cy="213.0" r="3.8" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="329.0" cy="213.0" r="7.7" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<line x1="321.4" y1="213.0" x2="336.6" y2="213.0" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="323.6" y1="207.6" x2="334.4" y2="218.4" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="329.0" y1="205.3" x2="329.0" y2="220.7" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="334.4" y1="207.6" x2="323.6" y2="218.4" stroke="#2B2B2B" stroke-width="0.8"/>
+<circle cx="363.0" cy="213.0" r="15.3" fill="#F3DDAA" stroke="#C98B3E" stroke-width="2.185714285714286"/>
+<line x1="347.7" y1="213.0" x2="378.3" y2="213.0" stroke="#2B2B2B" stroke-width="0.95625"/>
+<line x1="352.2" y1="202.2" x2="373.8" y2="223.8" stroke="#2B2B2B" stroke-width="0.95625"/>
+<line x1="363.0" y1="197.7" x2="363.0" y2="228.3" stroke="#2B2B2B" stroke-width="0.95625"/>
+<line x1="373.8" y1="202.2" x2="352.2" y2="223.8" stroke="#2B2B2B" stroke-width="0.95625"/>
+<rect x="42.9" y="255.0" width="232.2" height="30.0" rx="2" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="60.9" y1="255.0" x2="60.9" y2="266.0" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="110.0" y1="255.0" x2="110.0" y2="266.0" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="159.1" y1="255.0" x2="159.1" y2="266.0" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="208.1" y1="255.0" x2="208.1" y2="266.0" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="257.2" y1="255.0" x2="257.2" y2="266.0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="110.0" cy="258.0" r="7.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="110.0" y1="120.0" x2="110.0" y2="249.0" stroke="#C4472F" stroke-width="4"/>
+<circle cx="110.0" cy="120.0" r="8.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<polygon points="104.0,247.0 116.0,247.0 110.0,255.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<line x1="159.1" y1="142.0" x2="159.1" y2="249.0" stroke="#C4472F" stroke-width="4"/>
+<circle cx="159.1" cy="142.0" r="8.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<polygon points="153.1,247.0 165.1,247.0 159.1,255.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<line x1="208.1" y1="164.0" x2="208.1" y2="249.0" stroke="#C4472F" stroke-width="4"/>
+<circle cx="208.1" cy="164.0" r="8.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<polygon points="202.1,247.0 214.1,247.0 208.1,255.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<rect x="40.0" y="350.0" width="226.2" height="36.0" rx="3" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="266.2" y="350.0" width="83.2" height="36.0" rx="3" fill="#F3D3C9" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="349.4" y="350.0" width="30.6" height="36.0" rx="3" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="222.0" y1="424.0" x2="222.0" y2="456.5" stroke="#C4472F" stroke-width="4"/>
+<polygon points="222.0,470.0 214.5,456.5 229.5,456.5" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<rect x="40.0" y="508.0" width="226.1" height="60.0" rx="4" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="266.1" y="508.0" width="83.3" height="60.0" rx="4" fill="#F3D3C9" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="349.4" y="508.0" width="30.6" height="60.0" rx="4" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="470.0" y1="335.0" x2="710.0" y2="335.0" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="589.0" y1="415.0" x2="589.0" y2="456.5" stroke="#C4472F" stroke-width="4"/>
+<polygon points="589.0,470.0 581.5,456.5 596.5,456.5" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="930.0" y1="285.0" x2="1160.0" y2="285.0" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="1045.0" y1="400.0" x2="1045.0" y2="379.0" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1045.0,369.0 1051.0,379.0 1039.0,379.0" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<text x="209.0" y="72.0" font-size="30" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the kitchen</text>
+<text x="589.0" y="72.0" font-size="30" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the numbers</text>
+<text x="980.0" y="72.0" font-size="30" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the formula</text>
+<text x="110.0" y="310.0" font-size="16" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">natural tape</text>
+<text x="222.0" y="408.0" font-size="16" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">paper strips, end to end</text>
+<text x="589.0" y="200.0" font-size="34" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 7.389,</text>
+<text x="589.0" y="250.0" font-size="34" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 2.718</text>
+<text x="589.0" y="300.0" font-size="34" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">and 1</text>
+<text x="589.0" y="385.0" font-size="34" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">total about 11.107</text>
+<text x="589.0" y="510.0" font-size="34" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">giving 0.665,</text>
+<text x="589.0" y="560.0" font-size="34" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.245 and</text>
+<text x="589.0" y="610.0" font-size="34" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.090</text>
+<text x="838.0" y="270.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">share of</text>
+<text x="838.0" y="300.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">item i</text>
+<text x="900.0" y="285.0" font-size="36" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">=</text>
+<text x="940.0" y="232.0" font-size="38" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">e</text>
+<text x="962.0" y="218.0" font-size="20" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">its score</text>
+<text x="962.0" y="246.0" font-size="16" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a stride count</text>
+<text x="940.0" y="335.0" font-size="34" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">sum of e</text>
+<text x="1062.0" y="322.0" font-size="20" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">every score</text>
+<text x="1062.0" y="350.0" font-size="16" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a stride count</text>
+<text x="1045.0" y="420.0" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">shrink to fit</text>
+<text x="980.0" y="686.8" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">with a dial: divide every score</text>
+<text x="980.0" y="713.2" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">by the temperature first</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

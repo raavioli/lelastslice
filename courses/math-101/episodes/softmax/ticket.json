@@ -1,0 +1,166 @@
+{
+  "facts": [
+    {
+      "id": "softmax-named",
+      "statement": "John Bridle gave the softmax its name in a paper for the NIPS conference of 1989, printed in Advances in Neural Information Processing Systems 2. For a network's outputs to be read as chances, he wrote, they must all be positive and add up to 1; the normalised exponential, e raised to each output divided by the total of those, ensures both. It keeps the order of its inputs and is a version of \"winner take all\", picking the largest, that can be differentiated, so he called it soft max; later in the paper it is one word, softmax. He also called it a generalisation of the logistic to many inputs (section 2).",
+      "sources": [
+        "bridle-1990"
+      ]
+    },
+    {
+      "id": "softmax-defined",
+      "statement": "Softmax turns any list of scores into shares: raise e to each score, then divide each result by the total of them all, softmax(z)i = e^zi / (e^z1 + ... + e^zn) (Deep Learning, equations 4.1 and 6.29). Every e to a power is above 0, whatever the score, negative ones included (OpenStax, the range of an exponential is all the positive numbers), so every share is above 0, and dividing by the total makes the shares add up to exactly 1: one row of chances for one choice. A bigger score always gets a bigger share, so the order of the scores is kept (Bridle, section 2). Because the shares add to 1, one share can only grow if others shrink (Deep Learning, section 6.2.2.3). Language models call the scores logits (Deep Learning, section 6.2.2.2; Speech and Language Processing, equation 7.47).",
+      "sources": [
+        "dl-ch4",
+        "dl-ch6",
+        "openstax-calculus-1",
+        "bridle-1990",
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "softmax-worked",
+      "statement": "Scores 2, 1 and 0 give e^2, about 7.389, e^1, about 2.718, and e^0 = 1, a total of about 11.107, so the shares are about 0.665, 0.245 and 0.090, adding up to 1. Each share is e, about 2.718 times, the next, because the scores are 1 apart. Dividing each score by the total of the scores instead would give 2/3, 1/3 and 0, a different row, and that rule goes wrong once a score can be below 0. With scores of both signs a share can fall below 0: 2, 0 and -1 add to 1, so their shares are 2, 0 and -1. With every score at or below 0 no share is negative, but the order turns round: 0, -1 and -2 add to -3, so their shares are 0, 1/3 and 2/3, and the top score gets the smallest share. Scores that add to 0, such as 1, 0 and -1, cannot be divided by their total at all. Softmax gives a share above 0 to any score at all and keeps the order. Equal scores give equal shares: three equal scores give 1/3 each.",
+      "sources": [
+        "dl-ch6",
+        "openstax-calculus-1"
+      ]
+    },
+    {
+      "id": "adding-one-number-changes-nothing",
+      "statement": "Adding the same number to every score changes no share: softmax(z) = softmax(z + c) (Deep Learning, equation 6.32). The reason is that e^(z + c) = e^z x e^c, so every term and the total are all multiplied by the same e^c, which cancels. Scores 7, 6 and 5, or 0, -1 and -2, give the same 0.665, 0.245 and 0.090 as 2, 1 and 0. Only the gaps between the scores matter: two shares stand in the ratio e to the power of their score gap. Multiplying every score by a number is different: it changes the gaps, and so the row; that is what temperature does.",
+      "sources": [
+        "dl-ch6",
+        "dl-ch4"
+      ]
+    },
+    {
+      "id": "softmax-without-overflow",
+      "statement": "Shift invariance is how computers compute softmax safely. e^1000 has 435 digits before the decimal point, far beyond the largest 64 bit float, about 1.8 x 10^308 (Python's sys.float_info.max), whose natural log is only about 709.78; Python's math.exp(1000.0) raises OverflowError. So scores 1000, 999 and 998 fail if computed directly, but subtracting the top score first, softmax(z - max z) (Deep Learning, equation 6.33 and section 4.1), turns them into 0, -1 and -2, the largest power is e^0 = 1, nothing overflows, and the shares come out 0.665, 0.245 and 0.090, as for 2, 1 and 0.",
+      "sources": [
+        "dl-ch4",
+        "dl-ch6",
+        "python-math",
+        "python-sys"
+      ]
+    },
+    {
+      "id": "softmax-underflow",
+      "statement": "In the maths e to any score is above 0, but a float holds only so many values near zero, and underflow is a number near zero rounded to zero (Deep Learning, section 4.1). In a 32 bit float the smallest step above 0 is 2^-149 (single precision, p = 24 and emin = -126: Goldberg, Table D-1 and \"Denormalized Numbers\"), and a result under half of it rounds to 0, so e^x is 0 for x below about -103.97, the log of 2^-150. In a 64 bit float the smallest step is 2^-1074 (double precision, p = 53 and emin = -1022) and the cut is about -745.13, the log of 2^-1075: in Python 3.15.3, math.exp(-745.0) gives 5e-324 and math.exp(-746.0) gives 0.0. If every score were that far below 0, every e to a score would be 0, the total 0, and each share a division by zero; subtracting the largest score first makes the largest term e^0 = 1, so the total is at least 1 and cannot underflow, which with overflow is why softmax is worked out this way (Deep Learning, section 4.1). A share far enough below the top can still round to 0: Deep Learning notes that underflow in the numerator can still make the result zero. After the shift that is a score about 104 below the top in a 32 bit float, or about 745 below in a 64 bit one.",
+      "sources": [
+        "dl-ch4",
+        "goldberg-1991",
+        "python-math"
+      ]
+    },
+    {
+      "id": "temperature-divides-the-scores",
+      "statement": "Temperature sampling divides every score by a number, the temperature, before the softmax: y = softmax(u / tau) (Speech and Language Processing, equation 7.51). A temperature of 1 is the plain softmax. Below 1 the scores are spread further apart, so the top share grows and the low shares shrink: the row is sharper. Above 1 the scores are pushed closer together, so the row is flatter, toward equal shares. The idea comes from thermodynamics, where a hot system wanders over many states and a cold one settles in a few (section 7.6.3). Since dividing by tau multiplies every gap between scores by 1/tau, temperature changes the row where adding a number to every score does not.",
+      "sources": [
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "temperature-worked",
+      "statement": "Scores 2, 1 and 0 at temperature 1 give 0.665, 0.245 and 0.090. At temperature 2 they act as scores 1, 0.5 and 0 and give 0.506, 0.307 and 0.186, flatter. At temperature 0.5 they act as 4, 2 and 0 and give 0.867, 0.117 and 0.016, sharper. Each row rounded to three places, so the row at temperature 2 adds up to 0.999; unrounded every row adds to exactly 1. The order stays 2, 1, 0 at every temperature. At temperature 100 the row is about 0.337, 0.333 and 0.330, close to a third each. Multiplying by the temperature instead of dividing would swap the rows for 2 and 0.5.",
+      "sources": [
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "temperature-in-the-textbook",
+      "statement": "Speech and Language Processing shows the same effect for four tokens with logits 1.2, 0.9, 0.1 and -0.5 (Figure 7.21): at temperature 1 the top token gets .44; at 0.5 it gets .59; at 0.1 it gets .95, close to always picking the top; at 10 the four get .27, .26, .24 and .23; at 100 they get .25 each, the uniform row. Every value in the figure is reproduced to two places by dividing the logits by the temperature and taking the softmax.",
+      "sources": [
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "temperature-zero-is-undefined",
+      "statement": "A temperature of 0 cannot be plugged in: it means dividing every score by 0, which is undefined. What can be said is what happens as the temperature falls toward 0: the top share rises toward 1 and every other share falls toward 0, which is greedy decoding, always picking the most likely token (Speech and Language Processing, sections 7.6.1 and 7.6.3). For 2, 1 and 0 the top share is about 0.99995 at temperature 0.1. If two top scores tie, as in 2, 2 and 0, they share the row about equally, 0.5 each, however low the temperature goes. Because 0 itself is undefined, software that offers a temperature setting handles 0 in its own way; which tool does what is checked against each tool's own documentation in LANG 203, and none is named here.",
+      "sources": [
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "cooling-can-raise-a-runner-up",
+      "statement": "Lowering the temperature does not shrink every share but the top one. As 1/tau grows, a share rises when its score is above the average score weighted by the current shares, and falls when it is below. With scores 10, 9 and 98 scores of 0: at temperature 100 the row is nearly flat, the top and the runner up each get about 1.1% and each 0 about 1.00%; the weighted average score is about 0.21, below 9, so cooling lifts the runner up, to about 26.8% at temperature 1, while the top reaches about 72.9% and each 0 drops to about 0.0033%. At temperature 1 the weighted average is about 9.70, above 9, so further cooling lowers the runner up, below 0.01% at temperature 0.1. For 2, 1 and 0 the middle score 1 is below the weighted average, about 1.575 at temperature 1, so the middle share falls on cooling: 0.307, 0.245, 0.117.",
+      "sources": [
+        "jm-slp3-ch7",
+        "dl-ch6"
+      ]
+    },
+    {
+      "id": "two-options-give-the-sigmoid",
+      "statement": "With two options, scores s and 0, softmax gives the first a share of e^s / (e^s + 1), which is 1 / (1 + e^-s), the logistic sigmoid (Deep Learning, equation 3.30). Deep Learning builds the sigmoid exactly this way, exponentiating and normalizing over the two values (equations 6.22 and 6.23), and notes that softmax needs only n - 1 free scores, so one can be fixed at 0, which is what the sigmoid unit does (section 6.2.2.3); Bridle called softmax a generalisation of the logistic to many inputs. Scores 2 and 0 give 0.881 and 0.119; 0.881 is the sigmoid of 2, about 0.880797. By shift invariance any pair a and b gives the sigmoid of a - b, so 5 and 3 also give 0.881, and equal scores give 0.5. The 0 must be the second score: putting it first gives the sigmoid of -s.",
+      "sources": [
+        "dl-ch3",
+        "dl-ch6",
+        "bridle-1990"
+      ]
+    },
+    {
+      "id": "sigmoid-is-logistic-regression",
+      "statement": "The sigmoid is the curve logistic regression uses. With two classes only the chance of class 1 needs giving, since the two add to 1; logistic regression squashes a weighted sum of the inputs into a chance between 0 and 1 with the sigmoid, p(y = 1 | x) = sigma(theta^T x) (Deep Learning, section 5.7.1, equation 5.81). Softmax does the same for many classes (Deep Learning, section 6.2.2.3).",
+      "sources": [
+        "dl-ch5",
+        "dl-ch6"
+      ]
+    },
+    {
+      "id": "the-log-of-a-share",
+      "statement": "The log undoes the e of the softmax (episode 4): the log of a share is its score minus one number shared by every option, log softmax(z)i = zi - log(e^z1 + ... + e^zn) (Deep Learning, equation 6.30). For 2, 1 and 0 that number is ln 11.107, about 2.407606, so the shares' natural logs are about -0.4076, -1.4076 and -2.4076, exactly 1 apart like the scores; it is a little above the top score, 2, and Deep Learning notes it is roughly the largest score. The negative of the log of the true next token's share is the loss a language model is trained to lower (Speech and Language Processing, equation 7.54): about 0.408, 1.408 or 2.408 here, depending on which option was right. Episode 7 builds on it.",
+      "sources": [
+        "dl-ch6",
+        "openstax-calculus-1",
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "one-next-choice-given-everything-before",
+      "statement": "Softmax is how a language model turns its scores into the next step chances of episode 5. Given the tokens so far, its last layer gives one score, a logit, to every token in its vocabulary, and a softmax turns them into one row of chances for the next token, y = softmax(u) (Speech and Language Processing, equations 7.47 and 7.48): the chance of each next token given everything before. Generating text draws one token from that row, according to its chance, adds it, and repeats (section 7.6.2); temperature reshapes the row before each draw (section 7.6.3).",
+      "sources": [
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "last-offer-before-paying",
+      "statement": "Large pizza chains put one more offer in front of the customer just before they pay. Pizza Hut's experimentation team began with a pop up on the basket page, before checkout, asking whether the customer would like to add a single side of fries; it raised total transactions by 1.5%. The team then tried a range of sides in that offer, among them mac and cheese, chicken, wedges and Pepsi Max. Domino's Pizza Turkey used its basket page, where purchases are finalised, to offer extra food or drinks. Both accounts are case studies published by the chain's technology partner, Fullstory for Pizza Hut and Segmentify for Domino's Pizza Turkey, quoting the chain's own team.",
+      "sources": [
+        "fullstory-pizza-hut",
+        "segmentify-dominos-turkey"
+      ]
+    },
+    {
+      "id": "a-model-scores-the-candidates",
+      "statement": "Which item fills that offer can be chosen by a model. Pizza Hut fed its customers' interaction data into an AI model, which mapped which side to offer to which customer, and when. Domino's Pizza Turkey replaced its own fixed listing rules on the basket page with suggestions picked by Segmentify's machine learning system from visitor behaviour and similar products; in a test that split the traffic half and half, Segmentify reports 26% more revenue through the basket page suggestions. Delivery Hero, a large food delivery platform, describes the step inside such a model: it takes the items in the cart, the customer, the restaurant and the time of day, gives each item on the restaurant's menu a score, and sorts the items by their scores. The first place matters most: 35% of the items added to carts from its suggestions came from the first position, and 72% from the top three.",
+      "sources": [
+        "fullstory-pizza-hut",
+        "segmentify-dominos-turkey",
+        "delivery-hero-recsys-2023"
+      ]
+    },
+    {
+      "id": "showing-a-lower-score-to-learn",
+      "statement": "A recommendation system sometimes shows an item that is not its top pick, on purpose, to learn how it does. Li, Chu, Langford and Schapire (WWW 2010), who chose the one article shown in the large story slot of the Yahoo! Front Page Today Module, explain why: the item that looks best now may only look best because the system knows too little, so it has to try items that look worse to learn their worth, which costs some clicks now and pays back later; showing only what looks best, or only trying things, is not the best on its own. The simplest rule, epsilon greedy, shows the item with the best estimate most of the time and an item picked at random a fraction epsilon of the time, so epsilon is the setting for how often. In their tests too small an epsilon explored too little and missed good articles, and too large an epsilon wasted views that could have earned clicks. A small slice of the traffic can be set aside for this learning while the rest is served the best estimates.",
+      "sources": [
+        "li-2010-bandit"
+      ]
+    },
+    {
+      "id": "new-items-need-showing",
+      "statement": "Chains launch new menu items and want customers to see them. Domino's annual report for 2023 says it launched Loaded Tots and Pepperoni Stuffed Cheesy Bread in the U.S. that year, that it will keep showcasing the breadth of its menu through its marketing promotions, and that it uses its company owned stores as test sites for promotions; more than 85% of its U.S. retail sales in 2023 came through digital channels. A recommender knows little about a new item until it has been shown: Li and colleagues note that recommending from past use alone, collaborative filtering, cannot recommend new items, and that more traffic should go to new content so that its value is learned more quickly.",
+      "sources": [
+        "dominos-10k-2023",
+        "li-2010-bandit"
+      ]
+    },
+    {
+      "id": "one-dial-explores-and-samples",
+      "statement": "The same softmax with a temperature does both jobs in this episode. A learning system can choose among its options with chances from a softmax of their values divided by a temperature, so better options are chosen more often but worse ones still get a turn; this is softmax action selection, which Poole and Mackworth give as the answer to a weakness of epsilon greedy, that it treats every option but the best alike. A high temperature gives almost equal chances, and as it falls toward 0 the best option is always chosen; the temperature can be lowered as learning goes on (Artificial Intelligence: Foundations of Computational Agents, third edition, section 13.5). A language model draws its next token from the same rule, softmax(u / tau) (Speech and Language Processing, equation 7.51).",
+      "sources": [
+        "poole-mackworth-3e",
+        "jm-slp3-ch7"
+      ]
+    }
+  ]
+}
