@@ -298,7 +298,8 @@ def check():
           f"({int(dur // 60)} min {dur % 60:.0f} s), {out.stat().st_size / 1e6:.1f} MB")
     # 2. the captions rejoin exactly to the narration; the story narration is the lecture, word for word
     vtt = EP.captions.read_text()
-    cues = checks.check_captions(vtt, SEGS, scripts.story(), getattr(scripts, "UNTOLD", None))
+    cues = checks.check_captions(vtt, SEGS, scripts.story(), getattr(scripts, "UNTOLD", None),
+                                getattr(scripts, "UNTOLD_LEAD", None))
     print(f"2 captions: {cues} cues rejoin to the narration; every told panel equals lecture.json /story word for word "
           f"(less the words the script leaves untold); the comparison's controls are in tests/test_captions.py")
     # 3. speech present in every narration window; a silent stretch of each segment is the control

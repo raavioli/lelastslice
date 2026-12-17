@@ -90,6 +90,16 @@ assign your own in `script.py` to override. Add the episode to
 `tests/episodes.py` (its story panels and reviewed seconds); `test_episodes.py`
 fails when that list and the folders disagree. New kit pieces go in `kit/gen/`.
 
+Spoken forms: a `script.py` may define `spoken_edits(text)`, which returns the
+text a voice should say (a working in brackets, a fraction such as 9/27, a
+comma before a "times") and where it differs from the written text.
+`lls_video/tts.py` gives only that spoken text to Kokoro and maps the timed
+words back onto the written text, so captions and cues keep the written words
+(`tests/test_tts_input.py`); a script without `spoken_edits` is voiced as
+written, which is every episode before Sequences. `UNTOLD_LEAD` (panel
+number to the words left out at a panel's start) is read by the caption check
+as `UNTOLD` is for the end.
+
 ## Tests
 
 ```sh
