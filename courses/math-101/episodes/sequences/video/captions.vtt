@@ -1,0 +1,649 @@
+WEBVTT
+
+1
+00:00:05.325 --> 00:00:06.788
+Tonight's question:
+
+2
+00:00:06.788 --> 00:00:11.900
+how likely is a whole order, when each item depends on the ones before it?
+
+3
+00:00:12.850 --> 00:00:14.862
+You will learn three things:
+
+4
+00:00:14.862 --> 00:00:19.888
+what given means, why the chances along a sequence are multiplied,
+
+5
+00:00:19.888 --> 00:00:23.975
+and when the plain product of last episode is still right.
+
+6
+00:00:24.892 --> 00:00:28.379
+It matters because a language model does this job:
+
+7
+00:00:28.379 --> 00:00:32.992
+a chance for each next token, given all the tokens before.
+
+8
+00:00:33.950 --> 00:00:35.500
+You have seen this row.
+
+9
+00:00:35.500 --> 00:00:39.238
+At the checkout of a pizza app, or at the kiosk by the counter,
+
+10
+00:00:39.238 --> 00:00:41.200
+it says under your basket:
+
+11
+00:00:41.200 --> 00:00:43.100
+Add garlic bread?
+
+12
+00:00:45.483 --> 00:00:51.408
+Tonight at a Le Last Slice kiosk a customer puts a large pepperoni in the basket,
+
+13
+00:00:51.408 --> 00:00:54.508
+and the row offers garlic bread first.
+
+14
+00:00:54.892 --> 00:00:59.530
+The next puts in a tub of ice cream, and the row offers something else.
+
+15
+00:00:59.530 --> 00:01:01.905
+Same screen, two rows.
+
+16
+00:01:01.905 --> 00:01:07.317
+The row has read the basket, as rows on big delivery platforms do.
+
+17
+00:01:08.308 --> 00:01:13.233
+Last episode every word got one chance, as if it stood alone.
+
+18
+00:01:13.567 --> 00:01:18.142
+But garlic bread is far likelier after a pizza than after ice cream,
+
+19
+00:01:18.142 --> 00:01:23.630
+as "pepperoni" is far likelier after "two large" than after "good night".
+
+20
+00:01:23.630 --> 00:01:26.967
+Each item leans on the items before it.
+
+21
+00:01:30.800 --> 00:01:33.975
+The Shift Manager has a question for tonight's prep.
+
+22
+00:01:33.975 --> 00:01:36.138
+How likely is this whole meal:
+
+23
+00:01:36.138 --> 00:01:40.000
+a large pepperoni, garlic bread and a cola?
+
+24
+00:01:40.925 --> 00:01:44.950
+Start with what a chance is.
+
+25
+00:01:44.950 --> 00:01:49.525
+Head office counts the chain's baskets and works out what is bought together,
+
+26
+00:01:49.525 --> 00:01:53.125
+as ordering platforms do from past orders.
+
+27
+00:01:53.492 --> 00:01:55.180
+Take 20 baskets.
+
+28
+00:01:55.180 --> 00:01:57.680
+10 of them contain a large pepperoni.
+
+29
+00:01:57.680 --> 00:01:59.742
+10 out of 20 is half.
+
+30
+00:01:59.742 --> 00:02:03.642
+That share is the chance, written 0.5.
+
+31
+00:02:04.025 --> 00:02:05.550
+A chance is a share:
+
+32
+00:02:05.550 --> 00:02:08.650
+0 means never and 1 means always.
+
+33
+00:02:09.633 --> 00:02:11.695
+Now look only at those 10.
+
+34
+00:02:11.695 --> 00:02:14.020
+That is all "given" means:
+
+35
+00:02:14.020 --> 00:02:16.858
+throw away every basket without the pizza,
+
+36
+00:02:16.858 --> 00:02:19.458
+then take a share of what is left.
+
+37
+00:02:19.800 --> 00:02:23.188
+Of the 10, 4 also contain garlic bread.
+
+38
+00:02:23.188 --> 00:02:26.025
+4 out of 10 is 0.4:
+
+39
+00:02:26.025 --> 00:02:29.400
+the chance of garlic bread, given the pizza.
+
+40
+00:02:29.733 --> 00:02:32.833
+Of those 4, 1 also contains a cola.
+
+41
+00:02:32.833 --> 00:02:35.646
+1 out of 4 is 0.25:
+
+42
+00:02:35.646 --> 00:02:38.533
+the chance of a cola, given both.
+
+43
+00:02:40.183 --> 00:02:43.933
+Head office's dashboard shows a bought together table:
+
+44
+00:02:43.933 --> 00:02:49.571
+a row for each basket so far, a column for each item it could also contain,
+
+45
+00:02:49.571 --> 00:02:51.758
+a count in each cell.
+
+46
+00:02:52.100 --> 00:02:56.600
+The pizza's row holds 10 baskets, 4 of them under garlic bread.
+
+47
+00:02:56.600 --> 00:02:59.787
+Divide by 10 and the counts become shares:
+
+48
+00:02:59.787 --> 00:03:02.850
+garlic bread, 0.4.
+
+49
+00:03:03.225 --> 00:03:05.112
+Your basket picks the row.
+
+50
+00:03:05.112 --> 00:03:08.250
+That row of shares is the suggestion row you saw,
+
+51
+00:03:08.250 --> 00:03:10.900
+each tile as wide as its share.
+
+52
+00:03:10.900 --> 00:03:13.975
+Add the garlic bread and you get a new row.
+
+53
+00:03:14.917 --> 00:03:16.955
+So how likely is the whole meal?
+
+54
+00:03:16.955 --> 00:03:17.755
+Count:
+
+55
+00:03:17.755 --> 00:03:22.017
+1 basket in 20, which is 0.05.
+
+56
+00:03:22.392 --> 00:03:25.054
+Or read three tiles and multiply:
+
+57
+00:03:25.054 --> 00:03:35.405
+0.5 times 0.4 is 0.2, and 0.2 times 0.25 is 0.05.
+
+58
+00:03:35.405 --> 00:03:40.867
+The same number, because each tile is a share of what the tile before it left.
+
+59
+00:03:41.233 --> 00:03:43.208
+It runs backwards too:
+
+60
+00:03:43.208 --> 00:03:55.083
+0.2 divided by 0.5 gives back 0.4, and 0.05 divided by 0.2 gives back 0.25.
+
+61
+00:03:57.167 --> 00:04:02.567
+The Shift Manager adds the three tiles instead and gets 1.15.
+
+62
+00:04:02.567 --> 00:04:05.217
+"More than every basket there is?"
+
+63
+00:04:05.592 --> 00:04:08.717
+On a video call the head office analyst asks:
+
+64
+00:04:08.717 --> 00:04:10.304
+"Out of how many?"
+
+65
+00:04:10.304 --> 00:04:15.242
+Each share was out of a smaller pile, so the shares cannot be added.
+
+66
+00:04:15.625 --> 00:04:17.775
+And a pile only shrinks.
+
+67
+00:04:17.775 --> 00:04:21.200
+One more item can keep baskets or throw them away,
+
+68
+00:04:21.200 --> 00:04:22.700
+never add one.
+
+69
+00:04:22.700 --> 00:04:26.675
+A longer meal is never likelier than its own beginning.
+
+70
+00:04:28.267 --> 00:04:30.405
+Which extra gets the first tile?
+
+71
+00:04:30.405 --> 00:04:33.242
+Not the dearest, nor the likeliest.
+
+72
+00:04:33.242 --> 00:04:37.217
+Say a side is worth 6 and half of these baskets add it.
+
+73
+00:04:37.617 --> 00:04:43.879
+One showing is worth 0.5 times 6, plus 0.5 times nothing:
+
+74
+00:04:43.879 --> 00:04:44.992
+3.
+
+75
+00:04:44.992 --> 00:04:47.367
+No customer ever pays 3.
+
+76
+00:04:47.367 --> 00:04:52.592
+It is the average over many showings, each amount weighted by its chance.
+
+77
+00:04:52.933 --> 00:04:58.333
+The plain average, (6 + 0) / 2, is also 3,
+
+78
+00:04:58.333 --> 00:05:01.246
+but only because the chances are equal.
+
+79
+00:05:01.246 --> 00:05:05.733
+Where one basket in six adds the side, a showing is worth 1,
+
+80
+00:05:05.733 --> 00:05:07.183
+not 3.
+
+81
+00:05:07.558 --> 00:05:10.458
+Our head office ranks the row by that number,
+
+82
+00:05:10.458 --> 00:05:13.133
+an idea from published research.
+
+83
+00:05:14.083 --> 00:05:16.595
+Everything here has a maths name.
+
+84
+00:05:16.595 --> 00:05:20.183
+A share of what is left is a conditional probability:
+
+85
+00:05:20.183 --> 00:05:24.733
+the chance of both together, divided by the chance of the first.
+
+86
+00:05:25.125 --> 00:05:29.662
+Tile times tile times tile is the chain rule of probability.
+
+87
+00:05:29.662 --> 00:05:32.925
+The side's 3 is an expected value.
+
+88
+00:05:33.292 --> 00:05:41.517
+And predicting the next item from the basket so far is the same job as predicting the next word from the words so far.
+
+89
+00:05:41.517 --> 00:05:44.442
+That job is a language model's.
+
+90
+00:05:45.358 --> 00:05:47.571
+Where do a model's chances come from?
+
+91
+00:05:47.571 --> 00:05:51.583
+From text, the way head office's came from baskets.
+
+92
+00:05:51.958 --> 00:05:54.421
+The simplest language model counts:
+
+93
+00:05:54.421 --> 00:05:57.120
+how often one word is followed by another,
+
+94
+00:05:57.120 --> 00:05:59.858
+out of how often the first appears.
+
+95
+00:05:59.858 --> 00:06:06.183
+In one textbook's three sentences, "am" follows "I" 2 times in 3.
+
+96
+00:06:08.583 --> 00:06:11.558
+A large language model does not count.
+
+97
+00:06:11.558 --> 00:06:16.921
+It is trained on huge amounts of text to give every possible next token a chance,
+
+98
+00:06:16.921 --> 00:06:19.583
+given all the tokens before.
+
+99
+00:06:19.958 --> 00:06:24.408
+The chance of a whole reply is those chances multiplied.
+
+100
+00:06:25.325 --> 00:06:27.350
+And the product still shrinks.
+
+101
+00:06:27.350 --> 00:06:30.688
+A long basket slides down the pass toward zero,
+
+102
+00:06:30.688 --> 00:06:32.375
+as last episode.
+
+103
+00:06:32.375 --> 00:06:34.713
+So the order book keeps page two:
+
+104
+00:06:34.713 --> 00:06:37.425
+a stride for each item, added.
+
+105
+00:06:37.767 --> 00:06:43.480
+The pizza strides 1 bay, the garlic bread about 1.32 and the cola 2:
+
+106
+00:06:43.480 --> 00:06:46.517
+about 4.32 bays in all.
+
+107
+00:06:46.892 --> 00:06:51.304
+The log of 0.05 in base 2, counted in bits,
+
+108
+00:06:51.304 --> 00:06:53.205
+is minus that count.
+
+109
+00:06:53.205 --> 00:06:56.092
+Each stride is that item's loss.
+
+110
+00:06:57.725 --> 00:06:59.450
+The meal in one line:
+
+111
+00:06:59.450 --> 00:07:03.788
+the chance of pizza, bread and cola is the chance of pizza,
+
+112
+00:07:03.788 --> 00:07:09.450
+times the chance of bread given pizza, times the chance of cola given both.
+
+113
+00:07:09.850 --> 00:07:12.700
+In code that is three numbers multiplied,
+
+114
+00:07:12.700 --> 00:07:16.475
+0.05, or three logs added:
+
+115
+00:07:16.475 --> 00:07:24.200
+about minus 2.995732 in natural units, the log of 0.05.
+
+116
+00:07:25.825 --> 00:07:26.550
+The catch:
+
+117
+00:07:26.550 --> 00:07:28.837
+does the basket always matter?
+
+118
+00:07:28.837 --> 00:07:31.850
+The kiosk menu opens with the best sellers,
+
+119
+00:07:31.850 --> 00:07:34.550
+the same list for every customer.
+
+120
+00:07:34.900 --> 00:07:37.575
+If every row of the table came out the same,
+
+121
+00:07:37.575 --> 00:07:40.788
+that one list would be all the kiosk needs.
+
+122
+00:07:40.788 --> 00:07:43.100
+The given would change nothing.
+
+123
+00:07:43.458 --> 00:07:48.208
+That is called independence, and then you may multiply plain chances,
+
+124
+00:07:48.208 --> 00:07:50.558
+as last episode did.
+
+125
+00:07:51.517 --> 00:07:55.479
+In 1948 Claude Shannon tried both on letters.
+
+126
+00:07:55.479 --> 00:07:58.642
+First, five letters with one row for all:
+
+127
+00:07:58.642 --> 00:08:07.629
+A is 0.4 whatever came before, so A, A, A is 0.4 times 0.4 times 0.4,
+
+128
+00:08:07.629 --> 00:08:10.442
+or 0.064.
+
+129
+00:08:10.825 --> 00:08:12.337
+Then three letters:
+
+130
+00:08:12.337 --> 00:08:20.213
+on their own, A is 9/27, B is 16/27 and C is 2/27.
+
+131
+00:08:20.213 --> 00:08:25.275
+But each has its own row, and the row after A has no A tile.
+
+132
+00:08:25.658 --> 00:08:33.296
+A then A has chance 0, where one shared row would say 9/27 times 9/27,
+
+133
+00:08:33.296 --> 00:08:35.083
+or 1 in 9.
+
+134
+00:08:35.083 --> 00:08:41.283
+And B fills 4/5 of that row, against 16/27 on its own.
+
+135
+00:08:42.925 --> 00:08:45.575
+How many rows does a real menu need?
+
+136
+00:08:45.575 --> 00:08:48.575
+One for every basket anyone could build:
+
+137
+00:08:48.575 --> 00:08:52.075
+far more than head office has baskets to count.
+
+138
+00:08:52.508 --> 00:08:56.883
+Most piles are empty, and you cannot take a share of nothing.
+
+139
+00:08:56.883 --> 00:09:00.308
+A simple model keeps one row per last item added,
+
+140
+00:09:00.308 --> 00:09:02.158
+an approximation.
+
+141
+00:09:02.550 --> 00:09:04.925
+A large model keeps no table.
+
+142
+00:09:04.925 --> 00:09:08.700
+It writes the row it needs, from everything so far.
+
+143
+00:09:09.650 --> 00:09:11.062
+Out of the kitchen.
+
+144
+00:09:11.062 --> 00:09:17.475
+Le Last Slice, its head office, the three tidy chances and the 20 baskets are made up.
+
+145
+00:09:17.908 --> 00:09:21.171
+In real life, rows that follow the basket,
+
+146
+00:09:21.171 --> 00:09:28.070
+and mining what is bought together, are the work of ordering platforms and technology partners such as Tillster,
+
+147
+00:09:28.070 --> 00:09:30.583
+Koala and Delivery Hero;
+
+148
+00:09:31.008 --> 00:09:35.258
+ranking by expected value is from published research.
+
+149
+00:09:35.625 --> 00:09:38.362
+And a basket has no fixed order.
+
+150
+00:09:38.362 --> 00:09:40.662
+The rule works in any order.
+
+151
+00:09:40.662 --> 00:09:46.250
+The app takes the order of adding, and a language model takes the order of the text.
+
+152
+00:09:48.383 --> 00:09:53.208
+Given means throw away the rest, then take a share of what is left.
+
+153
+00:09:54.800 --> 00:09:57.688
+The chance of a sequence is the first chance,
+
+154
+00:09:57.688 --> 00:10:01.075
+times each next chance given everything before it,
+
+155
+00:10:01.075 --> 00:10:04.400
+as long as what came before can happen at all.
+
+156
+00:10:06.100 --> 00:10:11.575
+Never add the tiles, and a longer meal is never likelier than its beginning.
+
+157
+00:10:14.717 --> 00:10:18.079
+A model scores every item with any number at all.
+
+158
+00:10:18.079 --> 00:10:21.392
+Episode 6, Softmax and temperature:
+
+159
+00:10:21.392 --> 00:10:24.592
+scores become shares for one next choice.
+
+160
+00:10:24.983 --> 00:10:27.146
+Those fill exactly one row;
+
+161
+00:10:27.146 --> 00:10:31.208
+a basket can hold several items, so tonight's need not.
+
+162
+00:10:31.208 --> 00:10:34.733
+A dial flattens or sharpens that one row.

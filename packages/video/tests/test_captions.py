@@ -13,7 +13,7 @@ def vtt(ep):
 
 
 def test_the_tracked_captions_rejoin_to_the_story(script, vtt):
-    n = checks.check_captions(vtt, script.segments(), script.story(), script.UNTOLD)
+    n = checks.check_captions(vtt, script.segments(), script.story(), script.UNTOLD, getattr(script, "UNTOLD_LEAD", None))
     assert n > 100, n
 
 
@@ -29,7 +29,7 @@ def test_the_story_comes_from_the_repo_lecture(script, ep, panels):
 def test_an_added_word_fails(script, vtt):  # negative control
     bad = vtt.rstrip("\n") + "\n\n999\n00:00:00.000 --> 00:00:01.000\nextra\n"
     with pytest.raises(AssertionError):
-        checks.check_captions(bad, script.segments(), script.story(), script.UNTOLD)
+        checks.check_captions(bad, script.segments(), script.story(), script.UNTOLD, getattr(script, "UNTOLD_LEAD", None))
 
 
 def test_a_changed_word_fails(script, vtt):  # negative control
@@ -37,14 +37,14 @@ def test_a_changed_word_fails(script, vtt):  # negative control
     bad = vtt.replace(first, first + "x", 1)
     assert bad != vtt
     with pytest.raises(AssertionError):
-        checks.check_captions(bad, script.segments(), script.story(), script.UNTOLD)
+        checks.check_captions(bad, script.segments(), script.story(), script.UNTOLD, getattr(script, "UNTOLD_LEAD", None))
 
 
 def test_a_story_that_differs_from_the_lecture_fails(script, vtt):  # negative control
     story = script.story()
     story[2] = story[2] + " extra"
     with pytest.raises(AssertionError):
-        checks.check_captions(vtt, script.segments(), story, script.UNTOLD)
+        checks.check_captions(vtt, script.segments(), story, script.UNTOLD, getattr(script, "UNTOLD_LEAD", None))
 
 
 TS = re.compile(r"^(\d\d):(\d\d):(\d\d)\.(\d\d\d) --> (\d\d):(\d\d):(\d\d)\.(\d\d\d)$")
@@ -87,3 +87,24 @@ def test_the_parser_refuses_sixty_seconds():  # negative control
     bad = "WEBVTT\n\n1\n00:06:59.075 --> 00:06:60.000\nx\n"
     with pytest.raises(AssertionError):
         parse_cues(bad)
+
+
+# ---- words the video leaves out at the START of a panel (Sequences P17's opening question, LLS-124)
+
+def synthetic():
+    segs = [{"text": "Hello there.", "panel": 1}, {"text": "Next line.", "panel": 1}]
+    vtt = "WEBVTT\n\n1\n00:00:00.000 --> 00:00:01.000\nHello there.\n\n2\n00:00:01.000 --> 00:00:02.000\nNext line.\n"
+    return vtt, segs
+
+
+def test_a_panel_may_leave_out_its_opening_words():
+    vtt, segs = synthetic()
+    assert checks.check_captions(vtt, segs, ["Why now? Hello there. Next line."], None, {1: "Why now?"}) == 2
+
+
+def test_a_missing_opening_fails_unless_it_is_declared():  # negative control
+    vtt, segs = synthetic()
+    with pytest.raises(AssertionError):
+        checks.check_captions(vtt, segs, ["Why now? Hello there. Next line."])
+    with pytest.raises(AssertionError):
+        checks.check_captions(vtt, segs, ["Why now? Hello there. Next line."], None, {1: "Other words."})

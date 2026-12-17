@@ -216,6 +216,28 @@ class K:
             p.setAlphaf(clamp(a))
             self.c.drawRoundRect(rr, r, r, p)
 
+    TILE_TINT = {"item": "#F4E2BD", "letter": "#D3E4D6", "word": "#F3D3C9"}
+
+    def tile(self, x, y, w, h, face="item", a=1.0):
+        """One tile of a row, top left (x, y), w wide and h tall, drawn as vector shapes: the body and its border keep
+        the same stroke width at every width, so a narrow tile is as crisp as a wide one (a stretched sprite
+        squeezes its border). The item face is a white oval; the item's picture is laid centred on it by the caller."""
+        if a <= 0.003 or w <= 1:
+            return
+        self.rect(x, y, w, h, self.TILE_TINT[face], r=min(16.0, w / 3, h / 3), a=a, stroke=INK, sw=3.0)
+        if face == "item":
+            ow, oh = min(h * 0.9, w - 6), min(h * 0.9, h - 6)
+            if ow > 4 and oh > 4:
+                self.rect(x + (w - ow) / 2, y + (h - oh) / 2, ow, oh, WHITE, r=min(ow, oh) / 2, a=a, stroke=INK, sw=2.0)
+        elif face == "letter":
+            side = min(h * 0.62, w * 0.62)
+            self.rect(x + (w - side) / 2, y + (h - side) / 2, side, side, WHITE, r=6, a=a, stroke=INK, sw=2.0)
+        elif face == "word":
+            half = max(4.0, min(w * 0.3, 60.0))
+            cx, cy = x + w / 2, y + h / 2
+            self.line([(cx - half, cy - 8), (cx + half, cy - 8)], SOFT, 3.0, a=a)
+            self.line([(cx - half, cy + 10), (cx + half * 0.5, cy + 10)], SOFT, 3.0, a=a)
+
     def line(self, pts, color=INK, sw=3.0, a=1.0, dash=None, p=1.0):
         """A polyline, drawn on up to fraction p of its length."""
         if a <= 0.003 or p <= 0:

@@ -534,5 +534,11 @@
       "tolerance": 0.001,
       "fact": "chain-rule-of-probability"
     }
-  ]
+  ],
+  "video": {
+    "file": "math-101/sequences.mp4",
+    "captions": "video/captions.vtt",
+    "poster": "video/poster.png",
+    "durationSeconds": 639.53
+  }
 }
