@@ -210,7 +210,7 @@ any other line, so `- # Title`, `- - flour` and `- > said` are refused.
 | `notes-nested-mark` | A mark inside a mark, reported once for each inner mark. |
 | `notes-unknown-mark` | A mark whose name is not one of the four, inside another mark or not, or a `==` with no name. |
 
-Three rules look across texts:
+Four rules look across texts:
 
 - `notes-term-repeated`: a term is marked once in a file, where it is
   first defined. The same words marked `term` again, in any case, are
@@ -219,6 +219,17 @@ Three rules look across texts:
 - `notes-takeaway`: a beat of the lecture, or a block of the cheat sheet,
   keeps at most one takeaway. The steps and the worked example of
   `whatThisReallyIs` are one beat; the steps of `mechanism` are one block.
+- `notes-unformatted`: long notes are formatted. When the notes text of a
+  lecture, all its beats together, runs to 1,500 characters or more, it
+  holds at least one mark and at least one bullet list, numbered list or
+  block quote; reported once, at `/notes`. When the text of a cheat sheet,
+  its three blocks together, runs to 1,500 characters or more, it holds at
+  least one mark, and needs no list; reported once, on the whole file.
+  Bold and inline code do not count. A character is a Unicode code point
+  of the text as written, markup included. The fixture courses `sample`
+  and `example-course` are exempt, by `UNFORMATTED_OK` in
+  `src/validate.ts`, not by a field of `course.json`; every other course
+  is checked.
 - `plain-prose`: text the page shows as written holds no notes markup
   (bold, inline code, a mark, a list or a quote; an empty code, mark,
   list or quote counts, and so does bold, code or a mark inside a line
@@ -491,8 +502,8 @@ Each error names its rule.
     path and the real path inside the course folder.
 33. `video-captions`: the captions file is WebVTT.
 34. The notes text rules, in "Notes text" above: one `notes-` rule for each
-    thing the subset refuses, `notes-term-repeated`, `notes-takeaway` and
-    `plain-prose`.
+    thing the subset refuses, `notes-term-repeated`, `notes-takeaway`,
+    `notes-unformatted` and `plain-prose`.
 
 Parse failures are reported under `json` and schema failures under `schema`.
 
