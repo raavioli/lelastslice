@@ -39,7 +39,10 @@ The spine, `math-for-llms`, is for structure only. Take no fact from it.
 Draft the story first, on Fable: the beats and one kitchen mechanism for
 each maths idea in the ticket. The story must meet the rubric below. Then
 Opus writes `lecture.json`, `handout.json` and `deck.json` from the
-ticket and that story, in the six beats and the kitchen voice. Every
+ticket and that story, in the six beats and the kitchen voice. Opus
+formats every notes text of `lecture.json` and `handout.json` as it
+first writes them, never as a later pass: lists and marks used the way
+`packages/course-format/README.md`, "Notes text", describes. Every
 scene, note, block and card cites the facts it states; a scene that
 cites none must state none. Add or extend the season test and the final
 test.

@@ -154,6 +154,17 @@ only signal, and it writes the label: do not type "Watch out:" yourself.
 | `careful` | A common mistake | A tomato tint; bold, after the label "Watch out:" |
 | `takeaway` | The line to keep | Cheese yellow; bold, after the label "Takeaway:" |
 
+How to use them, in every course. Mark a `term` once in each file, the
+lecture and the cheat sheet, where it is first defined there, not each
+time it comes back in that file. Give each beat of the lecture, and each
+block of the cheat sheet, at most one `takeaway`. Mark a common mistake as
+`careful` and a pizza picture word as `kitchen`. Leave most lines
+unmarked: a mark used on most lines means nothing. Inside one text, a run
+of steps goes in a numbered list and parallel cases in bullets; each item
+of a `steps` array is already drawn as a numbered step, so its text does
+not start with its own number. Every notes text, of the lecture and of the
+cheat sheet, is written this way from the first draft.
+
 Bold and inline code may sit inside a mark, and a mark inside bold. A mark
 does not sit inside a mark. A mark may run over a line break, and may close
 with `==` on a line of its own. Inside a mark, `==name:` opens another

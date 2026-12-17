@@ -1,0 +1,39 @@
+---
+id: LLS-137
+title: >-
+  Logarithms cheat sheet: "wrong by about 1.4427" states a factor that reads as
+  a difference
+status: To Do
+assignee: []
+created_date: '2026-12-17T15:59:46Z'
+labels:
+  - content
+milestone: m-1
+dependencies: []
+priority: low
+ordinal: 145000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Found by the Opus review of the LLS-134 logarithms reformat (2026-12-17). courses/math-101/episodes/logarithms/handout.json, theCatch: "minus 485.20 is natural units, and read as bays it is wrong by about 1.4427." 1.4427 is a factor (485.20 x 1.4427 = 700), but "wrong by" reads as a difference, which would be about 215. The lecture catch has the same phrase ("read a natural log as bits and you are wrong by about 1.4427"). LLS-134 may not change words, so the fix is its own ticket. Founder approved filing it, low.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The handout and lecture catch state the 1.4427 relation as a factor, in words a learner cannot read as a difference
+- [ ] #2 Opus drafts the wording and checks the numbers; the founder reviews it
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [ ] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
+- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
+- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+<!-- DOD:END -->
