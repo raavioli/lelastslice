@@ -33,15 +33,13 @@ let router: ReturnType<typeof createMemoryRouter>
 let requests: string[]
 
 /** The app at `path`, with the real episodes served as the server serves them; `edit` changes one before it is served. */
-function boot(path: string, o: { edit?: (e: EpisodeContent) => void; status?: number; signedIn?: boolean; captions?: Response } = {}) {
+function boot(path: string, o: { edit?: (e: EpisodeContent) => void; status?: number; signedIn?: boolean } = {}) {
   requests = []
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
       requests.push(url)
-      // A video's captions file, which the transcript is read from: the test's own answer, or the sample cues.
-      if (/^\/api\/courses\/[^/]+\/episodes\/[^/]+\/video\/captions$/.test(url)) return o.captions ?? new Response(VTT, { status: 200, headers: { 'content-type': 'text/vtt; charset=utf-8' } })
       const m = /^\/api\/courses\/([^/]+)\/episodes\/([^/]+)$/.exec(url)
       if (m) {
         if (o.status) return new Response(null, { status: o.status })
@@ -196,35 +194,18 @@ describe('the lecture page', () => {
   })
 })
 
-// A captions file as the builder writes one: named cues, the last over two lines.
-const VTT = `WEBVTT
-
-1
-00:00:06.125 --> 00:00:07.500
-Tonight's question:
-
-2
-00:00:07.500 --> 00:00:10.850
-which other pizza is most like the margherita?
-
-3
-00:01:11.783 --> 00:01:13.721
-You will learn
-three things.
-`
 const VIDEO = { file: 'sample/episode-2.mp4', captions: 'video/captions.vtt', poster: 'video/poster.png', durationSeconds: 433 }
 const VIDEO_API = '/api/courses/sample/episodes/episode-2/video'
 /** The sample course's episode 2, which has a needs link, given a video. */
 const withVideo = (e: EpisodeContent) => {
   if (e.episode.slug === 'episode-2') e.lecture.video = { ...VIDEO }
 }
-const bootVideo = async (o: { captions?: Response; signedIn?: boolean } = {}) => {
+const bootVideo = async (o: { signedIn?: boolean } = {}) => {
   const view = boot(`${SAMPLE}/episode-2/lecture`, { edit: withVideo, ...o })
   await screen.findByRole('heading', { level: 1, name: 'Episode 2' })
   return view
 }
 const video = () => document.querySelector<HTMLVideoElement>('.episode-page video')!
-const transcript = () => screen.getByRole('region', { name: 'Transcript' })
 /** True when `a` comes before `b` in the page. */
 const before = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
@@ -262,30 +243,29 @@ describe('the lecture page of an episode with a video', () => {
     expect(video().querySelector('track[kind="captions"]')).toHaveAttribute('default')
   })
 
-  it('writes the captions out under the video as a transcript, each cue with its time', async () => {
+  it('has no transcript: no region or heading of that name, no list of cues, and the page reads no captions file itself', async () => {
     await bootVideo()
-    const lines = await within(transcript()).findAllByRole('listitem')
-    expect(requests).toContain(`${VIDEO_API}/captions`)
-    expect(lines.map((li) => li.textContent)).toEqual(["0:06Tonight's question:", '0:07which other pizza is most like the margherita?', '1:11You will learn three things.'])
-    expect(within(lines[2]!).getByText('1:11').tagName).toBe('TIME')
-    expect(within(transcript()).getByRole('heading', { level: 2, name: 'Transcript' })).toBeInTheDocument()
-    // The transcript scrolls in its own box, which the keyboard can reach.
-    expect(within(transcript()).getByRole('list').closest('[tabindex="0"]')).not.toBeNull()
+    // Long enough for a captions request to have been made, had the page made one.
+    await new Promise((done) => setTimeout(done, 50))
+    expect(screen.queryByRole('region', { name: 'Transcript' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /transcript/i })).toBeNull()
+    expect(screen.queryByText(/transcript/i)).toBeNull()
+    expect(document.querySelector('.episode-video')!.querySelectorAll('ol, li, time')).toHaveLength(0)
+    expect(requests.filter((u) => u.endsWith('/captions'))).toEqual([])
   })
 
-  it('puts the video, the transcript, Before this one and the notes in that order, with no story and no Read switch', async () => {
+  it('puts the video, Before this one and the notes in that order, with no story and no Read switch', async () => {
     await bootVideo()
     const needs = screen.getByRole('region', { name: 'Before this one' })
     const trick = screen.getByRole('region', { name: 'The trick' })
-    expect(before(video(), transcript())).toBe(true)
-    expect(before(transcript(), needs)).toBe(true)
+    expect(before(video(), needs)).toBe(true)
     expect(before(needs, trick)).toBe(true)
     expect(screen.queryByRole('group', { name: 'Read' })).toBeNull()
     expect(document.querySelectorAll('.track-story')).toHaveLength(0)
     expect(document.querySelectorAll('.track-notes')).toHaveLength(6)
     expect(screen.queryByRole('heading', { name: 'Story' })).toBeNull()
     expect(within(screen.getByRole('region', { name: 'What this really is' })).getByText('Sample note: the one step.')).toBeInTheDocument()
-    expect(h2s()).toEqual(['Transcript', 'Before this one', 'Cold open', 'The trick', 'What this really is', 'Formula beside code', 'The catch', 'Next', 'Practice check'])
+    expect(h2s()).toEqual(['Before this one', 'Cold open', 'The trick', 'What this really is', 'Formula beside code', 'The catch', 'Next', 'Practice check'])
   })
 
   it('keeps each beat\'s story figures with that beat\'s notes, with their alt text and captions, and none of the story prose', async () => {
@@ -319,24 +299,10 @@ describe('the lecture page of an episode with a video', () => {
     expect(Object.values(vectors.lecture.story).flat().filter((s) => s.figure).length).toBeGreaterThan(0)
   })
 
-  it('marks the cue being spoken in the transcript as the video plays', async () => {
-    await bootVideo()
-    const lines = await within(transcript()).findAllByRole('listitem')
-    expect(lines.filter((li) => li.hasAttribute('aria-current'))).toEqual([])
-    Object.defineProperty(video(), 'currentTime', { value: 8, configurable: true })
-    fireEvent.timeUpdate(video())
-    expect(lines.map((li) => li.getAttribute('aria-current'))).toEqual([null, 'true', null])
-    // Between two cues nothing is being said.
-    Object.defineProperty(video(), 'currentTime', { value: 30, configurable: true })
-    fireEvent.timeUpdate(video())
-    expect(lines.filter((li) => li.hasAttribute('aria-current'))).toEqual([])
-  })
-
   it('does not mark the lecture finished when the video ends: the button stays', async () => {
     await bootVideo({ signedIn: true })
     const mark = await screen.findByRole('button', { name: 'Mark lecture finished' })
     await vi.waitFor(() => expect(mark).toBeEnabled())
-    await within(transcript()).findAllByRole('listitem')
     fireEvent.ended(video())
     // Long enough for a mark to reach the store and be pushed, had one been made.
     await new Promise((done) => setTimeout(done, 50))
@@ -345,36 +311,14 @@ describe('the lecture page of an episode with a video', () => {
     expect(requests).not.toContain('/api/sync/push')
   })
 
-  it('says so when the video cannot play, and keeps the transcript and the notes', async () => {
+  it('says so when the video cannot play, and keeps its length and the notes', async () => {
     await bootVideo()
-    await within(transcript()).findAllByRole('listitem')
     expect(within(screen.getByRole('figure', { name: 'Video, 7 min 13 s' })).getByRole('status')).toBeEmptyDOMElement()
     fireEvent.error(video())
-    expect(within(screen.getByRole('figure', { name: 'Video, 7 min 13 s' })).getByRole('status')).toHaveTextContent('This video cannot play right now. The transcript and the notes are below.')
+    expect(within(screen.getByRole('figure', { name: 'Video, 7 min 13 s' })).getByRole('status')).toHaveTextContent(/^This video cannot play right now\. The notes are below\.$/)
     expect(document.querySelector('.episode-page video')).toBeNull()
-    expect(within(transcript()).getAllByRole('listitem')).toHaveLength(3)
     expect(document.querySelectorAll('.track-notes')).toHaveLength(6)
     expect(screen.queryByRole('group', { name: 'Read' })).toBeNull()
-  })
-
-  it.each([
-    ['is missing', () => new Response(JSON.stringify({ error: 'video' }), { status: 404 })],
-    ['is not WebVTT', () => new Response('<!doctype html><title>Le Last Slice</title>', { status: 200 })],
-  ])('says the transcript could not load when the captions file %s, and keeps the video', async (_, captions) => {
-    await bootVideo({ captions: captions() })
-    expect(await within(transcript()).findByText('The transcript could not load.')).toBeInTheDocument()
-    expect(within(transcript()).queryByRole('list')).toBeNull()
-    expect(video()).toHaveAttribute('controls')
-  })
-
-  it('says the transcript is loading until the captions arrive, and says so when they hold no cue', async () => {
-    let send = (_: Response) => {}
-    const later = new Promise<Response>((done) => (send = done))
-    await bootVideo({ captions: later as unknown as Response })
-    expect(within(transcript()).getByText('Loading the transcript.')).toBeInTheDocument()
-    send(new Response('WEBVTT\n\nNOTE nothing is said\n', { status: 200 }))
-    expect(await within(transcript()).findByText('This video has no words to write out.')).toBeInTheDocument()
-    expect(within(transcript()).queryByRole('list')).toBeNull()
   })
 
   it('pauses a playing video when the learner leaves the page', async () => {
@@ -623,15 +567,11 @@ describe('notes text on the pages', () => {
     expect(document.querySelectorAll('.track-story mark, .track-story ul, .track-story blockquote')).toHaveLength(0)
   })
 
-  it('are drawn the same under a video, and the transcript stays plain', async () => {
-    const captions = new Response('WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nA **plain** cue with ==term:signs== and `ticks`.\n', { status: 200, headers: { 'content-type': 'text/vtt; charset=utf-8' } })
-    boot(`${EP3}/lecture`, { edit: (e) => { if (e.episode.slug === 'episode-3') e.lecture.video = { ...VIDEO_3 } }, captions })
+  it('are drawn the same under a video', async () => {
+    boot(`${EP3}/lecture`, { edit: (e) => { if (e.episode.slug === 'episode-3') e.lecture.video = { ...VIDEO_3 } } })
     await screen.findByRole('heading', { level: 1, name: 'Episode 3' })
     expect(document.querySelectorAll('.track-story')).toHaveLength(0)
     expectFormattedNotes()
-    const cue = await within(transcript()).findByText('A **plain** cue with ==term:signs== and `ticks`.')
-    expect(cue).toBeInTheDocument()
-    expect(transcript().querySelector('strong, mark, code, dfn')).toBeNull()
   })
 
   it('are drawn on the cheat sheet', async () => {
@@ -828,7 +768,6 @@ describe('interface strings', () => {
 
   it('on a lecture with a video, playing or not, are ASCII with no dash glyph and no hyphen joined words', async () => {
     await bootVideo()
-    await within(transcript()).findAllByRole('listitem')
     expect(uiStrings(document.body)).toContain('Video, 7 min 13 s')
     expect(uiStrings(document.body).filter((s) => BAD.test(s))).toEqual([])
     fireEvent.error(video())
