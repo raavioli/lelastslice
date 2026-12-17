@@ -1,5 +1,7 @@
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, sep } from 'node:path'
+import { captionCues } from './captions.ts'
+import { inlineMarkupIn, markupIn, marksIn, parseNotes, type NotesRule } from './notes.ts'
 import { checkSchema, type FileKind } from './schemas.ts'
 import { checkSvg } from './svg.ts'
 import type { Campus, Course, Deck, Figure, Handout, Lecture, Question, Roadmap, Test, Ticket, Video, VectorPlot } from './types.ts'
@@ -43,6 +45,10 @@ export type Rule =
   | 'roadmap-mismatch'
   | 'planned-season-no-stops'
   | 'season-out-of-order'
+  | 'plain-prose'
+  | 'notes-term-repeated'
+  | 'notes-takeaway'
+  | NotesRule
 
 // file is relative to the folder given to validatePackage; pointer is a
 // JSON pointer into that file, empty for the whole file.
@@ -364,6 +370,8 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
       const file = `${at}lecture.json`
       if (facts) checkFactRefs(lecture, '', facts, file, report)
       checkFigures(lecture, file, figures, report)
+      checkNotesText(lectureNotes(lecture), file, report)
+      checkPlain(lecturePlain(lecture), file, report)
       if (lecture.video) checkVideo(lecture.video, dir, epDir, slug, file, report)
       uniqueIds(lecture.practiceCheck, '/practiceCheck', file, report)
       checkAnswers(lecture.practiceCheck, '/practiceCheck', file, report)
@@ -375,6 +383,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
     if (handout) {
       if (facts) checkFactRefs(handout, '', facts, `${at}handout.json`, report)
       checkFigures(handout, `${at}handout.json`, figures, report)
+      checkNotesText(handoutNotes(handout), `${at}handout.json`, report)
     }
 
     const deckPath = fileOf('deck')
@@ -742,6 +751,99 @@ function checkVideo(video: Video, courseDir: string, epDir: string, slug: string
   // The decoder drops one leading byte order mark; WebVTT allows exactly one.
   if (!/^WEBVTT(?:[ \t\r\n]|$)/.test(text)) {
     bad('are not WebVTT: the file must start with WEBVTT followed by the end of the file, a space, a tab or a line break')
+    return
+  }
+  // The transcript shows each cue as written, so a cue holds no notes markup.
+  // A cue may start with a dash or a greater than sign, as a change of
+  // speaker does, so only bold, inline code and marks are looked for. The
+  // cues are read as the transcript reads them (./captions.ts).
+  for (const cue of captionCues(text)) {
+    const markup = inlineMarkupIn(cue.text)
+    if (markup !== undefined) report(file, '/video/captions', 'plain-prose', `episode ${slug} video captions ${video.captions} line ${cue.line} holds ${markup}, and a cue is shown as written`) // rule: plain-prose-captions
+  }
+}
+
+// One piece of text in a file, with its pointer.
+type TextAt = { pointer: string; text: string }
+
+// The notes text of a lecture (README, "Notes text"), grouped by beat: a
+// beat keeps at most one takeaway.
+function lectureNotes(lecture: Lecture): TextAt[][] {
+  const n = lecture.notes
+  const cited = (pointer: string, steps: { text: string }[]) => steps.map((s, i) => ({ pointer: `${pointer}/${i}/text`, text: s.text }))
+  const ex = n.whatThisReallyIs.workedExample
+  return [
+    [{ pointer: '/notes/coldOpen/text', text: n.coldOpen.text }],
+    [{ pointer: '/notes/theTrick/text', text: n.theTrick.text }],
+    [
+      ...cited('/notes/whatThisReallyIs/steps', n.whatThisReallyIs.steps),
+      { pointer: '/notes/whatThisReallyIs/workedExample/problem', text: ex.problem },
+      ...cited('/notes/whatThisReallyIs/workedExample/steps', ex.steps),
+      { pointer: '/notes/whatThisReallyIs/workedExample/answer', text: ex.answer },
+    ],
+    [{ pointer: '/notes/theCatch/text', text: n.theCatch.text }],
+    [{ pointer: '/notes/next/text', text: n.next.text }],
+  ]
+}
+
+// The notes text of a cheat sheet, grouped by block.
+function handoutNotes(handout: Handout): TextAt[][] {
+  return [
+    [{ pointer: '/kitchenPicture/text', text: handout.kitchenPicture.text }],
+    handout.mechanism.steps.map((s, i) => ({ pointer: `/mechanism/steps/${i}/text`, text: s.text })),
+    [{ pointer: '/theCatch/text', text: handout.theCatch.text }],
+  ]
+}
+
+// The text of a lecture that takes no markup: the summary, the story, and
+// the words of the practice check. A question's code, and the output a
+// predict-output question asks for, are not prose and are left alone.
+function lecturePlain(lecture: Lecture): TextAt[] {
+  const out: TextAt[] = [{ pointer: '/summary', text: lecture.summary }]
+  for (const [beat, scenes] of Object.entries(lecture.story)) scenes.forEach((s, i) => out.push({ pointer: `/story/${beat}/${i}/text`, text: s.text })) // rule: plain-prose-story
+  lecture.practiceCheck.forEach((q, i) => {
+    const at = `/practiceCheck/${i}`
+    out.push({ pointer: `${at}/prompt`, text: q.prompt }) // rule: plain-prose-question-prompt
+    const words = q.kind === 'multiple-choice' ? (['choices', q.choices] as const) : q.kind === 'spot-the-mistake' ? (['lines', q.lines] as const) : q.kind === 'order' ? (['answer', q.answer] as const) : undefined
+    words?.[1].forEach((text, j) => out.push({ pointer: `${at}/${words[0]}/${j}`, text })) // rule: plain-prose-question-words
+  })
+  return out
+}
+
+// Notes text is inside the subset (each parser rule under its own name); a
+// term is marked once in a file, where it is first defined; a group (a beat
+// of a lecture, a block of a cheat sheet) keeps at most one takeaway.
+function checkNotesText(groups: TextAt[][], file: string, report: Report): void {
+  const terms = new Map<string, string>()
+  for (const group of groups) {
+    let takeaway: string | undefined
+    for (const { pointer, text } of group) {
+      const { blocks, problems } = parseNotes(text)
+      for (const p of problems) report(file, pointer, p.rule, p.message)
+      for (const mark of marksIn(blocks)) {
+        if (mark.name === 'term') {
+          const key = mark.text.trim().replace(/\s+/g, ' ').toLowerCase()
+          const first = terms.get(key)
+          if (first !== undefined) report(file, pointer, 'notes-term-repeated', `the term ${JSON.stringify(mark.text)} is already marked at ${first}: mark a term once, where it is first defined`) // rule: notes-term-repeated
+          else terms.set(key, pointer)
+        }
+        if (mark.name === 'takeaway') {
+          if (takeaway !== undefined) report(file, pointer, 'notes-takeaway', `a second takeaway in one beat or block, after the one at ${takeaway}: keep one line`) // rule: notes-takeaway
+          else takeaway = pointer
+        }
+      }
+    }
+  }
+}
+
+// The summary, the story, the practice check, and a figure's alt text and
+// caption are shown as written, so notes markup in them would reach the
+// learner as stray signs. Cards are shown as written too, but are not
+// checked: a card may hold such signs on purpose, as code.
+function checkPlain(texts: TextAt[], file: string, report: Report): void {
+  for (const { pointer, text } of texts) {
+    const markup = markupIn(text)
+    if (markup !== undefined) report(file, pointer, 'plain-prose', `holds ${markup}, and this text is shown as written: only the notes and the cheat sheet take markup`) // rule: plain-prose
   }
 }
 
@@ -787,6 +889,9 @@ function checkFigures(doc: Lecture | Handout | Deck, file: string, files: Figure
       const problem = text === undefined ? undefined : proseProblem(text)
       if (problem) report(file, `${pointer}${at}`, 'figure-prose', problem)
     }
+    const shown: TextAt[] = [{ pointer: `${pointer}/alt`, text: figure.alt }]
+    if (figure.caption !== undefined) shown.push({ pointer: `${pointer}/caption`, text: figure.caption })
+    checkPlain(shown, file, report) // rule: plain-prose-figures
     if (figure.kind === 'still') files(figure.file, file, `${pointer}/file`)
     else checkPlot(figure, pointer, file, report)
   }

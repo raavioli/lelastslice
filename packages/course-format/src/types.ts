@@ -55,7 +55,10 @@ export type VectorPlot = {
 }
 export type Figure = StillFigure | VectorPlot
 
-export type Cited = { text: string; facts: string[]; figure?: Figure }
+// Notes text: prose in the notes subset (README, "Notes text"), which
+// parseNotes in ./notes.ts reads. Every other text is plain, shown as written.
+export type NotesText = string
+export type Cited = { text: NotesText; facts: string[]; figure?: Figure }
 export type Formula = { tex: string }
 export type Code = { language: string; source: string }
 
@@ -81,7 +84,7 @@ export type Beats<T> = {
   theCatch: T
   next: T
 }
-export type WorkedExample = { problem: string; steps: Cited[]; answer: string }
+export type WorkedExample = { problem: NotesText; steps: Cited[]; answer: NotesText }
 export type Need = { course: string; episode: string }
 // The optional video of an episode (docs/specs/episode-video.md). file is a
 // media key into the media folder, outside git; captions and poster are paths
@@ -96,7 +99,7 @@ export type Lecture = {
     whatThisReallyIs: { steps: Cited[]; workedExample: WorkedExample }
     formulaBesideCode: { formula: Formula; code: Code; facts: string[]; figure?: Figure }
     theCatch: Cited
-    next: { text: string }
+    next: { text: NotesText }
   }
   needs: Need[]
   practiceCheck: Question[]

@@ -567,6 +567,98 @@ describe('the handout page', () => {
 
 const card = () => screen.getByRole('group', { name: /^Card \d+ of \d+/ })
 
+// The sample course's episode 3 holds every construct of notes text, in its lecture and on its cheat sheet
+// (docs/specs/episode-pages.md, "Notes text"; packages/course-format/test/notes.test.ts keeps it so).
+describe('notes text on the pages', () => {
+  const EP3 = `${SAMPLE}/episode-3`
+  const VIDEO_3 = { file: 'sample/episode-3.mp4', captions: 'video/captions.vtt', poster: 'video/poster.png', durationSeconds: 60 }
+  const beat = (name: string) => screen.getByRole('region', { name })
+  const notesOf = (name: string) => beat(name).querySelector<HTMLElement>('.track-notes')!
+  /** What the notes of the lecture must show, in the story layout and under a video alike. */
+  function expectFormattedNotes() {
+    const cold = notesOf('Cold open')
+    expect(within(cold).getByRole('term')).toHaveTextContent(/^sample term$/)
+    expect(within(cold).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Sample bullet one, with bold words.', 'Sample bullet two, with sample_code.'])
+    expect(within(cold).getByRole('list').tagName).toBe('UL')
+    expect(cold.querySelector('li strong')).toHaveTextContent(/^bold words$/)
+    expect(cold.querySelector('li code')).toHaveTextContent(/^sample_code$/)
+    const quote = within(cold).getByRole('blockquote')
+    expect([...quote.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['Sample quote: the cook said the pizza cutter does the work.', 'Sample quote, second paragraph.'])
+    expect(quote.querySelector('mark.note-mark-kitchen em')).toHaveTextContent(/^pizza cutter$/)
+
+    const trick = notesOf('The trick')
+    expect(within(trick).getByRole('list').tagName).toBe('OL')
+    expect(within(trick).getAllByRole('listitem')).toHaveLength(3)
+    expect(trick.querySelector('mark.note-mark-careful')!.textContent).toBe('Watch out: Sample mistake, with a bold word.')
+    expect(trick.querySelector('mark.note-mark-takeaway')!.textContent).toBe('Takeaway: Sample line to keep.')
+
+    // A step keeps its number, and holds its own paragraph and bullets; the signs that are not markup stay as written.
+    const really = notesOf('What this really is')
+    const step = really.querySelector<HTMLElement>('.note-steps > li')!
+    expect(within(step).getByText('Sample note: the one step, with signs that stay as written: v_1, 3 * 4, [|V| x d] and x < 5.')).toBeInTheDocument()
+    expect(within(step).getByRole('listitem')).toHaveTextContent(/^Sample bullet inside a step\.$/)
+
+    const worked = within(really).getByRole('region', { name: 'Worked example' })
+    expect(worked.querySelector('mark.note-mark-kitchen')).toHaveTextContent(/^slice$/)
+    expect(worked.querySelector('ol code')).toHaveTextContent(/^3 \+ 4$/)
+    const answer = worked.querySelector('.worked-answer')!
+    expect(answer.textContent).toBe('Answer: Sample answer 7. Takeaway: Sample worked line to keep.')
+    expect(answer.querySelectorAll('p')).toHaveLength(1)
+
+    expect(notesOf('The catch').querySelector('mark.note-mark-careful')!.textContent).toBe('Watch out: Sample second mistake.')
+    expect(notesOf('Next').querySelector('strong')).toHaveTextContent(/^bold$/)
+    // No markup sign is left on the page.
+    for (const name of ['Cold open', 'The trick', 'What this really is', 'The catch', 'Next']) expect(notesOf(name).textContent, name).not.toMatch(/\*\*|==|`|^\s*[->] /m)
+  }
+
+  it('are drawn in the story layout: lists, a quote, bold, code and the four marks, beside a story that stays plain', async () => {
+    boot(`${EP3}/lecture`, { edit: (e) => { if (e.episode.slug === 'episode-3') e.lecture.story.theTrick[0]!.text = 'Sample scene: **not bold**, ==term:not a term== and `not code`.' } })
+    await screen.findByRole('heading', { level: 1, name: 'Episode 3' })
+    expect(screen.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true')
+    expectFormattedNotes()
+    // The story is shown as written: the same signs in a scene are not markup.
+    const story = beat('The trick').querySelector<HTMLElement>('.track-story')!
+    expect(within(story).getByText('Sample scene: **not bold**, ==term:not a term== and `not code`.')).toBeInTheDocument()
+    expect(story.querySelector('strong, mark, code, dfn')).toBeNull()
+    expect(document.querySelectorAll('.track-story mark, .track-story ul, .track-story blockquote')).toHaveLength(0)
+  })
+
+  it('are drawn the same under a video, and the transcript stays plain', async () => {
+    const captions = new Response('WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nA **plain** cue with ==term:signs== and `ticks`.\n', { status: 200, headers: { 'content-type': 'text/vtt; charset=utf-8' } })
+    boot(`${EP3}/lecture`, { edit: (e) => { if (e.episode.slug === 'episode-3') e.lecture.video = { ...VIDEO_3 } }, captions })
+    await screen.findByRole('heading', { level: 1, name: 'Episode 3' })
+    expect(document.querySelectorAll('.track-story')).toHaveLength(0)
+    expectFormattedNotes()
+    const cue = await within(transcript()).findByText('A **plain** cue with ==term:signs== and `ticks`.')
+    expect(cue).toBeInTheDocument()
+    expect(transcript().querySelector('strong, mark, code, dfn')).toBeNull()
+  })
+
+  it('are drawn on the cheat sheet', async () => {
+    boot(`${EP3}/handout`)
+    await screen.findByRole('heading', { level: 1, name: 'Episode 3' })
+    const picture = beat('The kitchen picture')
+    expect(picture.querySelector('mark.note-mark-kitchen em')).toHaveTextContent(/^dough ball$/)
+    expect(within(picture).getByRole('term')).toHaveTextContent(/^sample term$/)
+    const step = beat('The mechanism').querySelector<HTMLElement>('.note-steps > li')!
+    expect(step.querySelector('code')).toHaveTextContent(/^sample_code$/)
+    expect(within(step).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Sample bullet one.', 'Sample bullet two, with bold.'])
+    const catchBlock = beat('The catch')
+    expect(within(catchBlock).getByRole('list').tagName).toBe('OL')
+    expect(within(catchBlock).getByRole('blockquote')).toHaveTextContent(/^Sample quote on the sheet\.$/)
+    expect(catchBlock.querySelector('mark.note-mark-careful')!.textContent).toBe('Watch out: Sample mistake on the sheet.')
+    expect(catchBlock.querySelector('mark.note-mark-takeaway')!.textContent).toBe('Takeaway: Sample line to keep on the sheet.')
+    expect(document.querySelector('.sheet')!.textContent).not.toMatch(/\*\*|==|`/)
+  })
+
+  it('leave a card as written', async () => {
+    boot(`${EP3}/deck`, { edit: (e) => { if (e.episode.slug === 'episode-3') e.deck.cards[0]!.front = 'In Python, ** means to the power: 2 ** 3. ==term:Not a term==.' } })
+    expect(await screen.findByText('In Python, ** means to the power: 2 ** 3. ==term:Not a term==.')).toBeInTheDocument()
+    expect(card().querySelector('strong, mark, dfn')).toBeNull()
+  })
+})
+
+
 describe('figures on the pages', () => {
   const STILL_ALT = 'Sample figure: a long red arrow and a short green arrow leave one corner at the same angle.'
   const STILL_SRC = '/api/courses/sample/episodes/episode-2/figures/two-arrows.svg'
@@ -714,7 +806,7 @@ function uiStrings(root: HTMLElement): string[] {
 const BAD = /[^\x20-\x7e\n]|[A-Za-z]-[A-Za-z]/
 
 describe('interface strings', () => {
-  it.each(['episode-1/lecture', 'episode-1/handout', 'episode-1/deck', 'episode-2/lecture', 'episode-2/handout'])('on the %s page are ASCII with no dash glyph and no hyphen joined words', async (page) => {
+  it.each(['episode-1/lecture', 'episode-1/handout', 'episode-1/deck', 'episode-2/lecture', 'episode-2/handout', 'episode-3/lecture', 'episode-3/handout'])('on the %s page are ASCII with no dash glyph and no hyphen joined words', async (page) => {
     const user = userEvent.setup()
     const part = page.split('/')[1]
     boot(`${SAMPLE}/${page}`)

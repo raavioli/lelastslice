@@ -1,4 +1,4 @@
-// The cheat sheet: four blocks on one sheet that prints to one page.
+// The cheat sheet: four blocks on one sheet that prints to one page. Its text is notes text, drawn by NotesText.
 import type { Handout } from '@lelastslice/course-format/types'
 import { useId, type ReactNode } from 'react'
 import { Button } from '../design'
@@ -6,6 +6,7 @@ import type { FigureHome } from './api'
 import { CodeBlock } from './CodeBlock'
 import { Figure } from './Figure'
 import { Formula } from './Formula'
+import { NotesText } from './NotesText'
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
@@ -23,14 +24,14 @@ export function HandoutPage({ handout, figures }: { handout: Handout; figures: F
     <div className="handout">
       <div className="sheet paper">
         <Block title="The kitchen picture">
-          <p>{handout.kitchenPicture.text}</p>
+          <NotesText text={handout.kitchenPicture.text} />
           {handout.kitchenPicture.figure && <Figure figure={handout.kitchenPicture.figure} home={figures} />}
         </Block>
         <Block title="The mechanism">
           <ol className="note-steps">
             {handout.mechanism.steps.map((s, i) => (
               <li key={i}>
-                {s.text}
+                <NotesText text={s.text} />
                 {s.figure && <Figure figure={s.figure} home={figures} />}
               </li>
             ))}
@@ -44,7 +45,7 @@ export function HandoutPage({ handout, figures }: { handout: Handout; figures: F
           </div>
         </Block>
         <Block title="The catch">
-          <p>{handout.theCatch.text}</p>
+          <NotesText text={handout.theCatch.text} />
           {handout.theCatch.figure && <Figure figure={handout.theCatch.figure} home={figures} />}
         </Block>
       </div>

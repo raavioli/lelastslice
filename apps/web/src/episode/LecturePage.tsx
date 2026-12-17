@@ -1,5 +1,6 @@
 // The lecture: the six beats, each with its story scenes and its notes, read
 // side by side on a laptop or one track at a time; then the practice check.
+// The notes are notes text, drawn by NotesText; the story is shown as written.
 // An episode with a video shows the notes, with the story's figures under them and
 // none of its prose: the page puts the video first.
 import type { Beats, Lecture } from '@lelastslice/course-format/types'
@@ -8,6 +9,7 @@ import type { FigureHome } from './api'
 import { CodeBlock } from './CodeBlock'
 import { Figure } from './Figure'
 import { Formula } from './Formula'
+import { NotesText } from './NotesText'
 import { PracticeCheck } from './PracticeCheck'
 
 type Beat = keyof Beats<unknown>
@@ -66,25 +68,25 @@ function Notes({ lecture, beat, home }: { lecture: Lecture; beat: Beat; home: Fi
           <ol className="note-steps">
             {n.whatThisReallyIs.steps.map((s, i) => (
               <li key={i}>
-                {s.text}
+                <NotesText text={s.text} />
                 {s.figure && <Figure figure={s.figure} home={home} loading="lazy" />}
               </li>
             ))}
           </ol>
           <section className="worked" aria-labelledby={id}>
             <h3 id={id}>Worked example</h3>
-            <p>{ex.problem}</p>
-            <ol>
+            <NotesText text={ex.problem} />
+            <ol className="note-steps">
               {ex.steps.map((s, i) => (
                 <li key={i}>
-                  {s.text}
+                  <NotesText text={s.text} />
                   {s.figure && <Figure figure={s.figure} home={home} loading="lazy" />}
                 </li>
               ))}
             </ol>
-            <p className="worked-answer">
-              <strong>Answer:</strong> {ex.answer}
-            </p>
+            <div className="worked-answer">
+              <NotesText text={ex.answer} lead={<strong>Answer:</strong>} />
+            </div>
           </section>
         </>
       )
@@ -98,12 +100,12 @@ function Notes({ lecture, beat, home }: { lecture: Lecture; beat: Beat; home: Fi
         </div>
       )
     case 'next':
-      return <p>{n.next.text}</p>
+      return <NotesText text={n.next.text} />
     default: {
       const note = n[beat]
       return (
         <>
-          <p>{note.text}</p>
+          <NotesText text={note.text} />
           {note.figure && <Figure figure={note.figure} home={home} loading="lazy" />}
         </>
       )

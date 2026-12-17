@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./types": "./src/types.ts"
+    "./types": "./src/types.ts",
+    "./notes": "./src/notes.ts"
   },
   "bin": {
     "course-format": "./src/cli.ts"

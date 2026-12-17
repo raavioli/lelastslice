@@ -101,7 +101,10 @@ pass the validator in `packages/course-format`.
   deck, and their assets. The video's MP4 lives outside git, in a media
   folder the server serves (`MEDIA_DIR`), named by a media key; its WebVTT
   captions and poster image live in the episode folder. The entry is in
-  `docs/specs/episode-video.md`.
+  `docs/specs/episode-video.md`. The notes and the handout are written in
+  notes text, a small checked subset of Markdown with four named marks
+  (`packages/course-format/README.md`, "Notes text"); the story, the cards
+  and the captions are plain.
 - Per published season, and per course once any episode is published: a
   practice test bank. Every question carries
   its answer, the episode it comes from and the ticket fact it rests on.
