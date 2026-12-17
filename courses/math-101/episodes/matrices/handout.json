@@ -1,6 +1,6 @@
 {
   "kitchenPicture": {
-    "text": "Conversion chart: a row per flavour (sweet, salty, fresh), a column per topping (tomato, mozzarella, basil, mushroom). A cell: what one scoop of that topping adds to that flavour. The chart stays pinned. Lay the margherita card, 3, 4, 1, 0, flat beneath the chart, each line under its own column. For each row, multiply down each column and add across: sweet 10, salty 4, fresh 6, a score card of three bars. A chart with no mushroom column leaves the fourth line past its edge, even when that line reads 0.",
+    "text": "==kitchen:Conversion chart==: a row per flavour (sweet, salty, fresh), a column per topping (tomato, mozzarella, basil, mushroom). A cell: what one scoop of that topping adds to that flavour. The chart stays pinned.\n\n1. Lay the margherita card, 3, 4, 1, 0, flat beneath the chart, each line under its own column.\n2. For each row, multiply down each column and add across: sweet 10, salty 4, fresh 6, a score card of three bars.\n\nA chart with no mushroom column leaves the fourth line past its edge, even when that line reads 0.",
     "facts": [
       "matrix-is-a-grid",
       "matrix-times-vector-by-rows",
@@ -17,21 +17,21 @@
   "mechanism": {
     "steps": [
       {
-        "text": "Matrix A: a grid of numbers, m rows by n columns, rows named first. The flavour chart F is 3 x 4, and each row is a vector.",
+        "text": "==term:Matrix== A: a grid of numbers, m rows by n columns, rows named first. The flavour chart F is 3 x 4, and each row is a vector.",
         "facts": [
           "matrix-is-a-grid",
           "worked-flavour-chart"
         ]
       },
       {
-        "text": "Matrix times vector Ax: entry i is row i dotted with x. F turns (3, 4, 1, 0) into (10, 4, 6); sweet is 6 + 4 + 0 + 0 = 10.",
+        "text": "**Matrix times vector** Ax: entry i is row i dotted with x. F turns (3, 4, 1, 0) into (10, 4, 6); sweet is 6 + 4 + 0 + 0 = 10.",
         "facts": [
           "matrix-times-vector-by-rows",
           "worked-flavour-chart"
         ]
       },
       {
-        "text": "Shape rule: an m x n matrix takes n numbers and gives m. Columns in, rows out. A 3 x 3 chart takes no card of 4 entries.",
+        "text": "**Shape rule**: an m x n matrix takes n numbers and gives m. ==takeaway:Columns in, rows out.== A 3 x 3 chart takes no card of 4 entries.",
         "facts": [
           "shape-rule-matrix-vector",
           "worked-flavour-chart-shapes"
@@ -44,14 +44,14 @@
         }
       },
       {
-        "text": "Function f(x): one input in, exactly one output out. A matrix is one: x goes in, Ax comes out, and A stays fixed.",
+        "text": "**Function** f(x): one input in, exactly one output out. A matrix is one: x goes in, Ax comes out, and A stays fixed.",
         "facts": [
           "function-in-and-out",
           "matrix-acts-as-a-function"
         ]
       },
       {
-        "text": "Chain B(Ax) = (BA)x: the matrix next to x acts first. M = (1, 1, 1) after F gives 20; MF = (3, 2, 3, 1) gives 20 in one step.",
+        "text": "**Chain** B(Ax) = (BA)x: the matrix next to x acts first. M = (1, 1, 1) after F gives 20; MF = (3, 2, 3, 1) gives 20 in one step.",
         "facts": [
           "product-chains-matrices",
           "matrix-product",
@@ -59,7 +59,7 @@
         ]
       },
       {
-        "text": "Order matters: AB and BA in general differ, and one may not fit. FM is not defined, because F has 4 columns and M has 1 row.",
+        "text": "**Order matters**: ==careful:AB and BA in general differ, and one may not fit.== FM is not defined, because F has 4 columns and M has 1 row.",
         "facts": [
           "order-matters",
           "worked-menu-chain"
@@ -84,7 +84,7 @@
     ]
   },
   "theCatch": {
-    "text": "Out of the kitchen: a cell is a number, so it can sit below zero; a scoop cannot show a subtraction. A list cannot be cut to fit. The funghi (3, 4, 0, 4) torn to (3, 4, 0) scores (10, 4, 3), not (10, 8, 3); the torn margherita came out right only because the entry cut off was 0. The matrix product is not matching entries multiplied; that is a different operation. In a model a layer is a matrix with one row of weights per output, h = sigma(Wx + b), and a model is a chain of them, so the shapes must fit at every link.",
+    "text": "- Out of the kitchen: a cell is a number, so it can sit below zero; a scoop cannot show a subtraction.\n- ==careful:A list cannot be cut to fit.== The funghi (3, 4, 0, 4) torn to (3, 4, 0) scores (10, 4, 3), not (10, 8, 3); the torn margherita came out right only because the entry cut off was 0.\n- The matrix product is not matching entries multiplied; that is a different operation.\n\n==takeaway:In a model a layer is a matrix with one row of weights per output, h = sigma(Wx + b), and a model is a chain of them, so the shapes must fit at every link.==",
     "facts": [
       "worked-flavour-chart-shapes",
       "matrix-is-a-grid",
