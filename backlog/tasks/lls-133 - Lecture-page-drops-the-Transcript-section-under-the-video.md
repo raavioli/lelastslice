@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:26:21Z'
-updated_date: '2026-12-17T07:03:53Z'
+updated_date: '2026-12-17T07:08:28Z'
 labels:
   - web
 milestone: m-1
@@ -61,4 +61,6 @@ Approved by the founder 2026-12-17 (second draft; the first was sent back to kee
 (7) Negative control: restore the section, see the new no Transcript test fail, restore the removal, see it pass.
 
 (8) Built by lls-ui-builder (Fable) in lane .claude/worktrees/lls-133-transcript-off, branch feat/lls-133-transcript-off; unit, typecheck, build and Playwright, then ci-local, decision-32 review, then a PR.
+
+(9) Amendment, founder 2026-12-17, after the builder's pre check: parseVtt is also imported by packages/course-format/test/notes.test.ts (the captions parity check) and apps/web/e2e-preview/video.preview.spec.ts (cue times for the seek test), so the reader stays. vtt.ts is kept whole (parseVtt, clock, Cue, videoLength) with its tests; only its header comment is reworded. Added to the plan: apps/web/src/episode/EpisodeVideo.test.tsx loses its transcript tests, and video.preview.spec.ts loses its transcript assertions. In packages/course-format only comments and README text that justify the reader by the transcript are reworded; no code there changes. docs/m1-plan.md row 8c stays as history.
 <!-- SECTION:PLAN:END -->
