@@ -176,6 +176,12 @@ example, which carry both kinds, are the positive case. New rules:
 5. `figure-prose`: a figure's `alt`, `caption`, axis labels and vector
    labels are printable ASCII, with no dash glyph, no double hyphen and
    no hyphen joining two words, the repo's prose rule.
+6. `reviewer-note`: no note to the reviewer reaches a learner. Every
+   string, under any key, in a lecture, handout, deck or test file, and the
+   `title` and `desc` text of each still figure's SVG, must not hold the
+   phrase "for the check" in any case. That catches "[for the check]" and
+   "are marked for the check". The pattern is narrow on purpose: ordinary
+   brackets such as "[0, 1]" and the word "check" alone stay legal.
 
 The schemas check the shapes: the kinds, the required keys, the file name
 pattern, the colours, a `grid` above zero, one to four vectors, and two

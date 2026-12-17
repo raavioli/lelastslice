@@ -37,6 +37,7 @@ export type Rule =
   | 'figure-safety'
   | 'figure-plot'
   | 'figure-prose'
+  | 'reviewer-note'
   | 'video-file'
   | 'video-captions'
   | 'lesson-prose'
@@ -372,6 +373,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
       checkFigures(lecture, file, figures, report)
       checkNotesText(lectureNotes(lecture), file, report)
       checkPlain(lecturePlain(lecture), file, report)
+      checkNotes(lecture, '', file, report)
       if (lecture.video) checkVideo(lecture.video, dir, epDir, slug, file, report)
       uniqueIds(lecture.practiceCheck, '/practiceCheck', file, report)
       checkAnswers(lecture.practiceCheck, '/practiceCheck', file, report)
@@ -384,6 +386,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
       if (facts) checkFactRefs(handout, '', facts, `${at}handout.json`, report)
       checkFigures(handout, `${at}handout.json`, figures, report)
       checkNotesText(handoutNotes(handout), `${at}handout.json`, report)
+      checkNotes(handout, '', `${at}handout.json`, report)
     }
 
     const deckPath = fileOf('deck')
@@ -391,6 +394,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
     if (deck) {
       if (facts) checkFactRefs(deck, '', facts, `${at}deck.json`, report)
       checkFigures(deck, `${at}deck.json`, figures, report)
+      checkNotes(deck, '', `${at}deck.json`, report)
       uniqueIds(deck.cards, '/cards', `${at}deck.json`, report)
     }
   }
@@ -529,6 +533,7 @@ function checkFactRefs(node: unknown, pointer: string, facts: Set<string>, file:
 function checkTest(path: string, file: string, info: CourseInfo, scope: Set<string>, scopeName: string, report: Report): void {
   const test = load<Test>(path, file, 'test', report)
   if (!test) return
+  checkNotes(test, '', file, report)
   uniqueIds(test.questions, '/questions', file, report)
   checkAnswers(test.questions, '/questions', file, report)
   test.questions.forEach((q, i) => {
@@ -681,6 +686,9 @@ function figureFiles(courseDir: string, epDir: string, prefix: string, owner: st
       return
     }
     for (const p of checkSvg(text)) report(svgFile, '', p.rule, p.message)
+    for (const m of text.matchAll(/<(title|desc)\b[^>]*>([^]*?)<\/\1>/g)) {
+      if (REVIEWER_NOTE.test(m[2]!)) report(svgFile, '', 'reviewer-note', `the ${m[1]} holds a note to the reviewer: ${REVIEWER_NOTE_TEXT}`)
+    }
   }
 }
 
@@ -873,6 +881,24 @@ function proseProblem(text: string): string | undefined {
   const joined = /[A-Za-z]+(?:-[A-Za-z]+)+/.exec(text)
   if (joined) return `has a hyphen joining two words: ${joined[0]}`
   return undefined
+}
+
+// A note to the reviewer must never reach a learner (docs/specs/figures.md,
+// rule reviewer-note). The pattern is kept this narrow on purpose: the phrase
+// "for the check" in any case, which also catches "[for the check]" and
+// "are marked for the check". Brackets and the word "check" alone stay legal.
+const REVIEWER_NOTE = /for the check/i
+const REVIEWER_NOTE_TEXT = '"for the check"'
+
+/** Report every string, under any key, that holds a reviewer note. */
+function checkNotes(node: unknown, pointer: string, file: string, report: Report): void {
+  if (typeof node === 'string') {
+    if (REVIEWER_NOTE.test(node)) report(file, pointer, 'reviewer-note', `holds a note to the reviewer: ${REVIEWER_NOTE_TEXT}`)
+  } else if (Array.isArray(node)) {
+    node.forEach((v, i) => checkNotes(v, `${pointer}/${i}`, file, report))
+  } else if (node && typeof node === 'object') {
+    for (const [k, v] of Object.entries(node)) checkNotes(v, `${pointer}/${escapePointer(k)}`, file, report)
+  }
 }
 
 function checkFigures(doc: Lecture | Handout | Deck, file: string, files: FigureFiles, report: Report): void {
