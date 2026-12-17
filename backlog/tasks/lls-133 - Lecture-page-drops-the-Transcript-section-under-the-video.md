@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:26:21Z'
-updated_date: '2026-12-17T07:08:28Z'
+updated_date: '2026-12-17T08:52:09Z'
 labels:
   - web
 milestone: m-1
@@ -24,20 +24,20 @@ Founder 2026-12-17: the lecture page does not need the Transcript section. This 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The lecture page shows the video with captions and then the notes, with no Transcript heading or cue list
-- [ ] #2 A video that cannot play still says so, and its fallback line no longer mentions a transcript
-- [ ] #3 docs/specs/episode-pages.md and the unit and Playwright tests no longer assert a transcript; the axe scan is clean
+- [x] #1 The lecture page shows the video with captions and then the notes, with no Transcript heading or cue list
+- [x] #2 A video that cannot play still says so, and its fallback line no longer mentions a transcript
+- [x] #3 docs/specs/episode-pages.md and the unit and Playwright tests no longer assert a transcript; the axe scan is clean
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
 - [ ] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
-- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
-- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [x] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
+- [x] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
@@ -64,3 +64,9 @@ Approved by the founder 2026-12-17 (second draft; the first was sent back to kee
 
 (9) Amendment, founder 2026-12-17, after the builder's pre check: parseVtt is also imported by packages/course-format/test/notes.test.ts (the captions parity check) and apps/web/e2e-preview/video.preview.spec.ts (cue times for the seek test), so the reader stays. vtt.ts is kept whole (parseVtt, clock, Cue, videoLength) with its tests; only its header comment is reworded. Added to the plan: apps/web/src/episode/EpisodeVideo.test.tsx loses its transcript tests, and video.preview.spec.ts loses its transcript assertions. In packages/course-format only comments and README text that justify the reader by the transcript are reworded; no code there changes. docs/m1-plan.md row 8c stays as history.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-17, platform session 197c6b07. Built by lls-ui-builder (Fable), test first: 5 unit and 7 browser tests seen failing before the change; negative control (Transcript section put back) failed 3 tests, restored. lane-continue run wf_e9708d16-121: Opus review clean on pass 4 (6 minor findings fixed, all wording); ci-local --full 58 of 58 steps passed (6 skipped, environment only); learner exercise on MATH 101 Rounding at 1280x800 and 390x844 with a 3 s stand in clip (no Transcript, captions on, Before this one 20 px under the video, 6 notes, 22 story figures, print without video, failure line exact, Logarithms without video unchanged). Cross model: Gemini through agy (Cursor out of quota) found no high or medium and 3 lows (print wrapper margin, weak preview check, no lower gap bound), fixed with failing controls; a fix only Gemini pass found no high or medium and 1 low (preview guard), fixed with a live control. Rerun by the parent after fixes: web unit 1710 passed, typecheck 0, video.spec 10 passed, preview suite 4 passed. DoD 6 is not applicable (no course content). DoD 3 waits for the hosted run on the PR head; DoD 8 waits for the merge.
+<!-- SECTION:NOTES:END -->
