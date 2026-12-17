@@ -11,14 +11,14 @@
     "next": [{ "text": "Sample scene: the next episode's line.", "facts": [] }]
   },
   "notes": {
-    "coldOpen": { "text": "Sample note: the incident.", "facts": ["fact-1"] },
-    "theTrick": { "text": "Sample note: the kitchen move.", "facts": ["fact-1"] },
+    "coldOpen": { "text": "Sample note: the incident. A ==term:sample term== is defined here.\n\n- Sample bullet one, with **bold words**.\n- Sample bullet two, with `sample_code`.\n\n> Sample quote: the cook said the ==kitchen:pizza cutter== does the work.\n>\n> Sample quote, second paragraph.", "facts": ["fact-1"] },
+    "theTrick": { "text": "Sample note: the kitchen move.\n\n1. Sample numbered item one.\n2. Sample numbered item two.\n3. Sample numbered item three.\n\n==careful:Sample mistake, with a **bold** word.==\n\n==takeaway:Sample line to keep.==", "facts": ["fact-1"] },
     "whatThisReallyIs": {
-      "steps": [{ "text": "Sample note: the one step.", "facts": ["fact-1"] }],
+      "steps": [{ "text": "Sample note: the one step, with signs that stay as written: v_1, 3 * 4, [|V| x d] and x < 5.\n\n- Sample bullet inside a step.", "facts": ["fact-1"] }],
       "workedExample": {
-        "problem": "Sample problem with placeholder numbers 3 and 4.",
-        "steps": [{ "text": "Sample worked step 1.", "facts": ["fact-2"] }],
-        "answer": "Sample answer 7."
+        "problem": "Sample problem with placeholder numbers 3 and 4, and a ==kitchen:slice==.",
+        "steps": [{ "text": "Sample worked step 1, with `3 + 4`.", "facts": ["fact-2"] }],
+        "answer": "Sample answer **7**. ==takeaway:Sample worked line to keep.=="
       }
     },
     "formulaBesideCode": {
@@ -26,8 +26,8 @@
       "code": { "language": "text", "source": "placeholder code" },
       "facts": ["fact-2"]
     },
-    "theCatch": { "text": "Sample note: the catch.", "facts": ["fact-2"] },
-    "next": { "text": "Sample note: the next episode's line." }
+    "theCatch": { "text": "Sample note: the catch. ==careful:Sample second mistake.==", "facts": ["fact-2"] },
+    "next": { "text": "Sample note: the next episode's line, with **bold**." }
   },
   "needs": [{ "course": "sample", "episode": "episode-1" }],
   "practiceCheck": [

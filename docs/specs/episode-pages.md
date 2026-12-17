@@ -367,6 +367,8 @@ An episode whose lecture has a `video` entry opens on the video; see
   open; with no pick the view follows the width.
 - A lecture with `needs` links lists them under "Before this one", each
   linking to that episode's lecture.
+- The notes are notes text: lists, quotes, bold, inline code and marks,
+  drawn as "Notes text" below says. The story is plain.
 - A scene, a note or a step may carry a figure under its text: a still
   SVG drawn as an image, or a vector plot the learner can drag
   (`docs/specs/figures.md`). So may a cheat sheet block or step.
@@ -540,10 +542,102 @@ captions in Safari, which may follow the system setting; and playback in
 the Tauri shells, where the app and the API can be on different origins
 (captions would then need `crossorigin` and CORS).
 
+## Notes text
+
+LLS-122. The notes of a lecture and the text of the cheat sheet are notes
+text: a small subset of Markdown that the course format checks
+(`packages/course-format/README.md`, "Notes text", which lists the subset
+and every rule that refuses what is outside it). This section states what
+the app draws.
+
+- One parser. `NotesText` (`apps/web/src/episode/NotesText.tsx`) reads the
+  text with `parseNotes` from `@lelastslice/course-format/notes`, the
+  function the validator uses, so a note that passed the validator is
+  drawn as its author checked it. The app imports only that module and the
+  types from the course format, never its index, which reads files with
+  `node:fs`; a unit test checks every import.
+- Elements, never HTML. The component builds React elements from the
+  parsed blocks. Nothing in a note is given to the browser as HTML, so a
+  tag typed into a note shows as text. A unit test checks both.
+- Where it draws: each beat's note in the lecture, in the story layout and
+  under a video alike; the steps of What this really is; the worked
+  example's problem, steps and answer; the Next line; and the three text
+  blocks of the cheat sheet, on screen and in print.
+- Where it does not: the summary, the story scenes, the transcript, the
+  cards, the practice check, and a figure's alt text and caption are
+  plain, shown as written. The validator refuses notes markup in all of
+  them but the cards (the README's `plain-prose` rule).
+
+| Notes text | Drawn as |
+| --- | --- |
+| Paragraph | `p` |
+| Bullet list | `ul`, each item an `li` |
+| Numbered list | `ol`, each item an `li` |
+| Block quote | `blockquote` holding a `p` for each paragraph, set apart by a rule down its left side |
+| Bold | `strong` |
+| Inline code | `code`, in the monospace token; a long one wraps |
+| Mark | `mark`, with the cue of its name, below |
+
+The marks. Each names a meaning, and the meaning is fixed (founder
+2026-12-14):
+
+| Name | Meaning | Fill | Cue besides colour |
+| --- | --- | --- | --- |
+| `term` | A maths term, defined here | basil tint `#D3E4D6` | a `dfn`, bold, with a dotted line under it |
+| `kitchen` | A pizza picture word | dough tint `#F4E2BD` | `em`, italic |
+| `careful` | A common mistake | tomato tint `#F3D3C9` | `strong`, after the label "Watch out:" |
+| `takeaway` | The line to keep | cheese `#F2CF5B` | `strong`, after the label "Takeaway:" |
+
+- Colour is never the only cue. The ink `#2B2B2B` on each fill has a
+  contrast from 9.34 to 11.10, but a fill against the window's paper
+  (`--paper-light`) has only 1.18 to 1.41, too little to see by. So every
+  mark carries its own cue, and each cue shows in grey. The dotted line
+  sets a term apart from plain bold when the fill cannot be seen.
+- What is read aloud: the labels "Watch out:" and "Takeaway:", as text.
+  A term and a kitchen word have no spoken cue. They are a `dfn` and an
+  `em`, which a screen reader may or may not announce; their cue is for
+  the eye.
+- Bold inside a mark that is bold already (a term, a mistake, a takeaway)
+  takes a line under it, or it would not show.
+- The app writes the labels, as text in the page and not in CSS, so a
+  screen reader, a copy and a print all carry them. The names and labels
+  come from `MARKS` in the course format, one list for the validator, the
+  README and the app.
+- Tomato and cheese mean other things elsewhere in the app; in notes the
+  label settles it.
+- A kitchen mark also has a thin dough ring, so it shows inside the worked
+  example, whose box is the same dough tint.
+- A mark that wraps keeps its fill and its round corners on each line.
+- Print keeps the fills (`print-color-adjust: exact`), and the cheat sheet
+  with every construct still prints on one page, A4 and US Letter. On
+  paper the rule down a quote's side is ink: dough is 1.7 to 1 on white,
+  too faint for a grey print.
+- With the answer of the worked example, "Answer:" opens the first
+  paragraph; before an answer that starts with a list or a quote it stands
+  in a paragraph of its own.
+- Text outside the subset cannot pass the validator. If it reaches the
+  page all the same, the page does not break: the signs of whatever was
+  refused are shown as written (an unknown mark, a mark inside a mark, an
+  empty or unclosed one, a heading line), and what is well formed inside
+  a refused mark is still drawn. The parser never throws, and reads a
+  note in one pass.
+
+The sample course's episode 3 holds every construct, in its lecture and
+on its cheat sheet, and the tests draw it: the unit tests in both layouts
+and on the cheat sheet, and the browser tests (`e2e/notes-text.spec.ts`)
+for each mark's fill, ink contrast of at least 7 and cue, bold inside a
+mark, the accessibility gate, 390 px, and print with the quote's rule.
+Inside a window axe cannot measure contrast, because the paper's drawn
+edge is a pseudo element behind the
+text and axe files such text as incomplete; so the browser test measures
+each mark's ink against its fill itself, with a control that fails on
+faint ink.
+
 ## Handout page
 
 - One sheet: The kitchen picture, The mechanism (numbered steps), Formula
-  and code, The catch, under the episode title.
+  and code, The catch, under the episode title. Its text is notes text,
+  drawn as "Notes text" above says.
 - Print CSS hides the header, footer, links and buttons, the campus and
   every other window (see "Windows over the campus"), and sets the type so
   the sheet fits one page; the real episodes 1.1 and 1.2 are tested, in

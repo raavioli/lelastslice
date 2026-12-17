@@ -106,7 +106,7 @@
           "type": "object",
           "properties": {
             "text": {
-              "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+              "$ref": "urn:lelastslice:course-format:1:common#/$defs/notes"
             }
           },
           "required": [
@@ -222,7 +222,7 @@
       "type": "object",
       "properties": {
         "problem": {
-          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/notes"
         },
         "steps": {
           "type": "array",
@@ -232,7 +232,7 @@
           "minItems": 1
         },
         "answer": {
-          "$ref": "urn:lelastslice:course-format:1:common#/$defs/text"
+          "$ref": "urn:lelastslice:course-format:1:common#/$defs/notes"
         }
       },
       "required": [

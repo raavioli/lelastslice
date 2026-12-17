@@ -393,7 +393,7 @@
           ]
         },
         {
-          "text": "For programmers. Python's float is a 64 bit format on almost every machine, so to see fp16 or fp32 rounding you must force it. The struct module packs a number into IEEE binary16 with the format '<e' and into binary32 with '<f'; packing and unpacking a value returns the number that format stores. To copy what a 16 bit sum does, round the running total through '<e' after each addition. Some tools refuse an overflow instead of returning infinity: in Python 3.9.6, struct.pack('<e', 65520.0) and struct.pack('<e', 70000.0) raise OverflowError, while 65,519 packs and reads back as 65,504. Under a different rounding rule, rounding toward zero, an overflow gives the largest number instead of infinity.",
+          "text": "For programmers. Python's float is a 64 bit format on almost every machine, so to see fp16 or fp32 rounding you must force it. The struct module packs a number into IEEE binary16 with the format `'<e'` and into binary32 with `'<f'`; packing and unpacking a value returns the number that format stores. To copy what a 16 bit sum does, round the running total through `'<e'` after each addition. Some tools refuse an overflow instead of returning infinity: in Python 3.9.6, `struct.pack('<e', 65520.0)` and `struct.pack('<e', 70000.0)` raise OverflowError, while 65,519 packs and reads back as 65,504. Under a different rounding rule, rounding toward zero, an overflow gives the largest number instead of infinity.",
           "facts": [
             "python-float-is-binary64",
             "overflow-to-infinity",

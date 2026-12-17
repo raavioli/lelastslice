@@ -23,6 +23,12 @@
       "minLength": 1,
       "pattern": "^(?:\\S(?:[\\s\\S]*\\S)?)?$"
     },
+    "notes": {
+      "description": "Notes text: prose in the notes subset, which the validator checks and the app draws (README, 'Notes text'). Paragraphs, a bullet list (lines that start with a dash and a space), a numbered list (1. 2. 3.), a block quote (lines that start with a greater than sign and a space), **bold**, inline code between two backticks, and a mark, ==name:text==, named term, kitchen, careful or takeaway. Starts and ends with a visible character.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:\\S(?:[\\s\\S]*\\S)?)?$"
+    },
     "factRefs": {
       "description": "Ids of facts in the episode's ticket; at least one.",
       "type": "array",
@@ -33,11 +39,11 @@
       "uniqueItems": true
     },
     "cited": {
-      "description": "A passage of text and the ticket facts that back it, with an optional figure under it.",
+      "description": "A passage of notes text and the ticket facts that back it, with an optional figure under it.",
       "type": "object",
       "properties": {
         "text": {
-          "$ref": "#/$defs/text"
+          "$ref": "#/$defs/notes"
         },
         "facts": {
           "$ref": "#/$defs/factRefs"

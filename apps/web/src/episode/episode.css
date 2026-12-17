@@ -112,7 +112,37 @@
 .worked { margin-top: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--dough-tint); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }
 .worked h3 { font-size: 1.3rem; margin-bottom: var(--space-2); }
 .worked ol { margin: 0 0 var(--space-2); padding-left: 1.4em; }
-.worked-answer { margin: 0; }
+.worked-answer > :last-child { margin-bottom: 0; }
+
+/* Notes text (docs/specs/episode-pages.md, "Notes text"): lists, a quote, inline code and the four marks */
+.note-list { margin: 0 0 var(--space-3); padding-left: 1.4em; }
+.note-list li { margin-bottom: var(--space-1); }
+/* A numbered step holds its own paragraphs and lists; the last of them adds no gap under the step. */
+.note-steps li > :last-child,
+.sheet-block > :last-child { margin-bottom: 0; }
+.note-steps li > .figure:last-child { margin-bottom: var(--space-2); }
+/* A quote is set apart by the rule down its side and its inset, on paper a shade lighter than the page. */
+.note-quote { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); background: var(--paper-light); border-left: var(--stroke-thick) solid var(--dough); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.note-quote > :last-child { margin-bottom: 0; }
+.note-code { padding: 0 0.25em; font-family: var(--font-mono); font-size: 0.82em; background: var(--paper-light); border: 1px solid rgb(43 43 43 / 0.25); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+/*
+ * A mark names a meaning, and its fill is the faintest part of it: the fills sit under 1.5 to 1 against the paper, so
+ * every mark carries a cue of its own, which also shows in grey. A term is bold with a dotted line under it, which
+ * sets it apart from plain bold; a kitchen word slants; a mistake and a takeaway are bold and start with a label the
+ * app writes, which is also read aloud. Print keeps the fill.
+ */
+.note-mark { padding: 0.05em 0.25em; color: var(--ink); border-radius: var(--radius-sm); -webkit-box-decoration-break: clone; box-decoration-break: clone; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.note-mark-term { background: var(--basil-tint); }
+.note-mark-term dfn { font-style: normal; font-weight: 700; text-decoration: underline dotted; text-decoration-thickness: 0.09em; text-underline-offset: 0.18em; }
+/* The ring keeps a kitchen word in sight inside the worked example, whose box is the same dough tint. */
+.note-mark-kitchen { background: var(--dough-tint); box-shadow: 0 0 0 1px var(--dough); }
+.note-mark-kitchen em { font-style: italic; }
+.note-mark-careful { background: var(--tomato-tint); }
+.note-mark-takeaway { background: var(--cheese); }
+.note-mark strong { font-weight: 700; }
+/* Bold inside a mark whose text is bold already would not show, so there it takes a line under it, as thick as a term's dotted line and at the same depth, so the two lie on each other. */
+.note-mark strong strong,
+.note-mark-term dfn strong { text-decoration: underline solid; text-decoration-thickness: 0.09em; text-underline-offset: 0.18em; }
 
 /* Formula and code */
 /* The formula on top, the code under it: a formula can be wide, and both read best whole. */
@@ -307,6 +337,11 @@
   .sheet-block h2 { font-size: 13pt; margin: 0 0 2pt; }
   .note-steps { margin: 0 0 2pt; padding-left: 1.3em; }
   .note-steps li { margin-bottom: 1pt; }
+  .note-list { margin: 0 0 2pt; padding-left: 1.3em; }
+  .note-list li { margin-bottom: 0; }
+  /* Dough is 1.7 to 1 on white paper, too faint for a grey print: on paper the quote's rule is ink. */
+  .note-quote { margin: 0 0 4pt; padding: 1pt 6pt; background: none; border-radius: 0; border-left-color: var(--ink); }
+  .note-code { font-size: 8.5pt; background: none; }
   .formula-code { gap: 4pt; }
   .formula { overflow: visible; padding: 0; border: none; font-size: 11pt; }
   .formula .katex-display { margin: 2pt 0; }

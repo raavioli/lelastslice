@@ -1,12 +1,12 @@
 {
-  "kitchenPicture": { "text": "Sample kitchen picture.", "facts": ["fact-1"] },
+  "kitchenPicture": { "text": "Sample kitchen picture, with a ==kitchen:dough ball== and a ==term:sample term==.", "facts": ["fact-1"] },
   "mechanism": {
-    "steps": [{ "text": "Sample mechanism step.", "facts": ["fact-1"] }]
+    "steps": [{ "text": "Sample mechanism step, with `sample_code`.\n\n- Sample bullet one.\n- Sample bullet two, with **bold**.", "facts": ["fact-1"] }]
   },
   "formulaAndCode": {
     "formula": { "tex": "\\text{placeholder formula}" },
     "code": { "language": "text", "source": "placeholder code" },
     "facts": ["fact-2"]
   },
-  "theCatch": { "text": "Sample catch.", "facts": ["fact-2"] }
+  "theCatch": { "text": "Sample catch.\n\n1. Sample numbered item one.\n2. Sample numbered item two.\n\n> Sample quote on the sheet.\n\n==careful:Sample mistake on the sheet.== ==takeaway:Sample line to keep on the sheet.==", "facts": ["fact-2"] }
 }

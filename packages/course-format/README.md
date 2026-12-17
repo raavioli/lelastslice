@@ -47,8 +47,8 @@ Each schema lives in `schemas/` under the same name as the file it checks;
 | `campus.json` | Every school: slug, title, its `slot` on the campus lattice, and its course slugs in the order the school shows them. Carries `formatVersion`. |
 | `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), the optional card fields `code`, `summary` and `kitchenPicture` with its alt text (see "Course card fields" below), seasons in order, and each season's episodes in order. Each episode has its story `title`, its `lesson` (the maths lesson name in plain words, at most 60 characters), and its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
 | `ticket.json` | The episode's verified facts. Each has a stable id, the statement, and the ids of the sources that back it. Every other episode file cites facts by these ids. |
-| `lecture.json` | The episode page: a one line summary; the story as scenes and the notes, each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; a practice check; and an optional `video` entry (see "Episode video" below). |
-| `handout.json` | The cheat sheet: `kitchenPicture`, `mechanism`, `formulaAndCode` and `theCatch`, each citing facts. |
+| `lecture.json` | The episode page: a one line summary; the story as scenes and the notes (notes text, see "Notes text" below), each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; a practice check; and an optional `video` entry (see "Episode video" below). |
+| `handout.json` | The cheat sheet: `kitchenPicture`, `mechanism`, `formulaAndCode` and `theCatch`, each citing facts. Its text is notes text. |
 | `deck.json` | Flash cards of kind `what`, `why`, `order` or `spot-the-mistake`. An `order` card carries `steps` in the right order; the others carry a `back`. Each card cites facts. |
 | `test.json` | A practice test bank: one per season with a published episode, and a final per course once any episode is published. `questions` holds the questions; each carries its answer, the episode it comes from and the fact in that episode's ticket it rests on. The optional `timeLimitMinutes`, a whole number of 1 or more, means the test can be taken timed with that limit or untimed; without it the test is untimed only. A practice check question in `lecture.json` has the same shape without `episode`, since it comes from its own episode. |
 
@@ -104,6 +104,144 @@ since the schema of `roadmap.json` refuses an empty `stops` list.
 Publishing the first episode of a season adds its folder and its season
 test, and changes its stop to the `episode` form; only the first episode of
 the whole course also adds the final test.
+
+## Notes text
+
+The notes of a lecture and every text of the cheat sheet are notes text: a
+small, checked subset of Markdown. In `lecture.json` that is each `text`
+under `notes`, and the worked example's `problem`, step `text` and
+`answer`. In `handout.json` it is each `text`. The schemas name these
+`notes`, in `schemas/common.json`. Every other text is plain and shown as
+written: the summary, the story scenes, a card, a question, alt text and a
+caption, and the captions file. Which of these the validator checks for
+stray markup is under `plain-prose` below.
+
+The parser never throws, and reads a text in one pass with no recursion,
+so its work grows with the length of the text; the tests hold it to 100,000
+characters of each sign in well under two seconds.
+
+One parser, `src/notes.ts`, reads notes text for the validator and for the
+app (`parseNotes`), so a note that passes is drawn as its author checked
+it. It imports nothing, so a browser can load it; the app imports
+`@lelastslice/course-format/notes` and `/types`, never the index, which
+reads files with `node:fs`.
+
+Blocks. A blank line ends a block, and so does a line of another kind. A
+line ends with a line feed, a carriage return, or both.
+
+| Block | Written as |
+| --- | --- |
+| Paragraph | Lines of text. A line break inside it is a space. |
+| Bullet list | Lines that start with a dash and a space. One level; an item holds text only. |
+| Numbered list | Lines that start `1.`, `2.`, `3.` and a space, counting from 1. One level; an item holds text only. |
+| Block quote | Lines that start with `>` and a space. Paragraphs only, one level; a bare `>` line starts its next paragraph. |
+
+Inline, inside any block:
+
+| Part | Written as |
+| --- | --- |
+| Bold | `**words**`: whole words, with no space just inside either pair of asterisks |
+| Inline code | A backtick, the code, a backtick. Nothing inside is read as markup. |
+| Mark | `==name:words==`. It names a meaning, never a colour. |
+
+The marks. The app picks the fill and adds the cue, so colour is never the
+only signal, and it writes the label: do not type "Watch out:" yourself.
+
+| Name | Meaning | The app draws |
+| --- | --- | --- |
+| `term` | A maths term, defined here | A basil tint; a definition (`dfn`), bold with a dotted line under it |
+| `kitchen` | A pizza picture word | A dough tint; italic |
+| `careful` | A common mistake | A tomato tint; bold, after the label "Watch out:" |
+| `takeaway` | The line to keep | Cheese yellow; bold, after the label "Takeaway:" |
+
+Bold and inline code may sit inside a mark, and a mark inside bold. A mark
+does not sit inside a mark. A mark may run over a line break, and may close
+with `==` on a line of its own. Inside a mark, `==name:` opens another
+mark, and is refused, whatever the name and whatever comes before it.
+There is one way out: a name that is not a mark's, hard against the text
+before it and with a space after its colon, is text after the closing
+sign, so `==kitchen:slice==s: two` closes where it should.
+
+These stay as written, because the notes already use them or because they
+mean nothing here: an underscore (`v_1`, and `_word_` is not emphasis), a
+`*` with a space on either side of it (`3 * 4 * 5`), square brackets
+(`[|V| x d]`), a `<` before a space or a digit (`x < 5`), a `>` inside a
+line, bars at the start of a line, a backslash (there are no escapes) and
+an entity such as `&amp;`, which shows as those five characters. A single
+`*` with a visible character after it is refused only when a later single
+`*` has one before it, as in `*word*` or `2*3 and 4*5`; one such `*` alone,
+as in `2*3`, stays as written. A `<` before a letter, a `==` and a `**`
+are read as markup, so in prose they go in inline code: write
+`` `'<f'` ``, `` `a == b` `` and `` `x**2` `` in backticks.
+
+Everything else is refused, each under its own rule, reported at the text.
+A quote's lines and a list item's text are checked by the same rules as
+any other line, so `- # Title`, `- - flour` and `- > said` are refused.
+
+| Rule | Refuses |
+| --- | --- |
+| `notes-heading` | A heading (`#`), a line of three or more `=` or two or more `-`, or a rule across the page (`___`, `***`, `- - -`, with any spaces between). The page writes the headings and draws its own rules. |
+| `notes-html` | Raw HTML: a `<` before a letter, `/`, `!` or `?`. |
+| `notes-link` | A link, `[words](address)`, whatever brackets or code its words hold, or a link definition. Nothing in the address is then read as markup, up to its closing bracket or, with none, its first space. |
+| `notes-image` | An image, `![alt](file)`. A picture is a figure of its own. |
+| `notes-autolink` | An address in angle brackets, or a bare `http://`, `https://` or `www.` address, in any case. Nothing in the address, up to its closing bracket or the next space, is then read as markup; a `**` or `==` that ends a bare address closes the bold or mark around it. |
+| `notes-fence` | A code fence of backticks or tildes. Code goes in the beat's own listing. |
+| `notes-indented-code` | A line that starts with four spaces, or with a tab after up to three; in a quote, counted after the `>` and its space. |
+| `notes-table` | A table: a row of bars and dashes. |
+| `notes-bullet` | A bullet written with `*` or `+`. |
+| `notes-nested-list` | A list marker after spaces, or at the start of a list item: a list inside a list. |
+| `notes-numbering` | A numbered list that does not count 1, 2, 3, a number written `01.`, or a number with a bracket, `1)`. |
+| `notes-quote` | A quote inside a quote, a list inside a quote, a `>` at the start of a line with no space after it, or a quote after spaces. |
+| `notes-emphasis` | Emphasis between single asterisks, `*word*`: a visible character just inside each. So is `2*3 and 4*5`. Also three or more asterisks together, as in `***word***` or a row of stars, and two bolds that touch, `**a****b**`. |
+| `notes-strike` | Struck text, `~~word~~`. |
+| `notes-unclosed` | Bold, inline code or a mark that never closes; a `**` that opens or closes nothing, as in `2 ** 3`; or a `**` between two values, as in `x**2`, `(x + 1)**2`, `v[i]**2` and `a**(n)`. A backtick that never closes stays as written, and the text after it is still read. |
+| `notes-empty` | Inline code, a mark, a list item or a quote with nothing in it. |
+| `notes-nested-mark` | A mark inside a mark, reported once for each inner mark. |
+| `notes-unknown-mark` | A mark whose name is not one of the four, inside another mark or not, or a `==` with no name. |
+
+Three rules look across texts:
+
+- `notes-term-repeated`: a term is marked once in a file, where it is
+  first defined. The same words marked `term` again, in any case, are
+  refused at the second place. The lecture and the cheat sheet are counted
+  apart.
+- `notes-takeaway`: a beat of the lecture, or a block of the cheat sheet,
+  keeps at most one takeaway. The steps and the worked example of
+  `whatThisReallyIs` are one beat; the steps of `mechanism` are one block.
+- `plain-prose`: text the page shows as written holds no notes markup
+  (bold, inline code, a mark, a list or a quote; an empty code, mark,
+  list or quote counts, and so does bold, code or a mark inside a line
+  the subset would refuse, such as a heading). A row of asterisks, as in
+  a star rating, is not markup.
+  That is the summary and the story scenes of a lecture; the prompts,
+  choices, lines and steps to order of the lecture's practice check,
+  though not a question's code or the output it asks for, and not the
+  questions of a `test.json`; the alt text and caption of
+  every figure, in a lecture, a cheat sheet or a deck; and each cue of a
+  video's captions file. A cue may start with a dash or a greater than
+  sign, as a change of speaker does, so in cues only bold, inline code and
+  marks are looked for. Cues are read by `src/captions.ts` as the app's
+  transcript reads them (`apps/web/src/episode/vtt.ts`; a test runs both
+  over the same files), so what is checked is what a learner is shown:
+  blocks are told apart by empty lines, the header block is no cue, and
+  a block is a cue when its first line to hold `-->` is its
+  first or second line and is a timing line, whatever the line above it
+  says. A `NOTE`, `STYLE` or `REGION` that follows the format holds no
+  arrow, so it is not read; one with a timing line under its name is a
+  cue to the transcript, and is read. The lines of a cue are read
+  together, their tags dropped, so markup that runs over two lines is
+  seen. Cards are shown as written
+  too, and are not checked: a card may hold such signs on purpose, as in
+  "In Python, `**` means to the power".
+
+Text that is refused cannot pass the validator. `parseNotes` still gives
+blocks for it, so a page that draws it does not break. The signs of a
+refused inline part (a mark, bold, code, emphasis, a link, a tag) and a
+refused line (a heading, a fence, a table row) are left in the text as
+written, and what is well formed inside a refused mark is still drawn.
+The layout of refused blocks is not kept: an empty list item and a quote
+with nothing in it draw nothing, a misnumbered list is drawn counting
+from 1, and spaces at the start of a line are dropped.
 
 ## Figures
 
@@ -336,6 +474,9 @@ Each error names its rule.
     exact name as regular files in the episode folder, with no link on the
     path and the real path inside the course folder.
 33. `video-captions`: the captions file is WebVTT.
+34. The notes text rules, in "Notes text" above: one `notes-` rule for each
+    thing the subset refuses, `notes-term-repeated`, `notes-takeaway` and
+    `plain-prose`.
 
 Parse failures are reported under `json` and schema failures under `schema`.
 
@@ -386,4 +527,7 @@ holding every kind of question, card and figure, or that coverage shrinks.
 `test/figures.test.ts` covers the figure rules and `test/svg.test.ts` the
 SVG checker. `test/kit.test.ts` runs that checker over every SVG in the
 illustration kit, `brand/illustrations/kit`, so the kit stays fit to copy
-into a figure.
+into a figure. `test/notes.test.ts` covers notes text: each construct, the
+signs that stay as written, one refusal for each rule, and the sample
+course's episode 3 (`courses/sample`), which must keep every construct
+because the app's tests draw it.
