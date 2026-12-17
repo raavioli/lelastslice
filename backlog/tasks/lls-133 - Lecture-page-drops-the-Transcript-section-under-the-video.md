@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:26:21Z'
-updated_date: '2026-12-17T06:39:39Z'
+updated_date: '2026-12-17T07:03:53Z'
 labels:
   - web
 milestone: m-1
@@ -40,3 +40,25 @@ Founder 2026-12-17: the lecture page does not need the Transcript section. This 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Approved by the founder 2026-12-17 (second draft; the first was sent back to keep the scope to the transcript alone).
+
+(1) Removed, all of it the transcript: the Transcript heading and its scrolling cue list, the spoken cue highlight, its three status lines (loading, could not load, no words), and its printed copy.
+
+(2) Unchanged: the video with captions on by default, its length, Before this one, the six beats with their notes and story figures, the practice check, Mark lecture finished, and every lecture without a video. The lecture keeps the explanation two ways: watch the video or read the notes.
+
+(3) One wording fix forced by the removal: the line when the video cannot play becomes "This video cannot play right now. The notes are below."
+
+(4) Code: apps/web/src/episode/EpisodeVideo.tsx drops the captions fetch, the active cue state and the section; apps/web/src/episode/vtt.ts keeps videoLength and deletes parseVtt, clock and Cue, used by nothing else, with their tests in vtt.test.ts; apps/web/src/episode/episode.css drops the .transcript rules, print included. The captions file and packages/course-format/src/captions.ts stay, since the player shows captions.
+
+(5) Tests first, seen to fail: apps/web/src/episode/pages.test.tsx asserts no region named Transcript, the order video then Before this one then notes, and the new failure line; its transcript tests are rewritten or deleted. apps/web/e2e/video.spec.ts the same, plus Tab from the player reaches the next link, and the fit and axe checks run without the transcript.
+
+(6) Spec: docs/specs/episode-pages.md, section "Video first lecture", loses item 3, the captions loading rule and the transcript reader rule, rewords the failure rule and records the founder ruling.
+
+(7) Negative control: restore the section, see the new no Transcript test fail, restore the removal, see it pass.
+
+(8) Built by lls-ui-builder (Fable) in lane .claude/worktrees/lls-133-transcript-off, branch feat/lls-133-transcript-off; unit, typecheck, build and Playwright, then ci-local, decision-32 review, then a PR.
+<!-- SECTION:PLAN:END -->
