@@ -343,7 +343,7 @@
    * of 9pt text on a line height of 1.25, the floor for a printed sheet; the formula and the code run across both
    * columns, and a figure is 6cm wide. Nothing here is per episode, and nothing applies on screen.
    */
-  /* Paper is the same on every machine. Without exact letter widths, Linux set the same words 2% wider than
+  /* Paper is the same in Chromium on macOS and Linux (the two measured). Without exact letter widths, Linux set the same words 2% wider than
      macOS (measured 2026-12-18, LLS-138), which added lines: a sheet that fit on macOS ran onto a second page
      on Linux. */
   .episode-page:has(.handout) { font-size: 9pt; line-height: 1.25; text-rendering: geometricPrecision; }

@@ -681,9 +681,12 @@ faint ink.
     keeps its padding on every line, so the fill of a full line ends up
     to 0.25em past its column; without the room that makes the page
     wider than the paper, and the browser shrinks it.
-  - Paper is the same on every machine. The sheet asks for the exact
-    widths of its letters (`text-rendering: geometricPrecision`), since
-    without it Linux set the same words 2% wider than macOS (measured).
+  - Paper is the same in Chromium on macOS and on Linux, the two that
+    were measured; Firefox, Windows and the app's WebKit shells were not,
+    and Firefox reads the first rule below as `optimizeLegibility` (MDN,
+    text-rendering). The sheet asks for the exact widths of its letters
+    (`text-rendering: geometricPrecision`), since without it Linux set
+    the same words 2% wider than macOS (measured).
     The code takes the font of its block and not the browser's own
     monospace, since two fonts on one line make the line
     taller than its line height, by 7% on Linux. Measured with both
