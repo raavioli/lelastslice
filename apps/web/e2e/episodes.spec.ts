@@ -278,6 +278,19 @@ test('on screen the cheat sheet keeps one column (negative control: the print la
   // The 3pt print gap under a step figure stays in print: the screen keeps its 8px.
   const under = await page.evaluate(() => getComputedStyle(document.querySelector('.sheet .note-steps li > .figure:last-child')!).marginBottom)
   expect(under).toBe('8px')
+  // The exact letter widths are for paper: on screen the text keeps the browser's own rendering.
+  const rendering = await page.evaluate(() => [...document.querySelectorAll('.episode-head p, .sheet p, .sheet li')].map((el) => getComputedStyle(el).textRendering))
+  expect(rendering.length).toBeGreaterThan(5)
+  expect(new Set(rendering)).toEqual(new Set(['auto']))
+})
+
+test('in print the lecture keeps the browser\'s own text rendering: the exact letter widths are for the cheat sheet alone', async ({ page, errors }) => {
+  void errors
+  await open(page, '1.1', 'lecture')
+  await page.emulateMedia({ media: 'print' })
+  const rendering = await page.evaluate(() => [...document.querySelectorAll('.episode-page p')].map((el) => getComputedStyle(el).textRendering))
+  expect(rendering.length).toBeGreaterThan(5)
+  expect(new Set(rendering)).toEqual(new Set(['auto']))
 })
 
 test('with Notes in front of the cheat sheet window, print still holds the sheet alone, on one page', async ({ page, errors }) => {
