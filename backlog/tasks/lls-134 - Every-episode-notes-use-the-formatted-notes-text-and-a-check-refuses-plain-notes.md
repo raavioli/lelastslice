@@ -3,11 +3,11 @@ id: LLS-134
 title: >-
   Every episode notes use the formatted notes text, and a check refuses plain
   notes
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T07:17:11Z'
-updated_date: '2026-12-17T18:19:30Z'
+updated_date: '2026-12-18T09:41:30Z'
 labels:
   - content
   - packages
@@ -27,21 +27,21 @@ Founder 2026-12-17, raised by the curriculum session: the LLS-122 notes formatti
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The notes of math-101 matrices, rounding, logarithms and sequences and essential-maths floating-point-and-quantization and logs-turn-products-into-sums use the formatting the way Vectors does in PR 156, with the words unchanged (a same words check passes per episode) and an Opus review
-- [ ] #2 packages/course-format refuses a non sample lecture whose notes carry no formatting, under a rule the plan defines, with a negative control
-- [ ] #3 The course docs say new episodes are drafted with the formatting from the start; Softmax meets the check when it lands on main
+- [x] #1 The notes of math-101 matrices, rounding, logarithms and sequences and essential-maths floating-point-and-quantization and logs-turn-products-into-sums use the formatting the way Vectors does in PR 156, with the words unchanged (a same words check passes per episode) and an Opus review
+- [x] #2 packages/course-format refuses a non sample lecture whose notes carry no formatting, under a rule the plan defines, with a negative control
+- [x] #3 The course docs say new episodes are drafted with the formatting from the start; Softmax meets the check when it lands on main
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
 - [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
 - [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
-- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -66,15 +66,15 @@ Approved by the founder 2026-12-17, with four answers; working draft scratch/LLS
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-State at session 1ebfa0a9 close, 2026-12-17 23:55 IST (main dbc8f68 before this push).
+Closed 2026-12-18 (session 1ebd1cc1), founder approved the close with DoD 4 and 5 unticked.
 
-Landed: docs step PR #160 (cc5212f); reformats PR #162 matrices (45c297a), PR #163 rounding (9edce86), PR #164 logarithms (e08b9c7), each founder approved after reading the before and after, CI 7 of 7 on the exact head, merged with --match-head-commit.
+Landed: docs PR #160 (cc5212f); reformats PR #162 matrices (45c297a), PR #163 rounding (9edce86), PR #164 logarithms (e08b9c7), PR #165 Essential Maths floating point and logs (01470b9, hosted run 50125192700, 7 of 7 on head bdd0554), PR #166 sequences (5c15b57, hosted run 50264573525, 7 of 7 on head be29b78; same words 0 of 171 fields, control caught the planted word; founder read the before and after 2026-12-18); the check PR #161 (4f0d748, hosted run 50266579577, 7 of 7 on head ff5e12f, founder merge on green 2026-12-18). Every reformat was read and approved by the founder, CI 7 of 7 on the exact head, merged with --match-head-commit.
 
-Open, in order for the next session:
+AC1: six episodes reformatted, a same words check with a planted word control per episode, Opus review on each. AC2: notes-unformatted in packages/course-format/src/validate.ts, exempting only sample and example-course; tests first (6 of the first 14 failed for the right reason); controls: removing the call fails the refusal tests, removing sample from the exemption fails its test; on main after #161 the validator over courses passes, and planting the old plain sequences lecture into a copy fails it with exactly that file (exit 1). AC3: course docs in #160 and #161 (packages/course-format/README.md, courses/essential-maths/docs/pipeline.md and story-bible.md, docs/specs/episode-pages.md); Softmax (PR #159, merged 9461f79) passes the rule.
 
-1. PR #165, Essential Maths pair, lane .claude/worktrees/lls-134-essential-maths-notes, head ebb045d failed CI (floating point cheat sheet printed on 2 pages; pages.test.tsx counted 13 mechanism list items for 7 steps). Fix in the lane, uncommitted: the floating point handout back to main's line structure, marks and bold labels kept. Measured: both sheets print on 1 page on A4 and Letter; e2e "prints on one" 4 of 4; pages.test.tsx 57 of 57; same words 0 of 97; validator no error. Founder approved the compaction at close; pushed as head bdd0554, CI run 50125192700 dispatched. Next: read that run; at 7 of 7 on bdd0554, merge with --match-head-commit.
-2. Sequences, lane .claude/worktrees/lls-134-sequences-notes, uncommitted, not yet read by the founder. Reviews: Opus and Gemini pass 1 and 2, no high or medium left after fixes; handout compacted to main's line structure; measured 1 page on A4 and Letter; same words 0 of 171; validator no error. Rejected lows: Head Chef and suggestion row kitchen marks (a character and handout density). Next: founder read, commit, PR, CI, merge.
-3. Check PR #161 (draft, head 5bac8f3), held: merge only after #165 and sequences land; then re-measure the validator over courses (expect 0 notes-unformatted) and Softmax PR #159, mark ready, dispatch CI, founder merge.
+DoD1, DoD2: as AC2. DoD3: every PR 7 of 7 on its exact head; ci-local --full ran before #161's first push (18 of 19, the one failure the expected course validation step); the reformat PRs are course text, exempt. DoD6: not applicable, a reformat drafts no story or maths. DoD7: docs/specs/episode-pages.md and the READMEs above. DoD8: lanes and branches of #161, #165 and #166 removed, local and remote; handover rewritten at session close.
 
-Decisions 2026-12-17: review timeboxed for the check after pass 3; rounding step 6 keeps the whole takeaway, "rounding error" unmarked; two content lanes at once allowed. Out of scope, filed: LLS-137 (logarithms "wrong by about 1.4427"), LLS-138 (MATH 101 cheat sheets print on 2 pages, predating this ticket; print spec at scratch/LLS-138/print-measure.spec.ts). Briefs and change lists: scratch/LLS-134/.
+Not ticked, with reasons: DoD4, no one exercised the formatted notes in the running app: the API stack needs Docker or Postgres and neither runs on this machine (2026-12-18 the notes page showed "Could not load the campus", catalogue 502); CI's browser suite renders and prints the episodes, which is automated, not a learner's use. DoD5, the cross model passes ran on Gemini through agy, not a Cursor pass, because Cursor Grok timed out twice at 900 s on 2026-12-17; the founder timeboxed the check's review after pass 3.
+
+Out of scope, filed: LLS-137 (logarithms "wrong by about 1.4427"), LLS-138 (MATH 101 cheat sheets print on 2 pages). Open, not ticketed: Vectors' handout marks every line, to raise inside LLS-138.
 <!-- SECTION:NOTES:END -->
