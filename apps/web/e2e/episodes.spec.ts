@@ -245,6 +245,29 @@ test('in print the figure of a mechanism step keeps the print margin under it, 3
   expect(under).toBe('4px')
 })
 
+// Paper is the same on every machine (LLS-138): on Linux the sheet of math-101 sequences ran onto a second US Letter
+// page that macOS did not print, from the two differences these two tests hold shut.
+test('in print the code is set in the font of its block, not the browser\'s own monospace', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  // Two fonts on one line make the line taller than its line height, by an amount that differs from machine to machine.
+  const font = await page.evaluate(() => {
+    const pre = document.querySelector('.sheet .code-block pre')!
+    return { pre: getComputedStyle(pre).fontFamily, code: getComputedStyle(pre.querySelector('code')!).fontFamily }
+  })
+  expect(font.code).toBe(font.pre)
+  expect(font.code).not.toBe('monospace')
+})
+
+test('in print the sheet is laid out at the exact widths of its letters, not widths rounded to the screen', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  // Without exact letter widths Linux set the same words 2% wider than macOS (measured): more lines on paper.
+  const rendering = await page.evaluate(() => [...document.querySelectorAll('.episode-head p, .sheet p, .sheet li, .sheet pre')].map((el) => getComputedStyle(el).textRendering))
+  expect(rendering.length).toBeGreaterThan(5)
+  expect(new Set(rendering)).toEqual(new Set(['geometricprecision']))
+})
+
 test('on screen the cheat sheet keeps one column (negative control: the print layout is for print alone)', async ({ page, errors }) => {
   void errors
   await openWide(page, 'screen')
