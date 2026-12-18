@@ -166,7 +166,7 @@
       "id": "card-wrong-tape",
       "kind": "spot-the-mistake",
       "front": "The Head Chef calls the rings total through the pass: \"Minus 485.20.\" The Shift Manager writes: minus 485.20 bays. What is wrong?",
-      "back": "The Head Chef was reading the natural tape. In bays the total is minus 700. A natural log read as bits is wrong by the factor between the tapes, about 1.4427. A log means nothing until its base is named: 2, 10 or e.",
+      "back": "The Head Chef was reading the natural tape. In bays the total is minus 700. A natural log read as bits is off by the factor between the tapes: the natural log times about 1.4427 gives the bits. A log means nothing until its base is named: 2, 10 or e.",
       "facts": [
         "log-base-change",
         "log-sum-is-minus-700-bits"
