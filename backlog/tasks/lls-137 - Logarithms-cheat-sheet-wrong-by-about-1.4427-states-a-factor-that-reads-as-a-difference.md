@@ -3,9 +3,11 @@ id: LLS-137
 title: >-
   Logarithms cheat sheet: "wrong by about 1.4427" states a factor that reads as
   a difference
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T15:59:46Z'
+updated_date: '2026-12-18T10:22:15Z'
 labels:
   - content
 milestone: m-1
