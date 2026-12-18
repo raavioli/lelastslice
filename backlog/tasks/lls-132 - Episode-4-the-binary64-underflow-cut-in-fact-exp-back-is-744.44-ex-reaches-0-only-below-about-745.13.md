@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T03:17:00Z'
-updated_date: '2026-12-18T09:22:13Z'
+updated_date: '2026-12-18T09:31:24Z'
 labels:
   - content
   - bug
@@ -42,3 +42,9 @@ MATH 101 episode 4 (logarithms), fact exp-back in courses/math-101/episodes/loga
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Approved by the founder 2026-12-18. (1) Lane .claude/worktrees/lls-132-underflow-cut, branch fix/lls-132-underflow-cut. (2) Failing check first: scratch/content-session/lls-132/check-underflow-cut.py computes ln 2^-1075 and ln 2^-150, checks math.exp is positive just above each cut and 0 just below, and asserts fact exp-back states -745.13 and -103.97; run on the current fact, seen failing on -744.44. Not committed (episode 6 precedent); its output goes in the PR body. (3) Fix: the binary64 sentence of exp-back gives -745.13, the log of 2^-1075, and 709.78, the log of the largest binary64 value, with math.exp(710.0), math.exp(-745.0) and math.exp(-746.0); -744.44 is dropped. (4) The check passes; negative control restores -744.44 and sees it fail; the validator passes on courses/; ASCII and dash scan. (5) Class sweep done before the plan: no other file on main, on feat/lls-120-ep4-video or in its lane states the binary64 cut; listed in the PR body. (6) Review: Opus (lls-reviewer) on the maths and Grok through Cursor, one shared brief, lane hashed before and after; Gemini skipped. (7) Not applicable: ci-local (course text alone), DoD4 (apps/web and server never read ticket.json, measured), spec docs (none state the fact). (8) Shown uncommitted, PR on approval, merge on merge and push after a green hosted run on the exact head.
+<!-- SECTION:PLAN:END -->
