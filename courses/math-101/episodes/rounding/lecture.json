@@ -280,7 +280,7 @@
   },
   "notes": {
     "coldOpen": {
-      "text": "A computer stores a number in a fixed amount of room, so it can hold only some numbers exactly. In the story the coarse scale's dial is a pass of pizzas in equal bays, each pizza twice the size of the one in the bay before and all cut alike, too fine to see. The Space Saver copies it in chalk as a practice strip: the same pass with only 8 slices to a pizza, so that every cut shows, and a needle that rests only where a cut meets the crust. The practice strip is a small format made for teaching, ours and not a machine's: it keeps 4 significant bits. Its numbers from 8 to 16 are 8, 9, 10, 11, 12, 13, 14 and 15, and from 16 to 32 they are 16, 18, 20, 22, 24, 26, 28 and 30. Every whole number from 1 to 16 is one of its numbers, and 17 is not. The Space Saver moved the flavour chart onto the strip one cell at a time and threw each paper cell away. The cell that read 17 had no cut to rest on. It sat exactly halfway between 16 and 18, and the needle went to 16. That is rounding, and the point to hold on to is that nothing else is kept: the format stores 16 and no record of the 17 it came from, so every later sum starts from 16. Real formats work the same way with far more cuts, and most values are not stored exactly: the decimal number 0.1 cannot be written exactly in base 2, so fp32, the usual 32 bit format, stores a number just above 0.1 instead.",
+      "text": "A computer stores a number in a fixed amount of room, so it can hold only some numbers exactly.\n\nIn the story the coarse scale's dial is a pass of pizzas in equal bays, each pizza twice the size of the one in the bay before and all cut alike, too fine to see. The Space Saver copies it in chalk as a ==kitchen:practice strip==: the same pass with only 8 slices to a pizza, so that every cut shows, and a needle that rests only where a cut meets the crust.\n\nThe practice strip is a small format made for teaching, ours and not a machine's: it keeps 4 significant bits. Its numbers from 8 to 16 are 8, 9, 10, 11, 12, 13, 14 and 15, and from 16 to 32 they are 16, 18, 20, 22, 24, 26, 28 and 30. Every whole number from 1 to 16 is one of its numbers, and 17 is not.\n\nThe Space Saver moved the flavour chart onto the strip one cell at a time and threw each paper cell away. The cell that read 17 had no cut to rest on. It sat exactly halfway between 16 and 18, and the needle went to 16. That is rounding, and the point to hold on to is that ==takeaway:nothing else is kept: the format stores 16 and no record of the 17 it came from, so every later sum starts from 16.==\n\nReal formats work the same way with far more cuts, and most values are not stored exactly: the decimal number 0.1 cannot be written exactly in base 2, so fp32, the usual 32 bit format, stores a number just above 0.1 instead.",
       "facts": [
         "toy-format",
         "toy-count-sticks",
@@ -290,7 +290,7 @@
       ]
     },
     "theTrick": {
-      "text": "Every pizza on the strip has the same 8 slices, because the count of cuts is set by the format and not by the size of the number. A pizza stands for one stretch of numbers, from a power of two up to the next: 8 to 16, 16 to 32, 32 to 64. On the strip every pizza sits in a bay of the same width, so the length of its stretch shows in the size of the pizza, not in the room it takes along the strip. Each stretch is twice as long as the one before and holds the same 8 numbers, so the gap between neighbouring cuts doubles each time: 1 from 8 to 16, 2 from 16 to 32, 4 from 32 to 64. Going down it halves: 1/2 from 4 to 8, 1/4 from 2 to 4, 1/8 from 1 to 2. A small number sits among cuts that are close together and a big number among cuts that are far apart, which is why 17 was the cell that fell between two. On the practice strip, which has no end, doubling never misses; a real pass ends. Each stretch is the one before it with every number doubled, so 10 on the first pizza becomes 20 on the second and 40 on the third, each two cuts on from its pizza's first cut: times 2 changes the pizza and keeps the cut. Adding is different, because the result is rounded after every addition and the next addition starts from the rounded number. A total that starts at 0 and grows by 1 at a time reads 1, 2, 3 and on to 16 with no error. Then 16 + 1 = 17, which is halfway between 16 and 18 and goes back to 16. The next addition is the same sum again, so after 1,000 additions the total is still 16. A bigger step gets through: 16 + 4 = 20 is stored exactly, and adding 2 at a time from 16 gives 18, 20 and on to 32. There the gap becomes 4, 32 + 2 = 34 is halfway between 32 and 36, and the total sticks at 32. Adding 4 at a time from 32 gives 36, 40, 44, 48.",
+      "text": "Every pizza on the strip has the same 8 slices, because the count of cuts is set by the format and not by the size of the number.\n\nA pizza stands for one stretch of numbers, from a power of two up to the next: 8 to 16, 16 to 32, 32 to 64. On the strip every pizza sits in a bay of the same width, so the length of its stretch shows in the size of the pizza, not in the room it takes along the strip.\n\n==takeaway:Each stretch is twice as long as the one before and holds the same 8 numbers, so the gap between neighbouring cuts doubles each time==: 1 from 8 to 16, 2 from 16 to 32, 4 from 32 to 64. Going down it halves: 1/2 from 4 to 8, 1/4 from 2 to 4, 1/8 from 1 to 2.\n\nA small number sits among cuts that are close together and a big number among cuts that are far apart, which is why 17 was the cell that fell between two. On the practice strip, which has no end, doubling never misses; a real pass ends. Each stretch is the one before it with every number doubled, so 10 on the first pizza becomes 20 on the second and 40 on the third, each two cuts on from its pizza's first cut: times 2 changes the pizza and keeps the cut.\n\nAdding is different, because the result is rounded after every addition and the next addition starts from the rounded number.\n\n- A total that starts at 0 and grows by 1 at a time reads 1, 2, 3 and on to 16 with no error. Then 16 + 1 = 17, which is halfway between 16 and 18 and goes back to 16. The next addition is the same sum again, so after 1,000 additions the total is still 16.\n- A bigger step gets through: 16 + 4 = 20 is stored exactly, and adding 2 at a time from 16 gives 18, 20 and on to 32. There the gap becomes 4, 32 + 2 = 34 is halfway between 32 and 36, and the total sticks at 32. Adding 4 at a time from 32 gives 36, 40, 44, 48.",
       "facts": [
         "toy-format",
         "gap-doubles",
@@ -301,40 +301,40 @@
     "whatThisReallyIs": {
       "steps": [
         {
-          "text": "Bits and powers of two. A bit is one binary digit, 0 or 1. A power of two with a whole number exponent is repeated doubling: 2^3 = 2 x 2 x 2 = 8. A negative power halves instead: 2^-n = 1 / 2^n. So 2^-10 = 1/1,024 = 0.0009765625, 2^-23 = 1/8,388,608, about 1.19 x 10^-7, and 2^-25 = 1/33,554,432, about 2.98 x 10^-8. This episode needs no more about powers than that.",
+          "text": "**Bits and powers of two**. A ==term:bit== is one binary digit, 0 or 1. A power of two with a whole number exponent is repeated doubling: 2^3 = 2 x 2 x 2 = 8. A negative power halves instead: 2^-n = 1 / 2^n. So 2^-10 = 1/1,024 = 0.0009765625, 2^-23 = 1/8,388,608, about 1.19 x 10^-7, and 2^-25 = 1/33,554,432, about 2.98 x 10^-8. This episode needs no more about powers than that.",
           "facts": [
             "bits-and-powers-of-two"
           ]
         },
         {
-          "text": "A number in two parts. A floating point number is stored as a sign, a significand and an exponent: plus or minus m x 2^e, where the exponent e is a whole number and the significand m has a fixed count of bits, p, called the precision. The leading bit of a normalized significand is always 1, so it is not stored; it is called the hidden bit. In the kitchen the exponent says which pizza and the stored bits say which cut. The practice strip has p = 4: a leading 1 plus 3 stored bits, which number the 8 cuts of a pizza from 000 to 111. So 18 is 1.001 in binary x 2^4: the pizza that starts at 16, cut 1. A real example, read from the bits of an fp16 number: 2,050 = (1,025 / 1,024) x 2^11, and 1,025 / 1,024 is 1.0000000001 in binary, so the 10 stored significand bits are 0000000001. The stored exponent field is 26, which is 11 after subtracting a fixed offset of 15, called the bias.",
+          "text": "**A number in two parts**. A ==term:floating point number== is stored as a sign, a ==term:significand== and an exponent: plus or minus m x 2^e, where the exponent e is a whole number and the significand m has a fixed count of bits, p, called the ==term:precision==. The leading bit of a normalized significand is always 1, so it is not stored; it is called the ==term:hidden bit==.\n\nIn the kitchen the exponent says which pizza and the stored bits say which cut. The practice strip has p = 4: a leading 1 plus 3 stored bits, which number the 8 cuts of a pizza from 000 to 111. So 18 is 1.001 in binary x 2^4: the pizza that starts at 16, cut 1.\n\nA real example, read from the bits of an fp16 number: 2,050 = (1,025 / 1,024) x 2^11, and 1,025 / 1,024 is 1.0000000001 in binary, so the 10 stored significand bits are 0000000001. The stored exponent field is 26, which is 11 after subtracting a fixed offset of 15, called the ==term:bias==.",
           "facts": [
             "significand-and-exponent",
             "toy-format"
           ]
         },
         {
-          "text": "Three formats. fp32, also called single precision or binary32, has 1 sign bit, 8 exponent bits and 23 stored significand bits, so p = 24 with the hidden bit. fp16, also called half precision or binary16, has a sign bit, 5 exponent bits and 10 stored significand bits, so p = 11. bf16, or bfloat16, has 1 sign bit, 8 exponent bits and 7 stored significand bits, so p = 8; papers on it call the stored significand the mantissa. A 16 bit format takes half the storage of a 32 bit one. In the kitchen the fine scale is fp32 and the coarse scales are fp16 and bf16. The practice strip, with p = 4, is none of these: it is ours, made small enough to draw.",
+          "text": "**Three formats**.\n\n- fp32, also called single precision or binary32, has 1 sign bit, 8 exponent bits and 23 stored significand bits, so p = 24 with the hidden bit.\n- fp16, also called half precision or binary16, has a sign bit, 5 exponent bits and 10 stored significand bits, so p = 11.\n- bf16, or bfloat16, has 1 sign bit, 8 exponent bits and 7 stored significand bits, so p = 8; papers on it call the stored significand the ==term:mantissa==.\n\nA 16 bit format takes half the storage of a 32 bit one. In the kitchen the ==kitchen:fine scale== is fp32 and the ==kitchen:coarse scales== are fp16 and bf16. The practice strip, with p = 4, is none of these: it is ours, made small enough to draw.",
           "facts": [
             "significant-bits",
             "toy-format"
           ]
         },
         {
-          "text": "The gap doubles. With p significant bits, the stored numbers from 2^e up to 2^(e + 1) are evenly spaced, 2^(e - p + 1) apart. That makes 2^(p - 1) equal steps in every such stretch, whatever its size, so the gap doubles at each power of two. The practice strip has 2^3 = 8 steps to a stretch. fp16 has 1,024: its gap is 1/1,024 from 1 to 2, 1 from 1,024 to 2,048, 2 from 2,048 to 4,096 and 32 from 32,768 up. fp32 has 2^23 = 8,388,608 steps to a stretch and a gap of 2^-23 just above 1. bf16 has 2^7 = 128 steps between 1 and 2, each 2^-7 = 0.0078125.",
+          "text": "**The gap doubles**. With p significant bits, the stored numbers from 2^e up to 2^(e + 1) are evenly spaced, 2^(e - p + 1) apart. That makes 2^(p - 1) equal steps in every such stretch, whatever its size, so the gap doubles at each power of two.\n\n- The practice strip has 2^3 = 8 steps to a stretch.\n- fp16 has 1,024: its gap is 1/1,024 from 1 to 2, 1 from 1,024 to 2,048, 2 from 2,048 to 4,096 and 32 from 32,768 up.\n- fp32 has 2^23 = 8,388,608 steps to a stretch and a gap of 2^-23 just above 1.\n- bf16 has 2^7 = 128 steps between 1 and 2, each 2^-7 = 0.0078125.",
           "facts": [
             "gap-doubles",
             "toy-format"
           ]
         },
         {
-          "text": "Most values fall between two cuts. A number that is not on the grid cannot be stored as it is. The decimal number 0.1 cannot be represented exactly in base 2 with 24 significant bits: fp32 stores it as 13,421,773 / 2^27 = 0.100000001490116119384765625, just above 0.1, and the stored number before that one is below 0.1. fp16 stores 0.1 as 0.0999755859375. Numbers that are on the grid are stored exactly: 0.5, 1 and 2,050 in fp16, for example.",
+          "text": "**Most values fall between two cuts**. A number that is not on the grid cannot be stored as it is. The decimal number 0.1 cannot be represented exactly in base 2 with 24 significant bits: fp32 stores it as 13,421,773 / 2^27 = 0.100000001490116119384765625, just above 0.1, and the stored number before that one is below 0.1. fp16 stores 0.1 as 0.0999755859375. Numbers that are on the grid are stored exactly: 0.5, 1 and 2,050 in fp16, for example.",
           "facts": [
             "most-values-are-rounded"
           ]
         },
         {
-          "text": "Round to nearest. The IEEE standard for floating point requires the result of an addition, subtraction, multiplication or division to be exactly rounded: computed exactly, then rounded to the nearest floating point number, and rounding to nearest is the default. So the rounding error, the distance from the true result to the stored one, is at most half the gap between stored numbers there. On the strip, 17 became 16: an error of 1, half of the gap of 2.",
+          "text": "**Round to nearest**. The IEEE standard for floating point requires the result of an addition, subtraction, multiplication or division to be exactly rounded: computed exactly, then rounded to the nearest floating point number, and rounding to nearest is the default. ==takeaway:So the rounding error, the distance from the true result to the stored one, is at most half the gap between stored numbers there.== On the strip, 17 became 16: an error of 1, half of the gap of 2.",
           "facts": [
             "round-to-nearest",
             "toy-count-sticks",
@@ -342,7 +342,7 @@
           ]
         },
         {
-          "text": "Ties go to even. A result exactly halfway between two stored numbers goes to the one whose last digit is even; in decimal, 12.5 rounds to 12 because 2 is even. In binary the even neighbour is the one whose last significand bit is 0. On the strip, 17 is halfway between 16, whose significand is 1000, and 18, whose significand is 1001, so it becomes 16. 19 is halfway between 18 (1001) and 20 (1010), so it becomes 20: a tie can round up. Counting a pizza's cuts from 0, the even neighbour is the cut with the even number. The whole numbers 15 to 21 are stored on the strip as 15, 16, 16, 18, 20, 20, 20. In fp16, 2,049 is halfway between 2,048 and 2,050, whose significands as whole numbers are 1,024 and 1,025, so it becomes 2,048; 2,051 is halfway between 2,050 (1,025) and 2,052 (1,026), so it becomes 2,052. Rounding halves up would instead give 2,050 for 2,049.",
+          "text": "**Ties go to even**. A result exactly halfway between two stored numbers goes to the one whose last digit is even; in decimal, 12.5 rounds to 12 because 2 is even. In binary the even neighbour is the one whose last significand bit is 0.\n\n- On the strip, 17 is halfway between 16, whose significand is 1000, and 18, whose significand is 1001, so it becomes 16.\n- 19 is halfway between 18 (1001) and 20 (1010), so it becomes 20: a tie can round up.\n\nCounting a pizza's cuts from 0, the even neighbour is the cut with the even number. The whole numbers 15 to 21 are stored on the strip as 15, 16, 16, 18, 20, 20, 20.\n\nIn fp16, 2,049 is halfway between 2,048 and 2,050, whose significands as whole numbers are 1,024 and 1,025, so it becomes 2,048; 2,051 is halfway between 2,050 (1,025) and 2,052 (1,026), so it becomes 2,052. Rounding halves up would instead give 2,050 for 2,049.",
           "facts": [
             "ties-to-even",
             "stored-near-2048",
@@ -351,7 +351,7 @@
           ]
         },
         {
-          "text": "Rounding happens after every operation. The next operation starts from the rounded result, so an error is not made once and left behind. A count by ones on the strip sticks at 16. The same count in the real formats sticks at 2^p, the first power of two whose gap above it is 2. fp16 stores every whole number up to 2^11 = 2,048, and 2,048 + 1 = 2,049 is a tie that rounds back to 2,048, so a count by ones stops at 2,048. bf16 stops at 2^8 = 256, where 257 ties back to 256. fp32 stops at 2^24 = 16,777,216: 16,777,217 ties back to 16,777,216, while 16,777,218 is stored exactly. Starting from 2,048 and adding 1 a thousand times in fp16 ends at exactly 2,048. The same loop in fp32 ends at exactly 3,048, and 2,048 + 1,000 in one fp16 addition also gives 3,048, which fp16 stores exactly: the thousand small steps were lost, the one large step was not.",
+          "text": "**Rounding happens after every operation**. The next operation starts from the rounded result, so an error is not made once and left behind. A count by ones on the strip sticks at 16. The same count in the real formats sticks at 2^p, the first power of two whose gap above it is 2.\n\n- fp16 stores every whole number up to 2^11 = 2,048, and 2,048 + 1 = 2,049 is a tie that rounds back to 2,048, so a count by ones stops at 2,048.\n- bf16 stops at 2^8 = 256, where 257 ties back to 256.\n- fp32 stops at 2^24 = 16,777,216: 16,777,217 ties back to 16,777,216, while 16,777,218 is stored exactly.\n\nStarting from 2,048 and adding 1 a thousand times in fp16 ends at exactly 2,048. The same loop in fp32 ends at exactly 3,048, and 2,048 + 1,000 in one fp16 addition also gives 3,048, which fp16 stores exactly: the thousand small steps were lost, the one large step was not.",
           "facts": [
             "toy-count-sticks",
             "count-sticks-real",
@@ -359,20 +359,20 @@
           ]
         },
         {
-          "text": "One plus something small, in fp32. The gap just above 1 is 2^-23. So 1 + 2^-25, a quarter of a gap above 1, rounds to exactly 1. 1 + 2^-24, exactly half a gap, is a tie and also becomes 1, whose last bit is even. 1 + 2^-23 is the next stored number, 8,388,609 / 8,388,608 = 1.00000011920928955078125, about 1.0000001.",
+          "text": "**One plus something small, in fp32**. The gap just above 1 is 2^-23. So 1 + 2^-25, a quarter of a gap above 1, rounds to exactly 1.\n\n- 1 + 2^-24, exactly half a gap, is a tie and also becomes 1, whose last bit is even.\n- 1 + 2^-23 is the next stored number, 8,388,609 / 8,388,608 = 1.00000011920928955078125, about 1.0000001.",
           "facts": [
             "one-plus-small-fp32"
           ]
         },
         {
-          "text": "The end of the pass. The largest finite fp16 number is (2 - 2^-10) x 2^15 = 65,504, and the stored number below it is 65,472, a gap of 32. Overflow is a result too large in size for the format. In IEEE arithmetic the default result of an overflow is infinity, which lets the computation continue. With the default rounding to nearest, 65,519 and 65,519.99 become 65,504, and every value from 65,520 up becomes infinity: 65,520 is 65,504 plus half its gap of 32, halfway to 65,536, where the next number would be if the format went on, and the tie goes to that even neighbour.",
+          "text": "**The end of the pass**. The largest finite fp16 number is (2 - 2^-10) x 2^15 = 65,504, and the stored number below it is 65,472, a gap of 32. ==term:Overflow== is a result too large in size for the format. In IEEE arithmetic the default result of an overflow is infinity, which lets the computation continue.\n\nWith the default rounding to nearest, 65,519 and 65,519.99 become 65,504, and every value from 65,520 up becomes infinity: 65,520 is 65,504 plus half its gap of 32, halfway to 65,536, where the next number would be if the format went on, and the tie goes to that even neighbour.",
           "facts": [
             "largest-fp16",
             "overflow-to-infinity"
           ]
         },
         {
-          "text": "Why AI uses this, and what it costs. A 16 bit format takes half the storage of a 32 bit one, so storing a model's weights in 16 bits halves the room they take. The cost shows in training. The weights are the numbers training updates at every step, and an update can become zero when the weight is at least 2,048 times larger than it, because fp16 has 10 stored significand bits. In fp16, adding 2^-11 = 1/2,048 to a weight of 1 leaves exactly 1, a tie that rounds to the even neighbour, while adding 2^-10 gives 1.0009765625. For this reason the method called mixed precision training keeps an fp32 master copy of the weights and applies the updates to that copy. It also warns that overflows in fp16 give infinities and NaNs, values that are not numbers; 65,504 is the largest value fp16 can represent.",
+          "text": "**Why AI uses this, and what it costs**. A 16 bit format takes half the storage of a 32 bit one, so storing a model's weights in 16 bits halves the room they take.\n\nThe cost shows in training. The weights are the numbers training updates at every step, and an update can become zero when the weight is at least 2,048 times larger than it, because fp16 has 10 stored significand bits. In fp16, adding 2^-11 = 1/2,048 to a weight of 1 leaves exactly 1, a tie that rounds to the even neighbour, while adding 2^-10 gives 1.0009765625. For this reason the method called ==term:mixed precision training== keeps an fp32 master copy of the weights and applies the updates to that copy. It also warns that overflows in fp16 give infinities and NaNs, values that are not numbers; 65,504 is the largest value fp16 can represent.",
           "facts": [
             "significant-bits",
             "update-rounds-away",
@@ -381,19 +381,19 @@
           ]
         },
         {
-          "text": "bf16 trades the other way. bf16 keeps the 8 exponent bits of fp32 and gives up precision instead of range: it is the top 16 bits of an fp32 number, made by rounding the lower 16 bits away to nearest even. Its largest finite number is (2 - 2^-7) x 2^127, about 3.39 x 10^38, near fp32's 3.40 x 10^38. So 65,520, which is infinity in fp16, is a finite bf16 number: it lies in the stretch from 32,768 to 65,536, where the bf16 gap is 256, between the stored numbers 65,280 and 65,536, and rounds up to 65,536, the nearer one; from 65,536 up the gap is 512. Its 8 significant bits cost precision: 1 + 2^-8 is a tie that becomes 1, 1 + 2^-7 = 1.0078125 is the next number after 1, and 2,049 becomes 2,048 because the bf16 gap from 2,048 to 4,096 is 16.",
+          "text": "**bf16 trades the other way**. bf16 keeps the 8 exponent bits of fp32 and gives up precision instead of range: it is the top 16 bits of an fp32 number, made by rounding the lower 16 bits away to nearest even. Its largest finite number is (2 - 2^-7) x 2^127, about 3.39 x 10^38, near fp32's 3.40 x 10^38. So 65,520, which is infinity in fp16, is a finite bf16 number: it lies in the stretch from 32,768 to 65,536, where the bf16 gap is 256, between the stored numbers 65,280 and 65,536, and rounds up to 65,536, the nearer one; from 65,536 up the gap is 512. Its 8 significant bits cost precision: 1 + 2^-8 is a tie that becomes 1, 1 + 2^-7 = 1.0078125 is the next number after 1, and 2,049 becomes 2,048 because the bf16 gap from 2,048 to 4,096 is 16.",
           "facts": [
             "bfloat16-range-and-precision"
           ]
         },
         {
-          "text": "Quantization. Quantization stores numbers in fewer bits still, as whole numbers that share one scale factor. In the kitchen it is the pizza box with a scoop label: one label for the whole box, and every cell inside a whole count of scoops. Absmax quantization scales its inputs into the 8 bit range from -127 to 127: it multiplies each by s = 127 / (the largest absolute value) and rounds to the nearest whole number. Dividing the whole number by s reads the value back, off by at most half of 1/s, since rounding moves a number by at most half. With invented numbers: for 1.27, -0.6 and 0.004, s = 127 / 1.27 = 100, so one scoop is worth 1/100 = 0.01. Times s they are 127, -60 and 0.4, which round to 127, -60 and 0. Read back they are 1.27, -0.6 and 0, so the largest error is 0.004, within half a step, 0.005. Episode 2 said a scoop cannot show a subtraction, so the box keeps a sign beside each count: -60 is a count of 60 scoops with a minus sign.",
+          "text": "**Quantization**. ==term:Quantization== stores numbers in fewer bits still, as whole numbers that share one ==term:scale factor==. In the kitchen it is the ==kitchen:pizza box with a scoop label==: one label for the whole box, and every cell inside a whole count of scoops.\n\nAbsmax quantization scales its inputs into the 8 bit range from -127 to 127: it multiplies each by s = 127 / (the largest absolute value) and rounds to the nearest whole number. Dividing the whole number by s reads the value back, off by at most half of 1/s, since rounding moves a number by at most half.\n\nWith invented numbers: for 1.27, -0.6 and 0.004, s = 127 / 1.27 = 100, so one scoop is worth 1/100 = 0.01.\n\n1. Times s they are 127, -60 and 0.4, which round to 127, -60 and 0.\n2. Read back they are 1.27, -0.6 and 0, so the largest error is 0.004, within half a step, 0.005.\n\nEpisode 2 said a scoop cannot show a subtraction, so the box keeps a sign beside each count: -60 is a count of 60 scoops with a minus sign.",
           "facts": [
             "quantization-scale-factor"
           ]
         },
         {
-          "text": "For programmers. Python's float is a 64 bit format on almost every machine, so to see fp16 or fp32 rounding you must force it. The struct module packs a number into IEEE binary16 with the format `'<e'` and into binary32 with `'<f'`; packing and unpacking a value returns the number that format stores. To copy what a 16 bit sum does, round the running total through `'<e'` after each addition. Some tools refuse an overflow instead of returning infinity: in Python 3.9.6, `struct.pack('<e', 65520.0)` and `struct.pack('<e', 70000.0)` raise OverflowError, while 65,519 packs and reads back as 65,504. Under a different rounding rule, rounding toward zero, an overflow gives the largest number instead of infinity.",
+          "text": "**For programmers**. Python's `float` is a 64 bit format on almost every machine, so to see fp16 or fp32 rounding you must force it. The `struct` module packs a number into IEEE binary16 with the format `'<e'` and into binary32 with `'<f'`; packing and unpacking a value returns the number that format stores. To copy what a 16 bit sum does, round the running total through `'<e'` after each addition.\n\nSome tools refuse an overflow instead of returning infinity: in Python 3.9.6, `struct.pack('<e', 65520.0)` and `struct.pack('<e', 70000.0)` raise `OverflowError`, while 65,519 packs and reads back as 65,504. Under a different rounding rule, rounding toward zero, an overflow gives the largest number instead of infinity.",
           "facts": [
             "python-float-is-binary64",
             "overflow-to-infinity",
@@ -402,7 +402,7 @@
           ]
         },
         {
-          "text": "In plain maths: a format with p significant bits stores, between 2^e and 2^(e + 1), exactly the numbers 2^e + k x 2^(e - p + 1) for k = 0, 1, ..., 2^(p - 1) - 1. Storing a number x means replacing it by the nearest of these, and by the one whose last significand bit is 0 when x is exactly halfway between two. The error is at most half the gap, 2^(e - p), and the result of each arithmetic operation is stored in this way before the next begins.",
+          "text": "**In plain maths**: a format with p significant bits stores, between 2^e and 2^(e + 1), exactly the numbers 2^e + k x 2^(e - p + 1) for k = 0, 1, ..., 2^(p - 1) - 1. Storing a number x means replacing it by the nearest of these, and by the one whose last significand bit is 0 when x is exactly halfway between two. The error is at most half the gap, 2^(e - p), and the result of each arithmetic operation is stored in this way before the next begins.",
           "facts": [
             "gap-doubles",
             "round-to-nearest",
@@ -412,29 +412,29 @@
         }
       ],
       "workedExample": {
-        "problem": "First on the practice strip, a format with 4 significant bits: list its numbers from 8 to 32, store the whole numbers 15 to 21, and count by ones from 0. Then in the real formats: what does fp16 do to 2,049 and 2,051, where does a count by ones stick in fp16, bf16 and fp32, what does fp32 do to 1 + 2^-25 and 1 + 2^-23, and where does fp16 end?",
+        "problem": "First on the practice strip, a format with 4 significant bits: list its numbers from 8 to 32, store the whole numbers 15 to 21, and count by ones from 0.\n\nThen in the real formats: what does fp16 do to 2,049 and 2,051, where does a count by ones stick in fp16, bf16 and fp32, what does fp32 do to 1 + 2^-25 and 1 + 2^-23, and where does fp16 end?",
         "steps": [
           {
-            "text": "The grid. With 4 significant bits there are 2^3 = 8 equal steps from each power of two to the next. From 8 to 16 the gap is 1: 8, 9, 10, 11, 12, 13, 14, 15. From 16 to 32 the gap is 2: 16, 18, 20, 22, 24, 26, 28, 30. Every whole number up to 16 fits; 17 does not.",
+            "text": "**The grid**. With 4 significant bits there are 2^3 = 8 equal steps from each power of two to the next.\n\n- From 8 to 16 the gap is 1: 8, 9, 10, 11, 12, 13, 14, 15.\n- From 16 to 32 the gap is 2: 16, 18, 20, 22, 24, 26, 28, 30.\n\nEvery whole number up to 16 fits; 17 does not.",
             "facts": [
               "toy-format"
             ]
           },
           {
-            "text": "Store 15 to 21. 15 and 16 are on the grid. 17 is halfway between 16 and 18 and goes to 16, the even one. 18 is on the grid. 19 is halfway between 18 and 20 and goes to 20. 20 is on the grid. 21 is halfway between 20 and 22 and goes to 20. Stored: 15, 16, 16, 18, 20, 20, 20.",
+            "text": "**Store 15 to 21**.\n\n- 15 and 16 are on the grid.\n- 17 is halfway between 16 and 18 and goes to 16, the even one.\n- 18 is on the grid.\n- 19 is halfway between 18 and 20 and goes to 20.\n- 20 is on the grid.\n- 21 is halfway between 20 and 22 and goes to 20.\n\nStored: 15, 16, 16, 18, 20, 20, 20.",
             "facts": [
               "toy-count-sticks",
               "ties-to-even"
             ]
           },
           {
-            "text": "Count by ones from 0, rounding after every addition. The total reads 1, 2, 3 and on to 16 with no error. Then 16 + 1 = 17 goes back to 16, and every later addition is the same sum, so after 1,000 additions the total is 16. Adding 2 at a time from 16 gives 18, 20 and on to 32, then sticks at 32, because 34 is a tie between 32 and 36. One addition of 4 to 16 gives 20.",
+            "text": "- Count by ones from 0, rounding after every addition. The total reads 1, 2, 3 and on to 16 with no error. Then 16 + 1 = 17 goes back to 16, and every later addition is the same sum, so after 1,000 additions the total is 16.\n- Adding 2 at a time from 16 gives 18, 20 and on to 32, then sticks at 32, because 34 is a tie between 32 and 36.\n- One addition of 4 to 16 gives 20.",
             "facts": [
               "toy-count-sticks"
             ]
           },
           {
-            "text": "The same in fp16. From 2,048 to 4,096 the gap is 2, so 2,049 and 2,051 are not fp16 numbers: 2,049 goes to 2,048 and 2,051 to 2,052, each to the even neighbour. A count by ones sticks at 2,048 in fp16, at 256 in bf16 and at 16,777,216 in fp32. Adding 1 a thousand times to 2,048 leaves 2,048 in fp16 and gives 3,048 in fp32.",
+            "text": "**The same in fp16**. From 2,048 to 4,096 the gap is 2, so 2,049 and 2,051 are not fp16 numbers: 2,049 goes to 2,048 and 2,051 to 2,052, each to the even neighbour.\n\nA count by ones sticks at 2,048 in fp16, at 256 in bf16 and at 16,777,216 in fp32. Adding 1 a thousand times to 2,048 leaves 2,048 in fp16 and gives 3,048 in fp32.",
             "facts": [
               "stored-near-2048",
               "count-sticks-real",
@@ -442,20 +442,20 @@
             ]
           },
           {
-            "text": "fp32 near 1. The gap just above 1 is 2^-23. 1 + 2^-25 is a quarter of a gap above 1 and is stored as exactly 1. 1 + 2^-23 is the next stored number and survives, about 1.0000001.",
+            "text": "**fp32 near 1**. The gap just above 1 is 2^-23. 1 + 2^-25 is a quarter of a gap above 1 and is stored as exactly 1. 1 + 2^-23 is the next stored number and survives, about 1.0000001.",
             "facts": [
               "one-plus-small-fp32"
             ]
           },
           {
-            "text": "The end of the line. The largest finite fp16 number is 65,504, where the gap is 32. 65,519 rounds down to it. From 65,520 up the result is infinity, not an error, though some tools, such as Python's struct, refuse instead.",
+            "text": "**The end of the line**. The largest finite fp16 number is 65,504, where the gap is 32. 65,519 rounds down to it. From 65,520 up the result is infinity, not an error, though some tools, such as Python's `struct`, refuse instead.",
             "facts": [
               "largest-fp16",
               "overflow-to-infinity"
             ]
           }
         ],
-        "answer": "On the practice strip the numbers from 8 to 32 are 8 to 15 in steps of 1 and 16 to 30 in steps of 2; the whole numbers 15 to 21 are stored as 15, 16, 16, 18, 20, 20, 20; and a count by ones sticks at 16. fp16 stores 2,049 as 2,048 and 2,051 as 2,052. A count by ones sticks at 2,048 in fp16, 256 in bf16 and 16,777,216 in fp32. In fp32, 1 + 2^-25 is exactly 1 and 1 + 2^-23 is about 1.0000001. fp16 ends at 65,504, and from 65,520 up the result is infinity."
+        "answer": "- On the practice strip the numbers from 8 to 32 are 8 to 15 in steps of 1 and 16 to 30 in steps of 2; the whole numbers 15 to 21 are stored as 15, 16, 16, 18, 20, 20, 20; and a count by ones sticks at 16.\n- fp16 stores 2,049 as 2,048 and 2,051 as 2,052.\n- A count by ones sticks at 2,048 in fp16, 256 in bf16 and 16,777,216 in fp32.\n- In fp32, 1 + 2^-25 is exactly 1 and 1 + 2^-23 is about 1.0000001.\n- fp16 ends at 65,504, and from 65,520 up the result is infinity."
       }
     },
     "formulaBesideCode": {
@@ -477,7 +477,7 @@
       ]
     },
     "theCatch": {
-      "text": "Out of the kitchen: a kitchen scale weighs something that has a true weight, and its needle only reports it. A stored number has nothing behind it. Once a result is rounded the format holds the cut and no record of what was rounded, so the strip is the picture and the stored bits are the truth. A pan also cannot show a number below zero; a format keeps a sign beside the significand and the exponent. The practice strip is ours, with 4 significant bits and no end; no machine uses it, and real formats have 8, 11 or 24 significant bits and a last number. Rounding is not rare and it raises no error by default: 0.1 is already rounded in fp32 and in fp16. A tie does not always round up: it goes to the neighbour whose last significand bit is 0, so 2,049 becomes 2,048 in fp16 while 2,051 becomes 2,052. Rounding is done after every operation, so a small step can be lost every time and not just once: adding 1 a thousand times to 2,048 in fp16 leaves 2,048, though 2,048 + 1,000 in one addition gives 3,048. What an overflow does depends on the rule and the tool. Under the default rounding every fp16 value from 65,520 up becomes infinity and the computation carries on; rounding toward zero would give the largest number, 65,504, instead; and Python's struct module raises an OverflowError. What 16 bits cost: in fp16 an update can vanish when its weight is at least 2,048 times larger, which is why mixed precision training keeps an fp32 master copy. bf16 avoids fp16's early end, since 65,520 is a finite bf16 number, but pays in precision: 128 steps between 1 and 2 where fp16 has 1,024, so 2,049 becomes 2,048 there as well, with a gap of 16. Quantization rounds too: a value read back from its whole number can be off by up to half of 1/s, and in the worked numbers 0.004 came back as 0.",
+      "text": "Out of the kitchen: a kitchen scale weighs something that has a true weight, and its needle only reports it. A stored number has nothing behind it. Once a result is rounded the format holds the cut and no record of what was rounded, so the strip is the picture and the stored bits are the truth. A pan also cannot show a number below zero; a format keeps a sign beside the significand and the exponent.\n\nThe practice strip is ours, with 4 significant bits and no end; no machine uses it, and real formats have 8, 11 or 24 significant bits and a last number.\n\n==takeaway:Rounding is not rare and it raises no error by default==: 0.1 is already rounded in fp32 and in fp16.\n\n==careful:A tie does not always round up==: it goes to the neighbour whose last significand bit is 0, so 2,049 becomes 2,048 in fp16 while 2,051 becomes 2,052.\n\nRounding is done after every operation, so a small step can be lost every time and not just once: adding 1 a thousand times to 2,048 in fp16 leaves 2,048, though 2,048 + 1,000 in one addition gives 3,048.\n\nWhat an overflow does depends on the rule and the tool. Under the default rounding every fp16 value from 65,520 up becomes infinity and the computation carries on; rounding toward zero would give the largest number, 65,504, instead; and Python's `struct` module raises an `OverflowError`.\n\nWhat 16 bits cost: in fp16 an update can vanish when its weight is at least 2,048 times larger, which is why mixed precision training keeps an fp32 master copy. bf16 avoids fp16's early end, since 65,520 is a finite bf16 number, but pays in precision: 128 steps between 1 and 2 where fp16 has 1,024, so 2,049 becomes 2,048 there as well, with a gap of 16.\n\nQuantization rounds too: a value read back from its whole number can be off by up to half of 1/s, and in the worked numbers 0.004 came back as 0.",
       "facts": [
         "significand-and-exponent",
         "toy-format",

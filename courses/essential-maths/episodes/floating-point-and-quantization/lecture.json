@@ -110,7 +110,7 @@
   },
   "notes": {
     "coldOpen": {
-      "text": "A bit is one digit of a number written in binary, 0 or 1. fp32 uses 32 bits per number; bf16 uses 16 and fewer significant bits, the digits that carry the value. So in bf16, 1 + 0.001 rounds to exactly 1, and a thousand such additions, rounded each step, still leave 1; fp32 ends near 2.00005.",
+      "text": "A bit is one digit of a number written in binary, 0 or 1. fp32 uses 32 bits per number; bf16 uses 16 and fewer significant bits, the digits that carry the value.\n\nSo in bf16, 1 + 0.001 rounds to exactly 1, and a thousand such additions, rounded each step, still leave 1; fp32 ends near 2.00005.",
       "facts": [
         "bits-and-powers-of-two",
         "three-formats",
@@ -120,7 +120,7 @@
       ]
     },
     "theTrick": {
-      "text": "A fixed count of significant bits puts the storable numbers on a grid; every result snaps to the nearest step. Fewer bits: less memory, more rounding. Quantization goes further: each weight (a number training updates at every step) becomes an int8, an 8 bit whole number from -128 to 127, plus a scale factor, a multiplier (not the weighing scale) shared by a group of weights.",
+      "text": "A fixed count of significant bits puts the storable numbers on a grid; every result snaps to the nearest step.\n\n==takeaway:Fewer bits: less memory, more rounding.==\n\n==term:Quantization== goes further: each weight (a number training updates at every step) becomes an int8, an 8 bit whole number from -128 to 127, plus a ==term:scale factor==, a multiplier (not the weighing scale) shared by a group of weights.",
       "facts": [
         "float-layout",
         "round-to-nearest-even",
@@ -133,40 +133,40 @@
     "whatThisReallyIs": {
       "steps": [
         {
-          "text": "Powers of two: 2^3 = 2 times 2 times 2 = 8, and a negative power divides, so 2^-7 = 1 / 2^7 = 1/128 = 0.0078125. A field of k bits has 2^k patterns: 8 bits give 256.",
+          "text": "**Powers of two**: 2^3 = 2 times 2 times 2 = 8, and a negative power divides, so 2^-7 = 1 / 2^7 = 1/128 = 0.0078125.\n\nA field of k bits has 2^k patterns: 8 bits give 256.",
           "facts": [
             "bits-and-powers-of-two"
           ]
         },
         {
-          "text": "A floating point number is a sign, a significand and an exponent, like 1.25 times 10^3 but in base 2. The significand holds the significant digits, those that carry the value (1, 2 and 5 in 1.25); papers on low precision call it the mantissa. The exponent, the whole number e in 2^e, places the binary point (the decimal point's twin in base 2). The first significant bit is always 1, so it is not stored: the hidden bit.",
+          "text": "A ==term:floating point number== is a sign, a significand and an exponent, like 1.25 times 10^3 but in base 2.\n\n- The ==term:significand== holds the significant digits, those that carry the value (1, 2 and 5 in 1.25); papers on low precision call it the mantissa.\n- The ==term:exponent==, the whole number e in 2^e, places the binary point (the decimal point's twin in base 2).\n\nThe first significant bit is always 1, so it is not stored: the ==term:hidden bit==.",
           "facts": [
             "float-layout"
           ]
         },
         {
-          "text": "Sign, exponent and stored significand bits: fp32 1, 8 and 23, so 24 significant bits with the hidden one; fp16 1, 5 and 10, so 11; bf16 1, 8 and 7, so 8. fp32 and fp16 come from IEEE 754, the floating point standard. Grid numbers such as 0.5 are stored exactly; 0.1 never ends in binary, so it is rounded.",
+          "text": "**Sign, exponent and stored significand bits**:\n\n- fp32 1, 8 and 23, so 24 significant bits with the hidden one;\n- fp16 1, 5 and 10, so 11;\n- bf16 1, 8 and 7, so 8.\n\nfp32 and fp16 come from IEEE 754, the floating point standard. Grid numbers such as 0.5 are stored exactly; 0.1 never ends in binary, so it is rounded.",
           "facts": [
             "three-formats",
             "most-numbers-are-rounded"
           ]
         },
         {
-          "text": "Between two powers of two the grid is even; the step doubles at each power. With p significant bits the step just above 1 is 2^-(p - 1), the machine epsilon: 2^-23, about 1.19e-7 (1.19 times 10^-7), for fp32; 2^-10, about 0.000977, for fp16; 2^-7 = 0.0078125 for bf16. This holds at full precision, every significant bit in use.",
+          "text": "Between two powers of two the grid is even; the step doubles at each power.\n\nWith p significant bits the step just above 1 is 2^-(p - 1), the ==term:machine epsilon==: 2^-23, about 1.19e-7 (1.19 times 10^-7), for fp32; 2^-10, about 0.000977, for fp16; 2^-7 = 0.0078125 for bf16. This holds at full precision, every significant bit in use.",
           "facts": [
             "gap-grows-with-size",
             "machine-epsilon"
           ]
         },
         {
-          "text": "IEEE arithmetic works out each sum, difference, product or quotient exactly, then rounds it to the grid. The rounding error, true minus stored, is at most half a step: at full precision in bf16, at most 2^-8 of the number, about 0.39 percent. A tie, exactly halfway, goes to the neighbour whose last bit is even: round to nearest even.",
+          "text": "IEEE arithmetic works out each sum, difference, product or quotient exactly, then rounds it to the grid.\n\n==takeaway:The rounding error, true minus stored, is at most half a step==: at full precision in bf16, at most 2^-8 of the number, about 0.39 percent.\n\nA tie, exactly halfway, goes to the neighbour whose last bit is even: ==term:round to nearest even==.",
           "facts": [
             "round-to-nearest-even",
             "rounding-error-bound"
           ]
         },
         {
-          "text": "The exponent bits set the range. Overflow is a result too large for the format: fp16's largest is 65,504, and IEEE arithmetic turns a result that rounds past it into infinity. Underflow, as in episode 1.1, is a result so close to zero that it rounds to 0: in fp16, from about 2.98e-8 down, so 1e-8 becomes 0.0. On the way down, below about 6.1e-5, fp16 already keeps fewer bits. bf16, with fp32's 8 exponent bits, nearly matches fp32's range, about 1.18e-38 to 3.4e38.",
+          "text": "The exponent bits set the range.\n\n- ==term:Overflow== is a result too large for the format: fp16's largest is 65,504, and IEEE arithmetic turns a result that rounds past it into infinity.\n- ==term:Underflow==, as in episode 1.1, is a result so close to zero that it rounds to 0: in fp16, from about 2.98e-8 down, so 1e-8 becomes 0.0. On the way down, below about 6.1e-5, fp16 already keeps fewer bits.\n\nbf16, with fp32's 8 exponent bits, nearly matches fp32's range, about 1.18e-38 to 3.4e38.",
           "facts": [
             "format-ranges",
             "overflow",
@@ -175,7 +175,7 @@
           ]
         },
         {
-          "text": "int8 holds whole numbers from -128 to 127. To store a number x, pick a scale factor s, keep q = round(x / s) and read back s times q, which is off by at most s / 2. Absmax takes s = max_i |x_i| / 127, where max_i |x_i| is the largest size among the numbers x_i, sign ignored, so that number lands on 127 or -127. Jacob and colleagues' general form is r = S(q - Z): r the value, S the scale factor, Z the zero point, the whole number standing for 0. Absmax has Z = 0.",
+          "text": "int8 holds whole numbers from -128 to 127.\n\nTo store a number x:\n\n1. pick a scale factor s,\n2. keep q = round(x / s),\n3. and read back s times q, which is off by at most s / 2.\n\n==term:Absmax== takes s = max_i |x_i| / 127, where max_i |x_i| is the largest size among the numbers x_i, sign ignored, so that number lands on 127 or -127.\n\nJacob and colleagues' general form is r = S(q - Z): r the value, S the scale factor, Z the zero point, the whole number standing for 0. Absmax has Z = 0.",
           "facts": [
             "int8",
             "absmax-quantization",
@@ -184,38 +184,38 @@
           ]
         },
         {
-          "text": "With one scale factor for a whole tensor, a whole table of numbers, a single outlier, a value far larger than the rest, sets a coarse step for all. Group wise quantization, also called block wise, gives each group its own scale factor, so the damage stays in the outlier's group.",
+          "text": "With one scale factor for a whole tensor, a whole table of numbers, a single outlier, a value far larger than the rest, sets a coarse step for all.\n\n==term:Group wise quantization==, also called block wise, gives each group its own scale factor, so the damage stays in the outlier's group.",
           "facts": [
             "outliers-and-blocks"
           ]
         }
       ],
       "workedExample": {
-        "problem": "Tray A holds 0.127, -0.0523, 0.0034 and -0.0008; tray B holds 12.7, 0.31, -4.2 and 0.06 (invented numbers). Quantize tray A to int8 with absmax: first with one scale factor for both trays, then with its own.",
+        "problem": "==kitchen:Tray A== holds 0.127, -0.0523, 0.0034 and -0.0008; tray B holds 12.7, 0.31, -4.2 and 0.06 (invented numbers).\n\nQuantize tray A to int8 with absmax: first with one scale factor for both trays, then with its own.",
         "steps": [
           {
-            "text": "Shared: the largest absolute value of all eight is 12.7, so s = 12.7 / 127 = 0.1. Tray A over 0.1 is 1.27, -0.523, 0.034 and -0.008, rounding to 1, -1, 0 and 0.",
+            "text": "**Shared**: the largest absolute value of all eight is 12.7, so s = 12.7 / 127 = 0.1. Tray A over 0.1 is 1.27, -0.523, 0.034 and -0.008, rounding to 1, -1, 0 and 0.",
             "facts": [
               "absmax-quantization",
               "tray-example"
             ]
           },
           {
-            "text": "Read back, times 0.1: 0.1, -0.1, 0 and 0. Two of four are flat zero; the largest error, 0.0477, is within half a step, 0.05.",
+            "text": "**Read back, times 0.1**: 0.1, -0.1, 0 and 0. Two of four are flat zero; the largest error, 0.0477, is within half a step, 0.05.",
             "facts": [
               "tray-example",
               "quantization-error"
             ]
           },
           {
-            "text": "Own: s = 0.127 / 127 = 0.001. Tray A over it is 127, -52.3, 3.4 and -0.8, rounding to 127, -52, 3 and -1; the largest error, 0.0004, is within half a step, 0.0005.",
+            "text": "**Own**: s = 0.127 / 127 = 0.001. Tray A over it is 127, -52.3, 3.4 and -0.8, rounding to 127, -52, 3 and -1; the largest error, 0.0004, is within half a step, 0.0005.",
             "facts": [
               "tray-example",
               "quantization-error"
             ]
           }
         ],
-        "answer": "Shared scale factor: 0.1, -0.1, 0 and 0. Own scale factor: 0.127, -0.052, 0.003 and -0.001."
+        "answer": "- Shared scale factor: 0.1, -0.1, 0 and 0.\n- Own scale factor: 0.127, -0.052, 0.003 and -0.001."
       }
     },
     "formulaBesideCode": {
@@ -233,14 +233,14 @@
       ]
     },
     "theCatch": {
-      "text": "Scale factors are stored too. With one 32 bit scale factor per block of B weights, int8 costs 8 + 32/B bits per weight: 8.5 for blocks of 64, about 53 percent of bf16's 16, but 16 for blocks of 4, no saving. That counts stored weights only. And fewer bits mean more rounding: in training an update far smaller than its weight can round away, one reason the Mixed Precision Training paper keeps an fp32 master copy of the weights. Whether a quantized model answers as well must be measured.",
+      "text": "==careful:Scale factors are stored too.== With one 32 bit scale factor per block of B weights, int8 costs 8 + 32/B bits per weight: 8.5 for blocks of 64, about 53 percent of bf16's 16, but 16 for blocks of 4, no saving. That counts stored weights only.\n\nAnd fewer bits mean more rounding: in training an update far smaller than its weight can round away, one reason the Mixed Precision Training paper keeps an fp32 master copy of the weights.\n\n==takeaway:Whether a quantized model answers as well must be measured.==",
       "facts": [
         "storage-cost",
         "updates-round-away"
       ]
     },
     "next": {
-      "text": "Next: Two Pizzas, One Flavour, the start of Season 2, on lists of numbers that point somewhere."
+      "text": "Next: **Two Pizzas, One Flavour**, the start of Season 2, on lists of numbers that point somewhere."
     }
   },
   "needs": [],

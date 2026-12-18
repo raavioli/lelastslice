@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Two buttons on the tape, deck</title>
+<desc id="d">The offer card with its two buttons, Add and No thanks, under the question which will this customer tap? Each button has a score card under it: Add reads 2 and No thanks reads 0, with the note fixed at 0. Below, on the natural tape, the needle for No thanks rests at the mark 1 and the needle for Add has taken two strides right. Two paper strips, about 7.389 and 1, are laid end to end, and an arrow labelled shrink to fit leads to an empty row with two equal blank tiles, each with a question mark, so the widths of the answer stay hidden. No share, no name tag, no second pair of cards and no row split in half is drawn. What share does Add get?</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/></pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="60.0" y="24.0" width="520.0" height="310.0" rx="16" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="100.0" y="100.0" width="190.0" height="62.0" rx="12" fill="#E6B93A" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="350.0" y="100.0" width="190.0" height="62.0" rx="12" fill="#E9D3A6" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="135.0" y="190.0" width="120.0" height="84.0" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="385.0" y="190.0" width="120.0" height="84.0" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="195.0" y1="164.0" x2="195.0" y2="190.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="445.0" y1="164.0" x2="445.0" y2="190.0" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="650.0" y="90.0" width="406.4" height="52.0" rx="3" fill="#D9A05B" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="1056.4" y="90.0" width="55.0" height="52.0" rx="3" fill="#A5B96F" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="900.0" y1="166.0" x2="900.0" y2="220.0" stroke="#2B2B2B" stroke-width="4"/>
+<polygon points="900.0,236.0 891.2,220.0 908.8,220.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<rect x="650.0" y="250.0" width="228.0" height="90.0" rx="12" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="892.0" y="250.0" width="228.0" height="90.0" rx="12" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="100.0" y="500.0" width="600.0" height="110.0" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="160.0" y1="500.0" x2="160.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="220.0" y1="500.0" x2="220.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="280.0" y1="500.0" x2="280.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="340.0" y1="500.0" x2="340.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="400.0" y1="500.0" x2="400.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="460.0" y1="500.0" x2="460.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="520.0" y1="500.0" x2="520.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="580.0" y1="500.0" x2="580.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="640.0" y1="500.0" x2="640.0" y2="610.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<circle cx="130.0" cy="555.0" r="0.1" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="190.0" cy="555.0" r="0.1" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="250.0" cy="555.0" r="0.2" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="310.0" cy="555.0" r="0.4" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="370.0" cy="555.0" r="0.8" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="430.0" cy="555.0" r="1.7" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="490.0" cy="555.0" r="3.4" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<line x1="486.7" y1="555.0" x2="493.3" y2="555.0" stroke="#2B2B2B" stroke-width="0.6"/>
+<line x1="487.7" y1="552.7" x2="492.3" y2="557.3" stroke="#2B2B2B" stroke-width="0.6"/>
+<line x1="490.0" y1="551.7" x2="490.0" y2="558.3" stroke="#2B2B2B" stroke-width="0.6"/>
+<line x1="492.3" y1="552.7" x2="487.7" y2="557.3" stroke="#2B2B2B" stroke-width="0.6"/>
+<circle cx="550.0" cy="555.0" r="6.8" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<line x1="543.4" y1="555.0" x2="556.6" y2="555.0" stroke="#2B2B2B" stroke-width="0.6"/>
+<line x1="545.3" y1="550.3" x2="554.7" y2="559.7" stroke="#2B2B2B" stroke-width="0.6"/>
+<line x1="550.0" y1="548.4" x2="550.0" y2="561.6" stroke="#2B2B2B" stroke-width="0.6"/>
+<line x1="554.7" y1="550.3" x2="545.3" y2="559.7" stroke="#2B2B2B" stroke-width="0.6"/>
+<circle cx="610.0" cy="555.0" r="13.5" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.8900000000000001"/>
+<line x1="596.8" y1="555.0" x2="623.2" y2="555.0" stroke="#2B2B2B" stroke-width="0.837"/>
+<line x1="600.6" y1="545.6" x2="619.4" y2="564.4" stroke="#2B2B2B" stroke-width="0.837"/>
+<line x1="610.0" y1="541.8" x2="610.0" y2="568.2" stroke="#2B2B2B" stroke-width="0.837"/>
+<line x1="619.4" y1="545.6" x2="600.6" y2="564.4" stroke="#2B2B2B" stroke-width="0.837"/>
+<circle cx="670.0" cy="555.0" r="27.0" fill="#F3DDAA" stroke="#C98B3E" stroke-width="3.7800000000000002"/>
+<line x1="643.5" y1="555.0" x2="696.5" y2="555.0" stroke="#2B2B2B" stroke-width="1.674"/>
+<line x1="651.3" y1="536.3" x2="688.7" y2="573.7" stroke="#2B2B2B" stroke-width="1.674"/>
+<line x1="670.0" y1="528.5" x2="670.0" y2="581.5" stroke="#2B2B2B" stroke-width="1.674"/>
+<line x1="688.7" y1="536.3" x2="651.3" y2="573.7" stroke="#2B2B2B" stroke-width="1.674"/>
+<rect x="100.0" y="626.0" width="600.0" height="40.0" rx="0" fill="#E6DCC6" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="173.8" y1="626.0" x2="173.8" y2="666.0" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="260.3" y1="626.0" x2="260.3" y2="666.0" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="346.9" y1="626.0" x2="346.9" y2="666.0" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="433.4" y1="626.0" x2="433.4" y2="666.0" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="520.0" y1="626.0" x2="520.0" y2="666.0" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="606.6" y1="626.0" x2="606.6" y2="666.0" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="693.1" y1="626.0" x2="693.1" y2="666.0" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="520.0" y1="510.0" x2="520.0" y2="626.0" stroke="#C4472F" stroke-width="2.5" stroke-dasharray="6 5"/>
+<line x1="693.1" y1="510.0" x2="693.1" y2="626.0" stroke="#C4472F" stroke-width="2.5" stroke-dasharray="6 5"/>
+<line x1="520.0" y1="452.0" x2="520.0" y2="496.0" stroke="#2B2B2B" stroke-width="4"/>
+<circle cx="520.0" cy="444.0" r="8.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<polygon points="515.0,496.0 525.0,496.0 520.0,504.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<line x1="693.1" y1="452.0" x2="693.1" y2="496.0" stroke="#2B2B2B" stroke-width="4"/>
+<circle cx="693.1" cy="444.0" r="8.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<polygon points="688.1,496.0 698.1,496.0 693.1,504.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<text x="320.0" y="62.0" font-size="30" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">which will this customer tap?</text>
+<text x="195.0" y="131.0" font-size="32" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Add</text>
+<text x="445.0" y="131.0" font-size="30" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">No thanks</text>
+<text x="195.0" y="232.0" font-size="42" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2</text>
+<text x="445.0" y="232.0" font-size="42" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="445.0" y="300.0" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fixed at 0</text>
+<text x="853.2" y="68.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 7.389</text>
+<text x="1083.9" y="68.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="920.0" y="200.0" font-size="24" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">shrink to fit</text>
+<text x="764.0" y="295.0" font-size="54" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text x="1006.0" y="295.0" font-size="54" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text x="520.0" y="692.0" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mark 1</text>
+<text x="520.0" y="410.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">No thanks</text>
+<text x="693.1" y="410.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Add</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

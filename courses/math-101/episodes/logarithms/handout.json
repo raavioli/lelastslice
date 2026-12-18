@@ -1,6 +1,6 @@
 {
   "kitchenPicture": {
-    "text": "One call, two draft tickets: pepperoni and wings, or pepperoncini and rings. The Order Taker scores each by multiplying a chance for every word: 1/64 a pepperoni word, 1/128 a rings word. The score is page one of the order book, kept on the fine scale at the serving pass. The pass of pizzas is bays of equal width, each pizza half the one to its right, so halving is one bay to the left. A rings word strides 7 bays, a pepperoni word 6. The pass has only 126 bays below 1, then a crumb tray of scratches, then 0. Rings snaps to 0 at word 22 and pepperoni at word 25: page one reads 0 and 0. So count the steps. On page two write the bays each word strides, and add: 700 for rings, 600 for pepperoni. That count is the loss; the log is minus it. Multiplying by a word's chance is adding that word's bays. Shorter walk, bigger chance.",
+    "text": "One call, two draft tickets: pepperoni and wings, or pepperoncini and rings. The Order Taker scores each by multiplying a chance for every word: 1/64 a pepperoni word, 1/128 a rings word.\n\nThe score is page one of the ==kitchen:order book==, kept on the fine scale at the serving pass. The pass of pizzas is bays of equal width, each pizza half the one to its right, so halving is one bay to the left. A rings word strides 7 bays, a pepperoni word 6. The pass has only 126 bays below 1, then a crumb tray of scratches, then 0. Rings snaps to 0 at word 22 and pepperoni at word 25: page one reads 0 and 0.\n\nSo count the steps. On page two write the bays each word strides, and add: 700 for rings, 600 for pepperoni. That count is the ==term:loss==; the ==term:log== is minus it. Multiplying by a word's chance is adding that word's bays. Shorter walk, bigger chance.",
     "facts": [
       "independent-chances-multiply",
       "whole-halvings",
@@ -23,7 +23,7 @@
   "mechanism": {
     "steps": [
       {
-        "text": "Logarithm: the log in base 2 of a score is where the needle would land, counted in bays from 1: log2(1/128) = -7. The natural log, ln, undoes e^x: ln(e^x) = x, e^(ln y) = y, ln(1) = 0. Only positive numbers have a log.",
+        "text": "**Logarithm**: the log in base 2 of a score is where the needle would land, counted in bays from 1: log2(1/128) = -7. The ==term:natural log==, ln, undoes e^x: ln(e^x) = x, e^(ln y) = y, ln(1) = 0. Only positive numbers have a log.",
         "facts": [
           "logarithm",
           "log-base-change",
@@ -31,14 +31,14 @@
         ]
       },
       {
-        "text": "Product rule: log(a x c) = log(a) + log(c). Power rule: log(a^r) = r x log(a). A product of a hundred chances becomes a sum of a hundred logs: 100 x -7 = -700.",
+        "text": "- **Product rule**: ==takeaway:log(a x c) = log(a) + log(c).==\n- **Power rule**: log(a^r) = r x log(a).\n\nA product of a hundred chances becomes a sum of a hundred logs: 100 x -7 = -700.",
         "facts": [
           "log-of-product",
           "log-of-power"
         ]
       },
       {
-        "text": "Underflow: fp32 has 126 halvings below 1, down to 2^-126, about 1.1755 x 10^-38, then 8,388,608 equal steps of 2^-149, about 1.4013 x 10^-45, down to 0. Under half a step rounds to 0; exactly half is a tie, and it goes to the even neighbour, 0. The scores 2^-700 and 2^-600 are 0 from words 22 and 25.",
+        "text": "**Underflow**: fp32 has 126 halvings below 1, down to 2^-126, about 1.1755 x 10^-38, then 8,388,608 equal steps of 2^-149, about 1.4013 x 10^-45, down to 0. Under half a step rounds to 0; exactly half is a tie, and it goes to the even neighbour, 0. The scores 2^-700 and 2^-600 are 0 from words 22 and 25.",
         "facts": [
           "underflow",
           "fp32-limits",
@@ -48,14 +48,14 @@
         ]
       },
       {
-        "text": "The sum holds: -700 and -600 bits are exact in fp32. In natural units they are about -485.20 and -415.89, ordinary numbers.",
+        "text": "**The sum holds**: -700 and -600 bits are exact in fp32. In natural units they are about -485.20 and -415.89, ordinary numbers.",
         "facts": [
           "log-sum-is-minus-700-bits",
           "two-readings-of-a-call"
         ]
       },
       {
-        "text": "Bases: the tape. -700 in base 2 (bits), about -210.72 in base 10, about -485.20 in base e. One bay is about 0.3010 decimal places and about 0.6931 natural units. One factor rescales every log: natural units times about 1.4427 gives bits.",
+        "text": "**Bases**: the tape. -700 in base 2 (bits), about -210.72 in base 10, about -485.20 in base e. One bay is about 0.3010 decimal places and about 0.6931 natural units. One factor rescales every log: natural units times about 1.4427 gives bits.",
         "facts": [
           "log-base-change"
         ],
@@ -67,7 +67,7 @@
         }
       },
       {
-        "text": "Order and sign: the log keeps order, and a chance below 1 has a negative log. The total closer to zero is the likelier: -600 beats -700. The loss is the walk's length, the log with no sign: 700 against 600, and the shorter wins.",
+        "text": "**Order and sign**: the log keeps order, and a chance below 1 has a negative log. The total closer to zero is the likelier: -600 beats -700. The loss is the walk's length, the log with no sign: 700 against 600, and the shorter wins.",
         "facts": [
           "log-keeps-order",
           "log-of-chance-is-negative",
@@ -75,7 +75,7 @@
         ]
       },
       {
-        "text": "Going back: 2^-7 = 1/128, but e to the rings total is about 1.9011 x 10^-211 in 64 bit and 0 in fp32, so 32 bit work stays in logs. A difference goes back as a ratio: 100 bits apart is 2^100, about 1.268 x 10^30, times as likely.",
+        "text": "**Going back**: 2^-7 = 1/128, but e to the rings total is about 1.9011 x 10^-211 in 64 bit and 0 in fp32, so 32 bit work stays in logs. A difference goes back as a ratio: 100 bits apart is 2^100, about 1.268 x 10^30, times as likely.",
         "facts": [
           "exp-back",
           "log-differences-convert-back"
@@ -98,7 +98,7 @@
     ]
   },
   "theCatch": {
-    "text": "Out of the kitchen: the pass ends and the needle rests only on cut lines and scratches; a log is a plain number for every chance above zero, and need not be whole. Name the tape: minus 485.20 is natural units, and read as bays it is wrong by about 1.4427. With no base written, a log is the natural log in Deep Learning and in Python's math.log. Zero has no log, and math.log(0.0) raises a ValueError, so take the log of every word first and add; a score that is already 0 cannot be rescued.",
+    "text": "- Out of the kitchen: the pass ends and the needle rests only on cut lines and scratches; a log is a plain number for every chance above zero, and need not be whole.\n- Name the tape: ==careful:minus 485.20 is natural units, and read as bays it is wrong by about 1.4427.==\n- With no base written, a log is the natural log in Deep Learning and in Python's `math.log`.\n- ==takeaway:Zero has no log, and `math.log(0.0)` raises a `ValueError`, so take the log of every word first and add==; a score that is already 0 cannot be rescued.",
     "facts": [
       "logarithm",
       "log-base-change",

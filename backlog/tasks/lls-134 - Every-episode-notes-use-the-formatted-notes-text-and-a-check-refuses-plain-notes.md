@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T07:17:11Z'
-updated_date: '2026-12-17T13:21:43Z'
+updated_date: '2026-12-17T18:19:30Z'
 labels:
   - content
   - packages
@@ -62,3 +62,19 @@ Approved by the founder 2026-12-17, with four answers; working draft scratch/LLS
 (6) Slicing, one content lane at a time: five PRs, matrices, rounding, logarithms, the two essential-maths episodes together, sequences last. The check is its own lane and PR, built alongside and merged last, on green hosted CI on its exact head.
 (7) Amendment, founder 2026-12-17, found at the Definition of Ready: the only story bible is courses/essential-maths/docs/story-bible.md; MATH 101 has no story docs, so rules there would not reach 5 of the 6 reformats. The mark usage rules (term where it is first defined, one takeaway per beat, careful for traps, kitchen for pizza words, never most lines) go beside the mark table in packages/course-format/README.md, which every course uses, and story bible rule 9 points to them. The docs PR does not yet say the validator refuses plain notes; that sentence lands with the check's own PR, so no doc asserts a rule before it exists.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+State at session 1ebfa0a9 close, 2026-12-17 23:55 IST (main dbc8f68 before this push).
+
+Landed: docs step PR #160 (cc5212f); reformats PR #162 matrices (45c297a), PR #163 rounding (9edce86), PR #164 logarithms (e08b9c7), each founder approved after reading the before and after, CI 7 of 7 on the exact head, merged with --match-head-commit.
+
+Open, in order for the next session:
+
+1. PR #165, Essential Maths pair, lane .claude/worktrees/lls-134-essential-maths-notes, head ebb045d failed CI (floating point cheat sheet printed on 2 pages; pages.test.tsx counted 13 mechanism list items for 7 steps). Fix in the lane, uncommitted: the floating point handout back to main's line structure, marks and bold labels kept. Measured: both sheets print on 1 page on A4 and Letter; e2e "prints on one" 4 of 4; pages.test.tsx 57 of 57; same words 0 of 97; validator no error. Founder approved the compaction at close; pushed as head bdd0554, CI run 50125192700 dispatched. Next: read that run; at 7 of 7 on bdd0554, merge with --match-head-commit.
+2. Sequences, lane .claude/worktrees/lls-134-sequences-notes, uncommitted, not yet read by the founder. Reviews: Opus and Gemini pass 1 and 2, no high or medium left after fixes; handout compacted to main's line structure; measured 1 page on A4 and Letter; same words 0 of 171; validator no error. Rejected lows: Head Chef and suggestion row kitchen marks (a character and handout density). Next: founder read, commit, PR, CI, merge.
+3. Check PR #161 (draft, head 5bac8f3), held: merge only after #165 and sequences land; then re-measure the validator over courses (expect 0 notes-unformatted) and Softmax PR #159, mark ready, dispatch CI, founder merge.
+
+Decisions 2026-12-17: review timeboxed for the check after pass 3; rounding step 6 keeps the whole takeaway, "rounding error" unmarked; two content lanes at once allowed. Out of scope, filed: LLS-137 (logarithms "wrong by about 1.4427"), LLS-138 (MATH 101 cheat sheets print on 2 pages, predating this ticket; print spec at scratch/LLS-138/print-measure.spec.ts). Briefs and change lists: scratch/LLS-134/.
+<!-- SECTION:NOTES:END -->

@@ -157,7 +157,10 @@ async fn real_catalogue_is_served_exactly() {
                      "lesson": "Logarithms: the log of a product is the sum of the logs"},
                     {"slug": "sequences",
                      "title": "Because You Added That",
-                     "lesson": "Sequences: multiply each chance given what came before"}
+                     "lesson": "Sequences: multiply each chance given what came before"},
+                    {"slug": "softmax",
+                     "title": "One Last Offer",
+                     "lesson": "Softmax and temperature: scores become shares of one row"}
                 ]}
             ]
         }]

@@ -560,6 +560,125 @@
               "citation": "Jiaqi Zhai, Lucy Liao, Xing Liu and others, Meta AI. \"Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations\". Proceedings of the 41st International Conference on Machine Learning, Vienna, PMLR 235, 2024. Recommendation is reformulated as sequential transduction within a generative modeling framework, treating user actions as a new modality; ranking and retrieval are defined in causal autoregressive settings (section 2); deployed on multiple surfaces of a large internet platform with billions of users. Read on 14 December 2026."
             }
           ]
+        },
+        {
+          "slug": "softmax",
+          "title": "One Last Offer",
+          "lesson": "Softmax and temperature: scores become shares of one row",
+          "sources": [
+            {
+              "id": "bridle-1990",
+              "title": "Training Stochastic Model Recognition Algorithms as Networks can Lead to Maximum Mutual Information Estimation of Parameters",
+              "kind": "primary-source",
+              "url": "https://proceedings.neurips.cc/paper_files/paper/1989/file/0336dcbab05b9d5ad24f4333c7658a0e-Paper.pdf",
+              "citation": "John S. Bridle, Royal Signals and Radar Establishment, Great Malvern. \"Training Stochastic Model Recognition Algorithms as Networks can Lead to Maximum Mutual Information Estimation of Parameters\". In D. Touretzky, editor, Advances in Neural Information Processing Systems 2, Morgan Kaufmann, pages 211 to 217; the conference was NIPS 1989 and the proceedings site files the paper under 1989. Section 2: for the outputs to be read as a probability distribution they must all be positive and sum to unity; the Normalised Exponential transformation Q_j(x) = e^(V_j(x)) / sum over k of e^(V_k(x)) ensures both; it can be considered a generalisation of the logistic to many inputs, it preserves the rank order of its input values, and it is a differentiable generalisation of the winner take all operation of picking the maximum value, \"For this reason we like to refer to it as soft max\". Section 3 writes it as one word: \"a normalised exponential (softmax)\", and concludes that softmax output stages and relative entropy scoring are natural partners. Section 5.2: a Gaussian classifier with equal variances gives P(c = j | x) = e^(V_j) / sum of e^(V_k), V_j = -||x - m_j||^2, the usual logistic outputs replaced by a normalised exponential. Read in full at the URL given on 15 December 2026. His other 1990 paper, \"Probabilistic Interpretation of Feedforward Classification Network Outputs, with Relationships to Statistical Pattern Recognition\", in F. Fogelman Soulie and J. Herault, editors, Neurocomputing, NATO ASI Series F 68, Springer, 1990, pages 227 to 236 (DOI 10.1007/978-3-642-76153-9_28, metadata from Crossref), is cited by this paper as its reference 6 for the softmax derivative; its text is behind a paywall and was not read."
+            },
+            {
+              "id": "dl-ch3",
+              "title": "Deep Learning, chapter 3, section 3.10 Useful Properties of Common Functions",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/prob.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 3, Probability and Information Theory; section 3.10: the logistic sigmoid, sigma(x) = 1 / (1 + exp(-x)) (equation 3.30), is commonly used to produce the parameter of a Bernoulli distribution because its range is (0, 1). Read on 15 December 2026."
+            },
+            {
+              "id": "dl-ch4",
+              "title": "Deep Learning, chapter 4, section 4.1 Overflow and Underflow",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/numerical.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 4, Numerical Computation; section 4.1: the softmax function, softmax(x)_i = exp(x_i) / sum over j of exp(x_j) (equation 4.1), must be stabilized against underflow and overflow; when every x_i is a very large constant, exp overflows and the result is undefined; evaluating softmax(z) with z = x - max_i x_i resolves this, because simple algebra shows the softmax is not changed by adding or subtracting a scalar from the input vector; the largest argument to exp is then 0, ruling out overflow, and at least one term of the denominator is 1. Read on 15 December 2026."
+            },
+            {
+              "id": "dl-ch5",
+              "title": "Deep Learning, chapter 5, section 5.7.1 Probabilistic Supervised Learning",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/ml.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 5, Machine Learning Basics; section 5.7.1: with two classes only the probability of class 1 need be given, since the two add up to 1; the logistic sigmoid squashes the output of a linear function into (0, 1), p(y = 1 | x; theta) = sigma(theta^T x) (equation 5.81), an approach known as logistic regression. Read on 15 December 2026."
+            },
+            {
+              "id": "dl-ch6",
+              "title": "Deep Learning, chapter 6, sections 6.2.2.2 and 6.2.2.3, sigmoid and softmax output units",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/mlp.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 6, Deep Feedforward Networks. Section 6.2.2.2, Sigmoid Units for Bernoulli Output Distributions: exponentiating and normalizing gives P(y) = exp(yz) / sum over y' in {0, 1} of exp(y'z) (equation 6.22), which is sigma((2y - 1)z) (equation 6.23); z is called a logit. Section 6.2.2.3, Softmax Units for Multinoulli Output Distributions: the softmax can be seen as a generalization of the sigmoid; softmax(z)_i = exp(z_i) / sum over j of exp(z_j) (equation 6.29); log softmax(z)_i = z_i - log sum over j of exp(z_j) (equation 6.30), the second term roughly max_j z_j; the softmax output is invariant to adding the same scalar to all its inputs, softmax(z) = softmax(z + c) (equation 6.32), giving the stable variant softmax(z - max_i z_i) (equation 6.33); only n - 1 inputs are needed, so one can require z_n = 0, which is exactly what the sigmoid unit does; the outputs always sum to 1, so a rise in one is a fall in others. It cites Bridle (1990) for squared error being a poor loss for softmax units; its bibliography gives that as Bridle's \"Alphanets\" paper, Speech Communication 9(1), 83 to 92. Read on 15 December 2026."
+            },
+            {
+              "id": "jm-slp3-ch7",
+              "title": "Speech and Language Processing, chapter 7, Transformers and Pretraining",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/7.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Chapter 7, Transformers and Pretraining. Section 7.5, The Language Modeling Head: a linear layer gives a logit vector u, a single score for each word of the vocabulary (equation 7.47), and a softmax layer turns the logits into the probabilities y = softmax(u) (equation 7.48), used to generate text by repeatedly sampling an entry. Section 7.6.1, Greedy decoding: choose the highest probability token; it is deterministic. Section 7.6.2, Random sampling: choose the next token according to its probability given the previous choices. Section 7.6.3, Temperature sampling: divide the logit by a temperature parameter tau before the softmax, y = softmax(u/tau) (equation 7.51); tau = 1 is the normal softmax; low temperature sampling, tau in (0, 1], raises the high probability tokens and lowers the low ones; as tau approaches 0 the probability of the most likely word approaches 1, which is greedy decoding; high temperature sampling, tau > 1, flattens the distribution; the intuition comes from thermodynamics. Figure 7.21: logits 1.2, 0.9, 0.1 and -0.5 at tau 0.1, 0.5, 1, 10 and 100, the top probability going from .44 at tau = 1 to .59 at tau = 0.5 and .95 at tau = 0.1. Section 7.7: the loss at each position is the negative log probability of the true next token (equation 7.54). Read on 15 December 2026."
+            },
+            {
+              "id": "openstax-calculus-1",
+              "title": "Calculus Volume 1, section 1.5 Exponential and Logarithmic Functions",
+              "kind": "primary-source",
+              "url": "https://openstax.org/books/calculus-volume-1/pages/1-5-exponential-and-logarithmic-functions",
+              "citation": "Gilbert Strang and Edwin \"Jed\" Herman. Calculus Volume 1. OpenStax, 30 March 2016. Section 1.5, Exponential and Logarithmic Functions. \"The Number e\": e is about 2.718282. \"Logarithmic Functions\": the exponential function b^x is one to one with range (0, infinity); ln x means log base e of x; ln(e^x) = x and e^(ln x) = x. \"Rule: Properties of Logarithms\": the quotient property. Reused from episode 4, read on 11 December 2026."
+            },
+            {
+              "id": "python-math",
+              "title": "Python documentation: the math module",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/math.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, math module. CPython implementation detail: the module raises OverflowError for results that overflow, for example exp(1000.0). Read in the CPython documentation source, Doc/library/math.rst, through context7, on 15 December 2026."
+            },
+            {
+              "id": "python-sys",
+              "title": "Python documentation: the sys module, sys.float_info",
+              "kind": "primary-source",
+              "url": "https://docs.python.org/3/library/sys.html",
+              "citation": "Python Software Foundation. The Python 3 library reference, sys module, sys.float_info: max is the maximum representable positive finite float. Reused from episode 4, read through context7 on 11 December 2026."
+            },
+            {
+              "id": "goldberg-1991",
+              "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+              "kind": "primary-source",
+              "url": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html",
+              "citation": "David Goldberg. \"What Every Computer Scientist Should Know About Floating-Point Arithmetic\". ACM Computing Surveys, March 1991 issue. Read in the edited reprint, Oracle Numerical Computation Guide, appendix D, at the URL given. Sections used: TABLE D-1, IEEE 754 Format Parameters (single: p = 24, emin = -126, format width 32 bits; double: p = 53, emin = -1022, format width 64 bits); \"Denormalized Numbers\" (when the exponent is emin the significand does not have to be normalized; a result below the smallest normalized number is represented by the nearest denormal, gradual underflow, where without denormals it is flushed to zero). Read on 17 December 2026."
+            },
+            {
+              "id": "fullstory-pizza-hut",
+              "title": "Fullstory: how Pizza Hut turns behavioral data into AI powered experimentation",
+              "kind": "primary-source",
+              "url": "https://www.fullstory.com/blog/how-pizza-hut-turns-behavioral-data-into-ai-powered-experimentation/",
+              "citation": "The Fullstory Team. \"How Pizza Hut turns behavioral data into AI-powered experimentation\", Fullstory blog, page last updated 25 August 2026, no first publication date given. A case study by Pizza Hut's technology partner, quoting Fabian Alvares, Global Head of CRO and Experimentation at Pizza Hut. The team started with a pop up modal on the basket page asking customers whether they would like to add a single side of fries before checkout, which gave a 1.5% increase in total transactions; it then ran a multivariate test over a range of sides (mac and cheese, chicken, wedges, Pepsi Max and more); the raw interaction data went into an AI model, which produced a product affinity matrix mapping which side to surface for which customer, and when. No market is named; Pizza Hut is described as operating in more than 110 markets. Read on 17 December 2026."
+            },
+            {
+              "id": "segmentify-dominos-turkey",
+              "title": "Segmentify: Domino's boosts AOV by 10% with personalisation",
+              "kind": "primary-source",
+              "url": "https://segmentify.com/blog/how-dominos-pizza-personalised-its-ecommerce-experience-to-boost-conversion-rates-and-aov/",
+              "citation": "Segmentify. \"Domino's Boosts AOV by 10% with Personalisation\", Segmentify blog, 16 May 2022. A case study by the technology partner of Domino's Pizza Turkey, quoting the Domino's Pizza Turkey team. Basket pages are where purchases are finalised; the basket page widgets were used to cross sell or upsell by recommending additional food or beverages according to visitor behaviour and similar products, the dynamic products being shown by Segmentify's machine learning system. An A/B test compared Domino's own listing rules with Segmentify's dynamic basket recommendations, traffic divided 50 to 50; on the basket page it reports a 17% increase in unique product purchases and a 26% increase in the revenue generated through the basket page widgets. Segmentify's other pages give different headline figures for the same work, so only the basket page figures are used. Read on 17 December 2026."
+            },
+            {
+              "id": "delivery-hero-recsys-2023",
+              "title": "Offline evaluation to decide a cross selling recommendations algorithm for online food delivery",
+              "kind": "primary-source",
+              "url": "https://ceur-ws.org/Vol-3590/short3.pdf",
+              "citation": "Manchit Madan, Delivery Hero. \"Offline Evaluation using Interactions to Decide Cross-selling Recommendations Algorithm for Online Food Delivery\". Workshop on Learning and Evaluating Recommendations with Impressions (LERI) at RecSys 2023, Singapore; CEUR Workshop Proceedings volume 3590. Section 3.1: the cross selling algorithms take four inputs, the items in the cart, user features, vendor features and the time of day, and return the candidate items, the items on the vendor's menu, sorted by the score the model predicts; a CatBoost ranker is trained on historical orders. Section 4.1: 35% of add to carts come from the first recommendation position and the top 3 positions account for 72%, a strong position bias. Read on 17 December 2026."
+            },
+            {
+              "id": "li-2010-bandit",
+              "title": "A contextual bandit approach to personalized news article recommendation",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/1003.0146",
+              "citation": "Lihong Li, Wei Chu, John Langford and Robert E. Schapire. \"A Contextual-Bandit Approach to Personalized News Article Recommendation\". Nineteenth International Conference on World Wide Web (WWW 2010), April 26 to 30, 2010, Raleigh, North Carolina; read in arXiv 1003.0146. Section 1: new content must be explored by collecting users' feedback; a small amount of traffic can be designated for exploration, and random exploration on an epsilon fraction of the traffic with greedy exploitation on the rest is known as epsilon greedy; more traffic should go to new content to learn its value more quickly; collaborative filtering cannot recommend new items. Section 2.2: the seemingly optimal arm may be suboptimal because of imprecise knowledge, so the algorithm has to explore by choosing seemingly suboptimal arms, which can raise short term regret but lower long term regret; neither pure exploring nor pure exploiting works best; epsilon greedy chooses the arm with the highest payoff estimate with probability 1 minus epsilon and a random arm with probability epsilon. Section 5.1: the Featured tab of the Yahoo! Front Page Today Module highlights one of four articles at the story position. Section 5.5.1: with the parameter (epsilon or alpha) too small there was insufficient exploration and good articles were missed; too large and the algorithms over explored and wasted opportunities for clicks. Read on 17 December 2026."
+            },
+            {
+              "id": "dominos-10k-2023",
+              "title": "Domino's Pizza, Inc. annual report on Form 10-K for fiscal 2023",
+              "kind": "primary-source",
+              "url": "https://www.sec.gov/Archives/edgar/data/1286681/000095017024019725/dpz-20231231.htm",
+              "citation": "Domino's Pizza, Inc. Form 10-K for the fiscal year ended 31 December 2023, filed with the U.S. Securities and Exchange Commission. Item 1, Business. Overview: it will continue to showcase the breadth of its menu while highlighting its food through its marketing promotions. Our Menu: during 2023 it launched its newest menu items in the U.S., Domino's Loaded Tots and Pepperoni Stuffed Cheesy Bread. U.S. Stores: company owned stores are used as test sites for technological innovation and promotions. Technological Innovation: more than 85% of U.S. retail sales in 2023 came from digital channels. Read on 17 December 2026."
+            },
+            {
+              "id": "poole-mackworth-3e",
+              "title": "Artificial Intelligence: Foundations of Computational Agents, third edition, section 13.5",
+              "kind": "primary-source",
+              "url": "https://artint.info/3e/html/ArtInt3e.Ch13.S5.html",
+              "citation": "David L. Poole and Alan K. Mackworth. Artificial Intelligence: Foundations of Computational Agents, third edition, online text, copyright 2023. Section 13.5, Exploration and Exploitation: an epsilon greedy agent selects a random action epsilon of the time and otherwise the action with the highest value, acting more randomly early and more greedily later by reducing epsilon; it treats all actions apart from the best equivalently. Softmax action selection chooses action a with probability e^(Q[s,a]/tau) divided by the sum over all actions, where tau > 0 is the temperature specifying how randomly values are chosen; when tau is high the actions are chosen in almost equal amounts, as it is reduced the higher valued actions are more likely, and in the limit as tau goes to 0 the best action is always chosen; the temperature can be reduced as the search progresses. Read on 17 December 2026."
+            }
+          ]
         }
       ]
     }

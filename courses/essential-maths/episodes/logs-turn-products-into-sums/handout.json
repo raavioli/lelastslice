@@ -1,6 +1,6 @@
 {
   "kitchenPicture": {
-    "text": "The Head Chef scores a known 400 topping order: before each topping it guesses, and it multiplies the chances its guesses gave the real toppings, one in ten each. The tally shows 0.0. It writes down the log of each chance and adds them instead: about -921.03, an ordinary number that still ranks orders the same way.",
+    "text": "The ==kitchen:Head Chef== scores a known 400 topping order: before each topping it guesses, and it multiplies the chances its guesses gave the real toppings, one in ten each. The tally shows 0.0. It writes down the log of each chance and adds them instead: about -921.03, an ordinary number that still ranks orders the same way.",
     "facts": [
       "point-one-to-the-400-is-zero",
       "log-sum-is-minus-921",
@@ -37,7 +37,7 @@
         ]
       },
       {
-        "text": "ln, the log in base e (math.log in Python), undoes e^x: ln(y) is the power you raise e to in order to get y. Only positive y has a log. ln(1) = 0, so every chance between 0 and 1 has a negative log; closer to zero means likelier.",
+        "text": "ln, the log in base e (`math.log` in Python), undoes e^x: ln(y) is the power you raise e to in order to get y. Only positive y has a log. ln(1) = 0, so every chance between 0 and 1 has a negative log; closer to zero means likelier.",
         "facts": [
           "logarithm",
           "log-needs-positive-input",
@@ -45,7 +45,7 @@
         ]
       },
       {
-        "text": "So ln turns multiplying into adding: ln(a times b) = ln(a) + ln(b), and ln(a^n) = n times ln(a).",
+        "text": "So ln turns multiplying into adding: ==takeaway:ln(a times b) = ln(a) + ln(b)==, and ln(a^n) = n times ln(a).",
         "facts": [
           "log-of-product",
           "log-of-power"
@@ -58,7 +58,7 @@
         ]
       },
       {
-        "text": "Why it matters: 0.1^400 is truly 1e-400 (10 to the power -400; this e is not the number e). That is far below the smallest positive 64 bit float, about 4.9e-324, so the product rounds to 0.0: underflow.",
+        "text": "**Why it matters**: 0.1^400 is truly 1e-400 (10 to the power -400; this e is not the number e). That is far below the smallest positive 64 bit float, about 4.9e-324, so the product rounds to 0.0: underflow.",
         "facts": [
           "point-one-to-the-400-is-zero",
           "float64-smallest-positive",
@@ -82,7 +82,7 @@
     ]
   },
   "theCatch": {
-    "text": "Take the log of each chance before adding, never of the product after: a product that has already underflowed is 0.0, and math.log(0.0) raises a ValueError. Keep the total as a log: e^-921.03 underflows to 0.0 again. e to the average per call (about 0.1) is the typical chance of one call; e to a modest difference of two totals is how many times likelier one order is (-900.03 against -921.03: e^21, about 1.3 billion). Real calls lean on earlier toppings, but nothing in the tally changes: each chance was already a chance given the toppings before it, so by the chain rule the product is the chance of the whole order. The logs still add.",
+    "text": "==careful:Take the log of each chance before adding, never of the product after==: a product that has already underflowed is 0.0, and `math.log(0.0)` raises a `ValueError`.\n\nKeep the total as a log: e^-921.03 underflows to 0.0 again.\n\ne to the average per call (about 0.1) is the typical chance of one call; e to a modest difference of two totals is how many times likelier one order is (-900.03 against -921.03: e^21, about 1.3 billion).\n\nReal calls lean on earlier toppings, but nothing in the tally changes: each chance was already a chance given the toppings before it, so by the chain rule the product is the chance of the whole order.\n\n==takeaway:The logs still add.==",
     "facts": [
       "log-needs-positive-input",
       "underflow",
