@@ -7,6 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T11:34:22Z'
+updated_date: '2026-12-18T12:24:33Z'
 labels:
   - deploy
   - ci
@@ -42,3 +43,9 @@ The first CD slice of LLS-74, founder 2026-12-18: local first (decision-34, host
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+State at session 1ebd1cc1 close, 2026-12-18, founder ruling: the lane stays uncommitted for the next session. Lane /Users/luceferin/dev/lelastslice/.claude/worktrees/lls-74.1-local-cd, branch ci/lls-74.1-local-cd, base a297c56, 20 paths uncommitted, not yet read by the founder. Built by lls-implementer test first: cd.yml (dispatch only, gate on a green ci.yml run at the exact main sha, environment pilot, scripts from main, tag never overwritten, both images secret checked before push), deploy/cd-gate.sh, tag-free.sh, secret-check.sh, smoke.sh, deploy-local.sh, compose.prod.yaml (ports 8180 and 8181, 127.0.0.1 only), docs/deploy.md. Tests at close, rerun by the parent: cd-gate 43, cd-workflow 30, tag-free 10, smoke 26, deploy-local 35, compose 61, ci-local 111, ci-hosted 17, ci-scope 60, secret-check 47 with its docker half on colima-testdb; both real images built and scanned clean, planted .env and private key caught. Review pass 1 (Opus 1 high 4 medium 6 low; Grok 4.7 High 3 high 1 medium 2 low): all fixed except Grok high 3 (server image lacks bash), rejected by measurement (debian:trixie-slim has bash and grep). Founder decisions 2026-12-18: local CD dispatched, images in GHCR and PUBLIC (repo is public; a GITHUB_TOKEN package inherits it), GitHub environment pilot created with a main only branch policy (read back). Next, in order: review pass 2 (Opus) until no high or medium; ci-local; founder read in VS Code; commit, PR, hosted CI, merge on the founder word; then the first deploy: create the Colima profile pilot (colima start --profile pilot --activate=false), dispatch ci.yml on main, dispatch cd.yml with that sha, confirm a dispatch from a branch is refused, run deploy-local.sh, smoke, demo to the founder. Review files: scratch/LLS-74.1/.
+<!-- SECTION:NOTES:END -->
