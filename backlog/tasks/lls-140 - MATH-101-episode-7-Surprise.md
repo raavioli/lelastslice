@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T11:10:29Z'
-updated_date: '2026-12-18T11:19:04Z'
+updated_date: '2026-12-18T12:20:33Z'
 labels:
   - content
 milestone: m-1
@@ -40,3 +40,9 @@ MATH 101 episode 7 (decision-36 order: 7 Surprise). Episode 6 closes on its prom
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18 (session d615a209), state at close: lane .claude/worktrees/lls-140-ep7-surprise (branch feat/lls-140-ep7-surprise) holds courses/math-101/episodes/surprise/ticket.json, 24 sourced facts; course.json has no entry yet. Notes (git ignored): scratch/content-session/math101-ep7-surprise (settled.md 11 items; stage1 check-worked.py 103 checks, 0 failed; stage2 pitches, rating.md, pitch-v3.md; fix-list-pitch-v3.md 14 items). Founder chose one combined pitch, the voice agent leading, after a three model rating (Grok, Gemini, Opus). Pitch v3 review round 2: not ready (Gemini 2 HIGH, Grok 5 MEDIUM). Next: ask the founder fix item 14 (prep forecasts are per store, so the chain row prep beat is unsourced; recommended: cross entropy on the voice agent's brand wide settings), then pitch v4, review, founder approval, then the story. AC1 note: Cover and Thomas and Kullback and Leibler 1951 could not be read; no fact cites them.
+<!-- SECTION:NOTES:END -->
