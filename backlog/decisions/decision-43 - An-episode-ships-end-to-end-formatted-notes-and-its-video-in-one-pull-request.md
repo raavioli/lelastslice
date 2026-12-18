@@ -20,5 +20,5 @@ Founder ruling 2026-12-17, for every course episode: an episode ships end to end
 ## Consequences
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
-Measured on main at 1c4e25f on 2026-12-18: 5 of the 6 MATH 101 episodes on main have a video. Episode 4, Logarithms, is live without one; its video ticket, LLS-120, has been Parked by the founder since 2026-12-14 while the episode is rethought. The episode 5 notes, Sequences, are being formatted under LLS-134 in PR #166.
+Measured on main at 1c4e25f on 2026-12-18: 5 of the 6 MATH 101 episodes on main have a video. Episode 4, Logarithms, is live without one; its video ticket, LLS-120, has been Parked by the founder since 2026-12-14 while the episode is rethought. The episode 5 notes, Sequences, were formatted under LLS-134 in PR #166, merged as 5c15b57 later on 2026-12-18, so episode 4 is the only MATH 101 episode that breaks this rule.
 <!-- SECTION:CONSEQUENCES:END -->
