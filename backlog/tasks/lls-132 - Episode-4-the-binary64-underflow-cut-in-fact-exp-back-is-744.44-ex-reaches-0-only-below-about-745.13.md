@@ -3,9 +3,11 @@ id: LLS-132
 title: >-
   Episode 4: the binary64 underflow cut in fact exp-back is -744.44; e^x reaches
   0 only below about -745.13
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T03:17:00Z'
+updated_date: '2026-12-18T09:22:13Z'
 labels:
   - content
   - bug
