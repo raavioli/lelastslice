@@ -42,9 +42,10 @@ downloads its weights to the Hugging Face cache on first use.
 
 ## Build an episode
 
-From the repo root; Matrices is the worked example. Vectors and Rounding,
-episodes 1 and 3 of MATH 101, build the same way with `vectors` or
-`rounding` in place of `matrices` (the kit step is shared, so run it once).
+From the repo root; Matrices is the worked example. Vectors, Rounding,
+Sequences and Softmax, episodes 1, 3, 5 and 6 of MATH 101, build the same
+way with `vectors`, `rounding`, `sequences` or `softmax` in place of
+`matrices` (the kit step is shared, so run it once).
 
 ```sh
 uv run --project packages/video python -m lls_video.build kit math-101 matrices
@@ -99,6 +100,16 @@ words back onto the written text, so captions and cues keep the written words
 written, which is every episode before Sequences. `UNTOLD_LEAD` (panel
 number to the words left out at a panel's start) is read by the caption check
 as `UNTOLD` is for the end.
+
+Words a video leaves out: the caption check (`lls_video/checks.py`,
+`told_in_full`) holds each panel's narration to the lecture's text, word for
+word, less only what the script declares. `UNTOLD` maps a panel number to
+the words left out at its end, `UNTOLD_LEAD` to the words left out at its
+start, and `UNTOLD_INSIDE` to a list of runs of words left out from inside
+it, each of which must occur in the panel exactly once (Softmax leaves a
+question out of the middle of panel 17). Only where a lead is cut may the
+first letter told differ in case from the lecture's, since the cut makes a
+new sentence start. `tests/test_captions.py` holds the controls.
 
 ## Tests
 

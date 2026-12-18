@@ -1217,6 +1217,338 @@
       ],
       "episode": "sequences",
       "fact": "chain-rule-of-probability"
+    },
+    {
+      "id": "softmax-score-over-total-flips",
+      "kind": "multiple-choice",
+      "prompt": "Three items are scored 0, -1 and -2. The Shift Manager divides each score by the total of the scores, -3. What row does she get?",
+      "choices": [
+        "2/3, 1/3 and 0",
+        "0, 1/3 and 2/3",
+        "1/3, 1/3 and 1/3",
+        "0, -1/3 and -2/3"
+      ],
+      "answer": 1,
+      "episode": "softmax",
+      "fact": "softmax-worked"
+    },
+    {
+      "id": "softmax-why-not-divide",
+      "kind": "multiple-choice",
+      "prompt": "Why can a model's scores not be turned into shares by dividing each score by the total of the scores?",
+      "choices": [
+        "A score can be 0 or below 0, so the rule can give a share of 0, a share below 0 or the order turned round",
+        "The total of the scores is always 0, so nothing can ever be divided by it",
+        "The rule always gives every item the same share, whatever the scores are",
+        "The scores are already shares of one row, so dividing them again makes every share too small"
+      ],
+      "answer": 0,
+      "episode": "softmax",
+      "fact": "softmax-worked"
+    },
+    {
+      "id": "softmax-size-of-a-negative-score",
+      "kind": "multiple-choice",
+      "prompt": "On the natural tape every needle starts at the mark 1 and a score is a count of strides. What size does a score of -2 reach?",
+      "choices": [
+        "A size below 0, because the score is below 0",
+        "Exactly 0, because two strides left use the size up",
+        "1 divided by e twice: small, but still above 0",
+        "e times e, about 7.389"
+      ],
+      "answer": 2,
+      "episode": "softmax",
+      "fact": "softmax-defined"
+    },
+    {
+      "id": "softmax-share-from-sizes",
+      "kind": "number",
+      "prompt": "The scores 2, 1 and 0 become the sizes 7.389, 2.718 and 1, which add to 11.107. What share of the row does softmax give the item scored 1? Give it to three decimal places.",
+      "answer": 0.245,
+      "tolerance": 0.001,
+      "episode": "softmax",
+      "fact": "softmax-worked"
+    },
+    {
+      "id": "softmax-order-the-steps",
+      "kind": "order",
+      "prompt": "Put the steps of softmax with a temperature in order.",
+      "answer": [
+        "Divide each score by the temperature",
+        "Raise e to each result, which gives each item a size above 0",
+        "Add the sizes to get the total",
+        "Divide each size by the total, which gives each item its share"
+      ],
+      "episode": "softmax",
+      "fact": "softmax-defined"
+    },
+    {
+      "id": "softmax-what-is-always-true",
+      "kind": "multiple-choice",
+      "prompt": "Which of these is true of every row softmax makes, whatever the scores?",
+      "choices": [
+        "The lowest score gets a share of exactly 0",
+        "Every share is above 0, and the shares add up to exactly 1",
+        "The shares add up to the total of the scores",
+        "The highest score gets a share of exactly 1"
+      ],
+      "answer": 1,
+      "episode": "softmax",
+      "fact": "softmax-defined"
+    },
+    {
+      "id": "softmax-equal-scores",
+      "kind": "multiple-choice",
+      "prompt": "Three items all have the same score, 5. What share does softmax give each?",
+      "choices": [
+        "5/3 each",
+        "0 each, because no score leads",
+        "1/3 each",
+        "It cannot be said without knowing e to the power of 5"
+      ],
+      "answer": 2,
+      "episode": "softmax",
+      "fact": "softmax-worked"
+    },
+    {
+      "id": "softmax-friday-row",
+      "kind": "multiple-choice",
+      "prompt": "The scores 2, 1 and 0 give the row 0.665, 0.245 and 0.090. On Friday every score is 5 higher: 7, 6 and 5. What is Friday's row?",
+      "choices": [
+        "7/18, 6/18 and 5/18",
+        "0.867, 0.117 and 0.016",
+        "0.506, 0.307 and 0.186",
+        "0.665, 0.245 and 0.090"
+      ],
+      "answer": 3,
+      "episode": "softmax",
+      "fact": "adding-one-number-changes-nothing"
+    },
+    {
+      "id": "softmax-same-row-as",
+      "kind": "multiple-choice",
+      "prompt": "Which of these lists of scores gives the same softmax row as 2, 1 and 0?",
+      "choices": [
+        "4, 2 and 0",
+        "1, 0.5 and 0",
+        "0, -1 and -2",
+        "2, 2 and 0"
+      ],
+      "answer": 2,
+      "episode": "softmax",
+      "fact": "adding-one-number-changes-nothing"
+    },
+    {
+      "id": "softmax-ratio-of-neighbours",
+      "kind": "multiple-choice",
+      "prompt": "Two items have scores exactly 1 apart. How do their softmax shares compare?",
+      "choices": [
+        "The higher one's share is e times the lower one's, about 2.718 times",
+        "The higher one's share is exactly 1 more than the lower one's",
+        "The higher one's share is exactly twice the lower one's",
+        "It depends on how large the two scores are, not only on their gap"
+      ],
+      "answer": 0,
+      "episode": "softmax",
+      "fact": "softmax-worked"
+    },
+    {
+      "id": "softmax-a-thousand",
+      "kind": "multiple-choice",
+      "prompt": "The scores are 1000, 999 and 998. Raising e to 1000 directly overflows a 64 bit float. What does a computer do first, so that nothing overflows and the row comes out unchanged?",
+      "choices": [
+        "It divides every score by 1000, so the scores are about 1",
+        "It subtracts the top score from every score, so they read 0, -1 and -2",
+        "It rounds every score down to the largest float",
+        "It divides each score by the total of the scores, 2997"
+      ],
+      "answer": 1,
+      "episode": "softmax",
+      "fact": "softmax-without-overflow"
+    },
+    {
+      "id": "softmax-predict-stable",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import math\n\nscores = [1000, 999, 998]\ntop = max(scores)\nshifted = [s - top for s in scores]\nprint(shifted)\nsizes = [math.exp(s) for s in shifted]\ntotal = sum(sizes)\nprint(f\"{sizes[0] / total:.3f}\")\n"
+      },
+      "answer": "[0, -1, -2]\n0.665",
+      "episode": "softmax",
+      "fact": "softmax-without-overflow"
+    },
+    {
+      "id": "softmax-what-temperature-does",
+      "kind": "multiple-choice",
+      "prompt": "What does a temperature do to the scores before the softmax?",
+      "choices": [
+        "It is added to every score",
+        "It multiplies every score",
+        "It divides every score",
+        "It replaces the top score"
+      ],
+      "answer": 2,
+      "episode": "softmax",
+      "fact": "temperature-divides-the-scores"
+    },
+    {
+      "id": "softmax-dial-at-two-acts-as",
+      "kind": "multiple-choice",
+      "prompt": "The scores are 2, 1 and 0 and the temperature dial is set to 2. What do the scores act as?",
+      "choices": [
+        "4, 2 and 0",
+        "1, 0.5 and 0",
+        "4, 3 and 2",
+        "0, -1 and -2"
+      ],
+      "answer": 1,
+      "episode": "softmax",
+      "fact": "temperature-worked"
+    },
+    {
+      "id": "softmax-dial-at-a-half-row",
+      "kind": "multiple-choice",
+      "prompt": "The scores 2, 1 and 0 give 0.665, 0.245 and 0.090 at temperature 1. Which row do they give at temperature 0.5?",
+      "choices": [
+        "0.506, 0.307 and 0.186",
+        "0.337, 0.333 and 0.330",
+        "0.867, 0.117 and 0.016",
+        "0.665, 0.245 and 0.090"
+      ],
+      "answer": 2,
+      "episode": "softmax",
+      "fact": "temperature-worked"
+    },
+    {
+      "id": "softmax-above-one",
+      "kind": "multiple-choice",
+      "prompt": "A temperature above 1 is used. What happens to the row?",
+      "choices": [
+        "It gets flatter: the shares move toward equal",
+        "It gets sharper: the top share grows",
+        "It stays the same: only the gaps count",
+        "Its order is turned round: the lowest score leads"
+      ],
+      "answer": 0,
+      "episode": "softmax",
+      "fact": "temperature-divides-the-scores"
+    },
+    {
+      "id": "softmax-order-by-top-share",
+      "kind": "order",
+      "prompt": "The scores are 2, 1 and 0. Put these temperature settings in order of the top item's share, largest share first.",
+      "answer": [
+        "temperature 0.1",
+        "temperature 0.5",
+        "temperature 1",
+        "temperature 2",
+        "temperature 100"
+      ],
+      "episode": "softmax",
+      "fact": "temperature-worked"
+    },
+    {
+      "id": "softmax-spot-multiplying",
+      "kind": "spot-the-mistake",
+      "prompt": "The Shift Manager sets the dial to 2 for the scores 2, 1 and 0. Which line goes wrong?",
+      "lines": [
+        "At a dial of 1 the row is 0.665, 0.245 and 0.090.",
+        "The dial is at 2, so every score is multiplied by 2: they act as 4, 2 and 0.",
+        "A dial above 1 should make the row flatter.",
+        "Whatever the dial reads, the item with the top score keeps the widest tile."
+      ],
+      "answer": 1,
+      "episode": "softmax",
+      "fact": "temperature-worked"
+    },
+    {
+      "id": "softmax-dial-at-zero",
+      "kind": "multiple-choice",
+      "prompt": "What row does softmax give at a temperature of exactly 0?",
+      "choices": [
+        "Equal shares for every item",
+        "None: every score would be divided by 0, which is undefined",
+        "The same row as at temperature 1",
+        "A share of 1 for the lowest score"
+      ],
+      "answer": 1,
+      "episode": "softmax",
+      "fact": "temperature-zero-is-undefined"
+    },
+    {
+      "id": "softmax-tie-near-zero",
+      "kind": "multiple-choice",
+      "prompt": "The scores are 2, 2 and 0, and the temperature falls toward 0. What happens to the row?",
+      "choices": [
+        "The first item takes the whole row, because it comes first",
+        "The three items move toward a third each",
+        "The two tied items hold about 0.5 each",
+        "The item scored 0 takes the whole row"
+      ],
+      "answer": 2,
+      "episode": "softmax",
+      "fact": "temperature-zero-is-undefined"
+    },
+    {
+      "id": "softmax-two-buttons",
+      "kind": "number",
+      "prompt": "The offer card has two buttons. Add scores 2 and No thanks is fixed at 0, so their sizes are 7.389 and 1. What share does softmax give Add? Give it to three decimal places.",
+      "answer": 0.881,
+      "tolerance": 0.001,
+      "episode": "softmax",
+      "fact": "two-options-give-the-sigmoid"
+    },
+    {
+      "id": "softmax-same-gap",
+      "kind": "multiple-choice",
+      "prompt": "Two options scored 2 and 0 get the shares 0.881 and 0.119. What shares do two options scored 5 and 3 get?",
+      "choices": [
+        "5/8 and 3/8",
+        "0.881 and 0.119, because the gap is the same",
+        "0.5 and 0.5, because both scores are above 0",
+        "Shares that cannot be found, because neither score is 0"
+      ],
+      "answer": 1,
+      "episode": "softmax",
+      "fact": "two-options-give-the-sigmoid"
+    },
+    {
+      "id": "softmax-log-of-the-top-share",
+      "kind": "number",
+      "prompt": "The log of a share is its score minus the log of the total of the sizes. For the scores 2, 1 and 0 the natural log of the total is about 2.407606. What is the natural log of the top item's share, to three decimal places?",
+      "answer": -0.408,
+      "tolerance": 0.0005,
+      "episode": "softmax",
+      "fact": "the-log-of-a-share"
+    },
+    {
+      "id": "softmax-next-token",
+      "kind": "multiple-choice",
+      "prompt": "When a language model draws its next token, how does it choose?",
+      "choices": [
+        "It takes the token with the highest score",
+        "It divides each token's score by the total of the scores and draws from that",
+        "It gives every token a score, softmax turns the scores into one row of chances, and one token is drawn from the row",
+        "It draws from equal chances for every token in its vocabulary"
+      ],
+      "answer": 2,
+      "episode": "softmax",
+      "fact": "one-next-choice-given-everything-before"
+    },
+    {
+      "id": "softmax-why-show-a-lower-score",
+      "kind": "multiple-choice",
+      "prompt": "Research on recommendation systems says a system should sometimes show an item that is not its top pick. Why?",
+      "choices": [
+        "The item that looks best now may only look best because the system knows too little, so it must try others to learn their worth",
+        "Showing only the current top pick already teaches the system the worth of every other item, so the others are shown for variety",
+        "Every item but the top pick is equally good, so the system loses nothing whichever of them it shows in the top pick's place",
+        "A new item can be ranked well from past orders alone, so showing it teaches the system nothing and only advertises the item"
+      ],
+      "answer": 0,
+      "episode": "softmax",
+      "fact": "showing-a-lower-score-to-learn"
     }
   ]
 }
