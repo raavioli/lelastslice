@@ -14,7 +14,7 @@ phones. It hosts many courses, each in its own folder under `courses/`.
 | School | a group of courses, such as AI Engineering or Mathematics |
 | Course | one folder under `courses/`, such as `courses/ai-engineering` |
 | Lecture | one episode: the story, notes, worked example, practice check |
-| Handout | the episode's cheat sheet page; prints to one page |
+| Handout | the episode's cheat sheet page; prints to one page (math-101 softmax waits on LLS-139) |
 | Study deck | the episode's flash cards: flip, mark known, review again |
 | Practice test | a test per published season and a final once any episode is published: timed or untimed, scored, every wrong answer linked to the lecture that teaches it |
 | Classroom | the learner's own canvas for a course: notes, sketches, pinned lectures, handouts and cards |

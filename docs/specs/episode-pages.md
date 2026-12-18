@@ -62,7 +62,8 @@ keeps each:
    bar and the tray are hidden, and the window is laid out as a plain
    page. That holds with Notes or another window in front of it; on a
    phone, where only the front sheet shows, a cheat sheet behind Notes is
-   not printed. The cheat sheet prints to one page, as below.
+   not printed. The cheat sheet prints to one page, as below, apart
+   from the one sheet named there that is waiting on a cut.
 3. An address. Each part keeps its own address (below): a learner can
    bookmark it, share it, open it in a new tab, and go back and forward
    between the parts and the campus.
@@ -654,9 +655,50 @@ faint ink.
   drawn as "Notes text" above says.
 - Print CSS hides the header, footer, links and buttons, the campus and
   every other window (see "Windows over the campus"), and sets the type so
-  the sheet fits one page; the real episodes 1.1 and 1.2 are tested, in
-  the Episode window, to print to one page on both A4 and US Letter. Long
-  code lines wrap in print.
+  the sheet fits one page; episodes 1.1 and 1.2 are also tested in the
+  Episode window, with Notes open beside it. Long code lines wrap in
+  print.
+- The sheet on paper (LLS-138). One print style serves every sheet, with
+  no rule for one episode, and none of it applies on screen:
+  - The page margin is 10 mm.
+  - The title, lesson and summary run across the page. Under them the
+    sheet is set in two columns: The kitchen picture and The mechanism
+    flow down the first and on into the second, Formula and code runs
+    across both, and The catch is split over the two again.
+  - Body text is 9pt on a line height of 1.25, and that is the floor for
+    it: a sheet is never made to fit by smaller body text or tighter lines.
+    The rest is set smaller once, for every sheet: code and inline code
+    7.5pt; a caption, a plot's readouts, the season line and the lesson
+    line 8pt.
+  - A figure is 6 cm wide, centred in the block that holds it (a column,
+    or a step of The mechanism), with 3pt under it, under a step's figure
+    too (on screen that gap is wider). A figure of the formula
+    stands to the right of the formula and the code.
+  - A formula wider than the sheet wraps between its parts. Left on one
+    line, the browser shrinks the whole page to hold it, and the text
+    with it.
+  - The sheet keeps 0.5em of room at its right edge. A mark that wraps
+    keeps its padding on every line, so the fill of a full line ends up
+    to 0.25em past its column; without the room that makes the page
+    wider than the paper, and the browser shrinks it.
+  - Paper is the same on every machine. The sheet asks for the exact
+    widths of its letters (`text-rendering: geometricPrecision`), since
+    without it Linux set the same words 2% wider than macOS (measured).
+    The code takes the font of its block and not the browser's own
+    monospace, since two fonts on one line make the line
+    taller than its line height, by 7% on Linux. Measured with both
+    rules, no sheet differs between macOS and Linux by more than 0.6 mm
+    of height; without them the sequences sheet ran onto a second US
+    Letter page on Linux alone. `e2e/episodes.spec.ts` tests both rules.
+  - Every real cheat sheet is tested at the width of A4 and US Letter
+    and to print on one page of each (`e2e/cheat-sheet-print.spec.ts`),
+    apart from math-101 softmax, which runs past one page until LLS-139
+    cuts it; the test asserts it still does, so the day it fits the test
+    fails until its exemption is removed. Also, `e2e/episodes.spec.ts`
+    tests the columns, the floor, the wrapped formula, the gap under a
+    step's figure and that the screen keeps one column and its own gap.
+    A sheet that does not fit at the floor is cut by its author, with the
+    founder; the style is not squeezed for it.
 - A "Print this sheet" button, and "Mark handout seen", which records
   `handoutSeenAt`.
 
