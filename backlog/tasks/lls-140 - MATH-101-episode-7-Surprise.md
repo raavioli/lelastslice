@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T11:10:29Z'
-updated_date: '2026-12-18T11:12:23Z'
+updated_date: '2026-12-18T11:19:04Z'
 labels:
   - content
 milestone: m-1
@@ -17,7 +17,7 @@ ordinal: 147000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-MATH 101 episode 7 (decision-36 order: 7 Surprise). Episode 6 closes on its promise: the Order Wheel stops on the salad, which held 0.090 of the row; how surprised should you be? Its distance left on the natural tape, about 2.408, against about 0.408 for the cookie. The course plan (courses/ai-engineering/docs/math-101.md, section 7) sets the ideas: surprise is the log of one over the chance; entropy is the expected surprise; cross entropy is the expected surprise when you predict with one set of chances and the world follows another, the loss a language model lowers; the extra surprise is the KL divergence; perplexity is the exponential of the cross entropy, and the base must match the units. By the staged episode pipeline, drafted in its lane from the first draft, uncommitted. Fable designs the episode and writes its story from the whole pizza business as real chains run it, no phones; Opus drafts and checks the maths and facts; reviews go to Gemini via Antigravity and Grok via Cursor (founder ruling 2026-12-17). The founder picks a pitch and reviews the story before notes, figures or video are made. Under decision-43 it ships with notes in the Vectors reference format and its video, ticketed with it, in one pull request.
+MATH 101 episode 7 (decision-36 order: 7 Surprise). Episode 6 closes on its promise: the Order Wheel stops on the salad, which held 0.090 of the row; how surprised should you be? Its distance left on the natural tape, about 2.408, against about 0.408 for the cookie. The course plan (courses/ai-engineering/docs/math-101.md, section 7) sets the ideas: surprise is the log of one over the chance; entropy is the expected surprise; cross entropy is the expected surprise when you predict with one set of chances and the world follows another, the loss a language model lowers; the extra surprise is the KL divergence; perplexity is the exponential of the cross entropy, and the base must match the units. By the staged episode pipeline, drafted in its lane from the first draft, uncommitted. Fable designs the episode and writes its story from the whole pizza business as real chains run it, with a first image that reads as current (phones only as chains use them today, with a source; founder 2026-12-18); Opus drafts and checks the maths and facts; reviews go to Gemini via Antigravity and Grok via Cursor (founder ruling 2026-12-17). The founder picks a pitch and reviews the story before notes, figures or video are made. Under decision-43 it ships with notes in the Vectors reference format and its video, ticketed with it, in one pull request.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
