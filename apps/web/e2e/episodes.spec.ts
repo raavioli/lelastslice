@@ -183,6 +183,80 @@ for (const ep of ['1.1', '1.2'] as const) {
   }
 }
 
+// The print style of the cheat sheet (docs/specs/episode-pages.md, "Handout page"; LLS-138). The sheet of
+// math-101 sequences has the widest formula of the real sheets: wider than the paper when set on one line.
+const WIDE = realEpisode('math-101', 'sequences')!
+const WIDE_URL = `/course/${WIDE.school.slug}/math-101/sequences/handout`
+/** The cheat sheet with the wide formula, laid out at the width print gives an A4 page with 10 mm margins. */
+async function openWide(page: Page, media: 'print' | 'screen') {
+  await page.goto(WIDE_URL)
+  await expect(page.getByRole('heading', { level: 2, name: 'The kitchen picture' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await page.emulateMedia({ media })
+  if (media === 'print') await page.setViewportSize({ width: 718, height: 1047 })
+}
+/** How the sheet is set: its columns, its text size and line height in px, and what the formula block spans. */
+const sheetLayout = (page: Page) =>
+  page.evaluate(() => {
+    const sheet = document.querySelector('.sheet')!
+    // Every paragraph and list item of body text: the smallest size and leading among them is the floor.
+    const body = [...sheet.querySelectorAll('p, li')].filter((el) => !el.closest('figcaption, pre, code'))
+    const styles = body.map((el) => getComputedStyle(el))
+    const box = sheet.getBoundingClientRect()
+    // Where the paragraphs start, as a share of the sheet's width: set in two columns, some start in the right half.
+    const lefts = [...sheet.querySelectorAll('p')].map((el) => (el.getBoundingClientRect().left - box.left) / box.width)
+    const formula = document.querySelector('.formula')!
+    return {
+      columns: getComputedStyle(sheet).columnCount,
+      spread: Math.max(...lefts) - Math.min(...lefts),
+      fontPx: Math.min(...styles.map((t) => parseFloat(t.fontSize))),
+      leading: Math.min(...styles.map((t) => parseFloat(t.lineHeight) / parseFloat(t.fontSize))),
+      formulaSpan: formula.getBoundingClientRect().width / sheet.getBoundingClientRect().width,
+      formulaOverflow: formula.scrollWidth - formula.clientWidth,
+      pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }
+  })
+
+test('in print a formula wider than the paper wraps, so the page is not shrunk to hold it', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  const l = await sheetLayout(page)
+  expect(l.formulaOverflow, 'the formula stays inside its box').toBeLessThanOrEqual(1)
+  expect(l.pageOverflow, 'the page is no wider than the paper').toBeLessThanOrEqual(1)
+})
+
+test('in print the cheat sheet is set in two columns, the formula across both, in type no smaller than 9pt', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  const l = await sheetLayout(page)
+  expect(l.columns).toBe('2')
+  expect(l.spread, 'some paragraphs start in the right column').toBeGreaterThan(0.4)
+  expect(l.formulaSpan, 'the formula spans both columns').toBeGreaterThan(0.9)
+  // 9pt is 12 CSS px; under it, or under a line height of 1.25, a printed sheet is hard to read.
+  expect(l.fontPx).toBeGreaterThanOrEqual(12)
+  expect(l.leading).toBeGreaterThanOrEqual(1.25)
+})
+
+test('in print the figure of a mechanism step keeps the print margin under it, 3pt, not the screen gap', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  // 3pt is 4 CSS px. On screen the last figure of a step has a wider gap under it, by a rule of higher specificity.
+  const under = await page.evaluate(() => getComputedStyle(document.querySelector('.sheet .note-steps li > .figure:last-child')!).marginBottom)
+  expect(under).toBe('4px')
+})
+
+test('on screen the cheat sheet keeps one column (negative control: the print layout is for print alone)', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'screen')
+  const l = await sheetLayout(page)
+  expect(l.columns).toBe('auto')
+  expect(l.spread, 'every paragraph starts at the left').toBeLessThan(0.4)
+  expect(l.fontPx).toBeGreaterThan(12)
+  // The 3pt print gap under a step figure stays in print: the screen keeps its 8px.
+  const under = await page.evaluate(() => getComputedStyle(document.querySelector('.sheet .note-steps li > .figure:last-child')!).marginBottom)
+  expect(under).toBe('8px')
+})
+
 test('with Notes in front of the cheat sheet window, print still holds the sheet alone, on one page', async ({ page, errors }) => {
   void errors
   await open(page, '1.1', 'handout')

@@ -284,7 +284,9 @@ the files exactly as written.
   before it loads, so the space under it fills in as it does.
 - Printed, a plot is a still snapshot of where its tips are: the hint line
   and the focus ring are hidden, the readouts print. Figures print at
-  most 8 cm wide and are never split across pages.
+  most 8 cm wide and are never split across pages; on the cheat sheet
+  they print at most 6 cm wide (episode-pages.md, "Handout page"), so a
+  figure is drawn to read at 6 cm.
 - The pages take the course and episode slugs (`figures`) beside the
   lecture, handout or deck, to build the figure addresses.
 

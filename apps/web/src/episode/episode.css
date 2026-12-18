@@ -303,7 +303,7 @@
 
 /* The cheat sheet prints to one page; so does anything else, as far as it fits. */
 @media print {
-  @page { margin: 12mm; }
+  @page { margin: 10mm; }
   body { background: none; }
   .site-header, .site-footer, .no-print { display: none !important; }
   .episode-page { max-width: none; padding: 0; font-size: 11pt; line-height: 1.32; }
@@ -337,4 +337,40 @@
   .figure figcaption { margin-top: 2pt; font-size: 9pt; }
   .plot-readouts { font-size: 9pt; gap: 0 8pt; grid-template-columns: repeat(2, max-content); }
   .plot-focus { display: none !important; }
+
+  /*
+   * The cheat sheet on paper (docs/specs/episode-pages.md, "Handout page"): one style for every sheet. Two columns
+   * of 9pt text on a line height of 1.25, the floor for a printed sheet; the formula and the code run across both
+   * columns, and a figure is 6cm wide. Nothing here is per episode, and nothing applies on screen.
+   */
+  .episode-page:has(.handout) { font-size: 9pt; line-height: 1.25; }
+  .episode-page:has(.handout) p { margin: 0 0 2pt; }
+  .episode-page:has(.handout) .episode-head { margin-bottom: 4pt; }
+  .episode-page:has(.handout) .episode-head h1 { font-size: 15pt; margin: 0 0 1pt; }
+  .episode-page:has(.handout) .kicker,
+  .episode-page:has(.handout) .episode-head .lesson { font-size: 8pt; }
+  .episode-page:has(.handout) .summary { font-size: 9pt; }
+  /* A mark that wraps keeps its padding on every line (box-decoration-break: clone), and the line is not broken
+     any earlier for it: the fill of a full line ends up to 0.25em past the column. The sheet keeps that much room
+     and more at its right edge, or the mark makes the page wider than the paper and the browser shrinks it. */
+  .sheet { columns: 2; column-gap: 7mm; padding-right: 0.5em; orphans: 2; widows: 2; }
+  .sheet-block:has(.formula-code) { column-span: all; margin-bottom: 5pt; }
+  .sheet-block + .sheet-block { margin-top: 5pt; }
+  .sheet-block h2 { font-size: 11pt; margin: 0 0 1pt; break-after: avoid; }
+  .sheet .note-code { font-size: 7.5pt; }
+  .sheet .formula-code { gap: 3pt 5mm; }
+  /* A figure of the formula stands beside the formula and the code, not under them. */
+  .sheet .formula-code:has(.figure) { grid-template-columns: minmax(0, 1fr) 6cm; align-items: start; }
+  .sheet .formula-code:has(.figure) .figure { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .sheet .formula { font-size: 9pt; }
+  .sheet .formula .katex-display { margin: 1pt 0; }
+  /* KaTeX keeps a display formula on one line; on paper a formula wider than the sheet wraps between its parts,
+     or the browser shrinks the whole page to hold it. */
+  .sheet .formula .katex-display > .katex { white-space: normal; }
+  .sheet .code-block pre { padding: 3pt 5pt; font-size: 7.5pt; line-height: 1.3; }
+  .sheet .figure { max-width: 6cm; margin: 3pt auto; }
+  /* The screen gap under the last figure of a step is set by a rule of higher specificity; on paper it is 3pt too. */
+  .sheet .note-steps li > .figure:last-child { margin-bottom: 3pt; }
+  .sheet .figure figcaption { margin-top: 1pt; font-size: 8pt; }
+  .sheet .plot-readouts { font-size: 8pt; }
 }
