@@ -184,7 +184,7 @@
     },
     {
       "id": "exp-back",
-      "statement": "Turning a log total back into a plain chance with e^x works in binary64: e^-485.203, which is 2^-700, gives about 1.9011 x 10^-211; but in fp32 it is 0 again, so 32 bit work stays in logs. In fp32, e^x underflows to 0 for x below about -103.97, the log of 2^-150, and overflows above about 88.72, the log of the largest fp32 value. In binary64 the limits are about -744.44 and 709.78: math.exp(710.0) raises OverflowError and math.exp(-746.0) gives 0.0.",
+      "statement": "Turning a log total back into a plain chance with e^x works in binary64: e^-485.203, which is 2^-700, gives about 1.9011 x 10^-211; but in fp32 it is 0 again, so 32 bit work stays in logs. In fp32, e^x underflows to 0 for x below about -103.97, the log of 2^-150, and overflows above about 88.72, the log of the largest fp32 value. In binary64, e^x underflows to 0 for x below about -745.13, the log of 2^-1075, and overflows above about 709.78, the log of the largest binary64 value: math.exp(710.0) raises OverflowError, math.exp(-745.0) gives 5e-324, which is how Python prints 2^-1074, and math.exp(-746.0) gives 0.0.",
       "sources": [
         "openstax-calculus-1",
         "goldberg-1991",
