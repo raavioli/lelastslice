@@ -49,6 +49,7 @@ export type Rule =
   | 'plain-prose'
   | 'notes-term-repeated'
   | 'notes-takeaway'
+  | 'notes-unformatted'
   | NotesRule
 
 // file is relative to the folder given to validatePackage; pointer is a
@@ -372,6 +373,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
       if (facts) checkFactRefs(lecture, '', facts, file, report)
       checkFigures(lecture, file, figures, report)
       checkNotesText(lectureNotes(lecture), file, report)
+      if (!UNFORMATTED_OK.has(course.slug)) checkFormatted(lectureNotes(lecture), true, file, '/notes', report)
       checkPlain(lecturePlain(lecture), file, report)
       checkNotes(lecture, '', file, report)
       if (lecture.video) checkVideo(lecture.video, dir, epDir, slug, file, report)
@@ -386,6 +388,7 @@ function checkCourse(dir: string, prefix: string, report: Report): CourseInfo | 
       if (facts) checkFactRefs(handout, '', facts, `${at}handout.json`, report)
       checkFigures(handout, `${at}handout.json`, figures, report)
       checkNotesText(handoutNotes(handout), `${at}handout.json`, report)
+      if (!UNFORMATTED_OK.has(course.slug)) checkFormatted(handoutNotes(handout), false, `${at}handout.json`, '', report)
       checkNotes(handout, '', `${at}handout.json`, report)
     }
 
@@ -842,6 +845,35 @@ function checkNotesText(groups: TextAt[][], file: string, report: Report): void 
       }
     }
   }
+}
+
+// The courses whose notes may stay plain however long they are: the
+// fixtures only, by slug. Every other course, future ones included, is
+// checked by notes-unformatted.
+const UNFORMATTED_OK: ReadonlySet<string> = new Set(['sample', 'example-course'])
+
+// Long notes are formatted (README, "Notes text"). Once the notes text of a
+// file, every text of every group, totals at least FORMATTED_FLOOR
+// characters, it holds at least one mark, and a lecture also at least one
+// bullet list, numbered list or block quote. Bold and inline code do not
+// count. Read from the parsed blocks, never from the raw text; reported
+// once for the file, at pointer.
+const FORMATTED_FLOOR = 1500
+function checkFormatted(groups: TextAt[][], needsShape: boolean, file: string, pointer: string, report: Report): void {
+  const texts = groups.flat().map((t) => t.text)
+  const length = texts.reduce((sum, text) => sum + [...text].length, 0)
+  if (length < FORMATTED_FLOOR) return
+  let marked = false
+  let shaped = false
+  for (const text of texts) {
+    const { blocks } = parseNotes(text)
+    if (marksIn(blocks).length > 0) marked = true
+    if (blocks.some((b) => b.kind === 'bullets' || b.kind === 'numbers' || b.kind === 'quote')) shaped = true
+  }
+  const missing = [marked ? undefined : 'no mark', !needsShape || shaped ? undefined : 'no list or quote'].filter((m) => m !== undefined)
+  if (missing.length === 0) return
+  const needs = needsShape ? 'at least one mark and one bullet list, numbered list or block quote' : 'at least one mark'
+  report(file, pointer, 'notes-unformatted', `the notes text runs to ${length} characters with ${missing.join(' and ')}: from ${FORMATTED_FLOOR} characters it needs ${needs}`) // rule: notes-unformatted
 }
 
 // The summary, the story, the practice check, and a figure's alt text and

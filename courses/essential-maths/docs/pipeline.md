@@ -42,7 +42,10 @@ Opus writes `lecture.json`, `handout.json` and `deck.json` from the
 ticket and that story, in the six beats and the kitchen voice. Opus
 formats every notes text of `lecture.json` and `handout.json` as it
 first writes them, never as a later pass: lists and marks used the way
-`packages/course-format/README.md`, "Notes text", describes. Every
+`packages/course-format/README.md`, "Notes text", describes. The
+validator refuses plain notes (`notes-unformatted`): from 1,500
+characters, a lecture's notes need a mark and a list or quote, and a cheat
+sheet a mark. Every
 scene, note, block and card cites the facts it states; a scene that
 cites none must state none. Add or extend the season test and the final
 test.

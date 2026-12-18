@@ -575,6 +575,12 @@ the app draws.
   cards (the README's `plain-prose` rule). A video's captions are drawn
   by the browser, not by the page; the same rule refuses notes markup in
   their cues.
+- Long notes are formatted (LLS-134). From 1,500 characters of notes
+  text, a lecture's notes hold at least one mark and at least one bullet
+  list, numbered list or block quote, and a cheat sheet's text at least
+  one mark. Bold and inline code do not count. The validator refuses
+  plain notes under the README's `notes-unformatted` rule; only the
+  fixture courses `sample` and `example-course` are exempt.
 
 | Notes text | Drawn as |
 | --- | --- |

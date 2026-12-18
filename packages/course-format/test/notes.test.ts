@@ -10,7 +10,7 @@ import { parseVtt } from '../../../apps/web/src/episode/vtt.ts'
 import { captionCues } from '../src/captions.ts'
 import { MARKS, inlineMarkupIn, isPlain, marksIn as marksOf, markupIn, parseNotes, type Block, type Inline } from '../src/notes.ts'
 import { checkSchema } from '../src/schemas.ts'
-import { EP1, copyExample, editJson, removeCopies } from './helpers.ts'
+import { COURSE, EP1, EP2, EXAMPLE, copyExample, editJson, removeCopies } from './helpers.ts'
 
 afterEach(removeCopies)
 
@@ -385,6 +385,253 @@ describe('a beat keeps at most one takeaway (notes-takeaway)', () => {
       d.theCatch.text = '==takeaway:Two.=='
     })
     expect(validatePackage(root)).toEqual([])
+  })
+})
+
+// The floor is 1,500 characters of notes text in a file: below it a text may
+// be plain, at or above it a lecture needs a mark and a list or quote, and a
+// cheat sheet a mark. The copy is validated as one course under a slug the
+// exemption does not hold, so every other course is checked.
+describe('long notes are formatted (notes-unformatted)', () => {
+  const EP1_LECTURE = 'episodes/episode-1/lecture.json'
+  const EP1_HANDOUT = 'episodes/episode-1/handout.json'
+  // Plain sentences, exactly n characters, ending on a visible one. A text
+  // needs one visible character, so fewer than one is a broken test.
+  const filler = (n: number) => {
+    if (n < 1) throw new Error(`filler asked for ${n} characters`)
+    let s = 'Dough'
+    while (s.length < n) s += ' rests'
+    return s.slice(0, n).trimEnd().padEnd(n, '.')
+  }
+  // Every notes text of a lecture, and of a cheat sheet, as the validator joins them.
+  const lectureTexts = (n: any): string[] => [
+    n.coldOpen.text,
+    n.theTrick.text,
+    ...n.whatThisReallyIs.steps.map((s: any) => s.text),
+    n.whatThisReallyIs.workedExample.problem,
+    ...n.whatThisReallyIs.workedExample.steps.map((s: any) => s.text),
+    n.whatThisReallyIs.workedExample.answer,
+    n.theCatch.text,
+    n.next.text,
+  ]
+  const handoutTexts = (d: any): string[] => [d.kitchenPicture.text, ...d.mechanism.steps.map((s: any) => s.text), d.theCatch.text]
+  const codePoints = (texts: string[]) => texts.reduce((sum, t) => sum + [...t].length, 0)
+  const read = (dir: string, rel: string): any => JSON.parse(readFileSync(join(dir, rel), 'utf8'))
+  // A copy of the example under slug, with the lecture's notes and the cheat sheet edited.
+  const course = (slug: string, notes: (n: any) => void = () => {}, handout: (d: any) => void = () => {}) => {
+    const root = copyExample()
+    editJson(root, `${COURSE}/course.json`, (d) => (d.slug = slug))
+    editJson(root, `${EP1}/lecture.json`, (d) => notes(d.notes))
+    editJson(root, `${EP1}/handout.json`, handout)
+    return join(root, COURSE)
+  }
+  const plainLecture = (n: any) => (n.coldOpen.text = filler(2000))
+  const withTrick = (text: string) => (n: any) => {
+    plainLecture(n)
+    n.theTrick.text = text
+  }
+  const BOTH = 'no mark and no list or quote'
+  // The exact refusals, the length read back from the copy.
+  const message = (length: number, missing: string, needs: string) => `the notes text runs to ${length} characters with ${missing}: from 1500 characters it needs ${needs}`
+  const refusedLecture = (dir: string, missing: string, file = EP1_LECTURE) => [
+    { rule: 'notes-unformatted', file, pointer: '/notes', message: message(codePoints(lectureTexts(read(dir, file).notes)), missing, 'at least one mark and one bullet list, numbered list or block quote') },
+  ]
+  const refusedHandout = (dir: string, file = EP1_HANDOUT) => [
+    { rule: 'notes-unformatted', file, pointer: '', message: message(codePoints(handoutTexts(read(dir, file))), 'no mark', 'at least one mark') },
+  ]
+
+  test('the copy is valid as it stands under a checked slug', () => {
+    expect(validatePackage(course('checked-course'))).toEqual([])
+  })
+
+  // Every case below edits one field and counts on the rest being plain and
+  // short. Measured 2026-12-17: lecture notes 279 and 235 characters,
+  // cheat sheet texts 61 and 61, episodes 1 and 2.
+  test.each(['episode-1', 'episode-2'])('the untouched example %s holds plain, short notes', (ep) => {
+    const at = join(EXAMPLE, COURSE, 'episodes', ep)
+    const groups = [lectureTexts(read(at, 'lecture.json').notes), handoutTexts(read(at, 'handout.json'))]
+    for (const texts of groups) {
+      for (const text of texts) {
+        const { blocks, problems } = parseNotes(text)
+        expect({ text, kinds: blocks.map((b) => b.kind), marks: marksOf(blocks), problems }).toEqual({ text, kinds: ['paragraph'], marks: [], problems: [] })
+      }
+      expect(codePoints(texts)).toBeLessThan(500)
+    }
+  })
+
+  test.each([
+    { name: 'a plain 2,000 character lecture', notes: plainLecture, missing: BOTH },
+    { name: 'a lecture with a list and no mark', notes: withTrick('Two cases:\n- one oven\n- two ovens'), missing: 'no mark' },
+    { name: 'a lecture with a mark and no list or quote', notes: withTrick('The ==kitchen:oven== runs hot.'), missing: 'no list or quote' },
+    { name: 'a lecture with bold, inline code and a mark, and no list', notes: withTrick('The **oven** runs at `250` and ==kitchen:hot==.'), missing: 'no list or quote' },
+    { name: 'a lecture with a list, bold and inline code, and no mark', notes: withTrick('The **oven** runs at `250`:\n- top rack\n- bottom rack'), missing: 'no mark' },
+    { name: 'a lecture with a list and a mark only inside inline code', notes: withTrick('Compare `a == b` and `==kitchen:oven==`:\n- top rack\n- bottom rack'), missing: 'no mark' },
+    { name: 'a lecture with a numbered list and no mark', notes: withTrick('Steps:\n1. slice\n2. serve'), missing: 'no mark' },
+    { name: 'a lecture with a quote and no mark', notes: withTrick('> The oven runs hot.'), missing: 'no mark' },
+    { name: 'a lecture with a mark, and a list and a quote only inside inline code', notes: withTrick('The ==kitchen:oven== shows `- item` and `> quote` and `1. step`.'), missing: 'no list or quote' },
+  ])('refused: $name', ({ notes, missing }) => {
+    const dir = course('checked-course', notes)
+    expect(validatePackage(dir)).toEqual(refusedLecture(dir, missing))
+  })
+
+  test('refused: a mark with an unknown name is no mark', () => {
+    const dir = course('checked-course', withTrick('The ==sauce:tomato== tray:\n- top rack\n- bottom rack'))
+    expect(validatePackage(dir)).toEqual([
+      { rule: 'notes-unknown-mark', file: EP1_LECTURE, pointer: '/notes/theTrick/text', message: expect.any(String) },
+      ...refusedLecture(dir, 'no mark'),
+    ])
+  })
+
+  // A line that opens a quote and holds nothing draws no quote: the parser
+  // says so, and a search of the raw lines would not.
+  test('refused: a mark and an empty quote line is no quote', () => {
+    const dir = course('checked-course', withTrick('The ==kitchen:oven== runs hot.\n> \nIt cools.'))
+    expect(validatePackage(dir)).toEqual([
+      { rule: 'notes-empty', file: EP1_LECTURE, pointer: '/notes/theTrick/text', message: expect.any(String) },
+      ...refusedLecture(dir, 'no list or quote'),
+    ])
+  })
+
+  test.each([
+    { name: 'a list and a mark', text: 'The ==kitchen:oven== has two racks:\n- top\n- bottom' },
+    { name: 'a numbered list and a mark', text: 'Steps:\n1. ==kitchen:Proof== the dough\n2. Bake it' },
+    { name: 'a quote and a mark', text: '> The ==kitchen:oven== runs hot.' },
+    { name: 'a list whose item holds the only mark', text: 'Two racks:\n- the ==kitchen:top== rack\n- the bottom rack' },
+  ])('accepted: a plain 2,000 character lecture with $name', ({ text }) => {
+    expect(validatePackage(course('checked-course', withTrick(text)))).toEqual([])
+  })
+
+  test('accepted: a lecture whose only list is in a later text of its beat, the worked example steps', () => {
+    const notes = (n: any) => {
+      withTrick('The ==kitchen:oven== runs hot.')(n)
+      n.whatThisReallyIs.workedExample.steps[1].text = 'Two moves:\n1. slice\n2. serve'
+    }
+    expect(validatePackage(course('checked-course', notes))).toEqual([])
+  })
+
+  test('accepted: a lecture whose only mark is in a later beat, the catch', () => {
+    const notes = (n: any) => {
+      withTrick('Two racks:\n- top\n- bottom')(n)
+      n.theCatch.text = 'The ==careful:oven== runs hot.'
+    }
+    expect(validatePackage(course('checked-course', notes))).toEqual([])
+  })
+
+  // Fill the cold open so the lecture's notes total exactly `total` characters, the last `tail` of them given.
+  const fill = (total: number, tail = '') => (n: any) => {
+    n.coldOpen.text = 'x'
+    const rest = codePoints(lectureTexts(n)) - 1
+    n.coldOpen.text = filler(total - rest - [...tail].length) + tail
+  }
+
+  test('the floor is 1,500 characters: one under passes, at the floor is refused', () => {
+    expect(validatePackage(course('checked-course', fill(1499)))).toEqual([])
+    const at = course('checked-course', fill(1500))
+    expect(validatePackage(at)).toEqual(refusedLecture(at, BOTH))
+  })
+
+  // An e and a combining acute accent: two code points, one grapheme, one
+  // after NFC. Ten of them put the code points at the floor and the
+  // graphemes and the NFC form ten under it.
+  test('characters are code points, not graphemes or NFC: 1,500 of them, 1,490 after either, are refused', () => {
+    const dir = course('checked-course', fill(1500, ' ' + 'e\u0301'.repeat(10)))
+    const text = lectureTexts(read(dir, EP1_LECTURE).notes).join('')
+    const graphemes = [...new Intl.Segmenter().segment(text)].length
+    expect([codePoints([text]), graphemes, [...text.normalize('NFC')].length]).toEqual([1500, 1490, 1490])
+    expect(validatePackage(dir)).toEqual(refusedLecture(dir, BOTH))
+  })
+
+  test('characters are code points: 1,499 of them, 1,509 UTF-16 units, pass', () => {
+    const dir = course('checked-course', fill(1499, ' ' + '\u{1F355}'.repeat(10)))
+    const texts = lectureTexts(read(dir, EP1_LECTURE).notes)
+    expect([codePoints(texts), texts.join('').length]).toEqual([1499, 1509])
+    expect(validatePackage(dir)).toEqual([])
+  })
+
+  test('a stub lecture under the floor may be plain', () => {
+    expect(validatePackage(course('checked-course', (n) => (n.coldOpen.text = filler(500))))).toEqual([])
+  })
+
+  test('a plain cheat sheet over the floor is refused, once, at the whole file', () => {
+    const dir = course('checked-course', undefined, (d) => (d.kitchenPicture.text = filler(1600)))
+    expect(validatePackage(dir)).toEqual(refusedHandout(dir))
+  })
+
+  // Fill the kitchen picture so the cheat sheet's texts total exactly `total` characters.
+  const fillHandout = (total: number) => (d: any) => {
+    d.kitchenPicture.text = 'x'
+    d.kitchenPicture.text = filler(total - (codePoints(handoutTexts(d)) - 1))
+  }
+
+  test('the cheat sheet floor is 1,500 characters over all its blocks: one under passes, at the floor is refused', () => {
+    expect(validatePackage(course('checked-course', undefined, fillHandout(1499)))).toEqual([])
+    const at = course('checked-course', undefined, fillHandout(1500))
+    expect(codePoints(handoutTexts(read(at, EP1_HANDOUT)))).toBe(1500)
+    expect(validatePackage(at)).toEqual(refusedHandout(at))
+  })
+
+  test('a cheat sheet whose only mark is in its second mechanism step passes', () => {
+    const handout = (d: any) => {
+      d.kitchenPicture.text = filler(1600)
+      d.mechanism.steps.push({ text: 'The ==kitchen:oven== runs hot.', facts: ['fact-1'] })
+    }
+    expect(validatePackage(course('checked-course', undefined, handout))).toEqual([])
+  })
+
+  test('a cheat sheet over the floor with one mark and no list passes', () => {
+    const handout = (d: any) => (d.kitchenPicture.text = `${filler(1600)} The ==kitchen:oven== runs hot.`)
+    expect(validatePackage(course('checked-course', undefined, handout))).toEqual([])
+  })
+
+  // No one block reaches the floor; the three together do.
+  const split = (catchText: string) => (d: any) => {
+    d.kitchenPicture.text = filler(600)
+    d.mechanism.steps[0].text = filler(600)
+    d.theCatch.text = catchText
+  }
+
+  test('a cheat sheet over the floor only across its three blocks, with no mark, is refused', () => {
+    const dir = course('checked-course', undefined, split(filler(400)))
+    expect(handoutTexts(read(dir, EP1_HANDOUT)).every((t) => t.length < 1500)).toBe(true)
+    expect(validatePackage(dir)).toEqual(refusedHandout(dir))
+  })
+
+  test('a cheat sheet over the floor across its blocks, whose only mark is in the catch, passes', () => {
+    expect(validatePackage(course('checked-course', undefined, split(`${filler(400)} The ==kitchen:oven== runs hot.`)))).toEqual([])
+  })
+
+  test('a cheat sheet over the floor with a bullet list and a quote but no mark is refused', () => {
+    const handout = (d: any) => {
+      d.kitchenPicture.text = filler(1600)
+      d.theCatch.text = 'Two racks:\n- top\n- bottom\n\n> The oven runs hot.'
+    }
+    const dir = course('checked-course', undefined, handout)
+    expect(validatePackage(dir)).toEqual(refusedHandout(dir))
+  })
+
+  test('every episode is checked: episode 1 formatted, episode 2 plain, refused at episode 2 alone', () => {
+    const handout = (d: any) => (d.kitchenPicture.text = `${filler(1600)} The ==kitchen:oven== runs hot.`)
+    const dir = course('checked-course', withTrick('The ==kitchen:oven== has two racks:\n- top\n- bottom'), handout)
+    const root = join(dir, '..')
+    editJson(root, `${EP2}/lecture.json`, (d) => plainLecture(d.notes))
+    editJson(root, `${EP2}/handout.json`, (d) => (d.kitchenPicture.text = filler(1600)))
+    expect(validatePackage(dir)).toEqual([
+      ...refusedLecture(dir, BOTH, 'episodes/episode-2/lecture.json'),
+      ...refusedHandout(dir, 'episodes/episode-2/handout.json'),
+    ])
+  })
+
+  test('every episode is checked: episode 1 plain, episode 2 formatted, refused at episode 1 alone', () => {
+    const dir = course('checked-course', plainLecture, (d: any) => (d.kitchenPicture.text = filler(1600)))
+    const root = join(dir, '..')
+    editJson(root, `${EP2}/lecture.json`, (d) => withTrick('The ==kitchen:oven== has two racks:\n- top\n- bottom')(d.notes))
+    editJson(root, `${EP2}/handout.json`, (d) => (d.kitchenPicture.text = `${filler(1600)} The ==kitchen:oven== runs hot.`))
+    expect(validatePackage(dir)).toEqual([...refusedLecture(dir, BOTH), ...refusedHandout(dir)])
+  })
+
+  test.each(['sample', 'example-course'])('the fixture course %s is exempt', (slug) => {
+    const handout = (d: any) => (d.kitchenPicture.text = filler(1600))
+    expect(validatePackage(course(slug, plainLecture, handout))).toEqual([])
   })
 })
 
