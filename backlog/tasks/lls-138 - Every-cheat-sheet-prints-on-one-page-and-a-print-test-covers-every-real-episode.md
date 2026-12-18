@@ -3,9 +3,11 @@ id: LLS-138
 title: >-
   Every cheat sheet prints on one page, and a print test covers every real
   episode
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-17T18:16:44Z'
+updated_date: '2026-12-18T09:45:03Z'
 labels:
   - web
   - content
