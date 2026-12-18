@@ -1,9 +1,11 @@
 ---
 id: LLS-140
 title: 'MATH 101 episode 7: Surprise'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T11:10:29Z'
+updated_date: '2026-12-18T11:12:23Z'
 labels:
   - content
 milestone: m-1
