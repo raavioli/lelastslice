@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:59:46Z'
-updated_date: '2026-12-18T10:22:15Z'
+updated_date: '2026-12-18T10:26:10Z'
 labels:
   - content
 milestone: m-1
@@ -39,3 +39,9 @@ Found by the Opus review of the LLS-134 logarithms reformat (2026-12-17). course
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Approved by the founder 2026-12-18, all 4 sentences. (1) Lane .claude/worktrees/lls-137-times-not-minus, branch fix/lls-137-times-not-minus. (2) Failing check first: scratch/content-session/lls-137/check-factor-wording.py asserts no "wrong by" in the logarithms handout, lecture and deck, each rewritten sentence carries 1.4427 with "times" or "factor", and 485.20 x 1.4427 is about 700; seen failing, then a negative control. (3) Rewrite 4 sentences, careful marks kept: handout catch, lecture catch, lecture Head Chef scene, deck card, to "off by a factor" and "times about 1.4427" wording (drafts in the session, Opus). Sweep done: the figures and the parked LLS-120 narration already say "times about 1.4427"; no other course says "wrong by". (4) Validator, ASCII and dash scan, and a check that only these 4 sentences changed. (5) Review: Opus and Grok through Cursor, one shared brief, lane hashed before and after; then the founder reads the wording (AC2). (6) DoD4: Notes tab and cheat sheet on a preview. (7) ci-local exempt (course text alone); shown uncommitted, PR on approval, merge on merge and push after a green hosted run on the exact head.
+<!-- SECTION:PLAN:END -->
