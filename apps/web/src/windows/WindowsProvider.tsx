@@ -11,7 +11,7 @@ import { fetchRoadmap, type Roadmap } from '../roadmap'
 import { useSeasonStore, type SeasonStore } from '../seasonStore'
 import { allCourses } from './courses'
 import type { Rect, Size } from './geometry'
-import { addressOf, addressShows, frontmost, loadState, reduce, refill, sameEpisode, saveState, WIN_IDS, windowAt, type Action, type EpisodeAt, type WindowsState, type WinId } from './store'
+import { addressOf, addressShows, frontmost, loadState, reduce, refill, sameEpisode, sameTest, saveState, WIN_IDS, windowAt, type Action, type EpisodeAt, type TestAt, type WindowsState, type WinId } from './store'
 
 /** Below this width windows become full height sheets switched with tabs. */
 export const SHEET_BELOW = 640
@@ -54,7 +54,7 @@ export function useWindows(): WindowsApi {
 }
 
 // What an address asks the window it opens to show.
-const what = (w: { course?: string; place?: string; episode?: EpisodeAt }) => ({ ...(w.course ? { course: w.course } : {}), ...(w.place ? { place: w.place } : {}), ...(w.episode ? { episode: w.episode } : {}) })
+const what = (w: { course?: string; place?: string; episode?: EpisodeAt; test?: TestAt }) => ({ ...(w.course ? { course: w.course } : {}), ...(w.place ? { place: w.place } : {}), ...(w.episode ? { episode: w.episode } : {}), ...(w.test ? { test: w.test } : {}) })
 
 // Until the layer is measured: roughly the viewport less the header and footer.
 const guessBounds = (): Size => ({ w: window.innerWidth, h: Math.max(200, window.innerHeight - 140) })
@@ -152,7 +152,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     const cur = ref.current
     const w = windowAt(pathname)
     if (w) {
-      if (frontmost(cur) !== w.id || (w.id === 'course' && cur.course !== w.course) || (w.id === 'place' && cur.place !== w.place) || (w.id === 'episode' && !sameEpisode(cur.episode, w.episode))) act({ type: 'open', id: w.id, bounds: boundsRef.current, ...what(w) }, false)
+      if (frontmost(cur) !== w.id || (w.id === 'course' && cur.course !== w.course) || (w.id === 'place' && cur.place !== w.place) || (w.id === 'episode' && !sameEpisode(cur.episode, w.episode)) || (w.id === 'test' && !sameTest(cur.test, w.test))) act({ type: 'open', id: w.id, bounds: boundsRef.current, ...what(w) }, false)
     } else if (pathname === '/' && prev !== pathname) {
       const p = windowAt(prev)
       if (p && frontmost(cur) === p.id) act({ type: 'close', id: p.id }, false)

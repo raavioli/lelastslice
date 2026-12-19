@@ -59,3 +59,21 @@ Drafted 2026-12-14 by an Opus planner (read at origin/main 1a04248) and approved
 
 (6) Risks. Conflicts with LLS-84 (new files only). A sixth window kind changes saved state lls.windows.v1 and adds a phone tab. An order question can never be blank (say so in the spec). Before the catalogue loads a miss link falls back to "Lecture". Float answers use answerText's tolerance text. The AC4 demo needs deploy/preview.sh and meets the LLS-89 flake.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19. Departures from the approved plan of 2026-12-14, found by the two review passes and settled the same day. The plan text above is left as approved; where it and this note differ, this note says what was built.
+
+(1) The practice check of every lecture changed. Plan item (3) says QuestionInput is pulled out of PracticeCheck unchanged, and item (4) names only replyText as new in check.ts. Built instead: the number box asks for inputmode text where it asked for decimal, on every practice check and on the test page, because MDN promises a minus key on neither number keypad and answers can be negative. check.ts also gained isEmpty (one rule for "no answer yet" on both pages), parseNumber (one number or null, never a list), hasComma and COMMA_MESSAGE, and it reads the minus sign U+2212 as a minus.
+
+(2) Founder ruling 2026-12-19 on commas, binding: a number answer takes a point for decimals, and any reply that holds a comma is refused, not graded, in the practice check and on the test page. Both say "Use a point for decimals, like 0.5, and no commas in big numbers, like 2048." The ruling replaces a rule added during this ticket's first review pass, which read a comma as a decimal point and grouped digits both ways and so marked "1,000" right for an answer of 1. The pattern for a number is again the one main had before this ticket. Spec: docs/specs/episode-pages.md, "Lecture page", "Typing a number".
+
+(3) Blanks go further than "2 questions have no answer". Words or a comma in a number box count as a blank, as a miss, and not as answered. The warning adds one sentence for words and one for commas, settled at each press of Submit and not at each key. Every press of Submit with blanks left says the warning again and brings it into view. The review has two more verdicts, "Not a number." and "Has a comma, so not marked.", each with what the learner typed.
+
+(4) Window placement. A window opened for the first time while the Test window holds the reading place opens beside it, as beside the Episode window (store.ts, firstRect). The plan said only that the Test window opens in the reading place.
+
+(5) Smaller additions the plan does not name: a breadcrumb on the test page; a reading column of at most 52rem; sessionStorage keys of the form `<course>/season/<season>` and `<course>/final`, so a season slugged final does not share the final exam's entry.
+
+(6) Files changed that the plan's list leaves out: docs/specs/episode-pages.md (the number box, where windows open, the out of scope line), apps/web/src/episode/PracticeCheck.tsx, apps/web/src/episode/pages.test.tsx and apps/web/src/windows/windows.css.
+<!-- SECTION:NOTES:END -->
