@@ -6,6 +6,7 @@ import { PARTS } from '../src/progress/parts'
 import { DEMO_PATH, NOT_FOUND_PATH } from '../src/routePaths'
 import type { Campus } from './axe'
 import { map, realCatalogue, win } from './fixtures'
+import { realTestPages } from './serveTests'
 
 export type Scanned = {
   /** The address in src/routePaths.ts this page covers. */
@@ -39,12 +40,21 @@ const coursePages: Scanned[] = realCatalogue().schools.flatMap((school) =>
     ]),
 )
 
+/** Every practice test of every course on the live campus: each published season's test and each final (docs/specs/practice-tests.md). */
+const testPages: Scanned[] = realTestPages().map((t) => ({
+  route: t.season === null ? 'course/:school/:course/test' : 'course/:school/:course/seasons/:season/test',
+  campus: 'live' as const,
+  url: t.url,
+  ready: (page: Page) => win(page, t.title).getByRole('group', { name: /^Question 1 of \d+$/ }),
+}))
+
 export const SCANNED: Scanned[] = [
   { route: '', campus: 'live', url: '/', ready: map },
   { route: 'registrar', campus: 'live', url: '/registrar', ready: (page) => win(page, 'Registration').getByRole('heading', { name: 'Sign in or create an account' }) },
   { route: 'registrar/confirm', campus: 'live', url: '/registrar/confirm#token=tok-123', ready: (page) => page.getByRole('button', { name: 'Confirm sign in' }) },
   { route: 'notes', campus: 'live', url: '/notes', ready: (page) => win(page, 'Notes with the TA') },
   ...coursePages,
+  ...testPages,
   ...PLACES.map((p) => ({ route: `place/${p.id}`, campus: 'live' as const, url: `/place/${p.id}`, ready: (page: Page) => win(page, p.title).getByText(p.blurb) })),
   { route: DEMO_PATH, campus: 'demo', url: '/demo', ready: map },
   { route: NOT_FOUND_PATH, campus: null, url: '/not-on-the-menu', ready: (page) => page.getByRole('heading', { name: 'This is not on the menu' }) },

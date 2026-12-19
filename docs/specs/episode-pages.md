@@ -18,7 +18,8 @@ store that exists today (`docs/specs/synced-progress.md`).
 ## Windows over the campus
 
 The campus opens everything in floating windows: Registration, Notes,
-Course, the places, and the episodes. An episode opens in the Episode
+Course, the places, the episodes, and the practice tests (the Test window,
+`practice-tests.md`, "The test page"). An episode opens in the Episode
 window over the campus (founder decision, 2026-11-05: links on the campus
 open as windows that can be moved, resized, minimised and maximised), so a
 learner can read the lecture with Notes and the TA beside it.
@@ -54,6 +55,12 @@ keeps each:
    not minimised and not maximised, opens beside it on the right when
    there is room for it (at least the smallest window, 280 px), so Notes,
    Course and Registration sit next to the lecture rather than over it.
+   The Test window (`docs/specs/practice-tests.md`) opens in the same
+   reading place, and a window opened while it shows there opens beside
+   it in the same way: at 1280 px Notes starts at 826 px, right of a
+   test that ends at 810 px. Where the Episode window and the Test window
+   both show, the new window goes beside the one in front, and neither
+   of the two counts as a window already beside it.
    On a phone the Episode window is a full height sheet with its tab in
    the tab bar, like every other window.
 2. Printing. While the Episode window is open and showing (not minimised,
@@ -407,6 +414,45 @@ question id) and is never already in the right order.
 
 - "Mark lecture finished" at the end records `lectureDoneAt`; once marked
   the page says "Lecture finished" with the date instead.
+
+### Typing a number
+
+The practice check and the practice test share one number box
+(`apps/web/src/episode/QuestionInput.tsx`) and one reading of what is
+typed in it (`apps/web/src/episode/check.ts`), so the two never grade a
+reply differently.
+
+Founder ruling, 2026-12-19: a number answer takes a point for decimals,
+and a reply that holds a comma is refused, not graded, in the practice
+check and on the test page alike. It replaces the rule this section held
+before it, which read a comma as a decimal point and digits grouped in
+threes both ways, and so marked `1,000` right for an answer of 1 and
+`8,500` right for an answer of 8.5.
+
+1. The box is a text input with `inputmode="text"`, which MDN's page for
+   `inputmode` describes as the "standard input keyboard for the user's
+   current locale". Answers can be negative and fractional, and the same
+   page promises a minus key on neither number keypad: `decimal` is "the
+   digits and decimal separator for the user's locale", and for `numeric`
+   "devices may or may not show a minus key". Which keys the standard
+   keyboard shows first is the device's choice; no phone was tested.
+2. A number is digits with an optional sign, an optional point for the
+   decimals and an optional exponent, with spaces around it ignored: `12`,
+   `-700`, `+3`, `0.5`, `.5`, `1e-3`. The minus sign U+2212 is read as a
+   minus. A reply is read one way only.
+3. A reply that holds a comma anywhere is refused, whatever number it
+   could stand for: `0,5`, `1,000`, `2,048`, `8,500`, `1,000,000.5`. It is
+   never marked right and never marked wrong. Both pages say the same
+   sentence: "Use a point for decimals, like 0.5, and no commas in big
+   numbers, like 2048." The practice check says it in place of a mark; the
+   practice test counts the question as blank, says the sentence in the
+   Submit warning, and names the reply in the review with "Has a comma, so
+   not marked." (`docs/specs/practice-tests.md`, "Taking it", items 5, 7
+   and 8).
+4. Anything else that is not a number (`1/2`, `50%`, `8 slices`) is
+   refused too. The practice check answers "Type a number first." and
+   marks nothing; the practice test counts the question as blank
+   (`docs/specs/practice-tests.md`, "Taking it", items 5 and 7).
 
 ## Video first lecture
 
@@ -1032,7 +1078,11 @@ answer, it says the catalogue did not answer.
 
 ## Out of scope
 
-- The practice tests page, the season tests and the final: slice 4.
+- The practice test page is built (LLS-70) and has its own spec,
+  `docs/specs/practice-tests.md`; this spec covers only what the two
+  share, the number box ("Lecture page", "Typing a number") and where
+  windows open ("Windows over the campus"). Timed tests, and scores kept
+  on the device (LLS-71), are not built.
 - A Practice page per episode (LLS-100), and Formulas and Takeaways pages
   (LLS-101).
 - The TA, and the classroom canvas: later slices.

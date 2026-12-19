@@ -1,13 +1,14 @@
 // The lecture's practice check: each question answers at once and stores
-// nothing (docs/specs/episode-pages.md, "Lecture page").
+// nothing (docs/specs/episode-pages.md, "Lecture page"). The inputs of a
+// question are QuestionInput's, which the test page shares.
 import type { Question } from '@lelastslice/course-format/types'
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../design'
-import { answerText, isRight, parseNumber, shuffled, type Reply } from './check'
-import { CodeBlock } from './CodeBlock'
-import { OrderList } from './OrderList'
+import { answerText, COMMA_MESSAGE, hasComma, isEmpty, isRight, shuffled, type Reply } from './check'
+import { QuestionInput } from './QuestionInput'
 
-type Result = 'right' | 'wrong' | 'empty' | null
+// 'comma': a number typed with a comma, which is refused and not marked (founder ruling 2026-12-19).
+type Result = 'right' | 'wrong' | 'empty' | 'comma' | null
 
 const EMPTY: Record<Question['kind'], string> = {
   'multiple-choice': 'Pick an answer first.',
@@ -19,15 +20,7 @@ const EMPTY: Record<Question['kind'], string> = {
 
 const startReply = (q: Question): Reply => (q.kind === 'order' ? shuffled(q.id, q.answer) : q.kind === 'number' || q.kind === 'predict-output' ? '' : null)
 
-function isEmpty(q: Question, reply: Reply): boolean {
-  if (q.kind === 'number') return parseNumber(typeof reply === 'string' ? reply : '') === null
-  if (q.kind === 'predict-output') return typeof reply !== 'string' || reply.trim() === ''
-  if (q.kind === 'order') return false
-  return reply === null
-}
-
 function QuestionForm({ q }: { q: Question }) {
-  const id = useId()
   const [reply, setReplyState] = useState<Reply>(() => startReply(q))
   const [result, setResult] = useState<Result>(null)
   const [shown, setShown] = useState(false)
@@ -42,75 +35,16 @@ function QuestionForm({ q }: { q: Question }) {
   }
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    setResult(isEmpty(q, reply) ? 'empty' : isRight(q, reply) ? 'right' : 'wrong')
+    const comma = q.kind === 'number' && typeof reply === 'string' && hasComma(reply)
+    setResult(comma ? 'comma' : isEmpty(q, reply) ? 'empty' : isRight(q, reply) ? 'right' : 'wrong') // rule: comma-is-refused-not-marked
   }
-  const prompt = `${id}-prompt`
-
-  let body: ReactNode
-  switch (q.kind) {
-    case 'multiple-choice':
-    case 'spot-the-mistake': {
-      const options = q.kind === 'multiple-choice' ? q.choices : q.lines
-      body = (
-        <fieldset className="choices">
-          <legend>{q.prompt}</legend>
-          {options.map((o, i) => (
-            <label key={i} className="choice">
-              <input type="radio" name={id} checked={reply === i} onChange={() => setReply(i)} /> {q.kind === 'spot-the-mistake' ? (
-                <>
-                  {`Line ${i + 1}: `}
-                  <code>{o}</code>
-                </>
-              ) : (
-                o
-              )}
-            </label>
-          ))}
-        </fieldset>
-      )
-      break
-    }
-    case 'number':
-      body = (
-        <>
-          <label className="q-prompt" htmlFor={`${id}-in`}>
-            {q.prompt}
-          </label>
-          <input id={`${id}-in`} className="q-input" type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={typeof reply === 'string' ? reply : ''} onChange={(e) => setReply(e.target.value)} />
-        </>
-      )
-      break
-    case 'predict-output':
-      body = (
-        <>
-          <p id={prompt} className="q-prompt">
-            {q.prompt}
-          </p>
-          <CodeBlock code={q.code} copy={false} />
-          <label className="q-label" htmlFor={`${id}-in`}>
-            What it prints
-          </label>
-          <textarea id={`${id}-in`} className="q-input q-output" rows={2} autoComplete="off" spellCheck={false} aria-describedby={prompt} value={typeof reply === 'string' ? reply : ''} onChange={(e) => setReply(e.target.value)} />
-        </>
-      )
-      break
-    case 'order':
-      body = (
-        <>
-          <p className="q-prompt">{q.prompt}</p>
-          <OrderList label="Steps, in your order" steps={Array.isArray(reply) ? reply : q.answer} onChange={setReply} />
-        </>
-      )
-      break
-  }
-
-  const message = result === 'right' ? 'Right.' : result === 'wrong' ? 'Not quite.' : result === 'empty' ? EMPTY[q.kind] : ''
+  const message = result === 'right' ? 'Right.' : result === 'wrong' ? 'Not quite.' : result === 'comma' ? COMMA_MESSAGE : result === 'empty' ? EMPTY[q.kind] : ''
   return (
     <form className="question" onSubmit={onSubmit} noValidate>
-      {body}
+      <QuestionInput q={q} reply={reply} onChange={setReply} />
       <div className="q-actions">
         <Button type="submit">Check</Button>
-        <p role="status" className={`q-feedback${result ? ` q-${result}` : ''}`}>
+        <p role="status" className={`q-feedback${result ? ` q-${result === 'comma' ? 'empty' : result}` : ''}`}>
           {message}
         </p>
         {result === 'wrong' && !shown && <Button onClick={() => setShown(true)}>Show the answer</Button>}

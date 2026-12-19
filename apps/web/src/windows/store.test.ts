@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { besideRect, defaultRect, readingRect } from './geometry'
-import { addressOf, addressShows, dropUnlistedEpisode, frontmost, initialState, loadState, reduce, saveState, STORAGE_KEY, windowAt, type WindowsState } from './store'
+import { addressOf, addressShows, dropUnlistedEpisode, frontmost, initialState, loadState, reduce, refill, saveState, STORAGE_KEY, windowAt, type WindowsState } from './store'
 
 const B = { w: 1000, h: 600 }
 let s: WindowsState
@@ -389,5 +389,133 @@ describe('the episode window', () => {
     // With no window open there is nothing to drop.
     const closed = reduce(s, { type: 'close', id: 'episode' })
     expect(dropUnlistedEpisode({ ...closed, episode: { ...EP, episode: 'removed' } }, cat).wins.episode.open).toBe(false)
+  })
+})
+
+// The Test window (docs/specs/practice-tests.md, "Addresses and the Test window").
+describe('the test window', () => {
+  const SEASON = { school: 'sample-school', course: 'sample', season: 'season-1' }
+  const FINAL = { school: 'sample-school', course: 'sample', season: null }
+
+  it('maps the two test addresses to the Test window, and back', () => {
+    expect(windowAt('/course/sample-school/sample/seasons/season-1/test')).toEqual({ id: 'test', test: SEASON })
+    expect(windowAt('/course/sample-school/sample/test')).toEqual({ id: 'test', test: FINAL })
+    expect(windowAt('/course/sample-school/sample/test/')).toEqual({ id: 'test', test: FINAL })
+    s = reduce(s, { type: 'open', id: 'test', bounds: B, test: SEASON })
+    expect(addressOf('test', s)).toBe('/course/sample-school/sample/seasons/season-1/test')
+    s = reduce(s, { type: 'open', id: 'test', bounds: B, test: FINAL })
+    expect(addressOf('test', s)).toBe('/course/sample-school/sample/test')
+    expect(addressOf('test', initialState())).toBe('/')
+  })
+
+  it('maps no address near them: another last part, a missing season, a bad escape (negative control)', () => {
+    for (const path of ['/course/a/b/seasons/s1/exam', '/course/a/b/seasons/test', '/course/a/b/seasons/s1/test/more', '/course/a/b/season/s1/test', '/course/%E0/b/test', '/course/a/b/seasons/%E0/test']) {
+      expect(windowAt(path)?.id, path).not.toBe('test')
+    }
+    // An episode address keeps the Episode window, and a course address the Roadmap window.
+    expect(windowAt('/course/a/b/test/lecture')?.id).toBe('episode')
+    expect(windowAt('/course/a/b')?.id).toBe('course')
+  })
+
+  it('is one window: another test shows in it, in front, and the address shows it only with its own test', () => {
+    s = reduce(s, { type: 'open', id: 'test', bounds: B, test: SEASON })
+    expect(frontmost(s)).toBe('test')
+    expect(addressShows('/course/sample-school/sample/seasons/season-1/test', s)).toBe(true)
+    expect(addressShows('/course/sample-school/sample/test', s)).toBe(false)
+    expect(addressShows('/course/sample-school/sample/seasons/season-2/test', s)).toBe(false)
+    s = reduce(s, { type: 'open', id: 'test', bounds: B, test: FINAL })
+    expect(s.test).toEqual(FINAL)
+    expect(addressShows('/course/sample-school/sample/test', s)).toBe(true)
+  })
+
+  it('opens in the reading place the first time, where the Episode window opens', () => {
+    s = reduce(s, { type: 'open', id: 'test', bounds: B, test: SEASON })
+    expect(s.wins.test.rect).toEqual(readingRect(B))
+  })
+
+  // Finding 2 of the second review (Grok): Notes opened over the test, 154 px of it, at 1280.
+  it('a window opened for the first time while it holds the reading place goes beside it, as beside the Episode window, at 1280', () => {
+    const LAPTOP = { w: 1280, h: 660 }
+    s = reduce(s, { type: 'open', id: 'test', bounds: LAPTOP, test: SEASON })
+    const test = s.wins.test.rect!
+    expect(test).toEqual(readingRect(LAPTOP))
+    s = reduce(s, { type: 'open', id: 'notes', bounds: LAPTOP })
+    expect(s.wins.notes.rect).toEqual(besideRect(test, 0, LAPTOP))
+    expect(s.wins.notes.rect!.x, 'clear of the test').toBeGreaterThanOrEqual(test.x + test.w)
+    s = reduce(s, { type: 'open', id: 'course', bounds: LAPTOP, course: 'a/b' })
+    expect(s.wins.course.rect).toEqual(besideRect(test, 1, LAPTOP))
+    // The same place as beside a lecture.
+    const lecture = reduce(initialState(), { type: 'open', id: 'episode', bounds: LAPTOP, episode: { school: 'a', course: 'b', episode: 'e', part: 'lecture' } })
+    expect(reduce(lecture, { type: 'open', id: 'notes', bounds: LAPTOP }).wins.notes.rect).toEqual(reduce(reduce(initialState(), { type: 'open', id: 'test', bounds: LAPTOP, test: SEASON }), { type: 'open', id: 'notes', bounds: LAPTOP }).wins.notes.rect)
+  })
+
+  it('opens the others where they always open when it is not showing as a window (negative control: closed, minimised, maximised)', () => {
+    const LAPTOP = { w: 1280, h: 660 }
+    const open = (st: WindowsState) => reduce(st, { type: 'open', id: 'notes', bounds: LAPTOP }).wins.notes.rect
+    const base = reduce(s, { type: 'open', id: 'test', bounds: LAPTOP, test: SEASON })
+    expect(open(reduce(base, { type: 'close', id: 'test' }))).toEqual(defaultRect(0, LAPTOP))
+    expect(open(reduce(base, { type: 'minimise', id: 'test' }))).toEqual(defaultRect(1, LAPTOP))
+    expect(open(reduce(base, { type: 'maximise', id: 'test' }))).toEqual(defaultRect(1, LAPTOP))
+  })
+
+  it('with a lecture and a test both in the reading place, a new window goes beside the one in front, and counts neither as a window beside it', () => {
+    const LAPTOP = { w: 1280, h: 660 }
+    s = reduce(s, { type: 'open', id: 'test', bounds: LAPTOP, test: SEASON })
+    s = reduce(s, { type: 'rect', id: 'test', rect: { x: 16, y: 16, w: 700, h: 600 }, bounds: LAPTOP })
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: { school: 'a', course: 'b', episode: 'e', part: 'lecture' } })
+    expect(reduce(s, { type: 'open', id: 'notes', bounds: LAPTOP }).wins.notes.rect).toEqual(besideRect(s.wins.episode.rect!, 0, LAPTOP))
+    s = reduce(s, { type: 'focus', id: 'test' })
+    expect(reduce(s, { type: 'open', id: 'notes', bounds: LAPTOP }).wins.notes.rect).toEqual(besideRect({ x: 16, y: 16, w: 700, h: 600 }, 0, LAPTOP))
+  })
+
+  it('follows the space while it is still where it opened, as the Episode window does; once moved it stays (negative control)', () => {
+    const big = { w: 1600, h: 900 }
+    s = reduce(s, { type: 'open', id: 'test', bounds: B, test: SEASON })
+    // The space is measured after the first open, and both reading windows fill it, each for itself.
+    s = reduce(s, { type: 'open', id: 'episode', bounds: B, episode: { school: 'a', course: 'b', episode: 'c', part: 'lecture' } })
+    s = reduce(s, { type: 'fit', bounds: big })
+    expect(s.wins.test.rect).toEqual(readingRect(big))
+    expect(s.wins.episode.rect).toEqual(readingRect(big))
+    s = reduce(s, { type: 'rect', id: 'test', rect: { x: 40, y: 40, w: 500, h: 400 }, bounds: big })
+    s = reduce(s, { type: 'fit', bounds: B })
+    expect(s.wins.test.rect).toEqual({ x: 40, y: 40, w: 500, h: 400 })
+    expect(s.wins.episode.rect).toEqual(readingRect(B))
+    // After a reload at another width it still fills the space, if it was never moved.
+    let t = reduce(initialState(), { type: 'open', id: 'test', bounds: B, test: SEASON })
+    saveState(t, localStorage)
+    t = refill(loadState(localStorage), big)
+    expect(t.wins.test.rect).toEqual(readingRect(big))
+  })
+
+  it('round trips through localStorage with its test, a season test and a final', () => {
+    for (const test of [SEASON, FINAL]) {
+      let t = reduce(initialState(), { type: 'open', id: 'test', bounds: B, test })
+      t = reduce(t, { type: 'open', id: 'notes', bounds: B })
+      saveState(t, localStorage)
+      const back = loadState(localStorage)
+      expect(back.wins.test.open).toBe(true)
+      expect(back.test).toEqual(test)
+      expect(back.order).toEqual(['test', 'notes'])
+    }
+  })
+
+  it('loads state saved before the Test window existed: the other windows as they were, the Test window closed', () => {
+    const old = { v: 1, wins: { registration: { open: false }, notes: { open: true, minimised: false, maximised: false, rect: { x: 1, y: 2, w: 300, h: 200 } }, course: { open: false }, place: { open: false }, episode: { open: false } }, order: ['notes'], course: null, notesCourse: null, place: null, episode: null }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(old))
+    const back = loadState(localStorage)
+    expect(back.wins.notes.open).toBe(true)
+    expect(back.wins.test).toEqual({ open: false, minimised: false, maximised: false, rect: null })
+    expect(back.test).toBeNull()
+    expect(frontmost(back)).toBe('notes')
+  })
+
+  it('restores nothing for a stored test that is not well formed: no empty window', () => {
+    for (const test of [null, 'x', { school: 'a', course: 'b' }, { school: '', course: 'b', season: null }, { school: 'a', course: 'b', season: '' }, { school: 'a', course: 'b', season: 7 }]) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, wins: { test: { open: true, minimised: false, maximised: false, rect: null } }, order: ['test'], test }))
+      const back = loadState(localStorage)
+      expect(back.wins.test.open, JSON.stringify(test)).toBe(false)
+      expect(back.order, JSON.stringify(test)).toEqual([])
+      expect(back.test, JSON.stringify(test)).toBeNull()
+    }
   })
 })

@@ -471,7 +471,7 @@
     {
       "id": "rounding-store-2051",
       "kind": "number",
-      "prompt": "From 2,048 to 4,096 the gap between fp16 numbers is 2. What is 2,051 stored as in fp16?",
+      "prompt": "From 2048 to 4096 the gap between fp16 numbers is 2. What is 2051 stored as in fp16?",
       "answer": 2052,
       "tolerance": 0,
       "episode": "rounding",
@@ -492,7 +492,7 @@
     {
       "id": "rounding-count-fp16",
       "kind": "number",
-      "prompt": "A total starts at 0 and has 1 added to it 3,000 times in fp16, with the result rounded after every addition. What does the total read at the end?",
+      "prompt": "A total starts at 0 and has 1 added to it 3000 times in fp16, with the result rounded after every addition. What does the total read at the end?",
       "answer": 2048,
       "tolerance": 0,
       "episode": "rounding",

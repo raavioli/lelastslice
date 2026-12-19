@@ -6,9 +6,11 @@ import { ROUTE_PATHS } from '../src/routePaths'
 import { ALLOWED, broad, button, expectNoSeriousViolations, gate, namesOne, scan, stillNeeded, switchedOff, TAGS, unowned, violationsFor, type Allowed } from './axe'
 import { CARD, expect, map, realCatalogue, realEpisode, serveCardCourse, serveRealCourses, settled, test, ticketFile, win } from './fixtures'
 import { SCANNED, type Scanned } from './routes-list'
+import { realTest, serveTests } from './serveTests'
 
 test.beforeEach(async ({ page }) => {
   await serveRealCourses(page)
+  await serveTests(page)
 })
 
 test.describe('the routes list', () => {
@@ -31,6 +33,23 @@ test.describe('the routes list', () => {
     expect(served.length, 'the catalogue serves courses').toBeGreaterThan(0)
     const urls = new Set(SCANNED.map((s) => s.url))
     expect(served.filter((u) => !urls.has(u)), 'pages a learner can open on the live campus that e2e/routes-list.ts does not scan').toEqual([])
+  })
+})
+
+test.describe('the routes list, for practice tests', () => {
+  test('holds every test a learner can open: each published season\'s test and each course\'s final', () => {
+    // Worked out here from the catalogue and the server's rule: a season with a published episode has a test, and a course with one has a final.
+    const served = realCatalogue().schools.flatMap((school) =>
+      school.courses.flatMap((course) => {
+        const home = `/course/${school.slug}/${course.slug}`
+        const seasons = course.seasons.filter((s) => s.episodes.length > 0)
+        return [...seasons.map((s) => ({ url: `${home}/seasons/${s.slug}/test`, course: course.slug, season: s.slug as string | null })), ...(seasons.length > 0 ? [{ url: `${home}/test`, course: course.slug, season: null }] : [])]
+      }),
+    )
+    expect(served.length, 'the catalogue serves tests').toBeGreaterThan(0)
+    expect(served.filter((t) => realTest(t.course, t.season) === null).map((t) => t.url), 'published seasons and courses whose test.json is missing').toEqual([])
+    const urls = new Set(SCANNED.map((s) => s.url))
+    expect(served.filter((t) => !urls.has(t.url)).map((t) => t.url), 'tests a learner can open that e2e/routes-list.ts does not scan').toEqual([])
   })
 })
 

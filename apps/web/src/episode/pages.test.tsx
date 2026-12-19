@@ -377,6 +377,39 @@ describe('the practice check', () => {
     expect(within(q).getByRole('status')).toHaveTextContent('Right.')
   })
 
+  // Founder ruling 2026-12-19: a point for decimals; a reply with a comma is refused, not graded.
+  it('a number box asks for the standard keyboard, and refuses a reply with a comma instead of marking it', async () => {
+    const user = userEvent.setup()
+    boot(`${LOGS}/lecture`)
+    await title()
+    const q = question(1)
+    const box = within(q).getByRole('textbox', { name: 'ln(0.5) + ln(0.2) is the natural log of which number?' })
+    // A phone's decimal keypad need not carry a minus key (MDN, inputmode).
+    expect(box).toHaveAttribute('inputmode', 'text')
+    const comma = 'Use a point for decimals, like 0.5, and no commas in big numbers, like 2048.'
+    for (const reply of ['0,1', '-0,1', '1,000']) {
+      await user.clear(box)
+      await user.type(box, reply)
+      expect(box).toHaveValue(reply)
+      await user.click(within(q).getByRole('button', { name: 'Check' }))
+      expect(within(q).getByRole('status'), reply).toHaveTextContent(comma)
+      // Refused, not marked wrong: there is no answer to show for it.
+      expect(within(q).queryByRole('button', { name: 'Show the answer' })).toBeNull()
+    }
+    await user.clear(box)
+    await user.type(box, '-0.1')
+    await user.click(within(q).getByRole('button', { name: 'Check' }))
+    expect(within(q).getByRole('status')).toHaveTextContent('Not quite.')
+    await user.clear(box)
+    await user.type(box, '0.1')
+    await user.click(within(q).getByRole('button', { name: 'Check' }))
+    expect(within(q).getByRole('status')).toHaveTextContent('Right.')
+    await user.clear(box)
+    await user.type(box, 'a tenth')
+    await user.click(within(q).getByRole('button', { name: 'Check' }))
+    expect(within(q).getByRole('status')).toHaveTextContent('Type a number first.')
+  })
+
   it('predict the output: shows the code and takes the exact output', async () => {
     const user = userEvent.setup()
     boot(`${LOGS}/lecture`)

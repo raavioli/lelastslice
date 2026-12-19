@@ -80,6 +80,14 @@ describe('the list of addresses (routePaths.ts)', () => {
     expect(new Set(ROUTE_PATHS).size, 'no address is listed twice').toBe(ROUTE_PATHS.length)
   })
 
+  it('holds the two addresses of the practice tests: a season test and the final exam (docs/specs/practice-tests.md)', () => {
+    expect(ROUTE_PATHS).toContain('course/:school/:course/seasons/:season/test')
+    expect(ROUTE_PATHS).toContain('course/:school/:course/test')
+    const table = leafPaths(makeRoutes())
+    expect(table).toContain('course/:school/:course/seasons/:season/test')
+    expect(table).toContain('course/:school/:course/test')
+  })
+
   it('sees a route added to the table that the list does not hold', () => {
     const table = leafPaths(makeRoutes([{ path: 'kitchen', Component: () => null }]))
     expect(table.filter((p) => !ROUTE_PATHS.includes(p))).toEqual(['kitchen'])

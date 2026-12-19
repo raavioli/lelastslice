@@ -13,6 +13,9 @@ export const CAMPUS_PATHS: string[] = [
   'notes',
   'course/:school/:course',
   ...PARTS.map((p) => `course/:school/:course/:episode/${p.part}`),
+  // The practice tests: a season's test and the course's final exam (docs/specs/practice-tests.md, "Addresses and the Test window").
+  'course/:school/:course/seasons/:season/test',
+  'course/:school/:course/test',
   ...PLACES.map((p) => `place/${p.id}`),
 ]
 
