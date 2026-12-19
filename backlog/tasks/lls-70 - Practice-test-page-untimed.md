@@ -1,10 +1,11 @@
 ---
 id: LLS-70
 title: Practice test page, untimed
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-07T09:38:49Z'
-updated_date: '2026-12-14T11:22:14Z'
+updated_date: '2026-12-19T07:18:33Z'
 labels:
   - web
 milestone: m-1
