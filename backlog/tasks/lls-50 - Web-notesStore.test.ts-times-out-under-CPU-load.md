@@ -16,12 +16,12 @@ ordinal: 63000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-apps/web/src/notesStore.test.ts:401, "same for both groupings of three copies", timed out at 5000 ms in a full pnpm test run on 2026-11-16 while other lanes ran CI; alone it passed 58 of 58. It is a 1000 iteration loop under 59 parallel workers.
+apps/web/src/notesStore.test.ts, the test "the store result, as the learner sees it, is the same for both groupings of three copies", timed out at 5000 ms in a full pnpm test run on 2026-11-16 while other lanes ran CI; alone it passed 58 of 58. It is a 1000 iteration loop under 59 parallel workers.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The test passes under the same parallel load (or its timeout is justified by a measured run time), and the change states what it measured
+- [x] #1 The test passes under the same parallel load (or its timeout is justified by a measured run time), and the change states what it measured
 <!-- AC:END -->
 
 ## Definition of Done
@@ -35,3 +35,15 @@ apps/web/src/notesStore.test.ts:401, "same for both groupings of three copies", 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Measured 2026-12-19 on vitest 5.0.5 (apps/web), load average 11 to 19. Full parallel run: "same for both groupings of three copies" took 5176 ms and failed on the 5000 ms default; "is commutative, associative and idempotent over 1000 generated cases" took 2587 ms. Run file by file, one at a time (--no-file-parallelism): 967 ms and 612 ms.
+
+Fix: both 1000 case loops in apps/web/src/notesStore.test.ts take an explicit per test timeout, PROPERTY_TIMEOUT = 15_000 ms (about 6 times the worst loaded time seen, 31 times the alone time). The iteration counts are unchanged. Nothing global changed. A per test timeout also overrides a lower --testTimeout.
+
+Reproduction: `vitest run src/notesStore.test.ts --testTimeout=500` failed both tests with "Test timed out in 500ms" (2 failed, 81 passed); with the explicit timeout the same command passes 83 of 83; with the timeout arguments removed it fails the same two again; restored, 83 of 83.
+
+Class sweep: other tests over 1000 ms alone are all in files that already take campusTestBudget() (15 s) or carry an explicit timeout (progress/signOutWiring.test.tsx 20 s, iso/places.iso.test.tsx 60 s). The remaining seeded loop tests (notesStore 300 case, wipe, check) run under 400 ms alone. Watch item, not changed: notes-sync/sync.test.ts "a first upload of 2000 notes" took 2741 ms in the parallel run (480 ms alone).
+<!-- SECTION:NOTES:END -->
