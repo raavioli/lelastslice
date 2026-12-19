@@ -6,10 +6,12 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-19T09:06:15Z'
+updated_date: '2026-12-19T17:19:14Z'
 labels:
   - tooling
 milestone: m-1
-dependencies: []
+dependencies:
+  - LLS-131
 priority: medium
 ordinal: 154000
 ---
@@ -39,3 +41,9 @@ Founder approved 2026-12-19 in curriculum session 36b40355, after a rules follow
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder 2026-12-19, retro consolidation: waits on LLS-131 (every turn carries the real date and time); revisit then, since a measured time in context may make this hook redundant.
+<!-- SECTION:NOTES:END -->

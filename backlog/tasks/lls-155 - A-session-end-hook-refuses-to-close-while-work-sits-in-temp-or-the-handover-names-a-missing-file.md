@@ -1,31 +1,31 @@
 ---
-id: LLS-147
+id: LLS-155
 title: >-
-  Refuse git branch -D on a branch already merged into origin/main, and assert
-  the push before a lane is cleaned up
+  A session end hook refuses to close while work sits in temp or the handover
+  names a missing file
 status: To Do
 assignee: []
-created_date: '2026-12-19T09:06:17Z'
+created_date: '2026-12-19T17:19:23Z'
 labels:
   - tooling
 milestone: m-1
-dependencies: []
+dependencies:
+  - LLS-154
 priority: medium
-ordinal: 155000
+ordinal: 163000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Founder approved 2026-12-19 in curriculum session 36b40355, after a rules follow through audit of docs/learning-log (278 mistakes, 147 practices, 67 shards; the audit merged 264 mistakes into 20 classes, 18 of them recurring in the last 7 days, none fully enforced; figures from the audit, which ran read only). Founder ruled the fix lives in this repo's own hooks, like LLS-145, built test first by the platform session. Class: cleanup after a failed push, and force deletes. Force deleting with -D was logged 9 times, 8 of them after the global destructive-git.mjs hook was widened on 2026-11-17; that hook answers ask, which did not stop the habit (measured 2026-12-19: it returns permissionDecision ask for git branch -D).
+Founder 2026-12-19, retro: work is lost at handover when it sits in a session scratchpad or /tmp, which reboots and new sessions never see; the founder has seen it several times. Curriculum session 36b40355 hit it: three figure drawers wrote their generator scripts to the scratchpad, and they were rescued by hand before the scratchpad was emptied. A script exists today, git ignored: `scratch/content-session/tools/closeout-check.sh SCRATCHPAD HANDOVER`. It exits 1 when the scratchpad is not empty, when the handover names an absolute path that does not exist, or when a file under /private/tmp (outside the harness's own claude-501 folder) changed in the last 24 hours mentions lelastslice work. Its three failure controls were run on 2026-12-19. This ticket makes it a project hook at session end, beside LLS-154's session start checklist, so no session can skip it, and moves the script into the repo.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A PreToolUse Bash hook in .claude/hooks refuses `git branch -D BRANCH` when BRANCH is an ancestor of origin/main, with a message to use git branch -d
-- [ ] #2 It leaves git branch -D alone for a branch not in origin/main (the global ask still applies) and allows git branch -d
-- [ ] #3 A land script asserts that origin/main equals the pushed commit before it removes the worktree or the branch, and exits non zero otherwise
-- [ ] #4 Tests beside each cover every case with a negative control and run in the tooling job of CI and in ci-local
+- [ ] #1 closeout-check.sh moves into the repo (a tooling path the platform session picks), with a test for each of its three checks and a negative control for each
+- [ ] #2 A project SessionEnd (or Stop) hook in .claude/settings.json runs it for the session's own scratchpad and the handover file the session names, and warns the session on failure
+- [ ] #3 The hook and LLS-154's session start checklist are documented together as the open and close routine of a session
 <!-- AC:END -->
 
 ## Definition of Done
