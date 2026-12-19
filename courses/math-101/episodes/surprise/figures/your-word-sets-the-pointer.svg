@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Your word sets the pointer</title>
+<desc id="d">The phone desk seen from the front. The Order Taker, a small robot coloured brick with a headset, sits beside a desk monitor; its own face shows no numbers. On the desk monitor is the Order Wheel under the heading Anything on the side? and a small tag our story's guess. The wheel has three wedges labelled with their shares: cookie about 0.665, dip about 0.245, salad about 0.090. The caller's words come from the desk phone: a speech label from the phone reads And a side salad, and an arrow from the label sets the wheel's pointer in the thin salad wedge, with the note nobody spins: the caller's word sets the pointer. Behind the desk, on the shelf of the serving pass, runs the pass of pizzas as equal width bays, each pizza half the size of the one to its right, with the whole pizza at the mark 1. No paper tape is laid yet; the bays are the only measure. Above the bays is the Surprise Meter: one needle coloured tomato. It is drawn twice, once faint at the mark 1 over the whole pizza and once solid far to the left, over a small pizza, with one long arrow between them labelled the walk. A dotted line joins the thin salad wedge to the small pizza under the needle, labelled the same part of a whole pizza as the wedge is of the wheel. The length of the walk carries a question mark and no number.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="126.2" y="399.8" width="24.7" height="34.2" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2" />
+<rect x="175.6" y="399.8" width="24.7" height="34.2" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2" />
+<rect x="110.0" y="300.0" width="106.4" height="106.4" rx="15.2" fill="#A8452F" stroke="#2B2B2B" stroke-width="4" />
+<line x1="111.9" y1="328.5" x2="89.1" y2="377.9" stroke="#A8452F" stroke-width="13.299999999999999"/>
+<circle cx="89.1" cy="377.9" r="9.5" fill="#A8452F" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="214.5" y1="328.5" x2="237.3" y2="377.9" stroke="#A8452F" stroke-width="13.299999999999999"/>
+<circle cx="237.3" cy="377.9" r="9.5" fill="#A8452F" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="167.0" y="332.3" width="36.1" height="24.7" rx="2.8499999999999996" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2" />
+<circle cx="178.4" cy="344.6" r="5.7" fill="#EFC24B" stroke="#2B2B2B" stroke-width="1.5"/>
+<line x1="187.9" y1="340.9" x2="198.3" y2="340.9" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="187.9" y1="348.4" x2="198.3" y2="348.4" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="116.1" y="216.4" width="94.2" height="76.0" rx="18.05" fill="#A8452F" stroke="#2B2B2B" stroke-width="4" />
+<circle cx="146.2" cy="250.6" r="9.1" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="147.1" cy="250.6" r="3.8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<circle cx="180.2" cy="250.6" r="9.1" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="181.2" cy="250.6" r="3.8" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 148.4 271.5 Q 163.2 284.8 177.8 271.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 116.1 223.1 Q 163.2 180.3 210.3 223.1 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="210.1" y1="223.1" x2="237.7" y2="228.8" stroke="#2B2B2B" stroke-width="5"/>
+<path d="M 114.2 244.9 Q 102.8 265.8 119.9 279.1 Q 133.2 290.5 150.3 288.6" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="106.6" y="243.0" width="15.2" height="26.6" rx="3" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2" />
+<rect x="560.0" y="28.0" width="430.0" height="350.0" rx="12" fill="#34393B" stroke="#2B2B2B" stroke-width="4" />
+<rect x="574.0" y="42.0" width="402.0" height="322.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="740.0" y="378.0" width="50.0" height="30.0" rx="0" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="3" />
+<rect x="792.0" y="92.0" width="172.0" height="30.0" rx="8" fill="#F3D3C9" stroke="#2B2B2B" stroke-width="2.5" />
+<path d="M 775.0 225.0 L 753.8 298.0 A 76 76 0 1 1 848.6 206.1 Z" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 775.0 225.0 L 848.6 206.1 A 76 76 0 0 1 796.2 298.0 Z" fill="#E9C46A" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 775.0 225.0 L 796.2 298.0 A 76 76 0 0 1 753.8 298.0 Z" fill="#F6DE8D" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="738.0" y1="186.8" x2="640.0" y2="150.0" stroke="#2B2B2B" stroke-width="1.8" opacity="0.7"/>
+<circle cx="738.0" cy="186.8" r="3.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="821.2" y1="251.4" x2="905.0" y2="255.0" stroke="#2B2B2B" stroke-width="1.8" opacity="0.7"/>
+<circle cx="821.2" cy="251.4" r="3.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="775.0" y1="278.2" x2="690.0" y2="318.0" stroke="#2B2B2B" stroke-width="1.8" opacity="0.7"/>
+<circle cx="775.0" cy="278.2" r="3.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<polygon points="775.0,301.0 767.3,326.2 782.7,326.2" fill="#C4472F" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"/>
+<rect x="20.0" y="420.0" width="1160.0" height="36.0" rx="4" fill="#D9B577" stroke="#2B2B2B" stroke-width="4" />
+<rect x="40.0" y="456.0" width="12.0" height="80.0" rx="0" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="3" />
+<rect x="1148.0" y="456.0" width="12.0" height="80.0" rx="0" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="3" />
+<rect x="700.0" y="414.0" width="130.0" height="10.0" rx="4" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="3" />
+<rect x="320.0" y="396.0" width="70.0" height="24.0" rx="6" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="3" />
+<path d="M 328 396 Q 355 374 382 396" fill="none" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="230.0" y="310.0" width="270.0" height="56.0" rx="12" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5" />
+<polygon points="331.0,366.0 349.0,366.0 340.0,376.0" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="332.0" y1="366.0" x2="348.0" y2="366.0" stroke="#FFFDF6" stroke-width="4"/>
+<path d="M 500 338 Q 600 408 700 388 Q 760 372 774 322" fill="none" stroke="#C4472F" stroke-width="4"/>
+<polygon points="774.0,322.0 781.5,333.4 768.4,334.5" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<rect x="560.0" y="486.0" width="570.0" height="34.0" rx="8" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3" />
+<rect x="200.0" y="600.0" width="900.0" height="100.0" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3" />
+<line x1="1010.0" y1="600.0" x2="1010.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="920.0" y1="600.0" x2="920.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="830.0" y1="600.0" x2="830.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="740.0" y1="600.0" x2="740.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="650.0" y1="600.0" x2="650.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="560.0" y1="600.0" x2="560.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="470.0" y1="600.0" x2="470.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="380.0" y1="600.0" x2="380.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<line x1="290.0" y1="600.0" x2="290.0" y2="700.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
+<circle cx="1055.0" cy="650.0" r="44.0" fill="#F3DDAA" stroke="#C98B3E" stroke-width="3.8"/>
+<line x1="1011.9" y1="650.0" x2="1098.1" y2="650.0" stroke="#2B2B2B" stroke-width="2.6399999999999997"/>
+<line x1="1024.5" y1="619.5" x2="1085.5" y2="680.5" stroke="#2B2B2B" stroke-width="2.6399999999999997"/>
+<line x1="1055.0" y1="606.9" x2="1055.0" y2="693.1" stroke="#2B2B2B" stroke-width="2.6399999999999997"/>
+<line x1="1085.5" y1="619.5" x2="1024.5" y2="680.5" stroke="#2B2B2B" stroke-width="2.6399999999999997"/>
+<circle cx="965.0" cy="650.0" r="22.0" fill="#F3DDAA" stroke="#C98B3E" stroke-width="3.08"/>
+<line x1="943.4" y1="650.0" x2="986.6" y2="650.0" stroke="#2B2B2B" stroke-width="1.3199999999999998"/>
+<line x1="949.8" y1="634.8" x2="980.2" y2="665.2" stroke="#2B2B2B" stroke-width="1.3199999999999998"/>
+<line x1="965.0" y1="628.4" x2="965.0" y2="671.6" stroke="#2B2B2B" stroke-width="1.3199999999999998"/>
+<line x1="980.2" y1="634.8" x2="949.8" y2="665.2" stroke="#2B2B2B" stroke-width="1.3199999999999998"/>
+<circle cx="875.0" cy="650.0" r="11.0" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.54"/>
+<line x1="864.2" y1="650.0" x2="885.8" y2="650.0" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="867.4" y1="642.4" x2="882.6" y2="657.6" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="875.0" y1="639.2" x2="875.0" y2="660.8" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="882.6" y1="642.4" x2="867.4" y2="657.6" stroke="#2B2B2B" stroke-width="0.8"/>
+<circle cx="785.0" cy="650.0" r="5.5" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<line x1="779.6" y1="650.0" x2="790.4" y2="650.0" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="781.2" y1="646.2" x2="788.8" y2="653.8" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="785.0" y1="644.6" x2="785.0" y2="655.4" stroke="#2B2B2B" stroke-width="0.8"/>
+<line x1="788.8" y1="646.2" x2="781.2" y2="653.8" stroke="#2B2B2B" stroke-width="0.8"/>
+<circle cx="695.0" cy="650.0" r="2.8" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="605.0" cy="650.0" r="1.4" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="515.0" cy="650.0" r="0.7" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="425.0" cy="650.0" r="0.3" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="335.0" cy="650.0" r="0.2" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<circle cx="245.0" cy="650.0" r="0.1" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
+<line x1="1100.0" y1="597.0" x2="1100.0" y2="703.0" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="150.0" y="700.0" width="950.0" height="10.0" rx="0" fill="#D9B577" stroke="#2B2B2B" stroke-width="3" />
+<line x1="1100.0" y1="520.0" x2="1100.0" y2="614.0" stroke="#C4472F" stroke-width="4" opacity="0.35"/>
+<circle cx="1100.0" cy="614.0" r="7.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="787.4" y1="520.0" x2="787.4" y2="614.0" stroke="#C4472F" stroke-width="4"/>
+<circle cx="787.4" cy="614.0" r="7.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="1088.0" y1="565.0" x2="813.4" y2="565.0" stroke="#C4472F" stroke-width="4"/>
+<polygon points="801.4,565.0 813.4,558.4 813.4,571.6" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<path d="M 795.0 289.0 L 795.0 570 Q 795.0 610 775.4 638" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-dasharray="2 7"/>
+</g>
+<text x="160.0" y="520.0" font-size="18" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Order Taker</text>
+<text x="775.0" y="72.0" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Anything on the side?</text>
+<text x="878.0" y="107.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">our story's guess</text>
+<text x="640.0" y="146.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie</text>
+<text x="640.0" y="167.6" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 0.665</text>
+<text x="905.0" y="251.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">dip</text>
+<text x="905.0" y="272.6" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 0.245</text>
+<text x="690.0" y="328.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salad</text>
+<text x="690.0" y="349.6" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 0.090</text>
+<text x="365.0" y="338.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">And a side salad</text>
+<text x="375.0" y="225.0" font-size="20" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">nobody spins: the caller's</text>
+<text x="375.0" y="249.0" font-size="20" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">word sets the pointer</text>
+<text x="845.0" y="503.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Surprise Meter</text>
+<text x="1104.0" y="732.0" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="943.7" y="545.0" font-size="26" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the walk  ?</text>
+<text x="420.0" y="560.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the same part of a whole pizza</text>
+<text x="420.0" y="581.6" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">as the wedge is of the wheel</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

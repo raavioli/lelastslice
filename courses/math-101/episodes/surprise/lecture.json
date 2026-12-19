@@ -1,0 +1,577 @@
+{
+  "summary": "The surprise of an answer is the log of one over its chance: the rarer the answer, the longer the walk. Entropy is the walk to expect from a row of chances, cross entropy is that walk when the callers follow one row and the agent scores with another, and perplexity undoes it into a count of equal sides.",
+  "story": {
+    "coldOpen": [
+      {
+        "text": "Friday. You phone your town's Le Last Slice from the car. The chain's voice agent answers: the Order Taker. It takes your whole order. \"Anything on the side?\" \"And a side salad.\" It reads everything back, then takes your card. In the kitchen your ticket lands on the screen: one salad under a column of cookies. The line cook raises an eyebrow.",
+        "facts": [
+          "voice-agents-take-pizza-calls",
+          "unsure-agent-confirms-asks-or-hands-over",
+          "voice-orders-reach-the-kitchen"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "and-a-side-salad.svg",
+          "alt": "Two scenes joined by a phone line. On the left, a Friday evening: you, the caller, a person sitting in a parked car, speak into a phone held in a dashboard cradle. A speech label from the car reads And a side salad. The line runs to the front of Le Last Slice, where the Order Taker, a small robot coloured brick wearing a phone headset and the store's cap, sits at the phone desk beside the till. Three speech labels from the Order Taker run in order, numbered 1 to 3. The first reads Anything on the side? The second, longer, shows it reading the whole order back as a list of lines too small to read. The third, after the read back, shows a card symbol with the words then your card. On the right, through the serving pass, the kitchen screen shows a column of tickets. On every ticket the side line is drawn large: cookie, cookie, dip, cookie, cookie, and on the newest ticket at the foot, salad. The line cook, a person in an apron, looks at the newest ticket with one eyebrow raised. No numbers are written apart from the order of the speech labels."
+        }
+      },
+      {
+        "text": "In our story, the Order Taker's guess for that side question is the Order Wheel, the chain's row: cookie about 0.665, dip about 0.245, salad about 0.090. Nobody spins it tonight: your word sets the pointer, in the thinnest wedge. Behind it is the Surprise Meter: one needle over the pass of pizzas. It starts at the mark 1 and walks left until the pizza under it is the same part of a whole pizza as your wedge is of the wheel. How long? First we learn to count it.",
+        "facts": [
+          "the-salad-surprise",
+          "surprise-defined"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "your-word-sets-the-pointer.svg",
+          "alt": "The phone desk seen from the front. The Order Taker, a small robot coloured brick with a headset, sits beside a desk monitor; its own face shows no numbers. On the desk monitor is the Order Wheel under the heading Anything on the side? and a small tag our story's guess. The wheel has three wedges labelled with their shares: cookie about 0.665, dip about 0.245, salad about 0.090. The caller's words come from the desk phone: a speech label from the phone reads And a side salad, and an arrow from the label sets the wheel's pointer in the thin salad wedge, with the note nobody spins: the caller's word sets the pointer. Behind the desk, on the shelf of the serving pass, runs the pass of pizzas as equal width bays, each pizza half the size of the one to its right, with the whole pizza at the mark 1. No paper tape is laid yet; the bays are the only measure. Above the bays is the Surprise Meter: one needle coloured tomato. It is drawn twice, once faint at the mark 1 over the whole pizza and once solid far to the left, over a small pizza, with one long arrow between them labelled the walk. A dotted line joins the thin salad wedge to the small pizza under the needle, labelled the same part of a whole pizza as the wedge is of the wheel. The length of the walk carries a question mark and no number."
+        }
+      }
+    ],
+    "theTrick": [
+      {
+        "text": "The pass, as episode 4 drew it: each bay holds a pizza half the one to its right. A regular rings. His usual nearly fills the wheel, so the needle barely moves. Then: \"Delivery or collection?\" Two equal wedges. The answer lands in half the wheel, so the needle walks one bay, to the pizza half the size. One halving is 1 bit. A chance of 0.25 is half of a half: 2 bays, 2 bits. A chance of 1/8: 3 bits. A certain answer: no walk, 0 bits.",
+        "facts": [
+          "surprise-defined",
+          "surprise-worked"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "one-halving-one-bit.svg",
+          "alt": "The pass of pizzas drawn as four equal width bays running left from the mark 1, each bay holding a pizza half the size of the one to its right. The whole pizza sits at the mark 1, labelled 0 bits, as episode 4 drew the pass. Above the bays five walks of the needle are stacked one above another, in five rows that share the same bays and the same mark 1. Every walk starts at the mark 1 and is drawn at full length, and each row has its small wheel at its right hand end. First row, a wheel that is one whole wedge, labelled a certain answer: the needle stays at the mark 1, labelled no walk, 0 bits. Second row, the regular's wheel, almost all one wedge labelled his usual: the needle has barely left the mark 1, labelled barely moves. Third row, a wheel of two equal wedges labelled delivery and collection, chance 1/2: the needle has walked one bay, labelled 1 bit. Fourth row, a wheel with the pointer in a quarter wedge, chance 0.25: the needle has walked two bays, labelled 2 bits. Fifth row, a wheel with the pointer in an eighth wedge, chance 1/8: the needle has walked three bays, labelled 3 bits. In each row the pizza under the needle is the same part of the whole pizza as the wedge is of its wheel. The regular, a person holding a phone, is drawn small beside the second wheel. A caption reads one halving, one bay, 1 bit."
+        }
+      },
+      {
+        "text": "The Shift Manager fills in a surprise column. She copies in each wedge's share: salad about 0.090, cookie about 0.665. By her column the cookie is the bigger surprise. The surprise is the walk, not the share: thinner wedge, longer walk.",
+        "facts": [
+          "surprise-defined"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-walk-not-the-share.svg",
+          "alt": "The Shift Manager, a person in the store's cap with a clipboard, stands at the end of the pass. Her clipboard has a column headed surprise with two lines: salad about 0.090 and cookie about 0.665, and a pencilled note the cookie is the bigger surprise? The column is crossed through and labelled these are shares, the widths of the wedges. Beside her the Order Wheel shows the wide cookie wedge and the thin salad wedge. Under the wheel two walks are drawn at full length along the pass of pizzas, one above the other, both starting at the mark 1: a short walk labelled cookie, wide wedge, short walk, and a long walk labelled salad, thin wedge, long walk. Neither walk carries a number. A caption reads the surprise is the walk, not the share."
+        }
+      },
+      {
+        "text": "Which tape for your salad? Episode 4 laid two. The bays count halvings: 1 bit each. The natural tape counts shrinks by e, about 2.718: 1 natural unit each. One bit is about 0.693 natural units. Episode 6 made its promise on the natural tape, so we read it there. The cookie walks about 0.408 natural units, the dip about 1.408, the salad about 2.408. Episode 6 scored them 2, 1 and 0. The walks differ by the score gaps: salad to cookie, exactly 2 natural units.",
+        "facts": [
+          "surprise-units",
+          "the-salad-surprise"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "three-walks-on-the-natural-tape.svg",
+          "alt": "The pass of pizzas running left from the mark 1, with two measures along the same walk. The bays themselves are labelled the bays: 1 bit each, one halving. Under them a paper tape labelled natural tape: 1 natural unit each, one shrink by e, about 2.718, is pinned at the mark 1; its marks are wider apart than the bay dividers. A small bracket over one bay reads 1 bit is about 0.693 natural units. A tag on the natural tape reads episode 6 made its promise on this tape. Three walks of the Surprise Meter's needle, coloured tomato, are drawn at full length from the mark 1, one under the other, each ending at a flag read on the natural tape. The cookie's flag reads about 0.408 natural units. The dip's flag reads about 1.408 natural units. The salad's flag, the furthest left, reads about 2.408 natural units. A bracket between the cookie's flag and the salad's flag reads exactly 2 natural units apart. Beside it stand three score cards under the heading episode 6's scores: cookie 2, dip 1, salad 0, with the note the walks differ by the score gaps."
+        }
+      },
+      {
+        "text": "Walks add. Take episode 5's meal, on the bays only. \"A pepperoni\", chance 0.5, halves the pizza under the needle: 1 bit. \"Garlic bread\", chance 0.4 after it, shrinks it again: about 1.322 bits. \"A cola\", chance 0.25 after both: 2 bits more. Each shrink starts where the last one ended. So multiplying the chances, 0.05 on page one of the order book, is laying the walks end to end: about 4.322 bits on page two.",
+        "facts": [
+          "surprises-add"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "walks-laid-end-to-end.svg",
+          "alt": "The pass of pizzas running left from the mark 1, measured in bays only. One needle makes three walks laid end to end, each starting where the last one ended. The first, labelled a pepperoni, chance 0.5, is one bay long and reads 1 bit. The second, labelled garlic bread, chance 0.4 after the pepperoni, reads about 1.322 bits and ends between two bay dividers. The third, labelled a cola, chance 0.25 after both, is two bays long and reads 2 bits. A bracket under all three reads about 4.322 bits. Beside the pass the order book lies open at the phone desk. Page one shows the three chances joined by times signs and their product, 0.05. Page two shows the three walks as marks down the page and their total, about 4.322 bits. An arrow between the pages reads multiply the chances, add the walks."
+        }
+      },
+      {
+        "text": "How long a walk should the side question bring? The Shift Manager adds the three walks and divides by 3: about 1.408 natural units, a plain average. Wrong for this row. The short cookie walk comes most often. When callers order the way the wheel's wedges say, the meter's running average counts each walk as often as its wedge is wide, and settles at about 0.832 natural units. That is the wheel's entropy: the walk to expect. A certain wheel gives 0 natural units. For three sides, equal thirds give the most: about 1.099 natural units.",
+        "facts": [
+          "entropy-defined",
+          "entropy-of-the-wheel",
+          "entropy-zero-and-largest"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-walk-to-expect.svg",
+          "alt": "The natural tape along the pass of pizzas, pinned at the mark 1. Above it a long night of calls is drawn as a strip of many needle walks, one per caller, every walk at full length: most are the short cookie walk, some are the dip walk and a few are the long salad walk. A tag on the strip reads these callers order the way the wheel's wedges say. The Surprise Meter's flag, labelled running average, stands on the tape and reads about 0.832 natural units: the wheel's entropy, the walk to expect. A second flag, drawn faint and crossed through, stands further left beside the Shift Manager's clipboard and reads about 1.408 natural units: the plain average of the three walks, wrong for this row. Two small wheels stand at the side for comparison. One is a single whole wedge, labelled a certain wheel: 0 natural units. The other has three equal wedges, labelled equal thirds: about 1.099 natural units, the most for three sides."
+        }
+      },
+      {
+        "text": "One agent answers every shop, trained on the chain's full menu. In our story it expects the chain's row everywhere. A second shop sits beside a gym. Its tally board of tickets shows each side a third of the time. The needle still walks the chain's wedges, but here each walk comes equally often. So the Shift Manager's plain average is right for this shop: about 1.408 natural units. That is the cross entropy: callers follow one row, the agent scores with another.",
+        "facts": [
+          "one-model-many-shops",
+          "cross-entropy-defined",
+          "cross-entropy-worked"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-chains-row-at-the-gym-shop.svg",
+          "alt": "The phone desk of a second Le Last Slice shop. Through its window the sign of the gym next door can be seen; nobody stands at the counter, because this shop's callers phone in. On the wall hangs the tally board, a chalkboard counting the side on each of tonight's phone tickets: three columns of tally marks of equal height, labelled cookie, dip and salad, with the note a third each. On the desk monitor beside the same Order Taker, a small robot coloured brick with a headset, is the same Order Wheel as at the town shop, labelled the chain's row, our story's guess: a wide cookie wedge, a middle dip wedge and a thin salad wedge. Below, on the natural tape along the pass of pizzas, a strip of needle walks shows this shop's night: the short cookie walk, the dip walk and the long salad walk appear equally often, every walk at full length. The Surprise Meter's flag, labelled running average, stands on the tape and reads about 1.408 natural units: the cross entropy at the gym shop. Two tags name the two rows: callers follow the tally board, the agent scores with the wheel."
+        }
+      },
+      {
+        "text": "An agent that expected thirds would average about 1.099 natural units here, the least any row can. Mark both on the tape. The stretch between the marks, about 0.309 natural units, is hatched: the extra walk the chain's row costs at this shop. That is the KL divergence. It shrinks to 0 natural units only when the rows match.",
+        "facts": [
+          "kl-divergence-defined",
+          "cross-entropy-worked"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-hatch-between-the-marks.svg",
+          "alt": "The natural tape along the pass of pizzas at the gym shop, pinned at the mark 1. Two flags stand on it. The nearer flag reads about 1.099 natural units: callers in thirds, scored with a wheel of thirds, and a small wheel of three equal wedges sits above it. The further flag reads about 1.408 natural units: callers in thirds, scored with the chain's row, and the chain's wheel with its unequal wedges sits above it. The stretch of tape between the two flags is filled with hatching and labelled about 0.309 natural units: the extra walk, the KL divergence. At the side a small inset shows two identical wheels over one flag with no hatching, labelled rows match: 0 natural units."
+        }
+      },
+      {
+        "text": "Back at Friday's town shop the tickets follow the chain's row. Picture an agent that learned nothing and expects thirds. Thirds make every walk the same length, about 1.099 natural units, so it averages that whatever the callers order. The real agent averages the wheel's entropy, about 0.832 natural units. The hatch here is about 0.266 natural units. The Shift Manager drew one hatch for both shops. But a hatch is measured from what the callers really do, scored by what the agent expects. Swap the two and its length changes.",
+        "facts": [
+          "kl-not-symmetric",
+          "cross-entropy-worked",
+          "entropy-of-the-wheel"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "swap-the-rows.svg",
+          "alt": "Two natural tapes drawn one above the other, each pinned at the mark 1, each with its shop's ticket column beside it. The upper tape is labelled the gym shop: its ticket column shows cookie, dip and salad equally often, tagged what the callers really do: thirds; a wheel with unequal wedges is tagged what the agent expects: the chain's row; its nearer flag reads about 1.099 natural units: the shop's own thirds; its further flag reads about 1.408 natural units: the cross entropy, thirds scored by the chain's row; the hatched stretch between them reads about 0.309 natural units. The lower tape is labelled Friday's town shop: its ticket column is mostly cookies, with some dips and one salad, tagged what the callers really do: the chain's row; an agent drawn in faint outline, labelled learned nothing, holds a wheel of three equal wedges, tagged what this agent expects: thirds, and its three walks are all the same length, ending at one flag that reads about 1.099 natural units; the real Order Taker's flag reads about 0.832 natural units; the hatched stretch between them reads about 0.266 natural units. The two hatched stretches are visibly different lengths. Beside the tapes the Shift Manager, a person in the store's cap, holds a clipboard on which a single hatched length is drawn for both shops, crossed through. A caption reads measured from what the callers do, scored by what the agent expects: swap the two and the hatch changes length."
+        }
+      },
+      {
+        "text": "How hard is the side question? As hard as guessing among how many equal wedges? Walk the average back, growing where the walk shrank. The count of equal wedges starts at 1. On the bays each bay undone doubles it: the 2 bits of a 0.25 chance undo to 2, then 4 equal wedges. On the natural tape each natural unit undone multiplies it by e. The wheel's entropy, about 0.832 natural units, undoes to about 2.30 equal sides: fewer than 3, because the cookie comes so often. Equal thirds undo to 3. That is perplexity.",
+        "facts": [
+          "perplexity-defined",
+          "perplexity-worked"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "walk-it-back.svg",
+          "alt": "Two walks back to the mark 1, one above the other. Above, on the bays: the needle stands 2 bits left of the mark 1 and walks back right, one bay at a time. A counter above it, labelled the count of equal wedges, starts at 1, reads 2 after the first bay undone and 4 after the second. At the mark 1 stands a wheel of 4 equal wedges, labelled 2 bits undone: as hard as guessing among 4 equal wedges. Below, on the natural tape: the needle stands at the flag about 0.832 natural units and walks back right to the mark 1. A counter, labelled the count of equal wedges, starts at 1 and ends at about 2.30, with the note each natural unit undone multiplies by e. At the mark 1 stand a wheel of 2 equal wedges and a wheel of 3 equal wedges with an arrow pointing between them, labelled as hard as guessing among about 2.30 equal sides: fewer than 3. A small third line shows the flag for equal thirds walking back to exactly 3 equal wedges. A caption reads perplexity: walk the average back and count equal wedges."
+        }
+      },
+      {
+        "text": "Those 2 bits are about 1.386 natural units: the same walk. Undone on its own tape, each gives 4 wedges. The Shift Manager undoes the natural reading, about 1.386, as bays: about 2.61 wedges. Then the 2 bits, undone as natural units: about 7.39 wedges. Undo a walk on the tape that measured it.",
+        "facts": [
+          "perplexity-worked",
+          "surprise-worked"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "undo-on-its-own-tape.svg",
+          "alt": "One walk for a chance of 0.25 drawn along the pass of pizzas, read on both measures: 2 bits on the bays and about 1.386 natural units on the natural tape, with the note the same walk. Four arrows lead from it. Two are drawn solid and ticked: 2 bits undone on the bays gives 4 wedges, and about 1.386 natural units undone on the natural tape gives 4 wedges. Two are drawn on the clipboard of the Shift Manager, a person in the store's cap, and crossed through: about 1.386 natural units undone as bays gives about 2.61 wedges, and 2 bits undone as natural units gives about 7.39 wedges. Each crossed arrow carries the label wrong tape. A caption reads undo a walk on the tape that measured it."
+        }
+      }
+    ],
+    "whatThisReallyIs": [
+      {
+        "text": "Surprise is the log of one over the chance. Entropy comes from Shannon, in 1948. The Order Taker's speech recognition gives every possible next word a chance, from the sounds and the words so far. It trains on cross entropy. At each step the row of what happened puts its whole share on the word that came, so the average is one walk, to that word. That walk is the loss. On our side wheel, not the recognizer's own row, the loss for salad is about 2.408 natural units.",
+        "facts": [
+          "surprise-defined",
+          "entropy-defined",
+          "voice-agent-hears-then-chooses",
+          "cross-entropy-is-the-loss",
+          "the-salad-surprise"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "the-loss-is-the-walk.svg",
+          "alt": "Two strips drawn to match, one above the other. The upper strip is labelled our side wheel. Beside the Order Wheel is one ticket reading salad, labelled what happened: the whole share on salad, nothing on cookie or dip. The wheel's pointer sits in the thin salad wedge, and under it the Surprise Meter's needle stands at the end of its long walk on the natural tape, its flag reading about 2.408 natural units and tagged cross entropy, the loss. The cookie's walk and the dip's walk are drawn faint and labelled counted zero times, so the average is this one walk. One name tag is pinned on the walk itself: surprise. No other flag stands on this tape. A small card at the side, carrying no number, reads the name entropy: Shannon, 1948. The lower strip is labelled the recognizer's own row and shows the Order Taker at work, a small robot coloured brick with a headset: a wavy line of sound enters, then the words so far, and a slot for the next word with a question mark; a row of word tiles of unequal width gives every possible next word a chance; the word that came is outlined, and a needle walks left to a pizza that is the same part of a whole pizza as that tile is of the row. This walk is labelled the loss at this step and carries no number."
+        }
+      },
+      {
+        "text": "Keep two walks apart. The salad's rarity walk is long. The recognizer's walk is its doubt. Its confidence in a transcript often rests on a log likelihood, a negative number; minus it is the walk to what it heard. Heard clearly, the salad's doubt walk is short, so it is not asked about. Only a long doubt walk, on a crackly line, brings \"Did you say salad?\" Perplexity began in speech recognition too: IBM, 1977. A task with a vocabulary of 250 words had a perplexity of 7.74: as hard as about 8 equally likely words.",
+        "facts": [
+          "unsure-agent-confirms-asks-or-hands-over",
+          "voice-agent-hears-then-chooses",
+          "perplexity-born-in-speech-recognition"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "two-walks-kept-apart.svg",
+          "alt": "Two calls side by side, each with two walks drawn under it, labelled the rarity walk: how thin the salad's wedge is, and the doubt walk: how unsure the recognizer is of what it heard. On the left, a clear line: a clean wavy line of sound and the word salad. The rarity walk is long, because the salad's wedge is thin. The doubt walk is short, because the word was heard clearly. The Order Taker, a small robot coloured brick with a headset, simply reads the order back, and a tag reads a rare word, clearly heard: not asked about. On the right, a crackly line: a broken, jagged line of sound and the word salad with a question mark. The rarity walk is the same length as on the left. The doubt walk is long, and a speech label from the Order Taker reads Did you say salad? A tag reads a long doubt walk brings the question. In the corner a small card reads IBM, 1977: a speech recognition task with a vocabulary of 250 words, perplexity 7.74, as hard as about 8 equally likely words. No lengths are written on the walks."
+        }
+      }
+    ],
+    "formulaBesideCode": [
+      {
+        "text": "The formula, beside the code. One log turns a chance into its walk. The code takes a row of chances and returns the walk to expect, a weighted sum. The base of the log names the tape: 2 for bits, e for natural units.",
+        "facts": [
+          "surprise-defined",
+          "entropy-defined",
+          "surprise-units"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "walks-to-formula.svg",
+          "alt": "A strip of three frames. First, the kitchen: the Order Wheel with its pointer in the salad wedge and the needle's walk left along the pass of pizzas. Second, the numbers, on the natural tape: the cookie's walk, about 0.408 natural units; the dip's walk, about 1.408 natural units; the salad's walk, about 2.408 natural units; and the running average flag at about 0.832 natural units. Third, the formulas, each drawn with an arrow in and an arrow out. In goes one chance, out comes its walk: the surprise of an outcome equals the log of one over its chance. In goes a row of chances, out comes the walk to expect: the entropy equals the sum over every outcome of its chance times its surprise, with the words each walk counted as often as its wedge is wide under it. A footnote reads log base 2: bits, on the bays. Log base e: natural units, on the natural tape."
+        }
+      }
+    ],
+    "theCatch": [
+      {
+        "text": "Out of the kitchen. Real: chains let a voice agent take the whole order and the card, the ticket reaches the kitchen, and one agent, trained on the chain's full menu, can serve a whole chain. Made up: the wheel as the agent's guess for sides, the agent that learned nothing, the thirds, both shops, the regular, your car, the crackly line and the Shift Manager's mistakes. A real recognizer weighs far more than one wheel.",
+        "facts": [
+          "voice-agents-take-pizza-calls",
+          "voice-orders-reach-the-kitchen",
+          "one-model-many-shops",
+          "voice-agent-hears-then-chooses"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "where-the-walk-stops.svg",
+          "alt": "A dashed chalk outline on the left holds the kitchen picture: the Order Wheel for the side question, labelled our model of the agent's guess, made up; a faint outlined agent holding a wheel of equal thirds, labelled the agent that learned nothing, made up; the gym shop and the town shop, labelled ours; the regular, a person with a phone, and a parked car, labelled ours; a jagged line of sound, labelled the crackly line, ours; the Shift Manager's clipboard with its crossed through lines, labelled her mistakes, ours. To the right, outside the outline, is what is true, as four tags: pizza chains let a voice agent take the whole order and the card by phone; the order reaches the kitchen as a ticket; one agent, trained on the chain's full menu, can serve a whole chain; a real recognizer scores sounds and words together, far more than one wheel."
+        }
+      }
+    ],
+    "next": [
+      {
+        "text": "Next. Nudge one score a little. How far does the walk move? Episode 8, Slope.",
+        "facts": [],
+        "figure": {
+          "kind": "still",
+          "file": "next-nudge-one-score.svg",
+          "alt": "The Order Wheel with three score cards beside it for cookie, dip and salad. A finger nudges the salad's card up a little: the card is drawn solid in its new, higher place, with a faint outline where it was. The salad's wedge is drawn twice, once faint and once a touch wider. Under the wheel, on the natural tape along the pass of pizzas, the needle at the end of the salad's walk is drawn twice as well, once faint and once a little to the right, with a small arrow and a question mark between them, labelled how far does the walk move? No numbers are written. A banner reads Episode 8: Slope."
+        }
+      }
+    ]
+  },
+  "notes": {
+    "coldOpen": {
+      "text": "Episode 6 ended on a promise. The Order Wheel stops on the salad, which held only about 0.090 of the row: how surprised should you be? This episode measures it.\n\nIn the story you phone your town's Le Last Slice from the car on a Friday. The chain's voice agent, the ==kitchen:Order Taker==, takes the whole order. \"Anything on the side?\" \"And a side salad.\" It reads everything back and takes your card, and the ticket lands on the kitchen screen: one salad under a column of cookies.\n\nLe Last Slice is made up, but the call is not.\n\n- Donatos chose a voice agent in April 2025 to take the phone orders at 174 of its restaurants. The caller moves through the full menu and pays by card on the phone.\n- Peter Piper Pizza has let a voice agent, trained on its full menu, take pickup orders by phone since July 2025, at every location in Arizona and in Albuquerque, New Mexico.\n- A phone order taken this way reaches the kitchen like an order typed at the counter. Where a shop runs kitchen screens it shows there as a ticket, and some kitchens print the ticket instead.\n\nIn our story the agent's guess for the side question is the ==kitchen:Order Wheel==, the row episode 6 built: cookie about 0.665, dip about 0.245, salad about 0.090. Nobody spins it tonight. Your word sets the pointer, in the thinnest wedge.\n\nBehind the wheel is the ==kitchen:Surprise Meter==: one ==kitchen:needle== over the ==kitchen:pass== of pizzas. It starts at the mark 1, over the whole pizza, and walks left until the pizza under it is the same part of a whole pizza as your wedge is of the wheel.\n\nThe length of that ==kitchen:walk== is the surprise. The rest of the episode learns to count it.",
+      "facts": [
+        "voice-agents-take-pizza-calls",
+        "voice-orders-reach-the-kitchen",
+        "unsure-agent-confirms-asks-or-hands-over",
+        "the-salad-surprise",
+        "surprise-defined"
+      ]
+    },
+    "theTrick": {
+      "text": "The trick is one move. ==takeaway:A chance becomes a walk, and the thinner the wedge, the longer the walk.== Everything after it is walks added, averaged or undone.\n\n1. **Count halvings on the bays**. Each ==kitchen:bay== of the pass holds a pizza half the one to its right, as episode 4 drew it. \"Delivery or collection?\" has two equal wedges, so the answer lands in half the wheel and the needle walks one bay, to the pizza half the size. One halving is 1 bit. A chance of 0.25 is half of a half: 2 bays, 2 bits. A chance of 1/8 is 3 bits. A certain answer fills the whole wheel: no walk, 0 bits.\n2. **The surprise is the walk, not the share**. ==careful:Copying the shares into a surprise column makes the cookie, about 0.665, look like a bigger surprise than the salad, about 0.090.== A share is the width of a wedge. The surprise is the length of the walk.\n3. **Name the tape**. Episode 4 laid two measures along the same pass. The bays count halvings, 1 bit each. The ==kitchen:natural tape== counts shrinks by e, about 2.718, 1 natural unit each. One bit is about 0.693 natural units. Episode 6 made its promise on the natural tape, so the three sides are read there: the cookie walks about 0.408 natural units, the dip about 1.408 natural units and the salad about 2.408 natural units. Episode 6 scored them 2, 1 and 0, and the walks differ by the score gaps: from the cookie to the salad is exactly 2 natural units.\n4. **Walks add**. Take episode 5's meal, on the bays. A pepperoni, chance 0.5, is 1 bit. Garlic bread, chance 0.4 after it, is about 1.322 bits. A cola, chance 0.25 after both, is 2 bits. Each shrink starts where the last one ended, so multiplying the chances, 0.05 on page one of the ==kitchen:order book==, is laying the walks end to end: about 4.322 bits on page two.\n5. **The walk to expect**. Adding the three side walks and dividing by 3 gives about 1.408 natural units, a plain average, and it is wrong for this row, because the short cookie walk comes most often. When callers order the way the wheel's wedges say, the meter's running average counts each walk as often as its wedge is wide and settles at about 0.832 natural units. That is the wheel's entropy. A certain wheel gives 0 natural units, and for three sides equal thirds give the most, about 1.099 natural units.\n6. **One row for the callers, another for the agent**. In our story one agent expects the chain's row at every shop. A second shop sits beside a gym, and its ==kitchen:tally board== of tickets shows each side a third of the time. The needle still walks the chain's wedges, but here each walk comes equally often, so at this shop the plain average is the right one: about 1.408 natural units. That is the cross entropy at the gym shop.\n7. **The hatch**. An agent that expected thirds would average about 1.099 natural units at the gym shop, the least any row can there. The stretch of tape between the two marks, about 0.309 natural units, is drawn with ==kitchen:hatching==: the extra walk the chain's row costs at this shop. That is the KL divergence, and it is 0 natural units only when the rows match.\n8. **Swap the rows**. At Friday's town shop the callers follow the chain's row. An agent that learned nothing and expected thirds would average about 1.099 natural units there, and the real agent averages the wheel's entropy, about 0.832 natural units. The hatch at the town shop is about 0.266 natural units, not the gym shop's about 0.309 natural units. A hatch is measured from what the callers really do, scored by what the agent expects.\n9. **Walk it back**. How hard is the side question? Walk the average back toward the mark 1 and count equal wedges, starting from 1. Each bay undone doubles the count, so the 2 bits of a 0.25 chance undo to 4 equal wedges. Each natural unit undone multiplies the count by e, so the wheel's entropy, about 0.832 natural units, undoes to about 2.30 equal sides, and equal thirds undo to 3. That is perplexity.\n\n==careful:Undo a walk on the tape that measured it.== The 2 bits of a 0.25 chance are about 1.386 natural units, the same walk. Undo the 1.386 natural units as bays and you get about 2.61 wedges. Undo the 2 bits as natural units and you get about 7.39 wedges. Both should be 4.",
+      "facts": [
+        "surprise-defined",
+        "surprise-worked",
+        "surprise-units",
+        "the-salad-surprise",
+        "surprises-add",
+        "entropy-defined",
+        "entropy-of-the-wheel",
+        "entropy-zero-and-largest",
+        "one-model-many-shops",
+        "cross-entropy-defined",
+        "cross-entropy-worked",
+        "kl-divergence-defined",
+        "kl-not-symmetric",
+        "perplexity-defined",
+        "perplexity-worked"
+      ]
+    },
+    "whatThisReallyIs": {
+      "steps": [
+        {
+          "text": "**Three wishes for a measure of surprise**. Before any formula, ask what the measure should do.\n\n- An answer that is certain should score 0: it tells you nothing.\n- A less likely answer should score more.\n- Two answers that do not depend on each other should add.\n\nThe textbook Deep Learning builds its measure from these three wishes. In the kitchen they are a needle that stays at the mark 1 for a whole wheel, walks further for a thinner wedge, and lays one walk after another.",
+          "facts": [
+            "surprise-defined"
+          ]
+        },
+        {
+          "text": "**Count halvings first**. Start with chances that are halvings of the whole. A chance of 1/2 is one halving, a chance of 0.25 is two and a chance of 1/8 is three.\n\nCounting the halvings grants all three wishes. A chance of 1 needs no halving. A smaller chance needs more. And two fair coins landing heads, chance 0.25 together, are two halvings: twice the count for one.\n\nThe unit of this count is the ==term:bit==: one halving. A fair coin landing heads is 1 bit. In the kitchen a bit is one bay of the pass.",
+          "facts": [
+            "surprise-worked",
+            "surprise-defined",
+            "surprises-add"
+          ]
+        },
+        {
+          "text": "**A chance that is not a whole number of halvings**. Most chances fall between the bays. The log of episode 4 counts them all the same: the number of halvings that take 1 down to a chance p is the log base 2 of 1/p.\n\nThat count is the ==term:surprise== of an answer: the log of one over its chance, log(1/p), which is the same as -log p. Textbooks also call it the self information, or the Shannon information content.\n\n- A chance of 0.4 is about 1.322 bits: more than one halving and fewer than two.\n- A chance of 0.1 is about 3.3 bits.\n- A chance of 0.001 is about 10.0 bits.\n\nIn the kitchen the needle stops between two bay dividers, over a pizza that is the same part of a whole pizza as the wedge is of the wheel.",
+          "facts": [
+            "surprise-defined",
+            "surprises-add"
+          ]
+        },
+        {
+          "text": "**The base of the log names the unit**. A log in base 2 counts halvings, in bits. A log in base e counts shrinks by e, about 2.718, and its unit is the ==term:natural unit==, which textbooks today call the nat. One natural unit is the surprise of a chance of 1/e.\n\nThe two units measure the same walk with one fixed factor between them: one bit is about 0.693 natural units, and one natural unit is about 1.443 bits. A chance of 0.25 is 2 bits, or about 1.386 natural units.\n\nClaude Shannon named both units in 1948, and wrote that the word bit was suggested by J. W. Tukey.\n\n==careful:Calling a chance of 0.25 a surprise of 2 natural units, or of 1.386 bits, mixes the bases.== A number of surprise always carries its unit. In the kitchen the unit is the tape the walk is read on.",
+          "facts": [
+            "surprise-units",
+            "surprise-worked"
+          ]
+        },
+        {
+          "text": "**The three sides, on the natural tape**. Episode 6's row gives the cookie a share of about 0.665, the dip about 0.245 and the salad about 0.090. Their surprises are about 0.408, 1.408 and 2.408 natural units.\n\nThese are the distances left on the natural tape that episode 6 ended on. The salad's surprise is exactly ln(e^2 + e + 1), the natural log of the total of the sizes. That total is about 11.107, so the surprise is about 2.408 natural units. The salad is exactly 2 natural units more surprising than the cookie, which is the gap in their scores.\n\nRead on the bays, the same two walks are about 3.473 bits for the salad and about 0.588 bits for the cookie.",
+          "facts": [
+            "the-salad-surprise"
+          ]
+        },
+        {
+          "text": "**Surprises add**. The chance of two answers that do not depend on each other is a product, and the log of a product is the sum of the logs. So their surprises add: two heads in a row are 2 bits, twice one head.\n\nFor a sequence, the chain rule of episode 5 does the same with each step's chance given the steps before. Episode 5's meal multiplied 0.5 x 0.4 x 0.25 to get 0.05. The step surprises are 1 bit, about 1.322 bits and 2 bits, and they add to about 4.322 bits, which is the surprise of a chance of 0.05.\n\nThe surprise of the whole is the sum of the step surprises, never their product. This is why language models keep log probabilities and add them, as in episode 4. In the kitchen it is page two of the order book.",
+          "facts": [
+            "surprises-add"
+          ]
+        },
+        {
+          "text": "**Entropy: the walk to expect**. ==term:Entropy== is the expected surprise: each answer's surprise, weighted by its chance, added up. It is the expected value of episode 5, taken over surprises. In symbols, H = -(p1 log p1 + ... + pn log pn).\n\nFor the wheel's row the entropy is about 0.832 natural units. That figure is worked from the unrounded shares, and weighting the rounded figures on this page lands a little off in the last place.\n\nThe plain average of the three surprises, about 1.408 natural units, is not the entropy. A plain average counts each walk once. The entropy counts each walk as often as it comes, and the weights are the shares.\n\nAn answer with a chance of 0 adds nothing to the sum. In the kitchen the entropy is where the Surprise Meter's running average settles, when callers order the way the wheel's wedges say.",
+          "facts": [
+            "entropy-defined",
+            "entropy-of-the-wheel"
+          ]
+        },
+        {
+          "text": "**The least and the most**. Entropy is 0 only when one answer has a chance of 1 and every other a chance of 0. Only a certain answer leaves no surprise to expect.\n\nFor n answers the entropy is largest when every chance is 1/n, and it is then log n.\n\n- A fair coin has 1 bit, the most that two answers can have.\n- A coin at 0.99 and 0.01 has about 0.081 bits.\n- Three equal chances give ln 3, about 1.099 natural units.\n\nThe wheel's about 0.832 natural units is below the about 1.099 natural units of three equal sides, because the cookie usually wins. A row that is nearly certain has low entropy, and a row close to equal has high entropy.",
+          "facts": [
+            "entropy-zero-and-largest",
+            "entropy-of-the-wheel"
+          ]
+        },
+        {
+          "text": "**Where the measure comes from**. Claude Shannon set it out in 1948, in \"A Mathematical Theory of Communication\". He asked three things of a measure of choice: that it change smoothly with the chances, that it grow with the number of equally likely answers, and that it add up correctly when one choice is split into two choices made in turn.\n\nHe showed that, up to the choice of unit, only one measure does all three, and he named it entropy, after the same form in statistical mechanics.",
+          "facts": [
+            "entropy-defined"
+          ]
+        },
+        {
+          "text": "**Going deeper: entropy counts bits**. A surprise is also the length of the best message about an answer. Shannon gave each message a code word in binary digits whose length is its surprise in bits, rounded up to a whole number, so that likely messages get short codes and rare ones long codes. The average length per message then comes close to the entropy.\n\nSpeech and Language Processing works a horse race. Eight horses have chances 1/2, 1/4, 1/8 and 1/16, and 1/64 for each of the other four. The entropy is 2 bits. The code 0, 10, 110, 1110, 111100, 111101, 111110 and 111111 gives each horse as many bits as its surprise, and averages 2 bits a race. Eight equally likely horses would need 3 bits each.\n\nBy the same rule the salad, at about 3.473 bits of surprise, gets a 4 bit code.",
+          "facts": [
+            "entropy-counts-bits",
+            "the-salad-surprise"
+          ]
+        },
+        {
+          "text": "**Cross entropy: two rows**. ==term:Cross entropy== is the expected surprise when the world follows one row of chances, P, but each answer is scored with another row, Q. The walks come from Q. How often each walk comes is set by P.\n\nAt the gym shop the callers take each side a third of the time, and the agent scores with the chain's row. Each of the three walks comes equally often, so the cross entropy is the plain average of the three surprises: about 1.408 natural units.\n\nCross entropy is never below the entropy of the row the world follows. The gym shop's own entropy is about 1.099 natural units, and no row the agent could hold would average less there. The closer the agent's row is to the callers', the closer its cross entropy comes to that entropy.",
+          "facts": [
+            "cross-entropy-defined",
+            "cross-entropy-worked"
+          ]
+        },
+        {
+          "text": "**Cross entropy on the bays**. Take a fair coin and a guess that it lands heads 0.75 of the time and tails 0.25 of the time. Heads is scored about 0.415 bits and tails 2 bits. Each really happens half the time, so the cross entropy is about 1.208 bits, above the coin's entropy of 1 bit.\n\nIn the kitchen, picture \"Delivery or collection?\" with callers split half and half, and an agent that expects delivery 0.75 of the time. That agent is made up for this example.\n\nSwap the rows and the number changes. A world that follows 0.75 and 0.25, scored with the fair coin's chances, costs exactly 1 bit, because the fair coin scores every answer 1 bit.",
+          "facts": [
+            "cross-entropy-worked",
+            "kl-not-symmetric"
+          ],
+          "figure": {
+            "kind": "still",
+            "file": "a-fair-question-guessed-lopsided.svg",
+            "alt": "The pass of pizzas measured in bays only, running left from the mark 1. Above it hangs a tally board for the question Delivery or collection? with two columns of tally marks of equal height, labelled a half each: what the callers really do. Beside it a desk monitor shows a wheel with a wide wedge labelled delivery, chance 0.75, and a narrow wedge labelled collection, chance 0.25, tagged what this agent expects, made up for the example. Two walks of the needle are drawn at full length from the mark 1: a short one labelled delivery, about 0.415 bits, and one two bays long labelled collection, 2 bits. A strip of walks for the night shows the two walks equally often. Two flags stand on the bays. The nearer flag reads 1 bit: callers in halves, scored with a wheel of halves. The further flag reads about 1.208 bits: the cross entropy, callers in halves scored with the lopsided wheel. The stretch between the two flags is filled with hatching and reads about 0.208 bits: the extra walk."
+          }
+        },
+        {
+          "text": "**The KL divergence: the extra walk**. The extra surprise caused by scoring with the wrong row is the Kullback Leibler divergence, the ==term:KL divergence== for short. The cross entropy is the entropy plus the KL divergence.\n\n- At the gym shop the cross entropy is about 1.408 natural units and the shop's own entropy about 1.099 natural units, so the KL divergence is about 0.309 natural units.\n- For the fair coin guessed at 0.75 and 0.25 it is about 0.208 bits.\n\nThe KL divergence is never below 0, and it is 0 only when the two rows are the same. Some books call it the relative entropy.\n\nIn code lengths it is the extra message length paid for using a code built for the wrong chances. In the kitchen it is the hatched stretch of tape between the two marks.",
+          "facts": [
+            "kl-divergence-defined",
+            "kl-not-symmetric",
+            "cross-entropy-worked"
+          ]
+        },
+        {
+          "text": "**The direction matters**. The KL divergence depends on which row is the world.\n\n- Callers in thirds, scored with the chain's row: about 0.309 natural units.\n- Callers on the chain's row, scored with thirds: about 0.266 natural units.\n- A fair coin scored with the 0.75 and 0.25 guess: about 0.208 bits. The other way round: about 0.189 bits.\n\nSo the KL divergence is not a true distance, which would be the same in both directions. The about 0.266 natural units is worked from unrounded values, and the rounded marks on this page differ from it in the last place.\n\n==careful:The KL divergence is measured from what the callers really do, scored by what the agent expects: swap the two and the number changes.==",
+          "facts": [
+            "kl-not-symmetric",
+            "cross-entropy-worked"
+          ]
+        },
+        {
+          "text": "**Perplexity: the walk undone**. ==term:Perplexity== is the exponential of a cross entropy, taken in the matching base: 2 raised to it when it is in bits, e raised to it when it is in natural units. It can be read as the number of equally likely choices that would be as hard.\n\n- A model that gives every right answer a chance of 0.25 has a loss of 2 bits, or about 1.386 natural units. Its perplexity is 4 either way: as hard as choosing among 4 equal options.\n- When callers follow the wheel's row and the agent scores with that same row, the cross entropy is the wheel's entropy, about 0.832 natural units. Its perplexity is about 2.30 equal sides: fewer than its 3 sides, because the cookie usually wins.\n- Three equal chances have a perplexity of 3.\n\nFor a test text of N tokens, perplexity is the Nth root of one over the product of the chances the model gave each token. Speech and Language Processing shows a language of three colours: a model that gives red a chance of 0.8 has a perplexity of about 1.89 equal choices on the text red red red red blue.\n\nThe lower the perplexity, the better the model fits the text.",
+          "facts": [
+            "perplexity-defined",
+            "perplexity-worked"
+          ]
+        },
+        {
+          "text": "==careful:Raise the base that matches the unit.==\n\nA loss of about 1.386 natural units is the same loss as 2 bits. Raising 2 to the natural reading, about 1.386, gives about 2.61 equal options, and raising e to the 2 bits gives about 7.39 equal options. Neither is the 4 equal options that each reading gives on its own tape.",
+          "facts": [
+            "perplexity-worked",
+            "surprise-units"
+          ]
+        },
+        {
+          "text": "**Why AI cares: the loss is one walk**. A language model is trained to lower cross entropy. At each position the row of what happened is ==term:one hot==: 1 for the token that really came next and 0 for every other.\n\nEvery other token is multiplied by 0, so the cross entropy is the surprise of the one true token under the model's row. That is the loss for the step, and the loss for a batch is its average.\n\nOn our side wheel, had the salad been the right answer the loss would be about 2.408 natural units, and had the cookie been right, about 0.408 natural units.\n\nLowering the cross entropy is the same as lowering the KL divergence, because the entropy of the data does not depend on the model. For a fair coin the best guess is 0.5 and 0.5, where the cross entropy equals the entropy.",
+          "facts": [
+            "cross-entropy-is-the-loss",
+            "the-salad-surprise"
+          ]
+        },
+        {
+          "text": "**The Order Taker hears, then chooses**. A voice agent first turns the caller's speech into words. The part of a speech recognizer that writes the words is itself a language model: it writes one token at a time, each chosen given the sound and the words so far, and it is trained with the cross entropy loss.\n\nSo there are two walks, and they are different.\n\n- The rarity walk is how thin the salad's wedge is on our side wheel.\n- The doubt walk is how unsure the recognizer is of what it heard.\n\nA dialogue system's confidence in a transcript is often based on the log likelihood it gives the sentence, a negative number; minus it is the walk to what it heard. What the system does next depends on that confidence.\n\n- Below a low threshold it rejects: it says that it did not understand, and asks again.\n- Above that threshold it confirms explicitly: it reads back what it heard and asks whether that is correct.\n- Higher still it confirms implicitly: it repeats what it heard inside its next question.\n- At very high confidence it does not confirm at all.\n\nA rare word heard clearly has a short doubt walk and is not asked about. None of the sources says how often a pizza chain's agent reads back or hands a call to a person.",
+          "facts": [
+            "voice-agent-hears-then-chooses",
+            "unsure-agent-confirms-asks-or-hands-over",
+            "perplexity-born-in-speech-recognition"
+          ]
+        },
+        {
+          "text": "**Perplexity began in speech recognition**. Jelinek, Mercer, Bahl and Baker of IBM proposed it in 1977 as a measure of how hard a speech recognition task is. They showed that the size of the vocabulary does not measure the difficulty.\n\nTheir table gives one IBM task a vocabulary of 250 words but a word perplexity of 7.74: as hard as choosing among about 8 equally likely words at each step.\n\nA language model is still judged by perplexity today. Perplexities compare fairly only between models with the same tokenizer. A speech recognizer itself is scored by its word error rate: the words inserted, substituted and deleted, over the words in the correct transcript.",
+          "facts": [
+            "perplexity-born-in-speech-recognition",
+            "perplexity-defined"
+          ]
+        },
+        {
+          "text": "**One agent, many shops**. In one cloud provider's food ordering agent the brand holds the settings shared by every location, such as the greeting and the voice, and each store can override many of them. One vendor trains its agent on a chain's full menu and says it keeps the brand's menu words and tone the same across every location.\n\nCallers differ. Speech is easier to recognize when the speaker uses the dialect the system was trained on. Rough word error rates show it: 5.8 percent on telephone calls between strangers, against 16.2 percent on interviews in African American English.\n\nNo source read for this episode says that a pizza chain's agent is tuned to one shop's callers. The chain's row as the agent's expectation for sides is our teaching model, made up for the lesson.",
+          "facts": [
+            "one-model-many-shops"
+          ]
+        },
+        {
+          "text": "**Going deeper: keeping a tuned model close**. The KL divergence also keeps a model that is being tuned close to the model it started from.\n\nInstructGPT, tuned by reinforcement learning from human feedback, adds a KL penalty for each token, measured from the supervised model, so that it does not over optimise its reward model. A coefficient called beta sets the strength of the penalty.\n\nDirect Preference Optimization writes the usual aim as the expected reward minus beta times the KL divergence of the tuned model from the reference model, and reaches the same aim through a binary cross entropy loss.",
+          "facts": [
+            "kl-keeps-a-tuned-model-close"
+          ]
+        },
+        {
+          "text": "**In plain maths**: the surprise of an answer is the log of one over its chance, in bits for base 2 and natural units for base e. Surprises of a sequence add. Entropy is the expected surprise of a row, 0 for a certain row and largest for an equal one.\n\nCross entropy is the expected surprise when the world follows one row and is scored with another. It is the entropy plus the KL divergence, which is never below 0 and changes when the rows are swapped. Perplexity is the exponential of the cross entropy in the matching base.\n\nThe formula below uses two rows. p is what the callers really do, and q is the agent's row. i names one side, and the sum runs over every side. ln is the natural log, so ln of one over q_i is side i's walk on the natural tape.\n\nWith q equal to p the formula gives the entropy, H(p). The KL divergence is H(p, q) minus H(p).\n\nPerplexity is e to the cross entropy, H(p, q). When the row scored is the callers' own row, q equal to p, that is e to the entropy, as for the wheel's about 2.30 equal sides.\n\n==takeaway:Surprise is the log of one over a chance, and entropy, cross entropy and the KL divergence are that one walk averaged and compared.==",
+          "facts": [
+            "surprise-defined",
+            "surprise-units",
+            "surprises-add",
+            "entropy-defined",
+            "entropy-zero-and-largest",
+            "cross-entropy-defined",
+            "kl-divergence-defined",
+            "kl-not-symmetric",
+            "perplexity-defined",
+            "perplexity-worked"
+          ]
+        }
+      ],
+      "workedExample": {
+        "problem": "The Order Taker asks \"Anything on the side?\" and, in our story, expects the chain's row: cookie about 0.665, dip about 0.245, salad about 0.090. How many bits are chances of 1/2, 0.25 and 1/8? How long is the salad's walk on the natural tape, and how far is it from the cookie's? What is the surprise of episode 5's meal, with step chances 0.5, 0.4 and 0.25? What walk should the side question bring at the town shop, and why is the plain average wrong there? What is the cross entropy at the gym shop, where each side is ordered a third of the time, and what is the KL divergence at each shop? What is the wheel's perplexity? Last, if the salad is the right answer at one step of training, what is the loss for that step?",
+        "steps": [
+          {
+            "text": "Halvings. A chance of 1/2 is one halving: 1 bit. A chance of 0.25 is two halvings: 2 bits. A chance of 1/8 is three: 3 bits. A certain answer is no halving: 0 bits.",
+            "facts": [
+              "surprise-worked",
+              "surprise-defined"
+            ]
+          },
+          {
+            "text": "The three sides. On the natural tape the cookie's surprise is about 0.408 natural units, the dip's about 1.408 natural units and the salad's about 2.408 natural units. The salad's walk is exactly 2 natural units longer than the cookie's, the gap between their scores of 0 and 2.",
+            "facts": [
+              "the-salad-surprise"
+            ]
+          },
+          {
+            "text": "The meal. The step chances 0.5, 0.4 and 0.25 multiply to 0.05. The step surprises are 1 bit, about 1.322 bits and 2 bits, and they add to about 4.322 bits, the surprise of a chance of 0.05.",
+            "facts": [
+              "surprises-add"
+            ]
+          },
+          {
+            "text": "The walk to expect. The plain average of the three side walks is about 1.408 natural units. It counts each walk once, but at the town shop the cookie's short walk comes far more often than the salad's long one. Weight each walk by its share and add: the entropy is about 0.832 natural units, worked from the unrounded shares.",
+            "facts": [
+              "entropy-of-the-wheel",
+              "entropy-defined"
+            ]
+          },
+          {
+            "text": "The gym shop. The callers take each side a third of the time and the agent scores with the chain's row, so the three walks come equally often. The cross entropy is their plain average, about 1.408 natural units. An agent that expected thirds would average the shop's own entropy, about 1.099 natural units. The KL divergence is the difference: about 0.309 natural units.",
+            "facts": [
+              "cross-entropy-worked",
+              "kl-not-symmetric"
+            ]
+          },
+          {
+            "text": "The town shop, rows swapped. The callers follow the chain's row. An agent that expected thirds would score every side about 1.099 natural units, so that is its average whatever the callers order. The real agent averages the entropy, about 0.832 natural units. The KL divergence here is about 0.266 natural units, worked from unrounded values: not the gym shop's about 0.309 natural units.",
+            "facts": [
+              "kl-not-symmetric",
+              "cross-entropy-worked",
+              "entropy-of-the-wheel"
+            ]
+          },
+          {
+            "text": "Perplexity. Undo the entropy on its own tape: e raised to about 0.832 natural units is about 2.30 equal sides, fewer than 3. Equal thirds undo to exactly 3. A loss of 2 bits undoes to 4 on the bays, and the same loss, about 1.386 natural units, undoes to 4 on the natural tape.",
+            "facts": [
+              "perplexity-worked"
+            ]
+          },
+          {
+            "text": "The loss. If the salad is the right answer, the row of what happened puts its whole share on the salad, and the cross entropy for that step is the salad's own walk: about 2.408 natural units.",
+            "facts": [
+              "cross-entropy-is-the-loss",
+              "the-salad-surprise"
+            ]
+          }
+        ],
+        "answer": "Chances of 1/2, 0.25 and 1/8 are 1, 2 and 3 bits. The salad's walk is about 2.408 natural units, exactly 2 natural units longer than the cookie's about 0.408 natural units. The meal is about 4.322 bits. At the town shop the walk to expect is the entropy, about 0.832 natural units, not the plain average of about 1.408 natural units, because the walks do not come equally often. At the gym shop they do, so the cross entropy is about 1.408 natural units, and the KL divergence is about 0.309 natural units. At the town shop, for an agent that expected thirds, it is about 0.266 natural units. The wheel's perplexity is about 2.30 equal sides. If the salad is the right answer, the loss for that step is the salad's own walk, about 2.408 natural units."
+      }
+    },
+    "formulaBesideCode": {
+      "formula": {
+        "tex": "H(p, q) = \\sum_i p_i \\ln \\frac{1}{q_i}"
+      },
+      "code": {
+        "language": "python",
+        "source": "import math\n\n# q: the agent's row, episode 6's softmax of the scores 2, 1 and 0\n# (cookie, dip, salad): about 0.665, 0.245 and 0.090\nscores = [2, 1, 0]\nsizes = [math.exp(s) for s in scores]\nq = [size / sum(sizes) for size in sizes]\n# p: what the callers really do; at the gym shop, thirds\np = [1/3, 1/3, 1/3]\n\n# surprise of one answer: the log of one over its chance (natural units)\ndef surprise(chance):\n    return math.log(1 / chance)\n\n# entropy: each surprise weighted by how often it comes\ndef entropy(row):\n    return sum(c * surprise(c) for c in row)\n\n# cross entropy: walks scored by q, weighted by how often p says they come\ndef cross_entropy(p, q):\n    return sum(p_i * surprise(q_i) for p_i, q_i in zip(p, q))\n\n# KL divergence: the extra walk, cross entropy minus p's own entropy\ndef kl(p, q):\n    return cross_entropy(p, q) - entropy(p)\n\n# perplexity: the walk undone, as a count of equal sides\ndef perplexity(row):\n    return math.exp(entropy(row))\n\nprint(f\"{surprise(q[2]):.3f}\")              # 2.408, the salad's walk\nprint(f\"{entropy(q):.3f}\")                  # 0.832, the walk to expect\nprint(f\"{cross_entropy(p, q):.3f}\")         # 1.408, the gym shop\nprint(f\"{kl(p, q):.3f} {kl(q, p):.3f}\")     # 0.309 0.266, two directions\nprint(f\"{perplexity(q):.2f}\")               # 2.30 equal sides\n"
+      },
+      "facts": [
+        "surprise-defined",
+        "surprise-units",
+        "entropy-defined",
+        "entropy-of-the-wheel",
+        "cross-entropy-defined",
+        "cross-entropy-worked",
+        "kl-divergence-defined",
+        "kl-not-symmetric",
+        "perplexity-defined",
+        "perplexity-worked",
+        "the-salad-surprise"
+      ]
+    },
+    "theCatch": {
+      "text": "Out of the kitchen: in the story, the wheel as the agent's guess for sides, the agent that learned nothing, the thirds, both shops, the regular, your car, the crackly line and the Shift Manager's mistakes are made up for the lesson.\n\nWhat is real is the practice. Chains let a voice agent take the whole order and the card, the ticket reaches the kitchen like any other, and one agent, trained on a chain's full menu, can serve the whole chain.\n\nThe trick itself has limits.\n\n1. **One wheel is not a recognizer**. A real recognizer gives every possible next word a chance, from the sounds and the words so far, at every step. The side wheel stands for one question only.\n2. **Rare is not unclear**. ==careful:The agent does not ask \"Did you say salad?\" because the salad is rare: it asks when it is unsure of what it heard.==\n3. **The running average needs the right callers**. It settles at the wheel's entropy only when callers order the way the wheel's wedges say. With other callers it settles at a cross entropy.\n4. **The hatch has a direction**. The gym shop's about 0.309 natural units and the town shop's about 0.266 natural units are both KL divergences between the same two rows.\n5. **A walk has a tape**. A surprise with no unit cannot be undone into a perplexity: 2 bits and about 1.386 natural units are the same walk, and each is undone on its own tape.\n6. **Perplexity needs a fair comparison**. Two language models' perplexities compare fairly only when they use the same tokenizer.\n\n==takeaway:Entropy is the walk to expect when the agent's row is the callers' row, and every other row the agent could hold costs an extra walk.==",
+      "facts": [
+        "voice-agents-take-pizza-calls",
+        "voice-orders-reach-the-kitchen",
+        "one-model-many-shops",
+        "voice-agent-hears-then-chooses",
+        "unsure-agent-confirms-asks-or-hands-over",
+        "entropy-defined",
+        "cross-entropy-defined",
+        "kl-not-symmetric",
+        "perplexity-worked",
+        "perplexity-defined"
+      ]
+    },
+    "next": {
+      "text": "Next: episode 8, **Slope**. Nudge one score a little.\n\nHow far does the walk move?"
+    }
+  },
+  "needs": [
+    {
+      "course": "math-101",
+      "episode": "logarithms"
+    },
+    {
+      "course": "math-101",
+      "episode": "sequences"
+    },
+    {
+      "course": "math-101",
+      "episode": "softmax"
+    }
+  ],
+  "practiceCheck": [
+    {
+      "id": "check-1",
+      "kind": "multiple-choice",
+      "prompt": "The Order Wheel gives the cookie a share of about 0.665 and the salad a share of about 0.090. The Shift Manager copies the two shares into a column headed surprise. What is wrong?",
+      "choices": [
+        "Nothing: the cookie has the bigger number, so the cookie is the bigger surprise",
+        "A share is the width of a wedge, and the surprise is the walk: the thinner salad wedge has the longer walk",
+        "The two shares should be added together before they go in the column as one surprise",
+        "The salad's share should be divided by the cookie's share, which gives its surprise"
+      ],
+      "answer": 1,
+      "fact": "surprise-defined"
+    },
+    {
+      "id": "check-2",
+      "kind": "number",
+      "prompt": "On the bays one halving is 1 bit. An answer has a chance of 0.25, half of a half. How many bits is its surprise?",
+      "answer": 2,
+      "tolerance": 0,
+      "fact": "surprise-worked"
+    },
+    {
+      "id": "check-3",
+      "kind": "multiple-choice",
+      "prompt": "The three side walks are about 0.408, 1.408 and 2.408 natural units, and their plain average is about 1.408 natural units. At which shop is that plain average the right walk to expect from the agent that scores with the chain's row?",
+      "choices": [
+        "The town shop, where callers follow the chain's row and the cookie comes most often",
+        "The gym shop, where callers order each side a third of the time, so each walk comes equally often",
+        "Both shops, because the agent scores with the same row at each of them",
+        "Neither shop, because a plain average of walks is never a walk to expect"
+      ],
+      "answer": 1,
+      "fact": "cross-entropy-worked"
+    }
+  ]
+}

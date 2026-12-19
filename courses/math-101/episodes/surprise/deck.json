@@ -1,0 +1,301 @@
+{
+  "cards": [
+    {
+      "id": "card-the-walk-not-the-share",
+      "kind": "spot-the-mistake",
+      "front": "\"The cookie holds about 0.665 of the wheel and the salad about 0.090. So in my surprise column the cookie is the bigger surprise.\" What is wrong?",
+      "back": "Those two numbers are shares, the widths of the wedges. The surprise is the walk of the needle, and a thinner wedge means a longer walk. The salad is the bigger surprise: about 2.408 natural units, against about 0.408 natural units for the cookie.",
+      "facts": [
+        "surprise-defined",
+        "the-salad-surprise"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "the-walk-not-the-share-deck.svg",
+        "alt": "The Shift Manager, a person in the store's cap with a clipboard, stands at the end of the pass. Her clipboard has a column headed surprise with two lines: salad about 0.090 and cookie about 0.665. The column is not crossed through and carries no note. Beside her the Order Wheel shows the wide cookie wedge and the thin salad wedge. Under the wheel the pass of pizzas runs left from the mark 1, with the needle drawn once, at the mark 1, and two empty tracks above the pass, one labelled cookie and one labelled salad, each ending in a question mark. No walk is drawn, no length is written and there is no caption. Which side has the longer walk?"
+      }
+    },
+    {
+      "id": "card-one-halving-one-bit",
+      "kind": "what",
+      "front": "On the pass each bay holds a pizza half the one to its right. How far does the needle walk for a chance of 1/2, of 0.25, of 1/8, and for a certain answer?",
+      "back": "One bay for each halving, and one halving is 1 bit. A chance of 1/2 is 1 bit. A chance of 0.25 is half of a half: 2 bits. A chance of 1/8 is 3 bits. A certain answer fills the whole wheel, so there is no walk: 0 bits.",
+      "facts": [
+        "surprise-worked",
+        "surprise-defined"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "one-halving-one-bit-deck.svg",
+        "alt": "The pass of pizzas drawn as four equal width bays running left from the mark 1, each bay holding a pizza half the size of the one to its right, with the whole pizza at the mark 1. Above the bays are four rows that share the same bays and the same mark 1, and each row has a small wheel at its right hand end. First row, a wheel that is one whole wedge, labelled a certain answer. Second row, a wheel of two equal wedges, labelled chance 1/2. Third row, a wheel with the pointer in a quarter wedge, labelled chance 0.25. Fourth row, a wheel with the pointer in an eighth wedge, labelled chance 1/8. In every row the needle is drawn only at the mark 1, with a dotted track running left and a question mark where it should stop. No walk is drawn at its length, no count of bits is written and there is no caption. How many bays does each needle walk?"
+      }
+    },
+    {
+      "id": "card-three-wishes",
+      "kind": "what",
+      "front": "Name the three things a measure of surprise should do.",
+      "back": "A certain answer should score 0. A less likely answer should score more. And answers that do not depend on each other should add. The log of one over the chance does all three. In the kitchen: the needle stays put for a whole wheel, walks further for a thinner wedge, and lays one walk after another.",
+      "facts": [
+        "surprise-defined"
+      ]
+    },
+    {
+      "id": "card-surprise-defined",
+      "kind": "what",
+      "front": "What is the surprise of an answer, as a formula, and what other names does it have?",
+      "back": "The log of one over its chance, log(1/p), which is the same as -log p. Textbooks also call it the self information or the Shannon information content. A chance of 1 gives 0, and the smaller the chance, the bigger the surprise.",
+      "facts": [
+        "surprise-defined"
+      ]
+    },
+    {
+      "id": "card-two-tapes",
+      "kind": "what",
+      "front": "The same walk can be read on the bays or on the natural tape. What does each count, what is each unit, and what is the factor between them?",
+      "back": "The bays count halvings: log base 2, in bits. The natural tape counts shrinks by e, about 2.718: log base e, in natural units, also called nats. One bit is about 0.693 natural units, and one natural unit is about 1.443 bits. A chance of 0.25 is 2 bits, or about 1.386 natural units.",
+      "facts": [
+        "surprise-units",
+        "surprise-worked"
+      ]
+    },
+    {
+      "id": "card-mixed-bases",
+      "kind": "spot-the-mistake",
+      "front": "\"A chance of 0.25 is two halvings, so its surprise is 2 natural units.\" What is wrong?",
+      "back": "Two halvings are 2 bits. Halvings are counted on the bays, with a log in base 2. On the natural tape the same walk reads about 1.386 natural units. A surprise always names its unit, and the unit must match the base of the log.",
+      "facts": [
+        "surprise-worked",
+        "surprise-units"
+      ]
+    },
+    {
+      "id": "card-three-sides",
+      "kind": "what",
+      "front": "The wheel's shares are cookie about 0.665, dip about 0.245 and salad about 0.090. How long is each side's walk on the natural tape?",
+      "back": "The cookie's is about 0.408 natural units, the dip's about 1.408 natural units and the salad's about 2.408 natural units. These are the distances left on the natural tape that episode 6 ended on.",
+      "facts": [
+        "the-salad-surprise"
+      ]
+    },
+    {
+      "id": "card-two-apart",
+      "kind": "why",
+      "front": "Why is the salad's walk exactly 2 natural units longer than the cookie's?",
+      "back": "Episode 6 scored the cookie 2 and the salad 0, and the natural log of a share is its score minus one number that every side shares, the log of the total. So the walks differ by the score gaps, and the gap between the cookie's score and the salad's is 2.",
+      "facts": [
+        "the-salad-surprise"
+      ]
+    },
+    {
+      "id": "card-walks-add",
+      "kind": "what",
+      "front": "Episode 5's meal has step chances 0.5, 0.4 and 0.25, which multiply to 0.05. What are the three step surprises in bits, and what is the surprise of the whole meal?",
+      "back": "1 bit, about 1.322 bits and 2 bits. Laid end to end they come to about 4.322 bits, which is the surprise of a chance of 0.05. Multiplying the chances is adding the walks.",
+      "facts": [
+        "surprises-add"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "walks-laid-end-to-end-deck.svg",
+        "alt": "The pass of pizzas running left from the mark 1, measured in bays only. The needle is drawn once, at the mark 1, with a dotted track running left and a question mark where it should stop. Three tags hang above the track in the order of the meal. The first reads a pepperoni, chance 0.5. The second reads garlic bread, chance 0.4 after the pepperoni. The third reads a cola, chance 0.25 after both. Each tag carries a question mark where the length of its walk in bits should be. Beside the pass the order book lies open. Page one shows the three chances joined by times signs and their product, 0.05. Page two is blank apart from a question mark. No walk is drawn at its length, no length in bits is written anywhere and there is no caption. How long is the walk for each step, and how long is the walk for the whole meal?"
+      }
+    },
+    {
+      "id": "card-why-walks-add",
+      "kind": "why",
+      "front": "Why do the surprises of a sequence add when its chances multiply?",
+      "back": "The surprise is a log, and the log of a product is the sum of the logs, as in episode 4. On the pass each shrink starts where the last one ended, so the walks lie end to end. The surprise of the whole is the sum of the step surprises, never their product. Language models keep log probabilities and add them for this reason.",
+      "facts": [
+        "surprises-add"
+      ]
+    },
+    {
+      "id": "card-entropy",
+      "kind": "what",
+      "front": "What is the entropy of a row of chances, and what is it for the Order Wheel's row?",
+      "back": "The expected surprise: each answer's surprise weighted by its chance, added up. For the wheel's row it is about 0.832 natural units. In the kitchen it is where the Surprise Meter's running average settles when callers order the way the wheel's wedges say.",
+      "facts": [
+        "entropy-defined",
+        "entropy-of-the-wheel"
+      ]
+    },
+    {
+      "id": "card-plain-average",
+      "kind": "spot-the-mistake",
+      "front": "\"The three side walks are about 0.408, 1.408 and 2.408 natural units. I add them and divide by 3, so the wheel's entropy is about 1.408 natural units.\" What is wrong?",
+      "back": "That is a plain average, which counts each walk once. The short cookie walk comes far more often than the long salad walk. Entropy counts each walk as often as its wedge is wide: the weights are the shares. The wheel's entropy is about 0.832 natural units.",
+      "facts": [
+        "entropy-of-the-wheel",
+        "entropy-defined"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "the-walk-to-expect-deck.svg",
+        "alt": "The natural tape along the pass of pizzas, pinned at the mark 1. Above it a long night of calls is drawn as a strip of many needle walks, one per caller, every walk at full length: most are the short cookie walk, some are the dip walk and a few are the long salad walk. A tag on the strip reads these callers order the way the wheel's wedges say. Beside the tape lies the Shift Manager's clipboard with the three walks added and divided by 3, and her flag stands on the tape reading about 1.408 natural units. The flag is not crossed through. The Surprise Meter's own flag, labelled running average, is drawn in outline with a question mark and no number, and it is not placed on the tape. No comparison wheels are drawn and there is no caption. Where does the running average settle?"
+      }
+    },
+    {
+      "id": "card-least-and-most",
+      "kind": "what",
+      "front": "When is the entropy of a row 0, and when is it as large as it can be?",
+      "back": "It is 0 only when one answer is certain: a certain wheel gives 0 natural units. For a fixed number of answers it is largest when every chance is equal. A fair coin has 1 bit, the most for two answers. Three equal sides give ln 3, about 1.099 natural units, the most for three.",
+      "facts": [
+        "entropy-zero-and-largest"
+      ]
+    },
+    {
+      "id": "card-below-thirds",
+      "kind": "why",
+      "front": "The wheel has three sides, but its entropy, about 0.832 natural units, is below the about 1.099 natural units of three equal sides. Why?",
+      "back": "Because the cookie usually wins. A row that is nearly certain has low entropy and a row close to equal has high entropy. The more often one short walk comes, the shorter the walk to expect.",
+      "facts": [
+        "entropy-of-the-wheel",
+        "entropy-zero-and-largest"
+      ]
+    },
+    {
+      "id": "card-cross-entropy",
+      "kind": "what",
+      "front": "What is cross entropy, and how does it differ from entropy?",
+      "back": "It is the expected surprise when the world follows one row of chances but each answer is scored with another row. The walks come from the agent's row, and how often each walk comes is set by the callers' row. When the two rows are the same it is the entropy. It is never below the entropy of the callers' row.",
+      "facts": [
+        "cross-entropy-defined"
+      ]
+    },
+    {
+      "id": "card-gym-shop",
+      "kind": "why",
+      "front": "At the gym shop the callers order each side a third of the time, and the agent scores with the chain's row. Why is the plain average of the three walks, about 1.408 natural units, the right answer here?",
+      "back": "The needle still walks the chain's wedges, about 0.408, 1.408 and 2.408 natural units, but at this shop each walk comes equally often. Weighting three walks by a third each is a plain average. So the cross entropy at the gym shop is about 1.408 natural units.",
+      "facts": [
+        "cross-entropy-worked",
+        "cross-entropy-defined",
+        "the-salad-surprise"
+      ]
+    },
+    {
+      "id": "card-the-hatch",
+      "kind": "what",
+      "front": "At the gym shop the agent that holds the chain's row averages about 1.408 natural units. An agent that expected thirds would average about 1.099 natural units. What is the stretch between the two marks called, and how long is it?",
+      "back": "It is the KL divergence: the extra walk the wrong row costs. Here it is about 0.309 natural units. Cross entropy is the entropy plus the KL divergence. In the kitchen it is the hatched stretch of tape.",
+      "facts": [
+        "kl-divergence-defined",
+        "kl-not-symmetric",
+        "cross-entropy-worked"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "the-hatch-between-the-marks-deck.svg",
+        "alt": "The natural tape along the pass of pizzas at the gym shop, pinned at the mark 1. Two flags stand on it. The nearer flag reads about 1.099 natural units: callers in thirds, scored with a wheel of thirds, and a small wheel of three equal wedges sits above it. The further flag reads about 1.408 natural units: callers in thirds, scored with the chain's row, and the chain's wheel with its unequal wedges sits above it. The stretch of tape between the two flags is filled with hatching, and its label is a blank tag with a question mark. No length and no name is written on the hatched stretch, the inset of two matching wheels is not drawn and there is no caption. What is the hatched stretch called, and how long is it?"
+      }
+    },
+    {
+      "id": "card-one-hatch-for-both",
+      "kind": "spot-the-mistake",
+      "front": "\"Thirds against the chain's row gave a hatch of about 0.309 natural units at the gym shop. The town shop has the same two rows, so its hatch is the same length.\" What is wrong?",
+      "back": "The rows have swapped jobs. At the gym shop the callers order in thirds and the agent holds the chain's row. At the town shop the callers follow the chain's row and the agent that learned nothing holds thirds: a hatch of about 0.266 natural units. The KL divergence is measured from what the callers really do, scored by what the agent expects, so it is not a true distance.",
+      "facts": [
+        "kl-not-symmetric"
+      ]
+    },
+    {
+      "id": "card-kl-zero",
+      "kind": "why",
+      "front": "When is the KL divergence 0, and can it ever be below 0?",
+      "back": "It is 0 only when the two rows are the same: an agent that holds the callers' own row pays no extra walk. It is never below 0, because no row can average less than the entropy of the callers' row. Lowering a model's cross entropy is the same as lowering its KL divergence, since the entropy of the data does not depend on the model.",
+      "facts": [
+        "kl-divergence-defined",
+        "cross-entropy-is-the-loss"
+      ]
+    },
+    {
+      "id": "card-perplexity",
+      "kind": "what",
+      "front": "What is perplexity, and what is it for a loss of 2 bits, for the wheel's row and for three equal sides?",
+      "back": "The walk undone into a count of equally likely choices that would be as hard: 2 raised to a cross entropy in bits, or e raised to a cross entropy in natural units. A loss of 2 bits undoes to 4. When the row scored is the callers' own row, the cross entropy is the entropy: the wheel's entropy, about 0.832 natural units, undoes to about 2.30 equal sides, fewer than 3 because the cookie comes so often. Equal thirds undo to 3.",
+      "facts": [
+        "perplexity-defined",
+        "perplexity-worked"
+      ]
+    },
+    {
+      "id": "card-walk-it-back-order",
+      "kind": "order",
+      "front": "Put the steps for finding the perplexity of a row of chances in order.",
+      "steps": [
+        "Turn each chance into its surprise, the log of one over the chance",
+        "Weight each surprise by its chance",
+        "Add the weighted surprises, which gives the entropy",
+        "Raise the base of the log to the entropy, which gives the count of equal choices"
+      ],
+      "facts": [
+        "perplexity-defined",
+        "entropy-defined"
+      ]
+    },
+    {
+      "id": "card-wrong-tape",
+      "kind": "spot-the-mistake",
+      "front": "\"The loss is about 1.386 natural units. Each bay undone doubles the count, so the side question is as hard as about 2.61 equal wedges.\" What is wrong?",
+      "back": "The walk was measured on the natural tape and undone on the bays. On the natural tape each natural unit undone multiplies the count by e, and about 1.386 natural units undo to 4 equal wedges. The same walk is 2 bits, which also undo to 4 equal wedges on the bays. The other mix is just as wrong: 2 bits undone as natural units give about 7.39 wedges.",
+      "facts": [
+        "perplexity-worked"
+      ],
+      "figure": {
+        "kind": "still",
+        "file": "undo-on-its-own-tape-deck.svg",
+        "alt": "One walk for a chance of 0.25 drawn along the pass of pizzas, read on both measures: 2 bits on the bays and about 1.386 natural units on the natural tape, with the note the same walk. On the clipboard of the Shift Manager, a person in the store's cap, one arrow is drawn from the natural reading: about 1.386 natural units undone as bays gives about 2.61 wedges. The arrow is not crossed through and carries no label. Beside it two more arrows, one from each reading, lead to blank wheels with question marks. No tick, no cross, no count of 4 and no caption is drawn. What should each reading undo to, and on which tape?"
+      }
+    },
+    {
+      "id": "card-the-loss-is-one-walk",
+      "kind": "what",
+      "front": "A language model trains on cross entropy. At one step, what is the loss, and what would it be on our side wheel if salad were the right answer?",
+      "back": "The row of what happened puts its whole share on the token that really came, and nothing on any other. So the average is one walk: the surprise of the true token under the model's row. On our side wheel the loss for salad is about 2.408 natural units, and for cookie about 0.408 natural units.",
+      "facts": [
+        "cross-entropy-is-the-loss",
+        "the-salad-surprise"
+      ]
+    },
+    {
+      "id": "card-two-walks",
+      "kind": "why",
+      "front": "The salad is the rarest side. Why does the Order Taker not ask \"Did you say salad?\" every time someone orders one?",
+      "back": "There are two walks. The rarity walk is how thin the salad's wedge is. The doubt walk is how unsure the recognizer is of what it heard, and its confidence often rests on the log likelihood it gives the sentence. Below a low threshold of confidence a dialogue system rejects and asks again. Above it, it confirms explicitly, and higher still implicitly. At very high confidence it does not confirm at all. A rare word heard clearly has a short doubt walk, so it is not asked about. Only an unclear word brings the question.",
+      "facts": [
+        "unsure-agent-confirms-asks-or-hands-over",
+        "voice-agent-hears-then-chooses"
+      ]
+    },
+    {
+      "id": "card-ibm-1977",
+      "kind": "what",
+      "front": "Where did perplexity begin, and what did it show about a task with a vocabulary of 250 words?",
+      "back": "In speech recognition. Jelinek, Mercer, Bahl and Baker of IBM proposed it in 1977 to say how hard a recognition task is, because the size of the vocabulary does not. One IBM task had a vocabulary of 250 words but a word perplexity of 7.74: as hard as choosing among about 8 equally likely words at each step.",
+      "facts": [
+        "perplexity-born-in-speech-recognition"
+      ]
+    },
+    {
+      "id": "card-entropy-counts-bits",
+      "kind": "what",
+      "front": "Entropy is also a length. A length of what?",
+      "back": "Of messages. Give each answer a binary code as long as its surprise in bits, rounded up to a whole number, so likely answers get short codes and rare ones long codes, and the average code length comes close to the entropy. Eight horses with chances 1/2, 1/4, 1/8 and 1/16, and 1/64 for each of the other four, have an entropy of 2 bits and a code that averages 2 bits a race. Eight equally likely horses need 3 bits.",
+      "facts": [
+        "entropy-counts-bits"
+      ]
+    },
+    {
+      "id": "card-real-and-made-up",
+      "kind": "what",
+      "front": "Which parts of the side salad story are real, and which are made up?",
+      "back": "Real: pizza chains let a voice agent take the whole order and the card by phone, the order reaches the kitchen as a ticket, and one agent, trained on a chain's full menu, can serve the whole chain. Made up: the wheel as the agent's guess for sides, the agent that learned nothing, the thirds, both shops, the regular, your car, the crackly line and the Shift Manager's mistakes. A real recognizer weighs far more than one wheel.",
+      "facts": [
+        "voice-agents-take-pizza-calls",
+        "voice-orders-reach-the-kitchen",
+        "one-model-many-shops",
+        "voice-agent-hears-then-chooses"
+      ]
+    }
+  ]
+}

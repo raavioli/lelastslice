@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">The walk to expect</title>
+<desc id="d">The natural tape along the pass of pizzas, pinned at the mark 1. Above it a long night of calls is drawn as a strip of many needle walks, one per caller, every walk at full length: most are the short cookie walk, some are the dip walk and a few are the long salad walk. A tag on the strip reads these callers order the way the wheel's wedges say. The Surprise Meter's flag, labelled running average, stands on the tape and reads about 0.832 natural units: the wheel's entropy, the walk to expect. A second flag, drawn faint and crossed through, stands further left beside the Shift Manager's clipboard and reads about 1.408 natural units: the plain average of the three walks, wrong for this row. Two small wheels stand at the side for comparison. One is a single whole wedge, labelled a certain wheel: 0 natural units. The other has three equal wedges, labelled equal thirds: about 1.099 natural units, the most for three sides.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/></pattern>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="690.0" y="70.0" width="440.0" height="196.0" rx="8" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="1100.0" y1="82.0" x2="1045.3" y2="82.0" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,82.0 1045.3,77.0 1045.3,87.0" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="91.4" x2="1045.3" y2="91.4" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,91.4 1045.3,86.4 1045.3,96.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="100.8" x2="886.6" y2="100.8" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="876.6,100.8 886.6,95.8 886.6,105.8" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="110.2" x2="1045.3" y2="110.2" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,110.2 1045.3,105.2 1045.3,115.2" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="119.6" x2="1045.3" y2="119.6" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,119.6 1045.3,114.6 1045.3,124.6" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="129.0" x2="728.0" y2="129.0" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="718.0,129.0 728.0,124.0 728.0,134.0" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="138.4" x2="1045.3" y2="138.4" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,138.4 1045.3,133.4 1045.3,143.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="147.8" x2="1045.3" y2="147.8" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,147.8 1045.3,142.8 1045.3,152.8" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="157.2" x2="886.6" y2="157.2" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="876.6,157.2 886.6,152.2 886.6,162.2" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="166.6" x2="1045.3" y2="166.6" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,166.6 1045.3,161.6 1045.3,171.6" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="176.0" x2="1045.3" y2="176.0" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,176.0 1045.3,171.0 1045.3,181.0" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="185.4" x2="1045.3" y2="185.4" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,185.4 1045.3,180.4 1045.3,190.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="194.8" x2="886.6" y2="194.8" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="876.6,194.8 886.6,189.8 886.6,199.8" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="204.2" x2="1045.3" y2="204.2" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,204.2 1045.3,199.2 1045.3,209.2" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="213.6" x2="728.0" y2="213.6" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="718.0,213.6 728.0,208.6 728.0,218.6" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="223.0" x2="1045.3" y2="223.0" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,223.0 1045.3,218.0 1045.3,228.0" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="232.4" x2="886.6" y2="232.4" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="876.6,232.4 886.6,227.4 886.6,237.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="241.8" x2="1045.3" y2="241.8" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,241.8 1045.3,236.8 1045.3,246.8" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="251.2" x2="1045.3" y2="251.2" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,251.2 1045.3,246.2 1045.3,256.2" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<line x1="1100.0" y1="260.6" x2="1045.3" y2="260.6" fill="none" stroke="#C4472F" stroke-width="3"/>
+<polygon points="1035.3,260.6 1045.3,255.6 1045.3,265.6" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+<rect x="630.0" y="22.0" width="500.0" height="38.0" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="900.0" y1="60.0" x2="900.0" y2="70.0" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<rect x="440.0" y="300.0" width="110.0" height="102.3" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="550.0" y="300.0" width="110.0" height="102.3" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="660.0" y="300.0" width="110.0" height="102.3" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="770.0" y="300.0" width="110.0" height="102.3" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="880.0" y="300.0" width="110.0" height="102.3" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="990.0" y="300.0" width="110.0" height="102.3" rx="0" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="1045.0" cy="351.1" r="44.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="7.48"/>
+<line x1="1001.0" y1="351.1" x2="1089.0" y2="351.1" fill="none" stroke="#2B2B2B" stroke-width="1.54"/>
+<line x1="1013.9" y1="320.0" x2="1076.1" y2="382.3" fill="none" stroke="#2B2B2B" stroke-width="1.54"/>
+<line x1="1045.0" y1="307.1" x2="1045.0" y2="395.1" fill="none" stroke="#2B2B2B" stroke-width="1.54"/>
+<line x1="1076.1" y1="320.0" x2="1013.9" y2="382.3" fill="none" stroke="#2B2B2B" stroke-width="1.54"/>
+<circle cx="935.0" cy="351.1" r="22.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="3.74"/>
+<line x1="913.0" y1="351.1" x2="957.0" y2="351.1" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="919.4" y1="335.6" x2="950.6" y2="366.7" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="935.0" y1="329.1" x2="935.0" y2="373.1" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="950.6" y1="335.6" x2="919.4" y2="366.7" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<circle cx="825.0" cy="351.1" r="11.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.87"/>
+<line x1="814.0" y1="351.1" x2="836.0" y2="351.1" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="817.2" y1="343.4" x2="832.8" y2="358.9" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="825.0" y1="340.1" x2="825.0" y2="362.1" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="832.8" y1="343.4" x2="817.2" y2="358.9" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<circle cx="715.0" cy="351.1" r="5.5" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.0"/>
+<line x1="709.5" y1="351.1" x2="720.5" y2="351.1" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="711.1" y1="347.3" x2="718.9" y2="355.0" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="715.0" y1="345.6" x2="715.0" y2="356.6" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<line x1="718.9" y1="347.3" x2="711.1" y2="355.0" fill="none" stroke="#2B2B2B" stroke-width="1.0"/>
+<circle cx="605.0" cy="351.1" r="2.8" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.0"/>
+<circle cx="495.0" cy="351.1" r="1.4" fill="#E8C07D" stroke="#C98B3E" stroke-width="1"/>
+<rect x="420.0" y="402.3" width="700.0" height="12.0" rx="3" fill="#BFB5A2" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="1100.0" y1="288.0" x2="1100.0" y2="414.3" fill="none" stroke="#C4472F" stroke-width="6"/>
+<rect x="480.0" y="430.0" width="620.0" height="40.0" rx="2" fill="#E6DCC6" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="941.3" y1="430.0" x2="941.3" y2="454.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="782.6" y1="430.0" x2="782.6" y2="454.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="623.9" y1="430.0" x2="623.9" y2="454.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="1100.0" y1="430.0" x2="1100.0" y2="470.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<circle cx="1100.0" cy="450.0" r="8.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.5"/>
+<g>
+<line x1="968.0" y1="470.0" x2="968.0" y2="560.0" fill="none" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="968.0" cy="470.0" r="6.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="968.0" y="496.6" width="210.0" height="63.4" rx="4" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+</g>
+<g opacity="0.45">
+<line x1="877.0" y1="470.0" x2="877.0" y2="560.0" fill="none" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="877.0" cy="470.0" r="6.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="667.0" y="521.3" width="210.0" height="38.7" rx="4" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+</g>
+<line x1="661.0" y1="515.3" x2="883.0" y2="560.0" fill="none" stroke="#C4472F" stroke-width="5"/>
+<line x1="661.0" y1="560.0" x2="883.0" y2="515.3" fill="none" stroke="#C4472F" stroke-width="5"/>
+<circle cx="150.0" cy="118.0" r="56.0" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="150.0" cy="118.0" r="56.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="150.0" cy="118.0" r="11.2" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="150.0" cy="118.0" r="2.2" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<polygon points="150.0,66.5 143.3,50.8 156.7,50.8" fill="#C4472F" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 430.0 118.0 L 430.0 62.0 A 56 56 0 0 1 478.5 146.0 Z" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 430.0 118.0 L 478.5 146.0 A 56 56 0 0 1 381.5 146.0 Z" fill="#D9A93A" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 430.0 118.0 L 381.5 146.0 A 56 56 0 0 1 430.0 62.0 Z" fill="#FBE9A8" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="430.0" cy="118.0" r="56.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="430.0" cy="118.0" r="11.2" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="430.0" cy="118.0" r="2.2" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<polygon points="430.0,66.5 423.3,50.8 436.7,50.8" fill="#C4472F" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"/>
+<g transform="translate(517.5,192.0) scale(0.75)">
+<rect x="92.9" y="693.5" width="13.3" height="66.5" rx="2.8499999999999996" fill="#5A5650" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="113.8" y="693.5" width="13.3" height="66.5" rx="2.8499999999999996" fill="#5A5650" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="81.5" y="617.5" width="57.0" height="85.5" rx="11.399999999999999" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3.5" />
+<line x1="83.4" y1="631.8" x2="73.9" y2="679.2" stroke="#D3E4D6" stroke-width="10.45"/>
+<line x1="136.6" y1="631.8" x2="146.1" y2="679.2" stroke="#D3E4D6" stroke-width="10.45"/>
+<circle cx="110.0" cy="590.9" r="24.7" fill="#F2CDB0" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="103.4" cy="589.0" r="2.5" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<circle cx="120.5" cy="589.0" r="2.5" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 104.3 602.3 q 7.6 5.7 15.2 0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<path d="M 85.3 579.5 Q 110.0 539.6 134.7 579.5 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="134.7" y1="579.5" x2="153.7" y2="583.3" stroke="#2B2B2B" stroke-width="4.5"/>
+<rect x="130.9" y="646.0" width="32.3" height="43.7" rx="2.8499999999999996" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="134.7" y="651.7" width="24.7" height="34.2" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="1.5" />
+<line x1="137.6" y1="659.3" x2="156.6" y2="659.3" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+<line x1="137.6" y1="668.8" x2="156.6" y2="668.8" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+<line x1="137.6" y1="678.3" x2="156.6" y2="678.3" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+</g>
+<rect x="690.0" y="650.0" width="90.0" height="110.0" rx="6" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="709.0" y="640.0" width="52.0" height="18.0" rx="4" fill="#BFB5A2" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="702.0" y1="672.0" x2="768.0" y2="672.0" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<line x1="702.0" y1="692.0" x2="768.0" y2="692.0" fill="none" stroke="#5A5650" stroke-width="2.5"/>
+<line x1="702.0" y1="722.0" x2="768.0" y2="722.0" fill="none" stroke="#C4472F" stroke-width="3"/>
+</g>
+<text x="880.0" y="41.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">these callers order the way the wheel's wedges say</text>
+<text x="410.0" y="351.1" font-size="30" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">. . .</text>
+<text x="1112.0" y="350.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mark 1</text>
+<text x="1073.0" y="516.0" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">running average</text>
+<text x="1073.0" y="540.7" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 0.832 natural units</text>
+<text x="772.0" y="540.6" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.408 natural units</text>
+<text x="1070.0" y="584.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the wheel's entropy,</text>
+<text x="1070.0" y="609.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the walk to expect</text>
+<text x="777.0" y="584.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the plain average of the three walks,</text>
+<text x="777.0" y="609.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">wrong for this row</text>
+<text x="150.0" y="200.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a certain wheel:</text>
+<text x="150.0" y="225.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0 natural units</text>
+<text x="430.0" y="200.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">equal thirds:</text>
+<text x="430.0" y="225.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.099 natural units</text>
+<text x="430.0" y="250.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the most for three sides</text>
+<text x="600" y="783" font-size="16" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Shift Manager</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

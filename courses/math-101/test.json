@@ -889,6 +889,171 @@
       "answer": "0.506\nTrue",
       "episode": "softmax",
       "fact": "temperature-worked"
+    },
+    {
+      "id": "final-surprise-two-heads",
+      "kind": "number",
+      "prompt": "One fair coin landing heads is a surprise of 1 bit. Two fair coins are tossed, and neither depends on the other. How many bits is the surprise of both landing heads?",
+      "answer": 2,
+      "tolerance": 0,
+      "episode": "surprise",
+      "fact": "surprises-add"
+    },
+    {
+      "id": "final-surprise-what-it-is",
+      "kind": "multiple-choice",
+      "prompt": "What is the surprise of an answer that has a chance p?",
+      "choices": [
+        "The chance itself, p",
+        "One minus the chance, 1 - p",
+        "The log of one over the chance, log(1/p)",
+        "One over the chance, 1/p"
+      ],
+      "answer": 2,
+      "episode": "surprise",
+      "fact": "surprise-defined"
+    },
+    {
+      "id": "final-surprise-base-and-unit",
+      "kind": "multiple-choice",
+      "prompt": "A surprise is worked out with the natural log, base e. Which unit is it in?",
+      "choices": [
+        "Bits, because every surprise is a count of halvings",
+        "Natural units, also called nats: the base of the log sets the unit",
+        "Shares of one row",
+        "No unit at all: a log is a bare number"
+      ],
+      "answer": 1,
+      "episode": "surprise",
+      "fact": "surprise-units"
+    },
+    {
+      "id": "final-surprise-cookie-walk",
+      "kind": "number",
+      "prompt": "Three sides are scored 2, 1 and 0, and softmax turns the scores into shares. The surprise of the side scored 0 is 2.408 natural units, and surprises differ by exactly the gaps between the scores. What is the surprise of the side scored 2, in natural units? Give it to three decimal places.",
+      "answer": 0.408,
+      "tolerance": 0.001,
+      "episode": "surprise",
+      "fact": "the-salad-surprise"
+    },
+    {
+      "id": "final-surprise-whole-meal",
+      "kind": "multiple-choice",
+      "prompt": "A meal is ordered in three steps with chances 0.5, 0.4 and 0.25, each given the steps before. Their surprises are 1 bit, about 1.322 bits and 2 bits. What is the surprise of the whole meal?",
+      "choices": [
+        "The product of the three surprises",
+        "The largest of the three, 2 bits",
+        "The plain average of the three surprises",
+        "Their sum, about 4.322 bits"
+      ],
+      "answer": 3,
+      "episode": "surprise",
+      "fact": "surprises-add"
+    },
+    {
+      "id": "final-surprise-largest-entropy",
+      "kind": "multiple-choice",
+      "prompt": "A question has three possible answers. Which row of chances gives it the largest entropy?",
+      "choices": [
+        "Equal chances, a third each",
+        "One answer certain and the other two impossible",
+        "One answer at about 0.665 and the others at about 0.245 and about 0.090",
+        "Every row of three chances has the same entropy"
+      ],
+      "answer": 0,
+      "episode": "surprise",
+      "fact": "entropy-zero-and-largest"
+    },
+    {
+      "id": "final-surprise-weights-are-shares",
+      "kind": "multiple-choice",
+      "prompt": "A row's three answers have surprises of about 0.408, 1.408 and 2.408 natural units. Their plain average is about 1.408 natural units, but the row's entropy is about 0.832 natural units. Why is the entropy lower?",
+      "choices": [
+        "Entropy leaves out the rarest answer",
+        "Entropy is always the smallest of the surprises doubled",
+        "Entropy weights each surprise by its chance, and the answer with the smallest surprise has the largest chance",
+        "Entropy is measured in bits, and the plain average in natural units"
+      ],
+      "answer": 2,
+      "episode": "surprise",
+      "fact": "entropy-of-the-wheel"
+    },
+    {
+      "id": "final-surprise-which-row-does-what",
+      "kind": "multiple-choice",
+      "prompt": "In a cross entropy the world follows a row P and each answer is scored with a row Q. Which row sets the surprise of each answer, and which sets how often each answer comes?",
+      "choices": [
+        "P sets both",
+        "Q sets the surprises, and P sets how often each answer comes",
+        "P sets the surprises, and Q sets how often each answer comes",
+        "Q sets both"
+      ],
+      "answer": 1,
+      "episode": "surprise",
+      "fact": "cross-entropy-defined"
+    },
+    {
+      "id": "final-surprise-fair-coin-guessed",
+      "kind": "multiple-choice",
+      "prompt": "A fair coin is predicted as heads 0.75 and tails 0.25. Heads is scored about 0.415 bits and tails 2 bits. What is the cross entropy?",
+      "choices": [
+        "Exactly 1 bit, the coin's own entropy",
+        "2 bits, the larger of the two scores",
+        "About 0.415 bits, the smaller of the two scores",
+        "About 1.208 bits: the two scores, each weighted by a half"
+      ],
+      "answer": 3,
+      "episode": "surprise",
+      "fact": "cross-entropy-worked"
+    },
+    {
+      "id": "final-surprise-kl-direction",
+      "kind": "multiple-choice",
+      "prompt": "A fair coin scored with a guess of 0.75 and 0.25 has a KL divergence of about 0.208 bits. A coin that really follows 0.75 and 0.25, scored with the fair coin's chances, has about 0.189 bits. What does that show?",
+      "choices": [
+        "The KL divergence is not the same in both directions, so it is not a true distance",
+        "The KL divergence can fall below 0",
+        "The KL divergence is 0 whenever one of the rows is a fair coin",
+        "The two figures should be added to give the true distance between the rows"
+      ],
+      "answer": 0,
+      "episode": "surprise",
+      "fact": "kl-not-symmetric"
+    },
+    {
+      "id": "final-surprise-perplexity-of-a-quarter",
+      "kind": "number",
+      "prompt": "A model gives every right next token a chance of 0.25, so its loss is 2 bits per token. What is its perplexity?",
+      "answer": 4,
+      "tolerance": 0,
+      "episode": "surprise",
+      "fact": "perplexity-worked"
+    },
+    {
+      "id": "final-surprise-loss-for-the-cookie",
+      "kind": "multiple-choice",
+      "prompt": "A model's row gives three answers surprises of about 0.408, 1.408 and 2.408 natural units, and the row's entropy is about 0.832 natural units. The answer with the surprise of about 0.408 natural units turns out to be the right one. What is the cross entropy loss for this step?",
+      "choices": [
+        "About 0.832 natural units",
+        "About 0.408 natural units",
+        "About 1.408 natural units",
+        "About 2.408 natural units"
+      ],
+      "answer": 1,
+      "episode": "surprise",
+      "fact": "cross-entropy-is-the-loss"
+    },
+    {
+      "id": "final-surprise-predict-thirds",
+      "kind": "predict-output",
+      "prompt": "What does this code print?",
+      "code": {
+        "language": "python",
+        "source": "import math\n\nrow = [1/3, 1/3, 1/3]\nentropy = sum(c * math.log(1 / c) for c in row)\nprint(f\"{entropy:.3f}\")\nprint(f\"{math.exp(entropy):.2f}\")\n"
+      },
+      "answer": "1.099\n3.00",
+      "episode": "surprise",
+      "fact": "entropy-zero-and-largest"
     }
   ]
 }
