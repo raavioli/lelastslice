@@ -1,11 +1,11 @@
 ---
 id: LLS-50
 title: 'Web: notesStore.test.ts times out under CPU load'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-16T14:47:00Z'
-updated_date: '2026-12-19T09:25:40Z'
+updated_date: '2026-12-19T10:35:36Z'
 labels:
   - web
 dependencies: []
@@ -26,14 +26,14 @@ apps/web/src/notesStore.test.ts, the test "the store result, as the learner sees
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Every step of .github/workflows/ci.yml passes locally, plus markdownlint-cli2 from the repo root
 - [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
+- [x] #5 Adversarial review repeated until a pass finds nothing new, then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges on green CI (doc-1)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -47,3 +47,9 @@ Reproduction: `vitest run src/notesStore.test.ts --testTimeout=500` failed both 
 
 Class sweep: other tests over 1000 ms alone are all in files that already take campusTestBudget() (15 s) or carry an explicit timeout (progress/signOutWiring.test.tsx 20 s, iso/places.iso.test.tsx 60 s). The remaining seeded loop tests (notesStore 300 case, wipe, check) run under 400 ms alone. Watch item, not changed: notes-sync/sync.test.ts "a first upload of 2000 notes" took 2741 ms in the parallel run (480 ms alone).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #172 (b4cd2a4) on the founder word, 2026-12-19. The two 1000 case loops in apps/web/src/notesStore.test.ts get a 15 s per test limit (measured 0.6 to 1.0 s alone, up to 5.8 s loaded); every other test keeps the 5 s default. Reproduced with --testTimeout=500 (2 failed), fixed (83 passed), control (2 failed). ci-local 17 of 17 in scope at load 10 to 12; hosted CI 7 of 7 at 59ec4d1. Grok 4.7 High: 0 high, 0 medium, 2 low, both fixed. DoD 4 not applicable (a test file only, nothing a learner sees); DoD 6 and 7 not applicable (no course content, no doc asserts this behaviour). Lane and branch removed.
+<!-- SECTION:FINAL_SUMMARY:END -->
