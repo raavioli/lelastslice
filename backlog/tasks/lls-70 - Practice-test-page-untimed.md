@@ -1,11 +1,11 @@
 ---
 id: LLS-70
 title: Practice test page, untimed
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-07T09:38:49Z'
-updated_date: '2026-12-19T07:18:33Z'
+updated_date: '2026-12-19T16:45:02Z'
 labels:
   - web
 milestone: m-1
@@ -24,21 +24,21 @@ M1 piece 4b (docs/m1-plan.md). Reuse the practice check grading (apps/web/src/ep
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A learner opens a season test from the course window, answers every question kind in the sample bank and submits
-- [ ] #2 The page shows the score and a review list; each miss links to the lecture its question comes from
-- [ ] #3 The route is listed in the route tests; a Playwright spec takes a test end to end; the axe scan is clean
-- [ ] #4 Demo: the founder takes a season test on a running stack
+- [x] #1 A learner opens a season test from the course window, answers every question kind in the sample bank and submits
+- [x] #2 The page shows the score and a review list; each miss links to the lecture its question comes from
+- [x] #3 The route is listed in the route tests; a Playwright spec takes a test end to end; the axe scan is clean
+- [x] #4 Demo: the founder takes a season test on a running stack
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Run the ci-local skill: it runs only the step groups that .claude/skills/ci-local/ci-scope.sh maps the changed paths to (LLS-22), and every step it runs must pass; nothing runs the full CI unless the map calls for it (founder 2026-12-01)
-- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Run the ci-local skill: it runs only the step groups that .claude/skills/ci-local/ci-scope.sh maps the changed paths to (LLS-22), and every step it runs must pass; nothing runs the full CI unless the map calls for it (founder 2026-12-01)
+- [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [x] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
@@ -77,3 +77,9 @@ Drafted 2026-12-14 by an Opus planner (read at origin/main 1a04248) and approved
 
 (6) Files changed that the plan's list leaves out: docs/specs/episode-pages.md (the number box, where windows open, the out of scope line), apps/web/src/episode/PracticeCheck.tsx, apps/web/src/episode/pages.test.tsx and apps/web/src/windows/windows.css.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as PR #174 (50cae1e) on the founder word, 2026-12-19. Season tests and the final exam open from the Roadmap in a Test window: up to 20 questions across the episodes, every question kind, blanks warned then scored as misses, the score and a review whose misses link to their lectures. Founder ruling 2026-12-19: number answers take a point, any comma is refused, here and in every practice check (full keyboard for a minus). Tests: vitest 1826, Playwright testpage, episodes and accessibility 151, ci-local 21 of 21, hosted CI 7 of 7 at dd3020b. Reviews: Opus 3 passes, Grok 4.7 High 1, until no high or medium. Live on the pilot at 50cae1e: season 1 serves 126 questions in 5 kinds, an unknown season 404; a Chromium walk scored 0 of 20 on a blank submit with 20 lecture links and 0 page errors; the founder took a season test there and confirmed it works. DoD 6 not applicable beyond three MATH 101 prompts losing their thousands commas (maths checked by Opus). Not tested: a real phone, a screen reader.
+<!-- SECTION:FINAL_SUMMARY:END -->
