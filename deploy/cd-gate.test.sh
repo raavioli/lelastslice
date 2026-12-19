@@ -138,7 +138,7 @@ fi
 
 # The script itself is clean under shellcheck, when it is installed.
 if command -v shellcheck >/dev/null; then
-  if shellcheck "$GATE" >/dev/null 2>&1; then ok 'shellcheck passes on cd-gate.sh'; else fail 'shellcheck fails on cd-gate.sh'; fi
+  if sc_out=$(shellcheck "$GATE" 2>&1); then ok 'shellcheck passes on cd-gate.sh'; else fail "shellcheck fails on cd-gate.sh: $sc_out"; fi
 fi
 
 if [ "$fails" = 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

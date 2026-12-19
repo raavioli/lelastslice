@@ -464,7 +464,7 @@ mutant 'media folder must exist' 's/\[ -d "\$media" \]/true/' sc_media_missing
 mutant 'sha shape' 's/\^\[0-9a-f\]\{40\}\$/^.*$/' sc_bad_sha
 
 if command -v shellcheck >/dev/null; then
-  if shellcheck "$SCRIPT" >/dev/null 2>&1; then ok 'shellcheck passes on deploy-local.sh'; else fail 'shellcheck fails on deploy-local.sh'; fi
+  if sc_out=$(shellcheck "$SCRIPT" 2>&1); then ok 'shellcheck passes on deploy-local.sh'; else fail "shellcheck fails on deploy-local.sh: $sc_out"; fi
 fi
 
 if [ "$fails" = 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

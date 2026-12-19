@@ -168,7 +168,7 @@ RUN mkdir /courses && echo hello >/courses/c.md' && dexpect 'docker: a clean ima
 fi
 
 if command -v shellcheck >/dev/null; then
-  if shellcheck "$CHECK" >/dev/null 2>&1; then ok 'shellcheck passes on secret-check.sh'; else fail 'shellcheck fails on secret-check.sh'; fi
+  if sc_out=$(shellcheck "$CHECK" 2>&1); then ok 'shellcheck passes on secret-check.sh'; else fail "shellcheck fails on secret-check.sh: $sc_out"; fi
 fi
 
 if [ "$fails" = 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

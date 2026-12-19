@@ -27,11 +27,11 @@
 set -u
 usage() { echo "usage: secret-check.sh <image> | --tar FILE --env-json FILE" >&2; exit 2; }
 tarfile="" envjson="" image="" made=()
-# shellcheck disable=SC2329 # run by the trap below
+# shellcheck disable=SC2317,SC2329 # run by the trap below (SC2317 in shellcheck 0.9, SC2329 in 0.12)
 cleanup() { [ "${#made[@]}" = 0 ] || rm -rf "${made[@]}"; }
 trap cleanup EXIT
 case "${1:-}" in
-  --tar) [ "$#" = 4 ] && [ "$3" = --env-json ] || usage; tarfile=$2; envjson=$4 ;;
+  --tar) if [ "$#" != 4 ] || [ "$3" != --env-json ]; then usage; fi; tarfile=$2; envjson=$4 ;;
   "" | -*) usage ;;
   *) [ "$#" = 1 ] || usage; image=$1 ;;
 esac
@@ -61,7 +61,7 @@ while IFS= read -r raw; do
   [ -n "$raw" ] || continue
   path=${raw#./}
   path=${path%/}
-  [ -n "$path" ] && [ "$path" != . ] || continue
+  if [ -z "$path" ] || [ "$path" = . ]; then continue; fi
   base=${path##*/}
   case "/$path/" in
     */.git/*) breaches+=("$path is inside a .git folder"); continue ;;

@@ -195,7 +195,7 @@ mutant 'video entry declared' 's/\.lecture\.video \| type == "object"/true/' no-
 mutant 'exact slug match' 's/\.slug == \$s/(.slug | contains($s))/' decoy
 
 if command -v shellcheck >/dev/null; then
-  if shellcheck "$SMOKE" >/dev/null 2>&1; then ok 'shellcheck passes on smoke.sh'; else fail 'shellcheck fails on smoke.sh'; fi
+  if sc_out=$(shellcheck "$SMOKE" 2>&1); then ok 'shellcheck passes on smoke.sh'; else fail "shellcheck fails on smoke.sh: $sc_out"; fi
 fi
 
 if [ "$fails" = 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

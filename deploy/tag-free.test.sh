@@ -87,6 +87,6 @@ broken 'refuse when every tag is taken' 's/^if \[ "\$free" = 0 \]; then$/if fals
 broken 'mark the free image' 's/lines\+=\("\$name=free"\)/lines+=("$name=taken")/' 0 'lelastslice_server=free lelastslice_web=free ' "$S:unknown1" "$W:unknown1"
 
 if command -v shellcheck >/dev/null; then
-  if shellcheck "$SCRIPT" >/dev/null 2>&1; then ok 'shellcheck passes on tag-free.sh'; else fail 'shellcheck fails on tag-free.sh'; fi
+  if sc_out=$(shellcheck "$SCRIPT" 2>&1); then ok 'shellcheck passes on tag-free.sh'; else fail "shellcheck fails on tag-free.sh: $sc_out"; fi
 fi
 if [ "$fails" = 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi
