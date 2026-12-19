@@ -136,7 +136,7 @@ rollback_to() {
   echo "deploy-local: going back to the last good sha $1" >&2
   if ! up_at "$1"; then
     step="the docker compose up of $1"
-  elif ! "$smoke" "$web_url" "$health_url"; then
+  elif ! bash "$smoke" "$web_url" "$health_url"; then
     step="the smoke test of $1"
   fi
   if [ -z "$step" ]; then
@@ -184,7 +184,7 @@ for img in "ghcr.io/raavioli/lelastslice-server:$sha" "ghcr.io/raavioli/lelastsl
 done
 
 up_at "$sha" || fail_deploy "docker compose up did not come up healthy"
-if ! "$smoke" "$web_url" "$health_url"; then fail_deploy "the smoke test failed"; fi
+if ! bash "$smoke" "$web_url" "$health_url"; then fail_deploy "the smoke test failed"; fi
 
 # state_fail <step>: the new sha passed its smoke and stays running; the state
 # was not written, so say which step failed and that the last good sha is not it.
