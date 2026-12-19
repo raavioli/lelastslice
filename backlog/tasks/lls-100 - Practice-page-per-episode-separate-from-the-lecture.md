@@ -1,10 +1,11 @@
 ---
 id: LLS-100
 title: Practice page per episode, separate from the lecture
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-10T07:00:02Z'
-updated_date: '2026-12-10T09:11:24Z'
+updated_date: '2026-12-19T16:53:10Z'
 labels:
   - web
 milestone: m-1
@@ -38,3 +39,9 @@ Split from LLS-84 (founder 2026-12-10). Separate the episode page list from the 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Drafted 2026-12-19 by an Opus planner (read at main 4ddb138) and approved by the founder the same day with every recommended answer: Q1 tabs Lecture, Practice, Cheat sheet, Flash cards; Q2 the Roadmap unchanged at three parts; Q3 the Practice page links the season test only; Q4 the lecture keeps the tab plus a 'Practice check: N questions' link where the check sat. Build model: Opus, not Fable (founder 2026-12-19). Full plan: scratch/LLS-100/plan.md in the main checkout; summary: a page list (episode/pageList.ts, PageId = Part | 'practice') separate from the progress Part type, which stays lecture, handout, deck; a Practice page at /course/:school/:course/:episode/practice holding the practice check unchanged plus 'Take the season test: SEASON TITLE' and no mark button; LecturePage drops the check and links to it; windows store, routes, titles, e2e routes and axe lists read the page list; progress keys, the server and the Roadmap are untouched (AC1). Tests first with 7 negative controls. Size M.
+<!-- SECTION:PLAN:END -->
