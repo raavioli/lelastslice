@@ -3,7 +3,7 @@
 // server/src/lib.rs build them. fixture.test.ts and server/tests/content.rs
 // check both sides against one golden file. The unit tests feed it files
 // through Vite, the browser tests through node:fs.
-import type { Campus, Course, Deck, Handout, Lecture, Roadmap as RoadmapFile } from '@lelastslice/course-format/types'
+import type { Campus, Course, Deck, Handout, Lecture, Roadmap as RoadmapFile, Test } from '@lelastslice/course-format/types'
 import type { Catalogue } from '../catalogue'
 import { roadmapOf, type Roadmap } from '../roadmap'
 import type { EpisodeContent, NeedLink } from './api'
@@ -33,6 +33,24 @@ export function composeRoadmap(f: CourseFiles, course: string): Roadmap | null {
       return { number: si + 1, title: s.title, room: s.room, stops }
     }),
   }
+}
+
+/** What a course needs to say for its tests: its seasons and the episodes each has published. A course.json and a course of the catalogue both fit. */
+export type TestCourse = { slug: string; seasons: { slug: string; episodes: { slug: string }[] }[] }
+/** A season's `seasons/<season>/test.json`, or with null the course's own `test.json`; undefined when the file is absent. */
+export type TestFiles = (course: string, season: string | null) => Test | undefined
+
+/**
+ * GET /api/courses/:course/seasons/:season/test, or with a null season GET /api/courses/:course/test, as
+ * server/src/content.rs answers them (docs/specs/practice-tests.md): the file as it is, with no field added or
+ * removed; null where the server answers 404. A planned season or course has no test, and its file is never read.
+ */
+export function composeTest(courses: TestCourse[], read: TestFiles, course: string, season: string | null): Test | null {
+  const c = courses.find((x) => x.slug === course)
+  if (!c) return null
+  const published = season === null ? c.seasons.some((s) => s.episodes.length > 0) : (c.seasons.find((s) => s.slug === season)?.episodes.length ?? 0) > 0
+  if (!published) return null // rule: planned-has-no-test
+  return read(course, season) ?? null // rule: test-served-as-it-is
 }
 
 export function composeEpisode(f: CourseFiles, course: string, episode: string): EpisodeContent | null {

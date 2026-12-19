@@ -5,9 +5,13 @@ import { describe, expect, it } from 'vitest'
 import golden from '../../../../server/tests/fixtures/episode-sample-2.golden.json?raw'
 import roadmapGolden from '../../../../server/tests/fixtures/roadmap-essential-maths.golden.json?raw'
 import catalogueGolden from '../../../../server/tests/fixtures/catalogue.golden.json?raw'
+import testSeason1Golden from '../../../../server/tests/fixtures/test-sample-season-1.golden.json?raw'
+import testSeason2Golden from '../../../../server/tests/fixtures/test-sample-season-2.golden.json?raw'
+import testFinalGolden from '../../../../server/tests/fixtures/test-sample-final.golden.json?raw'
+import testRealFinalGolden from '../../../../server/tests/fixtures/test-essential-maths-final.golden.json?raw'
 import type { Campus, Course } from '@lelastslice/course-format/types'
-import { composeCatalogue, composeRoadmap, type CourseFiles } from './fixture'
-import { realEpisode, realRoadmap } from './realEpisodes'
+import { composeCatalogue, composeRoadmap, composeTest, type CourseFiles } from './fixture'
+import { realEpisode, realRoadmap, realTest } from './realEpisodes'
 
 describe('the test fixture', () => {
   it('builds exactly what the server answers for an episode', () => {
@@ -66,5 +70,54 @@ describe('the test fixture', () => {
     // Absent, never null or undefined: the server leaves the key out.
     expect(Object.keys(gotBare!).sort()).toEqual(['prerequisites', 'seasons', 'slug', 'title'])
     expect(Object.keys(gotCode!).sort()).toEqual(['code', 'prerequisites', 'seasons', 'slug', 'title'])
+  })
+})
+
+// The practice tests (docs/specs/practice-tests.md): server/tests/practice_tests.rs pins the server's answers to the same golden files.
+describe('the test fixture, for practice tests', () => {
+  it('builds exactly what the server answers for a season test and for a final, with no field added or removed', () => {
+    expect(realTest('sample', 'season-1')).toEqual(JSON.parse(testSeason1Golden))
+    expect(realTest('sample', 'season-2')).toEqual(JSON.parse(testSeason2Golden))
+    expect(realTest('sample', null)).toEqual(JSON.parse(testFinalGolden))
+    expect(realTest('essential-maths', null)).toEqual(JSON.parse(testRealFinalGolden))
+  })
+
+  const season = (slug: string, episodes: string[]) => ({ slug, episodes: episodes.map((e) => ({ slug: e })) })
+  const courses = [
+    { slug: 'c1', seasons: [season('s1', ['e1']), season('s2', ['e2']), season('s3', [])] },
+    { slug: 'planned', seasons: [season('s1', [])] },
+    { slug: 'bare', seasons: [season('s1', ['e1'])] },
+  ]
+  const a = (who: string) => ({ questions: [{ id: who, kind: 'number' as const, prompt: who, answer: 1, tolerance: 0, episode: 'e1', fact: 'f' }] })
+  // Every folder holds a file, the planned ones a stray one; the bare course holds none.
+  const read = (course: string, s: string | null) => (course === 'bare' ? undefined : a(`${course}/${s ?? 'final'}`))
+
+  it('serves a published season and its course their tests (the 200 cases of the server)', () => {
+    expect(composeTest(courses, read, 'c1', 's1')).toEqual(a('c1/s1'))
+    expect(composeTest(courses, read, 'c1', 's2')).toEqual(a('c1/s2'))
+    expect(composeTest(courses, read, 'c1', null)).toEqual(a('c1/final'))
+  })
+
+  it('has no test where the server answers 404: an unknown course or season, a planned season, a course with no episode, an absent file', () => {
+    expect(composeTest(courses, read, 'nope', null)).toBeNull()
+    expect(composeTest(courses, read, 'nope', 's1')).toBeNull()
+    expect(composeTest(courses, read, 'c1', 'nope')).toBeNull()
+    expect(composeTest(courses, read, 'c1', 's3')).toBeNull()
+    expect(composeTest(courses, read, 'planned', 's1')).toBeNull()
+    expect(composeTest(courses, read, 'planned', null)).toBeNull()
+    expect(composeTest(courses, read, 'bare', 's1')).toBeNull()
+    expect(composeTest(courses, read, 'bare', null)).toBeNull()
+  })
+
+  it('never reads a stray file in a planned season or a planned course', () => {
+    const asked: string[] = []
+    const spy = (course: string, s: string | null) => {
+      asked.push(`${course}/${s ?? 'final'}`)
+      return read(course, s)
+    }
+    composeTest(courses, spy, 'c1', 's3')
+    composeTest(courses, spy, 'planned', 's1')
+    composeTest(courses, spy, 'planned', null)
+    expect(asked).toEqual([])
   })
 })

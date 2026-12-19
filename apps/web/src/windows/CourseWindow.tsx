@@ -2,10 +2,11 @@
 // the course and every stop, published or still to come. A published stop
 // links its lecture, cheat sheet and flash cards, and the cheat sheet and the
 // deck can be bookmarked onto the classroom desk. Picking a season sets the
-// season test on the teacher's desk.
+// season test on the teacher's desk. Each published season links its test,
+// and the course its final exam, which open in the Test window.
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { testSeason } from '../catalogue'
+import { hasEpisodes, testSeason } from '../catalogue'
 import { Highlight } from '../design'
 import { pageUrl } from '../episode/api'
 import { DESK_FOLDERS, deskCount, isFolderBookmarked, toggleFolder, useNotes, type FolderPart } from '../notesStore'
@@ -15,6 +16,7 @@ import { useProgress, useProgressStore } from '../progress/ProgressProvider'
 import { useMark } from '../progress/useMark'
 import { roadmapOf, type RoadmapSeason } from '../roadmap'
 import { useSeasons } from '../seasonStore'
+import { testUrl } from '../testpage/api'
 import { CourseCard } from './CourseCard'
 import { findCourse } from './courses'
 import { useWindows } from './WindowsProvider'
@@ -78,6 +80,8 @@ export function CourseWindow() {
     if (i !== index) w.seasons.set(id, i) // rule: pressed-season-click-changes-nothing
   }
   const map = w.roadmaps[id] ?? roadmapOf(course)
+  // The roadmap holds every season of the course, in the course's order, so a season's number places it in the catalogue.
+  const seasonOf = (number: number) => course.seasons[number - 1]
   // The desk draws only folders of episodes the course still lists; so does this count.
   const slugs = new Set(course.seasons.flatMap((s) => s.episodes.map((e) => e.slug)))
   const listed = (episode: string) => slugs.has(episode)
@@ -171,9 +175,22 @@ export function CourseWindow() {
                 })}
               </ol>
             )}
+            {/* A season with a published episode has a test (docs/specs/practice-tests.md); a planned one has none, so no link. */}
+            {seasonOf(s.number) && seasonOf(s.number)!.episodes.length > 0 /* rule: test-link-needs-a-published-season */ && (
+              <p className="take-test">
+                <Link to={testUrl(found.school.slug, course.slug, seasonOf(s.number)!.slug)} aria-label={`Take the season test, season ${s.number}`}>
+                  Take the season test
+                </Link>
+              </p>
+            )}
           </li>
         ))}
       </ol>
+      {hasEpisodes(course) /* rule: final-link-needs-a-published-episode */ && (
+        <p className="take-test take-final">
+          <Link to={testUrl(found.school.slug, course.slug, null)}>Take the final exam</Link>
+        </p>
+      )}
     </div>
   )
 }

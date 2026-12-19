@@ -134,8 +134,11 @@ fresh model given only the lectures cannot answer it.
   own addresses; a full height sheet on a phone, in the Le Last Slice hand
   drawn look.
 - Practice tests: pick a published season or the final, answer, see the score, then
-  review each miss with a link to its lecture. Scores and history stay on
-  the device, beside the classroom.
+  review each miss with a link to its lecture. The test opens in its own
+  floating window, the Test window, at an address of its own
+  ([practice tests](specs/practice-tests.md), "The test page"). Scores and
+  history stay on the device, beside the classroom; until that slice lands
+  a test in progress is kept for the browser tab only.
 - Progress and scores on the device use Dexie on IndexedDB (Dexie 4.4.7,
   Apache-2.0).
 - Classroom: a canvas per course where the learner pins lectures, handouts
@@ -427,6 +430,13 @@ no test page and no server route for tests; slice 5 has the desk and notes
 (sync in progress, LLS-2) but no canvas; slice 6 is not started. Slice 7
 is superseded by decision-33, the milestones M1 to M6, listed with M1's
 plan (MATH 101 complete and a pilot launch) in docs/m1-plan.md.
+
+Update on 2026-12-19, to the status above, which stands as it was written:
+slice 4 now has the server route for tests (LLS-69, pull request 123,
+merged 2026-12-07) and the untimed test page (LLS-70, which lands with
+this update), both specified in
+[practice tests](specs/practice-tests.md). Timed tests and score history
+(LLS-71) are not built.
 
 ## Agent lanes and Cursor models
 

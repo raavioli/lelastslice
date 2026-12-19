@@ -1,0 +1,51 @@
+/*
+ * The practice test page (docs/specs/practice-tests.md, "The test page").
+ * It sits in the frame of an episode page and takes the question styles of
+ * the practice check (episode/episode.css); everything reads the design tokens.
+ */
+/* A reading column, in the middle of a window wider than it. The Test window lets an episode page fill it
+   (windows.css, ".win-body .episode-page"), so this names both classes to win over that rule. On screen only:
+   print keeps the sizes of episode.css. */
+@media screen {
+  .episode-page.test-page, .win-body .episode-page.test-page { max-width: 52rem; }
+}
+.test-title:focus { outline: none; }
+.test-title:focus-visible,
+.test-score:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+
+/* Each question is a card of its own, its number on the rule like a tab on a folder. */
+.test-form { display: grid; gap: var(--space-4); min-width: 0; }
+.test-q { min-width: 0; margin: 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); }
+.test-q-number { padding: 0 var(--space-2); font-family: var(--font-display); font-size: 1.2rem; color: var(--ink); background: var(--cheese); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); transform: rotate(-1deg); }
+.test-q .q-prompt, .test-q .choices legend { font-size: 1.15rem; overflow-wrap: anywhere; }
+.test-q .choice { overflow-wrap: anywhere; min-height: 28px; }
+.test-q .code-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The locked answers of a scored test: still there to read, plainly not to change. */
+.test-locked .test-q { background: transparent; border-style: dashed; border-color: var(--ink-soft); }
+.test-locked .choice, .test-locked .order-move { cursor: default; }
+.test-locked .order-grip { visibility: hidden; pointer-events: none; }
+.test-answers { font-size: 1.4rem; margin: var(--space-4) 0 0; }
+
+.test-actions { padding-top: var(--space-2); }
+.test-count { margin: 0 !important; font-family: var(--font-display); font-size: 1.2rem; color: var(--ink-soft); }
+.test-blanks { scroll-margin-bottom: var(--space-3); margin-top: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--dough-tint); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }
+.test-blanks p { margin: 0 0 var(--space-2); font-family: var(--font-display); font-size: 1.25rem; }
+.test-blanks a:focus-visible, .test-review a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+
+/* The score and the review */
+.test-result { margin: 0 0 var(--space-4); padding: var(--space-4); }
+.test-score { margin: 0 0 var(--space-2); font-size: clamp(1.7rem, 4.5vw, 2.3rem); }
+.test-result h3 { margin: var(--space-3) 0 var(--space-2); font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; }
+.test-review { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); }
+.review-item { padding: 0 0 0 var(--space-3); border-left: var(--stroke-thick, 4px) solid var(--tomato); overflow-wrap: anywhere; }
+.review-item.review-right { border-left-color: var(--basil); }
+.review-item.review-blank { border-left-style: dashed; }
+.test-page .review-item p { margin: 0 0 2px; }
+.review-line { white-space: pre-wrap; }
+.test-failed { padding: 0 var(--space-5) var(--space-5); }
+.test-failed .status { padding-left: 0; }
+
+@media (max-width: 640px) {
+  .test-q { padding: var(--space-2) var(--space-3) var(--space-3); }
+  .test-result { padding: var(--space-3); }
+}
