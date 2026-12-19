@@ -7,6 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-19T17:27:40Z'
+updated_date: '2026-12-19T17:39:00Z'
 labels:
   - tooling
 dependencies: []
@@ -38,3 +39,9 @@ Learning log class 'a dead control' has 16 entries across 12 sessions (2026-11-1
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+State at session 1c0763e8 close, 2026-12-19 23:10 IST. Lane .claude/worktrees/lls-156-check-with-control, branch tooling/lls-156-check-with-control, base 09e2f97, 5 paths UNCOMMITTED. Built by Sonnet: test 20 of 20, shellcheck 0.12 and 0.9.0 clean. Review pass 1 calls for a REDESIGN: Opus 3 high, 2 medium, 5 low (scratch/LLS-156/review-opus-pass1.md), Grok 2 high, 2 medium, 3 low (review-grok-pass1.md). It compares raw output bytes, so the landing check and the 0 file lint incidents read as a live control, and a control that cannot run (bash missing.sh) passes. Direction: compare verdicts, require the check to pass and the control to fail, refuse 126, 127 and empty input, and document it where a session reads it before reporting a check. Measured 0.17 active hours.
+<!-- SECTION:NOTES:END -->

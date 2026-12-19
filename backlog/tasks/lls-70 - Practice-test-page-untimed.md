@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-07T09:38:49Z'
-updated_date: '2026-12-19T16:45:02Z'
+updated_date: '2026-12-19T17:39:00Z'
 labels:
   - web
 milestone: m-1
@@ -39,7 +39,7 @@ M1 piece 4b (docs/m1-plan.md). Reuse the practice check grading (apps/web/src/ep
 - [x] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
 - [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan

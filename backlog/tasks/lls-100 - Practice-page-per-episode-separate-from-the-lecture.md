@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-10T07:00:02Z'
-updated_date: '2026-12-19T16:53:10Z'
+updated_date: '2026-12-19T17:39:00Z'
 labels:
   - web
 milestone: m-1
@@ -45,3 +45,9 @@ Split from LLS-84 (founder 2026-12-10). Separate the episode page list from the 
 <!-- SECTION:PLAN:BEGIN -->
 Drafted 2026-12-19 by an Opus planner (read at main 4ddb138) and approved by the founder the same day with every recommended answer: Q1 tabs Lecture, Practice, Cheat sheet, Flash cards; Q2 the Roadmap unchanged at three parts; Q3 the Practice page links the season test only; Q4 the lecture keeps the tab plus a 'Practice check: N questions' link where the check sat. Build model: Opus, not Fable (founder 2026-12-19). Full plan: scratch/LLS-100/plan.md in the main checkout; summary: a page list (episode/pageList.ts, PageId = Part | 'practice') separate from the progress Part type, which stays lecture, handout, deck; a Practice page at /course/:school/:course/:episode/practice holding the practice check unchanged plus 'Take the season test: SEASON TITLE' and no mark button; LecturePage drops the check and links to it; windows store, routes, titles, e2e routes and axe lists read the page list; progress keys, the server and the Roadmap are untouched (AC1). Tests first with 7 negative controls. Size M.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+State at session 1c0763e8 close, 2026-12-19 23:10 IST. Lane .claude/worktrees/lls-100-practice-page, branch feat/lls-100-practice-page, base 99a61d5, 28 paths UNCOMMITTED. Built on Opus (founder: no Fable this session): vitest 1844 passed, Playwright episodes, testpage and accessibility 167 passed, 7 negative controls, ci-local 15 of 15. Review pass 1: Opus and Grok each 0 high, 1 medium, 3 low (scratch/LLS-100/review-*-pass1.md). The fix round (scroll reset on a page change in the Episode window, doc-6 accessibility spec to four pages, the Back test asserts the window, two stale comments) was stopped at close after its vitest run (1844 passed) and before the build and Playwright. Next: rerun build and the three Playwright specs, read each fix, one narrow review of the scroll fix, ci-local, founder read, PR. Measured 0.75 active hours.
+<!-- SECTION:NOTES:END -->
