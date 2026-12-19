@@ -1,9 +1,11 @@
 ---
 id: LLS-50
 title: 'Web: notesStore.test.ts times out under CPU load'
-status: To Do
-assignee: []
-created_date: '2026-11-16 14:47'
+status: In Progress
+assignee:
+  - '@claude'
+created_date: '2026-11-16T14:47:00Z'
+updated_date: '2026-12-19T09:25:40Z'
 labels:
   - web
 dependencies: []
