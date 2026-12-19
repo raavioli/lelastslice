@@ -187,6 +187,26 @@ under AFFiNE's MIT terms.
   (`docs/specs/episode-pages.md`, "Episode video,
   served with seeking"). The setting is read at startup, as `COURSES_DIR` is,
   but each file is read at its request.
+- Pilot deploy (LLS-74.1, `docs/deploy.md`): `cd.yml`, started by hand with
+  a main commit sha, one run per sha at a time, and kept off branches by the
+  GitHub environment `pilot` and a job level `if` (these stop an accidental
+  branch dispatch; a branch's own copy of `cd.yml` can drop both, so the bound
+  against a person with write access is who has write access, 1 collaborator
+  today), publishes the server and web images for linux/arm64 to
+  `ghcr.io/raavioli/lelastslice-server:SHA` and `-web:SHA`, only for a commit
+  on main with a green `ci.yml` run on it, never over a tag that exists, and
+  only after the checks pass. The deploy rule (`deploy/image-check.sh`) runs
+  on the server image only; the secret scan (`deploy/secret-check.sh`) runs on
+  both images, which are made public once after the first publish
+  (`docs/deploy.md`, "First publish: make the packages public"). The scripts
+  that check and push come from main, not from the commit.
+  `deploy/deploy-local.sh` runs the images on this Mac from
+  `deploy/compose.prod.yaml`: Postgres, the server and the web front end on
+  127.0.0.1 ports 8180 and 8181 (the dev stack keeps 8080 and 8081), no
+  Mailpit and no Ollama, no mail settings (the server then runs with sign in
+  by email off) and `EMBEDDINGS=off`. `/healthz` is the server's health
+  endpoint. A rollback to the last good sha cannot undo a database migration
+  (`docs/deploy.md`).
 - Not used: AFFiNE's server (Enterprise licence) and OctoBase (AGPL-3.0).
 
 ### The Registrar's Office: accounts and sign in
@@ -357,6 +377,9 @@ Spec: [specs/knowledge-graph.md](specs/knowledge-graph.md). Tables in
   image runs on a laptop, in staging and in production.
 - Local: one compose file, `deploy/compose.yaml`, starts Postgres, the
   server, the web front end, Mailpit for mail and Ollama.
+- Local pilot (LLS-74.1): `cd.yml` publishes the images to ghcr.io and
+  `deploy/deploy-local.sh` runs them from `deploy/compose.prod.yaml` on this
+  Mac under its own Colima profile (`docs/deploy.md`).
 - Pilot (M1): one small hosted staging deploy from the CI images, with
   HTTPS, a real mail provider and an invite list; host, domain and mail
   provider are an open founder decision (docs/m1-plan.md, piece 6).

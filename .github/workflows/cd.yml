@@ -1,0 +1,139 @@
+name: cd
+
+# Starts only when a person starts it, like ci.yml (LLS-18.1, LLS-74.1). Run
+# it with a full 40 hex main commit that has a green hosted ci.yml run on it
+# (docs/deploy.md): it publishes the server and web images for linux/arm64 to
+# ghcr.io as ghcr.io/raavioli/lelastslice-server:SHA and lelastslice-web:SHA.
+# The images are meant to be public (docs/deploy.md, "First publish: make the
+# packages public"), so the secret check runs on each image before any push.
+# Each image carries the source label, which links its package to this
+# repository before its first publish.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: The full 40 hex main commit to publish
+        required: true
+        type: string
+
+# One run per sha at a time, and a queued run never cancels one that is running
+# (cancel-in-progress false), so two dispatches of one sha cannot both pass the
+# tag check and push. A run still pending when a third arrives is replaced by
+# it, which GitHub does for any group.
+concurrency:
+  group: cd-${{ inputs.sha }}
+  cancel-in-progress: false
+
+jobs:
+  # Refuses, and so publishes nothing, unless the input is 40 hex, on main and
+  # has a green ci.yml run on exactly that commit (deploy/cd-gate.sh). Only
+  # from main, so the gate that runs is main's own.
+  gate:
+    if: github.ref == 'refs/heads/main'
+    # The environment pilot allows deployments from main only, and the if above
+    # repeats it. Both stop an accidental dispatch from a branch. They are not a
+    # control against a collaborator with write access: a branch runs its own
+    # copy of this file, which can drop both (1 collaborator today).
+    environment: pilot
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      # The whole history, so the ancestor check against origin/main is sound.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      # The input goes in through env, never inline in the script.
+      - name: Gate
+        run: bash deploy/cd-gate.sh "$SHA"
+        env:
+          SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: gate
+    environment: pilot
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+      actions: read
+    steps:
+      # The scripts that check and push run from main's own copy (the ref this
+      # workflow was dispatched from, main), never from the commit's tree: a
+      # commit that changed a check cannot weaken it for its own images. The
+      # commit's checkout is only the build context.
+      - name: Check out main for the scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: tools
+      - name: Check out the commit to build
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.sha }}
+          path: src
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      # Both images are built and checked before the login and before any
+      # push, so a failed check publishes nothing. load: true keeps each in the
+      # runner's docker, where the checks run it and the push sends that same
+      # image.
+      - name: Build the server image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: ./src
+          file: ./src/deploy/server.Dockerfile
+          platforms: linux/arm64
+          push: false
+          load: true
+          tags: ghcr.io/raavioli/lelastslice-server:${{ inputs.sha }}
+          labels: org.opencontainers.image.source=https://github.com/raavioli/lelastslice
+      - name: "Server image: deploy rule"
+        run: bash tools/deploy/image-check.sh "$IMAGE"
+        env:
+          IMAGE: ghcr.io/raavioli/lelastslice-server:${{ inputs.sha }}
+      - name: "Server image: no secrets"
+        run: bash tools/deploy/secret-check.sh "$IMAGE"
+        env:
+          IMAGE: ghcr.io/raavioli/lelastslice-server:${{ inputs.sha }}
+      - name: Build the web image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: ./src
+          file: ./src/deploy/web.Dockerfile
+          platforms: linux/arm64
+          push: false
+          load: true
+          tags: ghcr.io/raavioli/lelastslice-web:${{ inputs.sha }}
+          labels: org.opencontainers.image.source=https://github.com/raavioli/lelastslice
+      - name: "Web image: no secrets"
+        run: bash tools/deploy/secret-check.sh "$IMAGE"
+        env:
+          IMAGE: ghcr.io/raavioli/lelastslice-web:${{ inputs.sha }}
+      - name: Log in to ghcr.io
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # A sha's images are published once: an existing tag is never overwritten.
+      # A tag that exists is skipped and the missing image is still pushed, so
+      # a partial publish (the server pushed, the web push failed) resumes by
+      # running this workflow again; when both exist the step fails.
+      - name: Refuse a tag that already exists
+        id: tags
+        run: bash tools/deploy/tag-free.sh "$SERVER_IMAGE" "$WEB_IMAGE"
+        env:
+          SERVER_IMAGE: ghcr.io/raavioli/lelastslice-server:${{ inputs.sha }}
+          WEB_IMAGE: ghcr.io/raavioli/lelastslice-web:${{ inputs.sha }}
+      - name: Push the server image
+        if: steps.tags.outputs.lelastslice_server == 'free'
+        run: docker push "$IMAGE"
+        env:
+          IMAGE: ghcr.io/raavioli/lelastslice-server:${{ inputs.sha }}
+      - name: Push the web image
+        if: steps.tags.outputs.lelastslice_web == 'free'
+        run: docker push "$IMAGE"
+        env:
+          IMAGE: ghcr.io/raavioli/lelastslice-web:${{ inputs.sha }}

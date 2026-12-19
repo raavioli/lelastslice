@@ -135,7 +135,16 @@ does not run.
 Skipped steps are printed with their reason: the Playwright system
 install, the lsof install (macOS has lsof), and the global npm installs,
 whose versions the runner checks.
-The images job builds Docker images and has no run step. `ci-local` itself
-does not build the images; the hosted CI run that gates the merge builds
-them (lls-ticket section 9, decision-41). Before a push, a local build with
-`docker --context colima-testdb build` can check them early.
+The images job builds the server and web Docker images and has run steps
+that need a docker daemon: `deploy/image-check.test.sh`,
+`deploy/image-check.sh lls-server:ci`, `SECRET_CHECK_REQUIRE_DOCKER=1 bash
+deploy/secret-check.test.sh`, and the secret scan of each built image
+(`deploy/secret-check.sh lls-server:ci` and `lls-web:ci`, LLS-74.1). `ci-local`
+skips all of them, each with its reason, because this Mac reaches docker only
+through a Colima context and the images exist only in that job; the hosted CI
+run that gates the merge runs them (lls-ticket section 9, decision-41). The
+tooling job's `deploy/secret-check.test.sh` runs here with its docker half
+skipped when the active context has no daemon; run it with
+`DOCKER_CONTEXT=colima-testdb SECRET_CHECK_REQUIRE_DOCKER=1` to run that half.
+Before a push, a local build with `docker --context colima-testdb build` can
+check the images early.

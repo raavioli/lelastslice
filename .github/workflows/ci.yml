@@ -181,6 +181,16 @@ jobs:
       - run: bash .claude/bin/cursor-models.test.sh
       - run: bash .claude/bin/run-agent.test.sh
       - run: bash deploy/compose.test.sh
+      # Local CD (LLS-74.1): the publish gate with stubbed git and gh, the
+      # shape of cd.yml, the smoke test against a stub server, the local
+      # deploy and its rollback with a stubbed docker, and the secret scan
+      # of an image (its docker half runs in the images job below).
+      - run: bash deploy/cd-gate.test.sh
+      - run: bash deploy/cd-workflow.test.sh
+      - run: bash deploy/tag-free.test.sh
+      - run: bash deploy/smoke.test.sh
+      - run: bash deploy/deploy-local.test.sh
+      - run: bash deploy/secret-check.test.sh
       - run: bash .github/scripts/lint-markdown.test.sh
       - run: "set -o pipefail; n=$(git ls-files -z --cached --others --exclude-standard '*.md' | tr -cd '\\0' | wc -c | tr -d ' '); [ \"$n\" -gt 0 ] || { echo \"lint-markdown: markdownlint-cli2 was given no files\" >&2; exit 1; }; git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 bash .github/scripts/lint-markdown.sh markdownlint-cli2"
 
@@ -215,8 +225,18 @@ jobs:
       # first, so a check that cannot fail is caught.
       - run: bash deploy/image-check.test.sh
       - run: bash deploy/image-check.sh lls-server:ci
+      # LLS-74.1: the images are published to a public registry, so the
+      # secret scan's own test runs against real images, and the CI built
+      # server image is scanned.
+      - run: SECRET_CHECK_REQUIRE_DOCKER=1 bash deploy/secret-check.test.sh
+      - run: bash deploy/secret-check.sh lls-server:ci
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: deploy/web.Dockerfile
           push: false
+          # Loaded, so the secret scan below runs on the web image too: a web
+          # image problem shows on a pull request, not first in cd.yml.
+          load: true
+          tags: lls-web:ci
+      - run: bash deploy/secret-check.sh lls-web:ci

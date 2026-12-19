@@ -1,0 +1,99 @@
+# The pilot stack of LLS-74.1, run from the published images by
+# deploy/deploy-local.sh: Postgres, the server and the web front end. No
+# Mailpit, no Ollama, nothing built here; every published port is on
+# 127.0.0.1 only (deploy/compose.test.sh checks all of that).
+#
+#   LLS_SHA=<40 hex main commit> LLS_MEDIA_DIR=/abs/media docker compose -p lls-pilot -f deploy/compose.prod.yaml up -d --wait
+#
+# LLS_SHA names the commit whose images cd.yml published; compose refuses to
+# start when it is unset or empty. The images must be public (docs/deploy.md).
+#
+# With no SMTP_HOST the server starts and logs "SMTP_HOST is not set: sign in
+# by email is off" (server/src/main.rs, serve): the site, catalogue and cheat
+# sheets work, and nobody can sign in until real mail is configured (LLS-75).
+# EMBEDDINGS=off makes concept search run on text alone.
+name: lls-pilot
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lelastslice
+      POSTGRES_PASSWORD: lelastslice
+      POSTGRES_DB: lelastslice
+    volumes:
+      # postgres 18 keeps data in /var/lib/postgresql/18/docker and the
+      # volume mounts one level up. Named, so a redeploy keeps the data.
+      - dbdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lelastslice -d lelastslice"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  server:
+    image: ghcr.io/raavioli/lelastslice-server:${LLS_SHA:?set LLS_SHA to the 40 hex main commit whose images cd.yml published}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://lelastslice:lelastslice@db:5432/lelastslice
+      # The origin the browser uses: the web app, which proxies /api here.
+      SITE_ORIGIN: http://localhost:8181
+      # Plain http on this Mac; never false in production.
+      COOKIE_SECURE: "false"
+      # Only the web container's nginx (pinned below) is trusted to say who
+      # the client is in X-Forwarded-For.
+      TRUSTED_PROXIES: 172.30.82.10
+      INVITE_EMAILS: ${INVITE_EMAILS:-}
+      EMBEDDINGS: off
+      # Episode video: the media folder, read only, at the path the image sets.
+      # LLS_MEDIA_DIR is an absolute path and is required: deploy-local.sh
+      # sets it to the main checkout's media folder, so a run from a lane
+      # worktree finds the same files.
+      MEDIA_DIR: /media
+    volumes:
+      - ${LLS_MEDIA_DIR:?set LLS_MEDIA_DIR to the absolute path of the media folder}:/media:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl: bash talks to /healthz (server/src/lib.rs)
+      # over /dev/tcp and wants a 200 status line.
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /healthz HTTP/1.0\r\n\r\n' >&3 && grep -q '^HTTP/1.[01] 200' <&3
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 5s
+    ports:
+      # Loopback only: the smoke test reads /healthz here. Learners come
+      # through web on 8181. 8180 and 8181, not the dev stack's 8080 and
+      # 8081, so the smoke test cannot answer from the wrong stack.
+      - "127.0.0.1:8180:8080"
+
+  web:
+    image: ghcr.io/raavioli/lelastslice-web:${LLS_SHA:?set LLS_SHA to the 40 hex main commit whose images cd.yml published}
+    restart: unless-stopped
+    environment:
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
+    networks:
+      default:
+        # The one address TRUSTED_PROXIES names.
+        ipv4_address: 172.30.82.10
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8181:80"
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.82.0/24
+
+volumes:
+  dbdata:
