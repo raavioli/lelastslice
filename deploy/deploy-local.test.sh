@@ -60,7 +60,11 @@ cat >"$TMP/bin/lsof" <<'STUB'
 case " $* " in *":${STUB_PORT_HOLDER_PORT:-none} "*) printf 'p4242\ncnode\n'; exit 0 ;; esac
 exit 1
 STUB
-chmod +x "$TMP/bin/docker" "$TMP/smoke.sh" "$TMP/bin/lsof"
+chmod +x "$TMP/bin/docker" "$TMP/bin/lsof"
+# The smoke stub stays 644, as git stores deploy/smoke.sh: the script must run it
+# with bash, never as an executable (the first real deploy, 2026-12-19, failed on
+# "Permission denied" while every test ran an executable stub).
+chmod 644 "$TMP/smoke.sh"
 
 mkdir -p "$TMP/media"
 # fresh: a new state folder and call log; clears every STUB_* knob.
@@ -434,7 +438,7 @@ mutant() { # <name> <sed expression> <scenario>
   if "$3" "$m"; then fail "control $1: the scenario $3 still passes on the broken copy"; else ok "control: breaking the $1 rule fails $3"; fi
 }
 mutant 'rollback' 's/^    rollback_to "\$prev"$/    true/' sc_smoke_fails_rolls_back
-mutant 'smoke result' 's/if ! "\$smoke"/if ! true "$smoke"/' sc_smoke_fails_rolls_back
+mutant 'smoke result' 's/if ! bash "\$smoke"/if ! true "$smoke"/' sc_smoke_fails_rolls_back
 mutant 'record the last good sha' 's/^mv "\$state_tmp" "\$state_file" \|\| .*$/true/' sc_first_deploy
 mutant 'colima-pilot context' 's/--context colima-pilot/--context default/' sc_first_deploy
 mutant 'missing context refusal' 's/docker context inspect/true/' sc_no_context
