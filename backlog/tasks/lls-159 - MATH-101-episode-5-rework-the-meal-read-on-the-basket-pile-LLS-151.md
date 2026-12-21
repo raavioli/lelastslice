@@ -1,9 +1,10 @@
 ---
 id: LLS-159
 title: 'MATH 101 episode 5 rework: the meal read on the basket pile (LLS-151)'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T08:55:14Z'
+updated_date: '2026-12-21T09:15:31Z'
 labels:
   - content
 milestone: m-1
@@ -37,3 +38,9 @@ Rework of Sequences to decision-47 item 3: the pile of baskets stays; the meal's
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Claimed 2026-12-21 by curriculum session f4346d67, same routing as LLS-157. Ledger: scratch/content-session/rework/ledger.md.
+<!-- SECTION:NOTES:END -->

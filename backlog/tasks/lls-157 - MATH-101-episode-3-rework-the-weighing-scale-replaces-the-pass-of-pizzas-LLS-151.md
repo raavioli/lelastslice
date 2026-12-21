@@ -3,9 +3,10 @@ id: LLS-157
 title: >-
   MATH 101 episode 3 rework: the weighing scale replaces the pass of pizzas
   (LLS-151)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T08:55:11Z'
+updated_date: '2026-12-21T09:15:31Z'
 labels:
   - content
 milestone: m-1
@@ -39,3 +40,9 @@ Rework of Rounding to decision-47 item 1: the weighing scale as a ruled bar is t
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Claimed 2026-12-21 by curriculum session f4346d67. Routing per the platform session's model decision (tiers): Fable writes the spec and reviews; Opus briefs, verifies and checks the maths; builds start at Cursor composer-2.5 or grok-4.7-medium, escalating one tier on failure; sweeps on OpenCode deepseek-v4.1-flash. Ledger: scratch/content-session/rework/ledger.md.
+<!-- SECTION:NOTES:END -->
