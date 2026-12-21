@@ -4,6 +4,7 @@
 // saved as a screenshot there.
 import { writeFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
+import { takeawaysOf } from '@lelastslice/course-format/notes'
 import { campusCatalogue } from '../src/iso/campusFixture'
 import { roadmapOf } from '../src/roadmap'
 import { boxOf, expect, map, realEpisode, serveRealCourses, test, visit, win } from './fixtures'
@@ -18,7 +19,7 @@ type Ep = keyof typeof EP
 const CARDS_1_2 = realEpisode(COURSE, EP['1.2'])!.deck.cards.length
 const ORDER_AT_1_1 = realEpisode(COURSE, EP['1.1'])!.deck.cards.findIndex((c) => c.kind === 'order')
 const url = (ep: Ep, part: string) => `/course/${SCHOOL}/${COURSE}/${EP[ep]}/${part}`
-const PART = { lecture: 'Lecture', practice: 'Practice', handout: 'Cheat sheet', deck: 'Flash cards' } as const
+const PART = { lecture: 'Lecture', practice: 'Practice', handout: 'Cheat sheet', deck: 'Flash cards', formulas: 'Formulas', takeaways: 'Takeaways' } as const
 type PartId = keyof typeof PART
 /** The Episode window, by its title: the part and the episode. */
 const epWin = (page: Page, ep: Ep, part: PartId) => win(page, `${PART[part]}: ${TITLE[ep]}`)
@@ -163,6 +164,75 @@ for (const size of SIZES) {
         await page.getByRole('button', { name: 'Flip card' }).click()
         await noSidewaysScroll(page)
         await shot(page, `deck-${ep}-back-${size.name}`)
+      })
+
+      test(`the Formulas page of episode ${ep} has one h1, its formula and code, no mark, and fits the window`, async ({ page, errors }) => {
+        void errors
+        await open(page, ep, 'formulas')
+        const w = epWin(page, ep, 'formulas')
+        await expect(w.getByRole('heading', { level: 1 })).toHaveCount(1)
+        await formulasDrawn(page)
+        await expect(w.getByRole('button', { name: 'Copy code' })).toBeVisible()
+        await expect(w.getByRole('button', { name: /^Mark / })).toHaveCount(0)
+        await noSidewaysScroll(page)
+        await shot(page, `formulas-${ep}-${size.name}`)
+      })
+
+      test(`the Takeaways page of episode ${ep} has one h1, its takeaways, no mark, and fits the window`, async ({ page, errors }) => {
+        void errors
+        await open(page, ep, 'takeaways')
+        const w = epWin(page, ep, 'takeaways')
+        const listed = takeawaysOf(realEpisode(COURSE, EP[ep])!.lecture.notes)
+        await expect(w.getByRole('heading', { level: 1 })).toHaveCount(1)
+        await expect(w.locator('.takeaway-list').getByRole('listitem')).toHaveCount(listed.length)
+        if (listed.length > 0) {
+          await expect(w.locator('.takeaway-line').first()).toHaveCSS('margin-bottom', '0px')
+        }
+        await expect(w.getByRole('button', { name: /^Mark / })).toHaveCount(0)
+        await noSidewaysScroll(page)
+        await shot(page, `takeaways-${ep}-${size.name}`)
+      })
+    }
+
+    test('the Takeaways page of sample episode 1 with no takeaways shows the empty message', async ({ page, errors }) => {
+      void errors
+      await page.goto('/course/sample-school/sample/episode-1/takeaways')
+      const w = win(page, 'Takeaways: Episode 1')
+      await expect(w.getByRole('heading', { level: 1, name: 'Episode 1' })).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await expect(w.getByText('This episode marks no takeaways yet.')).toBeVisible()
+      await noSidewaysScroll(page)
+      await shot(page, `takeaways-sample-episode-1-empty-${size.name}`)
+    })
+
+    for (const slug of ['vectors', 'matrices'] as const) {
+      test(`the lecture tabs of ${slug} open its Formulas and Takeaways pages`, async ({ page, errors }) => {
+        void errors
+        const lecture = realEpisode('math-101', slug)!
+        const title = lecture.episode.title
+        const listed = takeawaysOf(lecture.lecture.notes)
+        const home = `/course/mathematics/math-101/${slug}`
+        await page.goto(`${home}/lecture`)
+        const lectureWin = win(page, `Lecture: ${title}`)
+        await expect(lectureWin.getByRole('heading', { level: 1, name: title })).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+        await lectureWin.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Formulas', exact: true }).click()
+        await expect(page).toHaveURL(new RegExp(`${home}/formulas$`))
+        const formulas = win(page, `Formulas: ${title}`)
+        await expect(formulas.getByRole('heading', { level: 1, name: title })).toBeVisible()
+        await formulasDrawn(page)
+        const formulasTab = formulas.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Formulas', exact: true })
+        await expect(formulasTab).toHaveAttribute('aria-current', 'page')
+        await expect(formulasTab).toBeFocused()
+        await noSidewaysScroll(page)
+        await shot(page, `formulas-${slug}-${size.name}`)
+        await formulas.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Takeaways', exact: true }).click()
+        await expect(page).toHaveURL(new RegExp(`${home}/takeaways$`))
+        const takeaways = win(page, `Takeaways: ${title}`)
+        await expect(takeaways.getByRole('heading', { level: 1, name: title })).toBeVisible()
+        await expect(takeaways.locator('.takeaway-list').getByRole('listitem')).toHaveCount(listed.length)
+        await noSidewaysScroll(page)
+        await shot(page, `takeaways-${slug}-${size.name}`)
       })
     }
 

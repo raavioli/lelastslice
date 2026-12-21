@@ -1,7 +1,7 @@
 ---
 name: lls-ui-builder
 description: Builds Le Last Slice UI for one ticket, test first, in the ticket worktree the caller names. Use for any change to what the learner sees or does in apps/web, such as pages, components, layout, styles, wording and accessibility.
-model: fable
+model: sonnet
 tools: Bash, Read, Edit, Write, Grep, Glob, mcp__context7__*
 ---
 

@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { routes } from '../routes'
 import { campusTestBudget } from '../test-campus-budget'
 import { stubMapLayout } from '../test-helpers'
+import { takeawaysOf } from '@lelastslice/course-format/notes'
 import type { EpisodeContent } from './api'
 import { shuffled } from './check'
 import { realEpisode } from './realEpisodes'
@@ -85,11 +86,13 @@ describe('every episode page', () => {
     expect(within(crumbs).getByRole('link', { name: 'Campus' })).toHaveAttribute('href', '/')
     expect(within(crumbs).getByRole('link', { name: 'Essential Maths and Stats' })).toHaveAttribute('href', '/course/mathematics/essential-maths')
     const pages = screen.getByRole('navigation', { name: 'Episode pages' })
-    expect(within(pages).getAllByRole('link').map((a) => a.textContent)).toEqual(['Lecture', 'Practice', 'Cheat sheet', 'Flash cards'])
+    expect(within(pages).getAllByRole('link').map((a) => a.textContent)).toEqual(['Lecture', 'Practice', 'Cheat sheet', 'Flash cards', 'Formulas', 'Takeaways'])
     expect(within(pages).getByRole('link', { name: 'Lecture' })).toHaveAttribute('aria-current', 'page')
     expect(within(pages).getByRole('link', { name: 'Practice' })).toHaveAttribute('href', `${LOGS}/practice`)
     expect(within(pages).getByRole('link', { name: 'Cheat sheet' })).toHaveAttribute('href', `${LOGS}/handout`)
     expect(within(pages).getByRole('link', { name: 'Flash cards' })).toHaveAttribute('href', `${LOGS}/deck`)
+    expect(within(pages).getByRole('link', { name: 'Formulas' })).toHaveAttribute('href', `${LOGS}/formulas`)
+    expect(within(pages).getByRole('link', { name: 'Takeaways' })).toHaveAttribute('href', `${LOGS}/takeaways`)
     // The title follows in an effect after the commit that shows the heading.
     await waitFor(() => expect(document.title).toBe('Lecture: The Order Book That Ran Out of Zeros'))
   })
@@ -562,6 +565,37 @@ describe('the Practice page', () => {
   })
 })
 
+
+describe('the Formulas page', () => {
+  it('is the episode header and the formula beside code, with no mark, no video and no before list', async () => {
+    boot(`${LOGS}/formulas`)
+    await title()
+    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Formulas' })).toHaveAttribute('aria-current', 'page')
+    expect(h2s()).toEqual(['Formula beside code'])
+    expect(screen.queryByRole('button', { name: /^Mark / })).toBeNull()
+    expect(document.querySelector('video')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Before this one' })).toBeNull()
+    await waitFor(() => expect(document.title).toBe('Formulas: The Order Book That Ran Out of Zeros'))
+  })
+})
+
+describe('the Takeaways page', () => {
+  it('is the episode header and its takeaways in beat order, with no mark, no video and no before list', async () => {
+    boot(`${LOGS}/takeaways`)
+    await title()
+    const listed = takeawaysOf(logs.lecture.notes)
+    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Takeaways' })).toHaveAttribute('aria-current', 'page')
+    expect(h2s()).toEqual(['Takeaways'])
+    expect(within(document.querySelector<HTMLElement>('.takeaways-page')!).getAllByRole('listitem')).toHaveLength(listed.length)
+    expect(screen.queryByRole('button', { name: /^Mark / })).toBeNull()
+    expect(document.querySelector('video')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Before this one' })).toBeNull()
+    await waitFor(() => expect(document.title).toBe('Takeaways: The Order Book That Ran Out of Zeros'))
+  })
+})
+
 /** Press Move up until every step of `answer` is in its place. */
 async function putInOrder(user: UserEvent, list: HTMLElement, answer: string[]) {
   for (const [i, step] of answer.entries()) {
@@ -857,13 +891,16 @@ function uiStrings(root: HTMLElement): string[] {
 const BAD = /[^\x20-\x7e\n]|[A-Za-z]-[A-Za-z]/
 
 describe('interface strings', () => {
-  it.each(['episode-1/lecture', 'episode-1/practice', 'episode-1/handout', 'episode-1/deck', 'episode-2/lecture', 'episode-2/practice', 'episode-2/handout', 'episode-3/lecture', 'episode-3/practice', 'episode-3/handout'])('on the %s page are ASCII with no dash glyph and no hyphen joined words', async (page) => {
+  it.each(['episode-1/lecture', 'episode-1/practice', 'episode-1/handout', 'episode-1/deck', 'episode-1/formulas', 'episode-1/takeaways', 'episode-2/lecture', 'episode-2/practice', 'episode-2/handout', 'episode-2/formulas', 'episode-2/takeaways', 'episode-3/lecture', 'episode-3/practice', 'episode-3/handout', 'episode-3/formulas', 'episode-3/takeaways'])('on the %s page are ASCII with no dash glyph and no hyphen joined words', async (page) => {
     const user = userEvent.setup()
-    const part = page.split('/')[1]
+    const part = page.split('/')[1]!
     boot(`${SAMPLE}/${page}`)
     await screen.findByRole('heading', { level: 1, name: /^Episode \d$/ })
-    // Every page but Practice ends with its mark; Practice ends with the season test.
-    await screen.findByRole(part === 'practice' ? 'link' : 'button', { name: part === 'practice' ? /^Take the season test: / : /^Mark / })
+    // Practice ends with the season test; Formulas and Takeaways have no mark; the rest end with Mark.
+    if (part === 'practice') await screen.findByRole('link', { name: /^Take the season test: / })
+    else if (part === 'formulas') await within(document.querySelector<HTMLElement>('.formulas-page')!).findByRole('heading', { level: 2, name: 'Formula beside code' })
+    else if (part === 'takeaways') await within(document.querySelector<HTMLElement>('.takeaways-page')!).findByRole('heading', { level: 2, name: 'Takeaways' })
+    else await screen.findByRole('button', { name: /^Mark / })
     // Show the states that add strings: an answer, a flipped card.
     if (page === 'episode-1/practice') {
       await user.click(within(question(1)).getByRole('button', { name: 'Check' }))

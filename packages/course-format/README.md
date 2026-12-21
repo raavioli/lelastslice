@@ -165,6 +165,10 @@ of a `steps` array is already drawn as a numbered step, so its text does
 not start with its own number. Every notes text, of the lecture and of the
 cheat sheet, is written this way from the first draft.
 
+`takeawaysOf` in `src/notes.ts` lists every `takeaway` mark of a lecture's
+notes in beat order, with each mark's inline children and plain text.
+The app's Takeaways page draws that list.
+
 Bold and inline code may sit inside a mark, and a mark inside bold. A mark
 does not sit inside a mark. A mark may run over a line break, and may close
 with `==` on a line of its own. Inside a mark, `==name:` opens another
