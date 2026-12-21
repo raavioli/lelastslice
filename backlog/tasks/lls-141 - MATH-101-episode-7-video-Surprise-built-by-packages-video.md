@@ -45,5 +45,5 @@ The video for episode 7, Surprise (LLS-140), built the way episodes 5 and 6 were
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-12-21: held with LLS-140 for the decision-46 rework; scene s23 (walks laid end to end) was the frame the founder rejected. Inventory: video scenes 16 keep, 11 refine, 38 redraw of 65.
+2026-12-21: held with LLS-140 for the decision-47 rework; scene s23 (walks laid end to end) was the frame the founder rejected. Inventory: video scenes 16 keep, 11 refine, 38 redraw of 65.
 <!-- SECTION:NOTES:END -->

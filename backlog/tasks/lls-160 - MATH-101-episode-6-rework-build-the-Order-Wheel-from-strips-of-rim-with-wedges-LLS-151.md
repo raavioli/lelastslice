@@ -17,7 +17,7 @@ ordinal: 168000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Rework of Softmax to decision-46 item 4: each item's 10 cm strip of rim times e per score point, joined into a ring, spokes from each seam to the hub; each piece is a wedge and its share of the turn is its strip's share of the rim; always the temperature dial in full. A person who never saw the old episode must get the wedge from the picture alone: the founder lost it once. Inventory to sort again against the fixed design (round 2 count: figures 6 keep, 9 refine, 9 redraw of 24; video scenes 20, 13, 23 of 56).
+Rework of Softmax to decision-47 item 4: each item's 10 cm strip of rim times e per score point, joined into a ring, spokes from each seam to the hub; each piece is a wedge and its share of the turn is its strip's share of the rim; always the temperature dial in full. A person who never saw the old episode must get the wedge from the picture alone: the founder lost it once. Inventory to sort again against the fixed design (round 2 count: figures 6 keep, 9 refine, 9 redraw of 24; video scenes 20, 13, 23 of 56).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

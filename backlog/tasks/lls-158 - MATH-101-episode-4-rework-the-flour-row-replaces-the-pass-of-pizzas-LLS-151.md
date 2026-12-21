@@ -15,7 +15,7 @@ ordinal: 166000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Rework of Logarithms to decision-46 item 2: the flour row, one pizza's flour (125 g) as 1, doublings to the 16 kg sack, halvings to one grain's flour; flour only, unnamed places say so; the in between part said as between, with repeat cuts and the formula. Its video, LLS-120, is parked with a plan and narration only; it is built on the flour row, not the pass. Inventory to sort again against the fixed design (round 2 count: figures 5 keep, 7 refine, 24 redraw of 36).
+Rework of Logarithms to decision-47 item 2: the flour row, one pizza's flour (125 g) as 1, doublings to the 16 kg sack, halvings to one grain's flour; flour only, unnamed places say so; the in between part said as between, with repeat cuts and the formula. Its video, LLS-120, is parked with a plan and narration only; it is built on the flour row, not the pass. Inventory to sort again against the fixed design (round 2 count: figures 5 keep, 7 refine, 24 redraw of 36).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

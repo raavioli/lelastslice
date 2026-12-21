@@ -15,7 +15,7 @@ ordinal: 167000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Rework of Sequences to decision-46 item 3: the pile of baskets stays; the meal's 0.5, 0.4 and 0.25 read as running shares 0.5, 0.2 and 0.05, and the halving count is the same count as episode 4's. The smallest rework: figures 17 keep, 4 refine, 2 redraw of 23; video scenes 56, 0, 3 of 59.
+Rework of Sequences to decision-47 item 3: the pile of baskets stays; the meal's 0.5, 0.4 and 0.25 read as running shares 0.5, 0.2 and 0.05, and the halving count is the same count as episode 4's. The smallest rework: figures 17 keep, 4 refine, 2 redraw of 23; video scenes 56, 0, 3 of 59.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -1,5 +1,5 @@
 ---
-id: decision-46
+id: decision-47
 title: MATH 101 replaces the pass of pizzas with four pictures, one count (LLS-151)
 date: '2026-12-21T08:54:47Z'
 status: accepted

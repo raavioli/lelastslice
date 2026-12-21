@@ -17,7 +17,7 @@ ordinal: 165000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Rework of Rounding to decision-46 item 1: the weighing scale as a ruled bar is the number format, 8 clicks in every stretch while the gap doubles, a crumb end to 0, one tie rule at both ends, over is infinity (fp16: 65,520 reads over). This ticket's pull request also carries the legend rows of decision-46 into courses/university/legend.md. Inventory, measured against the round 2 design: figures 1 keep, 6 refine, 21 redraw of 28; video scenes 7, 4, 19 of 30.
+Rework of Rounding to decision-47 item 1: the weighing scale as a ruled bar is the number format, 8 clicks in every stretch while the gap doubles, a crumb end to 0, one tie rule at both ends, over is infinity (fp16: 65,520 reads over). This ticket's pull request also carries the legend rows of decision-47 into courses/university/legend.md. Inventory, measured against the round 2 design: figures 1 keep, 6 refine, 21 redraw of 28; video scenes 7, 4, 19 of 30.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
