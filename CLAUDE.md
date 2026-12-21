@@ -50,9 +50,12 @@ workspace.
   business never really performs is not enough.
 - The founder reviews an episode's story before its notes, figures or video
   are made.
-- Fable builds the UI: every change to what the learner sees or does
-  (pages, components, layout, styles, wording, accessibility), through the
-  `lls-ui-builder` agent.
+- The right model for each job (decision-46): Fable writes each ticket's
+  spec in advance on the board, as concise build instructions, and reviews
+  all the work before the founder reads it. The build goes to the cheapest
+  model that can follow those instructions (Cursor's Composer or Grok,
+  Sonnet, Haiku), and moves up a tier only after it fails at its level.
+  Learner facing UI too, through the `lls-ui-builder` agent.
 - Opus drafts and reviews the maths, the fact tickets and every
   correctness check, and reviews all course content before it lands.
 - Never trade clarity or correctness for cost.
