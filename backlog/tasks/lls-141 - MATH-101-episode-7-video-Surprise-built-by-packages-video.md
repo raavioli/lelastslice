@@ -4,7 +4,7 @@ title: 'MATH 101 episode 7 video: Surprise, built by packages/video'
 status: To Do
 assignee: []
 created_date: '2026-12-18T11:10:31Z'
-updated_date: '2026-12-18T11:11:20Z'
+updated_date: '2026-12-21T08:55:37Z'
 labels:
   - content
   - video
@@ -41,3 +41,9 @@ The video for episode 7, Surprise (LLS-140), built the way episodes 5 and 6 were
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-21: held with LLS-140 for the decision-46 rework; scene s23 (walks laid end to end) was the frame the founder rejected. Inventory: video scenes 16 keep, 11 refine, 38 redraw of 65.
+<!-- SECTION:NOTES:END -->

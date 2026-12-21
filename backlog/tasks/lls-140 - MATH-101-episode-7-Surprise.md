@@ -5,11 +5,13 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-18T11:10:29Z'
-updated_date: '2026-12-18T12:20:33Z'
+updated_date: '2026-12-21T08:55:36Z'
 labels:
   - content
 milestone: m-1
-dependencies: []
+dependencies:
+  - LLS-159
+  - LLS-160
 priority: high
 ordinal: 147000
 ---
@@ -27,6 +29,7 @@ MATH 101 episode 7 (decision-36 order: 7 Surprise). Episode 6 closes on its prom
 - [ ] #3 Lecture, handout, deck, test questions and figures pass the validator and review to no high or medium finding
 - [ ] #4 Notes and cheat sheet are in the Vectors reference format (bold lead ins, term and kitchen marks, short paragraphs and bullets)
 - [ ] #5 Lands in one pull request with its video ticket's work and a green hosted run on its head (decision-43)
+- [ ] #6 Reworked to decision-46 item 5 before its pull request: the episode 6 wheel with a halving gauge replaces the needle, the walk, the bays and the natural tape; the meal reads on episode 5's basket pile; the text Fable listed as kept in scratch/content-session/scale-redesign-2026-12-21/design-r2-fable-fixed.md stays
 <!-- AC:END -->
 
 ## Definition of Done
@@ -45,4 +48,6 @@ MATH 101 episode 7 (decision-36 order: 7 Surprise). Episode 6 closes on its prom
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-18 (session d615a209), state at close: lane .claude/worktrees/lls-140-ep7-surprise (branch feat/lls-140-ep7-surprise) holds courses/math-101/episodes/surprise/ticket.json, 24 sourced facts; course.json has no entry yet. Notes (git ignored): scratch/content-session/math101-ep7-surprise (settled.md 11 items; stage1 check-worked.py 103 checks, 0 failed; stage2 pitches, rating.md, pitch-v3.md; fix-list-pitch-v3.md 14 items). Founder chose one combined pitch, the voice agent leading, after a three model rating (Grok, Gemini, Opus). Pitch v3 review round 2: not ready (Gemini 2 HIGH, Grok 5 MEDIUM). Next: ask the founder fix item 14 (prep forecasts are per store, so the chain row prep beat is unsourced; recommended: cross entropy on the voice agent's brand wide settings), then pitch v4, review, founder approval, then the story. AC1 note: Cover and Thomas and Kullback and Leibler 1951 could not be read; no fact cites them.
+
+2026-12-21, curriculum session f4346d67: held after the coherence audit (4 HIGH, scratch/content-session/scale-redesign-2026-12-21/../coherence-audit-2026-12-21/e7-opus.md). decision-46 replaces the pass of pizzas; this episode is reworked in its own lane after LLS-159 and LLS-160, starting from the reuse inventory (scratch/content-session/scale-redesign-2026-12-21/reuse-inventory.md: figures 1 keep, 6 refine, 17 redraw of 24). Most of the lane's text survives.
 <!-- SECTION:NOTES:END -->
