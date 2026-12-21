@@ -3,9 +3,10 @@ id: LLS-151
 title: >-
   Replace the pass of pizzas with a kitchen scale a learner can see at every
   step
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-19T10:37:28Z'
+updated_date: '2026-12-21T07:53:45Z'
 labels:
   - content
 milestone: m-1
@@ -39,3 +40,9 @@ Founder, 2026-12-19, after watching episode 6's video (scene 11, 1:58, 'pinned a
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Claimed 2026-12-21 by curriculum session f4346d67 for AC 1 (design options) only; founder chose scale only for this session after the coherence audit (scratch/content-session/coherence-audit-2026-12-21/gap-map.md, root cause R1).
+<!-- SECTION:NOTES:END -->
