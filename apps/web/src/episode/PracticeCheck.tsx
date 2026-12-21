@@ -1,6 +1,6 @@
-// The lecture's practice check: each question answers at once and stores
-// nothing (docs/specs/episode-pages.md, "Lecture page"). The inputs of a
-// question are QuestionInput's, which the test page shares.
+// An episode's practice check, on its Practice page: each question answers at
+// once and stores nothing (docs/specs/episode-pages.md, "Practice page"). The
+// inputs of a question are QuestionInput's, which the test page shares.
 import type { Question } from '@lelastslice/course-format/types'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../design'

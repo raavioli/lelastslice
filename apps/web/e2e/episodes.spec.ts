@@ -18,7 +18,7 @@ type Ep = keyof typeof EP
 const CARDS_1_2 = realEpisode(COURSE, EP['1.2'])!.deck.cards.length
 const ORDER_AT_1_1 = realEpisode(COURSE, EP['1.1'])!.deck.cards.findIndex((c) => c.kind === 'order')
 const url = (ep: Ep, part: string) => `/course/${SCHOOL}/${COURSE}/${EP[ep]}/${part}`
-const PART = { lecture: 'Lecture', handout: 'Cheat sheet', deck: 'Flash cards' } as const
+const PART = { lecture: 'Lecture', practice: 'Practice', handout: 'Cheat sheet', deck: 'Flash cards' } as const
 type PartId = keyof typeof PART
 /** The Episode window, by its title: the part and the episode. */
 const epWin = (page: Page, ep: Ep, part: PartId) => win(page, `${PART[part]}: ${TITLE[ep]}`)
@@ -138,6 +138,22 @@ for (const size of SIZES) {
         await shot(page, `handout-${ep}-${size.name}`)
       })
 
+      test(`the Practice page of episode ${ep} has one h1, its check and the season test, and fits the window`, async ({ page, errors }) => {
+        void errors
+        await open(page, ep, 'practice')
+        const w = epWin(page, ep, 'practice')
+        await expect(w.getByRole('heading', { level: 1 })).toHaveCount(1)
+        await expect(w.getByRole('region', { name: 'Practice check' })).toBeVisible()
+        const test = w.getByRole('link', { name: 'Take the season test: The Pantry Scales' })
+        await expect(test).toBeVisible()
+        await expect(w.getByRole('button', { name: /^Mark / })).toHaveCount(0)
+        await noSidewaysScroll(page)
+        await shot(page, `practice-${ep}-${size.name}`)
+        await test.scrollIntoViewIfNeeded()
+        await expect(test).toBeInViewport()
+        await shot(page, `practice-${ep}-end-${size.name}`)
+      })
+
       test(`the flash cards of episode ${ep} fit the window`, async ({ page, errors }) => {
         void errors
         await open(page, ep, 'deck')
@@ -149,6 +165,50 @@ for (const size of SIZES) {
         await shot(page, `deck-${ep}-back-${size.name}`)
       })
     }
+
+    // The window body is what scrolls, and it keeps its offset when its content changes: a new page must start at
+    // its top, or the learner who followed the link at the end of a long lecture lands at the end of the check.
+    test('the "Practice check" link at the end of the lecture opens the Practice page at its top, with focus on its tab', async ({ page, errors }) => {
+      void errors
+      await open(page, '1.1', 'lecture')
+      const body = page.locator('.win-episode .win-body')
+      const n = realEpisode(COURSE, EP['1.1'])!.lecture.practiceCheck.length
+      const link = epWin(page, '1.1', 'lecture').getByRole('link', { name: `Practice check: ${n} questions` })
+      // The learner reads to the end of the lecture, then follows the link with the keyboard.
+      await body.evaluate((el) => {
+        el.scrollTop = el.scrollHeight
+      })
+      await link.focus()
+      expect(await body.evaluate((el) => el.scrollTop), 'the lecture is scrolled down before the link').toBeGreaterThan(0)
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(new RegExp(`${url('1.1', 'practice')}$`))
+      const practice = epWin(page, '1.1', 'practice')
+      const heading = practice.getByRole('heading', { level: 2, name: 'Practice check' })
+      await expect(heading).toBeVisible()
+      // The reset runs in an effect after the new page paints, so the read retries.
+      await expect(body, 'the Practice page starts at the top of the window').toHaveJSProperty('scrollTop', 0)
+      const [h, b] = [(await heading.boundingBox())!, (await body.boundingBox())!]
+      expect(h.y, 'the heading is not above the fold').toBeGreaterThanOrEqual(b.y)
+      expect(h.y + h.height, 'the heading is not below the fold').toBeLessThanOrEqual(b.y + b.height)
+      expect(await page.evaluate(() => [window.scrollX, window.scrollY]), 'the page itself has not moved').toEqual([0, 0])
+      // The link is gone with the lecture, so focus goes to the tab of the page it opened.
+      const tab = practice.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Practice', exact: true })
+      await expect(tab).toHaveAttribute('aria-current', 'page')
+      await expect(tab).toBeFocused()
+      // The next Tab is the Cheat sheet tab. The learner scrolls down the check, then presses it: the tab keeps focus
+      // and its page starts at the top too.
+      await page.keyboard.press('Tab')
+      const sheet = epWin(page, '1.1', 'practice').getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Cheat sheet' })
+      await expect(sheet).toBeFocused()
+      await body.evaluate((el) => {
+        el.scrollTop = el.scrollHeight
+      })
+      expect(await body.evaluate((el) => el.scrollTop), 'the Practice page is scrolled down before the tab').toBeGreaterThan(0)
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(new RegExp(`${url('1.1', 'handout')}$`))
+      await expect(epWin(page, '1.1', 'handout').getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Cheat sheet' })).toBeFocused()
+      await expect(body, 'the cheat sheet starts at the top of the window').toHaveJSProperty('scrollTop', 0)
+    })
   })
 }
 
@@ -337,20 +397,38 @@ test('with the Episode window minimised, print is not narrowed to it (negative c
   await expect(map(page)).toBeVisible()
 })
 
-test('the practice check of 1.1 marks an answer at once, and the lecture is marked finished', async ({ page, errors }) => {
+test('the lecture of 1.1 opens its Practice page, the check marks an answer at once, and back on the lecture it is marked finished', async ({ page, errors }) => {
   void errors
-  // Progress is saved only while signed in (decision-7), and this test is about the practice check, so the learner is signed in.
+  // Progress is saved only while signed in (decision-7), and this test ends on marking the lecture, so the learner is signed in.
   await page.route('**/api/me', (route) => route.fulfill({ json: { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] } }))
   await open(page, '1.1', 'lecture')
-  const check = page.getByRole('region', { name: 'Practice check' })
+  const lecture = epWin(page, '1.1', 'lecture')
+  await expect(lecture.getByRole('region', { name: 'Practice check' })).toHaveCount(0)
+  const n = realEpisode(COURSE, EP['1.1'])!.lecture.practiceCheck.length
+  await lecture.getByRole('link', { name: `Practice check: ${n} questions` }).click()
+  await expect(page).toHaveURL(new RegExp(`${url('1.1', 'practice')}$`))
+  const practice = epWin(page, '1.1', 'practice')
+  const check = practice.getByRole('region', { name: 'Practice check' })
   const box = check.getByRole('textbox', { name: 'ln(0.5) + ln(0.2) is the natural log of which number?' })
   await box.fill('0.1')
   await box.press('Enter')
   await expect(check.getByRole('status').first()).toHaveText('Right.')
-  const mark = page.getByRole('button', { name: 'Mark lecture finished' })
+  await expect(practice.getByRole('button', { name: /^Mark / })).toHaveCount(0)
+  await practice.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Lecture' }).click()
+  await expect(page).toHaveURL(new RegExp(`${url('1.1', 'lecture')}$`))
+  const mark = epWin(page, '1.1', 'lecture').getByRole('button', { name: 'Mark lecture finished' })
   await expect(mark).toBeEnabled() // enabled once the device belongs to the signed in account
+  // Marking keeps the page, so the window keeps its place: only a page change starts at the top.
+  const body = page.locator('.win-episode .win-body')
+  await mark.scrollIntoViewIfNeeded()
+  const before = await body.evaluate((el) => el.scrollTop)
+  expect(before, 'the Mark button sits below the first screen of the lecture').toBeGreaterThan(0)
   await mark.click()
   await expect(page.getByText(/^Lecture finished on \d{4}-\d\d-\d\d$/)).toBeFocused()
+  // The finished line is shorter than the button, so the browser may pull the offset back to the new foot; it must
+  // land there, not at the top.
+  const [after, foot] = await body.evaluate((el) => [el.scrollTop, el.scrollHeight - el.clientHeight])
+  expect(after, 'marking the lecture did not throw the window to its top').toBe(Math.min(before, foot))
 })
 
 test('the flash cards take the keyboard in their window: Space and Enter flip, the arrows move, and the window keys still work', async ({ page, errors }) => {

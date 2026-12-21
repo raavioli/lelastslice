@@ -2,8 +2,9 @@
 // pages make (docs/specs/episode-pages.md, "Content: one endpoint").
 import type { Deck, Handout, Lecture } from '@lelastslice/course-format/types'
 import type { Part } from '../progress/merge'
+import type { PageId } from './pageList'
 
-export type { Part }
+export type { PageId, Part }
 
 export type Named = { slug: string; title: string }
 export type Numbered = Named & { number: number }
@@ -22,8 +23,8 @@ export type EpisodeContent = {
 }
 
 /** The address of one of an episode's pages. */
-export const pageUrl = (school: string, course: string, episode: string, part: Part) =>
-  `/course/${encodeURIComponent(school)}/${encodeURIComponent(course)}/${encodeURIComponent(episode)}/${part}`
+export const pageUrl = (school: string, course: string, episode: string, page: PageId) =>
+  `/course/${encodeURIComponent(school)}/${encodeURIComponent(course)}/${encodeURIComponent(episode)}/${page}`
 
 /** The episode a figure belongs to, by slug, which places its file. */
 export type FigureHome = { course: string; episode: string }

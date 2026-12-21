@@ -36,7 +36,7 @@ describe('parseNumber', () => {
   })
 
   // Founder ruling 2026-12-19: a point for decimals, and a reply with a comma is refused, never read
-  // (docs/specs/episode-pages.md, "Lecture page", "Typing a number").
+  // (docs/specs/episode-pages.md, "Practice page", "Typing a number").
   it('refuses every reply that holds a comma: as a decimal mark, as a thousands mark, anywhere', () => {
     for (const bad of ['0,1', '-0,5', ',5', '-485,2', '1,000', '8,500', '4,400', '2,048', '1,000,000', '1,000.5', '65,504', '0,500', '1,00', '1234,567', '5,', '−0,5']) expect(parseNumber(bad), bad).toBeNull()
   })

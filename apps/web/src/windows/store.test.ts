@@ -264,6 +264,24 @@ describe('the episode window', () => {
     expect(addressOf('episode', s)).toBe('/')
   })
 
+  it('maps the Practice page to the Episode window too, and back (docs/specs/episode-pages.md, "Practice page")', () => {
+    const at = '/course/mathematics/essential-maths/logs-turn-products-into-sums/practice'
+    expect(windowAt(at)).toEqual({ id: 'episode', episode: { ...EP, part: 'practice' } })
+    expect(windowAt(`${at}/`)).toEqual({ id: 'episode', episode: { ...EP, part: 'practice' } })
+    expect(addressOf('episode', { ...s, episode: { ...EP, part: 'practice' } })).toBe(at)
+  })
+
+  it('restores the Practice page after a reload, and still loads state saved before it existed', () => {
+    s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: { ...EP, part: 'practice' } })
+    saveState(s, localStorage)
+    expect(loadState(localStorage).episode).toEqual({ ...EP, part: 'practice' })
+    // Saved by a build with three pages: the same shape, so it loads as it was.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, wins: { episode: { open: true, minimised: false, maximised: false, rect: { x: 0, y: 0, w: 800, h: 600 } } }, order: ['episode'], course: null, notesCourse: null, place: null, episode: { ...EP, part: 'deck' } }))
+    const old = loadState(localStorage)
+    expect(old.episode).toEqual({ ...EP, part: 'deck' })
+    expect(old.wins.episode.open).toBe(true)
+  })
+
   it('maps no other fourth part, and no address with more or fewer parts', () => {
     expect(windowAt('/course/mathematics/essential-maths/logs-turn-products-into-sums/quiz')).toBeNull()
     expect(windowAt('/course/mathematics/essential-maths/logs-turn-products-into-sums')).toBeNull()

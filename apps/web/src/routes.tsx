@@ -24,7 +24,7 @@ export function makeRoutes(extra: RouteObject[] = []): RouteObject[] {
           children: [
             // The campus and its windows: one component serves every address
             // that opens a window, so the campus stays mounted between them.
-            // An episode's lecture, handout or deck opens in the Episode window
+            // An episode's lecture, practice, handout or deck opens in the Episode window
             // (docs/specs/episode-pages.md); any other part is not found. The addresses
             // live in routePaths.ts, which the accessibility scan reads too.
             {

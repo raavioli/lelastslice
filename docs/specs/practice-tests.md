@@ -41,8 +41,8 @@ a planned season is never read.
 
 The served test carries every question's `answer`. A practice test is self
 study: the learner's device checks the answers, as the practice check of an
-episode does (`docs/specs/episode-pages.md`, "Lecture page", the practice check
-bullet), and the
+episode does (`docs/specs/episode-pages.md`, "Practice page", the practice
+check bullet), and the
 server stores nothing and grades nothing in M1. Hiding the answers would
 need a round trip per question and would add nothing, since the course is
 public content and no score decides anything. If a later slice grades on the
@@ -79,7 +79,10 @@ saves the open test with the other windows under `lls.windows.v1`; saved
 state from before this window existed loads with the Test window closed.
 
 The Roadmap window links to both (`docs/specs/classroom.md`, "The Roadmap
-window").
+window"). Each episode's Practice page links the test of its season, "Take
+the season test: " and the season title, and not the final exam
+(`docs/specs/episode-pages.md`, "Practice page"; founder 2026-12-19,
+LLS-100).
 
 ### The draw
 
@@ -114,14 +117,14 @@ Above the questions the page says where it is and what it holds:
 3. Any other failure shows an alert, "Could not load this test", with the
    reason and a "Try again" button that asks again.
 4. Each question is a group named "Question 3 of 20", with the same inputs
-   as the practice check of a lecture (`apps/web/src/episode/QuestionInput.tsx`),
+   as the practice check on an episode's Practice page (`apps/web/src/episode/QuestionInput.tsx`),
    for every question kind of the format. Nothing is checked until the
    learner submits. Beside the Submit button a line counts, "0 of 20
    answered".
 5. A question is blank while it has no choice picked or nothing typed. A
    number box that holds text which is not a number ("8 slices", "1/2",
    "50%") is blank too, exactly as the practice check refuses it with
-   "Type a number first." (`docs/specs/episode-pages.md`, "Lecture page",
+   "Type a number first." (`docs/specs/episode-pages.md`, "Practice page",
    "Typing a number"). So is a number box whose reply holds a comma
    ("0,5", "1,000", "2,048"): by the founder ruling of 2026-12-19 a number
    takes a point for decimals and a reply with a comma is refused, not
@@ -185,7 +188,7 @@ buttons, the steps of an order question move with their Up and Down buttons,
 and the review is plain text and links. A number box is a text input with
 `inputmode="text"`, the standard keyboard for the learner's locale, not a
 number keypad, which need not carry a minus key
-(`docs/specs/episode-pages.md`, "Lecture page", "Typing a number"). The page
+(`docs/specs/episode-pages.md`, "Practice page", "Typing a number"). The page
 does not scroll sideways at 390 px or at 1280 px. On screen it keeps to a
 reading column of at most 52rem, in the middle of a window wider than that,
 so a maximised Test window does not run a prompt the whole width of the

@@ -1,12 +1,12 @@
 // Marking a practice check answer, as docs/specs/episode-pages.md,
-// "Lecture page", defines it per question kind. Pure; nothing is stored.
+// "Practice page", defines it per question kind. Pure; nothing is stored.
 import type { Question } from '@lelastslice/course-format/types'
 
 /** A choice or line index, typed text, or steps in the learner's order. */
 export type Reply = number | string | string[] | null
 
 // One decimal number, with a point for the decimals. A comma is no part of a number here, as a decimal mark or
-// between thousands: founder ruling 2026-12-19 (docs/specs/episode-pages.md, "Lecture page", "Typing a number").
+// between thousands: founder ruling 2026-12-19 (docs/specs/episode-pages.md, "Practice page", "Typing a number").
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i // rule: no-comma-in-a-number
 
 /** What both pages say to a reply that holds a comma. */

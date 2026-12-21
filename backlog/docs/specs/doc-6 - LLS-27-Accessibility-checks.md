@@ -29,18 +29,18 @@ the suite serves.
    naming the route, when a route has no entry, and when an entry names a
    route that is gone.
 3. A route with a parameter is scanned with real content: every course
-   on the live campus and every episode of it, each with its lecture,
-   cheat sheet and flash cards. No course is left out. The sample course
-   is served to learners on the live campus like any other, so it is
-   scanned too; its second episode holds the only figures. A test fails,
-   naming the pages, when a course or an episode that the catalogue
-   serves has a page that is not scanned.
+   on the live campus and every episode of it, each with its four pages:
+   lecture, practice, cheat sheet and flash cards (LLS-100). No course is
+   left out. The sample course is served to learners on the live campus
+   like any other, so it is scanned too; its second episode holds the
+   only figures. A test fails, naming the pages, when a course or an
+   episode that the catalogue serves has a page that is not scanned.
 4. The campus is scanned at `/`, at every window address, at every place,
    at `/demo` and at an address that is not found.
-5. One lecture, named in the test, is scanned again after a practice
-   check has been answered wrongly and again after it has been answered
-   rightly, so the feedback a learner sees is checked too. The right
-   answer is read from the course, not written into the test.
+5. One Practice page, named in the test, is scanned again after its
+   practice check has been answered wrongly and again after it has been
+   answered rightly, so the feedback a learner sees is checked too. The
+   right answer is read from the course, not written into the test.
 6. Every scan waits for the map to stop moving and for the fonts to load,
    so it reads the colours the learner sees.
 7. The season tests have no address yet: a test shows only as a prop on
@@ -73,8 +73,9 @@ the suite serves.
     between sheets, three pages are scanned: `/`, `/notes` with its one
     tab, and two windows open, once with each of them in front.
 11. Not scanned: on a phone, every address other than the three of
-    item 10, so the places, the Roadmap, the lecture, the cheat sheet
-    and the flash cards are scanned only on a wide screen; any screen
+    item 10, so the places, the Roadmap, the lecture, the practice page,
+    the cheat sheet and the flash cards are scanned only on a wide
+    screen; any screen
     width other than those two; a tray that holds more than one
     minimised window; the error page drawn when the layout itself fails
     (`RootError`, the same page in a frame of its own), which no server
