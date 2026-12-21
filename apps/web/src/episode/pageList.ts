@@ -4,7 +4,7 @@
 // that records progress names its part; the Practice page records none.
 import type { Part } from '../progress/merge'
 
-export type PageId = Part | 'practice'
+export type PageId = Part | 'practice' | 'formulas' | 'takeaways'
 
 export type PageInfo = { page: PageId; name: string; part: Part | null }
 
@@ -13,6 +13,8 @@ export const PAGES: PageInfo[] = [
   { page: 'practice', name: 'Practice', part: null },
   { page: 'handout', name: 'Cheat sheet', part: 'handout' },
   { page: 'deck', name: 'Flash cards', part: 'deck' },
+  { page: 'formulas', name: 'Formulas', part: null },
+  { page: 'takeaways', name: 'Takeaways', part: null },
 ]
 
 /** The page an address names by its last part, or undefined for any other. */

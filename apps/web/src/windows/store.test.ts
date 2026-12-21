@@ -282,6 +282,23 @@ describe('the episode window', () => {
     expect(old.wins.episode.open).toBe(true)
   })
 
+  it('maps the Formulas and Takeaways pages to the Episode window too, and back', () => {
+    for (const part of ['formulas', 'takeaways'] as const) {
+      const at = `/course/mathematics/essential-maths/logs-turn-products-into-sums/${part}`
+      expect(windowAt(at)).toEqual({ id: 'episode', episode: { ...EP, part } })
+      expect(windowAt(`${at}/`)).toEqual({ id: 'episode', episode: { ...EP, part } })
+      expect(addressOf('episode', { ...s, episode: { ...EP, part } })).toBe(at)
+    }
+  })
+
+  it('restores the Formulas and Takeaways pages after a reload', () => {
+    for (const part of ['formulas', 'takeaways'] as const) {
+      s = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: { ...EP, part } })
+      saveState(s, localStorage)
+      expect(loadState(localStorage).episode).toEqual({ ...EP, part })
+    }
+  })
+
   it('maps no other fourth part, and no address with more or fewer parts', () => {
     expect(windowAt('/course/mathematics/essential-maths/logs-turn-products-into-sums/quiz')).toBeNull()
     expect(windowAt('/course/mathematics/essential-maths/logs-turn-products-into-sums')).toBeNull()

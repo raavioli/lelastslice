@@ -17,6 +17,8 @@ phones. It hosts many courses, each in its own folder under `courses/`.
 | Practice | the episode's practice check on a page of its own: each answer checked at once, nothing saved, then a link to the season test |
 | Handout | the episode's cheat sheet page; prints to one page (math-101 softmax waits on LLS-139) |
 | Study deck | the episode's flash cards: flip, mark known, review again |
+| Formulas | the episode's formula beside code on its own page, the same block as on the cheat sheet |
+| Takeaways | the episode's takeaway marks from the lecture, in beat order, each naming its beat |
 | Practice test | a test per published season and a final once any episode is published: timed or untimed, scored, every wrong answer linked to the lecture that teaches it |
 | Classroom | the learner's own canvas for a course: notes, sketches, pinned lectures, handouts and cards |
 
@@ -130,14 +132,15 @@ fresh model given only the lectures cannot answer it.
   lattice slot, straight trunk roads and bridges between them, and empty
   plots where the next schools go. Adding a school or a course is a data
   change only. Spec: [LLS-45 Campus on pizza islands](../backlog/docs/specs/doc-5%20-%20LLS-45-Campus-on-pizza-islands.md).
-- Lecture, practice, handout and deck: one floating window per episode
-  over the campus, with the four as tabs (founder decisions 2026-11-05 and,
-  for Practice, 2026-12-19), at their own addresses; a full height sheet on
-  a phone, in the Le Last Slice hand drawn look. The page list
-  (`apps/web/src/episode/pageList.ts`) is apart from the progress parts:
-  Practice records nothing, so progress keeps its three parts, lecture,
-  handout and deck ([episode pages](specs/episode-pages.md), "Practice
-  page").
+- Lecture, practice, handout, deck, Formulas and Takeaways: one floating
+  window per episode over the campus, with the six as tabs (founder decisions
+  2026-11-05; Practice, 2026-12-19; Formulas and Takeaways, LLS-101), at
+  their own addresses; a full height sheet on a phone, in the Le Last Slice
+  hand drawn look. The page list (`apps/web/src/episode/pageList.ts`) is
+  apart from the progress parts: Practice, Formulas and Takeaways record
+  nothing, so progress keeps its three parts, lecture, handout and deck
+  ([episode pages](specs/episode-pages.md), "Practice page", "Formulas
+  page" and "Takeaways page").
 - Practice tests: pick a published season or the final, answer, see the score, then
   review each miss with a link to its lecture. The test opens in its own
   floating window, the Test window, at an address of its own

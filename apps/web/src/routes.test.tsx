@@ -88,8 +88,8 @@ describe('the list of addresses (routePaths.ts)', () => {
     expect(table).toContain('course/:school/:course/test')
   })
 
-  it('holds the four pages of an episode, the Practice page among them (docs/specs/episode-pages.md, "Routes")', () => {
-    const pages = ['lecture', 'practice', 'handout', 'deck'].map((p) => `course/:school/:course/:episode/${p}`)
+  it('holds the six pages of an episode, the Practice page among them (docs/specs/episode-pages.md, "Routes")', () => {
+    const pages = ['lecture', 'practice', 'handout', 'deck', 'formulas', 'takeaways'].map((p) => `course/:school/:course/:episode/${p}`)
     expect(ROUTE_PATHS.filter((p) => p.startsWith('course/:school/:course/:episode/'))).toEqual(pages)
     expect(leafPaths(makeRoutes()).filter((p) => p.startsWith('course/:school/:course/:episode/'))).toEqual(pages)
   })

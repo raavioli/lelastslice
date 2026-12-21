@@ -14,7 +14,7 @@ import { Formula } from './Formula'
 import { NotesText } from './NotesText'
 
 type Beat = keyof Beats<unknown>
-const BEATS: [Beat, string][] = [
+export const BEATS: [Beat, string][] = [
   ['coldOpen', 'Cold open'],
   ['theTrick', 'The trick'],
   ['whatThisReallyIs', 'What this really is'],

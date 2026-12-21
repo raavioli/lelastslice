@@ -1,9 +1,9 @@
 // NotesText draws notes text (docs/specs/episode-pages.md, "Notes text"): the blocks and inline parts the shared
 // parser gives, each mark with a cue besides its colour, and never through innerHTML.
-import { MARKS } from '@lelastslice/course-format/notes'
+import { MARKS, parseNotes } from '@lelastslice/course-format/notes'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { NotesText } from './NotesText'
+import { NotesInline, NotesText } from './NotesText'
 import source from './NotesText.tsx?raw'
 
 const show = (text: string) => render(<NotesText text={text} />).container
@@ -29,6 +29,18 @@ describe('blocks', () => {
     const quote = screen.getByRole('blockquote')
     expect(quote.tagName).toBe('BLOCKQUOTE')
     expect([...quote.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['Mise en place.', 'Always.'])
+  })
+})
+
+describe('NotesInline', () => {
+  it('draws inline parts, code and bold kept, with no paragraph of its own', () => {
+    const { blocks } = parseNotes('A **bold** word and `code`.')
+    const inlines = blocks[0]!.kind === 'paragraph' ? blocks[0]!.inlines : []
+    const { container } = render(<NotesInline nodes={inlines} />)
+    expect(container.querySelector('p')).toBeNull()
+    expect(container.querySelector('strong')).toHaveTextContent(/^bold$/)
+    expect(container.querySelector('code.note-code')).toHaveTextContent(/^code$/)
+    expect(container.textContent).toBe('A bold word and code.')
   })
 })
 

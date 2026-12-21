@@ -6,12 +6,14 @@ import { PAGES, pageInfo, type PageId } from './pageList'
 // The pages of an episode are not its progress parts (docs/specs/episode-pages.md, "Practice page"): the Practice
 // page is a tab and an address, and it records nothing, so it is a page with no part.
 describe('the page list', () => {
-  it('names the tabs in order: Lecture, Practice, Cheat sheet, Flash cards', () => {
+  it('names the tabs in order: Lecture, Practice, Cheat sheet, Flash cards, Formulas, Takeaways', () => {
     expect(PAGES.map((p) => [p.page, p.name])).toEqual([
       ['lecture', 'Lecture'],
       ['practice', 'Practice'],
       ['handout', 'Cheat sheet'],
       ['deck', 'Flash cards'],
+      ['formulas', 'Formulas'],
+      ['takeaways', 'Takeaways'],
     ])
   })
 
@@ -24,6 +26,11 @@ describe('the page list', () => {
     expect(pageInfo('practice')).toEqual({ page: 'practice', name: 'Practice', part: null })
   })
 
+  it('gives the Formulas and Takeaways pages no part, so they have no mark and write no progress', () => {
+    expect(pageInfo('formulas')).toEqual({ page: 'formulas', name: 'Formulas', part: null })
+    expect(pageInfo('takeaways')).toEqual({ page: 'takeaways', name: 'Takeaways', part: null })
+  })
+
   it('knows no other page', () => {
     for (const id of ['quiz', '', 'Practice', undefined]) expect(pageInfo(id), String(id)).toBeUndefined()
   })
@@ -32,6 +39,6 @@ describe('the page list', () => {
     // Checked by the typecheck, which reads every test file: adding 'practice' to Part fails it here.
     expectTypeOf<'practice'>().not.toExtend<Part>()
     expectTypeOf<Part>().toEqualTypeOf<'lecture' | 'handout' | 'deck'>()
-    expectTypeOf<PageId>().toEqualTypeOf<Part | 'practice'>()
+    expectTypeOf<PageId>().toEqualTypeOf<Part | 'practice' | 'formulas' | 'takeaways'>()
   })
 })

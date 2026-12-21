@@ -20,7 +20,7 @@ export type Scanned = {
 }
 
 /**
- * Every course on the live campus, and every episode of it, each with its four pages: a new episode is scanned the day it lands.
+ * Every course on the live campus, and every episode of it, each with its six pages: a new episode is scanned the day it lands.
  * No course is left out. The sample course is served to learners like any other, and its second episode holds the only figures.
  */
 const coursePages: Scanned[] = realCatalogue().schools.flatMap((school) =>
