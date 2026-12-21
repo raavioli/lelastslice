@@ -4,8 +4,8 @@
 // The rules are in docs/specs/episode-pages.md, "Keys".
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../design'
+import { pageInfo } from '../episode/pageList'
 import { placeById } from '../iso/placeSpecs'
-import { PARTS } from '../progress/parts'
 import { CourseWindow } from './CourseWindow'
 import { findCourse } from './courses'
 import { isField } from './field'
@@ -116,9 +116,9 @@ export function WindowHost() {
   const title = (id: WinId) => {
     if (id === 'place') return placeById(w.state.place)?.title ?? TITLES.place
     if (id === 'episode') {
-      // The part and the episode, as "Lecture: The Order Book That Ran Out of Zeros"; the part alone until the catalogue names it.
+      // The page and the episode, as "Lecture: The Order Book That Ran Out of Zeros"; the page alone until the catalogue names it.
       const e = w.state.episode
-      const part = PARTS.find((p) => p.part === e?.part)?.name ?? TITLES.episode
+      const part = pageInfo(e?.part)?.name ?? TITLES.episode
       const listed = e ? findCourse(w.catalogue, `${e.school}/${e.course}`)?.course.seasons.flatMap((s) => s.episodes).find((x) => x.slug === e.episode) : undefined
       return listed ? `${part}: ${listed.title}` : part
     }

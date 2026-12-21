@@ -1,8 +1,8 @@
 // The pages the accessibility scan visits (backlog/docs/specs/doc-6 - LLS-27-Accessibility-checks.md, "Scope"): for every address in
 // src/routePaths.ts, at least one real page. accessibility.spec.ts fails when an address has no page here.
 import type { Locator, Page } from '@playwright/test'
+import { PAGES } from '../src/episode/pageList'
 import { PLACES } from '../src/iso/placeSpecs'
-import { PARTS } from '../src/progress/parts'
 import { DEMO_PATH, NOT_FOUND_PATH } from '../src/routePaths'
 import type { Campus } from './axe'
 import { map, realCatalogue, win } from './fixtures'
@@ -20,7 +20,7 @@ export type Scanned = {
 }
 
 /**
- * Every course on the live campus, and every episode of it, each with its three parts: a new episode is scanned the day it lands.
+ * Every course on the live campus, and every episode of it, each with its four pages: a new episode is scanned the day it lands.
  * No course is left out. The sample course is served to learners like any other, and its second episode holds the only figures.
  */
 const coursePages: Scanned[] = realCatalogue().schools.flatMap((school) =>
@@ -29,10 +29,10 @@ const coursePages: Scanned[] = realCatalogue().schools.flatMap((school) =>
       { route: 'course/:school/:course', campus: 'live' as const, url: `/course/${school.slug}/${course.slug}`, ready: (page: Page) => win(page, `Roadmap: ${course.title}`).getByRole('heading', { level: 3 }).first() },
       ...course.seasons.flatMap((season) =>
         season.episodes.flatMap((episode) =>
-          PARTS.map((p) => ({
-            route: `course/:school/:course/:episode/${p.part}`,
+          PAGES.map((p) => ({
+            route: `course/:school/:course/:episode/${p.page}`,
             campus: 'live' as const,
-            url: `/course/${school.slug}/${course.slug}/${episode.slug}/${p.part}`,
+            url: `/course/${school.slug}/${course.slug}/${episode.slug}/${p.page}`,
             ready: (page: Page) => win(page, `${p.name}: ${episode.title}`).getByRole('heading', { level: 1, name: episode.title }),
           })),
         ),

@@ -1,5 +1,6 @@
 // The practice test page in a real browser (docs/specs/practice-tests.md, "The test page"): a season test taken
-// from the Roadmap window with a miss and the way to its lecture and back, the final exam by keyboard alone, the
+// from the Roadmap window with a miss and the way to its lecture and back, a season test opened from an episode's
+// Practice page, the final exam by keyboard alone, the
 // two ways a test fails to load, the page at a phone's width and a laptop's, and the scored page under axe.
 // The sample course's two tests hold every question kind of the format between them.
 import type { Locator, Page } from '@playwright/test'
@@ -105,6 +106,26 @@ test.describe('a season test, from the Roadmap window', () => {
   })
 })
 
+test.describe('a season test, from an episode\'s Practice page', () => {
+  test('opens in the Test window from "Take the season test", and the Practice page stays open behind it', async ({ page, errors }) => {
+    void errors
+    await page.goto(`${COURSE}/episode-1/practice`)
+    const practice = win(page, 'Practice: Episode 1')
+    await expect(practice.getByRole('heading', { level: 1, name: 'Episode 1' })).toBeVisible()
+    await practice.getByRole('link', { name: 'Take the season test: Season 1' }).click()
+    await expect(page).toHaveURL(new RegExp(`${SEASON_1}$`))
+    const w = win(page, SEASON_TITLE)
+    await expect(w.getByRole('heading', { level: 1, name: SEASON_TITLE })).toBeVisible()
+    await expect(practice).toBeVisible()
+    // Back returns to the Practice page: the address, and the Episode window in front showing it, the Test window behind.
+    await page.goBack()
+    await expect(page).toHaveURL(new RegExp(`${COURSE}/episode-1/practice$`))
+    await expect(practice).toHaveClass(/win-front/)
+    await expect(w).not.toHaveClass(/win-front/)
+    await expect(practice.getByRole('region', { name: 'Practice check' })).toBeVisible()
+  })
+})
+
 test.describe('the final exam, by keyboard alone', () => {
   test('is answered, ordered and submitted without a pointer, and Enter in a number box does not submit it', async ({ page, errors }) => {
     void errors
@@ -152,7 +173,7 @@ test.describe('the final exam, by keyboard alone', () => {
   })
 })
 
-// Founder ruling 2026-12-19 (docs/specs/episode-pages.md, "Lecture page", "Typing a number").
+// Founder ruling 2026-12-19 (docs/specs/episode-pages.md, "Practice page", "Typing a number").
 test.describe('a number typed with a comma', () => {
   test('is refused: not counted, said at Submit, and named in the review with what was typed', async ({ page, errors }) => {
     void errors

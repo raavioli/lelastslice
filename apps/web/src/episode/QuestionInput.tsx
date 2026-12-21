@@ -1,7 +1,7 @@
 // The inputs of one question, for every question kind of the format: the
 // choices, the box or the steps to order. It holds no answer of its own and
-// checks nothing; the practice check of a lecture (PracticeCheck.tsx) and the
-// test page (testpage/TestPage.tsx) each keep the reply and decide when to mark it.
+// checks nothing; the practice check on an episode's Practice page (PracticeCheck.tsx)
+// and the test page (testpage/TestPage.tsx) each keep the reply and decide when to mark it.
 import type { Question } from '@lelastslice/course-format/types'
 import { useId } from 'react'
 import type { Reply } from './check'
@@ -35,7 +35,7 @@ export function QuestionInput({ q, reply, onChange }: { q: Question; reply: Repl
     }
     case 'number':
       // The standard keyboard, not a number keypad: a keypad need not carry a minus key, and answers can be negative
-      // (docs/specs/episode-pages.md, "Lecture page", "Typing a number"). The reply is read by check.ts: a point for
+      // (docs/specs/episode-pages.md, "Practice page", "Typing a number"). The reply is read by check.ts: a point for
       // decimals, and a reply with a comma is refused.
       return (
         <>

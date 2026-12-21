@@ -5,15 +5,19 @@ deck pages", 2026-11-05. The founder asked for it so that every new episode
 can be reviewed in the app exactly as a learner sees it, with a preview of
 every draft. Revised the same day: the three pages open in a floating
 window over the campus instead of as full pages (founder decision,
-restated 2026-11-05); see "Windows over the campus".
+restated 2026-11-05); see "Windows over the campus". Revised 2026-12-19
+(LLS-100): the practice check moved from the lecture to a Practice page of
+its own; see "Practice page".
 
 ## Goal
 
-Each episode has three pages, read from the server: the lecture, the
-handout (shown as "Cheat sheet", the name the Course window already uses)
-and the deck ("Flash cards"), shown in the Episode window. Each page
-records its part of the learner's progress through the synced progress
-store that exists today (`docs/specs/synced-progress.md`).
+Each episode has four pages, read from the server: the lecture, the
+practice check ("Practice"), the handout (shown as "Cheat sheet", the name
+the Course window already uses) and the deck ("Flash cards"), shown in the
+Episode window. The lecture, the cheat sheet and the flash cards each
+record their part of the learner's progress through the synced progress
+store that exists today (`docs/specs/synced-progress.md`). The Practice
+page records nothing: progress keeps its three parts.
 
 ## Windows over the campus
 
@@ -24,21 +28,41 @@ window over the campus (founder decision, 2026-11-05: links on the campus
 open as windows that can be moved, resized, minimised and maximised), so a
 learner can read the lecture with Notes and the TA beside it.
 
-One window shows one episode, with its Lecture, Cheat sheet and Flash cards
-as tabs: the "Episode pages" links under the title, the current one marked
-`aria-current="page"`. Not a window per part, because:
+One window shows one episode, with its Lecture, Practice, Cheat sheet and
+Flash cards as tabs, in that order (founder 2026-12-19, LLS-100): the
+"Episode pages" links under the title, the current one marked
+`aria-current="page"`. Not a window per page, because:
 
-1. Reading with Notes beside it is two windows. A window per part would
-   make it four, with F6 cycling through all of them, and the phone's tab
-   bar would carry three tabs for one episode.
+1. Reading with Notes beside it is two windows. A window per page would
+   make it five, with F6 cycling through all of them, and the phone's tab
+   bar would carry four tabs for one episode.
 2. The window manager keeps one window of each kind, like the Course
    window, which shows one course, and the Place window, which shows one
    place. Opening another episode shows it in the same window.
-3. The three parts of an episode keep one place and one size: moving from
+3. The pages of an episode keep one place and one size: moving from
    the lecture to its cheat sheet does not open a new window somewhere
    else.
 
 What it costs: the lecture and its cheat sheet cannot be seen at once.
+
+The window's body is what scrolls, and it keeps its offset when its
+content changes. So whenever the window shows another page, by a tab, the
+"Practice check" link at the end of the lecture, a "Before this one" link,
+Back or Forward, its body scrolls back to the top: the new page starts at
+its title however far the last one was scrolled, and the page behind the
+window does not move (LLS-100). Every change of page, not only the link,
+because an offset kept from another page points at nothing in the new
+one; a tab pressed a little way down moves the tabs back to their place
+under the title, which is the one cost. Focus then goes to the tab of the
+page now shown, named for the page and marked current, so the next Tab
+goes on into that page. A tab that was pressed keeps focus, since it is
+that tab; the "Practice check" link went with the lecture, so focus
+would otherwise fall out of the page. Not the episode title, which is
+the same on every page and would say nothing about which one opened.
+Focus moves only when it was in the Episode window or had dropped to the
+page, and only while that window is in front; when the window opens it
+takes focus itself, as before. The rules are tagged
+`changed-page-starts-at-top` and `changed-page-focuses-its-tab`.
 
 The four reasons the episodes were full pages before, and how the window
 keeps each:
@@ -71,9 +95,9 @@ keeps each:
    phone, where only the front sheet shows, a cheat sheet behind Notes is
    not printed. The cheat sheet prints to one page, as below, apart
    from the one sheet named there that is waiting on a cut.
-3. An address. Each part keeps its own address (below): a learner can
+3. An address. Each page keeps its own address (below): a learner can
    bookmark it, share it, open it in a new tab, and go back and forward
-   between the parts and the campus.
+   between the pages and the campus.
 4. Keys. The window manager's keys are Alt with the arrows (move), Alt and
    Shift with the arrows (resize), F6 (switch) and Escape. Escape closes the
    window that holds focus, or the front window when focus is in no window.
@@ -179,6 +203,7 @@ which keeps the type set below.
 | Address | Episode window shows |
 | --- | --- |
 | `/course/:school/:course/:episode/lecture` | the lecture |
+| `/course/:school/:course/:episode/practice` | the practice check |
 | `/course/:school/:course/:episode/handout` | the cheat sheet |
 | `/course/:school/:course/:episode/deck` | the flash cards |
 
@@ -186,18 +211,27 @@ They sit under the Course window's own address,
 `/course/:school/:course`, so the course link is the address with the last
 two parts removed. The campus serves them, as it serves every window
 address, and the window manager's `windowAt` maps each to the Episode
-window with its school, course, episode and part; `addressOf` gives the
+window with its school, course, episode and page; `addressOf` gives the
 address back. While the Episode window is in front the address bar shows
-its part's address; a tab, Back, Forward or a typed address moves the
-window to that part or episode. Any other fourth part, such as `quiz`, is
-the "not on the menu" page. An episode the server does not know, or a
+its page's address; a tab, Back, Forward or a typed address moves the
+window to that page or episode. Any other fourth part, such as `quiz`, is
+the "not on the menu" page.
+
+The pages are listed in `apps/web/src/episode/pageList.ts`, apart from
+the progress parts in `apps/web/src/progress/parts.ts`: a page names the
+part it records, and the Practice page names none, so `practice` is a page
+and never a part (`pageList.test.ts` checks both lists and the types). The
+addresses, the tabs, the window title, the saved window and the
+accessibility scan read the page list; the Roadmap and the mark read the
+parts. An episode the server does not know, or a
 school that is not the course's, opens the window with "not on the menu"
 in it, as the Course window does for an unknown course.
 
 The window manager saves the Episode window with the others in
-`localStorage` (the episode and the part it shows), and a reload restores
-it. A saved episode that is not well formed (a missing slug, an unknown
-part) restores nothing. Once the catalogue loads, a restored Episode
+`localStorage` (the episode and the page it shows, under the key `part`,
+so state saved before the Practice page existed loads as it was), and a
+reload restores it. A saved episode that is not well formed (a missing
+slug, an unknown page) restores nothing. Once the catalogue loads, a restored Episode
 window whose episode the catalogue no longer lists is closed, unless the
 address being opened is that episode's; so a removed episode never comes
 back as an empty window.
@@ -396,63 +430,12 @@ An episode whose lecture has a `video` entry opens on the video; see
   listings are short, the comments carry the explanation, and a
   highlighter would add weight to every episode page for colour alone.
   A long line scrolls inside its block, which can take keyboard focus.
-- The practice check comes after the beats. Each question has a Check
-  button and answers at once, in a live region, with "Right." or "Not
-  quite." and a "Show the answer" button. Nothing is stored: the answers
-  live only while the page is open.
-
-| Kind | The learner | Right when |
-| --- | --- | --- |
-| `multiple-choice` | picks one choice | its index is `answer` |
-| `number` | types a number | it is within `tolerance` of `answer`, either side, inclusive (with room for a float's rounding, which grows with the size of the numbers) |
-| `predict-output` | reads the code, types its output | it equals `answer`, ignoring spaces at the end of a line and blank lines before or after; spaces at the start of a line count |
-| `order` | puts shuffled steps in order | the order equals `answer` |
-| `spot-the-mistake` | picks the wrong line, each shown with its line number | its index is `answer` |
-
-The shuffle of an order question is the same on every visit (seeded by the
-question id) and is never already in the right order.
-
+- After the beats, where the practice check sat until LLS-100, one link
+  opens the Practice page: "Practice check: 3 questions", or "Practice
+  check: 1 question" for one (founder 2026-12-19). The tab is the other
+  way there.
 - "Mark lecture finished" at the end records `lectureDoneAt`; once marked
   the page says "Lecture finished" with the date instead.
-
-### Typing a number
-
-The practice check and the practice test share one number box
-(`apps/web/src/episode/QuestionInput.tsx`) and one reading of what is
-typed in it (`apps/web/src/episode/check.ts`), so the two never grade a
-reply differently.
-
-Founder ruling, 2026-12-19: a number answer takes a point for decimals,
-and a reply that holds a comma is refused, not graded, in the practice
-check and on the test page alike. It replaces the rule this section held
-before it, which read a comma as a decimal point and digits grouped in
-threes both ways, and so marked `1,000` right for an answer of 1 and
-`8,500` right for an answer of 8.5.
-
-1. The box is a text input with `inputmode="text"`, which MDN's page for
-   `inputmode` describes as the "standard input keyboard for the user's
-   current locale". Answers can be negative and fractional, and the same
-   page promises a minus key on neither number keypad: `decimal` is "the
-   digits and decimal separator for the user's locale", and for `numeric`
-   "devices may or may not show a minus key". Which keys the standard
-   keyboard shows first is the device's choice; no phone was tested.
-2. A number is digits with an optional sign, an optional point for the
-   decimals and an optional exponent, with spaces around it ignored: `12`,
-   `-700`, `+3`, `0.5`, `.5`, `1e-3`. The minus sign U+2212 is read as a
-   minus. A reply is read one way only.
-3. A reply that holds a comma anywhere is refused, whatever number it
-   could stand for: `0,5`, `1,000`, `2,048`, `8,500`, `1,000,000.5`. It is
-   never marked right and never marked wrong. Both pages say the same
-   sentence: "Use a point for decimals, like 0.5, and no commas in big
-   numbers, like 2048." The practice check says it in place of a mark; the
-   practice test counts the question as blank, says the sentence in the
-   Submit warning, and names the reply in the review with "Has a comma, so
-   not marked." (`docs/specs/practice-tests.md`, "Taking it", items 5, 7
-   and 8).
-4. Anything else that is not a number (`1/2`, `50%`, `8 slices`) is
-   refused too. The practice check answers "Type a number first." and
-   marks nothing; the practice test counts the question as blank
-   (`docs/specs/practice-tests.md`, "Taking it", items 5 and 7).
 
 ## Video first lecture
 
@@ -478,8 +461,7 @@ What the learner sees, in this order, under the episode's page links:
    figures are drawn under that beat's notes, in story order, with the alt
    text and caption they have on the story track, and print keeps them
    (founder 2026-12-14). A beat with no story figure gains nothing.
-5. The practice check, then "Mark lecture finished". (LLS-100 moves the
-   practice check to a page of its own.)
+5. The link to the Practice page, then "Mark lecture finished".
 
 Rules:
 
@@ -594,6 +576,89 @@ video is full screen leaves full screen and must not close the window;
 captions in Safari, which may follow the system setting; and playback in
 the Tauri shells, where the app and the API can be on different origins
 (captions would then need `crossorigin` and CORS).
+
+## Practice page
+
+Ticket LLS-100, founder answers of 2026-12-19. The practice check of the
+lecture file (`practiceCheck`, at least one question) has a page of its
+own, so the lecture is for reading and the Practice page is for trying.
+
+- The address is `/course/:school/:course/:episode/practice`; it opens in
+  the Episode window like the other pages, titled "Practice: " and the
+  episode title, and its tab sits second: Lecture, Practice, Cheat sheet,
+  Flash cards.
+- The usual header (the breadcrumb, the season and episode line, the
+  title, the lesson and the summary), then the tabs, then the practice
+  check, then one link: "Take the season test: " and the title of the
+  season the episode is in, which opens that test in the Test window
+  (`docs/specs/practice-tests.md`, "Addresses and the Test window"). A
+  published episode is in a published season, whose test the course
+  validator requires, so the link always leads to a test. The final exam
+  is not linked here (founder 2026-12-19).
+- No mark button, and nothing written: no progress on the device or the
+  server, no saved answers. A signed out learner sees the same page and is
+  not asked to sign in, since nothing on it saves. Progress keeps its
+  three parts, and the Roadmap shows those three with no Practice link
+  (founder 2026-12-19).
+- No video and no "Before this one": those belong to the lecture.
+- Loading, an episode that is not found and a server error show as they do
+  on every page.
+- One `h1`; nothing scrolls sideways at 390 px or at 1280 px.
+- The practice check, as it was on the lecture: each question has a Check
+  button and answers at once, in a live region, with "Right." or "Not
+  quite." and a "Show the answer" button. Nothing is stored: the answers
+  live only while the page is open, so moving to another tab and back
+  starts them afresh.
+
+| Kind | The learner | Right when |
+| --- | --- | --- |
+| `multiple-choice` | picks one choice | its index is `answer` |
+| `number` | types a number | it is within `tolerance` of `answer`, either side, inclusive (with room for a float's rounding, which grows with the size of the numbers) |
+| `predict-output` | reads the code, types its output | it equals `answer`, ignoring spaces at the end of a line and blank lines before or after; spaces at the start of a line count |
+| `order` | puts shuffled steps in order | the order equals `answer` |
+| `spot-the-mistake` | picks the wrong line, each shown with its line number | its index is `answer` |
+
+The shuffle of an order question is the same on every visit (seeded by the
+question id) and is never already in the right order.
+
+### Typing a number
+
+The practice check and the practice test share one number box
+(`apps/web/src/episode/QuestionInput.tsx`) and one reading of what is
+typed in it (`apps/web/src/episode/check.ts`), so the two never grade a
+reply differently.
+
+Founder ruling, 2026-12-19: a number answer takes a point for decimals,
+and a reply that holds a comma is refused, not graded, in the practice
+check and on the test page alike. It replaces the rule this section held
+before it, which read a comma as a decimal point and digits grouped in
+threes both ways, and so marked `1,000` right for an answer of 1 and
+`8,500` right for an answer of 8.5.
+
+1. The box is a text input with `inputmode="text"`, which MDN's page for
+   `inputmode` describes as the "standard input keyboard for the user's
+   current locale". Answers can be negative and fractional, and the same
+   page promises a minus key on neither number keypad: `decimal` is "the
+   digits and decimal separator for the user's locale", and for `numeric`
+   "devices may or may not show a minus key". Which keys the standard
+   keyboard shows first is the device's choice; no phone was tested.
+2. A number is digits with an optional sign, an optional point for the
+   decimals and an optional exponent, with spaces around it ignored: `12`,
+   `-700`, `+3`, `0.5`, `.5`, `1e-3`. The minus sign U+2212 is read as a
+   minus. A reply is read one way only.
+3. A reply that holds a comma anywhere is refused, whatever number it
+   could stand for: `0,5`, `1,000`, `2,048`, `8,500`, `1,000,000.5`. It is
+   never marked right and never marked wrong. Both pages say the same
+   sentence: "Use a point for decimals, like 0.5, and no commas in big
+   numbers, like 2048." The practice check says it in place of a mark; the
+   practice test counts the question as blank, says the sentence in the
+   Submit warning, and names the reply in the review with "Has a comma, so
+   not marked." (`docs/specs/practice-tests.md`, "Taking it", items 5, 7
+   and 8).
+4. Anything else that is not a number (`1/2`, `50%`, `8 slices`) is
+   refused too. The practice check answers "Type a number first." and
+   marks nothing; the practice test counts the question as blank
+   (`docs/specs/practice-tests.md`, "Taking it", items 5 and 7).
 
 ## Notes text
 
@@ -781,7 +846,11 @@ faint ink.
   are links to the three addresses, so each opens the Episode window at
   that part, or brings it to the front showing it; the Course window stays
   open behind it. The mark buttons stay in the Course window, as a quick
-  way to record a part without opening it.
+  way to record a part without opening it. The Course window has no
+  Practice link (founder 2026-12-19); the Practice page is reached from
+  its tab and from the lecture's "Practice check" link.
+- The Practice page links its season's test; a miss on a test still
+  links the lecture that teaches it (`docs/specs/practice-tests.md`).
 - The classroom (`classroom.md`): the whiteboard opens today's lecture,
   a bookmarked Cheat sheet folder on the desk its cheat sheet and a Flash
   cards folder its flash cards, each in the Episode window, once the
@@ -839,7 +908,7 @@ campus tells a learner what an episode teaches before they open it.
   bar is one line and cut short), described by the lesson line "Lesson:
   Logarithms turn products into sums" that sits under the `h1`; inside it
   one `h1`, a heading per beat and block, a breadcrumb `nav` and an
-  episode `nav` between the three parts (the current one marked
+  episode `nav` between the four pages (the current one marked
   `aria-current="page"`), labelled controls, live regions for feedback, and
   visible focus.
 - Every interface string is ASCII, with no dash glyph and no hyphen joining
@@ -1080,11 +1149,12 @@ answer, it says the catalogue did not answer.
 
 - The practice test page is built (LLS-70) and has its own spec,
   `docs/specs/practice-tests.md`; this spec covers only what the two
-  share, the number box ("Lecture page", "Typing a number") and where
-  windows open ("Windows over the campus"). Timed tests, and scores kept
+  share, the number box ("Practice page", "Typing a number"), where
+  windows open ("Windows over the campus") and the Practice page's link
+  to the season test ("Practice page"). Timed tests, and scores kept
   on the device (LLS-71), are not built.
-- A Practice page per episode (LLS-100), and Formulas and Takeaways pages
-  (LLS-101).
+- Formulas and Takeaways pages (LLS-101).
+- A Practice link on the Roadmap, and storing practice answers.
 - The TA, and the classroom canvas: later slices.
 - Storing practice check answers or card reviews.
 - Showing an episode's facts and sources on the pages.

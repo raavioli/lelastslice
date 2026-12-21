@@ -88,6 +88,12 @@ describe('the list of addresses (routePaths.ts)', () => {
     expect(table).toContain('course/:school/:course/test')
   })
 
+  it('holds the four pages of an episode, the Practice page among them (docs/specs/episode-pages.md, "Routes")', () => {
+    const pages = ['lecture', 'practice', 'handout', 'deck'].map((p) => `course/:school/:course/:episode/${p}`)
+    expect(ROUTE_PATHS.filter((p) => p.startsWith('course/:school/:course/:episode/'))).toEqual(pages)
+    expect(leafPaths(makeRoutes()).filter((p) => p.startsWith('course/:school/:course/:episode/'))).toEqual(pages)
+  })
+
   it('sees a route added to the table that the list does not hold', () => {
     const table = leafPaths(makeRoutes([{ path: 'kitchen', Component: () => null }]))
     expect(table.filter((p) => !ROUTE_PATHS.includes(p))).toEqual(['kitchen'])

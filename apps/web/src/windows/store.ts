@@ -2,9 +2,8 @@
 // order. A pure reducer plus the localStorage round trip; no React here.
 import type { Catalogue } from '../catalogue'
 import { pageUrl } from '../episode/api'
+import { pageInfo, type PageId } from '../episode/pageList'
 import { placeById } from '../iso/placeSpecs'
-import type { Part } from '../progress/merge'
-import { PARTS } from '../progress/parts'
 import { testUrl, type TestAt } from '../testpage/api'
 import { findCourse } from './courses'
 import { besideRect, clampRect, defaultRect, readingRect, type Rect, type Size } from './geometry'
@@ -13,8 +12,8 @@ export type WinId = 'registration' | 'notes' | 'course' | 'place' | 'episode' | 
 export const WIN_IDS: WinId[] = ['registration', 'notes', 'course', 'place', 'episode', 'test']
 export const TITLES: Record<WinId, string> = { registration: 'Registration', notes: 'Notes with the TA', course: 'Roadmap', place: 'Place', episode: 'Episode', test: 'Test' }
 
-/** The episode and the part of it the Episode window shows (docs/specs/episode-pages.md). */
-export type EpisodeAt = { school: string; course: string; episode: string; part: Part }
+/** The episode and the page of it the Episode window shows (docs/specs/episode-pages.md). `part` names the page, the Practice page too: the saved name, kept so saved state loads as it was. */
+export type EpisodeAt = { school: string; course: string; episode: string; part: PageId }
 export const sameEpisode = (a: EpisodeAt | null | undefined, b: EpisodeAt | null | undefined) =>
   !!a && !!b && a.school === b.school && a.course === b.course && a.episode === b.episode && a.part === b.part
 
@@ -204,7 +203,7 @@ export function windowAt(address: string): { id: WinId; course?: string; place?:
   const e = /^\/course\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/.exec(path)
   if (e) {
     const [school, course, episode] = [decode(e[1]!), decode(e[2]!), decode(e[3]!)]
-    const part = PARTS.find((p) => p.part === e[4])?.part
+    const part = pageInfo(e[4])?.page
     // Any other fourth part is a page that is not found.
     if (school !== null && course !== null && episode !== null && part) return { id: 'episode', episode: { school, course, episode, part } }
   }
@@ -239,7 +238,7 @@ const slug = (v: unknown): v is string => typeof v === 'string' && v.length > 0
 function episodeOf(v: unknown): EpisodeAt | null {
   const e = v as Record<string, unknown> | null
   if (!e || typeof e !== 'object' || !slug(e.school) || !slug(e.course) || !slug(e.episode)) return null
-  const part = PARTS.find((p) => p.part === e.part)?.part
+  const part = pageInfo(typeof e.part === 'string' ? e.part : undefined)?.page
   return part ? { school: e.school, course: e.course, episode: e.episode, part } : null
 }
 
