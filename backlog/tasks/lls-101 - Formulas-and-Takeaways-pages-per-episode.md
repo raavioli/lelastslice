@@ -1,10 +1,10 @@
 ---
 id: LLS-101
 title: Formulas and Takeaways pages per episode
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-10T07:00:04Z'
-updated_date: '2026-12-21T09:06:36Z'
+updated_date: '2026-12-21T09:15:40Z'
 labels:
   - web
   - packages

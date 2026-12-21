@@ -1,10 +1,10 @@
 ---
 id: LLS-72
 title: Function plot figure kind
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T09:38:56Z'
-updated_date: '2026-12-21T09:09:39Z'
+updated_date: '2026-12-21T09:15:40Z'
 labels:
   - packages
   - web
