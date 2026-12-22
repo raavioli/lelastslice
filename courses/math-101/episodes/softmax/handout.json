@@ -1,6 +1,6 @@
 {
   "kitchenPicture": {
-    "text": "The ==kitchen:offer card== has ==kitchen:one slot==, and three items want it. A share is a part out of the total, so shares fill one row.\n\nThe Head Chef hands over scores, not shares: cookie 2, dip 1, salad 0. Dividing scores by their total fails: 2/3, 1/3 and 0 today, and for tomorrow's 0, -1 and -2 it gives 0, 1/3 and 2/3, upside down.\n\n1. ==kitchen:Strides==. On the ==kitchen:natural tape== a score is a count of strides from the mark 1, each stride right a multiplying by e, about 2.718. A stride is one natural unit on the Head Chef's tape, not one bay: a bay is still a halving. The needles stop at the sizes: about 7.389, about 2.718 and 1. A stride left divides, so every size is above 0.\n2. ==kitchen:Shrink to fit==. Lay the sizes end to end as ==kitchen:paper strips==, about 11.107 long, and shrink the line to the row: 0.665, 0.245, 0.090.\n\n==takeaway:Softmax is e to each score, then each size out of the total.== The ==kitchen:dial== on the ==kitchen:Order Wheel== divides every stride count first. The items and their scores are made up for the lesson.",
+    "text": "The ==kitchen:offer card== has ==kitchen:one slot==, and three items want it. A share is a part out of the total, so shares fill one row; on the wheel, one turn.\n\nThe Head Chef hands over scores, not shares: cookie 2, dip 1, salad 0. Dividing scores by their total fails: 2/3, 1/3 and 0 today, and for tomorrow's 0, -1 and -2 it gives 0, 1/3 and 2/3, upside down.\n\n1. ==kitchen:Strips of rim==. Every item starts with 10 cm. Each point on its score card multiplies the strip by e, about 2.718. Salad 10 cm, dip 27.2 cm, cookie 73.9 cm. A point below 0 is a cut by e, which shortens a strip but never to 0, so every strip is longer than 0.\n2. ==kitchen:The ring and the spokes==. Join the strips into a ring, 111.1 cm around. Joining does no dividing. The dividing comes when a strip is read as a part of the whole rim: 73.9 out of 111.1. A spoke from each seam to the hub cuts a wedge. The cookie's wedge takes 0.665 of the turn, the dip's 0.245, the salad's 0.090.\n\n==takeaway:Softmax is e to each score, then each strip's share of the rim.== The ==kitchen:temperature dial== on the ==kitchen:Order Wheel== divides every score first. The items and their scores are made up for the lesson.",
     "facts": [
       "softmax-defined",
       "softmax-worked",
@@ -8,9 +8,9 @@
     ],
     "figure": {
       "kind": "still",
-      "file": "strips-shrunk-to-one-row.svg",
-      "alt": "Two frames, one above the other. Above, three paper strips lie end to end on the prep table: a long cookie strip labelled about 7.389, a dip strip labelled about 2.718 and a short salad strip labelled 1. A bracket under the whole line reads about 11.107 long. An arrow labelled shrink the whole line to fit leads down to the lower frame, where the offer card's row, 1 wide, holds the same three pieces as tiles set edge to edge with no gaps: cookie 0.665, dip 0.245, salad 0.090. The tiles keep the same proportions as the strips and fill the row exactly. A caption reads softmax: each size out of the total.",
-      "caption": "Strides, then shrink to fit. Close this and draw it."
+      "file": "strips-joined-into-a-ring.svg",
+      "alt": "Two frames, one above the other. Above, three strips of rim lie end to end: cookie 73.9 cm, dip 27.2 cm, salad 10 cm, with a bracket reading 111.1 cm end to end, and a note that joining makes one whole and does no dividing. Below, the same three strips joined into a ring on a stand, a spoke from each seam to the hub, three wedges, filled hub to rim in the strip colours, turning clockwise from the pointer and labelled 0.665, 0.245 and 0.090, with the names and lengths written outside the rim, and a pointer at the top.",
+      "caption": "Strips, a ring, spokes, wedges. Close this and draw it."
     }
   },
   "mechanism": {
@@ -38,16 +38,16 @@
         ]
       },
       {
-        "text": "==term:Temperature== divides every score before the softmax. At 1 it is the plain softmax.\n\n- Above 1 the row is flatter: at 2 the scores act as 1, 0.5, 0 and give 0.506, 0.307, 0.186.\n- Below 1 it is sharper: at 0.5 they act as 4, 2, 0 and give 0.867, 0.117, 0.016.\n- At 100, about a third each.\n\nThe order never changes.",
+        "text": "==term:Temperature== divides every score before the softmax. At 1 it is the plain softmax.\n\n- Above 1 the row is flatter: at 2 the scores act as 1, 0.5, 0 and give 0.506, 0.307, 0.186.\n- Below 1 it is sharper: at 0.5 they act as 4, 2, 0 and give 0.867, 0.117, 0.016.\n- At 100, about a third each.\n\nThe order never changes.\n\nThe temperature dial sits on the Order Wheel.",
         "facts": [
           "temperature-divides-the-scores",
           "temperature-worked"
         ],
         "figure": {
           "kind": "still",
-          "file": "below-one-sharper.svg",
-          "alt": "Four rows of tiles stacked one under the other, each labelled with a dial setting and each filling the same width, with the cookie tile first in every row. Dial at 100: three tiles of almost equal width, labelled about a third each. Dial at 2: 0.506, 0.307, 0.186. Dial at 1: 0.665, 0.245, 0.090. Dial at 0.5: 0.867, 0.117, 0.016, the salad tile a thin sliver. An arrow down the side runs from flatter at the top to sharper at the bottom. Beside the rows the head office analyst, a person at a desk with a dashboard behind, holds the dial at 0.5. The three score cards 2, 1 and 0 each carry a pencilled note divided by 0.5, and read 4, 2 and 0. Above them the natural tape is drawn with the three needles at their old landings, faint, and at their new ones, further apart: the cookie's four marks right of the mark 1, the dip's two marks right, the salad's at the mark 1. A caption reads the order never changes.",
-          "caption": "The dial divides: above 1 flatter, below 1 sharper."
+          "file": "temperature-dial-below-one.svg",
+          "alt": "Four Order Wheels, one for each setting of the temperature dial, each turning clockwise from the pointer with the cookie wedge first, filled hub to rim in the strip colours. Temperature dial at 100: three wedges of almost equal width, labelled about a third each. Temperature dial at 2: 0.506, 0.307, 0.186. Temperature dial at 1: 0.665, 0.245, 0.090. Temperature dial at 0.5: 0.867, 0.117, 0.016, the salad wedge a thin sliver. An arrow down the side runs from flatter at the top to sharper at the bottom. Beside the wheels the head office analyst, a person, stands with one hand on the temperature dial of the 0.5 wheel. At the top right the three score cards 2, 1 and 0 each carry a pencilled note divided by 0.5, and read 4, 2 and 0, and under them the strips at 0.5, drawn in proportion: cookie 546 cm, dip 73.9 cm, salad 10 cm. A caption reads the order never changes.",
+          "caption": "The temperature dial divides: above 1 flatter, below 1 sharper."
         }
       },
       {
@@ -58,7 +58,7 @@
         ]
       },
       {
-        "text": "**The log undoes the e**: the log of a share is its score minus the log of the total. For 2, 1, 0 the log of the total is ln 11.107, about 2.408, so the natural logs of the shares are about -0.408, -1.408 and -2.408, still 1 apart.",
+        "text": "**The log undoes the e**: the log of a share is its score minus the log of the total. The rim is about 11.1 times as long as the salad's strip, 11.107 before rounding the strips, so ln 11.107 is about 2.41, and the natural logs of the shares are about -0.41, -1.41 and -2.41, still 1 apart.",
         "facts": [
           "the-log-of-a-share"
         ]
@@ -94,13 +94,13 @@
     ],
     "figure": {
       "kind": "still",
-      "file": "strides-and-strips-to-formula.svg",
-      "alt": "A strip of three frames. First, the kitchen: three needles on the natural tape, then three paper strips laid end to end and shrunk into one row of tiles. Second, the numbers: about 7.389, about 2.718 and 1, total about 11.107, giving 0.665, 0.245 and 0.090. Third, the formula: the share of item i equals e to the power of its score, over the sum of e to the power of every score, with the words a stride count under each score and shrink to fit under the dividing line. A footnote reads with a dial: divide every score by the temperature first.",
+      "file": "strips-and-wedges-to-formula.svg",
+      "alt": "A row of three frames. First, the kitchen: three strips of rim above, cookie 73.9 cm, dip 27.2 cm and salad 10 cm, with an arrow down to the Order Wheel they are joined into, turning clockwise from the pointer with the cookie wedge first, filled hub to rim in the strip colours, with spokes and wedges. Second, the numbers: 73.9, 27.2 and 10, rim 111.1 cm, giving 0.665, 0.245 and 0.090. Third, the formula: the share of item i equals e to the power of its score, over the sum of e to the power of every score, with the words a strip of rim under each score and the whole rim under the sum below the dividing line. A footnote inside the frame reads with the temperature dial: divide every score by the temperature first.",
       "caption": "s is a score, T is the temperature, i is the item whose share you want, and j runs over every item."
     }
   },
   "theCatch": {
-    "text": "Out of the kitchen: the shop, the three items, their scores and the dial at head office are made up. One last offer before you pay, picked by a model, is real.\n\n- **T = 0** divides by 0, so there is no row. Near 0 the top score takes almost all of it, and a tie at the top is shared.\n- ==careful:Divide by T, never multiply, or the rows for 2 and 0.5 come out swapped.==\n- **Sharper** means the top gains, not that every other share falls.",
+    "text": "Out of the kitchen: the shop, the three items, their scores and the temperature dial at head office are made up. One last offer before you pay, picked by a model, is real.\n\n- **T = 0** divides by 0, so there is no row. Near 0 the top score takes almost all of it, and a tie at the top is shared.\n- ==careful:Divide by T, never multiply, or the rows for 2 and 0.5 come out swapped.==\n- **Sharper** means the top gains, not that every other share falls.",
     "facts": [
       "softmax-defined",
       "temperature-divides-the-scores",

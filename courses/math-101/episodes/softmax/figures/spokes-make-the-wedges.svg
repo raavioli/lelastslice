@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">The spokes make the wedges</title>
+<desc id="d">Three frames, left to right. First, a ring of three strips, cookie 73.9 cm, dip 27.2 cm and salad 10 cm, with the three seams marked and no spoke yet. Second, a straight spoke from each seam to the hub, cutting the face into three wedges, still unlabelled. Third, the Order Wheel with its pointer, the wedges labelled 0.665, 0.245 and 0.090, and three kiosk screens showing the offer card after three spins: two show the cookie and one shows the salad. A label reads one customer, one spin. A small tag with a leader to the salad's wedge reads shown sometimes, so it can be learned about.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/></pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="25" y="40" width="350" height="640" rx="18" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-dasharray="12 9"/>
+<rect x="425" y="40" width="350" height="640" rx="18" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-dasharray="12 9"/>
+<rect x="825" y="40" width="350" height="640" rx="18" fill="none" stroke="#2B2B2B" stroke-width="3" stroke-dasharray="12 9"/>
+<circle cx="200" cy="290" r="125" fill="#F8F0DF" stroke="none"/>
+<path d="M 200.0 165.0 A 125 125 0 1 1 92.4 353.6 L 126.8 333.3 A 85 85 0 1 0 200.0 205.0 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 92.4 353.6 A 125 125 0 0 1 133.0 184.5 L 154.5 218.2 A 85 85 0 0 0 126.8 333.3 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 133.0 184.5 A 125 125 0 0 1 200.0 165.0 L 200.0 205.0 A 85 85 0 0 0 154.5 218.2 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="200" cy="290" r="125" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<circle cx="200" cy="290" r="8" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="200.0" y1="165.0" x2="200.0" y2="149.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="92.4" y1="353.6" x2="78.6" y2="361.8" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="133.0" y1="184.5" x2="124.4" y2="170.9" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<rect x="80.0" y="466.0" width="36.0" height="28.0" rx="3" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="80.0" y="506.0" width="36.0" height="28.0" rx="3" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="80.0" y="546.0" width="36.0" height="28.0" rx="3" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 600.0 290.0 L 600.0 165.0 A 125.0 125.0 0 1 1 492.4 353.6 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 600.0 290.0 L 492.4 353.6 A 125.0 125.0 0 0 1 533.0 184.5 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 600.0 290.0 L 533.0 184.5 A 125.0 125.0 0 0 1 600.0 165.0 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="600.0" cy="290.0" r="125.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="600.0" y1="290.0" x2="600.0" y2="165.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="600.0" y1="290.0" x2="492.4" y2="353.6" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="600.0" y1="290.0" x2="533.0" y2="184.5" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<circle cx="600.0" cy="290.0" r="10" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 1000.0 290.0 L 1000.0 165.0 A 125.0 125.0 0 1 1 892.4 353.6 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 1000.0 290.0 L 892.4 353.6 A 125.0 125.0 0 0 1 933.0 184.5 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 1000.0 290.0 L 933.0 184.5 A 125.0 125.0 0 0 1 1000.0 165.0 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1000.0" cy="290.0" r="125.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="1000.0" y1="290.0" x2="1000.0" y2="165.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="1000.0" y1="290.0" x2="892.4" y2="353.6" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="1000.0" y1="290.0" x2="933.0" y2="184.5" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="1000.0" y1="415.0" x2="1000.0" y2="450.0" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+<line x1="930.0" y1="450.0" x2="1070.0" y2="450.0" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+<polygon points="1000.0,165.0 986.0,137.0 1014.0,137.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1000.0" cy="290.0" r="9" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="966" y1="134" x2="965" y2="168" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="850" y1="100" x2="941" y2="180" stroke="#C4472F" stroke-width="2"/>
+<rect x="850" y="520" width="90" height="140" rx="8" fill="#44505A" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="857" y="528" width="76" height="100" rx="4" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="868" y="545" width="54" height="55" rx="6" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="955" y="520" width="90" height="140" rx="8" fill="#44505A" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="962" y="528" width="76" height="100" rx="4" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="973" y="545" width="54" height="55" rx="6" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="1060" y="520" width="90" height="140" rx="8" fill="#44505A" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="1067" y="528" width="76" height="100" rx="4" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="1078" y="545" width="54" height="55" rx="6" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="2"/>
+</g>
+<text stroke="none" x="135.0" y="480.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie 73.9 cm</text>
+<text stroke="none" x="135.0" y="520.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">dip 27.2 cm</text>
+<text stroke="none" x="135.0" y="560.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salad 10 cm</text>
+<text stroke="none" x="200.0" y="622.0" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a ring of three strips,</text>
+<text stroke="none" x="200.0" y="648.0" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">no spoke yet</text>
+<text stroke="none" x="600.0" y="510.0" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a spoke from each seam</text>
+<text stroke="none" x="600.0" y="538.0" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">to the hub cuts the face</text>
+<text stroke="none" x="600.0" y="566.0" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">into three wedges</text>
+<text stroke="none" x="1067.3" y="328.4" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.665</text>
+<text stroke="none" x="924.6" y="271.9" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.245</text>
+<text stroke="none" x="975.0" y="120.0" font-size="24" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.090</text>
+<text stroke="none" x="835.0" y="62.0" font-size="20" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">shown sometimes,</text>
+<text stroke="none" x="835.0" y="84.0" font-size="20" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">so it can be learned about</text>
+<text stroke="none" x="895.0" y="615.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie</text>
+<text stroke="none" x="1000.0" y="615.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie</text>
+<text stroke="none" x="1105.0" y="615.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salad</text>
+<text stroke="none" x="600.0" y="740.0" font-size="30" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one customer, one spin</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>
