@@ -992,7 +992,7 @@ def s24(k):
     pile(k, y)
     bit_scale(k, y - 24, 1.0, upto=6)
     kept_bracket(k, KEPT[2], y + 70, a=ap(k, at(k, "basket"), 0.5), p=ap(k, at(k, "basket"), 0.7))
-    for pos, word, bits, dx in ((HALVING_TICKS[4], "5", "5 bits", -20), (HALVING_TICKS[3], "4", "4 bits", 20)):
+    for pos, word, bits, dx in ((HALVING_TICKS[4], "5", "5 bits", -25), (HALVING_TICKS[3], "4", "4 bits", 25)):
         tx, t0 = pile_tick_x(pos), at(k, word)
         k.line([(tx, y - 70), (tx, y - 48)], TOM, 2.5, ap(k, t0, 0.3))                 # a leader down to its own tick
         k.tag(bits, tx + dx, y - 78, t0, None, size=20, color=TOM)
