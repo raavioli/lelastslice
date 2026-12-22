@@ -187,6 +187,15 @@ The schemas check the shapes: the kinds, the required keys, the file name
 pattern, the colours, a `grid` above zero, one to four vectors, and two
 ids in each `between`.
 
+## Text size
+
+No text in a figure SVG may render under 10 px when the SVG is drawn 900 px
+wide. The rendered size is the text's font size, times the scale of every
+ancestor group, times 900 over the viewBox width. The rule is checked by
+`packages/course-format/test/figure-text-size.test.ts`, for the episodes that
+meet it (math-101 logarithms and rounding); the episodes that do not yet are
+named in that file and are not checked.
+
 ## Server
 
 `GET /api/courses/{course}/episodes/{episode}/figures/{file}` serves a
