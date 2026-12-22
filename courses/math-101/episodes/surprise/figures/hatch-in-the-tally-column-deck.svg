@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Hatch in the tally column: your turn</title>
+<desc id="d">At the gym shop a tally column holds two averages. The first reads about 1.099 natural units: callers in thirds, scored with a wheel of thirds. The second reads about 1.41 natural units: callers in thirds, scored with the chain's row. The stretch of the column between the two averages is filled with hatching, and its label is a blank tag with a question mark. No length and no name is written on the hatched stretch, and the inset of two matching wheels is not drawn. What is the hatched stretch called, and how large is it?</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="560.00" y="90.00" width="80.00" height="630.00" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3" />
+<line x1="552.00" y1="720.00" x2="560.00" y2="720.00" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round" />
+<line x1="552.00" y1="555.00" x2="560.00" y2="555.00" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round" />
+<line x1="552.00" y1="390.00" x2="560.00" y2="390.00" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round" />
+<line x1="552.00" y1="225.00" x2="560.00" y2="225.00" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round" />
+<rect x="560.00" y="255.49" width="80.00" height="101.97" rx="0" fill="none" stroke="#C4472F" stroke-width="2.5" />
+<line x1="560.00" y1="268.49" x2="573.00" y2="255.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="560.00" y1="281.49" x2="586.00" y2="255.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="560.00" y1="294.49" x2="599.00" y2="255.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="560.00" y1="307.49" x2="612.00" y2="255.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="560.00" y1="320.49" x2="625.00" y2="255.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="560.00" y1="333.49" x2="638.00" y2="255.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="560.00" y1="346.49" x2="640.00" y2="266.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="562.03" y1="357.46" x2="640.00" y2="279.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="575.03" y1="357.46" x2="640.00" y2="292.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="588.03" y1="357.46" x2="640.00" y2="305.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="601.03" y1="357.46" x2="640.00" y2="318.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="614.03" y1="357.46" x2="640.00" y2="331.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="627.03" y1="357.46" x2="640.00" y2="344.49" stroke="#C4472F" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<line x1="560" y1="255.49" x2="640" y2="255.49" stroke="#C4472F" stroke-width="4"/>
+<line x1="560" y1="357.46" x2="640" y2="357.46" stroke="#C4472F" stroke-width="4"/>
+<rect x="130.00" y="227.49" width="300.00" height="56.00" rx="4" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3" />
+<line x1="430.00" y1="255.49" x2="560.00" y2="255.49" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 5" opacity="0.6"/>
+<rect x="790.00" y="329.46" width="300.00" height="56.00" rx="4" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3" />
+<line x1="640.00" y1="357.46" x2="790.00" y2="357.46" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 5" opacity="0.6"/>
+<rect x="670.00" y="280.48" width="90.00" height="52.00" rx="6" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="668.00" y1="306.48" x2="648.00" y2="306.48" stroke="#C4472F" stroke-width="3" stroke-linecap="round" />
+<polygon points="648.00,306.48 660.00,313.48 660.00,299.48" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
+</g>
+<text x="600.00" y="40.00" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the tally column, at the gym shop</text>
+<text x="546.00" y="720.00" font-size="17" fill="#5A5650" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="546.00" y="555.00" font-size="17" fill="#5A5650" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.5</text>
+<text x="546.00" y="390.00" font-size="17" fill="#5A5650" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="546.00" y="225.00" font-size="17" fill="#5A5650" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1.5</text>
+<text x="600.00" y="756.00" font-size="17" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">natural units</text>
+<text x="280.00" y="244.49" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.41</text>
+<text x="280.00" y="266.49" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">natural units</text>
+<text x="280.00" y="307.49" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">callers in thirds,</text>
+<text x="280.00" y="328.49" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">scored with the chain's row</text>
+<text x="940.00" y="346.46" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.099</text>
+<text x="940.00" y="368.46" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">natural units</text>
+<text x="940.00" y="409.46" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">callers in thirds,</text>
+<text x="940.00" y="430.46" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">scored with a wheel of thirds</text>
+<text x="715.00" y="306.48" font-size="34" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text x="940.00" y="560.00" font-size="21" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">What is the hatched stretch</text>
+<text x="940.00" y="588.00" font-size="21" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">called, and how large is it?</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

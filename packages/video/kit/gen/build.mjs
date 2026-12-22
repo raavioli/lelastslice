@@ -12,11 +12,12 @@ import { ep2 } from './ep2.mjs'
 import { ep3 } from './ep3.mjs'
 import { ep5 } from './ep5.mjs'
 import { ep6 } from './ep6.mjs'
+import { ep7 } from './ep7.mjs'
 
 // the pieces are build output: packages/video/build/kit/ (ignored by git)
 const KIT = join(import.meta.dirname, '..', '..', 'build', 'kit')
 const groups = process.argv.slice(2)
-export const pieces = [...cast, ...props, ...toppings, ...pizzas, ...v3, ...ep2, ...ep3, ...ep5, ...ep6]
+export const pieces = [...cast, ...props, ...toppings, ...pizzas, ...v3, ...ep2, ...ep3, ...ep5, ...ep6, ...ep7]
 mkdirSync(KIT, { recursive: true })
 for (const p of pieces) {
   seed(p.name)

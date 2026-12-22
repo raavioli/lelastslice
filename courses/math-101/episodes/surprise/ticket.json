@@ -10,7 +10,7 @@
     },
     {
       "id": "surprise-units",
-      "statement": "The base of the log sets the unit, as in episode 4. Shannon called the units of base 2 bits, a word suggested by J. W. Tukey, the units of base 10 decimal digits and the units of base e natural units, and noted that changing from base a to base b only multiplies every log by log_b a (introduction). Deep Learning and MacKay call the natural units nats; one nat is the information gained on seeing an outcome of chance 1/e (Deep Learning, section 3.13; MacKay, table 18.8). One nat is about 1.443 bits, and one bit is ln 2, about 0.693 nats. So a surprise in bits is the same surprise in nats divided by ln 2, and a formula must use the base of the unit it reports.",
+      "statement": "The base of the log sets the unit, as in episode 4. Shannon called the units of base 2 bits, a word suggested by J. W. Tukey, the units of base 10 decimal digits and the units of base e natural units, and noted that changing from base a to base b only multiplies every log by log_b a (introduction). Deep Learning and MacKay call the natural units nats; one nat is the information gained on seeing an outcome of chance 1/e (Deep Learning, section 3.13; MacKay, table 18.8). One nat is about 1.4427 bits, and one bit is ln 2, about 0.6931 nats. So a surprise in bits is the same surprise in nats divided by ln 2, and a formula must use the base of the unit it reports.",
       "sources": [
         "shannon-1948",
         "dl-ch3",
@@ -19,7 +19,7 @@
     },
     {
       "id": "surprise-worked",
-      "statement": "A fair coin landing heads has chance 1/2: a surprise of log2 2 = 1 bit. A chance of 0.25 is log2 4 = 2 bits, or ln 4, about 1.386 natural units: the same surprise, 2 x ln 2, on the other tape. A chance of 1/8 is 3 bits. Calling a chance of 0.25 a surprise of 2 natural units, or of 1.386 bits, mixes the bases.",
+      "statement": "A fair coin landing heads has chance 1/2: a surprise of log2 2 = 1 bit. A chance of 0.25 is log2 4 = 2 bits, or ln 4, about 1.386 natural units: the same surprise, 2 x ln 2, in the other unit. A chance of 1/8 is 3 bits. Calling a chance of 0.25 a surprise of 2 natural units, or of 1.39 bits, mixes the bases.",
       "sources": [
         "mackay-2003",
         "shannon-1948"
@@ -27,7 +27,7 @@
     },
     {
       "id": "surprises-add",
-      "statement": "Surprises of independent outcomes add: the chance of both is a product, and the log of a product is the sum of the logs, so h(x, y) = h(x) + h(y) when x and y are independent (MacKay, equations 4.5 and 4.6); two heads in a row carry twice the information of one (Deep Learning, section 3.13), 2 bits. For a sequence the chain rule of episode 5 does the same with each step's chance given the steps before: the chance of the whole text is the product of the step chances (Speech and Language Processing, equation 7.56), so the surprise of the whole is the sum of the step surprises, and language models keep log probabilities and add them (equation 3.13), as in episode 4. Episode 5's 0.5 x 0.4 x 0.25 = 0.05 has step surprises of 1, about 1.322 and 2 bits, adding to about 4.322 bits, which is log2(1/0.05); in natural units they are about 0.693, 0.916 and 1.386, adding to about 2.996, which is ln(1/0.05).",
+      "statement": "Surprises of independent outcomes add: the chance of both is a product, and the log of a product is the sum of the logs, so h(x, y) = h(x) + h(y) when x and y are independent (MacKay, equations 4.5 and 4.6); two heads in a row carry twice the information of one (Deep Learning, section 3.13), 2 bits. For a sequence the chain rule of episode 5 does the same with each step's chance given the steps before: the chance of the whole text is the product of the step chances (Speech and Language Processing, equation 7.56), so the surprise of the whole is the sum of the step surprises, and language models keep log probabilities and add them (equation 3.13), as in episode 4. Episode 5's 0.5 x 0.4 x 0.25 = 0.05 has step surprises of 1, about 1.32 and 2 bits, adding to about 4.32 bits, which is log2(1/0.05); in natural units they are about 0.69, 0.92 and 1.39, adding to about 3.00, which is ln(1/0.05).",
       "sources": [
         "mackay-2003",
         "dl-ch3",
@@ -46,7 +46,7 @@
     },
     {
       "id": "entropy-zero-and-largest",
-      "statement": "Entropy is 0 if and only if one outcome has chance 1 and every other 0: only a certain outcome leaves no surprise to expect (Shannon, part I, section 6, property 1; MacKay, section 2.4). For n outcomes it is largest, log n, when every chance is 1/n, the most uncertain case (Shannon, property 2; MacKay, equation 2.36). A fair coin has 1 bit, the most two outcomes can have; a coin at 0.99 and 0.01 has about 0.081 bits; three equal chances give log2 3, about 1.585 bits, or ln 3, about 1.099 nats. Rows that are nearly certain have low entropy and rows close to equal have high entropy (Deep Learning, figure 3.5).",
+      "statement": "Entropy is 0 if and only if one outcome has chance 1 and every other 0: only a certain outcome leaves no surprise to expect (Shannon, part I, section 6, property 1; MacKay, section 2.4). For n outcomes it is largest, log n, when every chance is 1/n, the most uncertain case (Shannon, property 2; MacKay, equation 2.36). A fair coin has 1 bit, the most two outcomes can have; a coin at 0.99 and 0.01 has about 0.081 bits; three equal chances give log2 3, about 1.58 bits, or ln 3, about 1.099 nats. Rows that are nearly certain have low entropy and rows close to equal have high entropy (Deep Learning, figure 3.5).",
       "sources": [
         "shannon-1948",
         "mackay-2003",
@@ -55,7 +55,7 @@
     },
     {
       "id": "entropy-of-the-wheel",
-      "statement": "Episode 6's row, cookie 0.665, dip 0.245 and salad 0.090, has surprises of about 0.408, 1.408 and 2.408 nats. Weighting each surprise by its share and adding gives the row's entropy, about 0.832 nats or 1.201 bits (from the unrounded shares; the rounded figures give 0.833). That is below ln 3, about 1.099, the entropy of three equal shares, because the cookie usually wins. The plain average of the three surprises, about 1.408, is not the entropy: the weights are the shares.",
+      "statement": "Episode 6's row, cookie 0.665, dip 0.245 and salad 0.090, has surprises of about 0.41, 1.41 and 2.41 nats. Weighting each surprise by its share and adding gives the row's entropy, about 0.83 nats (0.832 from the unrounded shares) or 1.20 bits (from the unrounded shares; the rounded figures give 0.833). That is below ln 3, about 1.099, the entropy of three equal shares, because the cookie usually wins. The plain average of the three surprises, about 1.41, is not the entropy: the weights are the shares.",
       "sources": [
         "shannon-1948",
         "dl-ch3"
@@ -81,7 +81,7 @@
     },
     {
       "id": "cross-entropy-worked",
-      "statement": "A fair coin predicted as 0.75 heads and 0.25 tails: heads is scored log2(1/0.75), about 0.415 bits, tails 2 bits, and each happens half the time, so the cross entropy is about 1.208 bits, above the coin's entropy of 1 bit. Episode 6's wheel row used as the prediction when customers in fact take each item a third of the time: the cross entropy is the plain average of the three surprises, about 1.408 nats, above ln 3, about 1.099. Swapping the roles changes the numbers: the 0.75 and 0.25 world scored by the fair coin's chances is exactly 1 bit, and the wheel's row scored by equal thirds is ln 3.",
+      "statement": "A fair coin predicted as 0.75 heads and 0.25 tails: heads is scored log2(1/0.75), about 0.42 bits, tails 2 bits, and each happens half the time, so the cross entropy is about 1.21 bits, above the coin's entropy of 1 bit. Episode 6's wheel row used as the prediction when customers in fact take each item a third of the time: the cross entropy is the plain average of the three surprises, about 1.41 nats, above ln 3, about 1.099. Swapping the roles changes the numbers: the 0.75 and 0.25 world scored by the fair coin's chances is exactly 1 bit, and the wheel's row scored by equal thirds is ln 3.",
       "sources": [
         "dl-ch3",
         "mackay-2003"
@@ -98,7 +98,7 @@
     },
     {
       "id": "kl-not-symmetric",
-      "statement": "The KL divergence depends on which set of chances is the world: in general D_KL(P||Q) and D_KL(Q||P) differ, so it is not a true distance (Deep Learning, section 3.13; MacKay, section 2.6). For the fair coin and the 0.75 and 0.25 guess, D_KL(fair||guess) is about 0.208 bits and D_KL(guess||fair) about 0.189 bits. For equal thirds and episode 6's row, D_KL(thirds||row) is about 0.309 nats and D_KL(row||thirds) about 0.266 nats. A row against itself gives 0.",
+      "statement": "The KL divergence depends on which set of chances is the world: in general D_KL(P||Q) and D_KL(Q||P) differ, so it is not a true distance (Deep Learning, section 3.13; MacKay, section 2.6). For the fair coin and the 0.75 and 0.25 guess, D_KL(fair||guess) is about 0.21 bits and D_KL(guess||fair) about 0.19 bits. For equal thirds and episode 6's row, D_KL(thirds||row) is about 0.309 nats and D_KL(row||thirds) about 0.266 nats. A row against itself gives 0.",
       "sources": [
         "dl-ch3",
         "mackay-2003"
@@ -116,7 +116,7 @@
     },
     {
       "id": "the-salad-surprise",
-      "statement": "Episode 6 ended on the wheel stopping on the salad. Its share is about 0.090, so its surprise is ln(1/0.090), about 2.408 nats; the cookie's, at a share of about 0.665, is about 0.408 nats; the dip's about 1.408. These are the distances left on the natural tape in episode 6: the natural log of a share is its score minus ln 11.107, about 2.408 (Deep Learning, equation 6.30), so the salad's surprise is exactly ln(e^2 + e + 1), the log of the total, about ln 11.107, and the salad is exactly 2 nats more surprising than the cookie, the gap in their scores. In bits they are about 3.473 and 0.588. Had the salad been the right answer, a model that gave this row would take a loss of about 2.408 for that step, and about 0.408 had the cookie been right (Speech and Language Processing, equation 7.54).",
+      "statement": "Episode 6 ended on the wheel stopping on the salad. Its share is about 0.090, so its surprise is ln(1/0.090), about 2.41 nats; the cookie's, at a share of about 0.665, is about 0.41 nats; the dip's about 1.41. These are the natural logs of the shares in episode 6: the natural log of a share is its score minus ln 11.107, about 2.41 (Deep Learning, equation 6.30), so the salad's surprise is exactly ln(e^2 + e + 1), the log of the total, about ln 11.107, and the salad is exactly 2 nats more surprising than the cookie, the gap in their scores. In bits they are about 3.47 and 0.59. Had the salad been the right answer, a model that gave this row would take a loss of about 2.41 for that step, and about 0.41 had the cookie been right (Speech and Language Processing, equation 7.54).",
       "sources": [
         "dl-ch6",
         "jm-slp3-ch7"
@@ -133,7 +133,7 @@
     },
     {
       "id": "perplexity-worked",
-      "statement": "If a model gives every right next token a chance of 0.25, its loss is 2 bits per token, or about 1.386 nats, and its perplexity is 2 to the power 2 = 4, or e to the power 1.386 = 4: 4 either way, as if choosing among 4 equal options. Mixing the bases goes wrong: 2 to the power 1.386 is about 2.61, and e to the power 2 about 7.39. Speech and Language Processing's three colour language gives perplexity 3 when every colour has chance 1/3, and about 1.89 for a model that gives red 0.8, on the text red red red red blue (equations 3.19 and 3.21). Episode 5's three steps, 0.5, 0.4 and 0.25, average about 1.441 bits, so their perplexity is about 2.714, the cube root of 1/0.05. Episode 6's row has perplexity e to the power 0.832, about 2.30: fewer than its 3 items, because the cookie usually wins.",
+      "statement": "If a model gives every right next token a chance of 0.25, its loss is 2 bits per token, or about 1.386 nats, and its perplexity is 2 to the power 2 = 4, or e to the power 1.386 = 4: 4 either way, as if choosing among 4 equal options. Mixing the bases goes wrong: 2 to the power 1.386 is about 2.61, and e to the power 2 about 7.39. Speech and Language Processing's three colour language gives perplexity 3 when every colour has chance 1/3, and about 1.89 for a model that gives red 0.8, on the text red red red red blue (equations 3.19 and 3.21). Episode 5's three steps, 0.5, 0.4 and 0.25, average about 1.44 bits, so their perplexity is about 2.71, the cube root of 1/0.05. Episode 6's row has perplexity e to the power 0.832, about 2.30, a wedge of about 0.435 of a turn: fewer than its 3 items, because the cookie usually wins.",
       "sources": [
         "jm-slp3-ch3",
         "jm-slp3-ch7"

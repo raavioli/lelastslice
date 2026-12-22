@@ -930,21 +930,21 @@
     {
       "id": "final-surprise-cookie-walk",
       "kind": "number",
-      "prompt": "Three sides are scored 2, 1 and 0, and softmax turns the scores into shares. The surprise of the side scored 0 is 2.408 natural units, and surprises differ by exactly the gaps between the scores. What is the surprise of the side scored 2, in natural units? Give it to three decimal places.",
-      "answer": 0.408,
-      "tolerance": 0.001,
+      "prompt": "Three sides are scored 2, 1 and 0, and softmax turns the scores into shares. The surprise of the side scored 0 is about 2.41 natural units, and surprises differ by exactly the gaps between the scores. What is the surprise of the side scored 2, in natural units? Give it to two decimal places.",
+      "answer": 0.41,
+      "tolerance": 0.01,
       "episode": "surprise",
       "fact": "the-salad-surprise"
     },
     {
       "id": "final-surprise-whole-meal",
       "kind": "multiple-choice",
-      "prompt": "A meal is ordered in three steps with chances 0.5, 0.4 and 0.25, each given the steps before. Their surprises are 1 bit, about 1.322 bits and 2 bits. What is the surprise of the whole meal?",
+      "prompt": "A meal is ordered in three steps with chances 0.5, 0.4 and 0.25, each given the steps before. Their surprises are 1 bit, about 1.32 bits and 2 bits. What is the surprise of the whole meal?",
       "choices": [
         "The product of the three surprises",
         "The largest of the three, 2 bits",
         "The plain average of the three surprises",
-        "Their sum, about 4.322 bits"
+        "Their sum, about 4.32 bits"
       ],
       "answer": 3,
       "episode": "surprise",
@@ -967,7 +967,7 @@
     {
       "id": "final-surprise-weights-are-shares",
       "kind": "multiple-choice",
-      "prompt": "A row's three answers have surprises of about 0.408, 1.408 and 2.408 natural units. Their plain average is about 1.408 natural units, but the row's entropy is about 0.832 natural units. Why is the entropy lower?",
+      "prompt": "A row's three answers have surprises of about 0.41, 1.41 and 2.41 natural units. Their plain average is about 1.41 natural units, but the row's entropy is about 0.83 natural units. Why is the entropy lower?",
       "choices": [
         "Entropy leaves out the rarest answer",
         "Entropy is always the smallest of the surprises doubled",
@@ -981,12 +981,12 @@
     {
       "id": "final-surprise-which-row-does-what",
       "kind": "multiple-choice",
-      "prompt": "In a cross entropy the world follows a row P and each answer is scored with a row Q. Which row sets the surprise of each answer, and which sets how often each answer comes?",
+      "prompt": "In a cross entropy the world follows a row p and each answer is scored with a row q. Which row sets the surprise of each answer, and which sets how often each answer comes?",
       "choices": [
-        "P sets both",
-        "Q sets the surprises, and P sets how often each answer comes",
-        "P sets the surprises, and Q sets how often each answer comes",
-        "Q sets both"
+        "p sets both",
+        "q sets the surprises, and p sets how often each answer comes",
+        "p sets the surprises, and q sets how often each answer comes",
+        "q sets both"
       ],
       "answer": 1,
       "episode": "surprise",
@@ -995,12 +995,12 @@
     {
       "id": "final-surprise-fair-coin-guessed",
       "kind": "multiple-choice",
-      "prompt": "A fair coin is predicted as heads 0.75 and tails 0.25. Heads is scored about 0.415 bits and tails 2 bits. What is the cross entropy?",
+      "prompt": "A fair coin is predicted as heads 0.75 and tails 0.25. Heads is scored about 0.42 bits and tails 2 bits. What is the cross entropy?",
       "choices": [
         "Exactly 1 bit, the coin's own entropy",
         "2 bits, the larger of the two scores",
-        "About 0.415 bits, the smaller of the two scores",
-        "About 1.208 bits: the two scores, each weighted by a half"
+        "About 0.42 bits, the smaller of the two scores",
+        "About 1.21 bits: the two scores, each weighted by a half"
       ],
       "answer": 3,
       "episode": "surprise",
@@ -1009,7 +1009,7 @@
     {
       "id": "final-surprise-kl-direction",
       "kind": "multiple-choice",
-      "prompt": "A fair coin scored with a guess of 0.75 and 0.25 has a KL divergence of about 0.208 bits. A coin that really follows 0.75 and 0.25, scored with the fair coin's chances, has about 0.189 bits. What does that show?",
+      "prompt": "A fair coin scored with a guess of 0.75 and 0.25 has a KL divergence of about 0.21 bits. A coin that really follows 0.75 and 0.25, scored with the fair coin's chances, has about 0.19 bits. What does that show?",
       "choices": [
         "The KL divergence is not the same in both directions, so it is not a true distance",
         "The KL divergence can fall below 0",
@@ -1032,12 +1032,12 @@
     {
       "id": "final-surprise-loss-for-the-cookie",
       "kind": "multiple-choice",
-      "prompt": "A model's row gives three answers surprises of about 0.408, 1.408 and 2.408 natural units, and the row's entropy is about 0.832 natural units. The answer with the surprise of about 0.408 natural units turns out to be the right one. What is the cross entropy loss for this step?",
+      "prompt": "A model's row gives three answers surprises of about 0.41, 1.41 and 2.41 natural units, and the row's entropy is about 0.83 natural units. The answer with the surprise of about 0.41 natural units turns out to be the right one. What is the cross entropy loss for this step?",
       "choices": [
-        "About 0.832 natural units",
-        "About 0.408 natural units",
-        "About 1.408 natural units",
-        "About 2.408 natural units"
+        "About 0.83 natural units",
+        "About 0.41 natural units",
+        "About 1.41 natural units",
+        "About 2.41 natural units"
       ],
       "answer": 1,
       "episode": "surprise",

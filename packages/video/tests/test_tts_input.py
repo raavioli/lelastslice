@@ -110,7 +110,7 @@ def test_the_check_can_fail_when_the_written_form_is_sent_to_the_voice(script): 
     assert "9/27" in pipe.heard[0] and "nine out of twenty seven" not in pipe.heard[0]
 
 
-SPOKEN_FORMS = {"sequences", "softmax"}      # the episodes whose script gives the voice a spoken form
+SPOKEN_FORMS = {"sequences", "softmax", "surprise"}      # the episodes whose script gives the voice a spoken form
 
 
 @pytest.mark.parametrize("name", sorted(set(EPISODES) - SPOKEN_FORMS))

@@ -160,7 +160,10 @@ async fn real_catalogue_is_served_exactly() {
                      "lesson": "Sequences: multiply each chance given what came before"},
                     {"slug": "softmax",
                      "title": "One Last Offer",
-                     "lesson": "Softmax and temperature: scores become shares of one row"}
+                     "lesson": "Softmax and temperature: scores become shares of one row"},
+                    {"slug": "surprise",
+                     "title": "And a Side Salad",
+                     "lesson": "Surprise and entropy: the log of one over a chance"}
                 ]}
             ]
         }]

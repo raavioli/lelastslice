@@ -1557,8 +1557,8 @@
       "choices": [
         "The cookie, because its share is the bigger number",
         "Neither, because both answers are on the same wheel",
-        "The salad, because a thinner wedge means a longer walk for the needle",
-        "The cookie, because a wider wedge means a longer walk for the needle"
+        "The salad, because a thinner wedge reads more bits on the gauge",
+        "The cookie, because a wider wedge reads more bits on the gauge"
       ],
       "answer": 2,
       "episode": "surprise",
@@ -1567,7 +1567,7 @@
     {
       "id": "surprise-bits-of-an-eighth",
       "kind": "number",
-      "prompt": "On the bays one halving is 1 bit. An answer has a chance of 1/8, which is a half of a half of a half. How many bits is its surprise?",
+      "prompt": "On the gauge one halving of the turn is 1 bit. An answer has a chance of 1/8, which is a half of a half of a half. How many bits is its surprise?",
       "answer": 3,
       "tolerance": 0,
       "episode": "surprise",
@@ -1576,9 +1576,9 @@
     {
       "id": "surprise-certain-answer",
       "kind": "multiple-choice",
-      "prompt": "A regular always orders the same side, so his answer is certain. What is its surprise?",
+      "prompt": "A caller's answer is certain: the wheel is one whole wedge. What is its surprise?",
       "choices": [
-        "0 bits: the needle does not walk at all",
+        "0 bits: its wedge fills the whole turn",
         "1 bit: every answer costs at least one halving",
         "As large as a surprise can be, because the chance is as large as a chance can be",
         "It has no surprise that can be worked out"
@@ -1590,11 +1590,11 @@
     {
       "id": "surprise-one-bit-on-the-natural-tape",
       "kind": "multiple-choice",
-      "prompt": "The bays count halvings, in bits. The natural tape counts shrinks by e, about 2.718, in natural units. How long is one bit on the natural tape?",
+      "prompt": "The gauge counts halvings, in bits. Natural units count shrinks by e, about 2.718. How many natural units is one bit?",
       "choices": [
-        "Exactly 1 natural unit, because both tapes measure the same walk",
-        "About 0.693 natural units",
-        "About 1.443 natural units",
+        "Exactly 1 natural unit, because both units measure the same surprise",
+        "About 0.6931 natural units",
+        "About 1.4427 natural units",
         "Exactly 2 natural units"
       ],
       "answer": 1,
@@ -1604,9 +1604,9 @@
     {
       "id": "surprise-quarter-in-natural-units",
       "kind": "number",
-      "prompt": "A chance of 0.25 is a surprise of 2 bits, and one bit is about 0.693 natural units. What is the same surprise in natural units? Give it to three decimal places.",
-      "answer": 1.386,
-      "tolerance": 0.001,
+      "prompt": "A chance of 0.25 is a surprise of 2 bits, and one bit is about 0.6931 natural units. What is the same surprise in natural units? Give it to two decimal places.",
+      "answer": 1.39,
+      "tolerance": 0.01,
       "episode": "surprise",
       "fact": "surprise-worked"
     },
@@ -1615,10 +1615,10 @@
       "kind": "spot-the-mistake",
       "prompt": "The Shift Manager writes up an answer with a chance of 0.25. Which line goes wrong?",
       "lines": [
-        "A chance of 0.25 is half of a half, so the needle walks two bays.",
-        "Two bays are 2 bits.",
-        "So on the natural tape the same walk reads 2 natural units.",
-        "A rarer answer than this one would have a longer walk."
+        "A chance of 0.25 is half of a half, so its wedge's far spoke ends on the 1/4 mark.",
+        "That mark reads 2 bits.",
+        "So in natural units the same surprise reads 2 natural units.",
+        "A rarer answer than this one has a thinner wedge and more bits."
       ],
       "answer": 2,
       "episode": "surprise",
@@ -1627,7 +1627,7 @@
     {
       "id": "surprise-salad-minus-cookie",
       "kind": "number",
-      "prompt": "On the natural tape the salad's walk is about 2.408 natural units and the cookie's is about 0.408 natural units. How many natural units longer is the salad's walk?",
+      "prompt": "The salad's surprise is about 2.41 natural units and the cookie's is about 0.41 natural units. How many natural units larger is the salad's surprise?",
       "answer": 2,
       "tolerance": 0.001,
       "episode": "surprise",
@@ -1636,9 +1636,9 @@
     {
       "id": "surprise-meal-total",
       "kind": "number",
-      "prompt": "A meal is ordered in three steps whose surprises are 1 bit, 1.322 bits and 2 bits. What is the surprise of the whole meal, in bits? Give it to three decimal places.",
-      "answer": 4.322,
-      "tolerance": 0.001,
+      "prompt": "A meal is ordered in three steps whose surprises are 1 bit, about 1.32 bits and 2 bits. What is the surprise of the whole meal, in bits? Give it to two decimal places.",
+      "answer": 4.32,
+      "tolerance": 0.01,
       "episode": "surprise",
       "fact": "surprises-add"
     },
@@ -1673,11 +1673,11 @@
     {
       "id": "surprise-wheel-entropy",
       "kind": "multiple-choice",
-      "prompt": "The wheel's three walks are about 0.408, 1.408 and 2.408 natural units, for shares of about 0.665, 0.245 and 0.090. Callers order the way the wheel's wedges say. Where does the Surprise Meter's running average settle?",
+      "prompt": "The wheel's three surprises are about 0.41, 1.41 and 2.41 natural units, for shares of about 0.665, 0.245 and 0.090. Callers order the way the wheel's wedges say. Where does the tally column's running average settle?",
       "choices": [
-        "At about 0.832 natural units, the wheel's entropy",
-        "At about 1.408 natural units, the plain average of the three walks",
-        "At about 2.408 natural units, the longest walk",
+        "At about 0.83 natural units, the wheel's entropy",
+        "At about 1.41 natural units, the plain average of the three surprises",
+        "At about 2.41 natural units, the largest surprise",
         "At about 1.099 natural units, whatever the shares are"
       ],
       "answer": 0,
@@ -1687,12 +1687,12 @@
     {
       "id": "surprise-why-not-the-plain-average",
       "kind": "multiple-choice",
-      "prompt": "The Shift Manager adds the wheel's three walks and divides by 3. Why is that not the walk to expect when callers follow the wheel?",
+      "prompt": "The Shift Manager adds the wheel's three surprises and divides by 3. Why is that not the surprise to expect when callers follow the wheel?",
       "choices": [
-        "Because walks on the natural tape can never be added",
+        "Because surprises in natural units can never be added",
         "Because she should have divided by the number of callers",
-        "Because the three walks do not come equally often: the short cookie walk comes most often",
-        "Because the salad's walk should be left out of an average"
+        "Because the three surprises do not come equally often: the small cookie surprise comes most often",
+        "Because the salad's surprise should be left out of an average"
       ],
       "answer": 2,
       "episode": "surprise",
@@ -1715,7 +1715,7 @@
     {
       "id": "surprise-order-by-entropy",
       "kind": "order",
-      "prompt": "Put these wheels in order of their entropy, largest first. A fair wheel of two wedges has 1 bit, which is about 0.693 natural units, and the Order Wheel's row has about 0.832 natural units.",
+      "prompt": "Put these wheels in order of their entropy, largest first. A fair wheel of two wedges has 1 bit, which is about 0.6931 natural units, and the Order Wheel's row has about 0.83 natural units.",
       "answer": [
         "A wheel of three equal wedges",
         "The Order Wheel, with its wide cookie wedge",
@@ -1728,7 +1728,7 @@
     {
       "id": "surprise-cross-entropy-is",
       "kind": "multiple-choice",
-      "prompt": "Callers follow one row of chances, and the agent scores each answer with a different row. What is the walk to expect called?",
+      "prompt": "Callers follow one row of chances, and the agent scores each answer with a different row. What is the surprise to expect called?",
       "choices": [
         "The entropy of the agent's row",
         "The cross entropy",
@@ -1742,9 +1742,9 @@
     {
       "id": "surprise-gym-shop-cross-entropy",
       "kind": "number",
-      "prompt": "At the gym shop callers order each of three sides a third of the time. On the natural tape the agent's row gives the three sides walks of about 0.408, about 1.408 and about 2.408 natural units. What is the cross entropy, in natural units? Give it to three decimal places.",
-      "answer": 1.408,
-      "tolerance": 0.001,
+      "prompt": "At the gym shop callers order each of three sides a third of the time. The agent's row gives the three sides surprises of about 0.41, about 1.41 and about 2.41 natural units. What is the cross entropy, in natural units? Give it to two decimal places.",
+      "answer": 1.41,
+      "tolerance": 0.01,
       "episode": "surprise",
       "fact": "cross-entropy-worked"
     },
@@ -1765,9 +1765,9 @@
     {
       "id": "surprise-kl-at-the-gym-shop",
       "kind": "number",
-      "prompt": "At the gym shop the cross entropy is about 1.408 natural units and the entropy of the callers' own row is about 1.099 natural units. What is the KL divergence, in natural units? Give it to three decimal places.",
-      "answer": 0.309,
-      "tolerance": 0.001,
+      "prompt": "At the gym shop the cross entropy is about 1.41 natural units and the entropy of the callers' own row is about 1.099 natural units. What is the KL divergence, in natural units? Give it to two decimal places.",
+      "answer": 0.31,
+      "tolerance": 0.01,
       "episode": "surprise",
       "fact": "kl-not-symmetric"
     },
@@ -1793,7 +1793,7 @@
         "Only when the two rows are the same",
         "Whenever both rows have the same number of answers",
         "Whenever the callers' row is equal thirds",
-        "Never: there is always some extra walk"
+        "Never: there is always some extra surprise"
       ],
       "answer": 0,
       "episode": "surprise",
@@ -1802,7 +1802,7 @@
     {
       "id": "surprise-perplexity-of-two-bits",
       "kind": "number",
-      "prompt": "A walk of 2 bits is walked back to the mark 1 on the bays. The count of equal wedges starts at 1, and each bay undone doubles it. What is the count at the end?",
+      "prompt": "A surprise of 2 bits puts a far spoke on the 1/4 mark. The count of equal wedges starts at 1, and each bit undone doubles it. What is the count at the end?",
       "answer": 4,
       "tolerance": 0,
       "episode": "surprise",
@@ -1811,12 +1811,12 @@
     {
       "id": "surprise-perplexity-of-the-wheel",
       "kind": "multiple-choice",
-      "prompt": "The Order Wheel has three sides, but its perplexity is about 2.30 equal sides. Why is it fewer than 3?",
+      "prompt": "The Order Wheel has three sides, but its perplexity is about 2.30 equal wedges. Why is it fewer than 3?",
       "choices": [
         "Because the salad's wedge is too thin to count as a side",
         "Because perplexity always comes out one less than the number of sides",
-        "Because the cookie comes so often that the question is easier than a choice among 3 equal sides",
-        "Because the walk was undone on the wrong tape"
+        "Because the cookie comes so often that the question is easier than a choice among 3 equal wedges",
+        "Because the surprise was undone in the wrong unit"
       ],
       "answer": 2,
       "episode": "surprise",
@@ -1825,12 +1825,12 @@
     {
       "id": "surprise-spot-the-wrong-tape",
       "kind": "spot-the-mistake",
-      "prompt": "The Shift Manager walks a loss back into a count of equal wedges. Which line goes wrong?",
+      "prompt": "The Shift Manager undoes a loss into a count of equal wedges. Which line goes wrong?",
       "lines": [
-        "A chance of 0.25 is a walk of 2 bits on the bays.",
-        "The same walk reads about 1.386 natural units on the natural tape.",
-        "Each bay undone doubles the count, so 2 bits undo to 4 equal wedges.",
-        "Each bay undone doubles the count, so about 1.386 natural units undo to about 2.61 equal wedges."
+        "A chance of 0.25 puts a far spoke on the 1/4 mark: 2 bits.",
+        "The same surprise reads about 1.386 natural units.",
+        "Each bit undone doubles the count, so 2 bits undo to 4 equal wedges.",
+        "Each bit undone doubles the count, so about 1.386 natural units undo to about 2.61 equal wedges."
       ],
       "answer": 3,
       "episode": "surprise",
