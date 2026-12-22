@@ -2,7 +2,7 @@
 // an image from the figure route, so nothing in its SVG ever touches the
 // page; a vector plot and a function plot are drawn here from their data.
 import type { Figure as FigureData } from '@lelastslice/course-format/types'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { figureUrl, type FigureHome } from './api'
 import { FunctionPlotFigure } from './FunctionPlot'
 import { VectorPlotFigure } from './VectorPlot'
@@ -30,8 +30,14 @@ export function Figure({ figure, home, loading = 'eager' }: { figure: FigureData
 
 function StillFigure({ file, alt, caption, loading }: { file: string; alt: string; caption: string | undefined; loading: 'lazy' | 'eager' }) {
   const id = useId()
+  // On a phone a picture is small; Larger shows it at a readable size in a box that scrolls (LLS-163). Never printed.
+  const [large, setLarge] = useState(false)
+  const cls = large ? 'figure figure-still figure-large' : 'figure figure-still' // rule: larger-sets-figure-large
   return (
-    <figure className="figure figure-still" aria-labelledby={caption ? id : undefined}>
+    <figure className={cls} aria-labelledby={caption ? id : undefined}>
+      <button type="button" className="figure-larger no-print" aria-pressed={large} onClick={() => setLarge(!large)}>
+        Larger
+      </button>
       <img src={file} alt={alt} loading={loading} decoding="async" />
       {caption && <figcaption id={id}>{caption}</figcaption>}
     </figure>

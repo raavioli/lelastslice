@@ -1,0 +1,243 @@
+// LLS-163, UI and visual polish: the browser checks of each slice, at the desktop width (the config default, 1280 by 800)
+// and at a phone, 390 by 844. Real courses, signed out. The spec is docs/specs/episode-pages.md and the ticket's plan.
+import type { Locator, Page } from '@playwright/test'
+import { expect, realCatalogue, serveRealCourses, test, win } from './fixtures'
+import { serveTests } from './serveTests'
+
+const SCHOOL = realCatalogue().schools.find((s) => s.courses.some((c) => c.slug === 'math-101'))!.slug
+const HOME = `/course/${SCHOOL}/math-101`
+const VECTORS = `${HOME}/vectors`
+
+test.beforeEach(async ({ page }) => {
+  await serveRealCourses(page)
+  await serveTests(page)
+})
+
+const BOTH = [
+  { name: 'at 1280', viewport: { width: 1280, height: 800 } },
+  { name: 'at 390', viewport: { width: 390, height: 844 } },
+] as const
+
+for (const { name, viewport } of BOTH) {
+  test.describe(`plain words and window names, ${name}`, () => {
+    test.use({ viewport })
+
+    test('the dialogs are named Sign in, Roadmap and Lecture', async ({ page, errors }) => {
+      void errors
+      await page.goto('/registrar')
+      await expect(win(page, 'Sign in')).toBeVisible()
+      await expect(win(page, 'Sign in').getByText(/^Sign in is not open to friends yet\./)).toBeVisible()
+      await page.goto(HOME)
+      await expect(win(page, 'Roadmap')).toBeVisible()
+      await expect(win(page, 'Roadmap').getByRole('heading', { level: 3 }).first()).toBeVisible()
+      await page.goto(`${VECTORS}/lecture`)
+      await expect(win(page, 'Lecture')).toBeVisible()
+      await expect(win(page, 'Lecture').getByRole('heading', { level: 1 })).toBeVisible()
+    })
+  })
+}
+
+test.describe('the short episode header on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('on Formulas the top of the code is above the fold', async ({ page, errors }) => {
+    void errors
+    await page.goto(`${VECTORS}/formulas`)
+    const code = win(page, 'Formulas').locator('.code-block').first()
+    await expect(code).toBeVisible()
+    const box = (await code.boundingBox())!
+    expect(box.y, 'the top of .code-block').toBeLessThan(844)
+  })
+
+  for (const part of ['practice', 'handout', 'deck', 'formulas', 'takeaways'] as const) {
+    test(`on the ${part} page the content starts above 320 px`, async ({ page, errors }) => {
+      void errors
+      await page.goto(`${VECTORS}/${part}`)
+      const nav = page.getByRole('navigation', { name: 'Episode pages' })
+      await expect(nav).toBeVisible()
+      const first = nav.locator('xpath=following-sibling::*[1]')
+      await expect(first).toBeVisible()
+      const box = (await first.boundingBox())!
+      expect(box.y, `the first block after the tabs on ${part}`).toBeLessThan(320)
+    })
+  }
+})
+
+
+// Where a box sits inside another, to the pixel.
+const inside = (inner: { x: number; y: number; width: number; height: number }, outer: { x: number; y: number; width: number; height: number }) =>
+  inner.x >= outer.x - 0.5 && inner.y >= outer.y - 0.5 && inner.x + inner.width <= outer.x + outer.width + 0.5 && inner.y + inner.height <= outer.y + outer.height + 0.5
+
+/** Move to another address as a link in the page does: the app's router hears it, and no window is lost. */
+const go = (page: Page, url: string) =>
+  page.evaluate((u) => {
+    history.pushState({}, '', u)
+    dispatchEvent(new PopStateEvent('popstate'))
+  }, url)
+
+test.describe('the window frame on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('every window button is 44 by 44 or more', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    const buttons = win(page, 'Notes with the TA').locator('.win-btn')
+    await expect(buttons.first()).toBeVisible()
+    const boxes = await buttons.evaluateAll((all) => all.map((b) => ({ w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })))
+    expect(boxes.length).toBeGreaterThan(0)
+    for (const b of boxes) {
+      expect(b.w).toBeGreaterThanOrEqual(44)
+      expect(b.h).toBeGreaterThanOrEqual(44)
+    }
+  })
+
+  test('the tab bar scrolls to its last chip, and no chip takes more than 60% of the bar', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    await expect(win(page, 'Notes with the TA')).toBeVisible()
+    await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
+    await expect(win(page, 'Sign in')).toBeVisible()
+    await go(page, VECTORS + '/lecture')
+    await expect(win(page, 'Lecture')).toBeVisible()
+    await go(page, HOME)
+    await expect(win(page, 'Roadmap')).toBeVisible()
+    await go(page, `${HOME}/test`)
+    await expect(page.getByRole('navigation', { name: 'Open windows' }).getByRole('button')).toHaveCount(5)
+    const bar = page.getByRole('navigation', { name: 'Open windows' })
+    const chips = bar.getByRole('button')
+    const barBox = (await bar.boundingBox())!
+    const widths = await chips.evaluateAll((all) => all.map((c) => c.getBoundingClientRect().width))
+    for (const w of widths) expect(w, 'a chip against the bar').toBeLessThanOrEqual(barBox.width * 0.6 + 1)
+    expect(await bar.evaluate((b) => b.scrollWidth > b.clientWidth), 'five chips need the bar to scroll').toBe(true)
+    const last = chips.last()
+    await last.scrollIntoViewIfNeeded()
+    expect(inside((await last.boundingBox())!, barBox), 'the last chip, scrolled to').toBe(true)
+  })
+})
+
+test.describe('the window frame on a desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  const bodyOf = (w: Locator) => w.locator('.win-body')
+
+  test('the Meditation Room shows Start with no scrolling', async ({ page, errors }) => {
+    void errors
+    await page.goto('/place/meditation')
+    const w = win(page, 'Meditation Room')
+    const start = w.getByRole('button', { name: 'Start' })
+    await expect(start).toBeVisible()
+    expect(inside((await start.boundingBox())!, (await bodyOf(w).boundingBox())!), 'Start inside the window body, unscrolled').toBe(true)
+    expect(await bodyOf(w).evaluate((b) => b.scrollTop)).toBe(0)
+  })
+
+  test('Sign in shows Or sign in another way with no scrolling', async ({ page, errors }) => {
+    void errors
+    await page.goto('/registrar')
+    const w = win(page, 'Sign in')
+    const heading = w.getByRole('heading', { name: 'Or sign in another way' })
+    await expect(heading).toBeVisible()
+    expect(inside((await heading.boundingBox())!, (await bodyOf(w).boundingBox())!)).toBe(true)
+    expect(await bodyOf(w).evaluate((b) => b.scrollTop)).toBe(0)
+  })
+
+  test('the course picker of Notes lies inside its column', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    const w = win(page, 'Notes with the TA')
+    const select = w.locator('.notes-side select')
+    await expect(select).toBeVisible()
+    expect(inside((await select.boundingBox())!, (await w.locator('.notes-side').boundingBox())!)).toBe(true)
+  })
+
+  test('each window button is a drawn icon in ink, on its own button, 44 by 44 or more', async ({ page, errors }) => {
+    void errors
+    await page.goto('/notes')
+    const buttons = win(page, 'Notes with the TA').locator('.win-btn')
+    await expect(buttons).toHaveCount(3)
+    const found = await buttons.evaluateAll((all) =>
+      all.map((b) => ({ icon: b.querySelector('svg')?.getAttribute('aria-hidden'), text: b.textContent, w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })),
+    )
+    for (const f of found) expect(f).toMatchObject({ icon: 'true', text: '' })
+    for (const f of found) expect(Math.min(f.w, f.h)).toBeGreaterThanOrEqual(44)
+  })
+})
+
+test.describe('the course card rows on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('every link and button of a row is 44 px tall or more, with six pages linked', async ({ page, errors }) => {
+    void errors
+    await page.goto(HOME)
+    const row = win(page, 'Roadmap').locator('li[data-episode]').first()
+    await expect(row).toBeVisible()
+    await expect(row.getByRole('link')).toHaveCount(6)
+    const heights = await row.locator('a, button').evaluateAll((all) => all.map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent, h: e.getBoundingClientRect().height })))
+    expect(heights.length).toBeGreaterThanOrEqual(6)
+    for (const e of heights) expect(e.h, String(e.name)).toBeGreaterThanOrEqual(44)
+  })
+
+  test('the roadmap and its stops indent 12 px at most, and a season heading is larger than a stop title', async ({ page, errors }) => {
+    void errors
+    await page.goto(HOME)
+    const w = win(page, 'Roadmap')
+    await expect(w.locator('ol.roadmap')).toBeVisible()
+    const indent = await w.evaluate((root) => {
+      const px = (sel: string) => Number.parseFloat(getComputedStyle(root.querySelector(sel)!).paddingLeft)
+      return { roadmap: px('ol.roadmap'), episodes: px('ol.episodes') }
+    })
+    expect(indent.roadmap).toBeLessThanOrEqual(12)
+    expect(indent.episodes).toBeLessThanOrEqual(12)
+    const size = await w.evaluate((root) => {
+      const px = (sel: string) => Number.parseFloat(getComputedStyle(root.querySelector(sel)!).fontSize)
+      return { season: px('ol.roadmap > li > h5'), stop: px('ol.episodes > li > strong') }
+    })
+    expect(size.season).toBeGreaterThan(size.stop)
+  })
+
+  test('the row links in ink with an underline, and no tomato', async ({ page, errors }) => {
+    void errors
+    await page.goto(HOME)
+    const link = win(page, 'Roadmap').locator('li[data-episode] a').first()
+    await expect(link).toBeVisible()
+    const style = await link.evaluate((a) => ({ color: getComputedStyle(a).color, line: getComputedStyle(a).textDecorationLine }))
+    expect(style.line).toBe('underline')
+    expect(style.color).toBe('rgb(43, 43, 43)')
+  })
+})
+
+test.describe('code and figures on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('on Formulas the code wraps instead of scrolling sideways', async ({ page, errors }) => {
+    void errors
+    await page.goto(`${VECTORS}/formulas`)
+    const w = win(page, 'Formulas')
+    const pre = w.locator('.code-block pre').first()
+    await expect(pre).toBeVisible()
+    const sizes = await pre.evaluate((e) => ({ scroll: e.scrollWidth, client: e.clientWidth }))
+    expect(sizes.scroll, 'pre scrollWidth against clientWidth').toBe(sizes.client)
+  })
+
+  test('on Formulas the formula is 14 px or more', async ({ page, errors }) => {
+    void errors
+    await page.goto(`${VECTORS}/formulas`)
+    const formula = win(page, 'Formulas').locator('.formula').first()
+    await expect(formula).toBeVisible()
+    const px = await formula.evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize))
+    expect(px, 'font size of .formula').toBeGreaterThanOrEqual(14)
+  })
+
+  test('Larger makes a still picture 600 px wide or more, in a box that scrolls', async ({ page, errors }) => {
+    void errors
+    await page.goto(`${VECTORS}/lecture`)
+    const figure = win(page, 'Lecture').locator('figure.figure-still').first()
+    await figure.scrollIntoViewIfNeeded()
+    const larger = figure.getByRole('button', { name: 'Larger' })
+    await expect(larger).toHaveAttribute('aria-pressed', 'false')
+    await larger.click()
+    await expect(larger).toHaveAttribute('aria-pressed', 'true')
+    const img = figure.locator('img')
+    expect((await img.boundingBox())!.width).toBeGreaterThanOrEqual(600)
+    expect(await figure.evaluate((e) => ({ scrolls: e.scrollWidth > e.clientWidth, overflow: getComputedStyle(e).overflowX }))).toEqual({ scrolls: true, overflow: 'auto' })
+  })
+})

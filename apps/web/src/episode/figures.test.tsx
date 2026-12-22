@@ -4,6 +4,7 @@
 // plot is one still image with a legend and each marked point as text.
 import type { Deck, FunctionPlot, StillFigure, VectorPlot } from '@lelastslice/course-format/types'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DeckPage } from './DeckPage'
 import { Figure } from './Figure'
@@ -81,6 +82,27 @@ describe('a still figure', () => {
   it('escapes the course and episode in its address', () => {
     render(<Figure figure={still} home={{ course: 'a b', episode: 'c/d' }} />)
     expect(screen.getByRole('img')).toHaveAttribute('src', '/api/courses/a%20b/episodes/c%2Fd/figures/two-arrows.svg')
+  })
+
+  it('offers a Larger button, pressed or not, that sets the class figure-large and is left out of print', async () => {
+    const user = userEvent.setup()
+    render(<Figure figure={still} home={HOME} />)
+    const figure = screen.getByRole('figure', { name: 'Two arrows, one direction.' })
+    const larger = within(figure).getByRole('button', { name: 'Larger' })
+    expect(larger).toHaveAttribute('aria-pressed', 'false')
+    expect(larger).toHaveClass('no-print')
+    expect(figure).not.toHaveClass('figure-large')
+    await user.click(larger)
+    expect(larger).toHaveAttribute('aria-pressed', 'true')
+    expect(figure).toHaveClass('figure-large') // rule: larger-sets-figure-large
+    await user.click(larger)
+    expect(larger).toHaveAttribute('aria-pressed', 'false')
+    expect(figure).not.toHaveClass('figure-large')
+  })
+
+  it('has no Larger button on a plot, which is drawn at any width', () => {
+    render(<Figure figure={fnPlot} home={HOME} />)
+    expect(screen.queryByRole('button', { name: 'Larger' })).toBeNull()
   })
 
   it('has no caption when it has none', () => {

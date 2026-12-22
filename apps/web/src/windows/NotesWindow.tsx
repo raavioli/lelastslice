@@ -35,7 +35,7 @@ export function NotesWindow() {
   return (
     <div className="notes-win">
       <section className="notes-side" aria-label="Your notes">
-        <p className="win-sub">Kept on this device for now. They move to your account when the server side arrives.</p>
+        <p className="win-sub">Your notes are kept on this device.</p>
         {courses.length > 0 && (
           <label className="notes-course">
             Course{' '}
@@ -84,9 +84,6 @@ export function NotesWindow() {
         <h3>TA{title ? `: ${title}` : ''}</h3>
         <p className="ta-soon">TA: coming soon</p>
         <p>Your teaching assistant will answer questions about the course here. It is not open yet.</p>
-        <label htmlFor="ta-ask">Ask the TA</label>
-        <textarea id="ta-ask" disabled rows={3} placeholder="Coming soon" />
-        <Button disabled>Send</Button>
       </section>
     </div>
   )

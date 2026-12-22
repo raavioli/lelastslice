@@ -75,13 +75,37 @@ const title = () => screen.findByRole('heading', { level: 1, name: 'The Order Bo
 // The page's own headings: the window's title bar is a heading too.
 const h2s = () => within(document.querySelector<HTMLElement>('.episode-page')!).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 
+describe('the episode header', () => {
+  it('is whole on the Lecture page: crumbs, kicker, title, lesson and summary', async () => {
+    boot(`${LOGS}/lecture`)
+    await title()
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument()
+    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'The Order Book That Ran Out of Zeros' })).toBeInTheDocument()
+    expect(document.querySelector('.episode-head .lesson')).not.toBeNull()
+    expect(document.querySelector('.episode-head .summary')).not.toBeNull()
+  })
+
+  it.each(['practice', 'handout', 'deck', 'formulas', 'takeaways'])('is only the title and the tabs on the %s page', async (page) => {
+    boot(`${LOGS}/${page}`)
+    await title()
+    expect(screen.getByRole('heading', { level: 1, name: 'The Order Book That Ran Out of Zeros' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Episode pages' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull() // rule: full-header-on-lecture-only
+    expect(document.querySelector('.kicker')).toBeNull()
+    expect(document.querySelector('.episode-head .lesson')).toBeNull()
+    expect(document.querySelector('.episode-head .summary')).toBeNull()
+  })
+})
+
 describe('every episode page', () => {
   it('asks the server for its episode and shows where it sits, with links back and between the pages', async () => {
     boot(`${LOGS}/lecture`)
     await title()
     expect(requests).toContain('/api/courses/essential-maths/episodes/logs-turn-products-into-sums')
     expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
-    expect(screen.getByText('Lesson: Logarithms turn products into sums')).toBeInTheDocument()
+    expect(screen.getByText('Logarithms turn products into sums')).toBeInTheDocument()
+    expect(screen.queryByText(/^Lesson:/)).toBeNull()
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
     expect(within(crumbs).getByRole('link', { name: 'Campus' })).toHaveAttribute('href', '/')
     expect(within(crumbs).getByRole('link', { name: 'Essential Maths and Stats' })).toHaveAttribute('href', '/course/mathematics/essential-maths')
@@ -509,10 +533,9 @@ describe('the practice check', () => {
 })
 
 describe('the Practice page', () => {
-  it('is the episode header, the practice check as it was, and the way to the season test, with no mark', async () => {
+  it('is the short header, the practice check as it was, and the way to the season test, with no mark', async () => {
     boot(`${LOGS}/practice`)
     await title()
-    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Practice' })).toHaveAttribute('aria-current', 'page')
     expect(h2s()).toEqual(['Practice check'])
     expect(within(check()).getByText('Each answer is checked at once. Nothing is saved.')).toBeInTheDocument()
@@ -567,12 +590,11 @@ describe('the Practice page', () => {
 
 
 describe('the Formulas page', () => {
-  it('is the episode header and the formula beside code, with no mark, no video and no before list', async () => {
+  it('is the short header and the formula and its code, with no mark, no video and no before list', async () => {
     boot(`${LOGS}/formulas`)
     await title()
-    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Formulas' })).toHaveAttribute('aria-current', 'page')
-    expect(h2s()).toEqual(['Formula beside code'])
+    expect(h2s()).toEqual(['The formula and its code'])
     expect(screen.queryByRole('button', { name: /^Mark / })).toBeNull()
     expect(document.querySelector('video')).toBeNull()
     expect(screen.queryByRole('region', { name: 'Before this one' })).toBeNull()
@@ -581,13 +603,12 @@ describe('the Formulas page', () => {
 })
 
 describe('the Takeaways page', () => {
-  it('is the episode header and its takeaways in beat order, with no mark, no video and no before list', async () => {
+  it('is the short header and its takeaways in beat order, with no mark, no video and no before list', async () => {
     boot(`${LOGS}/takeaways`)
     await title()
     const listed = takeawaysOf(logs.lecture.notes)
-    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Takeaways' })).toHaveAttribute('aria-current', 'page')
-    expect(h2s()).toEqual(['Takeaways'])
+    expect(h2s()).toEqual(['What to keep from this episode'])
     expect(within(document.querySelector<HTMLElement>('.takeaways-page')!).getAllByRole('listitem')).toHaveLength(listed.length)
     expect(screen.queryByRole('button', { name: /^Mark / })).toBeNull()
     expect(document.querySelector('video')).toBeNull()
@@ -612,8 +633,8 @@ const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
 describe('marking a part done', () => {
   it.each([
     ['lecture', 'Mark lecture finished', 'Lecture finished on', 'lectureDoneAt'],
-    ['handout', 'Mark handout seen', 'Handout seen on', 'handoutSeenAt'],
-    ['deck', 'Mark deck done', 'Deck done on', 'deckDoneAt'],
+    ['handout', 'Mark cheat sheet read', 'Cheat sheet read on', 'handoutSeenAt'],
+    ['deck', 'Mark flash cards done', 'Flash cards done on', 'deckDoneAt'],
   ] as const)('the %s page records it in the synced progress store and says when', async (part, button, done, field) => {
     const user = userEvent.setup()
     boot(`${LOGS}/${part}`, { signedIn: true })
@@ -898,8 +919,8 @@ describe('interface strings', () => {
     await screen.findByRole('heading', { level: 1, name: /^Episode \d$/ })
     // Practice ends with the season test; Formulas and Takeaways have no mark; the rest end with Mark.
     if (part === 'practice') await screen.findByRole('link', { name: /^Take the season test: / })
-    else if (part === 'formulas') await within(document.querySelector<HTMLElement>('.formulas-page')!).findByRole('heading', { level: 2, name: 'Formula beside code' })
-    else if (part === 'takeaways') await within(document.querySelector<HTMLElement>('.takeaways-page')!).findByRole('heading', { level: 2, name: 'Takeaways' })
+    else if (part === 'formulas') await within(document.querySelector<HTMLElement>('.formulas-page')!).findByRole('heading', { level: 2, name: 'The formula and its code' })
+    else if (part === 'takeaways') await within(document.querySelector<HTMLElement>('.takeaways-page')!).findByRole('heading', { level: 2, name: 'What to keep from this episode' })
     else await screen.findByRole('button', { name: /^Mark / })
     // Show the states that add strings: an answer, a flipped card.
     if (page === 'episode-1/practice') {

@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 /** The Episode window showing a part of episode 2. */
-const epWin = (page: Page, part: Part) => win(page, `${PART[part]}: Episode 2`)
+const epWin = (page: Page, part: Part) => win(page, PART[part])
 
 async function open(page: Page, part: Part) {
   await page.goto(`${EP}/${part}`)
@@ -239,7 +239,7 @@ test.describe('in a window resized or maximised', () => {
     void errors
     await open(page, 'lecture')
     const w = epWin(page, 'lecture')
-    await w.getByRole('button', { name: 'Maximise Lecture: Episode 2' }).click()
+    await w.getByRole('button', { name: 'Maximise Lecture' }).click()
     await expect(w.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true')
     await stillDrawn(w.getByRole('img', { name: STILL }))
     await page.locator('.figure-plot').scrollIntoViewIfNeeded()

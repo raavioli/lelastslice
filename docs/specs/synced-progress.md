@@ -259,8 +259,8 @@ lost its local cursor can recover from the stored one.
   30 day session expires, and wiping on those would lose unpushed progress.
 - UI: the Course window shows each episode's three parts (Lecture, Cheat
   sheet, Flash cards). No episode pages exist yet, so each part has a
-  placeholder button: "Mark lecture finished", "Mark handout seen", "Mark
-  deck done"; once marked it shows the learner's local calendar date. When
+  placeholder button: "Mark lecture finished", "Mark cheat sheet read", "Mark
+  flash cards done"; once marked it shows the learner's local calendar date. When
   the pages arrive they call the same store.
 
 ## Out of scope

@@ -110,7 +110,12 @@ function boot(path: string) {
   return render(<RouterProvider router={router} />)
 }
 const where = () => router.state.location.pathname
-const dialog = (name: string) => screen.findByRole('dialog', { name })
+// The Roadmap window opens before the campus has named its course ("Loading the campus..."), now that its title is the word alone: wait for the course heading.
+const dialog = async (name: string | RegExp) => {
+  const w = await screen.findByRole('dialog', { name })
+  if (name === 'Roadmap') await within(w).findByRole('heading', { level: 3 })
+  return w
+}
 
 describe('the course card in the Roadmap window', () => {
   beforeEach(async () => {
@@ -126,12 +131,12 @@ describe('the course card in the Roadmap window', () => {
 
   it('sits under the title and the school, before the season test picker', async () => {
     boot(LARGE)
-    const w = await dialog('Roadmap: Large Course')
+    const w = await dialog('Roadmap')
     const school = within(w).getByText('AI Engineering')
     const code = within(w).getByText(CARD.code)
     const picture = within(w).getByRole('img', { name: CARD.kitchenPicture.alt })
     const requires = within(w).getByRole('list', { name: 'Requires' })
-    const picker = within(w).getByRole('heading', { level: 4, name: /^Season test/ })
+    const picker = within(w).getByRole('heading', { level: 4, name: 'Which season are you on?' })
     const follows = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
     for (const part of [code, within(w).getByText(CARD.summary), picture, requires]) {
       expect(follows(school, part), 'after the school').toBe(true)
@@ -141,7 +146,7 @@ describe('the course card in the Roadmap window', () => {
 
   it('shows no card and no Requires heading for a course with no card field and no prerequisite', async () => {
     boot('/course/maths/algebra')
-    const w = await dialog('Roadmap: Algebra')
+    const w = await dialog('Roadmap')
     expect(w.querySelector('.course-card')).toBeNull()
     expect(within(w).queryByRole('heading', { name: 'Requires' })).toBeNull()
     expect(within(w).queryByRole('img')).toBeNull()
@@ -150,13 +155,13 @@ describe('the course card in the Roadmap window', () => {
   it('following a Requires link by keyboard shows that course in the same window, the address follows, focus goes to the course title in the window, and Back returns', async () => {
     const user = userEvent.setup()
     boot(LARGE)
-    const w = await dialog('Roadmap: Large Course')
+    const w = await dialog('Roadmap')
     const link = within(within(w).getByRole('list', { name: 'Requires' })).getByRole('link', { name: 'Algebra' })
     expect(link).toHaveAttribute('href', '/course/maths/algebra')
     link.focus()
     await user.keyboard('{Enter}')
     // The same window, now showing Algebra, which has no card.
-    expect(await dialog('Roadmap: Algebra')).toBe(w)
+    expect(await dialog('Roadmap')).toBe(w)
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(where()).toBe('/course/maths/algebra')
     expect(within(w).queryByRole('list', { name: 'Requires' })).toBeNull()
@@ -172,7 +177,7 @@ describe('the course card in the Roadmap window', () => {
     const onFocus = (e: FocusEvent) => arrivals.push(e.target!)
     w.addEventListener('focusin', onFocus)
     await act(() => router.navigate(-1))
-    expect(await dialog('Roadmap: Large Course')).toBe(w)
+    expect(await dialog('Roadmap')).toBe(w)
     w.removeEventListener('focusin', onFocus)
     expect(where()).toBe(LARGE)
     expect(within(w).getByText(CARD.code)).toBeInTheDocument()
@@ -184,7 +189,7 @@ describe('the course card in the Roadmap window', () => {
 
   it('leaves focus where it is when the window opens: the window takes it, not the course title', async () => {
     boot(LARGE)
-    const w = await dialog('Roadmap: Large Course')
+    const w = await dialog('Roadmap')
     expect(document.activeElement).toBe(w)
   })
 })

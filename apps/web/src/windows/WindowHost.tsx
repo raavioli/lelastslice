@@ -7,7 +7,6 @@ import { Button } from '../design'
 import { pageInfo } from '../episode/pageList'
 import { placeById } from '../iso/placeSpecs'
 import { CourseWindow } from './CourseWindow'
-import { findCourse } from './courses'
 import { isField } from './field'
 import { EpisodeWindow } from './EpisodeWindow'
 import { NotesWindow } from './NotesWindow'
@@ -113,20 +112,18 @@ export function WindowHost() {
   }
   const open = WIN_IDS.filter((id) => w.state.wins[id].open)
   const minimised = open.filter((id) => w.state.wins[id].minimised)
+  // The lesson line is part of the Lecture page's header only; the other pages have no such element.
+  const describedBy = (id: WinId) => (id === 'episode' && w.state.episode?.part === 'lecture' ? 'episode-lesson' : undefined) // rule: lesson-describes-the-lecture-window-only
   const title = (id: WinId) => {
     if (id === 'place') return placeById(w.state.place)?.title ?? TITLES.place
     if (id === 'episode') {
-      // The page and the episode, as "Lecture: The Order Book That Ran Out of Zeros"; the page alone until the catalogue names it.
-      const e = w.state.episode
-      const part = pageInfo(e?.part)?.name ?? TITLES.episode
-      const listed = e ? findCourse(w.catalogue, `${e.school}/${e.course}`)?.course.seasons.flatMap((s) => s.episodes).find((x) => x.slug === e.episode) : undefined
-      return listed ? `${part}: ${listed.title}` : part
+      // The tab name alone, as "Lecture": the episode title is the heading inside the window.
+      return pageInfo(w.state.episode?.part)?.name ?? TITLES.episode
     }
     // "Season test: The Pantry Scales" or "Final exam: MATH 101"; the kind alone until the catalogue names it.
     if (id === 'test') return w.state.test ? testTitle(w.catalogue, w.state.test) : TITLES.test
     if (id !== 'course') return TITLES[id]
-    const c = findCourse(w.catalogue, w.state.course)
-    return c ? `Roadmap: ${c.course.title}` : TITLES.course
+    return TITLES.course
   }
   return (
     <div ref={layer} className="win-layer">
@@ -136,7 +133,7 @@ export function WindowHost() {
         // shows in the same window. Closing gives focus back to what the window remembers only under the close rule in
         // Window.tsx: a building when no other window is left in front, a link when its window is the one now in front.
         // Otherwise focus goes to the window now in front.
-        <Window key={windowKey(id)} id={id} title={title(id)} describedBy={id === 'episode' ? 'episode-lesson' : undefined}>
+        <Window key={windowKey(id)} id={id} title={title(id)} describedBy={describedBy(id)}>
           {id === 'registration' ? <RegistrationWindow /> : id === 'notes' ? <NotesWindow /> : id === 'place' ? <PlaceWindow /> : id === 'episode' ? <EpisodeWindow /> : id === 'test' ? <TestWindow /> : <CourseWindow />}
         </Window>
       ))}
@@ -144,7 +141,7 @@ export function WindowHost() {
         <nav className="win-tabs" aria-label="Open windows" style={{ height: TAB_H }}>
           {open.map((id) => (
             <Button key={id} className="win-tab" aria-current={w.front === id ? 'true' : undefined} onClick={() => w.focus(id)}>
-              {title(id)}
+              <span className="win-tab-name">{title(id)}</span>
             </Button>
           ))}
         </nav>
@@ -153,7 +150,7 @@ export function WindowHost() {
         <div className="win-tray" role="toolbar" aria-label="Minimised windows">
           {minimised.map((id) => (
             <Button key={id} className="win-tab" onClick={() => w.focus(id)}>
-              {title(id)}
+              <span className="win-tab-name">{title(id)}</span>
             </Button>
           ))}
         </div>

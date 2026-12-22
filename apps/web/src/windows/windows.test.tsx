@@ -36,7 +36,12 @@ function boot(path: string, width = 1280) {
   return render(<RouterProvider router={router} />)
 }
 const where = () => router.state.location.pathname
-const dialog = (name: string | RegExp) => screen.findByRole('dialog', { name })
+// The Roadmap window opens before the campus has named its course ("Loading the campus..."), now that its title is the word alone: wait for the course heading.
+const dialog = async (name: string | RegExp) => {
+  const w = await screen.findByRole('dialog', { name })
+  if (name === 'Roadmap') await within(w).findByRole('heading', { level: 3 })
+  return w
+}
 const posOf = (el: HTMLElement) => /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(el.style.transform)!.slice(1, 3).map(Number) as [number, number]
 
 beforeEach(() => {
@@ -53,7 +58,7 @@ afterEach(() => {
 describe('addresses', () => {
   it('/registrar opens the campus with the Registration window up', async () => {
     boot('/registrar')
-    const w = await dialog('Registration')
+    const w = await dialog('Sign in')
     expect(within(w).getByRole('heading', { name: /sign in or create an account/i })).toBeInTheDocument()
     expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
   })
@@ -61,7 +66,7 @@ describe('addresses', () => {
   it('/registrar/confirm shows Confirm in the window, clears the token, and posts only on the click', async () => {
     window.history.replaceState(null, '', '/registrar/confirm#token=tok-9')
     boot('/registrar/confirm')
-    const w = await dialog('Registration')
+    const w = await dialog('Sign in')
     expect(within(w).getByRole('heading', { name: 'Confirm sign in' })).toBeInTheDocument()
     expect(window.location.hash).toBe('')
     await new Promise((r) => setTimeout(r, 50))
@@ -77,7 +82,7 @@ describe('addresses', () => {
 
   it('/course/:school/:course opens that course in the Roadmap window', async () => {
     boot('/course/ai-engineering/large-course')
-    const w = await dialog('Roadmap: Large Course')
+    const w = await dialog('Roadmap')
     expect(within(w).getByRole('heading', { name: 'Large Course' })).toBeInTheDocument()
   })
 
@@ -93,20 +98,45 @@ describe('addresses', () => {
     boot('/notes')
     await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    await dialog('Registration')
+    await dialog('Sign in')
     expect(screen.getAllByRole('dialog')).toHaveLength(2)
     const user = userEvent.setup()
     await user.click(within(screen.getByRole('dialog', { name: 'Notes with the TA' })).getByText('Notes with the TA'))
     expect(where()).toBe('/notes')
     await act(() => router.navigate('/'))
     expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
-    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument()
   })
 
   it('unknown courses say so instead of crashing', async () => {
     boot('/course/nope/nothing')
-    const w = await dialog('Roadmap')
+    const w = await screen.findByRole('dialog', { name: 'Roadmap' })
     expect(await within(w).findByText(/not on the menu/i)).toBeInTheDocument()
+  })
+})
+
+describe('the buttons of a window', () => {
+  it('each hold a drawn icon, hidden from readers, and no letters: the name stays on the button', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    const buttons = within(w).getAllByRole('button', { name: /^(Minimise|Maximise|Close) Notes with the TA$/ })
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Minimise Notes with the TA', 'Maximise Notes with the TA', 'Close Notes with the TA'])
+    for (const b of buttons) {
+      const icon = b.querySelector('svg')
+      expect(icon, b.getAttribute('aria-label')!).not.toBeNull()
+      expect(icon).toHaveAttribute('aria-hidden', 'true')
+      expect(b.textContent, 'no text on the button').toBe('')
+    }
+    for (const old of ['_', '[ ]', '[-]', 'x']) expect(buttons.some((b) => b.textContent === old)).toBe(false)
+  })
+
+  it('the Restore button holds an icon too, once the window fills the space', async () => {
+    boot('/notes')
+    const w = await dialog('Notes with the TA')
+    await userEvent.setup().click(within(w).getByRole('button', { name: 'Maximise Notes with the TA' }))
+    const restore = within(w).getByRole('button', { name: 'Restore Notes with the TA' })
+    expect(restore.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(restore.textContent).toBe('')
   })
 })
 
@@ -129,10 +159,10 @@ describe('a window', () => {
     boot('/notes')
     await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    await dialog('Registration')
+    await dialog('Sign in')
     const user = userEvent.setup()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Sign in' })).toBeNull()
     expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
     expect(where()).toBe('/notes')
     // The window that is now in front takes focus.
@@ -145,7 +175,7 @@ describe('a window', () => {
     boot('/notes')
     const notes = await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    const reg = await dialog('Registration')
+    const reg = await dialog('Sign in')
     expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
     // Focus lands in the window behind, as Tab would bring it: the window comes to the front and the address follows.
     const box = within(notes).getByLabelText('New note')
@@ -160,7 +190,7 @@ describe('a window', () => {
     expect(Number(notes.style.zIndex)).toBeGreaterThan(Number(reg.style.zIndex))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
-    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument()
     expect(where()).toBe('/registrar')
     // Focus is not dropped on the page: it lands on the front window, which a screen reader then names.
     expect(reg).toHaveFocus()
@@ -172,7 +202,7 @@ describe('a window', () => {
     boot('/notes')
     const notes = await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    const reg = await dialog('Registration')
+    const reg = await dialog('Sign in')
     const kinds: string[] = []
     const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
     await act(async () => within(notes).getByRole('button', { name: 'Close Notes with the TA' }).focus())
@@ -191,7 +221,7 @@ describe('a window', () => {
     boot('/notes')
     const notes = await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    const reg = await dialog('Registration')
+    const reg = await dialog('Sign in')
     await act(async () => notes.focus())
     await waitFor(() => expect(where()).toBe('/notes'))
     await act(() => router.navigate(-1))
@@ -207,7 +237,7 @@ describe('a window', () => {
     boot('/notes')
     const notes = await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    await dialog('Registration')
+    await dialog('Sign in')
     const kinds: string[] = []
     const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
     const box = within(notes).getByLabelText('New note')
@@ -250,13 +280,13 @@ describe('a window', () => {
     const link = within(screen.getByRole('banner')).getByRole('link', { name: 'Sign in' })
     expect(link.closest('.win-layer')).toBeNull() // outside the windows: nothing can cover it
     await user.click(link)
-    await dialog('Registration')
+    await dialog('Sign in')
     const kinds: string[] = []
     const stop = router.subscribe((st) => kinds.push(`${st.historyAction} ${st.location.pathname}`))
     let onLink = 0
     link.addEventListener('focus', () => onLink++)
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Sign in' })).toBeNull()
     await waitFor(() => expect(where()).toBe('/notes'))
     stop()
     expect(notes, 'focus goes to the window now in front').toHaveFocus()
@@ -269,9 +299,9 @@ describe('a window', () => {
     boot('/')
     const link = await within(await screen.findByRole('banner')).findByRole('link', { name: 'Sign in' })
     await user.click(link)
-    await dialog('Registration')
+    await dialog('Sign in')
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Sign in' })).toBeNull()
     await waitFor(() => expect(where()).toBe('/'))
     expect(link, 'with no window left in front, the opener on the page takes focus').toHaveFocus()
   })
@@ -280,11 +310,11 @@ describe('a window', () => {
     boot('/notes')
     await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    await dialog('Registration')
+    await dialog('Sign in')
     act(() => (document.activeElement as HTMLElement).blur())
     expect(document.activeElement).toBe(document.body)
     fireEvent.keyDown(document.body, { key: 'Escape' })
-    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Sign in' })).toBeNull()
     expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
   })
 
@@ -298,11 +328,11 @@ describe('a window', () => {
       boot('/notes')
       const notes = await dialog('Notes with the TA')
       await act(() => router.navigate('/registrar'))
-      const reg = await dialog('Registration')
+      const reg = await dialog('Sign in')
       expect(reg).toHaveFocus()
       expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
       fireEvent.keyDown(pick(notes), { key: 'Escape' })
-      expect(screen.queryByRole('dialog', { name: 'Registration' }), 'the window in front is the one that closes').toBeNull()
+      expect(screen.queryByRole('dialog', { name: 'Sign in' }), 'the window in front is the one that closes').toBeNull()
       expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
       await waitFor(() => expect(where()).toBe('/notes'))
     })
@@ -314,7 +344,7 @@ describe('a window', () => {
     boot('/notes')
     const notes = await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    const reg = await dialog('Registration')
+    const reg = await dialog('Sign in')
     expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
     const steps: string[] = []
     const stop = router.subscribe((s) => steps.push(`${s.historyAction} ${s.location.pathname}`))
@@ -323,7 +353,7 @@ describe('a window', () => {
     await waitFor(() => expect(where()).toBe('/registrar'))
     stop()
     expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
-    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument()
     expect(steps).toEqual(['PUSH /notes', 'PUSH /registrar'])
   })
 
@@ -414,7 +444,7 @@ describe('a window', () => {
     boot('/notes')
     await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    await dialog('Registration')
+    await dialog('Sign in')
     const user = userEvent.setup()
     await user.keyboard('{F6}')
     expect(where()).toBe('/notes')
@@ -426,7 +456,7 @@ describe('a window', () => {
     boot('/notes')
     await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    await dialog('Registration')
+    await dialog('Sign in')
     // The router commits late, as on a loaded machine: hold every address change the keys start.
     const real = router.navigate.bind(router)
     const held: string[] = []
@@ -441,14 +471,14 @@ describe('a window', () => {
     for (const to of held) await act(() => real(to))
     expect(where()).toBe('/registrar')
     expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
-    expect(screen.getByRole('dialog', { name: 'Registration' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument()
   })
 
   it('comes to the front when clicked', async () => {
     boot('/notes')
     const notes = await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    const reg = await dialog('Registration')
+    const reg = await dialog('Sign in')
     expect(Number(reg.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
     fireEvent.pointerDown(notes, { pointerId: 1, clientX: 5, clientY: 5, button: 0 })
     expect(Number(notes.style.zIndex)).toBeGreaterThan(Number(reg.style.zIndex))
@@ -502,13 +532,13 @@ describe('a window', () => {
     const first = boot('/notes')
     await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    const reg = await dialog('Registration')
-    await userEvent.setup().click(within(reg).getByRole('button', { name: 'Minimise Registration' }))
+    const reg = await dialog('Sign in')
+    await userEvent.setup().click(within(reg).getByRole('button', { name: 'Minimise Sign in' }))
     first.unmount()
     boot('/')
     expect(await dialog('Notes with the TA')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Registration' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Sign in' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
   })
 })
 
@@ -517,16 +547,16 @@ describe('on a phone', () => {
     boot('/notes', 390)
     await dialog('Notes with the TA')
     await act(() => router.navigate('/registrar'))
-    await dialog('Registration')
+    await dialog('Sign in')
     expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
     const tabs = screen.getByRole('navigation', { name: 'Open windows' })
     expect(within(tabs).getAllByRole('button')).toHaveLength(2)
-    expect(within(screen.getByRole('dialog', { name: 'Registration' })).queryByRole('button', { name: /^Minimise/ })).toBeNull()
+    expect(within(screen.getByRole('dialog', { name: 'Sign in' })).queryByRole('button', { name: /^Minimise/ })).toBeNull()
     await userEvent.setup().click(within(tabs).getByRole('button', { name: 'Notes with the TA' }))
     const back = await dialog('Notes with the TA')
     expect(back.style.width).toBe('390px')
     expect(back.style.height).toBe(`${760 - TAB_H}px`)
-    expect(screen.queryByRole('dialog', { name: 'Registration' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Sign in' })).toBeNull()
   })
 
   it('has no tab bar when nothing is open', async () => {
@@ -650,7 +680,7 @@ describe('the campus amenities', () => {
     await dialog('Library')
     first.unmount()
     boot('/course/ai-engineering/large-course/')
-    await dialog('Roadmap: Large Course')
+    await dialog('Roadmap')
   })
 
   it('an unknown place is the not found page, with no window', async () => {

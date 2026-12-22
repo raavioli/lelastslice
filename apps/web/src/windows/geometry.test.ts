@@ -63,6 +63,25 @@ describe('defaultRect', () => {
   })
 })
 
+describe('defaultRect with a wanted size', () => {
+  const LAPTOP = { w: 1280, h: 660 }
+  const WANT = { w: 560, h: 600 }
+  it('opens as tall as asked where the bounds allow', () => {
+    expect(defaultRect(0, LAPTOP, WANT).h).toBe(600)
+    expect(defaultRect(0, LAPTOP).h).toBeLessThan(600) // negative control: no ask, the usual height
+  })
+  it('stays inside the bounds however small they are, and for every stagger step', () => {
+    for (const bounds of [LAPTOP, { w: 1000, h: 500 }, { w: 390, h: 400 }, { w: 300, h: 200 }]) {
+      for (let i = 0; i < 20; i++) {
+        const r = defaultRect(i, bounds, WANT)
+        expect(clampRect(r, bounds)).toEqual(r)
+        expect(r.h).toBeLessThanOrEqual(bounds.h)
+        expect(r.w).toBeLessThanOrEqual(bounds.w)
+      }
+    }
+  })
+})
+
 describe('readingRect: where the Episode window opens the first time', () => {
   const LAPTOP = { w: 1280, h: 660 }
   it('on a laptop: at the left, the full height less a margin, most of the width', () => {

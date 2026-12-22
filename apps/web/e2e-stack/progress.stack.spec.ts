@@ -19,7 +19,7 @@ async function device(browser: Browser) {
   return { context, page: await context.newPage() }
 }
 
-const win = (page: Page, title: string) => page.getByRole('dialog', { name: `Roadmap: ${title}` })
+const win = (page: Page, title: string) => page.getByRole('dialog', { name: 'Roadmap' })
 const pushed = (page: Page) => page.waitForResponse((r) => r.url().endsWith('/api/sync/push') && r.request().method() === 'POST' && r.status() === 200)
 
 test('progress made on one device appears on a second device after signing in as the same user', async ({ browser }) => {
@@ -59,7 +59,7 @@ test('marking while signed out saves nothing and asks for a sign in; after signi
   })
   await device1.page.goto(course.path)
   const w = win(device1.page, course.title)
-  await w.getByRole('button', { name: 'Mark deck done, 1.2' }).click()
+  await w.getByRole('button', { name: 'Mark flash cards done, 1.2' }).click()
   await expect(w.getByRole('status')).toHaveText('Sign in to save your progress.')
   await expect(w.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(0)
   await device1.page.reload()
@@ -72,7 +72,7 @@ test('marking while signed out saves nothing and asks for a sign in; after signi
   const signedIn = win(device1.page, course.title)
   await expect(signedIn.getByText(/^Done /)).toHaveCount(0) // the refused mark was not kept for this account
   const done = pushed(device1.page)
-  await signedIn.getByRole('button', { name: 'Mark deck done, 1.2' }).click()
+  await signedIn.getByRole('button', { name: 'Mark flash cards done, 1.2' }).click()
   await expect(signedIn.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
   await done
 
@@ -113,7 +113,7 @@ test('two learners share one browser: each syncs under their own device, sign ou
   await one.page.goto(course.path)
   await expect(w().getByText(/^Finished /)).toHaveCount(0)
   const doneB = pushed(one.page) // waitForResponse only resolves on a 200
-  await w().getByRole('button', { name: 'Mark deck done, 1.2' }).click()
+  await w().getByRole('button', { name: 'Mark flash cards done, 1.2' }).click()
   await doneB
   const other = await device(browser)
   await signIn(other.page, emailB)

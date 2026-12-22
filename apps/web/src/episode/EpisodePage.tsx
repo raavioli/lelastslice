@@ -80,8 +80,11 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
   const e = load.e
   const at = (p: PageId) => pageUrl(e.school.slug, e.course.slug, e.episode.slug, p)
   const home = { course: e.course.slug, episode: e.episode.slug }
+  // The Lecture page keeps the whole header; every other page is the title and the tabs, so its content starts high on a phone.
+  const full = part === 'lecture' // rule: full-header-on-lecture-only
   return (
     <div className="episode-page">
+      {full && (
       <nav className="crumbs no-print" aria-label="Breadcrumb">
         <ol>
           <li>
@@ -93,13 +96,14 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
           <li aria-current="page">{`Episode ${e.episode.number}`}</li>
         </ol>
       </nav>
-      <header className="episode-head">
-        <p className="kicker">{`Season ${e.season.number}: ${e.season.title}. Episode ${e.episode.number}.`}</p>
+      )}
+      <header className={full ? 'episode-head' : 'episode-head episode-head-short'}>
+        {full && <p className="kicker">{`Season ${e.season.number}: ${e.season.title}. Episode ${e.episode.number}.`}</p>}
         <h1>
           <Highlight>{e.episode.title}</Highlight>
         </h1>
-        <p className="lesson" id="episode-lesson">{`Lesson: ${e.episode.lesson}`}</p>
-        <p className="summary">{e.lecture.summary}</p>
+        {full && <p className="lesson" id="episode-lesson">{e.episode.lesson}</p>}
+        {full && <p className="summary">{e.lecture.summary}</p>}
       </header>
       <nav ref={nav} className="part-nav no-print" aria-label="Episode pages">
         <ul>

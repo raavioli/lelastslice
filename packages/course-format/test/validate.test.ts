@@ -81,6 +81,48 @@ describe('slots and prerequisites that are fine', () => {
     expect(validatePackage(root)).toEqual([])
   })
 
+  // LLS-163 B0: `hidden` is optional on a school; it changes nothing about validation.
+  test('a hidden school validates', () => {
+    const root = copyExample()
+    editJson(root, 'campus.json', (d) => (d.schools[0].hidden = true))
+    expect(validatePackage(root)).toEqual([])
+  })
+
+  test('hidden false validates', () => {
+    const root = copyExample()
+    editJson(root, 'campus.json', (d) => (d.schools[0].hidden = false))
+    expect(validatePackage(root)).toEqual([])
+  })
+
+  test.each([['yes'], [1], [null]])('hidden %j is refused by the schema', (value) => {
+    const root = copyExample()
+    editJson(root, 'campus.json', (d) => (d.schools[0].hidden = value))
+    const errors = validatePackage(root)
+    expect(errors).toEqual([
+      { rule: 'schema', file: 'campus.json', pointer: '/schools/0/hidden', message: expect.stringContaining('boolean') },
+    ])
+  })
+
+  test('a hidden school with a broken course is still reported as before', () => {
+    const root = copyExample()
+    editJson(root, 'campus.json', (d) => (d.schools[0].hidden = true))
+    editJson(root, `${COURSE}/course.json`, (d) => (d.slug = 'renamed-course'))
+    expect(validatePackage(root)).toEqual([
+      expect.objectContaining({ rule: 'folder-slug', file: `${COURSE}/course.json`, pointer: '/slug' }),
+    ])
+  })
+
+  test('a hidden school with no slot is still reported as before', () => {
+    const root = copyExample()
+    editJson(root, 'campus.json', (d) => {
+      d.schools[0].hidden = true
+      delete d.schools[0].slot
+    })
+    expect(validatePackage(root)).toEqual([
+      expect.objectContaining({ rule: 'campus-slot', file: 'campus.json', pointer: '/schools/0' }),
+    ])
+  })
+
   test('a course may have a prerequisite that has none, and two courses may share one', () => {
     const root = copyExample()
     addSecondCourse(root)

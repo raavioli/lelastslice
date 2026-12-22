@@ -44,6 +44,14 @@
   /* Code: plain monospace, from the device. */
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
+  /* Type scale and tap target (LLS-163): the smallest text is 14 px at a 16 px root */
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-md: 1.15rem;
+  --text-lg: 1.35rem;
+  --text-xl: 1.7rem;
+  --tap: 44px;
+
   /* Spacing */
   --space-1: 4px;
   --space-2: 8px;

@@ -40,7 +40,7 @@ export async function requestLink(page: Page, email: string): Promise<string> {
   await expect(page).toHaveURL(/\/registrar$/)
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Email me a sign in link' }).click()
-  await expect(page.getByRole('dialog', { name: 'Registration' }).getByRole('status')).toContainText('Check your email')
+  await expect(page.getByRole('dialog', { name: 'Sign in' }).getByRole('status')).toContainText('Check your email')
   return linkIn(await mailFor(email))
 }
 

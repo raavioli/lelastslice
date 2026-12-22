@@ -35,31 +35,37 @@ tooltip", now reading "1.2: lesson".
 
 ## The Roadmap window
 
-The Course window keeps its id and address (`/course/:school/:course`)
-and is titled "Roadmap: course". Under the course title and the school
-it shows the course card, when the course has one: its code, summary and
-kitchen picture, and the courses it requires, each a link that shows that
-course in this window (`course-card.md`, "The card in the Roadmap
-window"). It lists every season, "Season 2: The
-Prep Table, the prep table", and its stops, numbered season.episode. A
-published stop links its Lecture, Cheat sheet and Flash cards and keeps
-their mark buttons; its cheat sheet and its deck each have a "Bookmark"
-toggle that lays the folder on the desk or takes it off. The toggle's
-text stays "Bookmark" and its pressed state says which, so its name
-holds its text (WCAG 2.5.3). At eight folders the window says the desk
-is full, and the toggles of folders not on it are off until one is
-taken off. A stop still to come shows its title and lesson and "Coming
-soon", with nothing to open.
-Under the stops of each season that has a published episode it links
-"Take the season test", and under the roadmap, once the course has any
-published episode, "Take the final exam". Each opens the Test window at the
-test's address (`practice-tests.md`, "The test page"). A season with no
-published episode has no test and so no link, and a course with none has
-neither ("A planned course", item 1).
-The season list above it now picks only the season test on the teacher's
-desk. It lists only the seasons that have a published episode, since a
-season with none has no test; a course with no published episode has no
-season list and no heading for it ("A planned course", item 1).
+The Course window keeps its id and address (`/course/:school/:course`) and is
+titled "Roadmap" (the course name is its heading). Under the course title and
+the school it shows the course card, when the course has one: its code, summary
+and kitchen picture, and the courses it requires, each a link that shows that
+course in this window (`course-card.md`, "The card in the Roadmap window"). It
+lists every season, "Season 2: The Prep Table, the prep table", and its stops,
+numbered season.episode, written "1.1 Title" with the lesson under it and no
+"Lesson:" prefix. A published stop links all six pages of the episode (Lecture,
+Practice, Cheat sheet, Flash cards, Formulas and Takeaways), each named by page
+and row number ("Takeaways, 1.4"), in ink with an underline. A page that
+records progress keeps its mark, drawn as a tick box: empty with the word
+"Mark", or ticked with the done word and the date once marked. Its cheat sheet
+and its deck each have a "Bookmark" toggle, a second tick box, that lays the
+folder on the desk or takes it off. The toggle's text stays "Bookmark" and its
+pressed state says which, so its name holds its text (WCAG 2.5.3). Every link
+and button of a row is at least 44 pixels tall (`--tap`), the roadmap and its
+stops indent 12 pixels at most, and a season heading is larger than a stop
+title (LLS-163). At eight folders the window says the desk is full, and the
+toggles of folders not on it are off until one is taken off. A stop still to
+come shows its title and lesson and "Coming soon", with nothing to open. Under
+the stops of each season that has a published episode it links "Take the season
+test", and under the roadmap, once the course has any published episode, "Take
+the final exam". Each opens the Test window at the test's address
+(`practice-tests.md`, "The test page"). A season with no published episode has
+no test and so no link, and a course with none has neither ("A planned course",
+item 1). The season list above it, headed "Which season are you on?" with the
+line "Its test waits on the teacher's desk in the classroom.", picks only the
+season test on the teacher's desk. It lists only the seasons that have a
+published episode, since a season with none has no test; a course with no
+published episode has no season list and no heading for it ("A planned course",
+item 1).
 
 ## A planned course
 
@@ -72,7 +78,7 @@ any other course, and nothing in it opens a lesson:
 1. The Roadmap window lists every season and every stop with its title,
    its lesson and "Coming soon". No stop has a link, a mark button or a
    "Bookmark" toggle. There is no season test to pick: the window shows
-   no "Season test on the teacher's desk" heading and no season list, so
+   no "Which season are you on?" heading and no season list, so
    "0 episodes" is never shown. It links no season test and no final exam.
 2. The lecture screen draws one room per season and every stop as the
    short bar of a stop still to come. Its name counts them, such as

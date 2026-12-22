@@ -4,7 +4,7 @@
 
 // A slot on the campus lattice (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Lattice and slots").
 export type Slot = { i: number; j: number }
-export type School = { slug: string; title: string; slot?: Slot; courses: string[] }
+export type School = { slug: string; title: string; slot?: Slot; hidden?: boolean; courses: string[] }
 export type Campus = { formatVersion: number; schools: School[] }
 
 export type Source = {

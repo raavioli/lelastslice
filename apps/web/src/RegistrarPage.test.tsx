@@ -45,6 +45,16 @@ describe('/registrar signed out', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Use a passkey' })).toBeEnabled())
   })
 
+  it('says before the form that sign in is not open to friends yet and what still works', async () => {
+    open('/registrar')
+    const note = await screen.findByText(/^Sign in is not open to friends yet\./)
+    expect(note).toHaveTextContent(
+      'Sign in is not open to friends yet. Every lesson, cheat sheet and test opens without it. Marking a part done needs an account, so that waits too.',
+    )
+    const form = screen.getByLabelText('Email').closest('form')!
+    expect(note.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy() // rule: sign-in-note-before-the-form
+  })
+
   it('posts the email for a magic link with the CSRF header and says Check your email', async () => {
     const { api, user } = open('/registrar')
     await user.type(await screen.findByLabelText('Email'), 'ana@example.com')
@@ -205,6 +215,12 @@ describe('/registrar signed out', () => {
 })
 
 describe('/registrar signed in', () => {
+  it('shows no sign in note once signed in', async () => {
+    open('/registrar', { me: ana })
+    await screen.findByRole('region', { name: 'Your account' })
+    expect(screen.queryByText(/Sign in is not open to friends yet/)).toBeNull()
+  })
+
   it('shows the account card: email, roles and sign in methods', async () => {
     open('/registrar', { me: ana })
     const card = await screen.findByRole('region', { name: 'Your account' })

@@ -379,6 +379,18 @@ describe('the episode window', () => {
     expect(s.wins.notes.rect).toEqual({ x: 40, y: 40, w: 300, h: 200 })
   })
 
+  it('opens the place and the registration windows 600 tall where the bounds allow, the others at the usual height', () => {
+    const LAPTOP = { w: 1280, h: 660 }
+    const rectOf = (id: 'place' | 'registration' | 'notes' | 'course') => reduce(s, { type: 'open', id, bounds: LAPTOP, ...(id === 'place' ? { place: 'meditation' } : {}) }).wins[id].rect!
+    expect(rectOf('place').h).toBe(600)
+    expect(rectOf('registration').h).toBe(600)
+    expect(rectOf('notes').h).toBeLessThan(600)
+    expect(rectOf('course').h).toBeLessThan(600)
+    // Where the bounds are short, the window fits them.
+    const short = { w: 1000, h: 500 }
+    expect(reduce(s, { type: 'open', id: 'registration', bounds: short }).wins.registration.rect!.h).toBe(500)
+  })
+
   it('opens the others where they always open when it is not showing as a window (negative control: closed, minimised, maximised)', () => {
     const open = (st: WindowsState) => reduce(st, { type: 'open', id: 'notes', bounds: LAPTOP }).wins.notes.rect
     const base = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })

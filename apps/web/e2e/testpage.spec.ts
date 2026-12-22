@@ -46,7 +46,7 @@ test.describe('a season test, from the Roadmap window', () => {
   test('is taken with one miss, the miss opens its lecture, and the test keeps its score', async ({ page, errors }) => {
     void errors
     await page.goto(COURSE)
-    const roadmap = win(page, 'Roadmap: Sample Course')
+    const roadmap = win(page, 'Roadmap')
     await roadmap.getByRole('link', { name: 'Take the season test, season 1' }).click()
     await expect(page).toHaveURL(new RegExp(`${SEASON_1}$`))
     const w = win(page, SEASON_TITLE)
@@ -75,7 +75,7 @@ test.describe('a season test, from the Roadmap window', () => {
     // The miss links the lecture its question comes from, which opens in the Episode window.
     await review(w).nth(0).getByRole('link', { name: 'Lecture: Episode 1' }).click()
     await expect(page).toHaveURL(new RegExp(`${COURSE}/episode-1/lecture$`))
-    await expect(win(page, 'Lecture: Episode 1').getByRole('heading', { level: 1, name: 'Episode 1' })).toBeVisible()
+    await expect(win(page, 'Lecture').getByRole('heading', { level: 1, name: 'Episode 1' })).toBeVisible()
     // Back to the test: it is the same window, with its score and its locked answers.
     await page.goBack()
     await expect(score(w, 2, 3)).toBeVisible()
@@ -110,7 +110,7 @@ test.describe('a season test, from an episode\'s Practice page', () => {
   test('opens in the Test window from "Take the season test", and the Practice page stays open behind it', async ({ page, errors }) => {
     void errors
     await page.goto(`${COURSE}/episode-1/practice`)
-    const practice = win(page, 'Practice: Episode 1')
+    const practice = win(page, 'Practice')
     await expect(practice.getByRole('heading', { level: 1, name: 'Episode 1' })).toBeVisible()
     await practice.getByRole('link', { name: 'Take the season test: Season 1' }).click()
     await expect(page).toHaveURL(new RegExp(`${SEASON_1}$`))
@@ -205,7 +205,7 @@ test.describe('at 1280 px, a window opened while the Test window holds the readi
     const w = win(page, SEASON_TITLE)
     await expect(question(w, 1, 3)).toBeVisible()
     await w.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Sample Course' }).click()
-    const roadmap = win(page, 'Roadmap: Sample Course')
+    const roadmap = win(page, 'Roadmap')
     await expect(roadmap).toBeVisible()
     const [t, r] = [(await w.boundingBox())!, (await roadmap.boundingBox())!]
     expect(r.x, 'the Roadmap window starts to the right of the test').toBeGreaterThanOrEqual(t.x + t.width)

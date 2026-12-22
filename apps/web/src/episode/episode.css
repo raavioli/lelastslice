@@ -21,6 +21,7 @@
 
 .episode-head { max-width: 46rem; margin-bottom: var(--space-4); }
 .episode-head h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); margin-bottom: var(--space-2); }
+.episode-head-short h1 { font-size: var(--text-lg); margin-bottom: var(--space-2); } /* LLS-163 */
 .kicker { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink-soft); }
 .summary { font-size: 1.25rem; }
 .episode-head .lesson { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink-soft); margin: 0 0 var(--space-2); }
@@ -235,6 +236,19 @@
 .figure img,
 .figure .plot { display: block; width: 100%; height: auto; }
 .figure figcaption { margin-top: var(--space-2); font-size: 1rem; color: var(--ink-soft); }
+.figure-still { position: relative; } /* LLS-163 */
+/* The Larger button of a still picture, and the box it scrolls in once larger. Screen only: print keeps its 6 cm. */
+@media screen {
+  .figure-larger { display: inline-flex; align-items: center; min-height: var(--tap); margin: 0 0 var(--space-1); padding: 0 var(--space-3); font: inherit; font-size: var(--text-xs); color: var(--ink); background: var(--paper-light); border: var(--stroke) dashed var(--ink-soft); border-radius: var(--radius-sm); cursor: pointer; } /* LLS-163 */
+  .figure-larger[aria-pressed='true'] { background: var(--cheese); border-style: solid; } /* LLS-163 */
+  .figure-larger:focus-visible { outline: var(--focus-ring); outline-offset: 2px; } /* LLS-163 */
+  .figure-large { max-width: 100%; overflow-x: auto; } /* LLS-163 */
+  .figure-large img { width: 600px; max-width: none; } /* LLS-163 */
+}
+/* A phone shows code whole: a long line wraps instead of scrolling sideways. */
+@media (max-width: 640px) {
+  .code-block pre { white-space: pre-wrap; overflow-wrap: anywhere; } /* LLS-163 */
+}
 .figure-plot .plot,
 .figure-function .plot { box-sizing: border-box; background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); overflow: visible; }
 .plot-curve { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -300,7 +314,6 @@
 .takeaway-list li { margin-bottom: var(--space-2); }
 .takeaway-list li > :last-child { margin-bottom: 0; }
 .takeaway-list .takeaway-line { margin-bottom: 0; }
-.takeaway-from { font-size: 1rem; color: var(--ink-soft); }
 
 /* Marking the part done */
 .mark-part { margin: var(--space-5) 0 0; }

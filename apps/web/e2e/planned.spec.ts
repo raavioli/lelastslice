@@ -16,14 +16,14 @@ async function servePlanned(page: Page, hold?: Promise<void>) {
     return found ? route.fulfill({ json: found }) : route.fallback()
   })
 }
-const roadmap = (page: Page, course: string) => win(page, `Roadmap: ${course}`).getByRole('list', { name: 'Roadmap', exact: true })
+const roadmap = (page: Page, course: string) => win(page, 'Roadmap').getByRole('list', { name: 'Roadmap', exact: true })
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true })
 
 test('a planned course shows every stop Coming soon, and its classroom is drawn with no lesson offered as today', async ({ page, errors }) => {
   await servePlanned(page)
   await page.goto(`/course/${PLANNED}`)
   const list = roadmap(page, 'Planned Course')
-  await expect(list.getByText('1.1: First Stop 1')).toBeVisible()
+  await expect(list.getByText('1.1 First Stop 1')).toBeVisible()
   // Every stop, and each one Coming soon: nothing to open, mark or bookmark.
   await expect(list.locator('ol.episodes > li')).toHaveCount(PLANNED_STOPS)
   await expect(list.locator('ol.episodes > li').filter({ hasText: 'Coming soon' })).toHaveCount(PLANNED_STOPS)
@@ -36,9 +36,9 @@ test('a planned course shows every stop Coming soon, and its classroom is drawn 
   await expect(button(page, "Whiteboard: today's lesson, coming soon, Planned Course")).toBeAttached()
   await expect(button(page, /Open lesson, Planned Course$/)).toHaveCount(0)
   // Hide what does not exist: no season test to pick in the window, and no test on the teacher's desk.
-  const w = win(page, 'Roadmap: Planned Course')
-  await expect(w.getByRole('heading', { name: 'Roadmap', exact: true })).toBeVisible()
-  await expect(w.getByRole('heading', { name: "Season test on the teacher's desk", exact: true })).toHaveCount(0)
+  const w = win(page, 'Roadmap')
+  await expect(w.getByRole('heading', { level: 4, name: 'Roadmap', exact: true })).toBeVisible()
+  await expect(w.getByRole('heading', { name: 'Which season are you on?', exact: true })).toHaveCount(0)
   await expect(w.getByRole('list', { name: 'Seasons', exact: true })).toHaveCount(0)
   await expect(w.getByText(/\d+ episodes?/)).toHaveCount(0)
   // Its desk has no test, so it does not say "tests".
@@ -70,8 +70,8 @@ test('a mixed course opens its published stops, marks the rest Coming soon and o
   await expect(list.locator('li[data-episode]')).toHaveCount(2)
   await expect(button(page, "Whiteboard: today's lesson, 1.1, Maths of Mixed 1, Open lesson, Mixed Course")).toBeAttached()
   // The season test of its published season only, in the window and on the teacher's desk; the final exam stays.
-  const w = win(page, 'Roadmap: Mixed Course')
-  await expect(w.getByRole('heading', { name: "Season test on the teacher's desk", exact: true })).toBeVisible()
+  const w = win(page, 'Roadmap')
+  await expect(w.getByRole('heading', { name: 'Which season are you on?', exact: true })).toBeVisible()
   await expect(w.getByRole('list', { name: 'Seasons', exact: true }).getByRole('button')).toHaveText(['Open Room, 2 episodes'])
   await expect(button(page, /^Season test: .*Mixed Course$/)).toHaveCount(1)
   await expect(button(page, 'Season test: Open Room, Mixed Course')).toBeAttached()

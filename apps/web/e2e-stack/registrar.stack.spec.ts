@@ -44,7 +44,7 @@ test('reuse: the same link a second time is expired or used', async ({ page, con
   await context.clearCookies()
   await page.goto(link)
   await page.getByRole('button', { name: 'Confirm sign in' }).click()
-  await expect(page.getByRole('dialog', { name: 'Registration' }).getByRole('alert')).toContainText('expired or was already used')
+  await expect(page.getByRole('dialog', { name: 'Sign in' }).getByRole('alert')).toContainText('expired or was already used')
 })
 
 test('passkey: add one with a virtual authenticator, sign out, sign in with it', async ({ page, context }) => {

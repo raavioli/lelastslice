@@ -245,6 +245,62 @@ async fn school_slot_is_served_when_set_and_absent_while_the_columns_are_null() 
     assert!(cat["schools"][0].get("place").is_none(), "{cat}");
 }
 
+/// LLS-163 B0: a hidden school is imported, and the catalogue serves `hidden: true` on it and no key on the others.
+#[tokio::test]
+async fn a_hidden_school_is_imported_and_served_with_the_mark_and_the_others_without() {
+    let db = TestDb::migrated().await;
+    let pool = db.conn.clone();
+    let tmp = tempfile::tempdir().unwrap();
+    let mut one = school("s1", "One", &["c1"]);
+    one["hidden"] = json!(true);
+    let mut two = school("s2", "Two", &["c2"]);
+    two["hidden"] = json!(false);
+    let three = school("s3", "Three", &["c3"]);
+    write_campus(tmp.path(), &campus(json!([one, two, three])));
+    write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
+    write_course(tmp.path(), "y", &simple_course("c2", "C2", "s2"));
+    write_course(tmp.path(), "z", &simple_course("c3", "C3", "s3"));
+    assert_eq!(load_courses(&pool, tmp.path()).await.unwrap(), 3);
+    let cat = catalogue(&pool).await;
+    assert_eq!(cat["schools"][0]["hidden"], json!(true), "{cat}");
+    assert!(cat["schools"][1].get("hidden").is_none(), "{cat}");
+    assert!(cat["schools"][2].get("hidden").is_none(), "{cat}");
+    // A hidden school keeps its courses: they are still served at their addresses.
+    assert_eq!(cat["schools"][0]["courses"][0]["slug"], "c1", "{cat}");
+}
+
+#[tokio::test]
+async fn a_school_whose_hidden_is_not_a_boolean_is_refused_and_the_file_named() {
+    let db = TestDb::migrated().await;
+    let tmp = tempfile::tempdir().unwrap();
+    let mut bad = school("s1", "One", &["c1"]);
+    bad["hidden"] = json!("yes");
+    write_campus(tmp.path(), &campus(json!([bad])));
+    write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
+    let err = load_courses(&db.conn, tmp.path())
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("campus.json"), "{err}");
+    assert!(err.contains("invalid type"), "{err}");
+}
+
+#[tokio::test]
+async fn an_unknown_school_key_is_still_refused_beside_hidden() {
+    let db = TestDb::migrated().await;
+    let tmp = tempfile::tempdir().unwrap();
+    let mut odd = school("s1", "One", &["c1"]);
+    odd["hidden"] = json!(true);
+    odd["secret"] = json!(true);
+    write_campus(tmp.path(), &campus(json!([odd])));
+    write_course(tmp.path(), "x", &simple_course("c1", "C1", "s1"));
+    let err = load_courses(&db.conn, tmp.path())
+        .await
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("unknown field `secret`"), "{err}");
+}
+
 #[tokio::test]
 async fn a_school_without_a_slot_is_refused_and_the_file_named() {
     let db = TestDb::migrated().await;

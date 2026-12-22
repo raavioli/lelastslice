@@ -377,6 +377,14 @@ the files exactly as written.
   plot stay at least 7.5 pt when the plot box is 6 cm wide.
 - The pages take the course and episode slugs (`figures`) beside the
   lecture, handout or deck, to build the figure addresses.
+- A still figure has a button "Larger" above its picture (LLS-163). It is
+  a toggle: `aria-pressed` says whether it is on, and its name stays
+  "Larger". On, the figure takes the class `figure-large`: the picture is
+  600 pixels wide, inside the figure's own box, which scrolls sideways when
+  the screen is narrower. The button and the large size are for the screen
+  alone: the button is hidden in print and the 6 cm and 8 cm print widths
+  above are unchanged. A plot has no such button, since it is drawn at any
+  width.
 
 ## Out of scope
 

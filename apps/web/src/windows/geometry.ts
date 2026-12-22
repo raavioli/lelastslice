@@ -34,10 +34,10 @@ export function resizeRect(r: Rect, edge: Edge, dx: number, dy: number, bounds: 
 
 const STEP = 40
 
-/** Where the nth window opens the first time: at the right, so the campus stays in view, staggered so each title bar shows. */
-export function defaultRect(index: number, bounds: Size): Rect {
-  const w = Math.min(bounds.w, Math.max(MIN_SIZE.w, Math.min(560, Math.round(bounds.w * 0.5))))
-  const h = Math.min(bounds.h, Math.max(MIN_SIZE.h, Math.min(480, Math.round(bounds.h * 0.7))))
+/** Where the nth window opens the first time (as tall and wide as `want` asks, where the bounds allow): at the right, so the campus stays in view, staggered so each title bar shows. */
+export function defaultRect(index: number, bounds: Size, want?: Size): Rect {
+  const w = Math.min(bounds.w, Math.max(MIN_SIZE.w, want?.w ?? Math.min(560, Math.round(bounds.w * 0.5))))
+  const h = Math.min(bounds.h, Math.max(MIN_SIZE.h, want?.h ?? Math.min(480, Math.round(bounds.h * 0.7))))
   const slots = Math.max(1, Math.floor(Math.min(bounds.w - w, bounds.h - h) / STEP) + 1)
   const k = index % slots
   return clampRect({ x: bounds.w - w - 24 - k * STEP, y: 20 + k * STEP, w, h }, bounds)
@@ -53,10 +53,10 @@ export function readingRect(bounds: Size): Rect {
 }
 
 /** Where the nth window opened beside `left` (the Episode window) goes the first time, or null when there is no room for one. */
-export function besideRect(left: Rect, index: number, bounds: Size): Rect | null {
+export function besideRect(left: Rect, index: number, bounds: Size, want?: Size): Rect | null {
   const x = left.x + left.w + MARGIN
-  const w = Math.min(defaultRect(0, bounds).w, bounds.w - x - MARGIN)
+  const w = Math.min(defaultRect(0, bounds, want).w, bounds.w - x - MARGIN)
   if (w < MIN_SIZE.w) return null
-  const h = defaultRect(0, bounds).h
+  const h = defaultRect(0, bounds, want).h
   return clampRect({ x, y: 20 + (index % 4) * STEP, w, h }, bounds)
 }
