@@ -234,4 +234,98 @@ media_vol=$(yq '[.services.server.volumes[]? | select(. == "../media:/media:ro")
 if [ "$media_vol" = 1 ]; then ok 'compose mounts ../media at /media read only for the server'; else fail "compose server has no ../media:/media:ro volume ($media_vol)"; fi
 if grep -Eq '^(ENV[[:space:]]+)?[[:space:]]*MEDIA_DIR=/media([[:space:]]|\\|$)' "$ROOT/deploy/server.Dockerfile"; then ok 'the server image sets MEDIA_DIR=/media'; else fail 'deploy/server.Dockerfile sets no MEDIA_DIR=/media'; fi
 
+# LLS-74.1: deploy/compose.prod.yaml, the stack deploy-local.sh runs from the
+# published images. Rules: every port on loopback (the same check as above);
+# no Mailpit and no Ollama; server and web come from the GHCR images named by
+# LLS_SHA, which must be set (${LLS_SHA:?...}), and are never built here; the
+# database is the same Postgres major as compose.yaml and keeps a named
+# volume; the server sets no mail and no Ollama setting, runs with
+# EMBEDDINGS=off, has a health check, and the web container waits for it.
+PROD="$ROOT/deploy/compose.prod.yaml"
+
+# The pilot has its own host ports: none of them may be one compose.yaml publishes.
+shared_ports() { # <file>: host ports the file publishes that the dev file does too
+  local a b
+  a=$(yq '.services[].ports[]? | select(tag == "!!str") | sub("^127\\.0\\.0\\.1:", "") | sub(":.*", "")' "$1" | sort)
+  b=$(yq '.services[].ports[]? | select(tag == "!!str") | sub("^127\\.0\\.0\\.1:", "") | sub(":.*", "")' "$COMPOSE" | sort)
+  comm -12 <(echo "$a") <(echo "$b")
+}
+# prod_problems <file>: one line per way the file breaks the rules above.
+prod_problems() {
+  local f=$1 img want major_prod major_dev shared
+  yq '.services | keys | .[] | select(test("(?i)mail|ollama")) | "service " + . + " is Mailpit or Ollama"' "$f" || return 2
+  yq '.services | to_entries | .[] | select((.value.image // "") | test("(?i)mailpit|ollama")) | "service " + .key + " uses a Mailpit or Ollama image"' "$f" || return 2
+  for svc in server web; do
+    img=$(yq ".services.$svc.image // \"\"" "$f") || return 2
+    want="^ghcr\\.io/raavioli/lelastslice-$svc:\\\$\\{LLS_SHA:\\?[^}]+\\}\$"
+    [[ "$img" =~ $want ]] || echo "$svc image '$img' is not ghcr.io/raavioli/lelastslice-$svc pinned by \${LLS_SHA:?...}"
+    [ "$(yq ".services.$svc | has(\"build\")" "$f")" = false ] || echo "$svc builds locally instead of using the published image"
+  done
+  major_prod=$(yq '.services.db.image' "$f" | sed -E 's/^postgres:([0-9]+).*/\1/')
+  major_dev=$(yq '.services.db.image' "$COMPOSE" | sed -E 's/^postgres:([0-9]+).*/\1/')
+  [ "$major_prod" = "$major_dev" ] || echo "db is postgres $major_prod, compose.yaml has $major_dev"
+  [ "$(yq '.volumes | has("dbdata")' "$f")" = true ] && [ "$(yq '.services.db.volumes[0]' "$f")" = "dbdata:/var/lib/postgresql" ] || echo "db keeps no named volume dbdata at /var/lib/postgresql"
+  yq '.services.server.environment | keys | .[] | select(test("^(SMTP_|MAIL_|EMBEDDINGS_URL|EMBEDDINGS_MODEL)")) | "server sets " + . ' "$f" || return 2
+  [ "$(yq '.services.server.environment.EMBEDDINGS' "$f")" = off ] || echo "server EMBEDDINGS is not off"
+  [ "$(yq '.services.server.healthcheck.test | length' "$f")" -ge 1 ] 2>/dev/null || echo "server has no health check"
+  shared=$(shared_ports "$f"); [ -z "$shared" ] || echo "ports shared with compose.yaml: $shared"
+  [ "$(yq '.services.server.volumes[0]' "$f" | cut -c1-17)" = '${LLS_MEDIA_DIR:?' ] || echo "the media folder is not the required absolute LLS_MEDIA_DIR"
+  [ "$(yq '.services.web.depends_on.server.condition' "$f")" = service_healthy ] || echo "web does not wait for the server to be healthy"
+  [ "$(yq '.services.server.environment.TRUSTED_PROXIES' "$f")" = "$(yq '.services.web.networks.default.ipv4_address' "$f")" ] || echo "TRUSTED_PROXIES is not the web container's pinned address"
+}
+
+if [ -f "$PROD" ]; then
+  report_check 'every published port in compose.prod.yaml is bound to 127.0.0.1' "$PROD"
+  for svc in server web; do
+    out=$(port_gate "$PROD" "$svc"); code=$?
+    if [ "$code" = 0 ]; then ok "prod: $out"; else fail "prod: $out"; fi
+  done
+else
+  fail "deploy/compose.prod.yaml does not exist"
+fi
+out=$(prod_problems "$PROD" 2>&1)
+if [ -f "$PROD" ] && [ -z "$out" ]; then ok 'compose.prod.yaml: no Mailpit or Ollama, images pinned by LLS_SHA, same Postgres major, health check'; else fail "compose.prod.yaml breaks a rule: $out"; fi
+
+# Compose itself, when the docker client is installed (config needs no daemon):
+# an unset or empty LLS_SHA refuses, a set one resolves both image tags.
+if docker compose version >/dev/null 2>&1 && [ -f "$PROD" ]; then
+  sha=0123456789abcdef0123456789abcdef01234567
+  out=$(env -u LLS_SHA LLS_MEDIA_DIR=/abs/media docker compose -f "$PROD" config 2>&1); code=$?
+  if [ "$code" != 0 ] && [[ "$out" == *'LLS_SHA is missing a value'* ]]; then ok 'docker compose refuses compose.prod.yaml when LLS_SHA is unset'; else fail "unset LLS_SHA not refused (code $code): $out"; fi
+  out=$(LLS_SHA= LLS_MEDIA_DIR=/abs/media docker compose -f "$PROD" config 2>&1); code=$?
+  if [ "$code" != 0 ] && [[ "$out" == *'LLS_SHA is missing a value'* ]]; then ok 'docker compose refuses compose.prod.yaml when LLS_SHA is empty'; else fail "empty LLS_SHA not refused (code $code): $out"; fi
+  out=$(LLS_SHA=$sha LLS_MEDIA_DIR=/abs/media docker compose -f "$PROD" config 2>&1); code=$?
+  if [ "$code" = 0 ] && [[ "$out" == *"lelastslice-server:$sha"* ]] && [[ "$out" == *"lelastslice-web:$sha"* ]]; then ok 'docker compose resolves both images to the sha'; else fail "set LLS_SHA (code $code): $out"; fi
+  out=$(LLS_SHA=$sha env -u LLS_MEDIA_DIR docker compose -f "$PROD" config 2>&1); code=$?
+  if [ "$code" != 0 ] && [[ "$out" == *'LLS_MEDIA_DIR is missing a value'* ]]; then ok 'docker compose refuses compose.prod.yaml when LLS_MEDIA_DIR is unset'; else fail "unset LLS_MEDIA_DIR not refused (code $code): $out"; fi
+else
+  echo 'skip  docker compose config checks: the docker client is not installed'
+fi
+
+prod_control() { # <name> <needle> <mutator...>: break a copy of the prod file
+  local name=$1 needle=$2; shift 2
+  local f="$TMP/prod.yaml" out
+  cp "$PROD" "$f"
+  "$@" "$f"
+  if cmp -s "$PROD" "$f"; then fail "prod control edit ($name) did not change the copy"; return; fi
+  out=$(prod_problems "$f" 2>&1; check "$f" 2>&1)
+  if [[ "$out" == *"$needle"* ]]; then ok "prod control: $name is caught"; else fail "prod: $name not caught: $out"; fi
+}
+if [ -f "$PROD" ]; then
+  prod_control 'a mail service' 'is Mailpit or Ollama' append 'services:\n  mail:\n    image: x'
+  mut_p_ollama() { before '  db:' '  ollama:\n    image: docker.io/ollama/ollama:0.40.15' "$1"; }
+  prod_control 'an ollama service' 'service ollama is Mailpit or Ollama' mut_p_ollama
+  prod_control 'a server image pinned by a tag instead of LLS_SHA' 'server image' sed -i.bak -E 's#(lelastslice-server):\$\{LLS_SHA[^}]*\}#\1:latest#'
+  prod_control 'a web image with LLS_SHA that may be empty' 'web image' sed -i.bak -E 's#(lelastslice-web):\$\{LLS_SHA:\?[^}]*\}#\1:${LLS_SHA}#'
+  prod_control 'a server that builds locally' 'server builds locally' after '  server:' '    build: {context: ..}'
+  prod_control 'another Postgres major' 'db is postgres' sed -i.bak -E 's#postgres:[0-9]+#postgres:17#'
+  prod_control 'a server with SMTP set' 'server sets SMTP_HOST' after '      EMBEDDINGS: off' '      SMTP_HOST: mail'
+  prod_control 'embeddings on' 'EMBEDDINGS is not off' sed -i.bak 's/EMBEDDINGS: off/EMBEDDINGS: ollama/'
+  prod_control 'no server health check' 'no health check' sed -i.bak 's/^    healthcheck:$/    x-healthcheck:/'
+  prod_control 'a port on 0.0.0.0' '8181' sed -i.bak 's/127\.0\.0\.1:8181:80/0.0.0.0:8181:80/'
+  prod_control 'a pilot port that is also a dev port' 'ports shared' sed -i.bak 's/127\.0\.0\.1:8181:80/127.0.0.1:8081:80/'
+  prod_control 'a media default that is relative' 'media folder' sed -i.bak 's#\${LLS_MEDIA_DIR:?[^}]*}#../media#'
+  prod_control 'a port with no host' '8180' sed -i.bak 's/127\.0\.0\.1:8180:8080/8180:8080/'
+fi
+
 if [ "$fails" = 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

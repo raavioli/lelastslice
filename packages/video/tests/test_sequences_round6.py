@@ -184,247 +184,46 @@ def test_the_s48_pile_check_refuses_a_pile_of_16(stub, sc, monkeypatch):  # nega
     assert len(pile_boxes(last(sc, "s48"))) == 16
 
 
-# ---- s38: the flag on the last arrow's tip, standing on the pass line; labels clear of the lines (build 10)
-
-def s38_png(tag):
-    path = EP.build_dir / "check" / f"s38-{tag}.png"
-    if not path.exists():
-        pytest.skip(f"{path} is not rendered yet (build.py render, check)")
-    return rgba(path)
-
-
 def rgba(path):
     img = skia.Image.open(str(path))
     return np.array(img.convert(alphaType=skia.kUnpremul_AlphaType, colorType=skia.kRGBA_8888_ColorType)).astype(int)
 
 
-def s38_flag_and_tip(a, tip_wanted=True):
-    """(x of the flag's pole, y of its foot, x of the orange arrow's tip), in frame units (1200 wide), from the pixels."""
-    s = a.shape[1] / 1200.0
-    ink = a[:, :, :3].sum(axis=2) < 250                      # the pole is ink; the cloth, the arrows and the lines are not
-    cx = []
-    for y in range(int(200 * s), int(440 * s)):
-        cols = np.where(ink[y, int(300 * s):int(560 * s)])[0] + int(300 * s)
-        if 0 < len(cols) <= 4 and cols[-1] - cols[0] <= 3:
-            cx.append((cols[0] + cols[-1]) / 2)
-    assert cx, "no flag pole found"
-    px = float(np.median(cx))
-    if tip_wanted is False:
-        return px / s
-    col = ink[:int(440 * s), int(px) - 1:int(px) + 2].any(axis=1)
-    foot = np.where(col)[0].max()
-    org = (np.abs(a[:, :, 0] - 0xC9) < 30) & (np.abs(a[:, :, 1] - 0x8A) < 40) & (np.abs(a[:, :, 2] - 0x35) < 50)   # the third arrow
-    row = org[int(380 * s) - 8:int(380 * s) + 8]
-    tip = np.where(row.any(axis=0))[0].min()
-    return px / s, foot / s, tip / s
+# ---- s38 and s39: no label overlaps a tick or a bracket
+
+def ticks_and_brackets(sh):
+    """Short upright ticks and the wide brackets under the pile row, from the recorded lines."""
+    out = []
+    for s in frames.shown(sh):
+        if s["kind"] != "line":
+            continue
+        w, h = s["box"][2] - s["box"][0], s["box"][3] - s["box"][1]
+        tick = w < 10 and 16 <= h <= 36
+        bracket = w > 20 and 8 <= h <= 22
+        if tick or bracket:
+            out.append(s)
+    return out
 
 
-def s38_label_hits(a):
-    """Pixels of each label's own colour on a divider or on the counter edge (frame units)."""
-    s = a.shape[1] / 1200.0
-    def near(c, tol=28):
-        return (np.abs(a[:, :, :3] - np.array(c)) < tol).all(axis=2)
-    tom, basil = near((0xC4, 0x47, 0x2F)), near((0x3E, 0x7C, 0x4F))
-    edge = int(468 * s), int(474 * s)
-    on_edge = int(tom[edge[0] - 2:edge[1] + 2].sum())
-    rows = slice(int(335 * s), int(369 * s))                 # the label line, above the pass line and the arrows
-    on_div = sum(int((tom | basil)[rows, int(d * s) - 2:int(d * s) + 3].sum()) for d in (340, 490, 640, 790, 940))
-    return on_edge, on_div
+def labels_clear_of_ticks_and_brackets(sh):
+    labs = [s for s in frames.shown(sh) if s["label"] and s["kind"] == "rect" and s["name"] == "fill"]
+    marks = ticks_and_brackets(sh)
+    return not any(frames.hit(L["box"], m["box"], 1.0) for L in labs for m in marks)
 
 
-@pytest.mark.parametrize("tag", ["b", "c"])
-def test_s38_the_flag_pole_stands_at_the_last_arrow_tip_on_the_pass_line(tag):
-    px, foot, tip = s38_flag_and_tip(s38_png(tag))
-    assert abs(px - tip) <= 2.5, ("pole at", px, "arrow tip at", tip)
-    assert abs(foot - 370) <= 4, ("pole foot at", foot, "pass line at 370")
+@pytest.mark.parametrize("sid", ["s38", "s39"])
+def test_s38_and_s39_no_label_overlaps_a_tick_or_a_bracket(stub, sc, sid):
+    sh = last(sc, sid)
+    assert ticks_and_brackets(sh), f"{sid} draws no tick or bracket on its last frame"
+    assert labels_clear_of_ticks_and_brackets(sh), sid
 
 
-@pytest.mark.parametrize("tag", ["b", "c"])
-def test_s38_no_label_sits_on_the_counter_edge_or_a_divider(tag):
-    assert s38_label_hits(s38_png(tag)) == (0, 0)
-
-
-def s38_fake(tmp_path, pole_dx=0, foot=370, label_y=470, label_x=640):
-    surf = skia.Surface(960, 540)
-    c = surf.getCanvas()
-    c.clear(skia.ColorWHITE)
-    ink = skia.Paint(Color=skia.ColorBLACK)
-    c.drawRect(skia.Rect.MakeXYWH((440 + pole_dx) * 0.8 - 1, 262 * 0.8, 2, (foot - 262) * 0.8), ink)
-    c.drawRect(skia.Rect.MakeXYWH(440 * 0.8, 380 * 0.8 - 2, 20, 4), skia.Paint(Color=skia.Color(0xC9, 0x8A, 0x35)))
-    c.drawRect(skia.Rect.MakeXYWH(label_x * 0.8 - 20, label_y * 0.8 - 8, 40, 8), skia.Paint(Color=skia.Color(0xC4, 0x47, 0x2F)))
-    p = tmp_path / "fake.png"
-    surf.makeImageSnapshot().save(str(p), skia.kPNG)
-    return rgba(p)
-
-
-def test_the_s38_flag_check_refuses_a_pole_16_px_left_and_a_foot_below_the_line(tmp_path):    # negative control
-    px, foot, tip = s38_flag_and_tip(s38_fake(tmp_path))
-    assert abs(px - tip) <= 2.5 and abs(foot - 370) <= 4, (px, foot, tip)         # the control frame is right
-    px, foot, tip = s38_flag_and_tip(s38_fake(tmp_path, pole_dx=-16, foot=431))
-    assert abs(px - tip) > 2.5 and abs(foot - 370) > 4, (px, foot, tip)
-
-
-def test_the_s38_label_check_refuses_a_label_on_the_edge_and_one_on_a_divider(tmp_path):      # negative control
-    assert s38_label_hits(s38_fake(tmp_path, label_y=300)) == (0, 0)
-    assert s38_label_hits(s38_fake(tmp_path, label_y=470))[0] > 0
-    assert s38_label_hits(s38_fake(tmp_path, label_y=362, label_x=640))[1] > 0
-
-
-# ---- s39: the log note hangs from the flag (build 10)
-
-def s39_note(a):
-    """(note box in frame units, whether ink joins it to the flag's pole, the pole's x), from the pixels of a rendered s39 frame."""
-    from collections import deque
-    s = a.shape[1] / 1200.0
-    ink = a[:, :, :3].sum(axis=2) < 250                      # the pole, read just above the pass line, below the note and the cloth
-    cols = np.where(ink[int(358 * s):int(366 * s), int(400 * s):int(480 * s)].any(axis=0))[0] + int(400 * s)
-    assert len(cols), "no pole found"
-    px = float((cols.max() - 0.5) / s)           # the rightmost ink there: a bad frame may hang the note low
-    white = (a[:, :, :3] > 250).all(axis=2)
-    y0, y1, x0, x1 = int(180 * s), int(455 * s), int(300 * s), int(480 * s)
-    ys, xs = np.where(white[y0:y1, x0:x1])
-    assert len(ys), "no note found"
-    box = ((xs.min() + x0) / s, (ys.min() + y0) / s, (xs.max() + x0) / s, (ys.max() + y0) / s)
-    dark = a[:, :, :3].sum(axis=2) < 450
-    near = np.zeros_like(dark)
-    near[max(0, int(box[1] * s) - 3):int(box[3] * s) + 4, max(0, int(box[0] * s) - 3):int(box[2] * s) + 4] = True
-    row = np.where(dark[int(300 * s), int(px * s) - 3:int(px * s) + 4])[0]
-    assert len(row), "no pole at the seed"
-    seed = (int(300 * s), int(px * s) - 3 + int(row[0]))
-    seen, q, joined = {seed}, deque([seed]), False
-    while q:
-        y, x = q.popleft()
-        if near[y, x]:
-            joined = True
-            break
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                n = (y + dy, x + dx)
-                if n not in seen and 0 <= n[0] < a.shape[0] and 0 <= n[1] < a.shape[1] and dark[n]:
-                    seen.add(n)
-                    q.append(n)
-    return box, joined, px
-
-
-def s39_note_clear(box, px):
-    """True when the note's box crosses no divider, the pass line, the arrows' row or the pole, and sits left of the '0.05'."""
-    dividers = (340, 490, 640, 790, 940)
-    return (box[3] < 368 and not any(box[0] - 2 <= d <= box[2] + 2 for d in dividers) and box[2] < px)
-
-
-@pytest.mark.parametrize("tag", ["b", "c"])
-def test_s39_the_log_note_hangs_from_the_flag_and_crosses_no_line(tag):
-    path = EP.build_dir / "check" / f"s39-{tag}.png"
-    if not path.exists():
-        pytest.skip(f"{path} is not rendered yet (build.py render, check)")
-    box, joined, px = s39_note(rgba(path))
-    assert joined, ("the note is not joined to the pole", box, px)
-    assert s39_note_clear(box, px), ("the note touches a line", box, px)
-
-
-def test_the_s39_note_check_refuses_a_loose_note_over_the_pass_line(tmp_path):    # negative control
-    def frame(top, string):
-        surf = skia.Surface(960, 540)
-        c = surf.getCanvas()
-        c.clear(skia.Color(0xF7, 0xEF, 0xDD))
-        ink = skia.Paint(Color=skia.ColorBLACK, StrokeWidth=2, Style=skia.Paint.kStroke_Style)
-        c.drawRect(skia.Rect.MakeLTRB(352, 262 * 0.8, 354, 373 * 0.8), skia.Paint(Color=skia.ColorBLACK))
-        c.drawRect(skia.Rect.MakeXYWH(344 * 0.8, top * 0.8, 88 * 0.8, 66 * 0.8), skia.Paint(Color=skia.ColorWHITE))
-        c.drawRect(skia.Rect.MakeXYWH(344 * 0.8, top * 0.8, 88 * 0.8, 66 * 0.8), ink)
-        if string:
-            c.drawLine(441 * 0.8, 268 * 0.8, 392 * 0.8, top * 0.8, ink)
-        p = tmp_path / "n.png"
-        surf.makeImageSnapshot().save(str(p), skia.kPNG)
-        return rgba(p)
-    box, joined, px = s39_note(frame(293, True))
-    assert joined and s39_note_clear(box, px), (box, joined)
-    box, joined, px = s39_note(frame(293, False))
-    assert not joined
-    box, joined, px = s39_note(frame(330, True))
-    assert not s39_note_clear(box, px), box
-
-
-# ---- s38 and s39: each arrow carries its item's small icon (build 10)
-
-ICON_S = 0.26                                              # the scale the scenes lay the item art at: 130 units -> 34
-ARROW_ITEMS = ["pepperoni-large", "garlic-bread", "cola"]  # red 1 bay, green about 1.32, orange 2
-SPANS = [(940, 1090), (742, 940), (442, 742)]              # where each arrow runs: 1 bay, then 1.32 more, then 2 more, from the mark at 1090 (frame units)
-DIVIDERS = (340, 490, 640, 790, 940)
-
-
-def icon_template(name, s):
-    """The item art as the scene draws it at ICON_S, rendered at the PNG's scale s: (rgb, solid mask)."""
-    from lls_video import engine
-    size = int(round(130 * ICON_S * s))
-    surf = skia.Surface(size, size)
-    c = surf.getCanvas()
-    c.clear(skia.ColorWHITE)
-    c.save()
-    c.scale(size / 130.0, size / 130.0)
-    c.drawImageRect(engine.image(f"item-{name}"), skia.Rect.MakeWH(130, 130), engine.SAMPLING, skia.Paint())
-    c.restore()
-    t = np.array(surf.makeImageSnapshot().convert(alphaType=skia.kUnpremul_AlphaType, colorType=skia.kRGBA_8888_ColorType)).astype(int)
-    solid = (t[:, :, :3].sum(axis=2) < 600)                # the art's own pixels, not the white left bare
-    return t[:, :, :3], solid
-
-
-def find_icon(a, name, span, rows=(325, 372)):
-    """(mean pixel difference, x0, y0, x1, y1 in frame units) of the best place for the item's icon in the arrow's span."""
-    s = a.shape[1] / 1200.0
-    tpl, solid = icon_template(name, s)
-    th, tw = solid.shape
-    best = (1e9, 0, 0)
-    for y in range(int(rows[0] * s), int(rows[1] * s) - th):
-        for x in range(int(span[0] * s), int(span[1] * s) - tw):
-            win = a[y:y + th, x:x + tw, :3]
-            d = np.abs(win - tpl)[solid].mean()
-            if d < best[0]:
-                best = (d, x, y)
-    d, x, y = best
-    return d, x / s, y / s, (x + tw) / s, (y + th) / s
-
-
-ICON_ROWS = {"s38": (325, 372), "s39": (398, 452)}    # s38: beside the number above the arrow; s39: beside the LOSS tag under it
-
-
-def icon_on_arrow_ok(a, name, span, rows=(325, 372)):
-    d, x0, y0, x1, y1 = find_icon(a, name, span, rows)
-    off = not any(x0 - 2 <= v <= x1 + 2 for v in DIVIDERS) if rows[1] <= 372 else True      # above the pass line an icon straddles no divider
-    return d < 45 and off and x0 >= span[0] + 4 and x1 <= span[1] - 4 and y1 <= rows[1] - 3, (round(d, 1), x0, y0, x1, y1)
-
-
-@pytest.mark.parametrize("scene", ["s38", "s39"])
-@pytest.mark.parametrize("tag", ["b", "c"])
-def test_each_arrow_carries_its_items_icon_inside_its_own_span(scene, tag):
-    path = EP.build_dir / "check" / f"{scene}-{tag}.png"
-    if not path.exists():
-        pytest.skip(f"{path} is not rendered yet (build.py render, check)")
-    a = rgba(path)
-    for name, span in zip(ARROW_ITEMS, SPANS):
-        ok, why = icon_on_arrow_ok(a, name, span, ICON_ROWS[scene])
-        assert ok, (scene, tag, name, span, why)
-
-
-def test_the_icon_check_refuses_an_icon_on_the_wrong_arrow(tmp_path):         # negative control: the cola icon on the pizza's arrow
-    from lls_video import engine
-    sprite = engine.SPR / "item-cola.png"
-    if not sprite.exists():
-        pytest.skip(f"{sprite} is not rendered yet (build.py render)")
-    surf = skia.Surface(960, 540)
-    c = surf.getCanvas()
-    c.clear(skia.Color(0xF7, 0xEF, 0xDD))
-    def put(name, cx):
-        c.save()
-        c.translate((cx - 65 * ICON_S) * 0.8, (350 - 65 * ICON_S) * 0.8)
-        c.scale(ICON_S * 0.8, ICON_S * 0.8)
-        c.drawImageRect(engine.image(f"item-{name}"), skia.Rect.MakeWH(130, 130), engine.SAMPLING, skia.Paint())
-        c.restore()
-    put("cola", 1000)                                      # on the span 940 to 1090, where the pizza belongs
-    put("garlic-bread", 865)
-    put("cola", 600)
-    p = tmp_path / "w.png"
-    surf.makeImageSnapshot().save(str(p), skia.kPNG)
-    a = rgba(p)
-    assert icon_on_arrow_ok(a, "garlic-bread", SPANS[1])[0]                   # the right one is accepted
-    assert icon_on_arrow_ok(a, "cola", SPANS[2])[0]
-    assert not icon_on_arrow_ok(a, "pepperoni-large", SPANS[0])[0]            # the pizza is not there: refused
+def test_the_label_overlap_check_refuses_a_tag_on_a_tick_and_a_tag_on_a_bracket():  # negative control
+    tick = dict(kind="line", name="line", box=(200, 180, 204, 204), a=1.0, label=None, fill=None, lid=None)
+    bracket = dict(kind="line", name="line", box=(80, 350, 420, 364), a=1.0, label=None, fill=None, lid=None)
+    clear = dict(kind="rect", name="fill", box=(500, 80, 620, 110), a=1.0, label="tag", fill=None, lid=1)
+    on_tick = dict(kind="rect", name="fill", box=(190, 175, 230, 210), a=1.0, label="tag", fill=None, lid=2)
+    on_bracket = dict(kind="rect", name="fill", box=(200, 345, 280, 375), a=1.0, label="tag", fill=None, lid=3)
+    assert labels_clear_of_ticks_and_brackets([tick, bracket, clear])
+    assert not labels_clear_of_ticks_and_brackets([tick, bracket, on_tick])
+    assert not labels_clear_of_ticks_and_brackets([tick, bracket, on_bracket])

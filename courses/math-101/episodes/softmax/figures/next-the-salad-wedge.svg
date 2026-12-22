@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Next: the salad wedge</title>
+<desc id="d">The Order Wheel, turning clockwise from the pointer, filled hub to rim in the strip colours, turned so the narrow salad wedge starts at the pointer: its near spoke is under the pointer, and a dashed arc outside the rim runs clockwise along the wedge to its far spoke. The salad wedge is labelled 0.090. A kiosk beside it shows the offer card with the salad, and a customer, a person, stands beside the kiosk and looks at the card. No gauge marks and no bit numbers are drawn. A banner reads Episode 7: Surprise.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/></pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M 400.0 430.0 L 501.8 269.6 A 190.0 190.0 0 1 1 210.1 424.0 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 400.0 430.0 L 210.1 424.0 A 190.0 190.0 0 0 1 400.0 240.0 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 400.0 430.0 L 400.0 240.0 A 190.0 190.0 0 0 1 501.8 269.6 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="400.0" cy="430.0" r="190.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="400.0" y1="430.0" x2="501.8" y2="269.6" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="400.0" y1="430.0" x2="210.1" y2="424.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="400.0" y1="430.0" x2="400.0" y2="240.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="400.0" y1="620.0" x2="400.0" y2="740.0" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+<line x1="330.0" y1="740.0" x2="470.0" y2="740.0" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+<polygon points="400.0,240.0 386.0,212.0 414.0,212.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="400.0" cy="430.0" r="9" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 400.0 220.0 L 409.9 220.2 L 419.8 220.9 L 429.6 222.1 L 439.4 223.7 L 449.0 225.8 L 458.6 228.3 L 468.0 231.3 L 477.3 234.7 L 486.4 238.6 L 495.3 242.9 L 504.0 247.6 L 512.5 252.7" fill="none" stroke="#C4472F" stroke-width="4" stroke-dasharray="7 5"/>
+<rect x="860" y="300" width="140" height="210" rx="10" fill="#44505A" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="870" y="312" width="120" height="170" rx="4" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="885" y="380" width="90" height="75" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2"/>
+<path d="M 905 400 Q 930 428 955 400 Z" fill="#E9D3A6" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="915" cy="392" r="7" fill="#5B8A45" stroke="#2B2B2B" stroke-width="1.5"/>
+<circle cx="932" cy="387" r="7" fill="#7FB069" stroke="#2B2B2B" stroke-width="1.5"/>
+<circle cx="948" cy="392" r="7" fill="#5B8A45" stroke="#2B2B2B" stroke-width="1.5"/>
+<rect x="1084.0" y="440.0" width="52.0" height="80.0" rx="10" fill="#7FA3C0" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="1098.0" y1="520.0" x2="1098.0" y2="560.0" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="1122.0" y1="520.0" x2="1122.0" y2="560.0" stroke="#2B2B2B" stroke-width="5"/>
+<circle cx="1110.0" cy="410.0" r="26.0" fill="#D9A878" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 1083.0 405.0 Q 1110.0 365.0 1137.0 405.0 Z" fill="#1E1612" stroke="#2B2B2B" stroke-width="3"/>
+<polyline points="1084.0,455.0 1067.0,500.5 1050.0,470.0" fill="none" stroke="#D9A878" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1050.0" cy="470.0" r="8" fill="#D9A878" stroke="#2B2B2B" stroke-width="2"/>
+</g>
+<text stroke="none" x="455.1" y="534.1" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.665</text>
+<text stroke="none" x="318.0" y="345.4" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.245</text>
+<text stroke="none" x="530.0" y="205.0" font-size="26" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.090</text>
+<text stroke="none" x="530.0" y="235.0" font-size="20" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the salad's wedge, laid from the pointer</text>
+<text stroke="none" x="930.0" y="280.0" font-size="20" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">offer card</text>
+<text stroke="none" x="600.0" y="40.0" font-size="34" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Episode 7: Surprise</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

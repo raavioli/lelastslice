@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T15:59:46Z'
-updated_date: '2026-12-18T11:07:27Z'
+updated_date: '2026-12-18T12:20:33Z'
 labels:
   - content
 milestone: m-1
@@ -37,7 +37,7 @@ Found by the Opus review of the LLS-134 logarithms reformat (2026-12-17). course
 - [x] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 - [x] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
 - [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -50,4 +50,6 @@ Approved by the founder 2026-12-18, all 4 sentences. (1) Lane .claude/worktrees/
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 PR #168, landed as 3ce3fa6 (hosted run 50277735159, 7 of 7 jobs green on head 5ccff83). All 4 "wrong by" sentences in the logarithms episode now state 1.4427 as a factor: the cheat sheet catch, the notes catch, the Head Chef scene and flash card 14 (founder approved all 4; Opus drafted, the founder read the final wording). Scratch check (scratch/content-session/lls-137/check-factor-wording.py, not committed) failed 7 of 9 before and passes 9 of 9; control with one "wrong by" restored fails 2. Only the 4 sentences changed (undoing them gives files byte identical to origin/main). Validator passes. Exercised on a preview: lecture, Notes tab, cheat sheet (Watch out marks, no raw markup) and card 14 flipped. Review: Opus 2 lows fixed, a recheck low fixed, final pass no findings; Grok 4.7 xhigh via Cursor no findings; lane hash unchanged. Figures and the parked LLS-120 narration already said "times about 1.4427". DoD7 ticked as not applicable: no doc states this wording. ci-local exempt (course text alone). DoD8 not ticked: the handover memory is rewritten at session close.
+
+DoD8: lane and branches removed after merge; the curriculum handover memory was rewritten at the close of session d615a209 (2026-12-18).
 <!-- SECTION:FINAL_SUMMARY:END -->

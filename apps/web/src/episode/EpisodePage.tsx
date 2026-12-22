@@ -1,22 +1,24 @@
-// An episode's lecture, cheat sheet or flash cards, at
-// /course/:school/:course/:episode/:part (docs/specs/episode-pages.md). The
+// An episode's lecture, practice, cheat sheet, flash cards, formulas or takeaways, at
+// /course/:school/:course/:episode/:page (docs/specs/episode-pages.md). The
 // Episode window loads this module on demand, so KaTeX stays out of the campus.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Highlight } from '../design'
 import { EpisodeLoading, NotFound } from '../pages'
-import { PARTS } from '../progress/parts'
-import { fetchEpisode, pageUrl, videoUrls, type EpisodeContent, type Part } from './api'
+import { useWindows } from '../windows/WindowsProvider'
+import { fetchEpisode, pageUrl, videoUrls, type EpisodeContent, type PageId } from './api'
 import { DeckPage } from './DeckPage'
+import { FormulasPage } from './FormulasPage'
+import { TakeawaysPage } from './TakeawaysPage'
 import { EpisodeVideo } from './EpisodeVideo'
 import { HandoutPage } from './HandoutPage'
 import { LecturePage } from './LecturePage'
 import { MarkPart } from './MarkPart'
+import { PAGES, pageInfo } from './pageList'
+import { PracticePage } from './PracticePage'
 import './episode.css'
 
 type Load = { state: 'loading' } | { state: 'missing' } | { state: 'error'; message: string } | { state: 'ready'; e: EpisodeContent }
-
-const isPart = (p: string | undefined): p is Part => PARTS.some((x) => x.part === p)
 
 export function EpisodePage({ school, course, episode, part }: { school: string; course: string; episode: string; part: string }) {
   const [load, setLoad] = useState<Load>({ state: 'loading' })
@@ -31,7 +33,8 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
     return () => ac.abort()
   }, [school, course, episode])
 
-  const name = PARTS.find((p) => p.part === part)?.name
+  const info = pageInfo(part)
+  const name = info?.name
   const title = load.state === 'ready' ? load.e.episode.title : null
   useEffect(() => {
     if (!title || !name) return
@@ -42,7 +45,30 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
     }
   }, [title, name])
 
-  if (!isPart(part) || load.state === 'missing') return <NotFound />
+  // Another page in this window (a tab, the lecture's "Practice check" link, a "Before this one" link, Back or
+  // Forward; docs/specs/episode-pages.md, "Windows over the campus"). The window body is what scrolls, and it keeps
+  // its offset when its content changes, so the new page starts at the top. Focus goes to the tab of the page now
+  // shown: a tab that was pressed is that tab, and a link at the end of a page went with the page. Only when focus
+  // was in this window or had dropped to the page, and the window is the front one; the window opening takes focus
+  // itself (Window.tsx). The focus scrolls nothing, so the page behind the window never jumps.
+  const windows = useWindows()
+  const nav = useRef<HTMLElement>(null)
+  const shown = load.state === 'ready' ? `${load.e.school.slug}/${load.e.course.slug}/${load.e.episode.slug}/${part}` : null
+  const last = useRef<string | null>(null)
+  useEffect(() => {
+    if (shown === null) return
+    const was = last.current
+    last.current = shown
+    const n = nav.current
+    if (was === null || was === shown || !n) return
+    const body = n.closest('.win-body')
+    if (body) body.scrollTop = 0 // rule: changed-page-starts-at-top
+    if (windows.frontNow() !== 'episode') return
+    const at = document.activeElement
+    if (at === document.body || n.closest('.win')?.contains(at)) n.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true }) // rule: changed-page-focuses-its-tab
+  }, [shown])
+
+  if (!info || load.state === 'missing') return <NotFound />
   if (load.state === 'loading') return <EpisodeLoading />
   if (load.state === 'error') {
     return (
@@ -52,7 +78,7 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
     )
   }
   const e = load.e
-  const at = (p: Part) => pageUrl(e.school.slug, e.course.slug, e.episode.slug, p)
+  const at = (p: PageId) => pageUrl(e.school.slug, e.course.slug, e.episode.slug, p)
   const home = { course: e.course.slug, episode: e.episode.slug }
   return (
     <div className="episode-page">
@@ -75,11 +101,11 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
         <p className="lesson" id="episode-lesson">{`Lesson: ${e.episode.lesson}`}</p>
         <p className="summary">{e.lecture.summary}</p>
       </header>
-      <nav className="part-nav no-print" aria-label="Episode pages">
+      <nav ref={nav} className="part-nav no-print" aria-label="Episode pages">
         <ul>
-          {PARTS.map((p) => (
-            <li key={p.part}>
-              <Link to={at(p.part)} aria-current={p.part === part ? 'page' : undefined}>
+          {PAGES.map((p) => (
+            <li key={p.page}>
+              <Link to={at(p.page)} aria-current={p.page === part ? 'page' : undefined}>
                 {p.name}
               </Link>
             </li>
@@ -102,8 +128,21 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
           </ul>
         </section>
       )}
-      {part === 'lecture' ? <LecturePage lecture={e.lecture} figures={home} /> : part === 'handout' ? <HandoutPage handout={e.handout} figures={home} /> : <DeckPage deck={e.deck} figures={home} />}
-      <MarkPart course={e.course.slug} episode={e.episode.slug} part={part} />
+      {part === 'lecture' ? (
+        <LecturePage lecture={e.lecture} figures={home} practice={at('practice')} />
+      ) : part === 'practice' ? (
+        <PracticePage questions={e.lecture.practiceCheck} school={e.school.slug} course={e.course.slug} season={e.season} />
+      ) : part === 'handout' ? (
+        <HandoutPage handout={e.handout} figures={home} />
+      ) : part === 'formulas' ? (
+        <FormulasPage lecture={e.lecture} figures={home} />
+      ) : part === 'takeaways' ? (
+        <TakeawaysPage lecture={e.lecture} />
+      ) : (
+        <DeckPage deck={e.deck} figures={home} />
+      )}
+      {/* Only a page with a part of progress has a mark; Practice, Formulas and Takeaways have none. */}
+      {info.part && <MarkPart course={e.course.slug} episode={e.episode.slug} part={info.part} />}
     </div>
   )
 }

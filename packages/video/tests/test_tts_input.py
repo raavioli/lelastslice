@@ -171,7 +171,7 @@ def test_softmax_gives_the_voice_its_spoken_forms_and_keeps_the_written_words():
 
 def test_each_tied_card_keeps_its_own_timed_word():
     sc = episode.load_script(paths.Episode("math-101", "softmax"))
-    sg = next(s for s in sc.segments() if s["id"] == "s43")
+    sg = next(s for s in sc.segments() if s["id"] == "s47")
     _, words, _, _ = tts.voice_segment(FakePipe(), sg, sc, 1.0)
     timed = [w["w"] for w in words if w["s"] is not None]
     assert timed.count("2") == 2 and timed.count("0") == 2 and "2, 2 and 0" not in timed

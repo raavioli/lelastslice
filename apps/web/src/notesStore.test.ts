@@ -382,6 +382,11 @@ describe('mergeNotes: the rule tabs use now and devices will use later', () => {
       Object.entries(d).map(([k, c]) => [k, { notes: c.notes.map((n) => n.id), reminders: c.reminders.map((x) => x.id), links: c.bookmarks.filter((b) => !('part' in b)).map((b) => b.id), folders: folderBookmarks(d, k).map((b) => `${b.episode}/${b.part}`) }]),
     )
 
+  // The two 1000 case loops below take 0.6 to 1.0 s alone and 2.6 to 5.2 s in a full parallel run under load (measured 2026-12-19, LLS-50).
+  // Only they get this room; the 5 s default stays in force for every other test. A timeout set lower on the command line is overridden by it.
+  // 15 s matches the budget the long campus tests already use (campusTestBudget), about 3 times the worst loaded time seen.
+  const PROPERTY_TIMEOUT = 15_000
+
   it('is commutative, associative and idempotent over 1000 generated cases', () => {
     const r = rng(20261111)
     for (let i = 0; i < 1000; i++) {
@@ -396,7 +401,7 @@ describe('mergeNotes: the rule tabs use now and devices will use later', () => {
       same(mergeNotes(mergeNotes(a, b), a), mergeNotes(a, b))
       same(mergeNotes(mergeNotes(a, b), mergeNotes(a, b)), mergeNotes(a, b))
     }
-  })
+  }, PROPERTY_TIMEOUT)
 
   it('the store result, as the learner sees it, is the same for both groupings of three copies', () => {
     const r = rng(777)
@@ -420,7 +425,7 @@ describe('mergeNotes: the rule tabs use now and devices will use later', () => {
       }
       localStorage.clear()
     }
-  })
+  }, PROPERTY_TIMEOUT)
 
   it('every v1 item deleted through a store stays deleted after the clock moves past the 30 days, in a fresh tab, over 300 generated cases', () => {
     const r = rng(4242)

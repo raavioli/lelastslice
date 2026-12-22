@@ -13,9 +13,12 @@ phones. It hosts many courses, each in its own folder under `courses/`.
 | Campus | the home: a zoomable map of every school |
 | School | a group of courses, such as AI Engineering or Mathematics |
 | Course | one folder under `courses/`, such as `courses/ai-engineering` |
-| Lecture | one episode: the story, notes, worked example, practice check |
-| Handout | the episode's cheat sheet page; prints to one page |
+| Lecture | one episode: the story, notes and worked example, with a link to its practice check |
+| Practice | the episode's practice check on a page of its own: each answer checked at once, nothing saved, then a link to the season test |
+| Handout | the episode's cheat sheet page; prints to one page (math-101 softmax waits on LLS-139) |
 | Study deck | the episode's flash cards: flip, mark known, review again |
+| Formulas | the episode's formula beside code on its own page, the same block as on the cheat sheet |
+| Takeaways | the episode's takeaway marks from the lecture, in beat order, each naming its beat |
 | Practice test | a test per published season and a final once any episode is published: timed or untimed, scored, every wrong answer linked to the lecture that teaches it |
 | Classroom | the learner's own canvas for a course: notes, sketches, pinned lectures, handouts and cards |
 
@@ -129,13 +132,21 @@ fresh model given only the lectures cannot answer it.
   lattice slot, straight trunk roads and bridges between them, and empty
   plots where the next schools go. Adding a school or a course is a data
   change only. Spec: [LLS-45 Campus on pizza islands](../backlog/docs/specs/doc-5%20-%20LLS-45-Campus-on-pizza-islands.md).
-- Lecture, handout and deck: one floating window per episode over the
-  campus, with the three as tabs (founder decision, 2026-11-05), at their
-  own addresses; a full height sheet on a phone, in the Le Last Slice hand
-  drawn look.
+- Lecture, practice, handout, deck, Formulas and Takeaways: one floating
+  window per episode over the campus, with the six as tabs (founder decisions
+  2026-11-05; Practice, 2026-12-19; Formulas and Takeaways, LLS-101), at
+  their own addresses; a full height sheet on a phone, in the Le Last Slice
+  hand drawn look. The page list (`apps/web/src/episode/pageList.ts`) is
+  apart from the progress parts: Practice, Formulas and Takeaways record
+  nothing, so progress keeps its three parts, lecture, handout and deck
+  ([episode pages](specs/episode-pages.md), "Practice page", "Formulas
+  page" and "Takeaways page").
 - Practice tests: pick a published season or the final, answer, see the score, then
-  review each miss with a link to its lecture. Scores and history stay on
-  the device, beside the classroom.
+  review each miss with a link to its lecture. The test opens in its own
+  floating window, the Test window, at an address of its own
+  ([practice tests](specs/practice-tests.md), "The test page"). Scores and
+  history stay on the device, beside the classroom; until that slice lands
+  a test in progress is kept for the browser tab only.
 - Progress and scores on the device use Dexie on IndexedDB (Dexie 4.4.7,
   Apache-2.0).
 - Classroom: a canvas per course where the learner pins lectures, handouts
@@ -187,6 +198,26 @@ under AFFiNE's MIT terms.
   (`docs/specs/episode-pages.md`, "Episode video,
   served with seeking"). The setting is read at startup, as `COURSES_DIR` is,
   but each file is read at its request.
+- Pilot deploy (LLS-74.1, `docs/deploy.md`): `cd.yml`, started by hand with
+  a main commit sha, one run per sha at a time, and kept off branches by the
+  GitHub environment `pilot` and a job level `if` (these stop an accidental
+  branch dispatch; a branch's own copy of `cd.yml` can drop both, so the bound
+  against a person with write access is who has write access, 1 collaborator
+  today), publishes the server and web images for linux/arm64 to
+  `ghcr.io/raavioli/lelastslice-server:SHA` and `-web:SHA`, only for a commit
+  on main with a green `ci.yml` run on it, never over a tag that exists, and
+  only after the checks pass. The deploy rule (`deploy/image-check.sh`) runs
+  on the server image only; the secret scan (`deploy/secret-check.sh`) runs on
+  both images, which are made public once after the first publish
+  (`docs/deploy.md`, "First publish: make the packages public"). The scripts
+  that check and push come from main, not from the commit.
+  `deploy/deploy-local.sh` runs the images on this Mac from
+  `deploy/compose.prod.yaml`: Postgres, the server and the web front end on
+  127.0.0.1 ports 8180 and 8181 (the dev stack keeps 8080 and 8081), no
+  Mailpit and no Ollama, no mail settings (the server then runs with sign in
+  by email off) and `EMBEDDINGS=off`. `/healthz` is the server's health
+  endpoint. A rollback to the last good sha cannot undo a database migration
+  (`docs/deploy.md`).
 - Not used: AFFiNE's server (Enterprise licence) and OctoBase (AGPL-3.0).
 
 ### The Registrar's Office: accounts and sign in
@@ -357,6 +388,9 @@ Spec: [specs/knowledge-graph.md](specs/knowledge-graph.md). Tables in
   image runs on a laptop, in staging and in production.
 - Local: one compose file, `deploy/compose.yaml`, starts Postgres, the
   server, the web front end, Mailpit for mail and Ollama.
+- Local pilot (LLS-74.1): `cd.yml` publishes the images to ghcr.io and
+  `deploy/deploy-local.sh` runs them from `deploy/compose.prod.yaml` on this
+  Mac under its own Colima profile (`docs/deploy.md`).
 - Pilot (M1): one small hosted staging deploy from the CI images, with
   HTTPS, a real mail provider and an invite list; host, domain and mail
   provider are an open founder decision (docs/m1-plan.md, piece 6).
@@ -404,6 +438,13 @@ no test page and no server route for tests; slice 5 has the desk and notes
 (sync in progress, LLS-2) but no canvas; slice 6 is not started. Slice 7
 is superseded by decision-33, the milestones M1 to M6, listed with M1's
 plan (MATH 101 complete and a pilot launch) in docs/m1-plan.md.
+
+Update on 2026-12-19, to the status above, which stands as it was written:
+slice 4 now has the server route for tests (LLS-69, pull request 123,
+merged 2026-12-07) and the untimed test page (LLS-70, which lands with
+this update), both specified in
+[practice tests](specs/practice-tests.md). Timed tests and score history
+(LLS-71) are not built.
 
 ## Agent lanes and Cursor models
 

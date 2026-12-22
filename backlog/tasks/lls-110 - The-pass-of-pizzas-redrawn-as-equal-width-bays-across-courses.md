@@ -4,12 +4,13 @@ title: The pass of pizzas redrawn as equal width bays across courses
 status: To Do
 assignee: []
 created_date: '2026-12-12T04:42:16Z'
-updated_date: '2026-12-12T07:16:50Z'
+updated_date: '2026-12-19T17:25:21Z'
 labels:
   - content
   - math-101
   - essential-maths
-dependencies: []
+dependencies:
+  - LLS-151
 priority: medium
 ordinal: 121000
 ---
@@ -44,4 +45,6 @@ Intent: founder decision 2026-12-12 (LLS-102 settled item 18, after a third outs
 
 <!-- SECTION:NOTES:BEGIN -->
 Founder 2026-12-12: the episode 3 part (figures and video) is folded into LLS-64 and done there before LLS-64 lands; this ticket keeps Essential Maths 1.2 and the final search of courses/ for the old geometry.
+
+Founder 2026-12-19: waits on LLS-151, which may replace the pass of pizzas altogether; do not carry the pass into other courses before the founder picks its replacement.
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,8 @@
 // and asserts the one error it causes.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, test } from 'vitest'
 import { validatePackage, type Rule } from '../src/index.ts'
 import { EP1, EXAMPLE, FINAL_TEST, SEASON_TEST, copyExample, editJson, removeCopies } from './helpers.ts'
@@ -15,6 +16,18 @@ const LECTURE = `${EP1}/lecture.json`
 const HANDOUT = `${EP1}/handout.json`
 const STILL = '/story/theTrick/0/figure'
 const PLOT = '/notes/whatThisReallyIs/steps/0/figure'
+const FN_PLOT = '/notes/whatThisReallyIs/steps/1/figure'
+const PKG = join(dirname(fileURLToPath(import.meta.url)), '..')
+const FIGURE_DEF = JSON.parse(readFileSync(join(PKG, 'schemas/common.json'), 'utf8')).$defs.figure
+const SAMPLE_FN_AXES = {
+  x: { label: 'x', min: 0, max: 4, grid: 1 },
+  y: { label: 'y', min: 0, max: 16, grid: 4 },
+}
+const SAMPLE_FUNCTIONS = [
+  { id: 'curve', label: 'x squared', expr: 'x^2', colour: 'tomato', dashed: false },
+  { id: 'line', label: '4 times x, less 4', expr: '4*x - 4', colour: 'basil', dashed: true },
+]
+const SAMPLE_POINT = { label: 'P', on: 'curve', x: 2 }
 const SVG_FILE = `${EP1}/figures/example-figure.svg`
 const CLEAN_SVG = readFileSync(join(EXAMPLE, SVG_FILE), 'utf8')
 
@@ -26,13 +39,14 @@ function expectOnly(root: string, e: Expected): void {
 
 const still = (d: any) => d.story.theTrick[0].figure
 const plot = (d: any) => d.notes.whatThisReallyIs.steps[0].figure
+const fnPlot = (d: any) => d.notes.whatThisReallyIs.steps[1].figure
 const lecture = (root: string, edit: (d: any) => void) => editJson(root, LECTURE, edit)
 const writeSvg = (root: string, name: string, text: string | Buffer) => writeFileSync(join(root, EP1, 'figures', name), text)
 
 describe('the minimal example', () => {
-  test('holds both kinds of figure and validates', () => {
+  test('holds every kind of figure and validates', () => {
     const doc = JSON.parse(readFileSync(join(EXAMPLE, LECTURE), 'utf8'))
-    expect([still(doc).kind, plot(doc).kind]).toEqual(['still', 'vectorPlot'])
+    expect([still(doc).kind, plot(doc).kind, fnPlot(doc).kind]).toEqual(['still', 'vectorPlot', 'functionPlot'])
     expect(validatePackage(EXAMPLE)).toEqual([])
   })
 
@@ -149,7 +163,98 @@ const schemaCases: Case[] = [
   { name: 'an arc of one vector', edit: (d) => (plot(d).arcs[0].between = ['a']), pointer: `${PLOT}/arcs/0/between`, message: 'must NOT have fewer than 2 items' },
   { name: 'an empty readout list', edit: (d) => (plot(d).readouts = []), pointer: `${PLOT}/readouts`, message: 'must NOT have fewer than 1 items' },
   { name: 'snap that is not true or false', edit: (d) => (plot(d).snap = 1), pointer: `${PLOT}/snap`, message: 'must be boolean' },
+  { name: 'a function plot without functions', edit: (d) => delete fnPlot(d).functions, pointer: FN_PLOT, message: "must have required property 'functions'" },
+  { name: 'a function plot with no functions', edit: (d) => (fnPlot(d).functions = []), pointer: `${FN_PLOT}/functions`, message: 'must NOT have fewer than 1 items' },
+  { name: 'a function plot with five functions', edit: (d) => (fnPlot(d).functions = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...fnPlot(d).functions[0], id }))), pointer: `${FN_PLOT}/functions`, message: 'must NOT have more than 4 items' },
+  { name: 'an empty expr', edit: (d) => (fnPlot(d).functions[0].expr = ''), pointer: `${FN_PLOT}/functions/0/expr`, message: 'must NOT have fewer than 1 characters' },
+  { name: 'an expr over 120 characters', edit: (d) => (fnPlot(d).functions[0].expr = 'x'.repeat(121)), pointer: `${FN_PLOT}/functions/0/expr`, message: 'must NOT have more than 120 characters' },
+  { name: 'an expr that is a number', edit: (d) => (fnPlot(d).functions[0].expr = 1 as any), pointer: `${FN_PLOT}/functions/0/expr`, message: 'must be string' },
+  { name: 'dashed that is not true or false', edit: (d) => (fnPlot(d).functions[0].dashed = 'yes' as any), pointer: `${FN_PLOT}/functions/0/dashed`, message: 'must be boolean' },
+  { name: 'a function axis without grid', edit: (d) => delete fnPlot(d).axes.x.grid, pointer: `${FN_PLOT}/axes/x`, message: "must have required property 'grid'" },
+  { name: 'a function grid of zero', edit: (d) => (fnPlot(d).axes.y.grid = 0), pointer: `${FN_PLOT}/axes/y/grid`, message: 'must be > 0' },
+  { name: 'a function colour that is not a plot colour', edit: (d) => (fnPlot(d).functions[0].colour = 'cheese'), pointer: `${FN_PLOT}/functions/0/colour`, message: 'must be equal to one of the allowed values' },
+  { name: 'seven points', edit: (d) => (fnPlot(d).points = Array.from({ length: 7 }, (_, i) => ({ label: `P${i}`, on: 'curve', x: 1 }))), pointer: `${FN_PLOT}/points`, message: 'must NOT have more than 6 items' },
+  { name: 'a point without on', edit: (d) => delete fnPlot(d).points![0].on, pointer: `${FN_PLOT}/points/0`, message: "must have required property 'on'" },
+  { name: 'a vector plot given a function plot axes shape', edit: (d) => {
+    const a = structuredClone(SAMPLE_FN_AXES)
+    plot(d).axes = { ...plot(d).axes, x: a.x }
+  }, pointer: `${PLOT}/axes/x`, message: 'must NOT have additional properties: grid' },
 ]
+
+
+const FIGURE_TOP = Object.keys(FIGURE_DEF.properties)
+
+const FIGURE_OWN: Record<string, string[]> = {
+  still: ['file'],
+  vectorPlot: ['axes', 'vectors', 'readouts', 'arcs', 'snap'],
+  functionPlot: ['axes', 'functions', 'points'],
+}
+
+type FigureBranch = { kind: string; then: { properties?: Record<string, unknown> } }
+
+const figureBranches = (): FigureBranch[] =>
+  FIGURE_DEF.allOf
+    .map((clause: { if?: { properties?: { kind?: { const?: string } } }; then?: FigureBranch['then'] }) => {
+      const kind = clause.if?.properties?.kind?.const
+      return kind && clause.then ? { kind, then: clause.then } : null
+    })
+    .filter((b: FigureBranch | null): b is FigureBranch => b !== null)
+
+const refusedFields = (kind: string): string[] => {
+  const branch = figureBranches().find((b) => b.kind === kind)
+  if (!branch) return []
+  return Object.entries(branch.then.properties ?? {})
+    .filter(([, v]) => v === false)
+    .map(([k]) => k)
+}
+
+const validFieldValue = (field: string, doc: any, kind: string): unknown => {
+  const vec = plot(doc).vectors[0]
+  const table: Record<string, unknown> = {
+    file: 'example-figure.svg',
+    axes: kind === 'functionPlot' ? structuredClone(SAMPLE_FN_AXES) : structuredClone(plot(doc).axes),
+    vectors: [structuredClone(vec)],
+    readouts: [structuredClone(plot(doc).readouts[0])],
+    arcs: [structuredClone(plot(doc).arcs[0])],
+    snap: true,
+    functions: structuredClone(SAMPLE_FUNCTIONS),
+    points: [structuredClone(SAMPLE_POINT)],
+  }
+  return table[field]
+}
+
+const figureGetter: Record<string, (d: any) => any> = { still, vectorPlot: plot, functionPlot: fnPlot }
+const figurePointer: Record<string, string> = { still: STILL, vectorPlot: PLOT, functionPlot: FN_PLOT }
+
+const kindRefusalCases = Object.keys(FIGURE_OWN).flatMap((kind) =>
+  refusedFields(kind).map((field) => ({
+    name: `${kind} with ${field}`,
+    kind,
+    field,
+    pointer: `${figurePointer[kind]}/${field}`,
+  })),
+)
+
+describe('every kind refuses every field of the other kinds (generated from the schema)', () => {
+  test('kinds, enums and false properties match OWN', () => {
+    const kinds = FIGURE_DEF.properties.kind.enum as string[]
+    expect(Object.keys(FIGURE_OWN).sort()).toEqual([...kinds].sort())
+    expect(figureBranches().map((b) => b.kind).sort()).toEqual([...kinds].sort())
+    for (const kind of kinds) {
+      const allowed = new Set(['kind', 'alt', 'caption', ...FIGURE_OWN[kind]!])
+      const expected = FIGURE_TOP.filter((k) => !allowed.has(k)).sort()
+      expect(refusedFields(kind).sort()).toEqual(expected)
+    }
+  })
+
+  test.each(kindRefusalCases)('$name', ({ kind, field, pointer }) => {
+    const root = copyExample()
+    lecture(root, (d) => {
+      figureGetter[kind]!(d)[field] = validFieldValue(field, d, kind)
+    })
+    expectOnly(root, { rule: 'schema', file: LECTURE, pointer, message: 'is not allowed here for this kind' })
+  })
+})
 
 describe('each figure shape constraint, broken alone, is reported (schema)', () => {
   test.each(schemaCases)('$name', (c) => {
@@ -345,6 +450,168 @@ describe('a vector plot makes sense (figure-plot, unknown-vector, duplicate-id)'
       plot(d).axes.x.min = 0
       plot(d).axes.y.min = 0
     })
+    expect(validatePackage(root)).toEqual([])
+  })
+})
+
+const fnPlotCases: RuleCase[] = [
+  {
+    name: 'y axis min not below max',
+    edit: (d) => (fnPlot(d).axes.y.min = 16),
+    pointer: `${FN_PLOT}/axes/y`,
+    rule: 'figure-plot',
+    message: 'min 16 is not below max 16',
+  },
+  {
+    name: 'too many grid lines on the y axis',
+    edit: (d) => (fnPlot(d).axes.y.grid = 0.05),
+    pointer: `${FN_PLOT}/axes/y/grid`,
+    rule: 'figure-plot',
+    message: 'gives 320 grid spaces',
+  },
+  {
+    name: 'a y grid with no value inside the range',
+    edit: (d) => {
+      fnPlot(d).axes.y.min = 1
+      fnPlot(d).axes.y.max = 2
+      fnPlot(d).axes.y.grid = 3
+    },
+    pointer: `${FN_PLOT}/axes/y/grid`,
+    rule: 'figure-plot',
+    message: 'has no value inside the range',
+  },
+  {
+    name: 'an expression outside the grammar',
+    edit: (d) => (fnPlot(d).functions[0].expr = '2x'),
+    pointer: `${FN_PLOT}/functions/0/expr`,
+    rule: 'figure-expression',
+    message: 'position 1',
+  },
+  {
+    name: 'an x range with min not below max',
+    edit: (d) => (fnPlot(d).axes.x.min = 5),
+    pointer: `${FN_PLOT}/axes/x`,
+    rule: 'figure-plot',
+    message: 'min 5 is not below max 4',
+  },
+  {
+    name: 'too many grid lines on an axis',
+    edit: (d) => (fnPlot(d).axes.x.grid = 0.05),
+    pointer: `${FN_PLOT}/axes/x/grid`,
+    rule: 'figure-plot',
+    message: 'gives 80 grid spaces',
+  },
+  {
+    name: 'a curve with nothing inside the plot',
+    edit: (d) => {
+      fnPlot(d).functions[0].expr = 'x^2 + 100'
+      delete fnPlot(d).points
+    },
+    pointer: `${FN_PLOT}/functions/0`,
+    rule: 'figure-plot',
+    message: 'no values inside the y range',
+  },
+  {
+    name: 'a point whose x is outside the x range',
+    edit: (d) => (fnPlot(d).points![0].x = 10),
+    pointer: `${FN_PLOT}/points/0`,
+    rule: 'figure-plot',
+    message: 'outside the x range',
+  },
+  {
+    name: 'a point where its function is not defined',
+    edit: (d) => {
+      fnPlot(d).functions[0].expr = 'ln(x)'
+      fnPlot(d).points![0].x = 0
+    },
+    pointer: `${FN_PLOT}/points/0`,
+    rule: 'figure-plot',
+    message: 'is not defined',
+  },
+  {
+    name: 'a point whose y is outside the y range',
+    edit: (d) => {
+      fnPlot(d).axes.y.max = 3
+      fnPlot(d).points![0].x = 2
+    },
+    pointer: `${FN_PLOT}/points/0`,
+    rule: 'figure-plot',
+    message: 'outside the y range',
+  },
+  {
+    name: 'two points with one label',
+    edit: (d) => fnPlot(d).points!.push({ label: 'P', on: 'line', x: 1 }),
+    pointer: `${FN_PLOT}/points/1`,
+    rule: 'figure-plot',
+    message: 'label P is used twice',
+  },
+  {
+    name: 'a point on no function',
+    edit: (d) => (fnPlot(d).points![0].on = 'missing'),
+    pointer: `${FN_PLOT}/points/0/on`,
+    rule: 'unknown-function',
+    message: 'the plot has no function missing',
+  },
+  {
+    name: 'a function id used twice',
+    edit: (d) => (fnPlot(d).functions[1].id = 'curve'),
+    pointer: `${FN_PLOT}/functions/1/id`,
+    rule: 'duplicate-id',
+    message: 'function id curve is used twice',
+  },
+]
+
+describe('a function plot makes sense (figure-expression, figure-plot, unknown-function, duplicate-id)', () => {
+  test.each(fnPlotCases)('$name', (c) => {
+    const root = copyExample()
+    lecture(root, (d) => {
+      c.edit(d)
+      if (c.rule === 'duplicate-id') fnPlot(d).points = [{ label: 'P', on: 'curve', x: 2 }]
+    })
+    expectOnly(root, { rule: c.rule, file: LECTURE, pointer: c.pointer, message: c.message })
+  })
+
+  // A bad x axis must not hide a bad y axis: both are reported in one run, each once.
+  test('reports both axis errors at once', () => {
+    const root = copyExample()
+    lecture(root, (d) => {
+      fnPlot(d).axes.x.min = 5
+      fnPlot(d).axes.y.min = 16
+    })
+    expect(validatePackage(root)).toEqual([
+      { rule: 'figure-plot', file: LECTURE, pointer: `${FN_PLOT}/axes/x`, message: 'min 5 is not below max 4' },
+      { rule: 'figure-plot', file: LECTURE, pointer: `${FN_PLOT}/axes/y`, message: 'min 16 is not below max 16' },
+    ])
+  })
+
+  test.each<Case>([
+    {
+      name: 'an axis label with an em dash',
+      edit: (d) => (fnPlot(d).axes.y.label = 'f(x) \u2014 sample'),
+      pointer: `${FN_PLOT}/axes/y/label`,
+      message: 'has a dash glyph U+2014',
+    },
+    {
+      name: 'a function label with an em dash',
+      edit: (d) => (fnPlot(d).functions[0].label = 'x squared \u2014 steep'),
+      pointer: `${FN_PLOT}/functions/0/label`,
+      message: 'has a dash glyph U+2014',
+    },
+    {
+      name: 'a point label with an em dash',
+      edit: (d) => (fnPlot(d).points![0].label = 'P \u2014 peak'),
+      pointer: `${FN_PLOT}/points/0/label`,
+      message: 'has a dash glyph U+2014',
+    },
+  ])('figure-prose: $name', (c) => {
+    const root = copyExample()
+    lecture(root, c.edit)
+    expectOnly(root, { rule: 'figure-prose', file: LECTURE, pointer: c.pointer, message: c.message })
+  })
+
+  test('figure-prose is not applied to an expression', () => {
+    const root = copyExample()
+    lecture(root, (d) => (fnPlot(d).functions[0].expr = 'pi-x'))
     expect(validatePackage(root)).toEqual([])
   })
 })

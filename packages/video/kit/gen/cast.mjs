@@ -93,7 +93,7 @@ const handAt = (pts) => {
 
 /**
  * The Head Chef. With no variant it is the kit's own drawing. A variant can
- * set either arm (three points from the shoulder), the face on the screen
+ * set either arm (three points from the shoulder), a hat in place of the toque, the face on the screen
  * (eyes and a mouth only, never a number), a head tilt in degrees, and an
  * extra mark beside the head.
  */
@@ -133,7 +133,7 @@ export function headChef(v = {}) {
   }
   if (!v.noBlush) h.push(blush(160, 230, 44, { op: 0.85, rx: 9, ry: 5.5 }))
   h.push(P(curve([[100, 170], [104, 166], [110, 164]], 0.2), { s: C.inkSoft, w: W.fine }))
-  h.push(toque(112, 100, 96, 46))
+  h.push(v.hat ? v.hat() : toque(112, 100, 96, 46))
   o.push(v.tilt ? `<g transform="rotate(${v.tilt} 160 276)">${h.join('')}</g>` : h.join(''))
   if (v.extra) o.push(v.extra())
   return o.join('')

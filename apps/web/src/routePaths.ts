@@ -1,5 +1,5 @@
+import { PAGES } from './episode/pageList'
 import { PLACES } from './iso/placeSpecs'
-import { PARTS } from './progress/parts'
 
 // Every address the app answers, as plain data: no component and no stylesheet is imported here, so the
 // browser suite can read the list too (backlog/docs/specs/doc-6 - LLS-27-Accessibility-checks.md, "Scope"). routes.tsx builds the route
@@ -12,7 +12,11 @@ export const CAMPUS_PATHS: string[] = [
   'registrar/confirm',
   'notes',
   'course/:school/:course',
-  ...PARTS.map((p) => `course/:school/:course/:episode/${p.part}`),
+  // An episode's pages: lecture, practice, cheat sheet, flash cards, formulas and takeaways (docs/specs/episode-pages.md, "Routes").
+  ...PAGES.map((p) => `course/:school/:course/:episode/${p.page}`),
+  // The practice tests: a season's test and the course's final exam (docs/specs/practice-tests.md, "Addresses and the Test window").
+  'course/:school/:course/seasons/:season/test',
+  'course/:school/:course/test',
   ...PLACES.map((p) => `place/${p.id}`),
 ]
 

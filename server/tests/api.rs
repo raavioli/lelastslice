@@ -150,7 +150,7 @@ async fn real_catalogue_is_served_exactly() {
                      "title": "The Chart With No Mushroom Column",
                      "lesson": "Matrices: one list into another, and the shapes must fit"},
                     {"slug": "rounding",
-                     "title": "Same Cut, Next Pizza Along",
+                     "title": "Same Click, Next Stretch",
                      "lesson": "Rounding: fixed significant bits, so most values round"},
                     {"slug": "logarithms",
                      "title": "The Call That Scored Zero Twice",

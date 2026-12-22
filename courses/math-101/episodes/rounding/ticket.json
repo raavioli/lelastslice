@@ -36,7 +36,7 @@
     },
     {
       "id": "gap-doubles",
-      "statement": "With p significant bits, the stored numbers from 2^e up to 2^(e + 1) are evenly spaced, 2^(e - p + 1) apart: 2^(p - 1) equal steps in every such stretch, so the gap doubles at each power of two. Derived from the layout Goldberg gives. Computed in Python by stepping the bit pattern up by one: fp16 (p = 11) has 1,024 steps in each stretch, with gaps of 1/1,024 from 1 to 2, 1 from 1,024 to 2,048, 2 from 2,048 to 4,096 and 32 from 32,768 up; fp32 (p = 24) has 2^23 = 8,388,608 steps in each stretch and a gap of 2^-23 just above 1; bf16 (p = 8) has 2^7 = 128 steps between 1 and 2, each 2^-7 = 0.0078125.",
+      "statement": "With p significant bits, the stored numbers from 2^e up to 2^(e + 1) are evenly spaced, 2^(e - p + 1) apart: 2^(p - 1) equal gaps in every such stretch, so the gap doubles at each power of two. Derived from the layout Goldberg gives. Computed in Python by stepping the bit pattern up by one: fp16 (p = 11) has 1,024 gaps in each stretch, with gaps of 1/1,024 from 1 to 2, 1 from 1,024 to 2,048, 2 from 2,048 to 4,096 and 32 from 32,768 up; fp32 (p = 24) has 2^23 = 8,388,608 gaps in each stretch and a gap of 2^-23 just above 1; bf16 (p = 8) has 2^7 = 128 gaps between 1 and 2, each 2^-7 = 0.0078125.",
       "sources": [
         "goldberg-1991",
         "python-struct",
@@ -76,7 +76,7 @@
     },
     {
       "id": "toy-format",
-      "statement": "A small format for teaching, ours and not a machine's: binary floating point with p = 4 significant bits, a leading 1 plus 3 stored bits, and no limit on the exponent. By the spacing rule it has 2^3 = 8 equal steps from 2^e up to 2^(e + 1), each 2^(e - 3) wide: 1/8 from 1 to 2, 1/4 from 2 to 4, 1/2 from 4 to 8, 1 from 8 to 16, 2 from 16 to 32 and 4 from 32 to 64. So its numbers from 8 to 16 are 8, 9, 10, 11, 12, 13, 14 and 15; from 16 to 32 they are 16, 18, 20, 22, 24, 26, 28 and 30; from 32 to 64 they are 32, 36, 40, 44, 48, 52, 56 and 60. Each stretch is the one before it with every number doubled. Every whole number from 1 to 16 is stored exactly, and 17 is not a number of the format. The 3 stored bits number the 8 values of a stretch from 000 to 111: 18 = 1.001 in binary x 2^4 is number 1 of its stretch. Computed in Python on exact fractions.",
+      "statement": "A small format for teaching, ours and not a machine's: binary floating point with p = 4 significant bits, a leading 1 plus 3 stored bits, and an exponent from 3 to 5. By the spacing rule it has 2^3 = 8 equal gaps from 2^e up to 2^(e + 1), each 2^(e - 3) wide: 1 from 8 to 16, 2 from 16 to 32 and 4 from 32 to 64. So its numbers from 8 to 16 are 8, 9, 10, 11, 12, 13, 14 and 15; from 16 to 32 they are 16, 18, 20, 22, 24, 26, 28 and 30; from 32 to 64 they are 32, 36, 40, 44, 48, 52, 56 and 60. Each stretch is the one before it with every number doubled. Below 8 the crumb clicks run 0 to 7, 1 apart, the gap of the smallest stretch. The largest number is 60; a value at or above 62, half a gap past it, reads over, the format's infinity. A tie goes to the even click: 17 stores as 16, and 1/2 stores as 0. Every whole number from 1 to 16 is stored exactly, and 17 is not a number of the format. The 3 stored bits number the 8 values of a stretch from 000 to 111: 18 = 1.001 in binary x 2^4 is number 1 of its stretch. Computed in Python on exact fractions.",
       "sources": [
         "goldberg-1991"
       ]

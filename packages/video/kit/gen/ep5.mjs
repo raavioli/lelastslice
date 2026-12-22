@@ -2,8 +2,8 @@
 // needed" lists them (episodes/math-101/sequences/flow-plan.md): the customers, the Shift Manager, the
 // line cook and the head office analyst; the kiosk; the basket and its items; the tile at any width;
 // the dashboard and its video call window; the small basket in four states; the ruler from 0 to 1; the
-// clipboard; the Order Wheel and the temperature dial; the scribbled score cards; the pass's flag with
-// its log note; the item card. Cast, pizzas, the printed pass, the order book, the tally board and the
+// clipboard; the Order Wheel and the temperature dial; the scribbled score cards; the log note;
+// the item card. Cast, pizzas, the order book, the tally board and the
 // dashed chalk outline already exist and are reused. Words and numbers are never drawn here; the video
 // lays them over. No piece uses a transform or an arc command, so every point is its own coordinate.
 import { C, W, P, J, blob, rr, poly, curve, crClosed, eyes, smile, blush, brows } from './lib.mjs'
@@ -230,9 +230,6 @@ const screenPieces = [
   { name: 'score-card-minus', w: 200, h: 90, title: 'A score card, a minus scribble',
     desc: 'A loose card with a short bar at its left, the sign of a score below zero, and a scribbled line after it: lines that are not letters and not figures.',
     draw: () => P(rr(8, 8, 184, 74, 6), { f: C.white, w: W.mid }) + P(curve([[24, 46], [46, 46]], 0.3), { s: C.tomato, w: W.mid + 2 }) + scribble(62, 150, 46, { w: W.mid + 1 }) },
-  { name: 'pass-flag', w: 120, h: 180, title: 'A flag for the pass',
-    desc: 'A small flag on a thin pole standing in a base, its cloth tomato red and swallow tailed, for planting where a run along the pass ends. Nothing is written on it.',
-    draw: () => P(curve([[30, 170], [30, 80], [30, 14]], 0.4), { w: W.mid + 1 }) + P(poly([[32, 16], [104, 22], [90, 44], [104, 66], [32, 62]]), { f: C.tomato }) + P(blob(30, 170, 18, 6, { n: 8 }), { f: C.steelDark }) },
   { name: 'log-note', w: 160, h: 120, title: 'A log note',
     desc: 'A small note of paper hanging from a loop of string, its lower corner turned over, left blank: what is written about a logarithm is laid over it.',
     draw: () => P(curve([[80, 6], [80, 20]], 0.3), { s: C.inkSoft, w: W.fine + 0.5 }) + P(poly([[24, 20], [136, 20], [136, 82], [112, 108], [24, 108]]), { f: C.white, w: W.mid }) + P(poly([[112, 108], [112, 82], [136, 82]]), { f: C.doughTint, w: W.fine + 0.5 }) },

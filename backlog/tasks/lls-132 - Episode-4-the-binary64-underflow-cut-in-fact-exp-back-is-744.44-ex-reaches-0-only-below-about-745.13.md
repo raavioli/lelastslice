@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T03:17:00Z'
-updated_date: '2026-12-18T09:58:59Z'
+updated_date: '2026-12-18T12:20:33Z'
 labels:
   - content
   - bug
@@ -40,7 +40,7 @@ MATH 101 episode 4 (logarithms), fact exp-back in courses/math-101/episodes/loga
 - [x] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 - [x] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
 - [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -53,4 +53,6 @@ Approved by the founder 2026-12-18. (1) Lane .claude/worktrees/lls-132-underflow
 
 <!-- SECTION:FINAL_SUMMARY:BEGIN -->
 PR #167, landed as 61a59e4 (hosted run 50268895039, 7 of 7 jobs green on head b241a19). Fact exp-back now gives the binary64 cut as about -745.13, the log of 2^-1075, the same rule as its fp32 cut; -744.44 dropped. AC1: scratch check (scratch/content-session/lls-132/check-underflow-cut.py, not committed, founder approved plan) failed 2 of 7 on the old fact, passes 7 of 7; negative control fails the same 2. AC3: sweep of courses, packages, apps, docs on main, feat/lls-120-ep4-video and its lane found no other binary64 cut statement apart from episode 6, which already says -745.13. AC4: validator passes, with a planted unknown source control (exit 1). Review: Opus no high or medium, 2 lows fixed once with labelled checks and one more Opus pass with no findings; Grok 4.7 xhigh via Cursor no findings; lane hash unchanged. DoD4 and DoD7 ticked as not applicable: apps/web and server never read ticket.json (0 references), and no doc states this fact. ci-local exempt (course text alone). DoD8 not ticked: the handover memory is rewritten at session close.
+
+DoD8: lane and branches removed after merge; the curriculum handover memory was rewritten at the close of session d615a209 (2026-12-18).
 <!-- SECTION:FINAL_SUMMARY:END -->

@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-14T13:20:35Z'
+updated_date: '2026-12-19T17:19:13Z'
 labels:
   - tooling
 dependencies: []
@@ -25,6 +26,8 @@ From the 2026-12-14 mistake analysis (the learning log groups 201 entries into 7
 - [ ] #2 cc-safety-net runs in Claude Code, Cursor and Antigravity for this repo, and a test shows git branch -D and the core.hooksPath bypass denied in each; whether it installs user wide or per repo is decided by the founder first
 - [ ] #3 A GitHub ruleset on main blocks force pushes and deletion, verified by a refused attempt
 - [ ] #4 The learning log entries this closes are marked Closed by with the hook and ruleset paths
+- [ ] #5 Folded from LLS-147: git branch -D on a branch already in origin/main is refused, with a message to use git branch -d (LLS-147 criterion 2 is superseded by criterion 1 here, which refuses deleting an unlanded branch)
+- [ ] #6 Folded from LLS-147: a land script asserts that origin/main equals the pushed commit before it removes the worktree or the branch, and exits non zero otherwise
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +41,9 @@ From the 2026-12-14 mistake analysis (the learning log groups 201 entries into 7
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder 2026-12-19, retro consolidation: LLS-147 is folded into this ticket (one branch delete guard); its learning log evidence: force delete with -D logged 9 times, 8 after destructive-git.mjs answered ask.
+<!-- SECTION:NOTES:END -->

@@ -1,148 +1,162 @@
 // The pieces MATH 101 episode 3 (Rounding) needs beyond the kit, as the flow
-// plan's "NEW kit pieces needed" lists them: the coarse scale with a strip
-// dial, the printed pass and its close end, the slate, the chalk pizza of 8
-// slices with its seam (one drawing, made at half, once, twice, four times
-// and, for the cut off rim, eight times the size), the needle, a slice lifted
-// out and the tint for a slice in place, the hatched crust, three fine cut
-// pizzas, the cupboard, the paper cells and the bin, the chart corner and its
-// fresh row, the pizza box and its tag, the bag of flour, and two Space Saver
-// variants. Words and numbers are never drawn here; the video lays them over.
+// plan's "NEW kit pieces needed" lists them: the coarse scale with a bar
+// front, the chalk bar of the practice scale, the ink bars of a real scale,
+// the needle, the slate, the cupboard, the paper cells and the bin, the chart
+// corner and its fresh row, the box and its tag, the bag of flour, and two
+// Space Saver variants. Words and numbers are never drawn here; the video
+// lays them over. Three ink pieces stay for Sequences and Softmax, which
+// still draw them.
 import { C, W, P, J, blob, rr, poly, curve, crClosed, puffs, brows, eyes, smile, blush } from './lib.mjs'
-import { person, cap } from './cast.mjs'
+import { person, cap, headChef } from './cast.mjs'
 import { scribble } from './props.mjs'
 import { chalk, pin } from './v3.mjs'
 import { G } from './ep2.mjs'
 
-const rad = (deg) => (deg * Math.PI) / 180
-/** A point at `deg` clockwise from twelve on a circle: where a cut meets the crust. */
-const at = (cx, cy, r, deg) => [cx + Math.sin(rad(deg)) * r, cy - Math.cos(rad(deg)) * r]
-/** An arc clockwise from twelve, as points for curve(). */
-function arcPts(cx, cy, r, a0, a1, step = 12) {
-  const n = Math.max(2, Math.ceil((a1 - a0) / step))
-  return Array.from({ length: n + 1 }, (_, i) => at(cx, cy, r, a0 + ((a1 - a0) * i) / n))
-}
 const seg = (a, b) => `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`
-const ring = (cx, cy, r0, r1) => `M${cx - r1} ${cy}A${r1} ${r1} 0 1 0 ${cx + r1} ${cy}A${r1} ${r1} 0 1 0 ${cx - r1} ${cy}ZM${cx - r0} ${cy}A${r0} ${r0} 0 1 0 ${cx + r0} ${cy}A${r0} ${r0} 0 1 0 ${cx - r0} ${cy}Z`
-const EVENODD = { x: 'fill-rule="evenodd"' }
 
-// ------------------------------------------------------------ the chalk strip
+// ------------------------------------------------------------ the chalk bar
+// View W of the figures: x(v) = BAR_X0 + BAR_U * v, bar from 0 to 64.
 
-export const SLICES = 8
-export const SEAM = 12     // degrees of open crust just before twelve
-/** The chalk pizza: undressed, seen from above, 8 slices cut through the centre, a seam just before twelve. */
-function chalkPizza(cx, cy, r) {
-  let t = ''
-  for (let i = 0; i < SLICES; i++) t += P(curve([[cx, cy], at(cx, cy, r / 2, i * 45), at(cx, cy, r - 1, i * 45)], 0.5), { s: C.paperLight, w: 2.6 })
-  t += chalk(curve(arcPts(cx, cy, r, 0, 360 - SEAM, 360 / Math.max(24, Math.round(r / 3))), 0.5), C.crust, 5)
+export const BAR_X0 = 88
+export const BAR_U = 16
+export const BAR = { x0: 80, x1: 1080, y0: 400, y1: 456, plate0: 1080, plate1: 1160 }
+const bx = (v) => BAR_X0 + BAR_U * v
+const CLICKS = [
+  ...Array.from({ length: 16 }, (_, i) => i),
+  ...Array.from({ length: 8 }, (_, i) => 16 + 2 * i),
+  ...Array.from({ length: 8 }, (_, i) => 32 + 4 * i),
+]
+const HEAVY = new Set([0, 8, 16, 32])
+
+function chalkBar() {
+  let t = P(rr(BAR.x0, BAR.y0, BAR.x1 - BAR.x0, BAR.y1 - BAR.y0, 0), { s: C.paperLight, w: 3 })
+  for (const v of CLICKS) {
+    const x = bx(v)
+    const heavy = HEAVY.has(v)
+    t += P(seg([x, BAR.y0], [x, heavy ? BAR.y1 : BAR.y0 + 28]), { s: C.paperLight, w: heavy ? 4.5 : 2.4 })
+  }
+  t += P(rr(BAR.plate0, 388, BAR.plate1 - BAR.plate0, 80, 0), { s: C.paperLight, w: 4 })
   return t
-}
-// Equal width bays, one per doubling: a bay is STRIP_BAY wide, holds one pizza twice the size of the one in the
-// bay to its left, and the bay of the biggest pizza here is the half bay at the strip's right end, cut off by it.
-export const STRIP_BAY = 800
-const SIZES = { h: 25, 1: 50, 2: 100, 4: 200 }
-const pizzaPieces = Object.entries(SIZES).map(([k, r]) => ({
-  name: `chalk-pizza-${k}`, w: 2 * r + 20, h: 2 * r + 20, title: `The chalk pizza, radius ${r}`,
-  desc: `An undressed pizza chalked on the slate, seen from above: a crust with a small open seam just before twelve and 8 equal slices cut through the centre. One drawing, here at radius ${r}; every pizza of the practice strip is this one at half or twice the size. No number is written.`,
-  draw: () => chalkPizza(r + 10, r + 10, r),
-}))
-const RIM = { r: 400, cx: 410, cy: 410, w: 420, h: 820 }
-const rimPiece = {
-  name: 'chalk-pizza-8-rim', w: RIM.w, h: RIM.h, title: 'The rim of the next pizza',
-  desc: 'The left half of the chalk pizza at radius 400, the pizza twice the size of the strip\'s third, in the half bay at the strip\'s right end, cut off by the end of the strip at its centre: its crust and its cuts, by the same rule as every other pizza. No number is written.',
-  draw: () => chalkPizza(RIM.cx, RIM.cy, RIM.r),
 }
 
 function needle(col) {
   return P(curve([[20, 14], [20.5, 52], [20, 90]], 0.4), { s: col, w: 4.5 }) + P(blob(20, 96, 6.5, 6.5, { n: 8 }), { f: C.tomato, s: col === C.ink ? C.ink : null, w: W.fine })
 }
-function slice(r) {
-  const cx = r * 0.4 + 12, tip = [cx, r + 12]
-  const pts = arcPts(tip[0], tip[1], r, -22.5, 22.5, 6)
-  return P(seg(pts[0], tip) + seg(tip, pts.at(-1)), { s: C.paperLight, w: 2.6 }) + chalk(curve(pts, 0.4), C.crust, 5)
-}
-const slicePieces = [1, 2, 4].map((k) => ({
-  name: `chalk-slice-${k}`, w: SIZES[k] * 0.8 + 24, h: SIZES[k] + 24, title: `One slice of the chalk pizza of radius ${SIZES[k]}`,
-  desc: 'One slice lifted out of a chalk pizza and stood point down, its crust on top: an eighth of the pizza it came from. No number is written.',
-  draw: () => slice(SIZES[k]),
-}))
 
-const stripPieces = [
+const barPieces = [
   {
     name: 'slate', w: 600, h: 338, title: 'The slate',
-    desc: 'A dark slate in a thin wooden frame, wiped clean: the board the practice strip is chalked on.',
+    desc: 'A dark slate in a thin wooden frame, wiped clean: the board the practice scale is chalked on.',
     draw: () => P(rr(5, 5, 590, 328, 12), { f: C.wood, w: W.mid }) + P(rr(12, 12, 576, 314, 8), { f: C.board, s: null }),
   },
-  ...pizzaPieces, rimPiece,
+  {
+    name: 'chalk-bar', w: 1180, h: 500, title: 'The chalk bar of the practice scale',
+    desc: 'The practice scale chalked as a straight bar ruled like a ruler: crumb clicks at the left, three stretches each twice as long as the one to its left, a blank half gap, and a plate at the right end. No number is written.',
+    draw: () => chalkBar(),
+  },
   {
     name: 'chalk-needle', w: 40, h: 110, title: 'The needle',
-    desc: 'The strip\'s needle, drawn in chalk: a short stick with a tomato red tip, the tip resting where it points.',
+    desc: 'The bar needle, drawn in chalk: a short stick with a tomato red tip, the tip resting where it points.',
     draw: () => needle(C.paperLight),
   },
-  ...slicePieces,
   {
-    name: 'chalk-tint', w: 220, h: 220, title: 'The tint for a slice in place',
-    desc: 'A flat tomato tint in the shape of one slice of the chalk pizza of radius 100, the slice just after twelve.',
-    draw: () => P(`M110 110L${at(110, 110, 98, 0).map((v) => v.toFixed(1)).join(' ')}A98 98 0 0 1 ${at(110, 110, 98, 45).map((v) => v.toFixed(1)).join(' ')}Z`, { f: C.tomato, s: null, op: 0.5 }),
-  },
-  {
-    name: 'chalk-hatch-ring', w: 250, h: 250, title: 'The hatched crust',
-    desc: 'A hatched band lying along the whole crust of the chalk pizza of radius 100; the video shows only the stretch that is lost.',
-    draw: () => P(ring(125, 125, 89, 111), { f: C.doughTint, s: null, op: 0.9, ...EVENODD }) + P(ring(125, 125, 89, 111), { f: 'url(#lls-hatch)', s: null, ...EVENODD }),
+    name: 'ink-needle', w: 40, h: 110, title: 'The needle of a printed bar',
+    desc: 'A needle in ink with a tomato red tip, the tip resting where it points.',
+    draw: () => needle(C.ink),
   },
 ]
 
-// ------------------------------------------------------------ the printed pass
+// ------------------------------------------------------------ the printed bars
 
-/** A printed pizza in ink on paper, radius 100: its cuts drawn 8 to see, as a fan of 128, a grey band or a solid band. */
-function inkPizza(kind) {
-  const cx = 120, cy = 120, r = 100
-  // the pizza whose cuts can be seen keeps the open seam just before twelve, as the chalk pizza does
-  let t = kind === 'cut'
-    ? P(blob(cx, cy, r, r, { n: 24, j: 0.5 }), { f: C.doughTint, s: null }) + P(curve(arcPts(cx, cy, r, 0, 360 - SEAM, 8), 0.4), { s: C.crust, w: 5 })
-    : P(blob(cx, cy, r, r, { n: 24, j: 0.5 }), { f: C.doughTint, s: C.crust, w: 5 })
-  if (kind === 'cut') for (let i = 0; i < SLICES; i++) t += P(curve([[cx, cy], at(cx, cy, r - 2, i * 45)], 0.4), { s: C.ink, w: 2.6 })
-  if (kind === 'fan') {
-    for (let i = 0; i < 128; i++) t += P(seg(at(cx, cy, 34, (i * 360) / 128), at(cx, cy, 96, (i * 360) / 128)), { s: C.crust, w: 0.9 })
-    t += P(blob(cx, cy, 30, 30, { n: 12 }), { f: C.dough, s: null, op: 0.6 })
-  }
-  if (kind === 'band') t += P(ring(cx, cy, 76, 96), { f: '#9A958C', s: null, ...EVENODD })
-  if (kind === 'solid') t += P(ring(cx, cy, 72, 96), { f: C.ink, s: null, ...EVENODD })
+function inkBarLeft() {
+  let t = P(seg([120, 40], [1110, 40]), { s: C.ink, w: 2.8 }) + P(seg([120, 100], [1110, 100]), { s: C.ink, w: 2.8 })
+  for (const x of [120, 180, 240, 360, 600, 1080]) t += P(seg([x, 40], [x, 100]), { s: C.ink, w: 4.5 })
+  for (let x = 127.5; x < 240; x += 7.5) t += P(seg([x, 48], [x, 92]), { s: C.ink, w: 1.4 })
+  for (let x = 255; x < 360; x += 15) t += P(seg([x, 48], [x, 92]), { s: C.ink, w: 1.4 })
+  for (let x = 390; x < 600; x += 30) t += P(seg([x, 48], [x, 92]), { s: C.ink, w: 1.4 })
+  for (let x = 660; x < 1080; x += 60) t += P(seg([x, 48], [x, 92]), { s: C.ink, w: 1.4 })
   return t
 }
-// The printed pass: bays PASS.bay wide, the biggest pizza of a run PASS.top in radius, each one to its left half that;
-// the crumb tray left of the smallest is one bay wide with PASS.marks equal marks, PASS.step apart from PASS.pad.
-export const PASS = { bay: 160, top: 64, marks: 8, pad: 10, step: 20 }
-const INK = {
-  cut: 'its 8 cuts drawn so each can be seen, and a small open seam in the crust just before twelve',
-  fan: '128 cuts, drawn as a fine fan',
-  band: 'cuts too fine to tell apart, drawn as a grey band round the crust',
-  solid: 'cuts far too fine to draw, shown as a solid band round the crust',
+
+function inkBarEnd() {
+  let t = P(seg([40, 50], [800, 50]), { s: C.ink, w: 3 }) + P(seg([40, 120], [800, 120]), { s: C.ink, w: 3 })
+  t += P(seg([500, 50], [500, 120]), { s: C.ink, w: 4.5 })
+  t += P(seg([700, 50], [700, 120]), { s: C.ink, w: 4.5 })
+  t += P(rr(800, 38, 160, 94, 0), { s: C.ink, w: 4 })
+  return t
 }
-// the close end of the pass, in its own units: the last bay's pizza whole on the right, the bottom and the top, cropped by
-// the frame on the left; the bay ends at the paper's right edge. Cuts at 270 and 315 degrees, the extra slice ends at twelve.
-export const EDGE = { cx: 130, cy: 150, r: 115, left: 22, right: 282, top: 22, bottom: 278 }
-export const CLOSE = { cx: 300, cy: 1100, r: 950, cuts: [150, 450] }   // one slice close up, in its own units
-const closeY = (x) => CLOSE.cy - Math.sqrt(CLOSE.r ** 2 - (x - CLOSE.cx) ** 2)
-const panel = () => P(rr(6, 6, 588, 288, 10), { f: C.dough }) + P(rr(22, 22, 556, 256, 5), { f: C.paperLight, w: W.mid })
-const passPieces = [
+
+function inkBarRun(kind) {
+  const x0 = 40, x1 = 640, y0 = 30, y1 = 100
+  let t = P(seg([x0, y0], [x1, y0]), { s: C.ink, w: 3 }) + P(seg([x0, y1], [x1, y1]), { s: C.ink, w: 3 })
+  t += P(seg([x0, y0], [x0, y1]), { s: C.ink, w: 4.5 }) + P(seg([x1, y0], [x1, y1]), { s: C.ink, w: 4.5 })
+  if (kind === 'lines') {
+    for (let i = 1; i < 128; i++) t += P(seg([x0 + (i * (x1 - x0)) / 128, y0 + 8], [x0 + (i * (x1 - x0)) / 128, y1 - 8]), { s: C.ink, w: 0.9 })
+  }
+  if (kind === 'grey') t += P(rr(x0 + 4, y0 + 10, x1 - x0 - 8, y1 - y0 - 20, 0), { f: '#9A958C', s: null })
+  if (kind === 'solid') t += P(rr(x0 + 4, y0 + 10, x1 - x0 - 8, y1 - y0 - 20, 0), { f: C.ink, s: null })
+  if (kind === 'eight') {
+    for (let i = 1; i < 8; i++) t += P(seg([x0 + (i * (x1 - x0)) / 8, y0 + 8], [x0 + (i * (x1 - x0)) / 8, y1 - 8]), { s: C.ink, w: 2.2 })
+  }
+  return t
+}
+
+const RUN = {
+  eight: 'eight clicks drawn so each can be seen',
+  lines: '128 clicks, drawn as fine lines',
+  grey: 'clicks too fine to tell apart, drawn as a grey band',
+  solid: 'clicks far too fine to draw, shown as a solid band',
+}
+
+const inkPieces = [
   {
-    name: 'pass-paper', w: 1000, h: 180, title: 'The printed pass, blank',
-    desc: 'The long paper strip of a scale\'s dial in its dough coloured frame, with both ends. The pizzas printed along it are laid on by the video. Nothing is written on it.',
-    draw: () => P(rr(6, 6, 988, 168, 10), { f: C.dough }) + P(rr(22, 22, 956, 136, 5), { f: C.paperLight, w: W.mid }),
+    name: 'ink-bar-left', w: 1180, h: 140, title: 'The left end of a printed bar',
+    desc: 'The left hand end of a scale bar in ink, closed at click 0: crumb clicks as far apart as the clicks of the smallest stretch, then stretches each twice as long as the one to its left, each with the same count of clicks. The bar runs off the right. No number is written.',
+    draw: () => inkBarLeft(),
   },
-  ...Object.entries(INK).map(([k, what]) => ({
-    name: `strip-pizza-${k}`, w: 240, h: 240, title: `A printed pizza, ${k}`,
-    desc: `One undressed pizza of a printed pass, in ink on paper, seen from above: ${what}. No number is written.`,
-    draw: () => inkPizza(k),
+  {
+    name: 'ink-bar-end', w: 1080, h: 160, title: 'The right end of a printed bar',
+    desc: 'The right hand end of a scale bar in ink: two last clicks, a blank half gap, and a plate. No number is written.',
+    draw: () => inkBarEnd(),
+  },
+  ...Object.entries(RUN).map(([k, what]) => ({
+    name: `ink-bar-run-${k}`, w: 680, h: 130, title: `One stretch of a printed bar, ${k}`,
+    desc: `One stretch of a printed bar, heavy marks at both ends: ${what}. No number is written.`,
+    draw: () => inkBarRun(k),
   })),
   {
-    name: 'strip-needle', w: 40, h: 110, title: 'The needle of a printed pass',
+    name: 'ink-panel', w: 600, h: 300, title: 'A printed bar seen close, blank',
+    desc: 'A close view of a printed bar: its paper in the dough coloured frame, with nothing printed in view. The video lays the bar on.',
+    draw: () => P(rr(6, 6, 588, 288, 10), { f: C.dough }) + P(rr(22, 22, 556, 256, 5), { f: C.paperLight, w: W.mid }),
+  },
+]
+
+// Pieces Sequences and Softmax still draw. Kept under their old names so those
+// episodes keep building; this ticket does not rewrite them.
+const rad = (deg) => (deg * Math.PI) / 180
+const at = (cx, cy, r, deg) => [cx + Math.sin(rad(deg)) * r, cy - Math.cos(rad(deg)) * r]
+function keptInkPizza() {
+  const cx = 120, cy = 120, r = 100
+  let t = P(blob(cx, cy, r, r, { n: 24, j: 0.5 }), { f: C.doughTint, s: null }) + P(curve(
+    Array.from({ length: 40 }, (_, i) => at(cx, cy, r, (i * 348) / 39)), 0.4), { s: C.crust, w: 5 })
+  for (let i = 0; i < 8; i++) t += P(curve([[cx, cy], at(cx, cy, r - 2, i * 45)], 0.4), { s: C.ink, w: 2.6 })
+  return t
+}
+export const PASS = { bay: 160, top: 64, marks: 8, pad: 10, step: 20 }
+const keptPieces = [
+  {
+    name: 'strip-pizza-cut', w: 240, h: 240, title: 'A printed round mark, kept',
+    desc: 'One undressed round mark of a printed dial, in ink on paper, seen from above, its eight marks drawn so each can be seen. No number is written.',
+    draw: () => keptInkPizza(),
+  },
+  {
+    name: 'strip-needle', w: 40, h: 110, title: 'The needle of a printed dial',
     desc: 'A needle in ink with a tomato red tip, the tip resting where it points.',
     draw: () => needle(C.ink),
   },
   {
-    name: 'strip-tray', w: PASS.bay, h: 100, title: 'The crumb tray below the smallest pizza',
-    desc: 'The crumb tray of a printed pass, one bay wide, left of its smallest pizza: a tray ruled with equal marks, the first of them at the far left, down to nothing. No number is written.',
+    name: 'strip-tray', w: PASS.bay, h: 100, title: 'The crumb marks below the smallest stretch',
+    desc: 'The crumb marks of a printed dial, one bay wide, left of its smallest stretch: equal marks, the first of them at the far left, down to nothing. No number is written.',
     draw: () => {
       const y = 62
       let t = P(curve([[2, y], [PASS.bay / 2, y], [PASS.bay - 2, y]], 0.3), { s: C.crust, w: 4 })
@@ -150,54 +164,15 @@ const passPieces = [
       return t
     },
   },
-  {
-    name: 'pass-panel', w: 600, h: 300, title: 'A printed pass seen close, blank',
-    desc: 'A close view of a printed pass: its paper in the dough coloured frame, with nothing printed in view. The video lays the pizzas on.',
-    draw: () => panel(),
-  },
-  {
-    name: 'pass-close', w: 600, h: 300, title: 'One slice of a printed pizza, close up',
-    desc: 'A printed pizza seen so close that its crust is a shallow arc and one slice fills the view: a cut near the left, the next cut near the right, and the crust between them. No number is written.',
-    draw: () => {
-      const xs = Array.from({ length: 12 }, (_, i) => 30 + (i * 540) / 11)
-      let t = panel() + P(curve(xs.map((x) => [x, closeY(x)]), 0.3), { s: C.crust, w: 6 })
-      for (const x of CLOSE.cuts) {
-        const k = (x - CLOSE.cx) / CLOSE.r
-        t += P(seg([x - k * 14, closeY(x) - 14], [x + k * 44, closeY(x) + 44]), { s: C.ink, w: 3 })
-      }
-      return t
-    },
-  },
-  {
-    name: 'pass-close-hatch', w: 600, h: 300, title: 'Half a slice, hatched',
-    desc: 'A hatched band along the crust of the close up slice, from its first cut to the middle of the slice: the half slice that is lost. It lies over the close up exactly.',
-    draw: () => {
-      const xs = Array.from({ length: 7 }, (_, i) => CLOSE.cuts[0] + (i * (CLOSE.cx - CLOSE.cuts[0])) / 6)
-      const d = 'M' + [...xs.map((x) => [x, closeY(x) - 13]), ...xs.reverse().map((x) => [x, closeY(x) + 13])].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z'
-      return P(d, { f: C.doughTint, s: null, op: 0.9 }) + P(d, { f: 'url(#lls-hatch)', s: null })
-    },
-  },
-  {
-    name: 'pass-edge', w: EDGE.right + 16, h: 300, title: 'The end of a printed pass, close up',
-    desc: 'The right hand end of a printed pass seen close: the pizza of its last bay, whole on the right and at the bottom and cropped by the frame on the left, with its last two cuts, then one more slice of crust with no cut at its end, which is twelve, and the paper ending at the bay\'s right edge. No number and no mark is written.',
-    draw: () => {
-      const { cx, cy, r, left, right, top, bottom } = EDGE
-      let t = P(rr(6, 6, right + 10, 288, 10), { f: C.dough }) + P(rr(left, top, right - left, bottom - top, 5), { f: C.paperLight, w: W.mid })
-      let p = P(blob(cx, cy, r, r, { n: 24, j: 0.5 }), { f: C.doughTint, s: null }) + P(curve(arcPts(cx, cy, r, 0, 360 - SEAM, 8), 0.4), { s: C.crust, w: 6 })
-      for (const d of [270, 315]) p += P(seg([cx, cy], at(cx, cy, r - 2, d)), { s: C.ink, w: 3 })
-      t += `<clipPath id="edge-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/></clipPath><g clip-path="url(#edge-clip)">${p}</g>`
-      return t
-    },
-  },
 ]
 
 // ------------------------------------------------------------ the kitchen
 
-export const DIAL = { x: 38, y: 140, w: 224, h: 60 }     // the strip dial on the coarse scale, in its own units
+export const DIAL = { x: 38, y: 140, w: 224, h: 60 }     // the bar on the coarse scale, in its own units
 const kitchenPieces = [
   {
-    name: 'scale-strip', w: 300, h: 260, title: 'The coarse scale with a strip dial',
-    desc: 'A chunky weighing scale the colour of dough with a wide steel pan. In place of a round dial a long paper strip runs along its front, printed with a row of pizzas, one to an equal width bay, each twice the size of the one in the bay to its left, their cuts too fine to tell apart, under a single needle. No number is written.',
+    name: 'scale-bar', w: 300, h: 260, title: 'The coarse scale with a bar front',
+    desc: 'A chunky weighing scale the colour of dough with a wide steel pan. In place of a round dial a long straight bar runs along its front, ruled like a ruler: heavy marks divide it into stretches, each twice as long as the one to its left, and between the heavy marks the fine marks are too close to tell apart. A single needle rests on the bar. No number is written.',
     draw: () => {
       let t = P(rr(136, 96, 28, 24, 4), { f: C.steelDark })
       t += P(crClosed([[52, 62], [150, 56], [248, 62], [232, 88], [200, 100], [100, 100], [68, 88]]), { f: C.steel })
@@ -206,17 +181,32 @@ const kitchenPieces = [
       t += P(rr(20, 112, 260, 126, 20), { f: C.dough })
       for (const [x, y] of [[34, 126], [266, 126], [34, 224], [266, 224]]) t += P(blob(x, y, 4, 4, { n: 6 }), { f: C.steel, w: W.fine })
       t += P(rr(DIAL.x, DIAL.y, DIAL.w, DIAL.h, 5), { f: C.paperLight, w: W.mid })
-      // equal width bays, one per doubling: each pizza twice the one in the bay to its left, the needle on the biggest
-      const bay = DIAL.w / 4
-      for (let i = 1; i < 4; i++) t += P(seg([DIAL.x + bay * i, DIAL.y + 8], [DIAL.x + bay * i, DIAL.y + DIAL.h - 8]), { s: C.crust, w: 1.4, op: 0.5 })
-      ;[3, 6, 12, 24].forEach((r, i) => {
-        const x = DIAL.x + bay * (i + 0.5)
-        t += P(blob(x, DIAL.y + 32, r, r, { n: 10, j: 0.2 }), { f: C.doughTint, s: C.crust, w: W.fine })
-        if (r > 3) t += P(blob(x, DIAL.y + 32, r * 0.72, r * 0.72, { n: 10, j: 0.2 }), { s: C.crust, w: r * 0.36, op: 0.45 })
+      const x0 = DIAL.x + 8, y0 = DIAL.y + 10, y1 = DIAL.y + DIAL.h - 10
+      const marks = [0, 1 / 15, 3 / 15, 7 / 15, 1]
+      marks.forEach((u, i) => {
+        const x = x0 + u * (DIAL.w - 16)
+        t += P(seg([x, y0], [x, y1]), { s: C.ink, w: 2.2 })
+        if (i < marks.length - 1) {
+          const x2 = x0 + marks[i + 1] * (DIAL.w - 16)
+          t += P(rr(x + 1.5, y0 + 6, x2 - x - 3, y1 - y0 - 12, 0), { f: '#8A847A', s: null, op: 0.35 })
+        }
       })
-      // the needle rests on the crust of the biggest pizza, at its top: on a cut, never in a gap
-      const nx = DIAL.x + bay * 3.5
+      const nx = x0 + (3 / 15 + 2 / 15) * (DIAL.w - 16)
       t += P(curve([[nx, DIAL.y - 14], [nx + 0.4, DIAL.y - 4], [nx, DIAL.y + 5]], 0.2), { w: 4 }) + P(blob(nx, DIAL.y + 8, 4.5, 4.5, { n: 7 }), { f: C.tomato, w: W.fine })
+      return t
+    },
+  },
+  {
+    name: 'scale-fine-bar', w: 240, h: 260, title: 'The fine scale with a bar front',
+    desc: 'A neat kitchen weighing scale in basil green with a small steel pan. In place of a round dial a long straight bar runs along its front, ruled like a ruler with very fine clicks, too close to tell apart. No needle and no number is drawn.',
+    draw: () => {
+      let t = P(rr(108, 100, 24, 26, 4), { f: C.steelDark })
+      t += P(crClosed([[56, 88], [120, 84], [184, 88], [172, 104], [120, 108], [68, 104]]), { f: C.steel })
+      t += P(rr(42, 232, 34, 16, 6), { f: C.inkSoft }) + P(rr(164, 232, 34, 16, 6), { f: C.inkSoft })
+      t += P(poly([[54, 120], [186, 120], [204, 238], [36, 238]]), { f: C.basil })
+      t += P(rr(60, 150, 120, 56, 4), { f: C.paperLight, w: W.mid })
+      for (let i = 0; i <= 40; i++) t += P(seg([64 + i * 2.9, 158], [64 + i * 2.9, i % 8 === 0 ? 198 : 190]), { s: C.ink, w: i % 8 === 0 ? 2 : 1 })
+      t += P(rr(96, 214, 48, 10, 3), { f: C.basilTint, w: W.fine })
       return t
     },
   },
@@ -274,7 +264,7 @@ const kitchenPieces = [
   },
   {
     name: 'chart-row-rich', w: 2 * G.m + G.label + G.cw + 14, h: G.ch + 2 * G.m, title: 'The row ruled in fresh ink',
-    desc: 'One more row for the flavour chart, ruled in fresh, heavier ink on a new strip of paper: its label cell and one cell under the chart\'s topping column, and no other cell. Nothing is written on it.',
+    desc: 'One more row for the flavour chart, ruled in fresh, heavier ink on a new sheet of paper: its label cell and one cell under the chart\'s topping column, and no other cell. Nothing is written on it.',
     draw: () => {
       const x0 = G.m, y0 = G.m, x1 = x0 + G.label + G.cw
       return P(poly([[x0, y0], [x1 + 8, y0 - 1], [x1 + 9, y0 + G.ch], [x0 - 1, y0 + G.ch + 1]], true, 0.6), { f: C.white, w: W.mid + 1 }) +
@@ -322,6 +312,16 @@ const spaceSaver = (v) => person({
 })
 const saverPieces = [
   {
+    name: 'order-taker', w: 320, h: 460, title: 'The Order Taker: the phone ordering robot',
+    desc: 'A small robot the colour of brick with a screen for a face, two yellow eyes and a yellow smile, no chef\'s hat but a store cap and a phone headset with a boom microphone, one arm down and one raised.',
+    draw: () => headChef({
+      hat: () => P(crClosed([[96, 150], [104, 118], [160, 104], [216, 118], [224, 150], [160, 140]]), { f: C.tomato }) + P(rr(92, 142, 112, 14, 6), { f: C.brick }),
+      extra: () => P(curve([[74, 206], [78, 150], [160, 112], [242, 150], [246, 206]], 0.3), { s: C.steelDark, w: 6 }) +
+        P(blob(72, 214, 15, 18, { n: 9 }), { f: C.inkSoft }) + P(blob(248, 214, 15, 18, { n: 9 }), { f: C.inkSoft }) +
+        P(curve([[72, 230], [86, 266], [128, 270]], 0.3), { s: C.steelDark, w: 4 }) + P(blob(132, 270, 7, 7, { n: 7 }), { f: C.steelDark }),
+    }),
+  },
+  {
     name: 'space-saver-chalk', w: 300, h: 400, title: 'The Space Saver, chalk in hand',
     desc: 'The Space Saver in the yellow beanie and dough coloured overalls, the tape measure\'s case in one hand and a stick of chalk raised in the other, ready to draw on the slate.',
     draw: () => spaceSaver({
@@ -341,4 +341,4 @@ const saverPieces = [
   },
 ]
 
-export const ep3 = [...stripPieces, ...passPieces, ...kitchenPieces, ...saverPieces]
+export const ep3 = [...barPieces, ...inkPieces, ...keptPieces, ...kitchenPieces, ...saverPieces]

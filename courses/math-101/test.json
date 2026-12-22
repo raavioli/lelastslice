@@ -301,7 +301,7 @@
     {
       "id": "final-rounding-store-2049",
       "kind": "number",
-      "prompt": "From 2,048 to 4,096 the gap between fp16 numbers is 2. What is 2,049 stored as in fp16?",
+      "prompt": "From 2048 to 4096 the gap between fp16 numbers is 2. What is 2049 stored as in fp16?",
       "answer": 2048,
       "tolerance": 0,
       "episode": "rounding",

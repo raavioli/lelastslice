@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { routes } from '../routes'
 import { campusTestBudget } from '../test-campus-budget'
 import { stubMapLayout } from '../test-helpers'
+import { takeawaysOf } from '@lelastslice/course-format/notes'
 import type { EpisodeContent } from './api'
 import { shuffled } from './check'
 import { realEpisode } from './realEpisodes'
@@ -85,14 +86,18 @@ describe('every episode page', () => {
     expect(within(crumbs).getByRole('link', { name: 'Campus' })).toHaveAttribute('href', '/')
     expect(within(crumbs).getByRole('link', { name: 'Essential Maths and Stats' })).toHaveAttribute('href', '/course/mathematics/essential-maths')
     const pages = screen.getByRole('navigation', { name: 'Episode pages' })
+    expect(within(pages).getAllByRole('link').map((a) => a.textContent)).toEqual(['Lecture', 'Practice', 'Cheat sheet', 'Flash cards', 'Formulas', 'Takeaways'])
     expect(within(pages).getByRole('link', { name: 'Lecture' })).toHaveAttribute('aria-current', 'page')
+    expect(within(pages).getByRole('link', { name: 'Practice' })).toHaveAttribute('href', `${LOGS}/practice`)
     expect(within(pages).getByRole('link', { name: 'Cheat sheet' })).toHaveAttribute('href', `${LOGS}/handout`)
     expect(within(pages).getByRole('link', { name: 'Flash cards' })).toHaveAttribute('href', `${LOGS}/deck`)
+    expect(within(pages).getByRole('link', { name: 'Formulas' })).toHaveAttribute('href', `${LOGS}/formulas`)
+    expect(within(pages).getByRole('link', { name: 'Takeaways' })).toHaveAttribute('href', `${LOGS}/takeaways`)
     // The title follows in an effect after the commit that shows the heading.
     await waitFor(() => expect(document.title).toBe('Lecture: The Order Book That Ran Out of Zeros'))
   })
 
-  it('moves between the three pages with the episode nav', async () => {
+  it('moves between the pages with the episode nav', async () => {
     boot(`${LOGS}/lecture`)
     await title()
     const user = userEvent.setup()
@@ -124,11 +129,29 @@ describe('every episode page', () => {
 })
 
 describe('the lecture page', () => {
-  it('shows the six beats in order, then the practice check', async () => {
+  it('shows the six beats in order, and no practice check of its own', async () => {
     boot(`${LOGS}/lecture`)
     await title()
-    expect(h2s()).toEqual(['Cold open', 'The trick', 'What this really is', 'Formula beside code', 'The catch', 'Next', 'Practice check'])
+    expect(h2s()).toEqual(['Cold open', 'The trick', 'What this really is', 'Formula beside code', 'The catch', 'Next'])
     expect(screen.getByText(/A chance built from 400 small chances/)).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Practice check' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Check' })).toBeNull()
+  })
+
+  it('links its practice check where the check sat: after the beats, before the mark, with the number of questions', async () => {
+    boot(`${LOGS}/lecture`)
+    await title()
+    const link = screen.getByRole('link', { name: `Practice check: ${logs.lecture.practiceCheck.length} questions` })
+    expect(link).toHaveAttribute('href', `${LOGS}/practice`)
+    expect(before(screen.getByRole('region', { name: 'Next' }), link)).toBe(true)
+    expect(before(link, await screen.findByRole('button', { name: 'Mark lecture finished' }))).toBe(true)
+  })
+
+  it('says 1 question when the check holds one', async () => {
+    expect(realEpisode('sample', 'episode-2')!.lecture.practiceCheck).toHaveLength(1)
+    boot(`${SAMPLE}/episode-2/lecture`)
+    await screen.findByRole('heading', { level: 1, name: 'Episode 2' })
+    expect(screen.getByRole('link', { name: 'Practice check: 1 question' })).toHaveAttribute('href', `${SAMPLE}/episode-2/practice`)
   })
 
   it('reads side by side on a laptop: every beat has its story and its notes', async () => {
@@ -265,7 +288,8 @@ describe('the lecture page of an episode with a video', () => {
     expect(document.querySelectorAll('.track-notes')).toHaveLength(6)
     expect(screen.queryByRole('heading', { name: 'Story' })).toBeNull()
     expect(within(screen.getByRole('region', { name: 'What this really is' })).getByText('Sample note: the one step.')).toBeInTheDocument()
-    expect(h2s()).toEqual(['Before this one', 'Cold open', 'The trick', 'What this really is', 'Formula beside code', 'The catch', 'Next', 'Practice check'])
+    expect(h2s()).toEqual(['Before this one', 'Cold open', 'The trick', 'What this really is', 'Formula beside code', 'The catch', 'Next'])
+    expect(before(trick, screen.getByRole('link', { name: /^Practice check: \d+ questions?$/ }))).toBe(true)
   })
 
   it('keeps each beat\'s story figures with that beat\'s notes, with their alt text and captions, and none of the story prose', async () => {
@@ -349,7 +373,7 @@ describe('the lecture page of an episode without a video', () => {
     expect(requests.filter((u) => u.includes('/video'))).toEqual([])
     expect(screen.getByRole('group', { name: 'Read' })).toBeInTheDocument()
     expect(document.querySelectorAll('.track-story')).toHaveLength(6)
-    expect(h2s()).toEqual(['Before this one', 'Cold open', 'The trick', 'What this really is', 'Formula beside code', 'The catch', 'Next', 'Practice check'])
+    expect(h2s()).toEqual(['Before this one', 'Cold open', 'The trick', 'What this really is', 'Formula beside code', 'The catch', 'Next'])
   })
 })
 
@@ -359,7 +383,7 @@ const question = (n: number) => within(check()).getAllByRole('listitem').filter(
 describe('the practice check', () => {
   it('a number within the tolerance is right; outside it is not, and the answer can be shown', async () => {
     const user = userEvent.setup()
-    boot(`${LOGS}/lecture`)
+    boot(`${LOGS}/practice`)
     await title()
     const q = question(1)
     const box = within(q).getByRole('textbox', { name: 'ln(0.5) + ln(0.2) is the natural log of which number?' })
@@ -377,9 +401,42 @@ describe('the practice check', () => {
     expect(within(q).getByRole('status')).toHaveTextContent('Right.')
   })
 
+  // Founder ruling 2026-12-19: a point for decimals; a reply with a comma is refused, not graded.
+  it('a number box asks for the standard keyboard, and refuses a reply with a comma instead of marking it', async () => {
+    const user = userEvent.setup()
+    boot(`${LOGS}/practice`)
+    await title()
+    const q = question(1)
+    const box = within(q).getByRole('textbox', { name: 'ln(0.5) + ln(0.2) is the natural log of which number?' })
+    // A phone's decimal keypad need not carry a minus key (MDN, inputmode).
+    expect(box).toHaveAttribute('inputmode', 'text')
+    const comma = 'Use a point for decimals, like 0.5, and no commas in big numbers, like 2048.'
+    for (const reply of ['0,1', '-0,1', '1,000']) {
+      await user.clear(box)
+      await user.type(box, reply)
+      expect(box).toHaveValue(reply)
+      await user.click(within(q).getByRole('button', { name: 'Check' }))
+      expect(within(q).getByRole('status'), reply).toHaveTextContent(comma)
+      // Refused, not marked wrong: there is no answer to show for it.
+      expect(within(q).queryByRole('button', { name: 'Show the answer' })).toBeNull()
+    }
+    await user.clear(box)
+    await user.type(box, '-0.1')
+    await user.click(within(q).getByRole('button', { name: 'Check' }))
+    expect(within(q).getByRole('status')).toHaveTextContent('Not quite.')
+    await user.clear(box)
+    await user.type(box, '0.1')
+    await user.click(within(q).getByRole('button', { name: 'Check' }))
+    expect(within(q).getByRole('status')).toHaveTextContent('Right.')
+    await user.clear(box)
+    await user.type(box, 'a tenth')
+    await user.click(within(q).getByRole('button', { name: 'Check' }))
+    expect(within(q).getByRole('status')).toHaveTextContent('Type a number first.')
+  })
+
   it('predict the output: shows the code and takes the exact output', async () => {
     const user = userEvent.setup()
-    boot(`${LOGS}/lecture`)
+    boot(`${LOGS}/practice`)
     await title()
     const q = question(2)
     expect(within(q).getByText('print(0.1 ** 400)')).toBeInTheDocument()
@@ -393,7 +450,7 @@ describe('the practice check', () => {
 
   it('multiple choice: one pick, marked at once', async () => {
     const user = userEvent.setup()
-    boot(`${LOGS}/lecture`)
+    boot(`${LOGS}/practice`)
     await title()
     const q = question(3)
     const group = within(q).getByRole('group', { name: /Which way gives the right log/ })
@@ -409,7 +466,7 @@ describe('the practice check', () => {
 
   it('order: the steps start shuffled and are put right with the keyboard', async () => {
     const user = userEvent.setup()
-    boot(`${SAMPLE}/episode-2/lecture`)
+    boot(`${SAMPLE}/episode-2/practice`)
     await screen.findByRole('heading', { level: 1, name: 'Episode 2' })
     const q = question(1)
     const answer = ['Sample step A', 'Sample step B', 'Sample step C']
@@ -425,7 +482,7 @@ describe('the practice check', () => {
 
   it('spot the mistake: pick the wrong line', async () => {
     const user = userEvent.setup()
-    boot(`${LOGS}/lecture`, {
+    boot(`${LOGS}/practice`, {
       edit: (e) => {
         e.lecture.practiceCheck = [{ id: 'spot', kind: 'spot-the-mistake', prompt: 'Which line is wrong?', lines: ['a = 1', 'b = a +', 'print(b)'], answer: 1, fact: 'f' }]
       },
@@ -439,15 +496,103 @@ describe('the practice check', () => {
 
   it('stores nothing: the answers are gone when the page opens again', async () => {
     const user = userEvent.setup()
-    const { unmount } = boot(`${LOGS}/lecture`)
+    const { unmount } = boot(`${LOGS}/practice`)
     await title()
     await user.type(within(question(1)).getByRole('textbox'), '0.1')
     const keys = Object.keys(localStorage)
     unmount()
-    boot(`${LOGS}/lecture`)
+    boot(`${LOGS}/practice`)
     await title()
     expect(within(question(1)).getByRole('textbox')).toHaveValue('')
     expect(Object.keys(localStorage)).toEqual(keys)
+  })
+})
+
+describe('the Practice page', () => {
+  it('is the episode header, the practice check as it was, and the way to the season test, with no mark', async () => {
+    boot(`${LOGS}/practice`)
+    await title()
+    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Practice' })).toHaveAttribute('aria-current', 'page')
+    expect(h2s()).toEqual(['Practice check'])
+    expect(within(check()).getByText('Each answer is checked at once. Nothing is saved.')).toBeInTheDocument()
+    expect(within(check()).getAllByRole('button', { name: 'Check' })).toHaveLength(logs.lecture.practiceCheck.length)
+    const test = screen.getByRole('link', { name: 'Take the season test: The Pantry Scales' })
+    expect(test).toHaveAttribute('href', '/course/mathematics/essential-maths/seasons/season-1/test')
+    expect(before(check(), test)).toBe(true)
+    // The final exam is not offered here (founder 2026-12-19, Q3), nor the lecture's own parts.
+    expect(screen.queryByRole('link', { name: /final exam/i })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Before this one' })).toBeNull()
+    expect(document.querySelector('video')).toBeNull()
+    await waitFor(() => expect(document.title).toBe('Practice: The Order Book That Ran Out of Zeros'))
+  })
+
+  it('names the season test of the season the episode is in', async () => {
+    boot(`${SAMPLE}/episode-1/practice`)
+    await screen.findByRole('heading', { level: 1, name: 'Episode 1' })
+    const e = realEpisode('sample', 'episode-1')!
+    expect(screen.getByRole('link', { name: `Take the season test: ${e.season.title}` })).toHaveAttribute('href', `${SAMPLE}/seasons/${e.season.slug}/test`)
+  })
+
+  it('has no mark button and leaves progress as it was after a right answer, signed in', async () => {
+    const user = userEvent.setup()
+    boot(`${LOGS}/practice`, { signedIn: true })
+    await title()
+    const keys = Object.keys(localStorage).sort()
+    const q = question(1)
+    await user.type(within(q).getByRole('textbox'), '0.1')
+    await user.click(within(q).getByRole('button', { name: 'Check' }))
+    expect(within(q).getByRole('status')).toHaveTextContent('Right.')
+    expect(screen.queryByRole('button', { name: /^Mark / })).toBeNull()
+    expect(screen.queryByText(/ (finished|seen|done) on /)).toBeNull()
+    expect(Object.keys(localStorage).sort()).toEqual(keys)
+    const db = new Dexie('lls-progress')
+    db.version(1).stores({ progress: '[courseSlug+episodeSlug], pending', meta: 'key' })
+    const rows = await db.table('progress').toArray()
+    db.close()
+    expect(rows).toEqual([])
+    // Signed in, the app pulls the account's progress as it always does; nothing is pushed.
+    expect(requests.filter((u) => u === '/api/sync/push')).toEqual([])
+  })
+
+  it('shows the same page signed out', async () => {
+    boot(`${LOGS}/practice`)
+    await title()
+    expect(check()).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Take the season test: The Pantry Scales' })).toBeInTheDocument()
+    // The header has its own Sign in link; the page asks for none, since nothing on it saves.
+    expect(within(document.querySelector<HTMLElement>('.episode-page')!).queryByText(/sign in/i)).toBeNull()
+  })
+})
+
+
+describe('the Formulas page', () => {
+  it('is the episode header and the formula beside code, with no mark, no video and no before list', async () => {
+    boot(`${LOGS}/formulas`)
+    await title()
+    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Formulas' })).toHaveAttribute('aria-current', 'page')
+    expect(h2s()).toEqual(['Formula beside code'])
+    expect(screen.queryByRole('button', { name: /^Mark / })).toBeNull()
+    expect(document.querySelector('video')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Before this one' })).toBeNull()
+    await waitFor(() => expect(document.title).toBe('Formulas: The Order Book That Ran Out of Zeros'))
+  })
+})
+
+describe('the Takeaways page', () => {
+  it('is the episode header and its takeaways in beat order, with no mark, no video and no before list', async () => {
+    boot(`${LOGS}/takeaways`)
+    await title()
+    const listed = takeawaysOf(logs.lecture.notes)
+    expect(screen.getByText('Season 1: The Pantry Scales. Episode 1.')).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Takeaways' })).toHaveAttribute('aria-current', 'page')
+    expect(h2s()).toEqual(['Takeaways'])
+    expect(within(document.querySelector<HTMLElement>('.takeaways-page')!).getAllByRole('listitem')).toHaveLength(listed.length)
+    expect(screen.queryByRole('button', { name: /^Mark / })).toBeNull()
+    expect(document.querySelector('video')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Before this one' })).toBeNull()
+    await waitFor(() => expect(document.title).toBe('Takeaways: The Order Book That Ran Out of Zeros'))
   })
 })
 
@@ -746,20 +891,24 @@ function uiStrings(root: HTMLElement): string[] {
 const BAD = /[^\x20-\x7e\n]|[A-Za-z]-[A-Za-z]/
 
 describe('interface strings', () => {
-  it.each(['episode-1/lecture', 'episode-1/handout', 'episode-1/deck', 'episode-2/lecture', 'episode-2/handout', 'episode-3/lecture', 'episode-3/handout'])('on the %s page are ASCII with no dash glyph and no hyphen joined words', async (page) => {
+  it.each(['episode-1/lecture', 'episode-1/practice', 'episode-1/handout', 'episode-1/deck', 'episode-1/formulas', 'episode-1/takeaways', 'episode-2/lecture', 'episode-2/practice', 'episode-2/handout', 'episode-2/formulas', 'episode-2/takeaways', 'episode-3/lecture', 'episode-3/practice', 'episode-3/handout', 'episode-3/formulas', 'episode-3/takeaways'])('on the %s page are ASCII with no dash glyph and no hyphen joined words', async (page) => {
     const user = userEvent.setup()
-    const part = page.split('/')[1]
+    const part = page.split('/')[1]!
     boot(`${SAMPLE}/${page}`)
     await screen.findByRole('heading', { level: 1, name: /^Episode \d$/ })
-    await screen.findByRole('button', { name: /^Mark / })
+    // Practice ends with the season test; Formulas and Takeaways have no mark; the rest end with Mark.
+    if (part === 'practice') await screen.findByRole('link', { name: /^Take the season test: / })
+    else if (part === 'formulas') await within(document.querySelector<HTMLElement>('.formulas-page')!).findByRole('heading', { level: 2, name: 'Formula beside code' })
+    else if (part === 'takeaways') await within(document.querySelector<HTMLElement>('.takeaways-page')!).findByRole('heading', { level: 2, name: 'Takeaways' })
+    else await screen.findByRole('button', { name: /^Mark / })
     // Show the states that add strings: an answer, a flipped card.
-    if (page === 'episode-1/lecture') {
+    if (page === 'episode-1/practice') {
       await user.click(within(question(1)).getByRole('button', { name: 'Check' }))
       await user.click(within(question(2)).getByRole('button', { name: 'Check' }))
     }
     // A plot's strings: a tip moved to the origin, so the readouts say no angle.
     for (const tip of screen.queryAllByRole('slider')) for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowDown', 'ArrowDown', 'ArrowDown']) fireEvent.keyDown(tip, { key })
-    if (page.startsWith('episode-2')) expect(screen.getAllByText('no angle').length).toBeGreaterThan(0)
+    if (page === 'episode-2/lecture' || page === 'episode-2/handout') expect(screen.getAllByText('no angle').length).toBeGreaterThan(0)
     if (part === 'deck') await user.click(screen.getByRole('button', { name: 'Flip card' }))
     const strings = uiStrings(document.body)
     expect(strings.length).toBeGreaterThan(10)

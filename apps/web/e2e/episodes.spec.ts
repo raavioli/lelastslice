@@ -4,6 +4,7 @@
 // saved as a screenshot there.
 import { writeFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
+import { takeawaysOf } from '@lelastslice/course-format/notes'
 import { campusCatalogue } from '../src/iso/campusFixture'
 import { roadmapOf } from '../src/roadmap'
 import { boxOf, expect, map, realEpisode, serveRealCourses, test, visit, win } from './fixtures'
@@ -18,7 +19,7 @@ type Ep = keyof typeof EP
 const CARDS_1_2 = realEpisode(COURSE, EP['1.2'])!.deck.cards.length
 const ORDER_AT_1_1 = realEpisode(COURSE, EP['1.1'])!.deck.cards.findIndex((c) => c.kind === 'order')
 const url = (ep: Ep, part: string) => `/course/${SCHOOL}/${COURSE}/${EP[ep]}/${part}`
-const PART = { lecture: 'Lecture', handout: 'Cheat sheet', deck: 'Flash cards' } as const
+const PART = { lecture: 'Lecture', practice: 'Practice', handout: 'Cheat sheet', deck: 'Flash cards', formulas: 'Formulas', takeaways: 'Takeaways' } as const
 type PartId = keyof typeof PART
 /** The Episode window, by its title: the part and the episode. */
 const epWin = (page: Page, ep: Ep, part: PartId) => win(page, `${PART[part]}: ${TITLE[ep]}`)
@@ -138,6 +139,22 @@ for (const size of SIZES) {
         await shot(page, `handout-${ep}-${size.name}`)
       })
 
+      test(`the Practice page of episode ${ep} has one h1, its check and the season test, and fits the window`, async ({ page, errors }) => {
+        void errors
+        await open(page, ep, 'practice')
+        const w = epWin(page, ep, 'practice')
+        await expect(w.getByRole('heading', { level: 1 })).toHaveCount(1)
+        await expect(w.getByRole('region', { name: 'Practice check' })).toBeVisible()
+        const test = w.getByRole('link', { name: 'Take the season test: The Pantry Scales' })
+        await expect(test).toBeVisible()
+        await expect(w.getByRole('button', { name: /^Mark / })).toHaveCount(0)
+        await noSidewaysScroll(page)
+        await shot(page, `practice-${ep}-${size.name}`)
+        await test.scrollIntoViewIfNeeded()
+        await expect(test).toBeInViewport()
+        await shot(page, `practice-${ep}-end-${size.name}`)
+      })
+
       test(`the flash cards of episode ${ep} fit the window`, async ({ page, errors }) => {
         void errors
         await open(page, ep, 'deck')
@@ -148,7 +165,120 @@ for (const size of SIZES) {
         await noSidewaysScroll(page)
         await shot(page, `deck-${ep}-back-${size.name}`)
       })
+
+      test(`the Formulas page of episode ${ep} has one h1, its formula and code, no mark, and fits the window`, async ({ page, errors }) => {
+        void errors
+        await open(page, ep, 'formulas')
+        const w = epWin(page, ep, 'formulas')
+        await expect(w.getByRole('heading', { level: 1 })).toHaveCount(1)
+        await formulasDrawn(page)
+        await expect(w.getByRole('button', { name: 'Copy code' })).toBeVisible()
+        await expect(w.getByRole('button', { name: /^Mark / })).toHaveCount(0)
+        await noSidewaysScroll(page)
+        await shot(page, `formulas-${ep}-${size.name}`)
+      })
+
+      test(`the Takeaways page of episode ${ep} has one h1, its takeaways, no mark, and fits the window`, async ({ page, errors }) => {
+        void errors
+        await open(page, ep, 'takeaways')
+        const w = epWin(page, ep, 'takeaways')
+        const listed = takeawaysOf(realEpisode(COURSE, EP[ep])!.lecture.notes)
+        await expect(w.getByRole('heading', { level: 1 })).toHaveCount(1)
+        await expect(w.locator('.takeaway-list').getByRole('listitem')).toHaveCount(listed.length)
+        if (listed.length > 0) {
+          await expect(w.locator('.takeaway-line').first()).toHaveCSS('margin-bottom', '0px')
+        }
+        await expect(w.getByRole('button', { name: /^Mark / })).toHaveCount(0)
+        await noSidewaysScroll(page)
+        await shot(page, `takeaways-${ep}-${size.name}`)
+      })
     }
+
+    test('the Takeaways page of sample episode 1 with no takeaways shows the empty message', async ({ page, errors }) => {
+      void errors
+      await page.goto('/course/sample-school/sample/episode-1/takeaways')
+      const w = win(page, 'Takeaways: Episode 1')
+      await expect(w.getByRole('heading', { level: 1, name: 'Episode 1' })).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await expect(w.getByText('This episode marks no takeaways yet.')).toBeVisible()
+      await noSidewaysScroll(page)
+      await shot(page, `takeaways-sample-episode-1-empty-${size.name}`)
+    })
+
+    for (const slug of ['vectors', 'matrices'] as const) {
+      test(`the lecture tabs of ${slug} open its Formulas and Takeaways pages`, async ({ page, errors }) => {
+        void errors
+        const lecture = realEpisode('math-101', slug)!
+        const title = lecture.episode.title
+        const listed = takeawaysOf(lecture.lecture.notes)
+        const home = `/course/mathematics/math-101/${slug}`
+        await page.goto(`${home}/lecture`)
+        const lectureWin = win(page, `Lecture: ${title}`)
+        await expect(lectureWin.getByRole('heading', { level: 1, name: title })).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+        await lectureWin.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Formulas', exact: true }).click()
+        await expect(page).toHaveURL(new RegExp(`${home}/formulas$`))
+        const formulas = win(page, `Formulas: ${title}`)
+        await expect(formulas.getByRole('heading', { level: 1, name: title })).toBeVisible()
+        await formulasDrawn(page)
+        const formulasTab = formulas.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Formulas', exact: true })
+        await expect(formulasTab).toHaveAttribute('aria-current', 'page')
+        await expect(formulasTab).toBeFocused()
+        await noSidewaysScroll(page)
+        await shot(page, `formulas-${slug}-${size.name}`)
+        await formulas.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Takeaways', exact: true }).click()
+        await expect(page).toHaveURL(new RegExp(`${home}/takeaways$`))
+        const takeaways = win(page, `Takeaways: ${title}`)
+        await expect(takeaways.getByRole('heading', { level: 1, name: title })).toBeVisible()
+        await expect(takeaways.locator('.takeaway-list').getByRole('listitem')).toHaveCount(listed.length)
+        await noSidewaysScroll(page)
+        await shot(page, `takeaways-${slug}-${size.name}`)
+      })
+    }
+
+    // The window body is what scrolls, and it keeps its offset when its content changes: a new page must start at
+    // its top, or the learner who followed the link at the end of a long lecture lands at the end of the check.
+    test('the "Practice check" link at the end of the lecture opens the Practice page at its top, with focus on its tab', async ({ page, errors }) => {
+      void errors
+      await open(page, '1.1', 'lecture')
+      const body = page.locator('.win-episode .win-body')
+      const n = realEpisode(COURSE, EP['1.1'])!.lecture.practiceCheck.length
+      const link = epWin(page, '1.1', 'lecture').getByRole('link', { name: `Practice check: ${n} questions` })
+      // The learner reads to the end of the lecture, then follows the link with the keyboard.
+      await body.evaluate((el) => {
+        el.scrollTop = el.scrollHeight
+      })
+      await link.focus()
+      expect(await body.evaluate((el) => el.scrollTop), 'the lecture is scrolled down before the link').toBeGreaterThan(0)
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(new RegExp(`${url('1.1', 'practice')}$`))
+      const practice = epWin(page, '1.1', 'practice')
+      const heading = practice.getByRole('heading', { level: 2, name: 'Practice check' })
+      await expect(heading).toBeVisible()
+      // The reset runs in an effect after the new page paints, so the read retries.
+      await expect(body, 'the Practice page starts at the top of the window').toHaveJSProperty('scrollTop', 0)
+      const [h, b] = [(await heading.boundingBox())!, (await body.boundingBox())!]
+      expect(h.y, 'the heading is not above the fold').toBeGreaterThanOrEqual(b.y)
+      expect(h.y + h.height, 'the heading is not below the fold').toBeLessThanOrEqual(b.y + b.height)
+      expect(await page.evaluate(() => [window.scrollX, window.scrollY]), 'the page itself has not moved').toEqual([0, 0])
+      // The link is gone with the lecture, so focus goes to the tab of the page it opened.
+      const tab = practice.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Practice', exact: true })
+      await expect(tab).toHaveAttribute('aria-current', 'page')
+      await expect(tab).toBeFocused()
+      // The next Tab is the Cheat sheet tab. The learner scrolls down the check, then presses it: the tab keeps focus
+      // and its page starts at the top too.
+      await page.keyboard.press('Tab')
+      const sheet = epWin(page, '1.1', 'practice').getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Cheat sheet' })
+      await expect(sheet).toBeFocused()
+      await body.evaluate((el) => {
+        el.scrollTop = el.scrollHeight
+      })
+      expect(await body.evaluate((el) => el.scrollTop), 'the Practice page is scrolled down before the tab').toBeGreaterThan(0)
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(new RegExp(`${url('1.1', 'handout')}$`))
+      await expect(epWin(page, '1.1', 'handout').getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Cheat sheet' })).toBeFocused()
+      await expect(body, 'the cheat sheet starts at the top of the window').toHaveJSProperty('scrollTop', 0)
+    })
   })
 }
 
@@ -182,6 +312,116 @@ for (const ep of ['1.1', '1.2'] as const) {
     })
   }
 }
+
+// The print style of the cheat sheet (docs/specs/episode-pages.md, "Handout page"; LLS-138). The sheet of
+// math-101 sequences has the widest formula of the real sheets: wider than the paper when set on one line.
+const WIDE = realEpisode('math-101', 'sequences')!
+const WIDE_URL = `/course/${WIDE.school.slug}/math-101/sequences/handout`
+/** The cheat sheet with the wide formula, laid out at the width print gives an A4 page with 10 mm margins. */
+async function openWide(page: Page, media: 'print' | 'screen') {
+  await page.goto(WIDE_URL)
+  await expect(page.getByRole('heading', { level: 2, name: 'The kitchen picture' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await page.emulateMedia({ media })
+  if (media === 'print') await page.setViewportSize({ width: 718, height: 1047 })
+}
+/** How the sheet is set: its columns, its text size and line height in px, and what the formula block spans. */
+const sheetLayout = (page: Page) =>
+  page.evaluate(() => {
+    const sheet = document.querySelector('.sheet')!
+    // Every paragraph and list item of body text: the smallest size and leading among them is the floor.
+    const body = [...sheet.querySelectorAll('p, li')].filter((el) => !el.closest('figcaption, pre, code'))
+    const styles = body.map((el) => getComputedStyle(el))
+    const box = sheet.getBoundingClientRect()
+    // Where the paragraphs start, as a share of the sheet's width: set in two columns, some start in the right half.
+    const lefts = [...sheet.querySelectorAll('p')].map((el) => (el.getBoundingClientRect().left - box.left) / box.width)
+    const formula = document.querySelector('.formula')!
+    return {
+      columns: getComputedStyle(sheet).columnCount,
+      spread: Math.max(...lefts) - Math.min(...lefts),
+      fontPx: Math.min(...styles.map((t) => parseFloat(t.fontSize))),
+      leading: Math.min(...styles.map((t) => parseFloat(t.lineHeight) / parseFloat(t.fontSize))),
+      formulaSpan: formula.getBoundingClientRect().width / sheet.getBoundingClientRect().width,
+      formulaOverflow: formula.scrollWidth - formula.clientWidth,
+      pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }
+  })
+
+test('in print a formula wider than the paper wraps, so the page is not shrunk to hold it', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  const l = await sheetLayout(page)
+  expect(l.formulaOverflow, 'the formula stays inside its box').toBeLessThanOrEqual(1)
+  expect(l.pageOverflow, 'the page is no wider than the paper').toBeLessThanOrEqual(1)
+})
+
+test('in print the cheat sheet is set in two columns, the formula across both, in type no smaller than 9pt', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  const l = await sheetLayout(page)
+  expect(l.columns).toBe('2')
+  expect(l.spread, 'some paragraphs start in the right column').toBeGreaterThan(0.4)
+  expect(l.formulaSpan, 'the formula spans both columns').toBeGreaterThan(0.9)
+  // 9pt is 12 CSS px; under it, or under a line height of 1.25, a printed sheet is hard to read.
+  expect(l.fontPx).toBeGreaterThanOrEqual(12)
+  expect(l.leading).toBeGreaterThanOrEqual(1.25)
+})
+
+test('in print the figure of a mechanism step keeps the print margin under it, 3pt, not the screen gap', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  // 3pt is 4 CSS px. On screen the last figure of a step has a wider gap under it, by a rule of higher specificity.
+  const under = await page.evaluate(() => getComputedStyle(document.querySelector('.sheet .note-steps li > .figure:last-child')!).marginBottom)
+  expect(under).toBe('4px')
+})
+
+// Paper is the same on every machine (LLS-138): on Linux the sheet of math-101 sequences ran onto a second US Letter
+// page that macOS did not print, from the two differences these two tests hold shut.
+test('in print the code is set in the font of its block, not the browser\'s own monospace', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  // Two fonts on one line make the line taller than its line height, by an amount that differs from machine to machine.
+  const font = await page.evaluate(() => {
+    const pre = document.querySelector('.sheet .code-block pre')!
+    return { pre: getComputedStyle(pre).fontFamily, code: getComputedStyle(pre.querySelector('code')!).fontFamily }
+  })
+  expect(font.code).toBe(font.pre)
+  expect(font.code).not.toBe('monospace')
+})
+
+test('in print the sheet is laid out at the exact widths of its letters, not widths rounded to the screen', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'print')
+  // Without exact letter widths Linux set the same words 2% wider than macOS (measured): more lines on paper.
+  const rendering = await page.evaluate(() => [...document.querySelectorAll('.episode-head p, .sheet p, .sheet li, .sheet pre')].map((el) => getComputedStyle(el).textRendering))
+  expect(rendering.length).toBeGreaterThan(5)
+  expect(new Set(rendering)).toEqual(new Set(['geometricprecision']))
+})
+
+test('on screen the cheat sheet keeps one column (negative control: the print layout is for print alone)', async ({ page, errors }) => {
+  void errors
+  await openWide(page, 'screen')
+  const l = await sheetLayout(page)
+  expect(l.columns).toBe('auto')
+  expect(l.spread, 'every paragraph starts at the left').toBeLessThan(0.4)
+  expect(l.fontPx).toBeGreaterThan(12)
+  // The 3pt print gap under a step figure stays in print: the screen keeps its 8px.
+  const under = await page.evaluate(() => getComputedStyle(document.querySelector('.sheet .note-steps li > .figure:last-child')!).marginBottom)
+  expect(under).toBe('8px')
+  // The exact letter widths are for paper: on screen the text keeps the browser's own rendering.
+  const rendering = await page.evaluate(() => [...document.querySelectorAll('.episode-head p, .sheet p, .sheet li')].map((el) => getComputedStyle(el).textRendering))
+  expect(rendering.length).toBeGreaterThan(5)
+  expect(new Set(rendering)).toEqual(new Set(['auto']))
+})
+
+test('in print the lecture keeps the browser\'s own text rendering: the exact letter widths are for the cheat sheet alone', async ({ page, errors }) => {
+  void errors
+  await open(page, '1.1', 'lecture')
+  await page.emulateMedia({ media: 'print' })
+  const rendering = await page.evaluate(() => [...document.querySelectorAll('.episode-page p')].map((el) => getComputedStyle(el).textRendering))
+  expect(rendering.length).toBeGreaterThan(5)
+  expect(new Set(rendering)).toEqual(new Set(['auto']))
+})
 
 test('with Notes in front of the cheat sheet window, print still holds the sheet alone, on one page', async ({ page, errors }) => {
   void errors
@@ -227,20 +467,38 @@ test('with the Episode window minimised, print is not narrowed to it (negative c
   await expect(map(page)).toBeVisible()
 })
 
-test('the practice check of 1.1 marks an answer at once, and the lecture is marked finished', async ({ page, errors }) => {
+test('the lecture of 1.1 opens its Practice page, the check marks an answer at once, and back on the lecture it is marked finished', async ({ page, errors }) => {
   void errors
-  // Progress is saved only while signed in (decision-7), and this test is about the practice check, so the learner is signed in.
+  // Progress is saved only while signed in (decision-7), and this test ends on marking the lecture, so the learner is signed in.
   await page.route('**/api/me', (route) => route.fulfill({ json: { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] } }))
   await open(page, '1.1', 'lecture')
-  const check = page.getByRole('region', { name: 'Practice check' })
+  const lecture = epWin(page, '1.1', 'lecture')
+  await expect(lecture.getByRole('region', { name: 'Practice check' })).toHaveCount(0)
+  const n = realEpisode(COURSE, EP['1.1'])!.lecture.practiceCheck.length
+  await lecture.getByRole('link', { name: `Practice check: ${n} questions` }).click()
+  await expect(page).toHaveURL(new RegExp(`${url('1.1', 'practice')}$`))
+  const practice = epWin(page, '1.1', 'practice')
+  const check = practice.getByRole('region', { name: 'Practice check' })
   const box = check.getByRole('textbox', { name: 'ln(0.5) + ln(0.2) is the natural log of which number?' })
   await box.fill('0.1')
   await box.press('Enter')
   await expect(check.getByRole('status').first()).toHaveText('Right.')
-  const mark = page.getByRole('button', { name: 'Mark lecture finished' })
+  await expect(practice.getByRole('button', { name: /^Mark / })).toHaveCount(0)
+  await practice.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Lecture' }).click()
+  await expect(page).toHaveURL(new RegExp(`${url('1.1', 'lecture')}$`))
+  const mark = epWin(page, '1.1', 'lecture').getByRole('button', { name: 'Mark lecture finished' })
   await expect(mark).toBeEnabled() // enabled once the device belongs to the signed in account
+  // Marking keeps the page, so the window keeps its place: only a page change starts at the top.
+  const body = page.locator('.win-episode .win-body')
+  await mark.scrollIntoViewIfNeeded()
+  const before = await body.evaluate((el) => el.scrollTop)
+  expect(before, 'the Mark button sits below the first screen of the lecture').toBeGreaterThan(0)
   await mark.click()
   await expect(page.getByText(/^Lecture finished on \d{4}-\d\d-\d\d$/)).toBeFocused()
+  // The finished line is shorter than the button, so the browser may pull the offset back to the new foot; it must
+  // land there, not at the top.
+  const [after, foot] = await body.evaluate((el) => [el.scrollTop, el.scrollHeight - el.clientHeight])
+  expect(after, 'marking the lecture did not throw the window to its top').toBe(Math.min(before, foot))
 })
 
 test('the flash cards take the keyboard in their window: Space and Enter flip, the arrows move, and the window keys still work', async ({ page, errors }) => {

@@ -1,9 +1,10 @@
 // A figure under a passage (docs/specs/figures.md, "Web"). A still figure is
 // an image from the figure route, so nothing in its SVG ever touches the
-// page; a vector plot is drawn here from its data.
+// page; a vector plot and a function plot are drawn here from their data.
 import type { Figure as FigureData } from '@lelastslice/course-format/types'
 import { useId } from 'react'
 import { figureUrl, type FigureHome } from './api'
+import { FunctionPlotFigure } from './FunctionPlot'
 import { VectorPlotFigure } from './VectorPlot'
 
 /**
@@ -12,8 +13,19 @@ import { VectorPlotFigure } from './VectorPlot'
  * in hand when it prints.
  */
 export function Figure({ figure, home, loading = 'eager' }: { figure: FigureData; home: FigureHome; loading?: 'lazy' | 'eager' }) {
-  if (figure.kind === 'vectorPlot') return <VectorPlotFigure plot={figure} />
-  return <StillFigure file={figureUrl(home, figure.file)} alt={figure.alt} caption={figure.caption} loading={loading} />
+  switch (figure.kind) {
+    case 'vectorPlot':
+      return <VectorPlotFigure plot={figure} />
+    case 'still':
+      return <StillFigure file={figureUrl(home, figure.file)} alt={figure.alt} caption={figure.caption} loading={loading} />
+    case 'functionPlot':
+      return <FunctionPlotFigure plot={figure} />
+    default: {
+      const _exhaustive: never = figure
+      void _exhaustive
+      return null
+    }
+  }
 }
 
 function StillFigure({ file, alt, caption, loading }: { file: string; alt: string; caption: string | undefined; loading: 'lazy' | 'eager' }) {

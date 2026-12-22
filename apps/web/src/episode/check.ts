@@ -1,18 +1,43 @@
 // Marking a practice check answer, as docs/specs/episode-pages.md,
-// "Lecture page", defines it per question kind. Pure; nothing is stored.
+// "Practice page", defines it per question kind. Pure; nothing is stored.
 import type { Question } from '@lelastslice/course-format/types'
 
 /** A choice or line index, typed text, or steps in the learner's order. */
 export type Reply = number | string | string[] | null
 
-const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i
+// One decimal number, with a point for the decimals. A comma is no part of a number here, as a decimal mark or
+// between thousands: founder ruling 2026-12-19 (docs/specs/episode-pages.md, "Practice page", "Typing a number").
+const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i // rule: no-comma-in-a-number
 
-/** A typed number, or null for anything that is not one plain decimal number. */
+/** What both pages say to a reply that holds a comma. */
+export const COMMA_MESSAGE = 'Use a point for decimals, like 0.5, and no commas in big numbers, like 2048.'
+
+/** Whether the typed text holds a comma: such a reply is refused, never read as a number. */
+export const hasComma = (text: string): boolean => text.includes(',')
+
+/**
+ * The one number a typed text stands for, or null for text that is not one: a reply is never read two ways,
+ * so the reader returns a single value and cannot hold a second reading.
+ */
 export function parseNumber(text: string): number | null {
-  const t = text.trim()
+  // U+2212, the minus sign a typographic keyboard types, is a minus.
+  const t = text.trim().replace(/−/g, '-')
   if (!NUMBER.test(t)) return null
   const n = Number(t)
   return Number.isFinite(n) ? n : null
+}
+
+/**
+ * Whether a question has no answer yet: no choice picked, nothing typed, or text that is not a number where a
+ * number was asked, which a reply with a comma is. An order question always has its steps in some order, so it
+ * never is. The practice check says so instead of marking it, and the test page counts it as a blank: one rule
+ * for both.
+ */
+export function isEmpty(q: Question, reply: Reply): boolean {
+  if (q.kind === 'number') return parseNumber(typeof reply === 'string' ? reply : '') === null // rule: not-a-number-is-no-answer
+  if (q.kind === 'predict-output') return typeof reply !== 'string' || reply.trim() === ''
+  if (q.kind === 'order') return false
+  return typeof reply !== 'number'
 }
 
 /** The lines of some output, without spaces at their ends or blank lines before and after. */
@@ -66,6 +91,25 @@ export function answerText(q: Question): string {
       return q.answer.map((s, i) => `${i + 1}. ${s}`).join('; ')
     case 'spot-the-mistake':
       return `Line ${q.answer + 1}: ${q.lines[q.answer] ?? ''}`
+  }
+}
+
+/** The learner's own reply in words, as answerText words the answer; "No answer" for a reply that holds nothing. */
+export function replyText(q: Question, reply: Reply): string {
+  const none = 'No answer'
+  switch (q.kind) {
+    case 'multiple-choice':
+      return typeof reply === 'number' ? (q.choices[reply] ?? String(reply)) : none
+    case 'spot-the-mistake':
+      return typeof reply === 'number' ? `Line ${reply + 1}: ${q.lines[reply] ?? ''}` : none
+    case 'number':
+      return typeof reply === 'string' && reply.trim() !== '' ? reply.trim() : none
+    case 'predict-output': {
+      const text = typeof reply === 'string' ? lines(reply).join('\n') : ''
+      return text.trim() !== '' ? text : none
+    }
+    case 'order':
+      return Array.isArray(reply) ? reply.map((s, i) => `${i + 1}. ${s}`).join('; ') : none
   }
 }
 

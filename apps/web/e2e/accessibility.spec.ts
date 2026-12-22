@@ -1,14 +1,16 @@
 // The accessibility gate in a real browser (backlog/docs/specs/doc-6 - LLS-27-Accessibility-checks.md): every page in routes-list.ts, and
 // the states the spec lists under Scope, is scanned with axe and fails on a serious or critical violation; the controls prove the gate can fail.
 import type { Page } from '@playwright/test'
-import { PARTS } from '../src/progress/parts'
+import { PAGES } from '../src/episode/pageList'
 import { ROUTE_PATHS } from '../src/routePaths'
 import { ALLOWED, broad, button, expectNoSeriousViolations, gate, namesOne, scan, stillNeeded, switchedOff, TAGS, unowned, violationsFor, type Allowed } from './axe'
 import { CARD, expect, map, realCatalogue, realEpisode, serveCardCourse, serveRealCourses, settled, test, ticketFile, win } from './fixtures'
 import { SCANNED, type Scanned } from './routes-list'
+import { realTest, serveTests } from './serveTests'
 
 test.beforeEach(async ({ page }) => {
   await serveRealCourses(page)
+  await serveTests(page)
 })
 
 test.describe('the routes list', () => {
@@ -25,12 +27,29 @@ test.describe('the routes list', () => {
     const served = realCatalogue().schools.flatMap((school) =>
       school.courses.flatMap((course) => {
         const home = `/course/${school.slug}/${course.slug}`
-        return [home, ...course.seasons.flatMap((season) => season.episodes.flatMap((episode) => PARTS.map((p) => `${home}/${episode.slug}/${p.part}`)))]
+        return [home, ...course.seasons.flatMap((season) => season.episodes.flatMap((episode) => PAGES.map((p) => `${home}/${episode.slug}/${p.page}`)))]
       }),
     )
     expect(served.length, 'the catalogue serves courses').toBeGreaterThan(0)
     const urls = new Set(SCANNED.map((s) => s.url))
     expect(served.filter((u) => !urls.has(u)), 'pages a learner can open on the live campus that e2e/routes-list.ts does not scan').toEqual([])
+  })
+})
+
+test.describe('the routes list, for practice tests', () => {
+  test('holds every test a learner can open: each published season\'s test and each course\'s final', () => {
+    // Worked out here from the catalogue and the server's rule: a season with a published episode has a test, and a course with one has a final.
+    const served = realCatalogue().schools.flatMap((school) =>
+      school.courses.flatMap((course) => {
+        const home = `/course/${school.slug}/${course.slug}`
+        const seasons = course.seasons.filter((s) => s.episodes.length > 0)
+        return [...seasons.map((s) => ({ url: `${home}/seasons/${s.slug}/test`, course: course.slug, season: s.slug as string | null })), ...(seasons.length > 0 ? [{ url: `${home}/test`, course: course.slug, season: null }] : [])]
+      }),
+    )
+    expect(served.length, 'the catalogue serves tests').toBeGreaterThan(0)
+    expect(served.filter((t) => realTest(t.course, t.season) === null).map((t) => t.url), 'published seasons and courses whose test.json is missing').toEqual([])
+    const urls = new Set(SCANNED.map((s) => s.url))
+    expect(served.filter((t) => !urls.has(t.url)).map((t) => t.url), 'tests a learner can open that e2e/routes-list.ts does not scan').toEqual([])
   })
 })
 
@@ -83,13 +102,13 @@ test.describe('axe', () => {
     })
   }
 
-  test('axe: lecture after answering a practice check', async ({ page, errors }) => {
+  test('axe: Practice page after answering its practice check', async ({ page, errors }) => {
     void errors
     // Its answer is read from the course.
-    const lecture = SCANNED.find((s) => s.url.endsWith(`/${COURSE}/${EPISODE}/lecture`))
+    const practice = SCANNED.find((s) => s.url.endsWith(`/${COURSE}/${EPISODE}/practice`))
     const q = realEpisode(COURSE, EPISODE)?.lecture.practiceCheck.find((c) => c.kind === 'number')
-    if (!lecture || q?.kind !== 'number') throw new Error(`the lecture of ${COURSE}/${EPISODE} should be scanned, and hold a practice check that takes a number`)
-    await open(page, lecture)
+    if (!practice || q?.kind !== 'number') throw new Error(`the Practice page of ${COURSE}/${EPISODE} should be scanned, and hold a practice check that takes a number`)
+    await open(page, practice)
     const question = page.getByRole('region', { name: 'Practice check' }).getByRole('listitem').filter({ has: page.getByLabel(q.prompt, { exact: true }) })
     const box = question.getByRole('textbox')
     const feedback = question.getByRole('status')
@@ -97,11 +116,11 @@ test.describe('axe', () => {
     await box.fill(String(q.answer + 1000))
     await box.press('Enter')
     await expect(feedback).toHaveText('Not quite.')
-    await expectNoSeriousViolations(page, { label: `${lecture.url}, after a wrong answer`, campus: lecture.campus })
+    await expectNoSeriousViolations(page, { label: `${practice.url}, after a wrong answer`, campus: practice.campus })
     await box.fill(String(q.answer))
     await box.press('Enter')
     await expect(feedback).toHaveText('Right.')
-    await expectNoSeriousViolations(page, { label: `${lecture.url}, after the right answer`, campus: lecture.campus })
+    await expectNoSeriousViolations(page, { label: `${practice.url}, after the right answer`, campus: practice.campus })
   })
 
   test('axe: the Roadmap window with a course card', async ({ page, errors }) => {

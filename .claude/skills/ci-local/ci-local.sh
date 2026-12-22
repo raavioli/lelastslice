@@ -78,6 +78,12 @@ STEPS=(
   "bash .claude/bin/cursor-models.test.sh"
   "bash .claude/bin/run-agent.test.sh"
   "bash deploy/compose.test.sh"
+  "bash deploy/cd-gate.test.sh"
+  "bash deploy/cd-workflow.test.sh"
+  "bash deploy/tag-free.test.sh"
+  "bash deploy/smoke.test.sh"
+  "bash deploy/deploy-local.test.sh"
+  "bash deploy/secret-check.test.sh"
   "bash .github/scripts/lint-markdown.test.sh"
   "set -o pipefail; n=\$(git ls-files -z --cached --others --exclude-standard '*.md' | tr -cd '\\0' | wc -c | tr -d ' '); [ \"\$n\" -gt 0 ] || { echo \"lint-markdown: markdownlint-cli2 was given no files\" >&2; exit 1; }; git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 bash .github/scripts/lint-markdown.sh markdownlint-cli2"
   "uv run --locked --project packages/video pytest packages/video"
@@ -91,6 +97,9 @@ SKIPPED=(
   "npm install --global backlog.md@1.57.4 markdownlint-cli2@0.24.0|installed on this machine; the pinned versions are checked before the run"
   "bash deploy/image-check.test.sh|needs a docker daemon, which this Mac reaches only through a Colima context; the CI images job runs it (LLS-99)"
   "bash deploy/image-check.sh lls-server:ci|checks the server image that only the CI images job builds (LLS-99)"
+  "SECRET_CHECK_REQUIRE_DOCKER=1 bash deploy/secret-check.test.sh|needs a docker daemon, which this Mac reaches only through a Colima context; the tooling job runs the same test with its docker half skipped when no daemon answers (LLS-74.1)"
+  "bash deploy/secret-check.sh lls-server:ci|scans the server image that only the CI images job builds (LLS-74.1)"
+  "bash deploy/secret-check.sh lls-web:ci|scans the web image that only the CI images job builds (LLS-74.1)"
 )
 
 # The CI service values, pointed at the local test containers. Always set,
@@ -114,7 +123,7 @@ step_group() {
     *campus-guard.*) echo campus ;;
     "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
-    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash .github/scripts/lint-markdown.test.sh" | "bash deploy/compose.test.sh") echo tooling ;;
+    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash .github/scripts/lint-markdown.test.sh" | "bash deploy/compose.test.sh" | "bash deploy/cd-gate.test.sh" | "bash deploy/cd-workflow.test.sh" | "bash deploy/tag-free.test.sh" | "bash deploy/smoke.test.sh" | "bash deploy/deploy-local.test.sh" | "bash deploy/secret-check.test.sh") echo tooling ;;
     # the lint reads every rule line under apps, packages and server, so it runs when they change
     "node .github/scripts/rule-control.mjs lint") echo rules ;; # // rule: rule-lint-step-in-rules-group
     "uv run --locked --project packages/video "*) echo video ;;

@@ -1,19 +1,20 @@
 // The lecture: the six beats, each with its story scenes and its notes, read
-// side by side on a laptop or one track at a time; then the practice check.
+// side by side on a laptop or one track at a time; then a link to its practice
+// check, which has a page of its own (docs/specs/episode-pages.md, "Practice page").
 // The notes are notes text, drawn by NotesText; the story is shown as written.
 // An episode with a video shows the notes, with the story's figures under them and
 // none of its prose: the page puts the video first.
 import type { Beats, Lecture } from '@lelastslice/course-format/types'
 import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { Link } from 'react-router'
 import type { FigureHome } from './api'
 import { CodeBlock } from './CodeBlock'
 import { Figure } from './Figure'
 import { Formula } from './Formula'
 import { NotesText } from './NotesText'
-import { PracticeCheck } from './PracticeCheck'
 
 type Beat = keyof Beats<unknown>
-const BEATS: [Beat, string][] = [
+export const BEATS: [Beat, string][] = [
   ['coldOpen', 'Cold open'],
   ['theTrick', 'The trick'],
   ['whatThisReallyIs', 'What this really is'],
@@ -21,6 +22,9 @@ const BEATS: [Beat, string][] = [
   ['theCatch', 'The catch'],
   ['next', 'Next'],
 ]
+
+/** "1 question", "3 questions". */
+const questionCount = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
 
 type View = 'story' | 'notes' | 'both'
 const VIEWS: [View, string][] = [
@@ -113,8 +117,8 @@ function Notes({ lecture, beat, home }: { lecture: Lecture; beat: Beat; home: Fi
   }
 }
 
-/** The lecture; `figures` names the episode its still figures belong to. */
-export function LecturePage({ lecture, figures }: { lecture: Lecture; figures: FigureHome }) {
+/** The lecture; `figures` names the episode its still figures belong to, and `practice` is the address of its Practice page. */
+export function LecturePage({ lecture, figures, practice }: { lecture: Lecture; figures: FigureHome; practice: string }) {
   const root = useRef<HTMLDivElement>(null)
   const wide = useWide(root)
   const [picked, setPicked] = useState<View | null>(null)
@@ -171,7 +175,10 @@ export function LecturePage({ lecture, figures }: { lecture: Lecture; figures: F
           </div>
         </section>
       ))}
-      <PracticeCheck questions={lecture.practiceCheck} />
+      {/* Where the practice check sat: the way to it, with its size. */}
+      <p className="next-step no-print">
+        <Link className="go" to={practice}>{`Practice check: ${questionCount(lecture.practiceCheck.length)}`}</Link>
+      </p>
     </div>
   )
 }

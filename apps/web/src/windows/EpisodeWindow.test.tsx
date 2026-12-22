@@ -110,6 +110,18 @@ describe('an episode address', () => {
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
   })
 
+  it('shows the Practice page in the same window from its tab, named "Practice" and the episode (docs/specs/episode-pages.md, "Practice page")', async () => {
+    boot(`${LOGS}/lecture`)
+    const w = await dialog(`Lecture: ${LOGS_TITLE}`)
+    await within(w).findByRole('heading', { level: 1, name: LOGS_TITLE })
+    const user = userEvent.setup()
+    await user.click(within(within(w).getByRole('navigation', { name: 'Episode pages' })).getByRole('link', { name: 'Practice' }))
+    expect(await dialog(`Practice: ${LOGS_TITLE}`)).toBe(w)
+    expect(where()).toBe(`${LOGS}/practice`)
+    expect(await within(w).findByRole('region', { name: 'Practice check' })).toBeInTheDocument()
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+  })
+
   it('back to the campus closes it; the breadcrumb leads there too', async () => {
     boot('/')
     await campus()

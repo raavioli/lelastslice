@@ -4,8 +4,8 @@
 // The rules are in docs/specs/episode-pages.md, "Keys".
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Button } from '../design'
+import { pageInfo } from '../episode/pageList'
 import { placeById } from '../iso/placeSpecs'
-import { PARTS } from '../progress/parts'
 import { CourseWindow } from './CourseWindow'
 import { findCourse } from './courses'
 import { isField } from './field'
@@ -13,6 +13,8 @@ import { EpisodeWindow } from './EpisodeWindow'
 import { NotesWindow } from './NotesWindow'
 import { PlaceWindow } from './PlaceWindow'
 import { RegistrationWindow } from './RegistrationWindow'
+import { TestWindow } from './TestWindow'
+import { testTitle } from '../testpage/api'
 import { TITLES, WIN_IDS, type WinId } from './store'
 import { Window, TAB_H } from './Window'
 import { useWindows } from './WindowsProvider'
@@ -104,6 +106,9 @@ export function WindowHost() {
 
   const windowKey = (id: WinId) => {
     const e = w.state.episode
+    const t = w.state.test
+    // Another test is another page with answers of its own: it gets a fresh window too.
+    if (id === 'test' && t) return `test:${t.school}/${t.course}/${t.season ?? ''}`
     return id === 'place' ? `place:${w.state.place}` : id === 'episode' && e ? `episode:${e.school}/${e.course}/${e.episode}` : id
   }
   const open = WIN_IDS.filter((id) => w.state.wins[id].open)
@@ -111,12 +116,14 @@ export function WindowHost() {
   const title = (id: WinId) => {
     if (id === 'place') return placeById(w.state.place)?.title ?? TITLES.place
     if (id === 'episode') {
-      // The part and the episode, as "Lecture: The Order Book That Ran Out of Zeros"; the part alone until the catalogue names it.
+      // The page and the episode, as "Lecture: The Order Book That Ran Out of Zeros"; the page alone until the catalogue names it.
       const e = w.state.episode
-      const part = PARTS.find((p) => p.part === e?.part)?.name ?? TITLES.episode
+      const part = pageInfo(e?.part)?.name ?? TITLES.episode
       const listed = e ? findCourse(w.catalogue, `${e.school}/${e.course}`)?.course.seasons.flatMap((s) => s.episodes).find((x) => x.slug === e.episode) : undefined
       return listed ? `${part}: ${listed.title}` : part
     }
+    // "Season test: The Pantry Scales" or "Final exam: MATH 101"; the kind alone until the catalogue names it.
+    if (id === 'test') return w.state.test ? testTitle(w.catalogue, w.state.test) : TITLES.test
     if (id !== 'course') return TITLES[id]
     const c = findCourse(w.catalogue, w.state.course)
     return c ? `Roadmap: ${c.course.title}` : TITLES.course
@@ -130,7 +137,7 @@ export function WindowHost() {
         // Window.tsx: a building when no other window is left in front, a link when its window is the one now in front.
         // Otherwise focus goes to the window now in front.
         <Window key={windowKey(id)} id={id} title={title(id)} describedBy={id === 'episode' ? 'episode-lesson' : undefined}>
-          {id === 'registration' ? <RegistrationWindow /> : id === 'notes' ? <NotesWindow /> : id === 'place' ? <PlaceWindow /> : id === 'episode' ? <EpisodeWindow /> : <CourseWindow />}
+          {id === 'registration' ? <RegistrationWindow /> : id === 'notes' ? <NotesWindow /> : id === 'place' ? <PlaceWindow /> : id === 'episode' ? <EpisodeWindow /> : id === 'test' ? <TestWindow /> : <CourseWindow />}
         </Window>
       ))}
       {w.sheet && open.length > 0 && (

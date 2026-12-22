@@ -57,7 +57,7 @@ Recap, 3 lines, under the silent label REMEMBER:
 
 Closing, under the label COMING UP IN EPISODE 3:
 
-- **T1.** P20 voiced up to "cut lines." The last sentence, "Which way
+- **T1.** P20 voiced up to "ruled bar." The last sentence, "Which way
   does the needle snap?", is dropped in the video only, as v3's T1 did;
   the still's question mark is left off. `grok-review-1.md` allows it.
 
@@ -99,7 +99,7 @@ is 14b.
 | 25 | P18 | still `cells-below-zero`; cook | dashed outline drawn; cook steps out; minus signs ink in |
 | 26 | P19 | still `wrong-order`, drawn with no numerals and no labels; the NEW single bar card | menu chart pinned first, flavour chart after it; the single bar card comes out on "one number"; the flavour chart's four columns light on "four columns"; the one line slides under, three columns ringed empty as spoken; cross; swap; on "rows must feed the second's columns" the first chart's rows light, then the second's columns, tick; no numeral on screen; hold, fade |
 | 27 | R1 to R3 | `names-on-the-chart`, `sweet-row-score`, `columns-in-rows-out` | one picture per line, each held about 1.5 s after its line |
-| 28 | T1 | still `next-the-coarse-scale`, no question mark; Space Saver | silent hold: walks in, name card; fine scale swapped for coarse; the chart's corner pinned to the scale's pan, no digit; needle rests between cut lines; hold |
+| 28 | T1 | still `next-the-coarse-scale`, no question mark; Space Saver | silent hold: walks in, name card; fine scale swapped for the coarse scale `scale-bar`, a ruled bar with a few clicks, each stretch twice as long as the last; the chart's corner pinned to the scale's pan, no digit; needle rests between two clicks; hold |
 
 Judgment calls for the review:
 
