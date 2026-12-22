@@ -1267,7 +1267,7 @@ def meal_row(k, x, y):
     return s20, xs, ry, bh, ry - 26
 
 
-BOOK_X = 965                                             # the order book of P11, left enough for the LOSS tags to stand just off its right edge, level with page two
+BOOK_X = 955                                             # the order book of P11, left enough for the LOSS tags to stand just off its right edge, level with page two
 HALVING_LEFT = (10, 5, 2.5, 1.25, 0.625)                 # baskets left after each halving of the pile of 20
 
 
