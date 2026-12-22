@@ -31,6 +31,48 @@
       "facts": [
         "fact-2"
       ],
+      "figure": {
+        "alt": "Sample function plot: a curve that climbs faster and faster, and a dashed straight line that touches it at one point.",
+        "axes": {
+          "x": {
+            "grid": 1,
+            "label": "x",
+            "max": 4,
+            "min": 0
+          },
+          "y": {
+            "grid": 4,
+            "label": "y",
+            "max": 16,
+            "min": 0
+          }
+        },
+        "caption": "Sample curve and sample line.",
+        "functions": [
+          {
+            "colour": "tomato",
+            "dashed": false,
+            "expr": "x^2",
+            "id": "curve",
+            "label": "x squared"
+          },
+          {
+            "colour": "basil",
+            "dashed": true,
+            "expr": "4*x - 4",
+            "id": "line",
+            "label": "4 times x, less 4"
+          }
+        ],
+        "kind": "functionPlot",
+        "points": [
+          {
+            "label": "P",
+            "on": "curve",
+            "x": 2
+          }
+        ]
+      },
       "formula": {
         "tex": "\\text{placeholder formula}"
       }
@@ -265,6 +307,48 @@
               "facts": [
                 "fact-2"
               ],
+              "figure": {
+                "alt": "Sample function plot: a curve that climbs faster and faster, and a dashed straight line that touches it at one point.",
+                "axes": {
+                  "x": {
+                    "grid": 1,
+                    "label": "x",
+                    "max": 4,
+                    "min": 0
+                  },
+                  "y": {
+                    "grid": 4,
+                    "label": "y",
+                    "max": 16,
+                    "min": 0
+                  }
+                },
+                "caption": "Sample curve and sample line.",
+                "functions": [
+                  {
+                    "colour": "tomato",
+                    "dashed": false,
+                    "expr": "x^2",
+                    "id": "curve",
+                    "label": "x squared"
+                  },
+                  {
+                    "colour": "basil",
+                    "dashed": true,
+                    "expr": "4*x - 4",
+                    "id": "line",
+                    "label": "4 times x, less 4"
+                  }
+                ],
+                "kind": "functionPlot",
+                "points": [
+                  {
+                    "label": "P",
+                    "on": "curve",
+                    "x": 2
+                  }
+                ]
+              },
               "text": "Sample worked step 1."
             }
           ]

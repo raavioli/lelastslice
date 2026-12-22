@@ -412,7 +412,8 @@ An episode whose lecture has a `video` entry opens on the video; see
 - The notes are notes text: lists, quotes, bold, inline code and marks,
   drawn as "Notes text" below says. The story is plain.
 - A scene, a note or a step may carry a figure under its text: a still
-  SVG drawn as an image, or a vector plot the learner can drag
+  SVG drawn as an image, a vector plot the learner can drag, or a
+  function plot of curves from small expressions in x
   (`docs/specs/figures.md`). So may a cheat sheet block or step.
 - The notes of What this really is end with the worked example: its
   problem, its numbered steps and its answer, in a box of its own.
