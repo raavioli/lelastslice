@@ -39,7 +39,7 @@ T1_LAST = "A dial flattens or sharpens that one row."   # the lecture's last sen
 
 # the plan's "Beats per panel, in words": each panel is cut after this many words, at a sentence end
 BEATS = {1: (27, 23, 32), 2: (12, 33, 23), 3: (26, 23, 12), 4: (26, 22, 21), 5: (29, 23, 32), 6: (15, 33, 19),
-         7: (17, 27, 28), 8: (25, 30, 33, 14), 9: (28, 18, 30), 10: (16, 32, 28, 10), 11: (30, 19, 20), 12: (31, 22),
+         7: (17, 27, 28), 8: (25, 30, 33, 14), 9: (28, 18, 30), 10: (16, 32, 28, 10), 11: (33, 34, 35), 12: (31, 22),
          13: (21, 24, 15), 14: (34, 31, 31), 15: (24, 24, 16), 16: (21, 30, 8, 30), 17: (22, 23)}
 
 # the plan's silence table: kind -> (count, seconds)

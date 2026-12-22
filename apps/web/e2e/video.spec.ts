@@ -6,6 +6,7 @@ import { statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { expectNoSeriousViolations } from './axe'
+import { PAGES } from '../src/episode/pageList'
 import { expect, MEDIA, serveVideoEpisode, test, VIDEO_EPISODE, watchErrors, win } from './fixtures'
 
 const CLIP_BYTES = statSync(join(MEDIA, 'clip.mp4')).size
@@ -110,7 +111,7 @@ test.describe('with its video', () => {
     await open(page)
     await ready(page)
     // Tab from the last of the episode's page links lands on the video.
-    await lecture(page).getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Flash cards' }).focus()
+    await lecture(page).getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: PAGES[PAGES.length - 1]!.name }).focus()
     await page.keyboard.press('Tab')
     await expect(video(page)).toBeFocused()
     await page.keyboard.press('Space')

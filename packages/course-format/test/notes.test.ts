@@ -8,7 +8,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { SCHEMA_DIR, validatePackage } from '../src/index.ts'
 import { parseVtt } from '../../../apps/web/src/episode/vtt.ts'
 import { captionCues } from '../src/captions.ts'
-import { MARKS, inlineMarkupIn, isPlain, marksIn as marksOf, markupIn, parseNotes, type Block, type Inline } from '../src/notes.ts'
+import { MARKS, inlineMarkupIn, isPlain, marksIn as marksOf, markupIn, parseNotes, takeawaysOf, type Block, type Inline } from '../src/notes.ts'
+import type { Lecture } from '../src/types.ts'
 import { checkSchema } from '../src/schemas.ts'
 import { COURSE, EP1, EP2, EXAMPLE, copyExample, editJson, removeCopies } from './helpers.ts'
 
@@ -714,6 +715,42 @@ describe('the sample course keeps every construct of the subset in episode 3', (
   test('its lecture also holds the signs that stay literal', () => {
     const text = strings(JSON.parse(readFileSync(join(EP3, 'lecture.json'), 'utf8')).notes, '').join(' ')
     for (const sign of ['v_1', '3 * 4', '[|V| x d]', 'x < 5']) expect(text).toContain(sign)
+  })
+})
+
+
+describe('takeawaysOf lists the lines to keep of a lecture', () => {
+  const SAMPLE = join(import.meta.dirname, '..', '..', '..', 'courses', 'sample', 'episodes')
+
+  test('lists every takeaway in beat order, the worked example included', () => {
+    const notes: Lecture['notes'] = {
+      coldOpen: { text: '==careful:Mind the gap.==', facts: ['fact-1'] },
+      theTrick: { text: '**==takeaway:keep `a . b` in mind.==**', facts: ['fact-1'] },
+      whatThisReallyIs: {
+        steps: [
+          { text: 'First step with no takeaway.', facts: ['fact-1'] },
+          { text: 'Two moves:\n- one thing\n- ==takeaway:the bullet line.==', facts: ['fact-1'] },
+        ],
+        workedExample: {
+          problem: 'A plain problem.',
+          steps: [{ text: 'One worked step.', facts: ['fact-1'] }],
+          answer: 'So **7**. ==takeaway:the answer line.==',
+        },
+      },
+      formulaBesideCode: { formula: { tex: 'a \\cdot b' }, code: { language: 'python', source: 'a @ b' }, facts: ['fact-1'] },
+      theCatch: { text: 'Catch with no takeaway.', facts: ['fact-1'] },
+      next: { text: '==takeaway:the next line.==' },
+    }
+    const listed = takeawaysOf(notes)
+    expect(listed.map((t) => t.beat)).toEqual(['theTrick', 'whatThisReallyIs', 'whatThisReallyIs', 'next'])
+    expect(listed.map((t) => t.text)).toEqual(['keep a . b in mind.', 'the bullet line.', 'the answer line.', 'the next line.'])
+    expect(listed[0]!.inlines.some((n) => n.kind === 'code' && n.text === 'a . b')).toBe(true)
+  })
+
+  test('gives the two of sample episode 3 and none for sample episode 1', () => {
+    const readNotes = (ep: string): Lecture['notes'] => JSON.parse(readFileSync(join(SAMPLE, ep, 'lecture.json'), 'utf8')).notes
+    expect(takeawaysOf(readNotes('episode-3')).map((t) => t.beat)).toEqual(['theTrick', 'whatThisReallyIs'])
+    expect(takeawaysOf(readNotes('episode-1'))).toEqual([])
   })
 })
 

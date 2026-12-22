@@ -4,7 +4,7 @@ title: Function plot figure kind
 status: In Progress
 assignee: []
 created_date: '2026-12-07T09:38:56Z'
-updated_date: '2026-12-21T09:15:40Z'
+updated_date: '2026-12-22T08:16:14Z'
 labels:
   - packages
   - web
@@ -195,3 +195,9 @@ So `-x^2` is minus (x squared), `2^-x` is legal, and `x^2^3` is x to the (2 to t
 - AC 3: "The app draws the plot with required alt text, a legend and each marked point as text; the lecture and the cheat sheet print the same drawing, at most 8 cm and 6 cm wide, with tick text of 7.5pt or more at 6 cm". There is no still fallback to build: the drawing is static.
 - AC 4: "docs/specs/figures.md states the kind and no longer lists function plots as out of scope; packages/course-format/README.md lists the new rules".
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Merged by PR #179 (merge ff88caf, head 8bfd1a9; hosted CI run 51004561491 green on the head). Not yet deployed: the founder deferred pilot deploys on 2026-12-22 until after the UI work; deploy with the curriculum request (main at or after 2ec8cc5), walk the sample episode 2 cheat sheet plot live, then close. Reviews: Fable and Gemini pass 1, Gemini passes 2 and 3, Opus passes 4 to 6 (one high fixed: log curves drew nothing); last pass clean.
+<!-- SECTION:NOTES:END -->

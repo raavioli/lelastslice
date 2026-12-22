@@ -55,7 +55,24 @@
             "snap": true
           }
         },
-        { "text": "Example note: step two.", "facts": ["fact-2"] }
+        {
+          "text": "Example note: step two.",
+          "facts": ["fact-2"],
+          "figure": {
+            "kind": "functionPlot",
+            "alt": "Sample function plot: a curve that climbs faster and faster, and a dashed straight line that touches it at one point.",
+            "caption": "Sample curve and sample line.",
+            "axes": {
+              "x": { "label": "x", "min": 0, "max": 4, "grid": 1 },
+              "y": { "label": "y", "min": 0, "max": 16, "grid": 4 }
+            },
+            "functions": [
+              { "id": "curve", "label": "x squared", "expr": "x^2", "colour": "tomato", "dashed": false },
+              { "id": "line", "label": "4 times x, less 4", "expr": "4*x - 4", "colour": "basil", "dashed": true }
+            ],
+            "points": [{ "label": "P", "on": "curve", "x": 2 }]
+          }
+        }
       ],
       "workedExample": {
         "problem": "Example problem with placeholder numbers 10 and 20.",

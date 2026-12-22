@@ -3,9 +3,10 @@ id: LLS-160
 title: >-
   MATH 101 episode 6 rework: build the Order Wheel from strips of rim, with
   wedges (LLS-151)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T08:55:16Z'
+updated_date: '2026-12-21T13:50:23Z'
 labels:
   - content
 milestone: m-1
@@ -39,3 +40,9 @@ Rework of Softmax to decision-47 item 4: each item's 10 cm strip of rim times e 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Claimed 2026-12-21 by curriculum session f4346d67 in lane lls-160-ep6-wheel (lane 120's slot, founder). Spec by cursor grok-4.7-xhigh; founder ruling: two decimals everywhere (2.41, 1.41, 0.41, 0.83). Ledger: scratch/content-session/rework/ledger.md.
+<!-- SECTION:NOTES:END -->

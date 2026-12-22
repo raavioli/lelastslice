@@ -61,7 +61,7 @@ PLAN_LIST = {
     8: ["clipboard"],
     9: ["order-wheel", "temperature-dial"],
     10: ["score-card-long", "score-card-short", "score-card-minus"],
-    11: ["pass-flag", "log-note"],
+    11: ["log-note"],
     12: ["item-card"],
 }
 

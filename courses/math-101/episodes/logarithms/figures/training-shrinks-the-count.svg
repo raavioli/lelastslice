@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Training shrinks the count</title>
+<desc id="d">Two short counts from one pizza&#x27;s flour. The upper count is 7 halvings: one rings word, chance 1/128; labelled the log: minus 7 and the loss: 7 bits, about 4.852 natural units. The lower count is 6 halvings: one pepperoni word, chance 1/64; labelled the log: minus 6 and the loss: 6 bits, about 4.159 natural units. The lower count is outlined with the note smaller count, likelier reading. An arrow back toward 1 is labelled training shrinks the count.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="1060" cy="280" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="1032" y="228" width="56" height="36" rx="4" fill="#E8C07D" stroke="#2B2B2B" stroke-width="2"/>
+<text x="1060" y="246" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">1</text>
+<ellipse cx="990" cy="280" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="920" cy="280" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="850" cy="280" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="780" cy="280" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="710" cy="280" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="640" cy="280" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="570" cy="280" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="1060" cy="480" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="990" cy="480" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="920" cy="480" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="850" cy="480" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="780" cy="480" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="710" cy="480" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="640" cy="480" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<path d="M 570,222 l 0,-12 L 1090,210 l 0,12" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="550,280 520,291 550,302" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<path d="M 640,442 l 0,-12 L 1090,430 l 0,12" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="620,480 590,491 620,502" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="560" y="450" width="536" height="142" rx="14" fill="none" stroke="#C98B3E" stroke-width="3" stroke-dasharray="9 7"/>
+<line x1="535" y1="310" x2="590" y2="412" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="596,424 579,414 596,407" fill="#2B2B2B"/>
+</g>
+<text x="815.0" y="180" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">the loss: 7 bits, about 4.852 natural units</text>
+<text x="530" y="150" font-size="22" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">one rings word, chance 1/128</text>
+<text x="530" y="180" font-size="22" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">the log: minus 7</text>
+<text x="850.0" y="570" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">the loss: 6 bits, about 4.159 natural units</text>
+<text x="520" y="410" font-size="22" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">one pepperoni word, chance 1/64</text>
+<text x="520" y="438" font-size="22" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">the log: minus 6</text>
+<text x="850.0" y="630" font-size="26" fill="#C98B3E" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">smaller count, likelier reading</text>
+<text x="505" y="345" font-size="24" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">training shrinks the count</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

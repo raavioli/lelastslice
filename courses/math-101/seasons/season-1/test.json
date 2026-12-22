@@ -642,7 +642,7 @@
     {
       "id": "logarithms-bays-below-one",
       "kind": "number",
-      "prompt": "On the fine scale, fp32, halving a number moves the needle one bay down the pass. How many bays are there from 1 down to the smallest normal value, 2^-126?",
+      "prompt": "On the fine scale, fp32, the bar has one stretch for each halving below 1. How many stretches are there from 1 down to the smallest normal value, 2^-126?",
       "answer": 126,
       "tolerance": 0,
       "episode": "logarithms",

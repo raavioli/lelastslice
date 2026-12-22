@@ -1,4 +1,4 @@
-// An episode's lecture, practice, cheat sheet or flash cards, at
+// An episode's lecture, practice, cheat sheet, flash cards, formulas or takeaways, at
 // /course/:school/:course/:episode/:page (docs/specs/episode-pages.md). The
 // Episode window loads this module on demand, so KaTeX stays out of the campus.
 import { useEffect, useRef, useState } from 'react'
@@ -8,6 +8,8 @@ import { EpisodeLoading, NotFound } from '../pages'
 import { useWindows } from '../windows/WindowsProvider'
 import { fetchEpisode, pageUrl, videoUrls, type EpisodeContent, type PageId } from './api'
 import { DeckPage } from './DeckPage'
+import { FormulasPage } from './FormulasPage'
+import { TakeawaysPage } from './TakeawaysPage'
 import { EpisodeVideo } from './EpisodeVideo'
 import { HandoutPage } from './HandoutPage'
 import { LecturePage } from './LecturePage'
@@ -132,10 +134,14 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
         <PracticePage questions={e.lecture.practiceCheck} school={e.school.slug} course={e.course.slug} season={e.season} />
       ) : part === 'handout' ? (
         <HandoutPage handout={e.handout} figures={home} />
+      ) : part === 'formulas' ? (
+        <FormulasPage lecture={e.lecture} figures={home} />
+      ) : part === 'takeaways' ? (
+        <TakeawaysPage lecture={e.lecture} />
       ) : (
         <DeckPage deck={e.deck} figures={home} />
       )}
-      {/* Only a page with a part of progress has a mark; Practice has none. */}
+      {/* Only a page with a part of progress has a mark; Practice, Formulas and Takeaways have none. */}
       {info.part && <MarkPart course={e.course.slug} episode={e.episode.slug} part={info.part} />}
     </div>
   )

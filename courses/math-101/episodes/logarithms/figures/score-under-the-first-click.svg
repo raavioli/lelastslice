@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">The score under the first click</title>
+<desc id="d">The left hand end of the fine scale's bar, labelled fp32: the smallest full click, then the crumb clicks, then 0. The smallest full click is labelled about 1.1755 times 10 to the power minus 38. The first crumb click after 0 is labelled about 1.4 times 10 to the power minus 45, the smallest number above zero the scale holds. Halfway between 0 and that click a tick is labelled half: from here down, the needle goes to 0. Far inside that half, a mark is labelled the rings ticket's score, about 1.9011 times 10 to the power minus 211, with a note not to scale. The needle rests on 0 and the gap between the score and the needle is hatched and labelled underflow.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="40.0" y="300.0" width="1120.0" height="100.0" rx="6" fill="#3E7C4F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="48.0" y="318.0" width="420.0" height="64.0" fill="#E6DCC6" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="198.0" y1="322.0" x2="198.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="218.0" y1="322.0" x2="218.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="238.0" y1="322.0" x2="238.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="258.0" y1="322.0" x2="258.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="278.0" y1="322.0" x2="278.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="298.0" y1="322.0" x2="298.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="318.0" y1="322.0" x2="318.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="338.0" y1="322.0" x2="338.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="358.0" y1="322.0" x2="358.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="378.0" y1="322.0" x2="378.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="398.0" y1="322.0" x2="398.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="418.0" y1="322.0" x2="418.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="438.0" y1="322.0" x2="438.0" y2="378.0" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="988.0" y="310.0" width="162.0" height="80.0" fill="#B8B8B8" opacity="0.35" stroke="none"/>
+<line x1="988.0" y1="295.0" x2="988.0" y2="405.0" stroke="#2B2B2B" stroke-width="7"/>
+<line x1="48.0" y1="318.0" x2="48.0" y2="382.0" stroke="#C4472F" stroke-width="6"/>
+<line x1="48.0" y1="318.0" x2="48.0" y2="288.0" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="48.0" cy="278.0" r="9" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="108.0" y1="312.0" x2="108.0" y2="388.0" stroke="#C4472F" stroke-width="3"/>
+<line x1="168.0" y1="312.0" x2="168.0" y2="388.0" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="48.0" y="335.0" width="36.0" height="30.0" fill="url(#lls-hatch)" stroke="none"/>
+<circle cx="72.0" cy="350.0" r="6" fill="#EFC24B" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="80" y1="498" x2="73" y2="360" stroke="#5A5650" stroke-width="1.8"/>
+<line x1="455" y1="508" x2="170" y2="396" stroke="#5A5650" stroke-width="1.8"/>
+<line x1="196" y1="266" x2="110" y2="308" stroke="#5A5650" stroke-width="1.8"/>
+<line x1="1060" y1="506" x2="992" y2="410" stroke="#5A5650" stroke-width="1.8"/>
+<line x1="110" y1="256" x2="64" y2="334" stroke="#5A5650" stroke-width="1.8"/>
+<path d="M 480 304 l -10 24 l 18 24 l -10 24 l 4 18" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 494 304 l -10 24 l 18 24 l -10 24 l 4 18" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 184 312 l -4 20 l 8 20 l -4 20 l 2 14" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 191 312 l -4 20 l 8 20 l -4 20 l 2 14" stroke="#2B2B2B" stroke-width="3"/>
+</g>
+<text x="1150.0" y="260.0" font-size="30" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fp32</text>
+<text x="48.0" y="420.0" font-size="30" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="108.0" y="420.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">half</text>
+<text x="168.0" y="420.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
+<text x="24.0" y="248.0" font-size="26" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">underflow</text>
+<text x="92.0" y="520.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the rings ticket's score,</text>
+<text x="92.0" y="546.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.9011 times 10 to the</text>
+<text x="92.0" y="572.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">power minus 211 (not to scale)</text>
+<text x="460.0" y="520.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">first crumb click: about 1.4 times 10</text>
+<text x="460.0" y="546.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">to the power minus 45, the smallest</text>
+<text x="460.0" y="572.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">number above zero the scale holds</text>
+<text x="200.0" y="248.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">half: from here down,</text>
+<text x="200.0" y="274.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the needle goes to 0</text>
+<text x="1170.0" y="520.0" font-size="20" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">smallest full click:</text>
+<text x="1170.0" y="544.0" font-size="20" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.1755 times 10</text>
+<text x="1170.0" y="568.0" font-size="20" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">to the power minus 38</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

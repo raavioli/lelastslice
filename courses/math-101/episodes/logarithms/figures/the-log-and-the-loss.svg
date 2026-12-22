@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">The log and the loss</title>
+<desc id="d">The flour row from one pizza's flour, with a break, to a flag standing 700 halvings below 1. The flag is labelled the log, minus 700. A bracket from 1 to the flag is labelled the loss, 700. A small arrow is labelled minus: below 1. Beside the row is the order book open at both pages, with the rings ticket and labels joined by thin lines. A chance pencilled beside one word of the ticket is labelled a chance. Page one, the score, is labelled the product of the chances. One line of page two is labelled one word at 1/128: log minus 7, loss 7. The total at the foot of page two is labelled the log of the product is the sum of the logs: 100 times minus 7 is minus 700.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak" />
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade" />
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked" />
+<feMerge result="merged"><feMergeNode in="SourceGraphic" /><feMergeNode in="inked" /></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble" />
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G" />
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5" />
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11" />
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52" />
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF" />
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="640" cy="370.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2" />
+<ellipse cx="558" cy="370.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2" />
+<ellipse cx="476" cy="370.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2" />
+<ellipse cx="394" cy="370.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2" />
+<ellipse cx="312" cy="370.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2" />
+<line x1="640" y1="352.0" x2="640" y2="392.0" stroke="#C4472F" stroke-width="6" />
+<rect x="565" y="282" width="150" height="70" rx="4" fill="#E8C07D" stroke="#2B2B2B" stroke-width="2" />
+<text x="640" y="297" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1: 125 g</text>
+<text x="640" y="319" font-size="15" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">dough ball: 125 g</text>
+<text x="640" y="337" font-size="15" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">flour, 75 g water</text>
+<path d="M 264.0,318.0 l 8,24.0 l -16,24.0 l 16,24.0 l -8,24.0" fill="none" stroke="#2B2B2B" stroke-width="3" />
+<path d="M 282.0,318.0 l 8,24.0 l -16,24.0 l 16,24.0 l -8,24.0" fill="none" stroke="#2B2B2B" stroke-width="3" />
+<line x1="80.0" y1="322.0" x2="80.0" y2="258.0" stroke="#2B2B2B" stroke-width="4" />
+<polygon points="80.0,258.0 110.0,269.0 80.0,280.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2" />
+<line x1="80.0" y1="370.0" x2="258.0" y2="370.0" stroke="#2B2B2B" stroke-width="4.5" />
+<line x1="620.0" y1="222.0" x2="80.0" y2="222.0" stroke="#2B2B2B" stroke-width="4.5" />
+<polygon points="80.0,222.0 94.0,229.0 94.0,215.0" fill="#2B2B2B" />
+<line x1="214.0" y1="231.0" x2="202.0" y2="213.0" stroke="#2B2B2B" stroke-width="3" />
+<line x1="200.0" y1="231.0" x2="188.0" y2="213.0" stroke="#2B2B2B" stroke-width="3" />
+<line x1="80.0" y1="222.0" x2="80.0" y2="256.0" stroke="#2B2B2B" stroke-width="2" stroke-dasharray="6 6" />
+<line x1="620.0" y1="460.0" x2="543.0" y2="460.0" stroke="#2B2B2B" stroke-width="4" />
+<polygon points="530.0,460.0 546.0,467.0 546.0,453.0" fill="#2B2B2B" />
+<rect x="330.0" y="500.0" width="170.0" height="210.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5" />
+<line x1="350.0" y1="525.0" x2="450.0" y2="525.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="542.0" x2="450.0" y2="542.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="559.0" x2="450.0" y2="559.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="576.0" x2="450.0" y2="576.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="593.0" x2="450.0" y2="593.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="610.0" x2="450.0" y2="610.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="627.0" x2="450.0" y2="627.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="644.0" x2="450.0" y2="644.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="661.0" x2="450.0" y2="661.0" stroke="#5A5650" stroke-width="1.6" />
+<line x1="350.0" y1="678.0" x2="450.0" y2="678.0" stroke="#5A5650" stroke-width="1.6" />
+<rect x="745.0" y="330.0" width="440.0" height="240.0" rx="10" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4" />
+<line x1="965.0" y1="330.0" x2="965.0" y2="570.0" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="775.0" y1="400.0" x2="865.0" y2="400.0" stroke="#2B2B2B" stroke-width="3" />
+<line x1="775.0" y1="430.0" x2="865.0" y2="430.0" stroke="#2B2B2B" stroke-width="3" />
+<line x1="775.0" y1="460.0" x2="865.0" y2="460.0" stroke="#2B2B2B" stroke-width="3" />
+<line x1="775.0" y1="490.0" x2="865.0" y2="490.0" stroke="#2B2B2B" stroke-width="3" />
+<line x1="775.0" y1="520.0" x2="865.0" y2="520.0" stroke="#2B2B2B" stroke-width="3" />
+<line x1="775.0" y1="552.0" x2="935.0" y2="552.0" stroke="#2B2B2B" stroke-width="5" />
+<line x1="995.0" y1="456.0" x2="1125.0" y2="456.0" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="995.0" y1="484.0" x2="1125.0" y2="484.0" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="989.0" y1="512.0" x2="1161.0" y2="512.0" stroke="#2B2B2B" stroke-width="3" />
+<line x1="440.0" y1="722.0" x2="412.0" y2="558.0" stroke="#2B2B2B" stroke-width="1.8" />
+<line x1="985.0" y1="274.0" x2="985.0" y2="370.0" stroke="#2B2B2B" stroke-width="1.8" />
+<line x1="845.0" y1="584.0" x2="855.0" y2="554.0" stroke="#2B2B2B" stroke-width="1.8" />
+<line x1="1023.0" y1="584.0" x2="1023.0" y2="542.0" stroke="#2B2B2B" stroke-width="1.8" />
+<line x1="500.0" y1="560.0" x2="745.0" y2="560.0" stroke="#2B2B2B" stroke-width="1.8" />
+</g>
+
+<text x="640" y="418.0" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">125 g</text>
+<text x="558" y="418.0" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">62.5 g</text>
+<text x="476" y="418.0" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">31.25 g</text>
+<text x="394" y="418.0" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">15.6 g</text>
+<text x="312" y="418.0" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">7.8 g</text>
+<text x="118.0" y="268.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the log, minus 700</text>
+<text x="350.0" y="204.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the loss, 700</text>
+<text x="590.0" y="490" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">minus: below 1</text>
+<text x="415.0" y="486.0" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the rings ticket</text>
+<text x="750" y="262" font-size="24" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">page one</text>
+<text x="1075.0" y="300" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">page two</text>
+<text x="365.0" y="545" font-size="18" fill="#5A5650" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1/128</text>
+<text x="1015.0" y="348" font-size="20" fill="#8A847A" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">log</text>
+<text x="1105.0" y="348" font-size="20" fill="#8A847A" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">loss</text>
+<text x="1015.0" y="388" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">minus 7</text>
+<text x="1105.0" y="388" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">7</text>
+<text x="1023.0" y="528.0" font-size="22" fill="#C4472F" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">minus 700</text>
+<text x="1105.0" y="528.0" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">700</text>
+<text x="415.0" y="742.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a chance</text>
+<text x="1185.0" y="234.0" font-size="24" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one word at 1/128:</text>
+<text x="1185.0" y="262.0" font-size="24" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">log minus 7, loss 7</text>
+<text x="745.0" y="630.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the product</text>
+<text x="745.0" y="657.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">of the chances</text>
+<text x="1185.0" y="630.0" font-size="22" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the log of the product</text>
+<text x="1185.0" y="657.0" font-size="22" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">is the sum of the logs:</text>
+<text x="1185.0" y="684.0" font-size="22" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">100 times minus 7</text>
+<text x="1185.0" y="711.0" font-size="22" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">is minus 700</text>
+<text x="80.0" y="430.0" font-size="18" fill="#8A847A" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">700 halvings</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45" />
+</svg>

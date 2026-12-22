@@ -53,7 +53,18 @@ export type VectorPlot = {
   arcs?: { between: [string, string] }[]
   snap?: boolean
 }
-export type Figure = StillFigure | VectorPlot
+export type FunctionAxis = { label: string; min: number; max: number; grid: number }
+export type PlotFunction = { id: string; label: string; expr: string; colour: PlotColour; dashed: boolean }
+export type PlotPoint = { label: string; on: string; x: number }
+export type FunctionPlot = {
+  kind: 'functionPlot'
+  alt: string
+  caption?: string
+  axes: { x: FunctionAxis; y: FunctionAxis }
+  functions: PlotFunction[]
+  points?: PlotPoint[]
+}
+export type Figure = StillFigure | VectorPlot | FunctionPlot
 
 // Notes text: prose in the notes subset (README, "Notes text"), which
 // parseNotes in ./notes.ts reads. Every other text is plain, shown as written.

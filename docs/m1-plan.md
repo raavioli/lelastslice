@@ -71,7 +71,7 @@ size in the order further down.
 | 8b | LLS-86 | Captions from the storyboard text | none | 2 to 3 | An episode's captions match its narration |
 | 8c | LLS-84 | Video first lecture page, cheat sheet and flash cards as separate pages | LLS-86 | 4 to 6 | Watch episode 1 with captions and a transcript, open the cheat sheet |
 | 8d | LLS-100 | Practice page per episode | LLS-84 | 2 to 4 | Open the practice page from the lecture; progress is unchanged |
-| 8e | LLS-101 | Formulas and Takeaways pages | LLS-84, curriculum text | 3 to 5 | Open both pages for Vectors and Matrices |
+| 8e | LLS-101 | Formulas and Takeaways pages | LLS-84 | 3 to 5 | Open both pages for Vectors and Matrices |
 | 8f | LLS-85 | Episode video on the classroom board, picture in picture | LLS-84 | 2 to 4 | Play the video on the board and keep it in a corner |
 
 Total: 54 to 96 active hours for the platform side of M1 (40 to 72 as
@@ -151,7 +151,7 @@ test run depends on.
 | 7 | LLS-75 | Real mail for the pilot | high | S | LLS-74 |
 | 8 | LLS-100 | Practice page per episode | medium | S | LLS-84 |
 | 9 | LLS-77 | Backups, restore drill, feedback link | medium | S | LLS-74 |
-| 10 | LLS-101 | Formulas and Takeaways pages | medium | M | LLS-84, curriculum text |
+| 10 | LLS-101 | Formulas and Takeaways pages | medium | M | LLS-84 |
 | 11 | LLS-85 | Episode video on the classroom board | medium | S | LLS-84 |
 | 12 | LLS-71 | Timed tests and score history | medium | M | LLS-70 |
 | 13 | LLS-72 | Function plot figure kind | medium | L | none |

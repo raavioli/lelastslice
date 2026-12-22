@@ -397,253 +397,261 @@ given all the tokens before.
 The chance of a whole reply is those chances multiplied.
 
 100
-00:06:25.325 --> 00:06:27.350
-And the product still shrinks.
+00:06:25.300 --> 00:06:27.175
+The product still shrinks:
 
 101
-00:06:27.350 --> 00:06:30.688
-A long basket slides down the pass toward zero,
+00:06:27.175 --> 00:06:30.325
+a long basket's share heads toward zero.
 
 102
-00:06:30.688 --> 00:06:32.375
-as last episode.
+00:06:30.325 --> 00:06:34.075
+So the order book's page two counts each item's halvings,
 
 103
-00:06:32.375 --> 00:06:34.713
-So the order book keeps page two:
+00:06:34.075 --> 00:06:37.925
+from the baskets left for it down to the baskets it keeps.
 
 104
-00:06:34.713 --> 00:06:37.425
-a stride for each item, added.
+00:06:38.267 --> 00:06:42.029
+The pizza keeps 10 baskets of 20: 1 halving.
 
 105
-00:06:37.767 --> 00:06:43.480
-The pizza strides 1 bay, the garlic bread about 1.32 and the cola 2:
+00:06:42.029 --> 00:06:44.792
+The garlic bread keeps 4 of those 10.
 
 106
-00:06:43.480 --> 00:06:46.517
-about 4.32 bays in all.
+00:06:44.792 --> 00:06:48.492
+One halving leaves 5, two leave 2.5:
 
 107
-00:06:46.892 --> 00:06:51.304
-The log of 0.05 in base 2, counted in bits,
+00:06:48.492 --> 00:06:53.942
+between 1 and 2, about 1.32 by last episode's formula.
 
 108
-00:06:51.304 --> 00:06:53.205
-is minus that count.
+00:06:54.300 --> 00:06:57.700
+The cola keeps 1 of those 4: 2 halvings.
 
 109
-00:06:53.205 --> 00:06:56.092
-Each stride is that item's loss.
+00:06:57.700 --> 00:06:58.650
+Added:
 
 110
-00:06:57.725 --> 00:06:59.450
-The meal in one line:
+00:06:58.650 --> 00:07:04.200
+1 plus about 1.32 plus 2, about 4.32 halvings.
 
 111
-00:06:59.450 --> 00:07:03.788
-the chance of pizza, bread and cola is the chance of pizza,
+00:07:04.200 --> 00:07:11.475
+In bits, the log of 0.05 is minus that, and each item's halvings are its loss.
 
 112
-00:07:03.788 --> 00:07:09.450
-times the chance of bread given pizza, times the chance of cola given both.
+00:07:13.092 --> 00:07:14.817
+The meal in one line:
 
 113
-00:07:09.850 --> 00:07:12.700
-In code that is three numbers multiplied,
+00:07:14.817 --> 00:07:19.155
+the chance of pizza, bread and cola is the chance of pizza,
 
 114
-00:07:12.700 --> 00:07:16.475
-0.05, or three logs added:
+00:07:19.155 --> 00:07:24.817
+times the chance of bread given pizza, times the chance of cola given both.
 
 115
-00:07:16.475 --> 00:07:24.200
-about minus 2.995732 in natural units, the log of 0.05.
+00:07:25.217 --> 00:07:28.067
+In code that is three numbers multiplied,
 
 116
-00:07:25.825 --> 00:07:26.550
-The catch:
+00:07:28.067 --> 00:07:31.842
+0.05, or three logs added:
 
 117
-00:07:26.550 --> 00:07:28.837
-does the basket always matter?
+00:07:31.842 --> 00:07:39.567
+about minus 2.995732 in natural units, the log of 0.05.
 
 118
-00:07:28.837 --> 00:07:31.850
-The kiosk menu opens with the best sellers,
+00:07:41.192 --> 00:07:41.917
+The catch:
 
 119
-00:07:31.850 --> 00:07:34.550
-the same list for every customer.
+00:07:41.917 --> 00:07:44.204
+does the basket always matter?
 
 120
-00:07:34.900 --> 00:07:37.575
-If every row of the table came out the same,
+00:07:44.204 --> 00:07:47.217
+The kiosk menu opens with the best sellers,
 
 121
-00:07:37.575 --> 00:07:40.788
-that one list would be all the kiosk needs.
+00:07:47.217 --> 00:07:49.917
+the same list for every customer.
 
 122
-00:07:40.788 --> 00:07:43.100
-The given would change nothing.
+00:07:50.267 --> 00:07:52.942
+If every row of the table came out the same,
 
 123
-00:07:43.458 --> 00:07:48.208
-That is called independence, and then you may multiply plain chances,
+00:07:52.942 --> 00:07:56.155
+that one list would be all the kiosk needs.
 
 124
-00:07:48.208 --> 00:07:50.558
-as last episode did.
+00:07:56.155 --> 00:07:58.467
+The given would change nothing.
 
 125
-00:07:51.517 --> 00:07:55.479
-In 1948 Claude Shannon tried both on letters.
+00:07:58.825 --> 00:08:03.575
+That is called independence, and then you may multiply plain chances,
 
 126
-00:07:55.479 --> 00:07:58.642
-First, five letters with one row for all:
+00:08:03.575 --> 00:08:05.925
+as last episode did.
 
 127
-00:07:58.642 --> 00:08:07.629
-A is 0.4 whatever came before, so A, A, A is 0.4 times 0.4 times 0.4,
+00:08:06.883 --> 00:08:10.845
+In 1948 Claude Shannon tried both on letters.
 
 128
-00:08:07.629 --> 00:08:10.442
-or 0.064.
+00:08:10.845 --> 00:08:14.008
+First, five letters with one row for all:
 
 129
-00:08:10.825 --> 00:08:12.337
-Then three letters:
+00:08:14.008 --> 00:08:22.995
+A is 0.4 whatever came before, so A, A, A is 0.4 times 0.4 times 0.4,
 
 130
-00:08:12.337 --> 00:08:20.213
-on their own, A is 9/27, B is 16/27 and C is 2/27.
+00:08:22.995 --> 00:08:25.808
+or 0.064.
 
 131
-00:08:20.213 --> 00:08:25.275
-But each has its own row, and the row after A has no A tile.
+00:08:26.192 --> 00:08:27.704
+Then three letters:
 
 132
-00:08:25.658 --> 00:08:33.296
-A then A has chance 0, where one shared row would say 9/27 times 9/27,
+00:08:27.704 --> 00:08:35.580
+on their own, A is 9/27, B is 16/27 and C is 2/27.
 
 133
-00:08:33.296 --> 00:08:35.083
-or 1 in 9.
+00:08:35.580 --> 00:08:40.642
+But each has its own row, and the row after A has no A tile.
 
 134
-00:08:35.083 --> 00:08:41.283
-And B fills 4/5 of that row, against 16/27 on its own.
+00:08:41.025 --> 00:08:48.663
+A then A has chance 0, where one shared row would say 9/27 times 9/27,
 
 135
-00:08:42.925 --> 00:08:45.575
-How many rows does a real menu need?
+00:08:48.663 --> 00:08:50.450
+or 1 in 9.
 
 136
-00:08:45.575 --> 00:08:48.575
-One for every basket anyone could build:
+00:08:50.450 --> 00:08:56.650
+And B fills 4/5 of that row, against 16/27 on its own.
 
 137
-00:08:48.575 --> 00:08:52.075
-far more than head office has baskets to count.
+00:08:58.292 --> 00:09:00.942
+How many rows does a real menu need?
 
 138
-00:08:52.508 --> 00:08:56.883
-Most piles are empty, and you cannot take a share of nothing.
+00:09:00.942 --> 00:09:03.942
+One for every basket anyone could build:
 
 139
-00:08:56.883 --> 00:09:00.308
-A simple model keeps one row per last item added,
+00:09:03.942 --> 00:09:07.442
+far more than head office has baskets to count.
 
 140
-00:09:00.308 --> 00:09:02.158
-an approximation.
+00:09:07.875 --> 00:09:12.250
+Most piles are empty, and you cannot take a share of nothing.
 
 141
-00:09:02.550 --> 00:09:04.925
-A large model keeps no table.
+00:09:12.250 --> 00:09:15.675
+A simple model keeps one row per last item added,
 
 142
-00:09:04.925 --> 00:09:08.700
-It writes the row it needs, from everything so far.
+00:09:15.675 --> 00:09:17.525
+an approximation.
 
 143
-00:09:09.650 --> 00:09:11.062
-Out of the kitchen.
+00:09:17.917 --> 00:09:20.292
+A large model keeps no table.
 
 144
-00:09:11.062 --> 00:09:17.475
-Le Last Slice, its head office, the three tidy chances and the 20 baskets are made up.
+00:09:20.292 --> 00:09:24.067
+It writes the row it needs, from everything so far.
 
 145
-00:09:17.908 --> 00:09:21.171
-In real life, rows that follow the basket,
+00:09:25.017 --> 00:09:26.429
+Out of the kitchen.
 
 146
-00:09:21.171 --> 00:09:28.070
-and mining what is bought together, are the work of ordering platforms and technology partners such as Tillster,
+00:09:26.429 --> 00:09:32.842
+Le Last Slice, its head office, the three tidy chances and the 20 baskets are made up.
 
 147
-00:09:28.070 --> 00:09:30.583
-Koala and Delivery Hero;
+00:09:33.275 --> 00:09:36.538
+In real life, rows that follow the basket,
 
 148
-00:09:31.008 --> 00:09:35.258
-ranking by expected value is from published research.
+00:09:36.538 --> 00:09:43.437
+and mining what is bought together, are the work of ordering platforms and technology partners such as Tillster,
 
 149
-00:09:35.625 --> 00:09:38.362
-And a basket has no fixed order.
+00:09:43.437 --> 00:09:45.950
+Koala and Delivery Hero;
 
 150
-00:09:38.362 --> 00:09:40.662
-The rule works in any order.
+00:09:46.375 --> 00:09:50.625
+ranking by expected value is from published research.
 
 151
-00:09:40.662 --> 00:09:46.250
-The app takes the order of adding, and a language model takes the order of the text.
+00:09:50.992 --> 00:09:53.729
+And a basket has no fixed order.
 
 152
-00:09:48.383 --> 00:09:53.208
-Given means throw away the rest, then take a share of what is left.
+00:09:53.729 --> 00:09:56.029
+The rule works in any order.
 
 153
-00:09:54.800 --> 00:09:57.688
-The chance of a sequence is the first chance,
+00:09:56.029 --> 00:10:01.617
+The app takes the order of adding, and a language model takes the order of the text.
 
 154
-00:09:57.688 --> 00:10:01.075
-times each next chance given everything before it,
+00:10:03.750 --> 00:10:08.575
+Given means throw away the rest, then take a share of what is left.
 
 155
-00:10:01.075 --> 00:10:04.400
-as long as what came before can happen at all.
+00:10:10.167 --> 00:10:13.055
+The chance of a sequence is the first chance,
 
 156
-00:10:06.100 --> 00:10:11.575
-Never add the tiles, and a longer meal is never likelier than its beginning.
+00:10:13.055 --> 00:10:16.442
+times each next chance given everything before it,
 
 157
-00:10:14.717 --> 00:10:18.079
-A model scores every item with any number at all.
+00:10:16.442 --> 00:10:19.767
+as long as what came before can happen at all.
 
 158
-00:10:18.079 --> 00:10:21.392
-Episode 6, Softmax and temperature:
+00:10:21.467 --> 00:10:26.942
+Never add the tiles, and a longer meal is never likelier than its beginning.
 
 159
-00:10:21.392 --> 00:10:24.592
-scores become shares for one next choice.
+00:10:30.083 --> 00:10:33.445
+A model scores every item with any number at all.
 
 160
-00:10:24.983 --> 00:10:27.146
-Those fill exactly one row;
+00:10:33.445 --> 00:10:36.758
+Episode 6, Softmax and temperature:
 
 161
-00:10:27.146 --> 00:10:31.208
-a basket can hold several items, so tonight's need not.
+00:10:36.758 --> 00:10:39.958
+scores become shares for one next choice.
 
 162
-00:10:31.208 --> 00:10:34.733
+00:10:40.350 --> 00:10:42.513
+Those fill exactly one row;
+
+163
+00:10:42.513 --> 00:10:46.575
+a basket can hold several items, so tonight's need not.
+
+164
+00:10:46.575 --> 00:10:50.100
 A dial flattens or sharpens that one row.

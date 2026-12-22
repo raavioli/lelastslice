@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Halvings to formula</title>
+<desc id="d">A strip of three frames. First, two counts of 7 halvings drawn end to end along a run of the flour row, each labelled one word, times 1/128; beside the row, page two of the order book holds two lines, 7 and 7, and the total 14. Second, the numbers, in bits: the log of 1/128 times 1/128 is the log of 1 halved 14 times, and minus 7 plus minus 7 is minus 14. Third, the formula: log of a times c equals log of a plus log of c.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="20.0" y="90.0" width="520.0" height="620.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="555.0" y="90.0" width="330.0" height="620.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<rect x="900.0" y="90.0" width="280.0" height="620.0" rx="16" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="10 8"/>
+<line x1="50.0" y1="198.0" x2="490.0" y2="198.0" stroke="#8A847A" stroke-width="2"/>
+<ellipse cx="70" cy="172" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="70" y="214" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.98 g</text>
+<ellipse cx="126" cy="172" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="126" y="228" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1.95 g</text>
+<ellipse cx="182" cy="172" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="182" y="214" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3.9 g</text>
+<ellipse cx="238" cy="172" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="238" y="228" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">7.8 g</text>
+<ellipse cx="294" cy="172" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="294" y="214" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">15.6 g</text>
+<ellipse cx="350" cy="172" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="350" y="228" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">31.25 g</text>
+<ellipse cx="406" cy="172" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="406" y="214" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">62.5 g</text>
+<ellipse cx="462" cy="172" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="462" y="228" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">125 g</text>
+<rect x="422" y="126.0" width="80.0" height="26.0" rx="3" fill="#E8C07D" stroke="#2B2B2B" stroke-width="2"/>
+<text x="462" y="139" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1: 125 g</text>
+<line x1="50.0" y1="348.0" x2="490.0" y2="348.0" stroke="#8A847A" stroke-width="2"/>
+<ellipse cx="182" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="182" cy="322" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="182" y="362" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about</text>
+<text x="182" y="379" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">30.5 mg</text>
+<ellipse cx="236" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="240" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="238" cy="322" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="238" y="382" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">61 mg</text>
+<ellipse cx="286" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="292" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="296" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="302" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="294" cy="322" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="294" y="368" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.12 g</text>
+<ellipse cx="342" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="348" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="352" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="358" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="342" cy="298" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="348" cy="298" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="352" cy="298" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="358" cy="298" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="350" cy="322" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="350" y="382" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.24 g</text>
+<ellipse cx="398" cy="280" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="404" cy="280" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="408" cy="280" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="414" cy="280" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="398" cy="286" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="404" cy="286" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="408" cy="286" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="414" cy="286" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="398" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="404" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="408" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="414" cy="292" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="398" cy="298" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="404" cy="298" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="408" cy="298" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="414" cy="298" rx="1.8" ry="2.8" fill="#E8C07D" stroke="#2B2B2B" stroke-width="0.8"/>
+<ellipse cx="406" cy="322" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="406" y="368" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.49 g</text>
+<ellipse cx="462" cy="322" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="462" y="382" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.98 g</text>
+<path d="M 94 306 l 10 16 l -10 16 l 10 14" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<text x="150" y="400" font-size="14.4" fill="#555" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">grain weight unsourced</text>
+<line x1="462" y1="112.0" x2="82" y2="112.0" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="70,112.0 86,119.0 86,105.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="462" y1="268.0" x2="82" y2="268.0" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="70,268.0 86,275.0 86,261.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="250.0" y1="408.0" x2="250.0" y2="418.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<polygon points="250.0,430.0 257.0,414.0 243.0,414.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<rect x="110.0" y="436.0" width="340.0" height="250.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="130.0" y1="490.0" x2="430.0" y2="490.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="170.0" y1="600.0" x2="420.0" y2="600.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="600.0" y1="350.0" x2="840.0" y2="350.0" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-dasharray="6 6"/>
+<line x1="542.0" y1="400.0" x2="543.0" y2="400.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<polygon points="552.0,400.0 540.0,394.0 540.0,406.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="888.0" y1="400.0" x2="889.0" y2="400.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<polygon points="898.0,400.0 886.0,394.0 886.0,406.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+</g>
+<text x="280.0" y="70.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">first: the halvings</text>
+<text x="720.0" y="70.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">second: the numbers, in bits</text>
+<text x="1040.0" y="70.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">third: the formula</text>
+<text x="252.0" y="94.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one word, times 1/128</text>
+<text x="252.0" y="252.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one word, times 1/128</text>
+<text x="280.0" y="472.0" font-size="28" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">page two</text>
+<text x="180.0" y="532.0" font-size="30" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">7</text>
+<text x="180.0" y="582.0" font-size="30" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">7</text>
+<text x="180.0" y="644.0" font-size="32" fill="#C4472F" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">14</text>
+<text x="720.0" y="200.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the log of 1/128 times 1/128</text>
+<text x="720.0" y="240.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">is the log of 1 halved</text>
+<text x="720.0" y="280.0" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">14 times</text>
+<text x="720.0" y="420.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">and</text>
+<text x="720.0" y="464.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">minus 7 plus minus 7</text>
+<text x="720.0" y="508.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">is minus 14</text>
+<text x="720.0" y="640.0" font-size="24" fill="#8A847A" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">in bits</text>
+<text x="1040.0" y="260.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">log of a</text>
+<text x="1040.0" y="316.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">times c</text>
+<text x="1040.0" y="372.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">equals</text>
+<text x="1040.0" y="428.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">log of a</text>
+<text x="1040.0" y="484.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">plus</text>
+<text x="1040.0" y="540.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">log of c</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

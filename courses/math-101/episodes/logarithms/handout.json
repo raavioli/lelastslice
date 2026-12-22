@@ -1,6 +1,6 @@
 {
   "kitchenPicture": {
-    "text": "One call, two draft tickets: pepperoni and wings, or pepperoncini and rings. The Order Taker scores each by multiplying a chance for every word: 1/64 a pepperoni word, 1/128 a rings word.\n\nThe score is page one of the ==kitchen:order book==, kept on the fine scale at the serving pass. The pass of pizzas is bays of equal width, each pizza half the one to its right, so halving is one bay to the left. A rings word strides 7 bays, a pepperoni word 6. The pass has only 126 bays below 1, then a crumb tray of scratches, then 0. Rings snaps to 0 at word 22 and pepperoni at word 25: page one reads 0 and 0.\n\nSo count the steps. On page two write the bays each word strides, and add: 700 for rings, 600 for pepperoni. That count is the ==term:loss==; the ==term:log== is minus it. Multiplying by a word's chance is adding that word's bays. Shorter walk, bigger chance.",
+    "text": "One call, two draft tickets: pepperoni and wings, or pepperoncini and rings. The Order Taker scores each by multiplying a chance for every word: 1/64 a pepperoni word, 1/128 a rings word.\n\nThe score is page one of the ==kitchen:order book==, kept on the fine scale at the serving pass. Beside the scale lies the ==kitchen:flour row==: one pizza's flour, 125 g, is 1, and to halve is to weigh out half. A rings word is 7 halvings, a pepperoni word 6. The fine scale has 126 stretches below 1, then the crumb clicks, then 0. Rings snaps to 0 at word 22 and pepperoni at word 25: page one reads 0 and 0.\n\nSo count the halvings. On page two write the halvings each word takes, and add: 700 for rings, 600 for pepperoni. That count is the ==term:loss==; the ==term:log== is minus it. Multiplying by a word's chance is adding that word's halvings. Smaller count, bigger chance.",
     "facts": [
       "independent-chances-multiply",
       "whole-halvings",
@@ -16,14 +16,14 @@
     "figure": {
       "kind": "still",
       "file": "page-one-times-page-two-plus-seven.svg",
-      "alt": "Two columns side by side under the headings page one, the score and page two, how far, in bays, with one row for each of words 1, 2 and 3, then a break, then word 100. Page one shows the score shrinking: 1 halved 7 times, then 1 halved 14 times, then 1 halved 21 times, then at word 100 the note 1 halved 700 times, with a small 0 beside it labelled what the needle kept. Page two shows the running total of bays: 7, 14, 21, then at word 100 the total 700, outlined. Between the columns each row carries the label times 1/128 on the left and plus 7 on the right.",
+      "alt": "Two columns side by side under the headings page one, the score and page two, how many halvings, with one row for each of words 1, 2 and 3, then a break, then word 100. Page one shows the score shrinking: 1 halved 7 times, then 1 halved 14 times, then 1 halved 21 times, then at word 100 the note 1 halved 700 times, with a small 0 beside it labelled what the fine scale kept. Page two shows the running total of halvings: 7, 14, 21, then at word 100 the total 700, outlined. Between the columns each row carries the label times 1/128 on the left and plus 7 on the right.",
       "caption": "Page one halves 7 times a word; page two adds 7. Close this and draw it."
     }
   },
   "mechanism": {
     "steps": [
       {
-        "text": "**Logarithm**: the log in base 2 of a score is where the needle would land, counted in bays from 1: log2(1/128) = -7. The ==term:natural log==, ln, undoes e^x: ln(e^x) = x, e^(ln y) = y, ln(1) = 0. Only positive numbers have a log.",
+        "text": "**Logarithm**: the log in base 2 of a score is minus the count of halvings from one pizza's flour: log2(1/128) = -7. The ==term:natural log==, ln, undoes e^x: ln(e^x) = x, e^(ln y) = y, ln(1) = 0. Only positive numbers have a log.",
         "facts": [
           "logarithm",
           "log-base-change",
@@ -38,7 +38,7 @@
         ]
       },
       {
-        "text": "**Underflow**: fp32 has 126 halvings below 1, down to 2^-126, about 1.1755 x 10^-38, then 8,388,608 equal steps of 2^-149, about 1.4013 x 10^-45, down to 0. Under half a step rounds to 0; exactly half is a tie, and it goes to the even neighbour, 0. The scores 2^-700 and 2^-600 are 0 from words 22 and 25.",
+        "text": "**Underflow**: fp32 has 126 stretches below 1, one per halving, down to 2^-126, about 1.1755 x 10^-38, then 8,388,608 equal crumb click widths of 2^-149, about 1.4013 x 10^-45, down to 0. Under half a crumb click rounds to 0; exactly half is a tie, and it goes to the even neighbour, 0. The scores 2^-700 and 2^-600 are 0 from words 22 and 25.",
         "facts": [
           "underflow",
           "fp32-limits",
@@ -55,19 +55,19 @@
         ]
       },
       {
-        "text": "**Bases**: the tape. -700 in base 2 (bits), about -210.72 in base 10, about -485.20 in base e. One bay is about 0.3010 decimal places and about 0.6931 natural units. One factor rescales every log: natural units times about 1.4427 gives bits.",
+        "text": "**Bases**: the unit. -700 in base 2 (bits), about -210.72 in base 10, about -485.20 in base e. One bit is about 0.3010 decimal places and about 0.6931 natural units. One factor rescales every log: natural units times about 1.4427 gives bits.",
         "facts": [
           "log-base-change"
         ],
         "figure": {
           "kind": "still",
-          "file": "one-walk-three-tapes.svg",
-          "alt": "One walk drawn as a single long arrow running leftward from the mark 1 along the pass of pizzas, with a break, labelled the rings ticket's walk, and under it a shorter arrow from the same mark labelled the pepperoni ticket's walk. Three rulers lie along the pass, one under the other, all pinned at the mark 1. The first is the bays themselves, labelled bits, base 2: rings 700, pepperoni 600. The second is a paper tape with wider marks, held by the Shift Manager at the front edge, labelled decimal places, base 10: rings about 210.72, pepperoni about 180.62, with the note one bay: about 0.3010. The third is a paper tape held by the Head Chef, a robot chef coloured cheese, at the back edge, labelled natural units, base e, about 2.718282: rings about 485.20, pepperoni about 415.89, with the note one bay: about 0.6931. An arrow from the natural tape to the bays is labelled times about 1.4427. A note under all three reads same walk, three rulers: pepperoni is shorter on every one.",
-          "caption": "Same walk, three tapes, three counts: the tape is the base."
+          "file": "one-count-three-units.svg",
+          "alt": "Three rows of the same two counts. The first is labelled bits, base 2: rings 700, pepperoni 600. The second is labelled decimal places, base 10: rings about 210.72, pepperoni about 180.62, with the note one bit: about 0.3010. The third is labelled natural units, base e, about 2.718282: rings about 485.20, pepperoni about 415.89, with the note one bit: about 0.6931. An arrow from natural units to bits is labelled times about 1.4427. A note reads same count, three units: pepperoni is smaller in every one. A second note reads a cut by e is not a kitchen act. From the kilo bag, ten halvings leave 0.98 g and seven cuts by e leave 0.91 g.",
+          "caption": "Same count, three units: the unit is the base."
         }
       },
       {
-        "text": "**Order and sign**: the log keeps order, and a chance below 1 has a negative log. The total closer to zero is the likelier: -600 beats -700. The loss is the walk's length, the log with no sign: 700 against 600, and the shorter wins.",
+        "text": "**Order and sign**: the log keeps order, and a chance below 1 has a negative log. The total closer to zero is the likelier: -600 beats -700. The loss is the count of halvings, the log with no sign: 700 against 600, and the smaller wins.",
         "facts": [
           "log-keeps-order",
           "log-of-chance-is-negative",
@@ -98,7 +98,7 @@
     ]
   },
   "theCatch": {
-    "text": "- Out of the kitchen: the pass ends and the needle rests only on cut lines and scratches; a log is a plain number for every chance above zero, and need not be whole.\n- Name the tape: ==careful:minus 485.20 is natural units; times about 1.4427, it is minus 700 in bays.==\n- With no base written, a log is the natural log in Deep Learning and in Python's `math.log`.\n- ==takeaway:Zero has no log, and `math.log(0.0)` raises a `ValueError`, so take the log of every word first and add==; a score that is already 0 cannot be rescued.",
+    "text": "- Out of the kitchen: the fine scale's bar ends and the needle rests only on a click; a log is a plain number for every chance above zero, and need not be whole.\n- Name the unit: ==careful:minus 485.20 is natural units; times about 1.4427, it is minus 700 in bits.==\n- With no base written, a log is the natural log in Deep Learning and in Python's `math.log`.\n- ==takeaway:Zero has no log, and `math.log(0.0)` raises a `ValueError`, so take the log of every word first and add==; a score that is already 0 cannot be rescued.",
     "facts": [
       "logarithm",
       "log-base-change",
