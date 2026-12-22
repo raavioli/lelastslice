@@ -11,13 +11,14 @@ its own; see "Practice page".
 
 ## Goal
 
-Each episode has four pages, read from the server: the lecture, the
+Each episode has six pages, read from the server: the lecture, the
 practice check ("Practice"), the handout (shown as "Cheat sheet", the name
-the Course window already uses) and the deck ("Flash cards"), shown in the
-Episode window. The lecture, the cheat sheet and the flash cards each
-record their part of the learner's progress through the synced progress
-store that exists today (`docs/specs/synced-progress.md`). The Practice
-page records nothing: progress keeps its three parts.
+the Course window already uses), the deck ("Flash cards"), Formulas and
+Takeaways, shown in the Episode window. The lecture, the cheat sheet and
+the flash cards each record their part of the learner's progress through
+the synced progress store that exists today (`docs/specs/synced-progress.md`).
+The Practice, Formulas and Takeaways pages record nothing: progress keeps
+its three parts.
 
 ## Windows over the campus
 
@@ -28,14 +29,15 @@ window over the campus (founder decision, 2026-11-05: links on the campus
 open as windows that can be moved, resized, minimised and maximised), so a
 learner can read the lecture with Notes and the TA beside it.
 
-One window shows one episode, with its Lecture, Practice, Cheat sheet and
-Flash cards as tabs, in that order (founder 2026-12-19, LLS-100): the
+One window shows one episode, with its Lecture, Practice, Cheat sheet,
+Flash cards, Formulas and Takeaways as tabs, in that order (founder
+2026-12-19, LLS-100; Formulas and Takeaways, LLS-101): the
 "Episode pages" links under the title, the current one marked
 `aria-current="page"`. Not a window per page, because:
 
 1. Reading with Notes beside it is two windows. A window per page would
-   make it five, with F6 cycling through all of them, and the phone's tab
-   bar would carry four tabs for one episode.
+   make it seven, with F6 cycling through all of them, and the phone's tab
+   bar would carry six tabs for one episode.
 2. The window manager keeps one window of each kind, like the Course
    window, which shows one course, and the Place window, which shows one
    place. Opening another episode shows it in the same window.
@@ -206,6 +208,8 @@ which keeps the type set below.
 | `/course/:school/:course/:episode/practice` | the practice check |
 | `/course/:school/:course/:episode/handout` | the cheat sheet |
 | `/course/:school/:course/:episode/deck` | the flash cards |
+| `/course/:school/:course/:episode/formulas` | the formula beside code |
+| `/course/:school/:course/:episode/takeaways` | the lecture's takeaways |
 
 They sit under the Course window's own address,
 `/course/:school/:course`, so the course link is the address with the last
@@ -219,8 +223,9 @@ the "not on the menu" page.
 
 The pages are listed in `apps/web/src/episode/pageList.ts`, apart from
 the progress parts in `apps/web/src/progress/parts.ts`: a page names the
-part it records, and the Practice page names none, so `practice` is a page
-and never a part (`pageList.test.ts` checks both lists and the types). The
+part it records, and the Practice, Formulas and Takeaways pages name none,
+so `practice`, `formulas` and `takeaways` are pages and never parts
+(`pageList.test.ts` checks both lists and the types). The
 addresses, the tabs, the window title, the saved window and the
 accessibility scan read the page list; the Roadmap and the mark read the
 parts. An episode the server does not know, or a
@@ -587,7 +592,7 @@ own, so the lecture is for reading and the Practice page is for trying.
 - The address is `/course/:school/:course/:episode/practice`; it opens in
   the Episode window like the other pages, titled "Practice: " and the
   episode title, and its tab sits second: Lecture, Practice, Cheat sheet,
-  Flash cards.
+  Flash cards, Formulas, Takeaways.
 - The usual header (the breadcrumb, the season and episode line, the
   title, the lesson and the summary), then the tabs, then the practice
   check, then one link: "Take the season test: " and the title of the
@@ -841,6 +846,58 @@ faint ink.
   reviews are kept from slice 4 (`card_review`).
 - "Mark deck done" records `deckDoneAt`.
 
+## Formulas page
+
+Ticket LLS-101, founder defaults of section 2 of the implementation plan
+(2026-12-21), open until the founder rules on the questions there.
+
+- The address is `/course/:school/:course/:episode/formulas`; it opens in
+  the Episode window like the other pages, titled "Formulas: " and the
+  episode title, and its tab is fifth: Lecture, Practice, Cheat sheet,
+  Flash cards, Formulas, Takeaways.
+- The usual header (the breadcrumb, the season and episode line, the
+  title, the lesson and the summary), then the tabs, then one section
+  headed "Formula beside code". It draws the lecture's
+  `formulaBesideCode` block exactly as the cheat sheet's "Formula and code"
+  does: the formula in TeX, the code with a "Copy code" button, and the
+  still figure when the block names one (`docs/specs/figures.md`).
+- No mark button, and nothing written: no progress on the device or the
+  server. Progress keeps its three parts.
+- No video and no "Before this one": those belong to the lecture.
+- Loading, an episode that is not found and a server error show as they do
+  on every page.
+- One `h1`; nothing scrolls sideways at 390 px or at 1280 px.
+- Until the founder rules otherwise: the page shows the one formula the
+  lecture already holds beside its code, not a separate list of formulas,
+  and it does not add formulas beyond what the cheat sheet already shows.
+
+## Takeaways page
+
+Ticket LLS-101, founder defaults of section 2 of the implementation plan
+(2026-12-21), open until the founder rules on the questions there.
+
+- The address is `/course/:school/:course/:episode/takeaways`; it opens in
+  the Episode window like the other pages, titled "Takeaways: " and the
+  episode title, and its tab is last in the list above.
+- The usual header, then the tabs, then one section headed "Takeaways".
+  It lists every `takeaway` mark of the lecture's notes in beat order,
+  using `takeawaysOf` from `@lelastslice/course-format/notes`: each item
+  draws the mark's inline children as notes text, with no `mark` element and
+  no "Takeaway:" label, then a quiet line "From: " and the beat's name as
+  plain text, with no link to the beat in the lecture.
+- When the lecture marks no takeaways, only this line shows: "This episode
+  marks no takeaways yet."
+- No mark button, and nothing written: no progress on the device or the
+  server. Progress keeps its three parts.
+- No video and no "Before this one": those belong to the lecture.
+- Loading, an episode that is not found and a server error show as they do
+  on every page.
+- One `h1`; nothing scrolls sideways at 390 px or at 1280 px.
+- Until the founder rules otherwise: only the lecture's takeaway marks
+  count, in beat order; the cheat sheet's own takeaways are left out, and
+  each line is drawn as the author wrote it, even when it does not stand
+  alone as a sentence.
+
 ## Entry points
 
 - The Course window: each episode's Lecture, Cheat sheet and Flash cards
@@ -909,7 +966,7 @@ campus tells a learner what an episode teaches before they open it.
   bar is one line and cut short), described by the lesson line "Lesson:
   Logarithms turn products into sums" that sits under the `h1`; inside it
   one `h1`, a heading per beat and block, a breadcrumb `nav` and an
-  episode `nav` between the four pages (the current one marked
+  episode `nav` between the six pages (the current one marked
   `aria-current="page"`), labelled controls, live regions for feedback, and
   visible focus.
 - Every interface string is ASCII, with no dash glyph and no hyphen joining
@@ -1154,7 +1211,9 @@ answer, it says the catalogue did not answer.
   windows open ("Windows over the campus") and the Practice page's link
   to the season test ("Practice page"). Timed tests, and scores kept
   on the device (LLS-71), are not built.
-- Formulas and Takeaways pages (LLS-101).
+- A link from a takeaway line to its beat in the lecture.
+- The cheat sheet's own takeaways on the Takeaways page.
+- More than one formula on the Formulas page for an episode.
 - A Practice link on the Roadmap, and storing practice answers.
 - The TA, and the classroom canvas: later slices.
 - Storing practice check answers or card reviews.

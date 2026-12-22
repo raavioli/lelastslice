@@ -483,3 +483,47 @@ export function marksIn(blocks: Block[]): { name: MarkName; text: string }[] {
   }
   return out
 }
+
+export type TakeawayBeat = 'coldOpen' | 'theTrick' | 'whatThisReallyIs' | 'theCatch' | 'next'
+
+export type Takeaway = { beat: TakeawayBeat; inlines: Inline[]; text: string }
+
+/** Every `takeaway` mark in one lecture's notes, in beat order. */
+export function takeawaysOf(notes: {
+  coldOpen: { text: string }
+  theTrick: { text: string }
+  whatThisReallyIs: { steps: { text: string }[]; workedExample: { problem: string; steps: { text: string }[]; answer: string } }
+  theCatch: { text: string }
+  next: { text: string }
+}): Takeaway[] {
+  const out: Takeaway[] = []
+  const textOf = (nodes: Inline[]): string => nodes.map((n) => (n.kind === 'text' || n.kind === 'code' ? n.text : textOf(n.children))).join('')
+  const fromBlocks = (blocks: Block[]): { inlines: Inline[]; text: string }[] => {
+    const found: { inlines: Inline[]; text: string }[] = []
+    const walk = (nodes: Inline[]) => {
+      for (const n of nodes) {
+        if (n.kind === 'mark') {
+          if (n.name === 'takeaway') found.push({ inlines: n.children, text: textOf(n.children) }) // rule: takeaways-no-nest
+          else walk(n.children)
+        } else if (n.kind === 'bold') walk(n.children)
+      }
+    }
+    for (const b of blocks) {
+      if (b.kind === 'paragraph') walk(b.inlines)
+      else for (const part of b.kind === 'quote' ? b.paragraphs : b.items) walk(part)
+    }
+    return found
+  }
+  const add = (beat: TakeawayBeat, source: string) => {
+    for (const t of fromBlocks(parseNotes(source).blocks)) out.push({ beat, inlines: t.inlines, text: t.text })
+  }
+  add('coldOpen', notes.coldOpen.text)
+  add('theTrick', notes.theTrick.text)
+  for (const step of notes.whatThisReallyIs.steps) add('whatThisReallyIs', step.text)
+  add('whatThisReallyIs', notes.whatThisReallyIs.workedExample.problem)
+  for (const step of notes.whatThisReallyIs.workedExample.steps) add('whatThisReallyIs', step.text)
+  add('whatThisReallyIs', notes.whatThisReallyIs.workedExample.answer) // rule: takeaways-worked-answer
+  add('theCatch', notes.theCatch.text)
+  add('next', notes.next.text)
+  return out
+}

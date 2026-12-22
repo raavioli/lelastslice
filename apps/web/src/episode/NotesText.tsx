@@ -28,6 +28,11 @@ function Mark({ name, children }: { name: MarkName; children: ReactNode }) {
   )
 }
 
+/** Inline parts only, with no paragraph wrapper. */
+export function NotesInline({ nodes }: { nodes: Inline[] }) {
+  return <>{inline(nodes)}</>
+}
+
 // The parts are numbered by where they stand: the text of a note never changes while it is shown.
 function inline(nodes: Inline[]): ReactNode[] {
   return nodes.map((n, i) => {
