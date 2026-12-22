@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Say which unit</title>
+<desc id="d">The serving pass seen from the front. Through it the Head Chef, a robot chef coloured cheese, has a speech label that reads Minus 485.20. At the front edge the Shift Manager, a person in the store&#x27;s cap, writes on a clipboard: minus 485.20 bits. The word bits is circled, with a question mark and the note wrong unit: that was natural units. The rings count is written twice: 700 bits and about 485.20 natural units, and an arrow from natural units to bits is labelled times about 1.4427. A note reads the same count: name the unit.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/></pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="40" y="300" width="1120" height="110" fill="#B98A55" stroke-width="4"/>
+<rect x="97.5" y="155" width="105" height="105" rx="15" fill="#EFC24B" stroke-width="4"/>
+<rect x="120" y="176" width="60" height="42" rx="4" fill="#FBF7EC" stroke-width="2"/>
+<rect x="103.5" y="74" width="93" height="75" rx="18" fill="#EFC24B" stroke-width="4"/>
+<circle cx="133.3" cy="107.8" r="9" fill="#FBF7EC" stroke-width="2"/>
+<circle cx="166.7" cy="107.8" r="9" fill="#FBF7EC" stroke-width="2"/>
+<circle cx="134.3" cy="107.8" r="3.8" fill="#2B2B2B"/>
+<circle cx="167.7" cy="107.8" r="3.8" fill="#2B2B2B"/>
+<line x1="136.1" y1="134" x2="163.9" y2="134" stroke-width="3"/>
+<rect x="112.5" y="38" width="75" height="36" rx="4" fill="#FBF7EC" stroke-width="3"/>
+<circle cx="124" cy="29" r="21" fill="#FBF7EC" stroke-width="3"/>
+<circle cx="150" cy="29" r="21" fill="#FBF7EC" stroke-width="3"/>
+<circle cx="176" cy="29" r="21" fill="#FBF7EC" stroke-width="3"/>
+<path d="M 390 90 h 300 q 20 0 20 20 v 30 q 0 20 -20 20 h -240 l -40 36 l 8 -36 q -45 0 -45 -20 v -30 q 0 -20 20 -20 z" fill="#FBF7EC" stroke-width="3"/>
+<rect x="81" y="588" width="78" height="112" rx="13" fill="#FBF7EC" stroke-width="4"/>
+<circle cx="120" cy="554" r="34" fill="#EACBA3" stroke-width="4"/>
+<path d="M 84.9 543.8 Q 120 494.4 155.1 543.8 Z" fill="#C4472F" stroke-width="3"/>
+<rect x="235" y="560" width="260" height="150" rx="8" fill="#8A5A2B" stroke-width="3"/>
+<rect x="247" y="575" width="236" height="125" fill="#FBF7EC" stroke-width="2"/>
+<circle cx="330" cy="660" r="34" fill="none" stroke="#C4472F" stroke-width="4"/>
+<line x1="1100" y1="540" x2="1100" y2="463" stroke="#C4472F" stroke-width="4.5"/>
+<polygon points="1100,448 1108,466 1092,466" fill="#C4472F"/>
+</g>
+<text x="550" y="126" font-size="32" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">Minus 485.20</text>
+<text x="365" y="610" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">minus 485.20</text>
+<text x="330" y="660" font-size="28" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">bits</text>
+<text x="410" y="660" font-size="34" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">?</text>
+<text x="200" y="745" font-size="24" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">wrong unit: that was natural units</text>
+<text x="905" y="452" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">700 bits</text>
+<text x="905" y="542" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">about 485.20 natural units</text>
+<text x="1086" y="498" font-size="24" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">times about 1.4427</text>
+<text x="860" y="640" font-size="30" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">the same count: name the unit</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>
