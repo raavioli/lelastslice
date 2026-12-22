@@ -1,0 +1,218 @@
+{
+  "facts": [
+    {
+      "id": "surprise-defined",
+      "statement": "The surprise of an outcome is the log of one over its chance, log(1/p), which is the same as -log p. Deep Learning calls it the self information, I(x) = -log P(x) (equation 3.48); MacKay calls it the Shannon information content, h(x) = log2(1/P(x)) (equation 2.34), and says information content and surprise value are names for the same thing (section 18.3). Deep Learning builds it from three wishes: an outcome that is certain carries no information at all, a less likely outcome carries more, and independent outcomes add (section 3.13). So a certain outcome, chance 1, has surprise log 1 = 0, and the smaller the chance, the bigger the surprise: a chance of 0.5 is 1 bit, 0.1 about 3.3 bits and 0.001 about 10.0 bits (MacKay, figure 4.1).",
+      "sources": [
+        "dl-ch3",
+        "mackay-2003"
+      ]
+    },
+    {
+      "id": "surprise-units",
+      "statement": "The base of the log sets the unit, as in episode 4. Shannon called the units of base 2 bits, a word suggested by J. W. Tukey, the units of base 10 decimal digits and the units of base e natural units, and noted that changing from base a to base b only multiplies every log by log_b a (introduction). Deep Learning and MacKay call the natural units nats; one nat is the information gained on seeing an outcome of chance 1/e (Deep Learning, section 3.13; MacKay, table 18.8). One nat is about 1.4427 bits, and one bit is ln 2, about 0.6931 nats. So a surprise in bits is the same surprise in nats divided by ln 2, and a formula must use the base of the unit it reports.",
+      "sources": [
+        "shannon-1948",
+        "dl-ch3",
+        "mackay-2003"
+      ]
+    },
+    {
+      "id": "surprise-worked",
+      "statement": "A fair coin landing heads has chance 1/2: a surprise of log2 2 = 1 bit. A chance of 0.25 is log2 4 = 2 bits, or ln 4, about 1.386 natural units: the same surprise, 2 x ln 2, in the other unit. A chance of 1/8 is 3 bits. Calling a chance of 0.25 a surprise of 2 natural units, or of 1.39 bits, mixes the bases.",
+      "sources": [
+        "mackay-2003",
+        "shannon-1948"
+      ]
+    },
+    {
+      "id": "surprises-add",
+      "statement": "Surprises of independent outcomes add: the chance of both is a product, and the log of a product is the sum of the logs, so h(x, y) = h(x) + h(y) when x and y are independent (MacKay, equations 4.5 and 4.6); two heads in a row carry twice the information of one (Deep Learning, section 3.13), 2 bits. For a sequence the chain rule of episode 5 does the same with each step's chance given the steps before: the chance of the whole text is the product of the step chances (Speech and Language Processing, equation 7.56), so the surprise of the whole is the sum of the step surprises, and language models keep log probabilities and add them (equation 3.13), as in episode 4. Episode 5's 0.5 x 0.4 x 0.25 = 0.05 has step surprises of 1, about 1.32 and 2 bits, adding to about 4.32 bits, which is log2(1/0.05); in natural units they are about 0.69, 0.92 and 1.39, adding to about 3.00, which is ln(1/0.05).",
+      "sources": [
+        "mackay-2003",
+        "dl-ch3",
+        "jm-slp3-ch3",
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "entropy-defined",
+      "statement": "Entropy is the expected surprise: each outcome's surprise weighted by its chance and added up, H = -(p1 log p1 + ... + pn log pn), the expected value of episode 5. Shannon showed that, up to the choice of unit, it is the only measure that changes smoothly with the chances, grows with the number of equally likely outcomes, and adds up correctly when one choice is split into two choices made in turn (part I, section 6, Theorem 2); he named it entropy after the same form in statistical mechanics. Deep Learning writes it H(x) = E[I(x)] = -E[log P(x)], the expected information in an outcome drawn from the distribution (equation 3.49); MacKay calls it the average Shannon information content of an outcome (equation 2.35). An outcome of chance 0 adds nothing: 0 log 0 is taken as 0, the limit of x log x as x falls to 0 (Deep Learning, section 3.13; MacKay, section 2.4).",
+      "sources": [
+        "shannon-1948",
+        "dl-ch3",
+        "mackay-2003"
+      ]
+    },
+    {
+      "id": "entropy-zero-and-largest",
+      "statement": "Entropy is 0 if and only if one outcome has chance 1 and every other 0: only a certain outcome leaves no surprise to expect (Shannon, part I, section 6, property 1; MacKay, section 2.4). For n outcomes it is largest, log n, when every chance is 1/n, the most uncertain case (Shannon, property 2; MacKay, equation 2.36). A fair coin has 1 bit, the most two outcomes can have; a coin at 0.99 and 0.01 has about 0.081 bits; three equal chances give log2 3, about 1.58 bits, or ln 3, about 1.099 nats. Rows that are nearly certain have low entropy and rows close to equal have high entropy (Deep Learning, figure 3.5).",
+      "sources": [
+        "shannon-1948",
+        "mackay-2003",
+        "dl-ch3"
+      ]
+    },
+    {
+      "id": "entropy-of-the-wheel",
+      "statement": "Episode 6's row, cookie 0.665, dip 0.245 and salad 0.090, has surprises of about 0.41, 1.41 and 2.41 nats. Weighting each surprise by its share and adding gives the row's entropy, about 0.83 nats (0.832 from the unrounded shares) or 1.20 bits (from the unrounded shares; the rounded figures give 0.833). That is below ln 3, about 1.099, the entropy of three equal shares, because the cookie usually wins. The plain average of the three surprises, about 1.41, is not the entropy: the weights are the shares.",
+      "sources": [
+        "shannon-1948",
+        "dl-ch3"
+      ]
+    },
+    {
+      "id": "entropy-counts-bits",
+      "statement": "Entropy also counts the bits a message needs. Shannon gave each message of chance p a binary code word of m digits, with log2(1/p) <= m < 1 + log2(1/p), so likely messages get short codes and rare ones long codes, and the average number of digits per symbol approaches the entropy (part I, section 9). Speech and Language Processing works Cover and Thomas's horse race: eight horses with chances 1/2, 1/4, 1/8, 1/16 and 1/64 for each of the other four have an entropy of 2 bits, and the code 0, 10, 110, 1110, 111100, 111101, 111110 and 111111 gives each horse as many bits as its surprise and averages 2 bits a race; eight equally likely horses need 3 bits (equations 3.33 and 3.34). Deep Learning: the entropy is a lower bound on the bits needed on average to encode symbols drawn from the distribution (section 3.13). The surprise of an outcome is the length of the best message about it; the entropy is the average length.",
+      "sources": [
+        "shannon-1948",
+        "jm-slp3-ch3",
+        "dl-ch3"
+      ]
+    },
+    {
+      "id": "cross-entropy-defined",
+      "statement": "Cross entropy is the expected surprise when the world follows one set of chances, P, but each outcome is scored with another, Q: H(P, Q) = -E over P of log Q(x) (Deep Learning, equation 3.51). Speech and Language Processing puts it for a model m of the true chances p: draw the sequences by p, but take the log of their probabilities by m (equation 3.39). It is never below the entropy, H(p) <= H(p, m) for any model m; the more accurate the model, the closer its cross entropy to the true entropy, and of two models the more accurate has the lower cross entropy (equation 3.41). In code lengths: a code built for the wrong chances q costs on average the entropy plus the sum of p log(p/q) bits, more than the entropy (MacKay, section 5.4, equation 5.23).",
+      "sources": [
+        "dl-ch3",
+        "jm-slp3-ch3",
+        "mackay-2003"
+      ]
+    },
+    {
+      "id": "cross-entropy-worked",
+      "statement": "A fair coin predicted as 0.75 heads and 0.25 tails: heads is scored log2(1/0.75), about 0.42 bits, tails 2 bits, and each happens half the time, so the cross entropy is about 1.21 bits, above the coin's entropy of 1 bit. Episode 6's wheel row used as the prediction when customers in fact take each item a third of the time: the cross entropy is the plain average of the three surprises, about 1.41 nats, above ln 3, about 1.099. Swapping the roles changes the numbers: the 0.75 and 0.25 world scored by the fair coin's chances is exactly 1 bit, and the wheel's row scored by equal thirds is ln 3.",
+      "sources": [
+        "dl-ch3",
+        "mackay-2003"
+      ]
+    },
+    {
+      "id": "kl-divergence-defined",
+      "statement": "The extra surprise caused by predicting with the wrong chances is the Kullback Leibler, or KL, divergence: D_KL(P||Q) = E over P of [log P(x) - log Q(x)], the sum of P log(P/Q) (Deep Learning, equation 3.50; MacKay, equation 2.45), and the cross entropy is the entropy plus it, H(P, Q) = H(P) + D_KL(P||Q) (Deep Learning, section 3.13). For discrete outcomes it is the extra information needed to send outcomes drawn from P with a code designed for Q (Deep Learning, section 3.13; MacKay, equation 5.23). It is never below 0, which is Gibbs' inequality, and it is 0 only when the two sets of chances are the same (Deep Learning, section 3.13; MacKay, equation 2.46). MacKay also calls it the relative entropy; Shannon used relative entropy for something else, the ratio of a source's entropy to the most it could have (part I, section 7).",
+      "sources": [
+        "dl-ch3",
+        "mackay-2003",
+        "shannon-1948"
+      ]
+    },
+    {
+      "id": "kl-not-symmetric",
+      "statement": "The KL divergence depends on which set of chances is the world: in general D_KL(P||Q) and D_KL(Q||P) differ, so it is not a true distance (Deep Learning, section 3.13; MacKay, section 2.6). For the fair coin and the 0.75 and 0.25 guess, D_KL(fair||guess) is about 0.21 bits and D_KL(guess||fair) about 0.19 bits. For equal thirds and episode 6's row, D_KL(thirds||row) is about 0.309 nats and D_KL(row||thirds) about 0.266 nats. A row against itself gives 0.",
+      "sources": [
+        "dl-ch3",
+        "mackay-2003"
+      ]
+    },
+    {
+      "id": "cross-entropy-is-the-loss",
+      "statement": "A language model is trained to lower cross entropy. At each position the loss is the cross entropy between the true next token, a row with 1 for that token and 0 for every other, and the model's predicted row; every other token is multiplied by 0, so the loss is the negative log of the chance the model gave the true next token (Speech and Language Processing, equations 7.53 and 7.54), averaged over the sequence for a batch (equation 7.55) and lowered by gradient descent. Deep Learning: most modern neural networks are trained by maximum likelihood, whose cost is the negative log likelihood, the cross entropy between the training data and the model (section 6.2.1.1, equation 6.12), and any negative log likelihood loss is such a cross entropy (section 5.5). Lowering the cross entropy over the model's chances is the same as lowering the KL divergence, because the entropy of the data does not depend on the model (Deep Learning, section 3.13 and equations 5.60 and 5.61). For a fair coin, the best of a grid of guesses is 0.5 and 0.5, where the cross entropy equals the entropy.",
+      "sources": [
+        "jm-slp3-ch7",
+        "dl-ch6",
+        "dl-ch5",
+        "dl-ch3"
+      ]
+    },
+    {
+      "id": "the-salad-surprise",
+      "statement": "Episode 6 ended on the wheel stopping on the salad. Its share is about 0.090, so its surprise is ln(1/0.090), about 2.41 nats; the cookie's, at a share of about 0.665, is about 0.41 nats; the dip's about 1.41. These are the natural logs of the shares in episode 6: the natural log of a share is its score minus ln 11.107, about 2.41 (Deep Learning, equation 6.30), so the salad's surprise is exactly ln(e^2 + e + 1), the log of the total, about ln 11.107, and the salad is exactly 2 nats more surprising than the cookie, the gap in their scores. In bits they are about 3.47 and 0.59. Had the salad been the right answer, a model that gave this row would take a loss of about 2.41 for that step, and about 0.41 had the cookie been right (Speech and Language Processing, equation 7.54).",
+      "sources": [
+        "dl-ch6",
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "perplexity-defined",
+      "statement": "Perplexity is one over the chance a model gives a test text, normalised by its length: for N tokens, P(w1 ... wN) to the power -1/N, the Nth root of one over the product of the step chances (Speech and Language Processing, equations 3.14, 3.15 and 7.57). It is 2 raised to the cross entropy per token in bits (section 3.7), or e raised to the mean cross entropy loss in nats, the training loss (section 7.7.1): the exponential of the cross entropy in the matching base. The lower the perplexity, the higher the chance of the text and the better the model, but perplexities compare fairly only between models with the same tokenizer (section 7.7.1). It can be read as a weighted average branching factor, the number of equally likely next choices that would be as hard (section 3.3.1). Jelinek, Mercer, Bahl and Baker of IBM proposed it in 1977 to measure the difficulty of speech recognition tasks, as a better measure than the size of the vocabulary or the branching factor; its log is the entropy.",
+      "sources": [
+        "jm-slp3-ch3",
+        "jm-slp3-ch7",
+        "jelinek-1977"
+      ]
+    },
+    {
+      "id": "perplexity-worked",
+      "statement": "If a model gives every right next token a chance of 0.25, its loss is 2 bits per token, or about 1.386 nats, and its perplexity is 2 to the power 2 = 4, or e to the power 1.386 = 4: 4 either way, as if choosing among 4 equal options. Mixing the bases goes wrong: 2 to the power 1.386 is about 2.61, and e to the power 2 about 7.39. Speech and Language Processing's three colour language gives perplexity 3 when every colour has chance 1/3, and about 1.89 for a model that gives red 0.8, on the text red red red red blue (equations 3.19 and 3.21). Episode 5's three steps, 0.5, 0.4 and 0.25, average about 1.44 bits, so their perplexity is about 2.71, the cube root of 1/0.05. Episode 6's row has perplexity e to the power 0.832, about 2.30, a wedge of about 0.435 of a turn: fewer than its 3 items, because the cookie usually wins.",
+      "sources": [
+        "jm-slp3-ch3",
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "kl-keeps-a-tuned-model-close",
+      "statement": "The KL divergence keeps a model being tuned close to the model it started from. InstructGPT, tuned by reinforcement learning from human feedback, adds a KL penalty for each token from the supervised model, so that it does not over optimise the reward model; the strength of the penalty is a coefficient, beta (Ouyang and others, 2022, section 3.5, equation 2). Direct Preference Optimization writes the usual objective as the expected reward minus beta times the KL divergence of the tuned model from the reference model, which keeps the model where the reward model is accurate and keeps its answers varied (Rafailov and others, 2023, section 3, equation 3), and reaches the same objective without reinforcement learning, through a binary cross entropy loss (section 1).",
+      "sources": [
+        "ouyang-2022",
+        "rafailov-2023"
+      ]
+    },
+    {
+      "id": "voice-agents-take-pizza-calls",
+      "statement": "Pizza chains already let an AI voice agent answer the phone and take the whole order. Donatos, with 179 restaurants, chose Revmo AI in April 2025 to automate phone orders at all 174 of its restaurants, expecting to finish by May 2025 (Donatos press release, 14 April 2025). Revmo's case study says all 174 stores went live in 7 waves, and that the agent takes the order from start to finish: the caller moves through the full menu, applies coupons and pays by card on the phone, and the order lands in the store's till system with the counter's sales. It handled 301,388 calls from April to August; people still take complex orders such as catering and special requests (Revmo case study). Peter Piper Pizza, a chain of more than 120 locations in the U.S. and Mexico, has since July 2025 let a SoundHound voice agent, trained on its full menu, take pickup orders by phone at every location in Arizona and in Albuquerque, New Mexico, answering several calls at once (SoundHound press release, 16 July 2025). Domino's tested the idea first: in April 2018 its assistant DOM was taking phone orders in 20 U.S. stores, after a trial on phoned in carryout orders in a few company owned stores (Domino's press release, 23 April 2018).",
+      "sources": [
+        "donatos-revmo-2025",
+        "revmo-donatos-case-study",
+        "soundhound-peter-piper-2025",
+        "dominos-dom-2018"
+      ]
+    },
+    {
+      "id": "voice-agent-hears-then-chooses",
+      "statement": "A voice agent first turns the caller's speech into words, then chooses what to say. Automatic speech recognition maps the sound wave to a string of words (Speech and Language Processing, chapter 16); its decoder is itself a language model that writes the words one token at a time, each chosen given the sound and the words so far, and a large language model can rescore its best guesses by adding the log of the chance it gives each guess (equation 16.8). SoundHound says its ordering agents run on Polaris, its speech to text engine, and a real time response large language model (SoundHound restaurants page). Google's Food Ordering AI Agent sends back a transcript of the recognized speech, its spoken reply and the updated order (Google Cloud documentation). A language model of this kind gives every possible next token a chance, and is trained to put a high chance on the token that really comes next (Speech and Language Processing, section 7.7).",
+      "sources": [
+        "jm-slp3-ch16",
+        "soundhound-restaurants",
+        "google-food-ordering-agent",
+        "jm-slp3-ch7"
+      ]
+    },
+    {
+      "id": "unsure-agent-confirms-asks-or-hands-over",
+      "statement": "When a word was unlikely or unclear, a spoken dialogue system can do one of three things. It can confirm explicitly, reading back what it heard and asking 'Is that correct?'; confirm implicitly, repeating what it heard inside its next question; or reject, saying something like 'I'm sorry, I didn't understand that', and ask again. It picks by its confidence in the transcript, often based on the log likelihood, the log of the chance, it gives the sentence: below a low threshold it rejects, above it confirms explicitly, higher still it confirms implicitly, and at very high confidence it does not confirm at all (Speech and Language Processing, appendix K, section K.1.3). In Google's Food Ordering AI Agent the caller confirms the order before it goes to the till system; a session can end with the agent escalating to a person, and a member of staff can take over the order mid conversation (Google Cloud documentation). At Donatos, people take the complex orders such as catering (Revmo case study). None of these sources says how often a pizza chain's agent reads back or hands over a call.",
+      "sources": [
+        "jm-slp3-appk",
+        "google-food-ordering-agent",
+        "revmo-donatos-case-study"
+      ]
+    },
+    {
+      "id": "one-model-many-shops",
+      "statement": "One agent serves a whole chain, but each shop has its own menu and its own callers. In Google's Food Ordering AI Agent, the brand holds settings shared by every location, such as the greeting and the voice; each store can override many of them, the store wins where the two conflict, every menu belongs to a store, and the agent loads the menu of the store being called (Google Cloud documentation). SoundHound trains the agent on the chain's full menu and says it keeps the brand's menu words and tone the same across every location (SoundHound press release on Peter Piper Pizza, and restaurants page). Callers differ too: speech is easier to recognize when the speaker uses the dialect the system was trained on, and regional dialects can be hard for a system trained only on standard ones (Speech and Language Processing, section 16.1). Rough word error rates show it: 5.8 percent on telephone calls between strangers, 16.2 percent on interviews in African American English (figure 16.1). SoundHound says its recognizer copes with accents, noise and several voices, a vendor claim (restaurants page). Speech models can be pretrained on a great deal of audio and then fine tuned on a smaller set (section 16.4); no source read here says that a pizza chain's agent is tuned to one shop's or one region's callers.",
+      "sources": [
+        "google-food-ordering-agent",
+        "soundhound-peter-piper-2025",
+        "soundhound-restaurants",
+        "jm-slp3-ch16"
+      ]
+    },
+    {
+      "id": "perplexity-born-in-speech-recognition",
+      "statement": "Perplexity began as a way to say how hard a speech recognition task is. Jelinek, Mercer, Bahl and Baker of IBM showed in 1977, by counterexample, that the size of the vocabulary and the branching factors do not measure the difficulty of a task's grammar, and argued for perplexity, whose log is the entropy, as the measure of equivalent choice. Their table gives IBM's Raleigh task a vocabulary of 250 words but a word perplexity of 7.74: as hard as choosing among about 8 equally likely words at each step (Jelinek and others, 1977). Today a language model is still judged by perplexity, the exponential of its cross entropy (Speech and Language Processing, section 7.7.1), and a speech recognizer is trained with the cross entropy loss, the negative log of the chance of the right token (equations 16.9 and 16.10), but the recognizer itself is scored by the word error rate: the words inserted, substituted and deleted, over the words in the correct transcript (section 16.6).",
+      "sources": [
+        "jelinek-1977",
+        "jm-slp3-ch7",
+        "jm-slp3-ch16"
+      ]
+    },
+    {
+      "id": "prep-forecast-made-per-store",
+      "statement": "Where a pizza chain's partner describes the forecast that sets what a shop makes ahead, the forecast is made for each store, not one row for the whole chain. Little Caesars, with Microsoft and Vervint, built a machine learning model that predicts demand store by store: hourly predictions of Hot N Ready sales at every store, telling each one how many pizzas to have ready, from that store's sales history plus signals such as weather and baseball, football and hockey schedules; it learns by comparing its earlier predictions with what sold (Vervint case study). Planning above the store is a separate layer, about supply rather than prep. Domino's UK and Ireland forecasts demand for its four distribution centres, which serve more than 1,300 locations, with machine learning in Microsoft Dynamics 365, to get the right product to the right store at the right time; the story does not say whether that forecast is made per store, per centre or for the whole business (Microsoft customer story, 2023). In the U.S., Domino's makes fresh dough at 22 regional dough manufacturing and supply chain centres that supply over 7,800 stores, so store managers do not mix dough; the filing does not say how dough quantities are set (Domino's annual report for 2025). No source read here says that a pizza chain stocks a shop's prep to a forecast built for the whole chain or a region.",
+      "sources": [
+        "vervint-little-caesars",
+        "microsoft-dominos-uki-2023",
+        "dominos-10k-2025"
+      ]
+    },
+    {
+      "id": "voice-orders-reach-the-kitchen",
+      "statement": "A phone order taken by a voice agent reaches the kitchen the same way as an order typed at the counter. In Google's Food Ordering AI Agent, the caller confirms the order, the agent sends its final state, and the restaurant's software then enters it in the point of sale system (Google Cloud documentation, example integration flow, steps 9 and 10). Voicify, working with SpeedLine, a maker of point of sale systems for pizza shops, turns the spoken order into structured data and injects it into the point of sale terminal just like an order entered by hand, and the kitchen receives it as normal (SpeedLine and Voicify brochure). SpeedLine's point of sale shows orders from every source, as they arrive, on kitchen monitors or on printed make tickets, and can send each item to the screen at its own prep station (SpeedLine point of sale page). At Donatos, Revmo's phone orders appear in the same point of sale system as in store sales (Revmo case study). So where a shop runs kitchen screens, the agent's order shows there as a ticket like any other; some kitchens print the ticket instead, and no source read here names a pizza chain's own kitchen screen.",
+      "sources": [
+        "google-food-ordering-integration",
+        "speedline-voicify",
+        "speedline-pos",
+        "revmo-donatos-case-study"
+      ]
+    }
+  ]
+}

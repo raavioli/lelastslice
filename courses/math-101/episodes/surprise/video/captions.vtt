@@ -1,0 +1,825 @@
+WEBVTT
+
+1
+00:00:05.325 --> 00:00:06.613
+Tonight's question:
+
+2
+00:00:06.613 --> 00:00:10.838
+a caller asks for a side salad, the thinnest wedge on the wheel.
+
+3
+00:00:10.838 --> 00:00:13.075
+How surprised should you be?
+
+4
+00:00:13.817 --> 00:00:17.230
+You will learn to turn a chance into a reading on the gauge,
+
+5
+00:00:17.230 --> 00:00:20.504
+to find entropy, the surprise to expect,
+
+6
+00:00:20.504 --> 00:00:23.879
+each surprise weighted by how often it comes,
+
+7
+00:00:23.879 --> 00:00:27.067
+and to undo a surprise into perplexity.
+
+8
+00:00:27.792 --> 00:00:32.629
+It matters because a language model's loss at each step is this surprise,
+
+9
+00:00:32.629 --> 00:00:34.492
+of the word that came.
+
+10
+00:00:35.275 --> 00:00:37.500
+Friday.
+
+11
+00:00:37.500 --> 00:00:40.613
+You phone your town's Le Last Slice from the car.
+
+12
+00:00:40.613 --> 00:00:43.025
+The chain's voice agent answers:
+
+13
+00:00:43.025 --> 00:00:45.900
+the Order Taker.
+
+14
+00:00:45.900 --> 00:00:47.875
+It takes your whole order.
+
+15
+00:00:48.233 --> 00:00:49.708
+"Anything on the side?"
+
+16
+00:00:49.708 --> 00:00:51.258
+"And a side salad."
+
+17
+00:00:51.258 --> 00:00:54.558
+It reads everything back, then takes your card.
+
+18
+00:00:54.950 --> 00:00:57.675
+In the kitchen your ticket lands on the screen:
+
+19
+00:00:57.675 --> 00:01:01.863
+one salad under a column of cookies.
+
+20
+00:01:01.863 --> 00:01:04.875
+The line cook raises an eyebrow.
+
+21
+00:01:05.642 --> 00:01:10.442
+In our story, the Order Taker's guess for that side question is the Order Wheel,
+
+22
+00:01:10.442 --> 00:01:12.030
+the chain's row:
+
+23
+00:01:12.030 --> 00:01:21.167
+cookie about 0.665, dip about 0.245, salad about 0.090.
+
+24
+00:01:21.575 --> 00:01:23.437
+Nobody spins it tonight:
+
+25
+00:01:23.437 --> 00:01:26.963
+your word sets the pointer, in the thinnest wedge.
+
+26
+00:01:26.963 --> 00:01:31.375
+The same row is now the agent's guess at the caller's answer.
+
+27
+00:01:31.758 --> 00:01:35.720
+On the stand, just outside the rim, sits the Surprise Meter:
+
+28
+00:01:35.720 --> 00:01:38.658
+a halving gauge, our teaching instrument.
+
+29
+00:01:39.100 --> 00:01:45.675
+Lay the salad's wedge from the pointer, and the two marks its far spoke ends between are the surprise.
+
+30
+00:01:45.675 --> 00:01:46.925
+How many bits?
+
+31
+00:01:46.925 --> 00:01:49.250
+First we learn to count them.
+
+32
+00:01:50.892 --> 00:01:53.542
+The gauge, as this episode draws it:
+
+33
+00:01:53.542 --> 00:01:59.379
+marks at 1/2, 1/4, 1/8, 1/16 and 1/32 of a turn,
+
+34
+00:01:59.379 --> 00:02:05.942
+reading 1, 2, 3, 4 and 5 bits, and the whole turn reading 0 bits.
+
+35
+00:02:06.350 --> 00:02:09.538
+A regular rings.
+
+36
+00:02:09.538 --> 00:02:15.263
+His usual nearly fills the wheel, so its far spoke ends just short of the whole turn mark,
+
+37
+00:02:15.263 --> 00:02:16.850
+back near the pointer:
+
+38
+00:02:16.850 --> 00:02:19.125
+barely any surprise.
+
+39
+00:02:19.542 --> 00:02:19.967
+Then:
+
+40
+00:02:19.967 --> 00:02:21.930
+"Delivery or collection?"
+
+41
+00:02:21.930 --> 00:02:23.542
+Two equal wedges.
+
+42
+00:02:23.542 --> 00:02:25.154
+Lay one from the pointer:
+
+43
+00:02:25.154 --> 00:02:28.642
+its far spoke ends on the 1/2 mark, 1 bit.
+
+44
+00:02:29.025 --> 00:02:31.475
+A chance of 0.25:
+
+45
+00:02:31.475 --> 00:02:35.000
+the far spoke ends on the 1/4 mark, 2 bits.
+
+46
+00:02:35.000 --> 00:02:36.312
+A chance of 1/8:
+
+47
+00:02:36.312 --> 00:02:37.600
+3 bits.
+
+48
+00:02:37.600 --> 00:02:40.125
+A certain answer fills the whole turn:
+
+49
+00:02:40.125 --> 00:02:41.650
+0 bits.
+
+50
+00:02:43.858 --> 00:02:47.083
+The Shift Manager fills in a surprise column.
+
+51
+00:02:47.083 --> 00:02:49.570
+She copies in each wedge's share:
+
+52
+00:02:49.570 --> 00:02:55.845
+salad about 0.090, cookie about 0.665.
+
+53
+00:02:55.845 --> 00:02:59.358
+By her column the cookie is the bigger surprise.
+
+54
+00:02:59.700 --> 00:03:01.800
+The surprise is the reading on the gauge,
+
+55
+00:03:01.800 --> 00:03:03.000
+not the share:
+
+56
+00:03:03.000 --> 00:03:05.200
+thinner wedge, more bits.
+
+57
+00:03:05.925 --> 00:03:07.588
+Which unit for your salad?
+
+58
+00:03:07.588 --> 00:03:10.288
+Episode 4 counted two ways.
+
+59
+00:03:10.288 --> 00:03:11.600
+Halvings are bits:
+
+60
+00:03:11.600 --> 00:03:13.012
+1 bit each.
+
+61
+00:03:13.012 --> 00:03:17.450
+Shrinks by e, about 2.718, are natural units:
+
+62
+00:03:17.450 --> 00:03:19.600
+1 natural unit each.
+
+63
+00:03:19.600 --> 00:03:24.400
+One bit is about 0.6931 natural units.
+
+64
+00:03:24.792 --> 00:03:30.055
+The formula, which comes later, gives the three sides in natural units.
+
+65
+00:03:30.055 --> 00:03:34.492
+The cookie's surprise is about 0.41 natural units,
+
+66
+00:03:34.492 --> 00:03:42.267
+the dip's about 1.41 natural units, the salad's about 2.41 natural units.
+
+67
+00:03:42.658 --> 00:03:48.258
+On the gauge the salad's far spoke ends between the 1/8 and 1/16 marks:
+
+68
+00:03:48.258 --> 00:03:50.608
+between 3 and 4 bits.
+
+69
+00:03:50.992 --> 00:03:54.555
+Episode 6 scored them 2, 1 and 0.
+
+70
+00:03:54.555 --> 00:03:57.217
+The surprises differ by the score gaps:
+
+71
+00:03:57.217 --> 00:04:00.892
+salad to cookie, exactly 2 natural units.
+
+72
+00:04:01.650 --> 00:04:03.163
+Surprises add.
+
+73
+00:04:03.163 --> 00:04:07.138
+Take episode 5's meal on its pile of 20 baskets.
+
+74
+00:04:07.138 --> 00:04:11.900
+A pepperoni, chance 0.5, keeps 10: 1 bit.
+
+75
+00:04:11.900 --> 00:04:16.612
+Garlic bread, chance 0.4 after it, keeps 4 of those 10:
+
+76
+00:04:16.612 --> 00:04:19.275
+about 1.32 bits.
+
+77
+00:04:19.658 --> 00:04:25.958
+A cola, chance 0.25 after both, keeps 1 of those 4: 2 bits.
+
+78
+00:04:25.958 --> 00:04:28.546
+Each item starts from what the last left,
+
+79
+00:04:28.546 --> 00:04:31.845
+so multiplying chances is adding bits.
+
+80
+00:04:31.845 --> 00:04:34.508
+No new wheel is made for the meal.
+
+81
+00:04:34.892 --> 00:04:38.905
+Page one of the order book reads 0.05;
+
+82
+00:04:38.905 --> 00:04:42.567
+page two reads about 4.32 bits.
+
+83
+00:04:42.567 --> 00:04:46.267
+The 1 basket left lies between a sixteenth of the pile,
+
+84
+00:04:46.267 --> 00:04:50.142
+4 bits, and a thirty second, 5 bits.
+
+85
+00:04:50.858 --> 00:04:53.783
+How much surprise should the side question bring?
+
+86
+00:04:53.783 --> 00:04:58.608
+The Shift Manager adds the three surprises and divides by 3:
+
+87
+00:04:58.608 --> 00:05:03.408
+about 1.41 natural units, a plain average.
+
+88
+00:05:03.842 --> 00:05:05.405
+Wrong for this row.
+
+89
+00:05:05.405 --> 00:05:08.704
+The small cookie surprise comes most often.
+
+90
+00:05:08.704 --> 00:05:15.192
+The Shift Manager writes each call's surprise in a tally column and keeps the running average.
+
+91
+00:05:15.533 --> 00:05:18.508
+When callers order the way the wheel's wedges say,
+
+92
+00:05:18.508 --> 00:05:24.645
+the tally column's running average counts each surprise as often as its wedge is wide,
+
+93
+00:05:24.645 --> 00:05:29.058
+and settles at about 0.83 natural units.
+
+94
+00:05:29.425 --> 00:05:31.150
+That is the wheel's entropy:
+
+95
+00:05:31.150 --> 00:05:33.150
+the surprise to expect.
+
+96
+00:05:33.150 --> 00:05:36.363
+A certain wheel gives 0 natural units.
+
+97
+00:05:36.363 --> 00:05:39.688
+For three sides, equal thirds give the most:
+
+98
+00:05:39.688 --> 00:05:43.550
+about 1.099 natural units.
+
+99
+00:05:45.183 --> 00:05:49.858
+One agent answers every shop, trained on the chain's full menu.
+
+100
+00:05:49.858 --> 00:05:53.733
+In our story it expects the chain's row everywhere.
+
+101
+00:05:54.092 --> 00:05:56.542
+A second shop sits beside a gym.
+
+102
+00:05:56.542 --> 00:06:01.217
+Its tally board of tickets shows each side a third of the time.
+
+103
+00:06:01.617 --> 00:06:04.817
+Each answer is still read on the chain's wedges,
+
+104
+00:06:04.817 --> 00:06:08.217
+but here each surprise comes equally often.
+
+105
+00:06:08.217 --> 00:06:12.105
+So the Shift Manager's plain average is right for this shop:
+
+106
+00:06:12.105 --> 00:06:15.492
+about 1.41 natural units.
+
+107
+00:06:15.858 --> 00:06:17.696
+That is the cross entropy:
+
+108
+00:06:17.696 --> 00:06:21.658
+callers follow one row, the agent scores with another.
+
+109
+00:06:22.392 --> 00:06:28.717
+An agent that expected thirds would average about 1.099 natural units here,
+
+110
+00:06:28.717 --> 00:06:30.617
+the least any row can.
+
+111
+00:06:30.617 --> 00:06:33.942
+Write both averages in the tally column.
+
+112
+00:06:34.325 --> 00:06:38.487
+The difference, about 0.309 natural units,
+
+113
+00:06:38.487 --> 00:06:41.925
+worked from the unrounded averages, is hatched:
+
+114
+00:06:41.925 --> 00:06:45.775
+the extra surprise the chain's row costs at this shop.
+
+115
+00:06:45.775 --> 00:06:48.675
+That is the KL divergence.
+
+116
+00:06:49.033 --> 00:06:53.295
+It shrinks to 0 natural units only when the rows match.
+
+117
+00:06:53.295 --> 00:06:56.020
+The gauge brackets one wedge at a time;
+
+118
+00:06:56.020 --> 00:06:58.558
+it has no length for this difference.
+
+119
+00:07:00.192 --> 00:07:04.654
+Back at Friday's town shop the tickets follow the chain's row.
+
+120
+00:07:04.654 --> 00:07:08.742
+Picture an agent that learned nothing and expects thirds.
+
+121
+00:07:09.150 --> 00:07:15.462
+Thirds make every surprise the same, about 1.099 natural units,
+
+122
+00:07:15.462 --> 00:07:18.750
+so it averages that whatever the callers order.
+
+123
+00:07:19.125 --> 00:07:22.063
+The real agent averages the wheel's entropy,
+
+124
+00:07:22.063 --> 00:07:25.287
+about 0.83 natural units.
+
+125
+00:07:25.287 --> 00:07:29.937
+The hatch here is about 0.266 natural units,
+
+126
+00:07:29.937 --> 00:07:32.650
+worked from the unrounded values.
+
+127
+00:07:33.025 --> 00:07:36.250
+The Shift Manager drew one hatch for both shops.
+
+128
+00:07:36.250 --> 00:07:39.400
+But a hatch is measured from what the callers really do,
+
+129
+00:07:39.400 --> 00:07:42.063
+scored by what the agent expects.
+
+130
+00:07:42.063 --> 00:07:45.275
+Swap the two and its length changes.
+
+131
+00:07:46.017 --> 00:07:48.279
+How hard is the side question?
+
+132
+00:07:48.279 --> 00:07:51.492
+As hard as guessing among how many equal wedges?
+
+133
+00:07:51.492 --> 00:07:55.929
+Undo the average, doubling where the surprise counted a halving.
+
+134
+00:07:55.929 --> 00:07:58.942
+The count of equal wedges starts at 1.
+
+135
+00:07:59.375 --> 00:08:01.900
+In bits each bit undone doubles it:
+
+136
+00:08:01.900 --> 00:08:07.800
+the 2 bits of a 0.25 chance undo to 2, then 4 equal wedges.
+
+137
+00:08:07.800 --> 00:08:12.325
+In natural units each natural unit undone multiplies it by e.
+
+138
+00:08:12.892 --> 00:08:17.492
+The wheel's entropy, about 0.832 natural units,
+
+139
+00:08:17.492 --> 00:08:21.204
+undoes to about 2.30 equal wedges:
+
+140
+00:08:21.204 --> 00:08:24.954
+fewer than 3, because the cookie comes so often.
+
+141
+00:08:24.954 --> 00:08:27.142
+Equal thirds undo to 3.
+
+142
+00:08:27.142 --> 00:08:29.117
+That is perplexity.
+
+143
+00:08:29.492 --> 00:08:32.629
+On the wheel, 2 bits is the quarter turn mark:
+
+144
+00:08:32.629 --> 00:08:35.329
+4 equal wedges fill the turn.
+
+145
+00:08:35.329 --> 00:08:39.755
+The entropy's wedge is about 0.435 of a turn;
+
+146
+00:08:39.755 --> 00:08:42.542
+about 2.30 fill it.
+
+147
+00:08:44.183 --> 00:08:48.033
+Those 2 bits are about 1.386 natural units:
+
+148
+00:08:48.033 --> 00:08:49.745
+the same surprise.
+
+149
+00:08:49.745 --> 00:08:53.608
+Undone in its own unit, each gives 4 wedges.
+
+150
+00:08:53.992 --> 00:08:56.942
+The Shift Manager undoes the natural reading,
+
+151
+00:08:56.942 --> 00:09:01.130
+about 1.386 natural units, as bits:
+
+152
+00:09:01.130 --> 00:09:03.767
+about 2.61 wedges.
+
+153
+00:09:03.767 --> 00:09:07.255
+Then the 2 bits, undone as natural units:
+
+154
+00:09:07.255 --> 00:09:10.167
+about 7.39 wedges.
+
+155
+00:09:10.525 --> 00:09:13.650
+Undo a surprise in the unit that measured it.
+
+156
+00:09:15.283 --> 00:09:18.571
+Surprise is the log of one over the chance.
+
+157
+00:09:18.571 --> 00:09:22.483
+Entropy comes from Shannon, in 1948.
+
+158
+00:09:22.833 --> 00:09:28.033
+The Order Taker's speech recognition gives every possible next word a chance,
+
+159
+00:09:28.033 --> 00:09:30.858
+from the sounds and the words so far.
+
+160
+00:09:30.858 --> 00:09:33.558
+It trains on cross entropy.
+
+161
+00:09:33.925 --> 00:09:38.637
+At each step the row of what happened puts its whole share on the word that came,
+
+162
+00:09:38.637 --> 00:09:42.200
+so the average is one surprise, of that word.
+
+163
+00:09:42.200 --> 00:09:44.750
+That surprise is the loss.
+
+164
+00:09:45.125 --> 00:09:48.400
+On our side wheel, not the recognizer's own row,
+
+165
+00:09:48.400 --> 00:09:52.950
+the loss for salad is about 2.41 natural units.
+
+166
+00:09:53.658 --> 00:09:55.508
+Keep two readings apart.
+
+167
+00:09:55.508 --> 00:09:58.796
+The salad's rarity, read on the gauge, is high.
+
+168
+00:09:58.796 --> 00:10:01.633
+The recognizer's reading is its doubt.
+
+169
+00:10:01.967 --> 00:10:06.454
+Its confidence in a transcript often rests on a log likelihood,
+
+170
+00:10:06.454 --> 00:10:08.042
+a negative number;
+
+171
+00:10:08.042 --> 00:10:11.492
+minus it is the surprise of what it heard.
+
+172
+00:10:11.858 --> 00:10:14.408
+Heard clearly, the salad's doubt is low,
+
+173
+00:10:14.408 --> 00:10:16.270
+so it is not asked about.
+
+174
+00:10:16.270 --> 00:10:20.633
+Only high doubt, on a crackly line, brings "Did you say salad?"
+
+175
+00:10:20.633 --> 00:10:23.771
+Perplexity began in speech recognition too:
+
+176
+00:10:23.771 --> 00:10:26.908
+IBM, 1977.
+
+177
+00:10:27.292 --> 00:10:34.430
+A task with a vocabulary of 250 words had a perplexity of 7.74:
+
+178
+00:10:34.430 --> 00:10:37.917
+as hard as about 8 equally likely words.
+
+179
+00:10:39.533 --> 00:10:41.833
+The formula, beside the code.
+
+180
+00:10:41.833 --> 00:10:45.083
+One log turns a chance into its surprise.
+
+181
+00:10:45.458 --> 00:10:50.045
+The code takes a row of chances and returns the surprise to expect,
+
+182
+00:10:50.045 --> 00:10:51.758
+a weighted sum.
+
+183
+00:10:52.125 --> 00:10:54.450
+The base of the log names the unit:
+
+184
+00:10:54.450 --> 00:10:57.800
+2 for bits, e for natural units.
+
+185
+00:10:58.625 --> 00:11:00.350
+Out of the kitchen.
+
+186
+00:11:00.775 --> 00:11:01.500
+Real:
+
+187
+00:11:01.500 --> 00:11:05.250
+chains let a voice agent take the whole order and the card,
+
+188
+00:11:05.250 --> 00:11:08.288
+the ticket reaches the kitchen, and one agent,
+
+189
+00:11:08.288 --> 00:11:12.500
+trained on the chain's full menu, can serve a whole chain.
+
+190
+00:11:12.883 --> 00:11:13.583
+Made up:
+
+191
+00:11:13.583 --> 00:11:16.108
+the wheel as the agent's guess for sides,
+
+192
+00:11:16.108 --> 00:11:18.695
+the agent that learned nothing, the thirds,
+
+193
+00:11:18.695 --> 00:11:24.933
+both shops, the regular, your car, the crackly line and the Shift Manager's mistakes.
+
+194
+00:11:25.300 --> 00:11:29.275
+The Surprise Meter and its gauge are our measuring props.
+
+195
+00:11:29.275 --> 00:11:33.000
+A real recognizer weighs far more than one wheel.
+
+196
+00:11:35.125 --> 00:11:37.600
+A chance becomes a reading on the gauge:
+
+197
+00:11:37.600 --> 00:11:39.975
+the thinner the wedge, the more bits.
+
+198
+00:11:39.975 --> 00:11:42.450
+That reading is the surprise.
+
+199
+00:11:43.583 --> 00:11:46.408
+Entropy is the surprise to expect.
+
+200
+00:11:46.408 --> 00:11:52.120
+When the agent scores with another row, the surprise to expect is cross entropy,
+
+201
+00:11:52.120 --> 00:11:56.083
+and the extra surprise is the KL divergence.
+
+202
+00:11:57.200 --> 00:12:01.338
+Perplexity undoes the surprise into a count of equal wedges,
+
+203
+00:12:01.338 --> 00:12:03.262
+in the unit that measured it:
+
+204
+00:12:03.262 --> 00:12:05.975
+bits or natural units.
+
+205
+00:12:08.092 --> 00:12:09.792
+That closes season 1.
+
+206
+00:12:09.792 --> 00:12:12.092
+The season test is next.

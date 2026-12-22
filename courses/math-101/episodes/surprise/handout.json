@@ -1,0 +1,111 @@
+{
+  "kitchenPicture": {
+    "text": "You ask for a side salad. In our story the ==kitchen:Order Wheel== is the agent's guess for sides: cookie about 0.665, dip about 0.245, salad about 0.090. Your word sets the pointer, in the thinnest wedge.\n\nThe ==kitchen:Surprise Meter== is a halving gauge on the wheel's stand, our teaching instrument. Lay the wedge from the pointer, and the two marks its far spoke ends between are the surprise.\n\n1. **On the gauge** one halving of the turn is 1 bit: a chance of 1/2 is 1 bit, 0.25 is 2 bits, 1/8 is 3 bits, and a certain answer is 0 bits.\n2. **In natural units** one shrink by e, about 2.718, is 1 natural unit. The cookie's surprise is about 0.41 natural units, the dip's about 1.41 natural units and the salad's about 2.41 natural units.\n\n==takeaway:The surprise is the reading on the gauge, not the share: the thinner the wedge, the more bits.== The wheel as the agent's guess is made up for the lesson. The gauge is our teaching instrument.",
+    "facts": [
+      "surprise-defined",
+      "surprise-worked",
+      "surprise-units",
+      "the-salad-surprise"
+    ],
+    "figure": {
+      "kind": "still",
+      "file": "your-word-sets-the-pointer.svg",
+      "alt": "The phone desk seen from the front. The Order Taker, a small robot coloured brick with a headset, sits beside a desk monitor; its own face shows no numbers. On the desk monitor is the Order Wheel under the heading Anything on the side? and a small tag our story's guess. The wheel has three wedges labelled with their shares: cookie about 0.665, dip about 0.245, salad about 0.090. On the stand, just outside the rim, sits a halving gauge, our teaching instrument, with marks at 1/32, 1/16, 1/8, 1/4 and 1/2 of a turn and at the whole turn. The caller's words come from the desk phone: a speech label from the phone reads And a side salad, and an arrow from the label sets the wheel's pointer in the thin salad wedge, with the note nobody spins: the caller's word sets the pointer. The salad's wedge is laid clockwise from the pointer, and its far spoke ends between the 1/8 and 1/16 marks, which carry a question mark and no bit number.",
+      "caption": "The wedge sets the reading. Close this and draw it."
+    }
+  },
+  "mechanism": {
+    "steps": [
+      {
+        "text": "==term:Surprise== is the log of one over the chance, log(1/p). A certain answer scores 0, a rarer answer scores more.\n\nThe base names the unit: base 2 gives ==term:bits==, base e gives ==term:natural units==, also called nats. One bit is about 0.6931 natural units. A chance of 0.25 is 2 bits, or about 1.39 natural units.",
+        "facts": [
+          "surprise-defined",
+          "surprise-units",
+          "surprise-worked"
+        ]
+      },
+      {
+        "text": "**Surprises add**. Multiplying the chances of a sequence is adding its surprises. Episode 5's meal, 0.5 x 0.4 x 0.25, is 0.05: the steps are 1 bit, about 1.32 bits and 2 bits, about 4.32 bits in all, read on the pile of 20 baskets.",
+        "facts": [
+          "surprises-add"
+        ]
+      },
+      {
+        "text": "==term:Entropy== is the surprise to expect: each surprise weighted by its chance, added up. The wheel's entropy is about 0.83 natural units, not the plain average of the three surprises, about 1.41.\n\nA certain row has an entropy of 0; equal chances give the most: for three sides, ln 3, about 1.099 natural units.",
+        "facts": [
+          "entropy-defined",
+          "entropy-of-the-wheel",
+          "entropy-zero-and-largest"
+        ]
+      },
+      {
+        "text": "==term:Cross entropy== is the surprise to expect when the callers follow one row and the agent scores with another. At the gym shop the callers order in thirds and the agent holds the chain's row: about 1.41 natural units.\n\nIt is never below the entropy of the callers' row, here about 1.099 natural units.",
+        "facts": [
+          "cross-entropy-defined",
+          "cross-entropy-worked"
+        ]
+      },
+      {
+        "text": "The ==term:KL divergence== is the extra surprise: cross entropy minus the entropy of the callers' row. It is never below 0, and 0 only when the rows match.\n\n- Callers in thirds, scored with the chain's row: about 0.309 natural units.\n- Callers on the chain's row, scored with thirds: about 0.266 natural units.\n- Both are worked from the unrounded values.\n\n==careful:Swap which row is the callers' and which is the agent's, and the KL divergence changes.==",
+        "facts": [
+          "kl-divergence-defined",
+          "kl-not-symmetric",
+          "cross-entropy-worked",
+          "entropy-of-the-wheel"
+        ]
+      },
+      {
+        "text": "==term:Perplexity== undoes the surprise into a count of equal wedges: 2 raised to a cross entropy in bits, or e raised to it in natural units. When the callers' own row is scored, the cross entropy is the entropy.\n\n- 2 bits, or about 1.386 natural units, undo to 4; equal thirds undo to 3.\n- The wheel's entropy, about 0.832 natural units, undoes to about 2.30.",
+        "facts": [
+          "perplexity-defined",
+          "perplexity-worked"
+        ]
+      },
+      {
+        "text": "**Language models** train on cross entropy: the loss for a step is the surprise of the token that came, for our salad about 2.41 natural units.",
+        "facts": [
+          "cross-entropy-is-the-loss",
+          "the-salad-surprise"
+        ]
+      }
+    ]
+  },
+  "formulaAndCode": {
+    "formula": {
+      "tex": "H(p, q) = \\sum_i p_i \\ln \\frac{1}{q_i}"
+    },
+    "code": {
+      "language": "python",
+      "source": "import math\nq = [0.665, 0.245, 0.090]  # the agent's row: cookie, dip, salad\np = [1/3, 1/3, 1/3]        # the callers' row at the gym shop\ndef surprise(c): return math.log(1 / c)  # log of one over the chance\ndef entropy(row): return sum(c * surprise(c) for c in row)  # surprise to expect\ndef cross_entropy(p, q): return sum(a * surprise(b) for a, b in zip(p, q))\ndef kl(p, q): return cross_entropy(p, q) - entropy(p)  # the extra surprise\ndef perplexity(row): return math.exp(entropy(row))  # surprise as equal wedges\nprint(f\"{surprise(q[2]):.2f}\")              # 2.41, the salad's surprise\nprint(f\"{entropy(q):.2f}\")                  # 0.83, the surprise to expect\nprint(f\"{cross_entropy(p, q):.2f}\")         # 1.41, the gym shop\nprint(f\"{kl(p, q):.3f} {kl(q, p):.3f}\")     # 0.309 0.266, two directions\nprint(f\"{perplexity(q):.2f}\")               # 2.30 equal wedges\n"
+    },
+    "facts": [
+      "surprise-defined",
+      "surprise-units",
+      "cross-entropy-defined",
+      "cross-entropy-worked",
+      "entropy-defined",
+      "entropy-of-the-wheel",
+      "kl-divergence-defined",
+      "kl-not-symmetric",
+      "perplexity-defined",
+      "perplexity-worked",
+      "the-salad-surprise"
+    ],
+    "figure": {
+      "kind": "still",
+      "file": "surprise-to-formula.svg",
+      "alt": "A strip of three frames. First, the kitchen: the Order Wheel with its pointer in the salad wedge, the wedge laid from the pointer, and a halving gauge on the stand, our teaching instrument. Second, the numbers, in natural units: the cookie's surprise, about 0.41 natural units; the dip's surprise, about 1.41 natural units; the salad's surprise, about 2.41 natural units; and the running average at about 0.83 natural units. Third, the formulas, each drawn with an arrow in and an arrow out. In goes one chance, out comes its surprise: the surprise of an outcome equals the log of one over its chance. In goes a row of chances, out comes the surprise to expect: the entropy equals the sum over every outcome of its chance times its surprise, with the words each surprise counted as often as its wedge is wide. A footnote reads log base 2: bits, on the gauge. Log base e: natural units, from the formula.",
+      "caption": "p is what the callers really do, q is the agent's row, and i is one side. The picture shows q equal to p, which is the entropy."
+    }
+  },
+  "theCatch": {
+    "text": "Out of the kitchen: the wheel as the agent's guess, both shops, the thirds and the Shift Manager's mistakes are made up. A voice agent taking a chain's phone orders, card included, is real.\n\n- ==careful:Rare is not unclear: the agent asks \"Did you say salad?\" when it is unsure of what it heard, not because the salad is rare.==\n- **A surprise has a unit**. Undo about 1.386 natural units as bits and you get about 2.61 wedges, not 4. Undo 2 bits as natural units and you get about 7.39 wedges.\n- **Entropy needs the right callers**. The running average settles at the entropy only when callers order the way the wheel's wedges say.",
+    "facts": [
+      "voice-agents-take-pizza-calls",
+      "unsure-agent-confirms-asks-or-hands-over",
+      "perplexity-worked",
+      "entropy-defined",
+      "cross-entropy-defined"
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Undo in its own unit</title>
+<desc id="d">One chance of 0.25, read in both units: 2 bits and about 1.386 natural units, with the note the same surprise. Four arrows lead from it. Two are drawn solid and ticked: 2 bits undone in bits gives 4 wedges, and about 1.386 natural units undone in natural units gives 4 wedges. Two are drawn on the clipboard of the Shift Manager, a person in the store's cap, and crossed through: about 1.386 natural units undone as bits gives about 2.61 wedges, and 2 bits undone as natural units gives about 7.39 wedges. Each crossed arrow carries the label wrong unit. A caption reads undo a surprise in the unit that measured it.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="210.00" y="62.00" width="180.00" height="56.00" rx="8" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="750.00" y="62.00" width="300.00" height="56.00" rx="8" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="300.00" y1="122.00" x2="300.00" y2="190.00" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" />
+<polygon points="300.00,190.00 307.00,178.00 293.00,178.00" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<path d="M 333.00 160.00 L 342.00 170.00 L 359.00 148.00" fill="none" stroke="#3E7C4F" stroke-width="5" />
+<rect x="190.00" y="196.00" width="220.00" height="52.00" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="900.00" y1="122.00" x2="900.00" y2="190.00" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" />
+<polygon points="900.00,190.00 907.00,178.00 893.00,178.00" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<path d="M 933.00 160.00 L 942.00 170.00 L 959.00 148.00" fill="none" stroke="#3E7C4F" stroke-width="5" />
+<rect x="790.00" y="196.00" width="220.00" height="52.00" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="290.00" y="300.00" width="670.00" height="380.00" rx="10" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="3" />
+<rect x="302.00" y="316.00" width="646.00" height="352.00" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="570.00" y="292.00" width="110.00" height="26.00" rx="6" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="600.00" y1="430.00" x2="700.00" y2="430.00" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round" />
+<polygon points="700.00,430.00 688.00,423.00 688.00,437.00" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<line x1="896.00" y1="416.00" x2="924.00" y2="444.00" stroke="#C4472F" stroke-width="5" stroke-linecap="round" />
+<line x1="896.00" y1="444.00" x2="924.00" y2="416.00" stroke="#C4472F" stroke-width="5" stroke-linecap="round" />
+<line x1="520.00" y1="570.00" x2="700.00" y2="570.00" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round" />
+<polygon points="700.00,570.00 688.00,563.00 688.00,577.00" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
+<line x1="896.00" y1="556.00" x2="924.00" y2="584.00" stroke="#C4472F" stroke-width="5" stroke-linecap="round" />
+<line x1="896.00" y1="584.00" x2="924.00" y2="556.00" stroke="#C4472F" stroke-width="5" stroke-linecap="round" />
+<g transform="translate(150.00,780.00) scale(0.9) translate(-110,-760)">
+<rect x="92.9" y="693.5" width="13.3" height="66.5" rx="2.8499999999999996" fill="#5A5650" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="113.8" y="693.5" width="13.3" height="66.5" rx="2.8499999999999996" fill="#5A5650" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="81.5" y="617.5" width="57.0" height="85.5" rx="11.399999999999999" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3.5" />
+<line x1="83.4" y1="631.8" x2="73.9" y2="679.2" stroke="#D3E4D6" stroke-width="10.45"/>
+<line x1="136.6" y1="631.8" x2="146.1" y2="679.2" stroke="#D3E4D6" stroke-width="10.45"/>
+<circle cx="110.0" cy="590.9" r="24.7" fill="#F2CDB0" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="103.4" cy="589.0" r="2.5" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<circle cx="120.5" cy="589.0" r="2.5" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 104.3 602.3 q 7.6 5.7 15.2 0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<path d="M 85.3 579.5 Q 110.0 539.6 134.7 579.5 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="134.7" y1="579.5" x2="153.7" y2="583.3" stroke="#2B2B2B" stroke-width="4.5"/>
+<rect x="130.9" y="646.0" width="32.3" height="43.7" rx="2.8499999999999996" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="134.7" y="651.7" width="24.7" height="34.2" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="1.5" />
+<line x1="137.6" y1="659.3" x2="156.6" y2="659.3" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+<line x1="137.6" y1="668.8" x2="156.6" y2="668.8" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+<line x1="137.6" y1="678.3" x2="156.6" y2="678.3" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+</g>
+</g>
+<text x="600.00" y="30.00" font-size="22" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one chance of 0.25, read in both units</text>
+<text x="300.00" y="90.00" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2 bits</text>
+<text x="900.00" y="90.00" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.386 natural units</text>
+<text x="600.00" y="90.00" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the same surprise</text>
+<text x="360.00" y="156.00" font-size="18" fill="#5A5650" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">undone in bits</text>
+<text x="300.00" y="222.00" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4 wedges</text>
+<text x="960.00" y="156.00" font-size="18" fill="#5A5650" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">undone in</text>
+<text x="960.00" y="176.00" font-size="18" fill="#5A5650" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">natural units</text>
+<text x="900.00" y="222.00" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4 wedges</text>
+<text x="625.00" y="345.00" font-size="22" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Shift Manager's mixes</text>
+<text x="460.00" y="430.00" font-size="21" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.386 natural units</text>
+<text x="795.00" y="430.00" font-size="21" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 2.61 wedges</text>
+<text x="650.00" y="402.00" font-size="17" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">undone as bits</text>
+<text x="795.00" y="462.00" font-size="21" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">wrong unit</text>
+<text x="460.00" y="570.00" font-size="21" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2 bits</text>
+<text x="795.00" y="570.00" font-size="21" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 7.39 wedges</text>
+<text x="650.00" y="542.00" font-size="17" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">undone as natural units</text>
+<text x="795.00" y="602.00" font-size="21" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">wrong unit</text>
+<text x="600.00" y="740.00" font-size="30" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">undo a surprise in the unit that measured it</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

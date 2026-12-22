@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">The surprise to expect: your turn</title>
+<desc id="d">A long night of calls is drawn as a strip of laid wedges, one per caller: most are the cookie wedge, some are the dip wedge and a few are the salad wedge. A tag reads these callers order the way the wheel's wedges say. Beside the strip lies the Shift Manager's clipboard with the three surprises added and divided by 3, and her reading stands at about 1.41 natural units. The reading is not crossed through. The tally column's own running average is drawn in outline with a question mark and no number. No comparison wheels are drawn. Where does the running average settle?</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="40.00" y="22.00" width="600.00" height="44.00" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="46.00" y="96.00" width="582.00" height="236.00" rx="10" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="3" />
+<circle cx="82.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 82.00 128.00 L 82.00 106.00 A 22.00 22.00 0 1 1 63.05 139.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="140.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 140.00 128.00 L 140.00 106.00 A 22.00 22.00 0 1 1 121.05 139.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="198.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 198.00 128.00 L 198.00 106.00 A 22.00 22.00 0 0 1 219.99 127.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="256.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 256.00 128.00 L 256.00 106.00 A 22.00 22.00 0 1 1 237.05 139.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="314.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 314.00 128.00 L 314.00 106.00 A 22.00 22.00 0 1 1 295.05 139.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="372.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 372.00 128.00 L 372.00 106.00 A 22.00 22.00 0 1 1 353.05 139.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="430.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 430.00 128.00 L 430.00 106.00 A 22.00 22.00 0 0 1 451.99 127.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="488.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 488.00 128.00 L 488.00 106.00 A 22.00 22.00 0 1 1 469.05 139.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="546.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 546.00 128.00 L 546.00 106.00 A 22.00 22.00 0 1 1 527.05 139.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="604.00" cy="128.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 604.00 128.00 L 604.00 106.00 A 22.00 22.00 0 1 1 585.05 139.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="82.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 82.00 186.00 L 82.00 164.00 A 22.00 22.00 0 0 1 103.99 185.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="140.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 140.00 186.00 L 140.00 164.00 A 22.00 22.00 0 1 1 121.05 197.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="198.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 198.00 186.00 L 198.00 164.00 A 22.00 22.00 0 1 1 179.05 197.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="256.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 256.00 186.00 L 256.00 164.00 A 22.00 22.00 0 1 1 237.05 197.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="314.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 314.00 186.00 L 314.00 164.00 A 22.00 22.00 0 0 1 335.99 185.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="372.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 372.00 186.00 L 372.00 164.00 A 22.00 22.00 0 1 1 353.05 197.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="430.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 430.00 186.00 L 430.00 164.00 A 22.00 22.00 0 1 1 411.05 197.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="488.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 488.00 186.00 L 488.00 164.00 A 22.00 22.00 0 0 1 499.79 167.43 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="546.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 546.00 186.00 L 546.00 164.00 A 22.00 22.00 0 1 1 527.05 197.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="604.00" cy="186.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 604.00 186.00 L 604.00 164.00 A 22.00 22.00 0 1 1 585.05 197.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="82.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 82.00 244.00 L 82.00 222.00 A 22.00 22.00 0 1 1 63.05 255.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="140.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 140.00 244.00 L 140.00 222.00 A 22.00 22.00 0 0 1 161.99 243.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="198.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 198.00 244.00 L 198.00 222.00 A 22.00 22.00 0 1 1 179.05 255.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="256.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 256.00 244.00 L 256.00 222.00 A 22.00 22.00 0 1 1 237.05 255.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="314.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 314.00 244.00 L 314.00 222.00 A 22.00 22.00 0 1 1 295.05 255.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="372.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 372.00 244.00 L 372.00 222.00 A 22.00 22.00 0 0 1 393.99 243.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="430.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 430.00 244.00 L 430.00 222.00 A 22.00 22.00 0 1 1 411.05 255.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="488.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 488.00 244.00 L 488.00 222.00 A 22.00 22.00 0 1 1 469.05 255.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="546.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 546.00 244.00 L 546.00 222.00 A 22.00 22.00 0 1 1 527.05 255.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="604.00" cy="244.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 604.00 244.00 L 604.00 222.00 A 22.00 22.00 0 0 1 625.99 243.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="82.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 82.00 302.00 L 82.00 280.00 A 22.00 22.00 0 1 1 63.05 313.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="140.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 140.00 302.00 L 140.00 280.00 A 22.00 22.00 0 1 1 121.05 313.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="198.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 198.00 302.00 L 198.00 280.00 A 22.00 22.00 0 0 1 209.79 283.43 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="256.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 256.00 302.00 L 256.00 280.00 A 22.00 22.00 0 1 1 237.05 313.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="314.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 314.00 302.00 L 314.00 280.00 A 22.00 22.00 0 0 1 335.99 301.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="372.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 372.00 302.00 L 372.00 280.00 A 22.00 22.00 0 1 1 353.05 313.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="430.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 430.00 302.00 L 430.00 280.00 A 22.00 22.00 0 0 1 451.99 301.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="488.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 488.00 302.00 L 488.00 280.00 A 22.00 22.00 0 1 1 469.05 313.17 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="546.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 546.00 302.00 L 546.00 280.00 A 22.00 22.00 0 0 1 567.99 301.27 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="604.00" cy="302.00" r="22.00" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.2"/>
+<path d="M 604.00 302.00 L 604.00 280.00 A 22.00 22.00 0 0 1 615.79 283.43 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="720.00" y="90.00" width="400.00" height="290.00" rx="10" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="3" />
+<rect x="732.00" y="106.00" width="376.00" height="262.00" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="865.00" y="82.00" width="110.00" height="26.00" rx="6" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="780.00" y1="225.00" x2="1060.00" y2="225.00" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round" />
+<rect x="120.00" y="500.00" width="520.00" height="96.00" rx="10" fill="none" stroke="#C4472F" stroke-width="3" stroke-dasharray="9 7"/>
+</g>
+<text x="340.00" y="44.00" font-size="21" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">these callers order the way the wheel's wedges say</text>
+<text x="340.00" y="372.00" font-size="18" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a night of calls: one laid wedge for each caller</text>
+<text x="920.00" y="130.00" font-size="22" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">surprises added, divided by 3</text>
+<text x="920.00" y="190.00" font-size="30" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.41 + 1.41 + 2.41</text>
+<text x="920.00" y="265.00" font-size="30" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3</text>
+<text x="920.00" y="325.00" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.41 natural units</text>
+<text x="920.00" y="410.00" font-size="19" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Shift Manager's clipboard</text>
+<text x="380.00" y="530.00" font-size="21" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the tally column's own running average</text>
+<text x="380.00" y="568.00" font-size="40" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text x="380.00" y="680.00" font-size="30" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Where does the running average settle?</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>
