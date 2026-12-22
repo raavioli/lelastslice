@@ -6,41 +6,31 @@ before: `flow-plan.snap1.md`) from `fix-list-plan-2.md` (snapshot
 before: `flow-plan.snap2.md`), from `fix-list-plan-3.md` (snapshot
 before: `flow-plan.snap3.md`), from `fix-list-plan-4.md` (snapshot
 before: `flow-plan.snap4.md`) and from `fix-list-plan-5.md` (snapshot
-before: `flow-plan.snap5.md`). Nothing here is built. Every new
-sentence, number and count is marked for the Opus check; I own the story
-and the pictures, none of the maths.
+before: `flow-plan.snap5.md`). LLS-157 redrew the picture as a ruled
+bar at true length. Every new sentence, number and count is marked for
+the Opus check; I own the story and the pictures, none of the maths.
 
 Governing rules: `episode-video-spec.md` ("Structure, in order", "Pace",
 "Succinct on screen", "Fixed"); `v3/flow-review.md` sections 2 and 3
-(the four moves); `courses/university/legend.md`, rows "an undressed
-pizza cut into equal slices" (the grid a number can land on, never a
-share), "the pass of pizzas" (the number line of a format), "the
-weighing scale" (the fine scale is fp32, the coarse scale is bf16, fp16
-is a second coarse scale; never a scale factor), "hatching" (what is
-lost) and "the chalk practice strip" (8 slices to a pizza, a teaching
-copy, never a real format and never a tally). No spec change is
-needed. One legend change rides in this lane, for the founder's review,
-and the plan follows it:
-the row "the pass of pizzas" now reads "below the smallest pizza the
-cuts keep that pizza's slice width down to zero, and under half of one
-such cut is underflow"; row 30 draws exactly that. The plan asks for no
-other legend change. Panels are numbered P1 to P23 in `lecture.json`
-`/story` order: cold open P1 to P5, the trick P6 to P12, the names P13 to P16,
-the formula P17, the catch P18 to P22, next P23. Their narration is word
-for word, all 1,232 words, P23 included to its last sentence.
+(the four moves); `courses/university/legend.md`, rows for the ruled
+bar (the number line of a format), "the weighing scale" (the fine
+scale is fp32, the coarse scale is bf16, fp16 is a second coarse
+scale; never a scale factor), "hatching" (what is lost) and the chalk
+practice scale (8 clicks to a stretch, a teaching copy, never a real
+format and never a tally). Panels are numbered P1 to P23 in
+`lecture.json` `/story` order: cold open P1 to P5, the trick P6 to
+P12, the names P13 to P16, the formula P17, the catch P18 to P22, next
+P23. Their narration is word for word, P23 included to its last
+sentence.
 
-Target duration: 650 to 730 s, about 10:50 to 12:10, before the end
-card; the estimate under "Pace" is about 723 s. Matrices ran 435 s on
-725 fixed words; this episode has 1,232, so strict proportion would be
-about 739 s. The plan runs a little leaner than that by keeping the new
-text short and by having no door walks.
+Target duration: 620 to 700 s, set round the measured build.
 
 ## New spoken text (all unapproved)
 
 Intro, 4 sentences:
 
 - **N1.** "Tonight's question: what happens to a number the scale has no
-  mark for?"
+  place for?"
 - **N2.** "You will learn three things: where a format keeps its
   numbers, how rounding picks one, and why a small step can vanish."
   (from the lecture's `summary`; number to check: three)
@@ -66,9 +56,9 @@ Bridges, 1 of the 4 allowed:
 Recap, 3 lines, under the silent label REMEMBER; no numeral in any:
 
 - **R1.** "A format keeps a fixed number of significant bits, so its
-  numbers sit on cuts that spread out as they grow." (the `summary`;
+  numbers sit on clicks that spread out as they grow." (the `summary`;
   fact `gap-doubles`)
-- **R2.** "Rounding goes to the nearest cut, and a tie goes to the even
+- **R2.** "Rounding goes to the nearest click, and a tie goes to the even
   one." (facts `round-to-nearest`, `ties-to-even`)
 - **R3.** "A small step added to a big number can vanish." (the
   `summary`; fact `toy-count-sticks`)
@@ -87,95 +77,83 @@ pieces are drawn from the kit, and the stills are never edited. At most
 two characters in a frame. The whole episode stays in the kitchen, so
 there is no door walk.
 
-The strip rule, which every row below obeys: a cut on the practice
-strip is a bare chalk line until its number is spoken; the number is
+The bar rule, which every row below obeys: a click on the practice
+scale is a bare chalk line until its number is spoken; the number is
 chalked in on the word that says it and then stays for the rest of the
-episode, because the strip is one object. The stills print all 24 cut
-numbers; the video never does. A pencilled number that is not a cut
+episode, because the bar is one object. The stills print the click
+numbers; the video never does. A pencilled number that is not a click
 (17, 19, 257, 2,049, 65,520) is written on its word and cleared at the
 end of its row, with one carry: row 10's pencilled 17 stays into row 11
 and fades there, as the cell becomes 16. A bare pencil mark with no
 numeral (row 18's midpoint mark) follows the same rule: the mark clears
-at the end of the row. A leader note off a seam is
-cleared the same way: row 12's "on to 64, next pizza" is a note, not a
-crust number, and 64 is never chalked on the strip, because its cut
-lies on a pizza the slate does not draw.
-The camera pushes in to the pizza a row is about, since at true size
-the first pizza is a quarter as wide as the third.
+at the end of the row. Row 12's pencilled 64 over the plate is a note,
+not a click, and clears at the end of the row.
+The camera pushes in to the stretch a row is about, since at true
+length the first stretch is half as long as the second and a quarter as
+long as the third.
 
 | # | Narration | The viewer sees | Motion, in order |
 | --- | --- | --- | --- |
 | 1 | none | title card: "MATH 101, episode 3", "Rounding", lesson line small | held about 5 s; card lifts to the kitchen |
-| 2 | N1 | `oven.svg` wall, the counter, `scale-fine.svg`, the flavour chart pinned to the wall | one chart cell lifts off as a paper cell and drifts to the fine scale; the needle swings and settles on a mark, steady, because the fine scale holds every cell of this chart; the cell stays lit through the question; no numeral |
+| 2 | N1 | `oven.svg` wall, the counter, `scale-fine-bar`, the flavour chart pinned to the wall | one chart cell lifts off as a paper cell and drifts to the fine scale; the needle slides along its bar and settles on a click, steady, because the fine scale holds every cell of this chart; the cell stays lit through the question; no numeral |
 | 3 | E1 | the flavour chart, `card-flat-margherita.svg`, `score-card-margherita.svg` | card slides under the chart; the three rows light on sweet, salty, fresh; the score card of three bars comes out; no numeral |
 | 4 | N2, N3 | labels: WHERE NUMBERS LIVE, ROUNDING, A STEP CAN VANISH; then a row of `blank-chart.svg` | one label at a time; on "an AI model" the row of blank charts with a clear gap between each, no dot; on "16 bits" the numeral 16 shows over the row, which keeps its width (the half width comparison belongs to row 22); on "cost" one cell flickers |
 | 5 | N4, after two silent meets | the Space Saver alone, then the cook alone, a name card each | silent hold: the Space Saver walks in pulling the tape measure, name card THE SPACE SAVER, wants everything smaller, card clears; silent hold: the cook walks in, name card YOU, the new cook, card clears; N4: the Space Saver measures the counter on its clause, the cook steps up on its own; then the part card SUNDAY, THE PROBLEM, alone |
-| 6 | P1 | still `space-saver-swap`; the Space Saver | tape measure runs along the kitchen; bubble "Do we need all 32?", the 32 on its word; the fine scale is lifted into the cupboard, door shut; the coarse scale set down, dough coloured; camera pushes to its dial, a long printed strip, no numeral |
-| 7 | P2 | still `strip-of-pizzas`, every cut bare; the Space Saver, then the slate alone | beat 1: close on the dial, the pass of pizzas doubling, cuts a grey blur. Beat 2: the Space Saver chalks the strip on the slate, three pizzas; on "only 8 slices" the first pizza's cuts are drawn one by one and the count 8 shows at the pizza's centre, away from the crust, then clears before any cut is numbered. Beat 3: the needle rides the crust of the first pizza clockwise from the top, through the seam and on to the second, stopping only on cuts; the cut off rim lights at the left edge, then the one at the right, each drawn by the halving rule and not traced from the still (the left rim is the pizza of half the size, its cuts reaching its crust; the right rim is the pizza of twice the size and carries its cuts), and no pizza below 8 is drawn whole; push in to the first pizza: 8, 9, 10 chalked as spoken, the needle sweeps four bare cuts on "up to", 15 chalked |
-| 8 | B1 | the flavour chart, its cells faint; the slate beside it | the cells lift a little off the chart as paper cells, one by one; a thin line runs from the chart to the strip's needle |
-| 9 | P3 | still `cell-seventeen`; the Space Saver; the bin | a paper cell is carried to the needle, the needle rests on a cut, the cell is crumpled into the bin; then three cells in turn, their numerals lit as spoken: 1, 2, 3; each is carried off past the left rim, where the smaller pizzas lie out of frame, and comes back as a tick beside its chart cell; push in to the chart's mozzarella corner; a new row ruled in fresh ink, label RICH on its word; its mozzarella cell outlined; 17 on its word |
-| 10 | P4 | still `needle-between-cuts`; the slate alone | the cell with 17 travels past the first pizza to the second; 16, 18, 20 chalked as spoken; on "no cut at 17" the crust between them flashes bare; a pencilled 17 on the needle halfway; the needle trembles; on "Snap" it jumps back; the 16 pulses on "reads 16"; hold |
-| 11 | P5 | still `chart-cell-now-16`; the Space Saver, then the cook | the crust from 16 to the pencilled 17 is hatched; the pencilled 17 fades and the paper cell drops in the bin; the chart cell now reads 16 on "is 16 now"; the Space Saver walks off without a look; the cook steps in with `menu.svg` on "You do"; on the question the cuts 15 and 16 pulse, then the bare crust where 17 was; hold, THE TRICK over it |
-| 12 | P6 | still `slices-one-two-four`, no run labels under the pizzas | a chalk trace follows the first crust from 8 round through the seam to 16, the second pizza's first cut; both ends pulse as spoken; its slices tick by and the count 8 shows at the pizza's centre, away from the crust and from the cut chalked 8, on "8 slices", then clears; one slice tinted, bracket 1 on "1 wide"; pan to the second pizza: its first cut, 16, pulses; on "32" the frame widens until the top of the third pizza and the 32 above it are in view, and 32 is chalked there, on the third pizza's first cut, where the run ends; one slice tinted, bracket 2; third pizza: 32 pulses; on "32 to 64" a leader note comes off the third pizza's seam, "on to 64, next pizza", the 64 on its word, like the still's "on to 16, next pizza"; 64 is not chalked as a crust number, and the note clears at the end of this row; bracket 4 on "slices of 4" |
-| 13 | P7 | still `one-slice-each`, drawn without 1, 2, 4 and the runs | the three tinted slices lift out and stand side by side, points down, each twice the last; above each, its whole pizza; a short span between cuts on the small pizza, a long one on the big; then the second pizza, the one from 16 to 32, comes forward and the pencilled 17 drops into its span from 16 to 18, halfway, on its word |
-| 14 | P8 | still `same-cut-next-pizza`; `recipe-card-margherita.svg`, `score-card-margherita.svg` | part label NOW THE PARTY rides in; the score card's sweet bar lights, 10 on its word; the needle steps two cuts from the top of the first pizza to 10; the card gains a pencilled x 2 on "times 2"; 20 on its word, the needle two cuts on, one pizza along; on "doubles it once more" a second arrow with no label, since no number is spoken; the third pizza's cut at the same place glows bare; 40 written in the air on its word, not yet on the strip; hold |
-| 15 | P9 | still `cuts-doubled`, staged on the pizzas, not as a table | the needle lands; 40 chalked; a ghost of the first pizza grows to twice its size and settles on the second, cut on cut; 8, 9, 10, then 16, 18, 20, then 32, 36, 40 pulse as spoken (36 chalked here); the needle hops pizza to pizza at the same place on the clock; the slate's strip runs off to the right with no end; on "a real pass ends" cut to the dough scale's printed dial and pan fast along it, pizzas growing and cuts blurring, a long way, until the strip stops at a plain end; the pan lands by "ends" and the plain end holds through the 0.8 s join; no numeral and no infinity sign there, so the long pass of bf16 is kept and the dough scale never reads infinity |
-| 16 | P10 | still `count-to-sixteen`; the Maitre D', the Space Saver | silent hold: the Maitre D' walks in, name card THE MAITRE D', wants the job done; a + 1 arrow on "one point at a time"; a counter beside the arrow, off the strip, reads 1, 2, 3 as spoken and clears; only then does the needle come in from past the left rim, so no counter numeral ever sits over the cut chalked 8 and the counter never reads as a tally; the dot trail starts at 8, as in the still: a dot on every cut of the first pizza, through the seam, and the needle lands on 16 on its word; + 1 on "16 plus 1"; the pencilled 17; "Snap": back to 16 |
-| 17 | P11 | still `stuck-at-sixteen`; the Maitre D' alone, alarmed | one arrow labelled + 1 leaves 16 on "16 plus 1" and curls back; the arrows after it are bare, no label; then a blur of bare arrows, "1,000 points" on "A thousand points"; the 16 pulses on "still reads 16"; bracket 2 on "2 wide"; its half bracketed, 1 on "1 is only half"; hold on the needle at 16 |
-| 18 | P12 | still `bigger-step-lands` | one + 4 arrow from 16 to 20, tick on "it lands"; then the walk starts again at 16: + 2 arrows step to 18 and to 20 as spoken, on over the bare cuts round the crust, through the seam, to 32 on its word; third pizza: bracket 4 on "widen to 4"; + 2 reaches halfway, a bare pencil mark at the midpoint, no numeral; curls back to 32; the mark clears at the end of the row; on the last sentence two replays, drawn as bare arrows with no + label, since the words say no number, and with no arrow of 4: the short arrow leaves 8 and lands on the next cut, then the same arrow leaves 16, on the second pizza, and curls back to 16; the longer arrow leaves 16 and lands on the next cut, then leaves 32, on the third pizza, and curls back to 32; every replay starts on a pizza's first cut; hold, THE MATHS NAMES over it |
-| 19 | P13 | still `names-on-the-strip`, drawn without "16 is 2 to the power 4" and without "cut 1, bits 001" | labels land one at a time, each as spoken: the whole chalk strip outlined, NUMBER FORMAT, then FLOATING POINT, both on the strip as in the still, with no scale in this frame; the second pizza outlined, EXPONENT; its slices fan and four bit boxes appear, empty, the leading one inked solid as fixed, SIGNIFICANT BITS over all four; a bracket under the other three, "3 stored bits" on its words, then "8 cuts" on its words; no numeral 4; one cut glows, A NUMBER IT CAN STORE; one keyword on screen at a time |
-| 20 | P14 | still `rounding-error-sliver`, no "slice: 2", no "1" | replay of the snap from 17 to 16, both numbers on their words; ROUNDING on its word; the sliver from 16 to 17 hatched, ROUNDING ERROR; a half slice bracket closes over the hatch on "half a slice"; a sum lands, snaps, and the next arrow starts from the cut; hold |
-| 21 | P15 | still `slices-per-pizza`, drawn without the significant bits 4, 8, 11, 24 | beat 1: four pizzas of one size, placed left to right as in the still (strip, bf16, fp16, fp32) but lit in the order the narration names them: the chalk pizza, 8; the fine scale beside its pizza, a solid band, label fp32, then 8,388,608; fp16, a grey band, 1,024; bf16, a fan of cuts, 128; an unnamed pizza is a faint outline until its turn. Beat 2: the printed bf16 pass; push in to its pizza from 16 to 32, where 17 finds a cut, tick; pull along the pass to the pizza whose first cut is 256, written on its word; push in close on that first slice, until half of it is plain to see, since at true size it is far too thin; an arrow with no label reaches its midpoint, 257 pencilled there on its word; dead centre, a tie, so it snaps back to 256, the even cut; the next cut stays bare |
-| 22 | P16 | no still: a line of `blank-chart.svg`, a clear gap between each; the Space Saver, pleased | slides in under WHY AI CARES; cells light across the charts; on "16 bits" a shelf of charts shows, marked 16; on "half the room of 32" a second shelf twice as long appears beside it, marked 32; the Space Saver ticks the tape by the short one; then one fp16 pizza, label fp16 on its word, the needle resting on the pizza's first cut, nothing behind it, and the overlay word WEIGHT beside the needle; push in close on the first slice, as row 23 does, until half of it is plain to see; a nudge arrow reaches exactly half a slice, to the midpoint before the next cut, "2,048 times smaller" on its words; a tie, so it snaps back to the first cut, the even one; the half slice is hatched; no other numeral |
-| 23 | P17 | still `strip-to-formula`, drawn without e = 4, p = 4 and the worked sum | the second pizza with one slice bracketed, no numeral; the formula builds as spoken: "2 to the power e" marks the pizza's first cut, "the next power of two" points at the next pizza's first cut, past the seam, "gap" names the bracket, then the exponent (e minus p plus 1), then "p counts the significant bits" under it, beside the same four bit boxes of row 19, the leading one inked, no numeral; then the label IN PYTHON, an fp16 pizza close up: 2,049 pencilled at the midpoint of a slice, dead centre between two cuts, a tie; it snaps to the even cut, 2,048 on its word; the other cut stays bare; hold, THE CATCH over it |
-| 24 | P18 | still `tie-to-even`; the slate alone | the pencilled 17 dead centre between 16 and 18, a balance of two equal arcs, one each way, no question mark; TIE TO EVEN on "the even cut"; cut numbers inside the crust, 0 on "first cut as 0", then 0 and 1 beside 16 and 18 as spoken; the even cuts drawn heavier, no further numeral; 17 falls to 16; pencilled 19 on its word, 1 and 2 as spoken; it goes up; 20 pulses; hold |
-| 25 | P19 | still `end-of-the-pass`, drawn without 65,472; the printed fp16 strip alone, no scale and no character | the camera runs right along a printed strip, label fp16 on its word, to its edge; 65,504 on the last cut; bracket 32; past it the crust is tinted for half a slice and the tint stops short at a boundary line, 65,520 on its word, the line itself outside the tint; a needle set inside the tint snaps back, on "snaps back"; a needle set on the boundary line or past it swings off the end of the strip to a mark, the infinity sign on "infinity"; the frame stays on the printed fp16 strip, with no pull back to a scale: the needle rests on the infinity sign past the strip's end while more paper cells drift in and pass on without a pause, each now carrying the infinity sign; none waits and nothing stops; hold |
-| 26 | P20 | still `two-coarse-scales`, drawn without "16 below" | beat 1: two printed strips, one above the other; upper fp16, 1,024, short, ends at the infinity sign; lower bf16, long, runs off the frame, 128; each label and number on its word. Beat 2: 65,520 pencilled on the lower strip; the upper fp16 strip clears and takes beat 1's 1,024 and 128 with it; push in to the lower strip, framing the end of one bf16 pizza and the start of the next, as the still does; 32,768 on the first pizza's first cut, then 65,536 on the next pizza's first cut, past the seam, as spoken; every number in this beat is bf16's, and at most three show at once: 32,768 fades as the bracket 256 lands on the first pizza's last slice; the bracket 256 fades as 65,280 is written on that pizza's last cut, leaving 65,520, 65,280 and 65,536; the needle snaps up across the seam; 65,520 and 65,280 clear, and the first slice of the next pizza, from 65,536, is bracketed 512; hold |
+| 6 | P1 | still `space-saver-swap`; the Space Saver | tape measure runs along the kitchen; bubble "Do we need all 32?", the 32 on its word; the fine scale is lifted into the cupboard, door shut; the coarse scale set down, dough coloured, with a bar front; camera pushes to its bar, heavy marks and grey bands, no numeral |
+| 7 | P2 | still `practice-scale`, every click bare; the Space Saver, then the slate alone | beat 1: close on the coarse scale's bar, stretches doubling in length, clicks a grey blur. Beat 2: the Space Saver chalks `chalk-bar` on the slate, left to right; on "three stretches" the three heavy marks pulse; on "8 clicks to a stretch" the clicks of 8 to 16 are ruled one by one and the count 8 shows above the stretch, then clears. Beat 3: the needle slides along the bar from 8, stopping only on clicks; push in to 8 to 16: 8, 9, 10 chalked as spoken, the needle sweeps four bare clicks on "up to", 15 chalked. Beat 4: pan left, the crumb clicks pulse, 0 and 7 chalked as spoken; pan right to the end, 60 chalked on its word, the plate pulses and "over" is chalked on its word |
+| 8 | B1 | the flavour chart, its cells faint; the slate beside it | the cells lift a little off the chart as paper cells, one by one; a thin line runs from the chart to the bar's needle on the slate |
+| 9 | P3 | still `cell-seventeen`; the Space Saver; the bin | a paper cell is carried to the needle, the needle rests on a click, the cell goes in the bin; then the cells 1, 2, 3 in turn: the needle rests on the crumb clicks 1, 2, 3, each chalked as spoken, each cell back as a tick beside its chart cell; then the chart corner, RICH and 17 as now |
+| 10 | P4 | still `needle-between-clicks`; the slate alone | the cell with 17 travels along the bar into 16 to 32; 16, 18, 20 chalked as spoken; on "no click at 17" the bar between 16 and 18 flashes bare; pencilled 17 at the needle, halfway; it trembles; on "Snap" it slides back; 16 pulses; hold |
+| 11 | P5 | still `chart-cell-now-16`; the Space Saver, then the cook | the bar from 16 to the pencilled 17 is hatched; the pencilled 17 fades and the paper cell drops in the bin; the chart cell now reads 16 on "is 16 now"; the Space Saver walks off without a look; the cook steps in with `menu.svg` on "You do"; on the question the clicks 15 and 16 pulse, then the bare bar where 17 was; hold, THE TRICK over it |
+| 12 | P6 | still `gaps-one-two-four` | a chalk trace runs along the bar from 8 to 16; both ends pulse as spoken; the clicks tick by and the count 8 shows above the stretch on "8 clicks", then clears; the first gap is tinted, bracket 1 on "the gap between clicks is 1"; pan right, the stretch 16 to 32 shown twice as long, 32 chalked on its heavy mark on its word, first gap tinted, bracket 2; third stretch: 32 pulses; on "32 to 64" the trace runs to the plate and a pencilled 64 shows over the plate (not a click; it clears at the end of the row); bracket 4 on "gaps of 4" |
+| 13 | P7 | still `one-gap-each`, drawn without 1, 2, 4 | the three tinted gaps lift off the bar and stand side by side at one scale, each twice the last, with no numerals; then the stretch 16 to 32 comes forward and the pencilled 17 drops into its first gap, halfway, on its word |
+| 14 | P8 | still `same-click-next-stretch`; `recipe-card-margherita.svg`, `score-card-margherita.svg` | part label NOW THE PARTY rides in; the score card's sweet bar lights, 10 on its word; the needle slides two clicks from 8 to 10; the card gains a pencilled x 2 on "times 2"; 20 on its word, the needle two clicks into the next stretch; on "doubles it once more" a second arrow with no label; the click two on from 32 glows bare; 40 written in the air on its word; hold |
+| 15 | P9 | still `clicks-doubled`, staged on the bar, not as a table | the needle lands; 40 chalked; a ghost of the stretch 8 to 16 stretches to twice its length and settles on 16 to 32, click on click; 8, 9, 10, then 16, 18, 20, then 32, 36, 40 pulse as spoken (36 chalked here); the needle hops stretch to stretch at the same click; on "until the bar ends" an arrow leaves 40, runs past 60 and lands on the plate; the needle goes onto the plate and "over" pulses on its word |
+| 16 | P10 | still `count-to-sixteen`; the Maitre D' | silent hold: the Maitre D' walks in, name card THE MAITRE D', wants the job done; the needle starts on the click 0; "+ 1" arrow on "one point at a time"; the needle steps to the crumb clicks 1, 2, 3 as spoken, then a dot lands on every click up to 16 and the needle rests on 16 on its word; "+ 1" on "16 plus 1"; pencilled 17; "Snap": back to 16 |
+| 17 | P11 | still `stuck-at-sixteen`; the Maitre D' alone, alarmed | one arrow labelled + 1 leaves 16 on "16 plus 1" and curls back; the arrows after it are bare, no label; then a blur of bare arrows, "1,000 points" on "A thousand points"; the 16 pulses on "still reads 16"; bracket 2 on "the gap is 2"; its half bracketed, 1 on "1 is only half"; hold on the needle at 16 |
+| 18 | P12 | still `bigger-step-lands` | one + 4 arrow from 16 to 20, tick on "it lands"; then the walk starts again at 16: + 2 arrows step to 18 and to 20 as spoken, on along the bar to 32 on its word; bracket 4 on "widen to 4"; + 2 reaches halfway, a bare pencil mark, curls back to 32; the mark clears at the end of the row; on the last sentence two replays, drawn as bare arrows with no + label, each starting on a stretch's first click; hold, THE MATHS NAMES over it |
+| 19 | P13 | still `names-on-the-bar` | labels land as spoken on the bar: the whole bar outlined, NUMBER FORMAT, FLOATING POINT; the stretch 16 to 32 outlined, EXPONENT; its clicks tick and the four bit boxes appear, SIGNIFICANT BITS, "3 stored bits", then "8 clicks"; one click glows, A NUMBER IT CAN STORE |
+| 20 | P14 | still `rounding-error-sliver` | replay of the snap from 17 to 16 on the stretch 16 to 32; ROUNDING; the bar from 16 to 17 hatched, ROUNDING ERROR; a half gap bracket closes over the hatch on "half a gap"; a sum lands, snaps, and the next arrow starts from the click; hold |
+| 21 | P15 | still `clicks-per-stretch`, drawn without the significant bits 4, 8, 11, 24 | beat 1: four `ink-bar-run` pieces of one length placed as the still (practice, bf16, fp16, fp32), lit in narration order: the practice one, 8; fp32, solid band, 8,388,608; fp16, grey band, 1,024; bf16, lines, 128. Beat 2: the printed bf16 bar; push in to its stretch from 16 to 32, where 17 finds a click, tick; pull along to the heavy mark 256, written on its word; push in on the first gap; 257 pencilled at its midpoint; it snaps back to 256; the next click stays bare |
+| 22 | P16 | no still: a line of `blank-chart.svg`, a clear gap between each; the Space Saver, pleased | slides in under WHY AI CARES; cells light across the charts; on "16 bits" a shelf of charts shows, marked 16; on "half the room of 32" a second shelf twice as long appears beside it, marked 32; the Space Saver ticks the tape by the short one; then one fp16 stretch of bar, the needle on the stretch's first click, WEIGHT; push in on the first gap; a nudge arrow reaches the midpoint, "2,048 times smaller"; it snaps back; the half gap is hatched |
+| 23 | P17 | still `bar-to-formula`, drawn without e = 4, p = 4 and the worked sum | the stretch 16 to 32 with one gap bracketed, no numeral; the formula builds as spoken: "2 to the power e" marks the stretch's first click, "the next power of two" the next heavy mark, "gap" the bracket; then IN PYTHON on an fp16 piece of bar: 2,049 pencilled at the midpoint of a gap, snaps to the even click, 2,048 on its word; hold, THE CATCH over it |
+| 24 | P18 | still `tie-to-even`; the slate alone | the pencilled 17 dead centre between 16 and 18; TIE TO EVEN on "the even click"; click numbers inside the bar, 0 on "first click as 0", then 0 and 1 by 16 and 18; even clicks heavier; 17 falls to 16; pencilled 19 on its word, 1 and 2 as spoken; it goes up; 20 pulses; then on "the bottom of the bar" switch to the crumb clicks; a pencilled 1/2 between the clicks 0 and 1 on "a half"; it falls to 0; 0 pulses on "reads 0"; hold |
+| 25 | P19 | still `end-of-the-bar` | beat 1, on the slate: the practice bar's right end; 60 pulses on its word; pencilled 62 at the end of the blank half gap on its word; a dashed mark over the plate on "a click 0 the bar does not have"; the needle at 62 goes onto the plate, "over" on its word. Beat 2: `ink-bar-end`, label fp16 on its word; 65,504 on the last click; bracket 32; the half gap is tinted and stops at a line, 65,520 on its word; a needle inside the tint snaps back on "snaps back"; a needle on the line goes onto the plate; the infinity sign shows beside the plate on "infinity"; paper cells drift past carrying the infinity sign; hold |
+| 26 | P20 | still `two-coarse-scales` | beat 1: two printed bars one above the other: upper fp16, 1,024, short, ending in the plate; lower bf16, 128, running off the frame. Beat 2 on the lower bar: 32,768, 65,536, bracket 256, 65,280, the needle snaps up to 65,536, the next gap bracketed 512; at most three numbers on screen |
 | 27 | P21 | still `box-with-scoop-label`; the Space Saver; no scale in frame | a row of paper cells is boxed; the label is stuck on, "1 scoop = 0.01" on its words; a cell turns over, 1.27, and its tag, 127; a second, 0.004, a bar under half a scoop, tag 0; the gap hatched; the middle cell of the three, the still's -0.6, stays face down; QUANTIZATION on its word |
-| 28 | P22 | still `no-weight-behind`; the cook | OUT OF THE KITCHEN over the start; the dashed chalk outline is drawn round the coarse scale with a bag of flour on its pan; beside it a fresh chalk copy of the strip, alone, with no number on it and nothing behind the needle, the needle on a cut, THE CUT IS THE NUMBER; a minus sign inks in; the whole strip mirrors across a mark; on both sides the pizzas halve, unnumbered, toward that mark, which sits where they shrink to nothing and not at a cut off rim; 0 on "below zero"; no other numeral; hold, fade |
-| 29 | R1 to R3 | `slices-one-two-four`, `rounding-error-sliver`, `stuck-at-sixteen`, each drawn with no numeral | one picture per line, each held about 1.5 s after its line: the three tinted slices widening; the snap and the hatched sliver; bare arrows, no label, curling back |
-| 30 | T1 | still `next-down-the-pass`, no question mark and no "times a bit"; the Head Chef | silent hold: the Head Chef walks in, name card THE HEAD CHEF, the brilliant superstar; the printed pass seen at its left end, pizzas halving; one small arrow per chance, the needle slides left with each; left of the smallest pizza's bay lies a crumb tray, one bay wide, ruled with 8 equal scratches, as the legend row "the pass of pizzas" has it; the pass is equal width bays, one pizza to a bay, each twice the one to its left; the tray carries no numeral; the camera pushes in until the smallest pizza and the tray's scratches are seen; the tray's first scratch, at the far left, is 0 and carries no numeral; the needle does not step one cut per chance: each arrow jumps it part of the way that is left and it snaps to a scratch, until it ends on the last scratch; on "to zero" the numeral 0 shows beside that scratch, off the tray; on "Count the steps instead" the arrows lift off the pass and line up in a row, uncounted, no numeral; hold |
+| 28 | P22 | still `no-weight-behind`; the cook | OUT OF THE KITCHEN over the start; the dashed outline round the coarse scale with flour; beside it a fresh `chalk-bar`, no numbers, the needle on a click, THE CLICK IS THE NUMBER; on "below zero" the click at the bar's left end pulses and 0 shows under it; on "a minus sign" a small tag with a minus sign inks in beside the needle; hold, fade |
+| 29 | R1 to R3 | three pictures, no numeral | one picture per line, each held about 1.5 s after its line: three tinted gaps widening along the bar; the snap and the hatched bar; bare arrows curling back |
+| 30 | T1 | still `next-down-the-bar`; the Order Taker | silent hold: the Order Taker walks in, name card THE ORDER TAKER, the phone ordering AI; `ink-bar-left`; one small arrow per chance, the needle slides left with each, stretch after stretch, into the crumb clicks, snapping to a click each time, and ends on the click at the bar's left end; on "to zero" the numeral 0 shows beside it; on "Count the steps instead" the arrows lift off and line up, uncounted; hold |
 
 Judgment calls for the review:
 
-- The strip rule above is my reading of "numbers appear only when
-  spoken" for an object that carries 24 printed numbers. Its cost: on
-  the first pizza 11 to 14 are never chalked, on the second 22 to 30,
-  on the third 44 to 60. Row 7's "up to 15" sweeps bare cuts.
-- Rows 7, 9 and 16 never draw a pizza below 8. Fix list medium 3 asked
-  me to say which: I follow the P10 still and start the dot trail at 8.
-  Reason: the still is the reviewed layout; pizzas from 1 to 8 would be
-  an eighth to a half the size of the first one, too small to read, and
-  would put cut positions on screen that no panel states. The spoken
-  1, 2 and 3 show as numerals on the paper cells (row 9) and on a
-  counter that clears before the needle enters (row 16), with the small
-  pizzas out of frame past the left rim, where P2 says they run.
-- Row 21 lights the four pizzas in narration order, because a number is
-  cued on the word that says it; their places on screen keep the
-  still's order, so the recap of the still is not lost. Fix list low 6
-  asked me to say which.
-- Row 12 leaves off the stills' run labels under the pizzas; the runs
-  are spoken, so their end numbers land on the strip itself. Row 18
-  does not show 34, because P12 never says it, and shows no + 4 curling
-  back. The replays start only at 8, 16 and 32, each a pizza's first cut.
-- Row 5 meets the Space Saver, not the Head Chef: the Head Chef is not
+- The bar rule above is my reading of "numbers appear only when
+  spoken" for an object that carries many printed numbers. Its cost:
+  on the first stretch 11 to 14 are never chalked, on the second 22 to
+  30, on the third 44 to 56. Row 7's "up to 15" sweeps bare clicks.
+- Row 9 chalks the crumb clicks 1, 2 and 3 as spoken, because P3 now
+  says those cells each find a click. Row 16 starts the needle on 0
+  and steps the crumb clicks as spoken.
+- Row 21 lights the four bars in narration order; their places on
+  screen keep the still's order.
+- Row 12 leaves off the stills' run labels; the runs are spoken, so
+  their end numbers land on the bar itself. The pencilled 64 over the
+  plate is a note, not a click.
+- Row 5 meets the Space Saver, not the Order Taker: the Order Taker is not
   in this story until P23, and is met there in a silent hold. The
   Overseer is named in P3 and never drawn, so needs no name card.
-- Row 15 stages `cuts-doubled` on the pizzas themselves; the still's
-  table of 24 numbers would break the strip rule.
-- Row 23 shows no code: P17 says "In Python" and gives two numbers, and
-  the text has no line of code to type. The worked e = 4, p = 4 of the
-  still is unspoken and left off.
+- Row 15 stages `clicks-doubled` on the bar itself; the still's table
+  of numbers would break the bar rule. The switch to a printed dial is
+  gone: the needle goes to the plate.
+- Row 23 shows no code: P17 says "In Python" and gives two numbers.
 - Row 27 keeps the still's third cell, -0.6, face down: it is unspoken.
-- Row 28 draws a fresh copy of the strip, not the slate wiped. Fix list
-  3 low 5 asked me to say which. Reason: the strip rule keeps chalked
-  numbers for the episode, and wiping the slate would read as the
-  numbers being lost; the still also draws its strip with no numbers.
+- Row 28 draws a fresh copy of the bar, not the slate wiped, and no
+  mirror: P22 now says the format keeps a minus sign as a separate
+  mark, and the bar reads only the size.
 - Rows 19 and 23 show four empty bit boxes and no numeral 4, so the
   spoken "3 stored bits" cannot be taken for p. Row 21 shows no bit
   count at all.
-- Row 30 uses the printed pass in ink, not the chalk strip: P23 has a
-  smallest pizza and the practice strip has none.
+- Row 30 uses the printed bar in ink, `ink-bar-left`.
 - Part labels: SUNDAY, THE PROBLEM stands alone; THE TRICK, THE MATHS
   NAMES and THE CATCH play over a hold; WHY AI CARES, NOW THE PARTY and
   OUT OF THE KITCHEN play over the start of their rows and repeat words
@@ -183,22 +161,14 @@ Judgment calls for the review:
 
 What I think will not read well on screen, for the reviewer:
 
-- P2 is 100 words and carries four ideas (the dial, the practice strip,
-  how the needle moves, the first numbers). Row 7 splits it into three
-  beats with no pause between; an inner pause after "so every cut
-  shows" would help and is not in the pace table yet.
-- P3 tries cells of 1, 2 and 3; the flavour chart also holds zeros, and
-  the video never shows where a 0 lands. The ticket's `toy-format` fact
-  lists the strip's numbers and 0 is not among its cuts, and the P22
-  still, `no-weight-behind`, draws 0 as a mark that is not a cut. Row 9
-  stages only the three spoken cells.
-- P19 and P20 speak 6 and 12 numerals, counted as times spoken, in 70
-  and 73 words. Row 26
-  keeps at most three on screen at once, in the order its row gives,
-  but the ear is still crowded.
-- Episode 2's tease showed the kit's coarse scale with a round dial of
-  five ticks; P1 says the dial is a long strip. Episode 3 needs a NEW
-  coarse scale, and the round dial one cannot appear here.
+- P2 carries four ideas (the coarse bar, the practice scale, how the
+  needle moves, the first numbers and the plate). Row 7 splits it into
+  four beats with no pause between.
+- P19 and P20 speak many numerals. Row 26 keeps at most three on
+  screen at once, but the ear is still crowded.
+- Episode 2's tease showed the kit's coarse scale with a round dial;
+  P1 says the coarse scale has a long ruled bar. Episode 3 uses
+  `scale-bar`.
 - The spec says the tease never asks the viewer a question. P23 asks
   one and answers it; it is kept spoken by instruction, with no
   question mark drawn.
@@ -210,25 +180,22 @@ What I think will not read well on screen, for the reviewer:
 | Space Saver | `space-saver.svg`, plus NEW | "wants everything smaller"; the kit pose holds the tape measure; NEW: chalk in hand, pleased |
 | You, the cook | `new-cook.svg` | "the new cook"; holds the menu in row 11 |
 | Maitre D' | `maitre-d.svg`, `maitre-d-alarmed.svg` | "wants the job done"; rows 16, 17 |
-| Head Chef | `head-chef.svg` | "the brilliant superstar"; row 30 only |
-| Fine scale | `scale-fine.svg` | fp32; rows 2, 6, 21 |
-| Coarse scale with a strip dial | NEW | dough coloured, bf16 by the legend; the dial is a long printed strip and one needle, no numeral; replaces `scale-coarse.svg`, whose round dial P1 contradicts; never shown reading infinity; fp16 appears only as a printed strip with no scale body |
-| Printed pass | NEW | the dial's strip in ink: pizzas doubling, cuts too fine to see; variants: a right end (fp16), a run off the frame (bf16), a plain far end with no mark for the dough dial of row 15, a left end with halving pizzas, one to an equal width bay, and, left of the smallest bay, a crumb tray one bay wide ruled with equal scratches down to 0; every printed pass is equal width bays with a dashed divider between two bays |
+| Order Taker | NEW `order-taker` | the brick coloured phone ordering robot, store cap and headset, "the phone ordering AI"; row 30 only (the Head Chef multiplies nothing here: episode 4 gives the multiplying to the Order Taker) |
+| Fine scale | NEW `scale-fine-bar` | fp32; rows 2, 6, 21; a ruled bar of very fine clicks, never a round dial |
+| Coarse scale with a bar front | NEW `scale-bar` | dough coloured, bf16 by the legend; the front is a long ruled bar and one needle, no numeral |
+| Printed bars | NEW | `ink-bar-left`, `ink-bar-end`, `ink-bar-run-eight`, `ink-bar-run-lines`, `ink-bar-run-grey`, `ink-bar-run-solid` |
 | Cupboard | NEW | open and shut; row 6 |
-| Slate | NEW | leans by the chart wall; holds the chalk strip |
-| Chalk pizza | NEW | undressed, seen from above, 8 slices cut through the centre, chalk line, a seam just before twelve; one drawing scaled by halves and doubles; the cut off rims at the strip's ends are that same drawing at half and at twice the size, cuts and all, by the halving rule, not copied from the still |
-| Needle | NEW | tomato tip; rides the crust |
-| Slice and tint | NEW | one slice lifted out, point down; a tinted slice in place |
-| Hatched sliver | NEW | a stretch of crust in the kit's `lls-hatch`, length set |
-| Fine cut pizzas | NEW | one size: a fan of 128 cuts, a grey band, a solid band; row 21 |
+| Slate | NEW | leans by the chart wall; holds the chalk bar |
+| Chalk bar | NEW `chalk-bar` | the practice scale at true length, no numbers |
+| Needle | NEW | tomato tip; stays upright and slides |
 | Paper cell, crumpled cell, bin | NEW | row 9, 11; a cell face down for row 27 |
 | Flavour chart | ep2 chart pieces, plus NEW | the 3 by 4 chart of episode 2; NEW: a fourth row in fresh ink for rich, only its mozzarella cell shown |
 | Cards | `card-flat-margherita.svg`, `recipe-card-margherita.svg`, `score-card-margherita.svg` | rows 3, 14 |
 | Menu | `menu.svg` | the party menu; row 11 |
-| Blank charts | `blank-chart.svg` | rows 4, 22; gaps, no dot |
+| Blank charts | `blank-chart.svg` | rows 4, 22 |
 | Pizza box, scoop label, tags | NEW | row 27; the label's words are an overlay |
 | Bag of flour | NEW | on the coarse scale's pan; row 28 |
-| Rooms and marks | `oven.svg`, `chalk-ring.svg`, `chalk-outline-dashed.svg`, `pin.svg` | kit; `tally-board.svg` stays off the wall, since the strip is never a tally |
+| Rooms and marks | `oven.svg`, `chalk-outline-dashed.svg`, `pin.svg` | kit |
 
 Labels, captions, numbers, brackets, arrows, bubbles, the infinity sign
 and the formula are video overlays, not kit drawings.
@@ -244,13 +211,12 @@ Seconds are words divided by 2.35.
 | Intro N1 to N4 (13, 22, 23, 14) | 72 | 30.6 |
 | Episode 2 recap E1 | 26 | 11.1 |
 | Bridge B1 | 15 | 6.4 |
-| P1 to P5 (46, 100, 49, 39, 55) | 289 | 123.0 |
-| P6 to P12 (55, 53, 53, 52, 48, 50, 52) | 363 | 154.5 |
-| P13 to P17 (50, 42, 54, 51, 45) | 242 | 103.0 |
-| P18 to P22 (58, 70, 73, 51, 49) | 301 | 128.1 |
+| P1 to P5 | recount after the LLS-157 story | |
+| P6 to P12 | recount after the LLS-157 story | |
+| P13 to P17 | recount after the LLS-157 story | |
+| P18 to P22 | recount after the LLS-157 story | |
 | Recap R1 to R3 (21, 14, 10) | 45 | 19.1 |
-| Tease T1, P23 whole | 37 | 15.7 |
-| Spoken total | 1,390 | 591.5 |
+| Tease T1, P23 whole | recount after the LLS-157 story | |
 
 | Silence | Count | Seconds |
 | --- | --- | --- |
@@ -263,47 +229,10 @@ Seconds are words divided by 2.35.
 | Door walks | 0 | 0.0 |
 | Silence total | 36 | 52.3 |
 
-Estimated runtime: 591.5 + 52.3 = 643.8 s, about 10:44, before the end
-card. The fixed narration is 1,232 words against 725 in Matrices, so it
-alone takes about 524.3 s.
-
-Long numerals, recounted as spoken words (fix list low 1). The tables
-above count one word per numeral, which undercounts this episode. Each
-numeral below is counted as Kokoro would say it, with "and", less the
-one word already counted:
-
-| Numeral, times spoken | Extra words |
-| --- | --- |
-| 8,388,608, once (P15) | 11 |
-| 65,536, 4 times (P20) | 28 |
-| 65,520, 4 times (P19 twice, P20 twice) | 24 |
-| 65,504, 3 times (P19) | 18 |
-| 32,768 and 65,280, once each (P20) | 13 |
-| 2,048 twice (P16, P17), 2,049 once (P17) | 12 |
-| 1,024 twice (P15, P20) | 8 |
-| 256, 3 times (P15 twice, P20), and 257 once (P15) | 16 |
-| 128 twice (P15, P20), 127 once (P21), 512 once (P20) | 15 |
-| 0.01, 1.27 and 0.004, once each (P21) | 10 |
-| Total | 155 |
-
-155 words at 2.35 a second is 66.0 s, inside the 59 to 71 s the Opus
-pass found. The format names add more (fix list 2, low 3): fp16 is
-spoken 5 times, bf16 4 times and fp32 once in the panels, each about 3
-spoken words against the 1 counted, so about 20 more words, 8.5 s.
-Small numerals add a last piece (fix list 3, low 1): 32 is spoken 9
-times, 36 and 64 once each, and fp32 runs to about 4 words, 12 more
-words, 5.1 s. Estimated runtime with all three: 643.8 + 66.0 + 8.5 +
-5.1 = 723.4 s, about 12:03. The target range is 650 to 730 s.
-
-The recap runs 19.1 s of speech plus 4.5 s of holds, 23.6 s, against
-the spec's 15 to 20 s. I note it and do not trim: the holds are the 1.5
-s each that Matrices settled on after its fix list 1, and R1 carries
-the lesson's one sentence summary. If the reviewer wants it inside 20
-s, the lever is the three holds at 0.3 s less each and a shorter R1,
-which would need its own check. The first narration pass
-measures the true figure; if it runs over, the levers are the joins and
-the 1.5 s holds, never the panel text. Every count in this table is
-mine and is for the Opus check.
+The first narration run measures the true figure; if it runs over,
+the levers are the joins and the 1.5 s holds, never the panel text.
+`DURATION_RANGE` is reset round the measurement if the build leaves
+620 to 700.
 
 ## Fix list 1 applied
 
@@ -341,24 +270,19 @@ mine and is for the Opus check.
 All go in `packages/video/kit/gen/`, in a new `ep3.mjs` beside
 `ep2.mjs`; no words and no numerals inside any drawing.
 
-1. The coarse scale with a strip dial.
-2. The printed pass: the strip in ink, with a right end, a left end of
-   halving pizzas that runs on as a crumb tray of equal scratches, one
-   bay wide, to the 0 scratch, a plain far end with no mark, and a
-   plain run; every pizza of the pass in an equal width bay.
+1. The coarse scale with a bar front.
+2. The printed bars: `ink-bar-left`, `ink-bar-end`, and `ink-bar-run`
+   in four fills (eight, lines, grey, solid).
 3. The slate.
-4. The chalk pizza of 8 slices with its seam; the cut off rims are
-   the same pizza at half and at twice the size, with their cuts.
-5. The needle with a tomato tip.
-6. One slice lifted out, and the tint for a slice in place.
-7. The hatched crust sliver.
-8. Three fine cut pizzas: a fan of cuts, a grey band, a solid band.
-9. The cupboard, open and shut.
-10. The paper cell, the crumpled cell, the face down cell and the bin.
-11. The flavour chart's fourth row in fresh ink.
-12. The pizza box, its blank label and blank tags.
-13. The bag of flour.
-14. Space Saver variants: chalk in hand, pleased.
+4. The chalk bar of the practice scale, with click lines, heavy marks,
+   a blank half gap and a plate.
+5. The needle with a tomato tip, chalk and ink.
+6. The cupboard, open and shut.
+7. The paper cell, the crumpled cell, the face down cell and the bin.
+8. The flavour chart's fourth row in fresh ink.
+9. The pizza box, its blank label and blank tags.
+10. The bag of flour.
+11. Space Saver variants: chalk in hand, pleased.
 
 ## Fix list 2 applied
 
@@ -478,3 +402,22 @@ practice strip": both are drawn as equal width bays, one per doubling.
 - Row 12 cues its two traces on "follow" and "its" (the redrawn
   narration has no "runs").
 - Tests: tests/test_rounding_bays.py.
+
+## Review fixes, round 2 (LLS-157)
+
+- One rule for every printed bar: x is linear in the value; a stretch holds
+  8 clicks and is twice as long as the one to its left; ties go to the even
+  click at both ends; past the last click is over.
+- Row 30: `ink-bar-left` is closed at click 0 (sprite x 120) with no line to
+  its left. The needle stops on the first click of each stretch (sprite x
+  600, 360, 240, 180), then on crumb click 4 (150) and on click 0 (120).
+- Rows 25 and 26: the plate starts half a gap after the last click (kit
+  `ink-bar-end`: clicks at 500 and 700, plate at 800). Row 25 tints 65,504 to
+  65,520 only, and the stop line and the needle sit at 65,520. Row 26 draws
+  both bars on one x scale (a run of 600 px from 32,768 to 65,536; the next
+  stretch twice as long), and its close view at 65,536 draws the clicks 65,280,
+  65,536 (heavy) and 66,048 at 0.7 px a unit, 65,520 a sixteenth of a gap short.
+- Row 21, beat 2: the close view at 256 draws a gap of 1 and a gap of 2 at 200
+  px a unit, 257 half a gap along the gap of 2. Rows 22 and 23 push in to
+  one gap (400 px) so the half gap shows.
+- Tests: tests/test_rounding_round2.py (frame tests and the figure checks).

@@ -239,12 +239,12 @@
     ],
     "next": [
       {
-        "text": "Next: the Space Saver, who wants everything in the kitchen smaller, swaps the fine scale for a coarse one, and a cell of the chart lands between two cut lines. Which way does the needle snap?",
+        "text": "Next: the Space Saver, who wants everything in the kitchen smaller, swaps the fine scale for a coarse one, and a cell of the chart lands between two clicks on its ruled bar. Which way does the needle snap?",
         "facts": [],
         "figure": {
           "kind": "still",
           "file": "next-the-coarse-scale.svg",
-          "alt": "A weighing scale with a coarse dial: only a few cut lines, set far apart. Its needle points into the gap between two neighbouring cut lines, with a question mark beside it. Pinned beside the scale is a corner of the flavour chart with one cell outlined and joined to the scale's pan by a thin line. No numbers are written on the dial."
+          "alt": "A weighing scale in dough colour with a coarse bar along its front, the same long ruled bar as the fine scale but with only a few clicks: each stretch is twice as long as the one to its left, so the clicks stand twice as far apart each time. Its needle points into the gap between two neighbouring clicks, with a question mark beside it. Pinned beside the scale is a corner of the flavour chart with one cell outlined and joined to the scale's pan by a thin line. No numbers are written."
         }
       }
     ]
@@ -510,6 +510,6 @@
     "file": "math-101/matrices.mp4",
     "captions": "video/captions.vtt",
     "poster": "video/poster.png",
-    "durationSeconds": 435.23
+    "durationSeconds": 436.13
   }
 }
