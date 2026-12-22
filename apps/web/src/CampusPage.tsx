@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { UNSAFE_DataRouterContext, useNavigate } from 'react-router'
+import { FirstVisitNote } from './FirstVisitNote'
 import { fetchCatalogue, type Catalogue } from './catalogue'
 import { IsoCampus } from './iso/IsoCampus'
 import { campusCatalogue, campusDone } from './iso/campusFixture'
@@ -40,7 +41,7 @@ export function LiveCampus() {
 
   return (
     <SeasonContext.Provider value={seasons}>
-      <WindowsProvider catalogue={load.state === 'ready' ? load.catalogue : null}>
+      <WindowsProvider catalogue={load.state === 'ready' ? load.catalogue : null} catalogueFailed={load.state === 'error'}>
         <LiveBody load={load} />
         <WindowHost />
       </WindowsProvider>
@@ -88,6 +89,8 @@ function LiveBody({ load }: { load: Load }) {
     return <p className="status">No schools yet. Check back soon.</p>
   }
   return (
+    <>
+    <FirstVisitNote />
     <IsoCampus
       catalogue={load.catalogue}
       done={sets!.done}
@@ -99,6 +102,7 @@ function LiveBody({ load }: { load: Load }) {
       onVisit={(path) => void navigate(path)}
       stopToken={stopToken}
     />
+    </>
   )
 }
 

@@ -6,6 +6,7 @@ import type { EpisodeContent } from '../src/episode/api'
 import { composeCatalogue, composeEpisode, composeRoadmap, type CourseFiles, type EpisodeFiles } from '../src/episode/fixture'
 import { campusCatalogue } from '../src/iso/campusFixture'
 import { roadmapOf } from '../src/roadmap'
+import { WELCOME_KEY } from '../src/product/welcome'
 
 // The repository's real courses folder, read as the server reads it.
 const COURSES = fileURLToPath(new URL('../../../courses/', import.meta.url))
@@ -253,8 +254,13 @@ export function watchErrors(page: Page, errors: string[], expected?: { is: (text
 
 // Every test runs against the server the config started, and fails on any
 // console error or uncaught page error.
-export const test = base.extend<{ errors: string[] }>({
-  page: async ({ page }, use) => {
+//
+// The first visit note (docs/specs/product-page.md, "The first visit note") shows until the learner has seen it, so each
+// page starts with it already seen, and the campus looks as it did before the note. A test of the note sets `firstVisit`.
+export const test = base.extend<{ errors: string[]; firstVisit: boolean }>({
+  firstVisit: [false, { option: true }],
+  page: async ({ page, firstVisit }, use) => {
+    if (!firstVisit) await page.addInitScript((key) => window.localStorage.setItem(key, 'seen'), WELCOME_KEY)
     await stubApi(page)
     await use(page)
   },

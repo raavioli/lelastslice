@@ -3,6 +3,7 @@
 import { Highlight } from '../design'
 import { placeById } from '../iso/placeSpecs'
 import { MeditationWindow } from './MeditationWindow'
+import { ProductPage } from '../product/ProductPage'
 import { useWindows } from './WindowsProvider'
 
 export function PlaceWindow() {
@@ -19,6 +20,13 @@ export function PlaceWindow() {
           held={held}
           isBehind={() => w.frontNow() !== 'place'} // rule: meditation-asks-live-front
         />
+      </div>
+    )
+  }
+  if (place.id === 'pizza') {
+    return (
+      <div className="place-win">
+        <ProductPage />
       </div>
     )
   }

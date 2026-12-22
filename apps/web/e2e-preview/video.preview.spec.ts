@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
 import { parseVtt } from '../src/episode/vtt'
+import { WELCOME_KEY } from '../src/product/welcome'
 
 const SCHOOL = 'mathematics'
 const COURSE = 'math-101'
@@ -22,6 +23,11 @@ if (!MEDIA) throw new Error('PREVIEW_E2E_MEDIA not set: start the suite with pnp
 const MP4 = join(MEDIA, entry.file)
 const API = `/api/courses/${COURSE}/episodes/${EPISODE}/video`
 const PAGE = `/course/${SCHOOL}/${COURSE}/${EPISODE}/lecture`
+
+// The first visit note is not what this suite looks at (docs/specs/product-page.md).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((key) => window.localStorage.setItem(key, 'seen'), WELCOME_KEY)
+})
 
 const video = (page: Page) => page.locator('.win-episode video')
 /** Text as a reader sees it: spaces folded, case dropped. */

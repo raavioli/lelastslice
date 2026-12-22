@@ -17,8 +17,8 @@ export default defineConfig({
     allowOnly: false,
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
-    // Let the token tests read tokens.css and iso.css as text (?raw); other CSS stays stubbed.
-    css: { include: [/tokens\.css/, /iso\.css/] },
+    // Let the token tests read tokens.css and iso.css as text (?raw); product.css is read the same way (LLS-162); other CSS stays stubbed.
+    css: { include: [/tokens\.css/, /iso\.css/, /product\.css/] },
     exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-stack/**', 'e2e-preview/**'],
   },
 })

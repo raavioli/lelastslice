@@ -537,7 +537,8 @@ describe('on a phone', () => {
 })
 
 describe('the campus amenities', () => {
-  for (const p of PLACES.filter((x) => x.id !== 'meditation')) {
+  // The Pizza Center shows the product page, not Coming soon (ProductPage.test.tsx, e2e/product-page.spec.ts, docs/specs/product-page.md).
+  for (const p of PLACES.filter((x) => x.id !== 'meditation' && x.id !== 'pizza')) {
     it(`/place/${p.id} opens the ${p.title} window with what it will become`, async () => {
       boot(`/place/${p.id}`)
       const w = await dialog(p.title)

@@ -1,10 +1,11 @@
-import { act, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render as rtlRender, screen, waitFor, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { campusCatalogue } from './iso/campusFixture'
+import { WELCOME_KEY } from './product/welcome'
 import { stubMapLayout } from './test-helpers'
 import { MAX_FLIGHT_MS } from './iso/IsoCampus'
 import { campusTestBudget } from './test-campus-budget'
@@ -234,6 +235,66 @@ describe('LiveCampus with the API shape', () => {
     render(<LiveCampus />)
     await map()
     expect(screen.queryAllByRole('button', { name: /^Prerequisite road:/ })).toHaveLength(0)
+  })
+})
+
+describe('the first visit note', () => {
+  const note = () => screen.queryByRole('complementary', { name: 'Welcome' })
+  beforeEach(() => localStorage.clear())
+  afterEach(() => localStorage.clear())
+
+  it('shows on a first visit, with a link to the Pizza Center', async () => {
+    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    render(<LiveCampus />)
+    await map()
+    expect(note()).toBeInTheDocument()
+    expect(within(note()!).getByRole('link', { name: 'Take me there' })).toHaveAttribute('href', '/place/pizza')
+  })
+
+  it('does not show once the key is set', async () => {
+    localStorage.setItem(WELCOME_KEY, 'seen')
+    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    render(<LiveCampus />)
+    await map()
+    expect(note()).toBeNull()
+  })
+
+  it('"Not now" sets the key and closes the note', async () => {
+    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    render(<LiveCampus />)
+    await map()
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    expect(localStorage.getItem(WELCOME_KEY)).toBe('seen')
+    expect(note()).toBeNull()
+  })
+
+  it('"Not now" moves focus to the campus map, not to the page behind', async () => {
+    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    render(<LiveCampus />)
+    const campus = await map()
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    expect(campus).toHaveFocus()
+  })
+
+  it('keeps the map\'s focus right while the map stays the active element, and gives it up when focus moves on', async () => {
+    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    render(<LiveCampus />)
+    const campus = await map()
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    expect(campus).toHaveAttribute('tabindex', '-1')
+    // The browser window loses focus (an app switch): blur fires, the map is still document.activeElement.
+    fireEvent.blur(campus)
+    expect(campus).toHaveFocus()
+    expect(campus).toHaveAttribute('tabindex', '-1')
+    // Focus moves to another element: the right goes.
+    screen.getByRole('button', { name: 'Whole campus' }).focus()
+    expect(campus).not.toHaveAttribute('tabindex')
+  })
+
+  it('never shows on the demo campus', async () => {
+    render(<DemoCampus />)
+    await map()
+    expect(note()).toBeNull()
   })
 })
 
