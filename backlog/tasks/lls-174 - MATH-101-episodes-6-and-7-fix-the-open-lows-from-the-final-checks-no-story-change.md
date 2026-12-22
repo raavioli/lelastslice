@@ -7,6 +7,7 @@ status: In Progress
 assignee:
   - '@claude-curriculum'
 created_date: '2026-12-22T14:49:28Z'
+updated_date: '2026-12-22T16:43:05Z'
 labels:
   - content
 dependencies: []
@@ -38,3 +39,9 @@ The final checks of episodes 6 (LLS-160) and 7 (LLS-140) left lows. Episode 7 li
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Curriculum session lelastslice-10, 2026-12-22, built and reviewed in lane lls-174-ep67-lows (uncommitted), preview <http://localhost:8303>. Reviews: round 1 Fable 0 high 0 medium 6 low (L1 to L5 fixed); round 2 Gemini cross model 0 real high, 1 medium found false (it read main: alt and desc both say No numbers), 2 low (L3 fixed with its shorter wording). Measured: 17 of 17 story texts and captions unchanged; softmax.mp4 712.166667 s; episode 7 cheat sheet spare 74 px A4 and 46 px Letter (main 46 and 33); course-format 1741 passed, validate ok, video softmax and surprise tests 215 passed. For the founder: (1) the s60 and s61 half mark has no 1/2 numeral, because the episode rule forbids a numeral on screen before the voice says it; (2) the LLS-160 test that banned any cut tag now allows only cut by e on the tomorrow row, with a test pinning its row; (3) accepted lows: the s12 tag sits further right than main (needs a re-render), and the half mark draws as a leader and tick that could be finer (needs a re-render); (4) three handout lines were trimmed or reworded for room; (5) left untouched as scoped: A13, A14, A16, voiced story text and captions, and the story alt of undo-in-its-own-unit (still 2.61 wedges without equal).
+<!-- SECTION:NOTES:END -->
