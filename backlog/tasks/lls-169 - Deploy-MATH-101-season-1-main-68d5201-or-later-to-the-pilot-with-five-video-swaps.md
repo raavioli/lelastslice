@@ -3,11 +3,11 @@ id: LLS-169
 title: >-
   Deploy MATH 101 season 1 (main 68d5201 or later) to the pilot, with five video
   swaps
-status: In Progress
+status: Done
 assignee:
   - '@claude-curriculum'
 created_date: '2026-12-22T13:08:54Z'
-updated_date: '2026-12-22T13:56:58Z'
+updated_date: '2026-12-22T14:36:03Z'
 labels:
   - deploy
 dependencies: []
@@ -22,13 +22,13 @@ All seven MATH 101 season 1 episodes are on main: episodes 4 and 5 (PR 177, 178)
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 sequences.mp4 in the shared media folder is 654.90 s (already copied)
-- [ ] #2 softmax.mp4 copied from the lls-160-ep6-wheel lane: 712.17 s
-- [ ] #3 rounding.mp4 copied from the lls-157-ep3-scale lane: 679.93 s
-- [ ] #4 matrices.mp4 copied from the lls-157-ep3-scale lane: 436.13 s
-- [ ] #5 surprise.mp4 copied from the lls-140-ep7-surprise lane: 736.40 s
-- [ ] #6 The pilot runs main at or after 68d5201 and the smoke test passes
-- [ ] #7 Episodes 1 to 7 open on the pilot and each video plays with captions in step
+- [x] #1 sequences.mp4 in the shared media folder is 654.90 s (already copied)
+- [x] #2 softmax.mp4 copied from the lls-160-ep6-wheel lane: 712.17 s
+- [x] #3 rounding.mp4 copied from the lls-157-ep3-scale lane: 679.93 s
+- [x] #4 matrices.mp4 copied from the lls-157-ep3-scale lane: 436.13 s
+- [x] #5 surprise.mp4 copied from the lls-140-ep7-surprise lane: 736.40 s
+- [x] #6 The pilot runs main at or after 68d5201 and the smoke test passes
+- [x] #7 Episodes 1 to 7 open on the pilot and each video plays with captions in step
 <!-- AC:END -->
 
 ## Definition of Done
@@ -50,3 +50,9 @@ Founder ruling 2026-12-22 (curriculum session f4346d67, panel): if this ticket i
 
 Curriculum session lelastslice-10, 2026-12-22, measured: the pilot VM crashed at 18:15:53 IST (probable cause per the platform session: a test cleanup in lane lls-166 that killed every process, since fixed). Hosted ci.yml 51070041105 on main 301fbe5 green 7 of 7. cd.yml for 301fbe5 failed twice (runs 51072461293, 51073462063) at "Push the server image": docker push answers "unknown blob"; no image published; no GitHub incident; deploy files unchanged since 8682771. Handed to the platform session (CD is its work). The pilot is back on the last good 8682771, smoke all 5 checks passed, 19:27 IST. The five videos match lecture.json on main by ffprobe and wait in their lanes until a publish works.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Deployed main 301fbe5 at 20:04:20 IST: deploy-local exit 0, smoke all 5 checks passed, recorded as last good. Images: hosted ci.yml 51070041105 green 7 of 7; cd.yml 51073462063 attempt 2 success (two earlier attempts failed at the server push with "unknown blob", registry side per the platform session). Videos copied into media/math-101 and checked with ffprobe against lecture.json: sequences 654.90, softmax 712.17, rounding 679.93, matrices 436.13, surprise 736.40 s; the old three kept as hard links in scratch/content-session/demo/old-media-8682771. Live check of episodes 1 to 7 on 8181: 47 of 49 checks pass; the 2 misses are episode 6 cheat sheet on 2 pages, LLS-139. Lanes lls-157 and lls-160 removed by this session (their video build caches kept in scratch/content-session/demo/build-cache); lls-140 stays while an audit of its episode 7 stills runs.
+<!-- SECTION:FINAL_SUMMARY:END -->

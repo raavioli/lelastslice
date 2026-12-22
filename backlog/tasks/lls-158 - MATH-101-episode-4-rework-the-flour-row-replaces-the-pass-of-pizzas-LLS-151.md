@@ -1,10 +1,10 @@
 ---
 id: LLS-158
 title: 'MATH 101 episode 4 rework: the flour row replaces the pass of pizzas (LLS-151)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-21T08:55:13Z'
-updated_date: '2026-12-21T13:33:05Z'
+updated_date: '2026-12-22T14:36:02Z'
 labels:
   - content
 milestone: m-1
@@ -44,3 +44,9 @@ Rework of Logarithms to decision-47 item 2: the flour row, one pizza's flour (12
 <!-- SECTION:NOTES:BEGIN -->
 Claimed 2026-12-21 by curriculum session f4346d67. Spec by cursor grok-4.7-xhigh (Claude restricted by the founder), Fable's episode 3 and 5 specs as models. Lane lls-158-ep4-flour. Ledger: scratch/content-session/rework/ledger.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Episode 4 rework (flour row), PR #178, merged 239b8c2; no video, by design. Live on the pilot: main 301fbe5 deployed 2026-12-22 20:04 IST (LLS-169), smoke all 5 checks passed; live check of episodes 1 to 7 on 8181 (scratch/content-session/demo/live-check.mjs): every episode opens, figures load, video plays at its lecture.json length with captions in step at 3 cues, cheat sheet on one A4 and one Letter page, except episode 6 cheat sheet on 2 pages (LLS-139). Boxes were not ticked at merge and are left as they stand; evidence is the PR, its hosted CI, and this live check. Closed by the curriculum session lelastslice-10.
+<!-- SECTION:FINAL_SUMMARY:END -->
