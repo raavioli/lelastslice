@@ -204,6 +204,42 @@ shows no migration error, it names the step that failed (the compose up or the
 smoke test of the last good sha) and says the database is not the cause it can
 see; a port taken, an image pruned or a slow smoke can fail a rollback too.
 
+## Show the pilot: the demo link
+
+`deploy/demo-link.sh` opens the pilot (`http://127.0.0.1:8181`) to anyone with
+its address, through a Tailscale Funnel (decision-48), off except during a
+demo. Friends cannot sign in yet (LLS-75), so they can only look.
+
+- `bash deploy/demo-link.sh on` checks, then opens. It prints `OPEN at
+  https://NAME/`, the product page `/place/pizza` and the minutes left.
+- `bash deploy/demo-link.sh status` prints `closed`, `OPEN` with the minutes
+  left, or `UNKNOWN` when Tailscale does not answer (exit 1).
+- `bash deploy/demo-link.sh off` prints `CLOSED` and ends the process that
+  holds the link, so the timer ends with it.
+
+The link closes by itself after 2 hours, the most `on` allows. When `off` still
+sees a Funnel, it runs `tailscale funnel reset` without asking (clearing every
+Serve and Funnel setting on this machine) and says so. `STILL OPEN` means that
+failed too: quit Tailscale, then run `status`.
+
+`on` opens nothing while a check fails, and names every failed check:
+
+- The feedback address is not set: set the repository variable
+  `FEEDBACK_ADDRESS`.
+- The pilot does not serve the feedback address: publish and deploy a main
+  commit built after the address was set ("Deploy a main commit").
+- The pilot does not answer, or fails its smoke check: deploy it first.
+- A missing tool or state folder exits 2, naming it.
+
+A reboot or Tailscale restart ends the link and nothing brings it back: a
+process holds it, and only a `--bg` Funnel resumes (Tailscale docs, "Effects of
+rebooting and restarting"). Any command closes a Funnel found past its limit or
+unwatched. After a restart, run `on`.
+
+First use: the tailnet owner allows Funnel once (MagicDNS, HTTPS certificates
+and a `funnel` attribute in the policy file, in the Tailscale admin console).
+`on` waits 30 seconds, then closes and prints what Tailscale said (maybe a link).
+
 ## What the stack is
 
 `deploy/compose.prod.yaml`: Postgres 18 with the named volume `dbdata`, the
@@ -224,6 +260,7 @@ worktree finds the same files; the folder is mounted read only.
   (decision-34, items 2 to 6).
 - Backups of the database volume (LLS-77), and with them any way back past a
   migration.
+- A demo link that stays on: it is off outside a demo (decision-48).
 - Deploy on merge: a workflow that starts itself would need a new decision on
   the dispatch only rule.
 - Concept vectors: `lelastslice-server concepts index` is not run by the
