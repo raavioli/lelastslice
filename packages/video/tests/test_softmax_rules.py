@@ -16,7 +16,7 @@ from test_sequences_scenes import frame, info, stub, world  # noqa: F401  (stub 
 
 EP = paths.Episode("math-101", "softmax")
 STEP = 0.5
-# the title card, the end card and the closing label name the episode: the plan's rows 1, 55 and 56 put them up in silence
+# the title card, the end card and the closing label name the episode: the plan's rows 1, 59 and 61 put them up in silence
 CARDS = {"MATH 101, episode 6", "Next: episode 7", "COMING UP IN EPISODE 7"}
 
 
@@ -56,7 +56,7 @@ def test_every_frame_time_of_every_scene_draws(stub, sc, segs):
 
 def lone_dials(sc, shapes, thr=0.05):
     """Every dial drawn that does not lie on a wheel at least as present as it is: (the dial's box, its alpha)."""
-    discs = [s for s in shapes if s["kind"] == "rect" and s["fill"] == engine.CHEESE]
+    discs = [s for s in shapes if s["kind"] == "rect" and s["fill"] in (engine.CHEESE, sc.ITEM_COLOUR["cookie"], sc.ITEM_COLOUR["dip"], sc.ITEM_COLOUR["salad"], engine.PAPERL)]
     bad = []
     for d in shapes:
         if d["kind"] != "spr" or d["name"] != "wheel-dial" or d["a"] < thr:
@@ -82,7 +82,7 @@ def test_no_dial_is_drawn_without_its_wheel(stub, sc, segs):
 
 
 def test_the_wheel_check_flags_a_dial_drawn_alone(stub, sc, segs, monkeypatch):  # negative control
-    seg = next(s for s in segs if s["id"] == "s28")
+    seg = next(s for s in segs if s["id"] == "s32")
     t = info(seg)["T"] - 0.3
     assert lone_dials(sc, record(sc, seg, t)) == []
     assert any(x["name"] == "wheel-dial" for x in record(sc, seg, t))
@@ -141,18 +141,18 @@ def test_the_scenes_do_show_numerals(stub, sc, segs):
         for x in record(sc, s, info(s)["T"] - 0.4):
             if x["kind"] == "text" and x["a"] > 0.5:
                 drawn.update(NUM.findall(x["name"]))
-    assert {"0.665", "0.245", "0.090", "11.107", "2.408", "0.99995", "1989", "100"} <= drawn
+    assert {"0.665", "0.245", "0.090", "11.107", "2.41", "0.99995", "1989", "100"} <= drawn
 
 
 def test_the_number_check_flags_an_early_and_an_unspoken_numeral(stub, sc, segs, monkeypatch):  # negative control
-    real = sc.SCENES["s18"]
+    real = sc.SCENES["s22"]
 
     def early(k):
         real(k)
         k.text("0.245", 100, 100, 30)                 # there from the first frame, long before its word
 
-    monkeypatch.setitem(sc.SCENES, "s18", early)
-    bad = early_numerals(sc, [s for s in segs if s["id"] == "s18"])
+    monkeypatch.setitem(sc.SCENES, "s22", early)
+    bad = early_numerals(sc, [s for s in segs if s["id"] == "s22"])
     assert bad and {b[3] for b in bad} == {"0.245"}
-    monkeypatch.setitem(sc.SCENES, "s18", lambda k: (real(k), k.text("42", 100, 100, 30)))      # never spoken at all
-    assert {b[3] for b in early_numerals(sc, [s for s in segs if s["id"] == "s18"])} == {"42"}
+    monkeypatch.setitem(sc.SCENES, "s22", lambda k: (real(k), k.text("42", 100, 100, 30)))      # never spoken at all
+    assert {b[3] for b in early_numerals(sc, [s for s in segs if s["id"] == "s22"])} == {"42"}

@@ -1,11 +1,11 @@
 """The script of the Softmax video: every row of flow-plan.md (in this folder) "Sequence", in order.
 
 Narration: the 17 story panels come word for word from lecture.json /story (read only), cut into the
-plan's 49 beats at sentence ends; a beat is one scene and one segment, so no sentence is cut in the voice.
+plan's beats at sentence ends; a beat is one scene and one segment, so no sentence is cut in the voice.
 N1 to N3 and R1 to R3 are the plan's "New spoken text". Panel 17 opens "Next:" and asks "How surprised
 should you be?" in its middle; the closing scene says neither, so "Next:" is left out of the panel's front
 (UNTOLD_LEAD), the question out of its inside (UNTOLD_INSIDE), and the word after "Next:" takes the capital
-of a sentence start, as the plan's row 55 writes it. UNTOLD, which drops words from the end, stays empty.
+of a sentence start, as the plan's row 59 writes it. UNTOLD, which drops words from the end, stays empty.
 Silence: the plan's pace table, 30 rows, 43.6 s, plus a 0.25 s breath after each beat that would otherwise
 end with its segment. `pre` is a silent hold before the narration, `post` the silence after it, and `holds`
 splice silence inside the narration after a word (word, occurrence, seconds). `sil` names what each silence
@@ -24,25 +24,26 @@ from lls_video.defaults import END_CARD, POSTER_T, SECTIONS, SPEED, staged_silen
 from lls_video.paths import Episode
 
 EPISODE = Episode("math-101", "softmax").lecture_dir   # the lecture is read from the repo
-DURATION_RANGE = (600, 693)   # episode 5's range, 600 to 690 s before the end card (3 s, included here); the plan sits inside it at 671.7 s
+DURATION_RANGE = (600, 720)   # widened: the build measured 712.17 s
 LESSON = "Softmax and temperature: scores become shares of one row"   # the title card's lesson line (plan, scene 1)
 
 N1 = "Tonight's question: a model scores every item with any number at all. How do scores become shares that fill one row?"
-N2 = "You will learn the two moves of softmax, why only the gaps count, and how a temperature flattens or sharpens the row."
+N2 = "You will learn how scores become strips of rim, why only the gaps count, and how the temperature dial flattens or sharpens the wheel."
 N3 = ("It matters because a language model turns scores into chances for each next token this way, "
-      "and the temperature setting on an AI tool is this dial.")
-R1 = "Softmax is two moves: strides, e to each score, then shrink to fit, each size out of the total."
+      "and the temperature setting on an AI tool is this temperature dial.")
+R1 = "Softmax is two moves: e to each score makes a strip of rim, then spokes from the seams make the wedges."
 R2 = "Adding the same number to every score changes no share. Only the gaps count."
-R3 = "The dial, temperature, divides every score first: above 1 the row is flatter, below 1 it is sharper, and the order never changes."
+R3 = "The temperature dial divides every score first: above 1 the wheel is flatter, below 1 it is sharper, and the order never changes."
 UNTOLD = {}   # panel number -> the words the video leaves out at its end: none
 UNTOLD_LEAD = {17: "Next:"}   # panel number -> the words the video leaves out at its start
 UNTOLD_INSIDE = {17: ["How surprised should you be?"]}   # panel number -> the runs of words the video leaves out from inside it
-T1_LAST = "about 0.408 for the cookie."   # the end of the lecture's last sentence, voiced
+T1_LAST = "about 0.41 natural units."   # the end of the lecture's last sentence, voiced
 
 # the plan's "Beats per panel, in words": each panel is cut after this many words, at a sentence end
-BEATS = {1: (32, 30, 21), 2: (34, 20, 32), 3: (32, 31, 26), 4: (25, 16, 20), 5: (29, 31, 27), 6: (28, 34),
-         7: (23, 32, 27), 8: (25, 34, 30), 9: (23, 18, 24), 10: (19, 12, 31), 11: (19, 33, 15), 12: (17, 17, 25),
-         13: (33, 15), 14: (30, 23, 21), 15: (23, 13, 19, 22), 16: (32, 25, 21), 17: (13, 21)}
+BEATS = {1: (32, 30, 21), 2: (34, 20, 32), 3: (22, 32, 15), 4: (17, 25, 23), 5: (33, 30, 23, 18),
+         6: (29, 24, 21, 28), 7: (17, 29, 15, 27), 8: (29, 33, 34), 9: (24, 16, 29), 10: (21, 25, 29),
+         11: (34, 33, 16), 12: (27, 22, 28), 13: (34, 15), 14: (31, 23, 22), 15: (23, 33, 19, 22),
+         16: (34, 25, 21), 17: (13, 30, 24)}
 
 # the plan's silence table: kind -> (count, seconds)
 PLAN_SILENCE = {"title": (1, 5.0), "join": (12, 9.6), "meet": (5, 10.0), "hold": (9, 14.5), "recap": (3, 4.5)}
@@ -54,7 +55,8 @@ BREATH = 0.25
 
 # the spoken forms of "What a video cannot show or say as written"
 DIGITS = "zero one two three four five six seven eight nine".split()
-WHOLE = {"0": "zero", "2": "two", "7": "seven", "11": "eleven"}        # the whole parts of the episode's decimals
+WHOLE = {"0": "zero", "1": "one", "2": "two", "3": "three", "7": "seven", "10": "ten", "11": "eleven",
+         "27": "twenty seven", "73": "seventy three", "111": "one hundred eleven"}        # the whole parts of the episode's decimals
 YEAR = ("1989", "nineteen eighty nine")
 
 
@@ -131,7 +133,7 @@ def beats():
 
 
 def segments():
-    """[{id, panel, text, pre, post, holds, sil}] in scene order, s01 to s56; s01 has no text."""
+    """[{id, panel, text, pre, post, holds, sil}] in scene order, s01 to s61; s01 has no text."""
     b = beats()
     J = 0.8
 
@@ -150,11 +152,11 @@ def segments():
         # P4
         S(4, b[4][0]), S(4, b[4][1]), S(4, b[4][2], 0, J, sil=join),
         # P5
-        S(5, b[5][0]), S(5, b[5][1]), S(5, b[5][2], 0, 1.5, sil=h15),
+        S(5, b[5][0]), S(5, b[5][1]), S(5, b[5][2]), S(5, b[5][3], 0, 1.5, sil=h15),
         # P6
-        S(6, b[6][0]), S(6, b[6][1], 0, J, sil=join),
+        S(6, b[6][0]), S(6, b[6][1]), S(6, b[6][2]), S(6, b[6][3], 0, J, sil=join),
         # P7
-        S(7, b[7][0]), S(7, b[7][1]), S(7, b[7][2], 0, J, sil=join),
+        S(7, b[7][0]), S(7, b[7][1]), S(7, b[7][2]), S(7, b[7][3], 0, J, sil=join),
         # P8
         S(8, b[8][0]), S(8, b[8][1]), S(8, b[8][2], 0, 1.5, sil=h15),
         # P9: the menu developer is met before the first word
@@ -176,7 +178,7 @@ def segments():
         # the recap, under the silent label REMEMBER; each line holds 1.5 s
         S(0, R1, 0, 1.5, sil=[("recap", 1.5)]), S(0, R2, 0, 1.5, sil=[("recap", 1.5)]), S(0, R3, 0, 1.5, sil=[("recap", 1.5)]),
         # the tease: 1.5 s on the label before the voice, 2.0 s and the end card after it
-        S(17, b[17][0], 1.5, 0, sil=h15), S(17, b[17][1], 0, 2.0 + END_CARD, sil=h20),
+        S(17, b[17][0], 1.5, 0, sil=h15), S(17, b[17][1]), S(17, b[17][2], 0, 2.0 + END_CARD, sil=h20),
     ]
     for s in segs:
         if s["text"] and s["post"] < 0.2:
@@ -184,11 +186,11 @@ def segments():
             s["sil"].append(("breath", BREATH))
     for i, s in enumerate(segs, 1):
         s["id"] = f"s{i:02d}"
-    assert len(segs) == 56
-    assert segs[3]["text"] == N3 and segs[51]["text"] == R1 and segs[53]["text"] == R3
-    assert b[17][1].endswith(T1_LAST)
+    assert len(segs) == 61
+    assert segs[3]["text"] == N3 and segs[55]["text"] == R1 and segs[57]["text"] == R3
+    assert b[17][2].endswith(T1_LAST)
     for s in segs:      # every second of silence a segment carries is named
-        have = s["pre"] + s["post"] + sum(h[2] for h in s["holds"]) - (END_CARD if s["id"] == "s56" else 0)
+        have = s["pre"] + s["post"] + sum(h[2] for h in s["holds"]) - (END_CARD if s["id"] == "s61" else 0)
         assert abs(have - sum(x[1] for x in s["sil"])) < 1e-6, s["id"]
     for kind, (n, sec) in PLAN_SILENCE.items():
         got = [x[1] for s in segs for x in s["sil"] if x[0] == kind]

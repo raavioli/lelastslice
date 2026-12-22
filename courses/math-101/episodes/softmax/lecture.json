@@ -1,5 +1,5 @@
 {
-  "summary": "Softmax turns any list of scores into shares that fill exactly one row: raise e to each score, then divide each result by the total of them all. A temperature divides the scores first, which flattens the row above 1 and sharpens it below 1.",
+  "summary": "Softmax turns any list of scores into shares that fill exactly one turn: raise e to each score, make a strip of rim, join the strips into a ring, and draw a spoke from each seam to the hub. A wedge's share of the turn is its strip's share of the rim. The temperature dial divides the scores first, which flattens the wheel above 1 and sharpens it below 1.",
   "story": {
     "coldOpen": [
       {
@@ -28,42 +28,42 @@
     ],
     "theTrick": [
       {
-        "text": "First, turn each score into a size. Remember the pass of pizzas, where a multiplication is a stride. The Head Chef lays its natural tape along it, pinned at the mark 1. Which tape? The natural one: each mark to the right multiplies by a number called e, each mark to the left divides by it. A score is a count of strides. The needle starts at 1. Salad, 0: it stays. Dip, 1: one stride right. Cookie, 2: two strides. Where the needle stops is the item's size.",
+        "text": "First, turn each score into a size. Every item starts with a strip of rim 10 cm long; any length would do. Each point on its score card multiplies the strip by e, about 2.718. A score of 0 leaves the strip as it is. A point below 0 is one cut by e. Salad, 0: the strip stays 10 cm. Dip, 1: 27.2 cm. Cookie, 2: 73.9 cm.",
         "facts": [
           "softmax-defined"
         ],
         "figure": {
           "kind": "still",
-          "file": "a-score-is-a-count-of-strides.svg",
-          "alt": "A stretch of the pass of pizzas, drawn as equal width bays, with the mark 1 near the middle. Each bay holds a pizza half the size of the one in the bay to its right, every pizza cut alike. A paper tape labelled natural tape is laid along the pass by the Head Chef, a robot chef coloured cheese, and pinned at the mark 1, where it reads 0. The tape has evenly spaced marks reading 1 and 2 to the right and minus 1 and minus 2 to the left, and its marks fall between the bay dividers, not on them. Three needles are drawn above the tape, each starting at the mark 1. The salad's needle, beside a score card reading 0, has not moved. The dip's needle, beside a card reading 1, has taken one stride right to the tape's first mark. The cookie's needle, beside a card reading 2, has taken two strides right to the tape's second mark. A label on one stride reads one mark right: times e. No decimals are written."
+          "file": "score-to-a-strip.svg",
+          "alt": "Three rows, one for each item. Each row starts with a strip of rim 10 cm long. The salad's card reads 0 and its strip stays 10 cm. The dip's card reads 1, one arrow labelled times e lengthens the strip to 27.2 cm. The cookie's card reads 2, two arrows labelled times e lengthen the strip to 73.9 cm. A note reads any length would do for the start strip."
         }
       },
       {
-        "text": "Now the numbers. e is about 2.718. The salad's size is 1. The dip's is about 2.718. The cookie's is e times e, about 7.389. And tomorrow's minus 2? Two strides left: divide by e twice. Small, but still above zero. In the maths, dividing by e shrinks a size and never reaches zero. Every score gets a size above zero.",
-        "facts": [
-          "softmax-worked",
-          "softmax-defined"
-        ],
-        "figure": {
-          "kind": "still",
-          "file": "every-score-gets-a-size.svg",
-          "alt": "The same stretch of the pass of pizzas with the natural tape pinned at the mark 1. Flags stand where the three needles stopped: the salad's flag at the mark 1, labelled size 1; the dip's flag one tape mark to the right, labelled about 2.718; the cookie's flag two tape marks to the right, labelled about 7.389. A fourth needle, drawn faint and labelled tomorrow's minus 2, has taken two strides left of the mark 1 and rests on a small pizza, with the note divided by e twice: small, still above zero. A caption reads every score gets a size above zero."
-        }
-      },
-      {
-        "text": "Sizes are not shares yet. Cut each item a paper strip as long as its size and lay the three end to end. The line is about 11.107 long. The card's row is 1 wide. So shrink the whole line to fit. Each strip is now a tile: its size out of the total. Cookie 0.665, dip 0.245, salad 0.090. The row is full. The bigger score has the bigger tile, the salad still shows, and one tile can widen only if another narrows. That is softmax.",
+        "text": "Now the numbers. The salad's strip is 10 cm. The dip's is 10 times e, 27.2 cm. The cookie's is 10 times e times e, 73.9 cm. Tomorrow's minus 2 is two cuts by e: 10 divided by e twice, 1.35 cm. Small, but still above zero. Dividing by e shortens a strip and never reaches zero. Every score gets a strip longer than zero.",
         "facts": [
           "softmax-worked",
           "softmax-defined"
         ],
         "figure": {
           "kind": "still",
-          "file": "strips-shrunk-to-one-row.svg",
-          "alt": "Two frames, one above the other. Above, three paper strips lie end to end on the prep table: a long cookie strip labelled about 7.389, a dip strip labelled about 2.718 and a short salad strip labelled 1. A bracket under the whole line reads about 11.107 long. An arrow labelled shrink the whole line to fit leads down to the lower frame, where the offer card's row, 1 wide, holds the same three pieces as tiles set edge to edge with no gaps: cookie 0.665, dip 0.245, salad 0.090. The tiles keep the same proportions as the strips and fill the row exactly. A caption reads softmax: each size out of the total."
+          "file": "strips-of-rim.svg",
+          "alt": "Three strips of rim lie in a row, not yet joined: cookie 73.9 cm, dip 27.2 cm, salad 10 cm. Under them a fourth strip, drawn faint and labelled tomorrow's minus 2, is 1.35 cm long, with the note two cuts by e: small, still above zero. A caption reads every score gets a strip longer than zero."
         }
       },
       {
-        "text": "One customer sees one item. Bend the row into a ring and you have the Order Wheel: one spin per customer, and the widest wedge wins most often. Why not always show the cookie? Because an item never shown is an item nobody learns about. That idea comes from research on recommendation systems, not from a pizza chain. Our shop borrows it.",
+        "text": "The strips are not chances yet. Lay them end to end and join them into a ring: that ring is the rim, 111.1 cm around. Joining makes one whole; it does no dividing. Set the ring on its stand and mark the hub at its centre. From each of the three seams, where two strips meet, draw a straight spoke to the hub. The spokes cut the face into three pieces. Each piece is a wedge: two spokes with one item's strip as its outer edge. A wedge's width is the length of its strip along the rim, never its reach from the hub.",
+        "facts": [
+          "softmax-worked",
+          "softmax-defined"
+        ],
+        "figure": {
+          "kind": "still",
+          "file": "strips-joined-into-a-ring.svg",
+          "alt": "Two frames, one above the other. Above, three strips of rim lie end to end: cookie 73.9 cm, dip 27.2 cm, salad 10 cm, with a bracket reading 111.1 cm end to end, and a note that joining makes one whole and does no dividing. Below, the same three strips joined into a ring on a stand, a spoke from each seam to the hub, three wedges, filled hub to rim in the strip colours, turning clockwise from the pointer and labelled 0.665, 0.245 and 0.090, with the names and lengths written outside the rim, and a pointer at the top."
+        }
+      },
+      {
+        "text": "One customer sees one item. The pointer is fixed on the stand. A fair spin stops with any centimetre of rim under the pointer as readily as any other. The cookie's strip is 73.9 of the 111.1 cm, so its wedge takes 0.665 of the turn, about two thirds of the way round. The dip's share is 0.245 and the salad's is 0.090. Those shares are the chances. Why not always show the cookie? Because an item never shown is an item nobody learns about. That idea comes from research on recommendation systems, not from a pizza chain. Our shop borrows it.",
         "facts": [
           "softmax-worked",
           "showing-a-lower-score-to-learn",
@@ -71,23 +71,23 @@
         ],
         "figure": {
           "kind": "still",
-          "file": "the-row-bent-into-a-wheel.svg",
-          "alt": "Three frames, left to right. First, the offer card's row of three tiles: cookie 0.665, dip 0.245, salad 0.090. Second, the same row half bent into a ring, its two ends about to meet. Third, the Order Wheel: three wedges in the same proportions, the cookie's the widest and the salad's the narrowest, with a pointer at the top. Beside the wheel three kiosk screens show the offer card after three spins: two show the cookie and one shows the salad. A label reads one customer, one spin. A small tag on the salad's wedge reads never shown, never learned about."
+          "file": "spokes-make-the-wedges.svg",
+          "alt": "Three frames, left to right. First, a ring of three strips, cookie 73.9 cm, dip 27.2 cm and salad 10 cm, with the three seams marked and no spoke yet. Second, a straight spoke from each seam to the hub, cutting the face into three wedges, still unlabelled. Third, the Order Wheel with its pointer, the wedges labelled 0.665, 0.245 and 0.090, and three kiosk screens showing the offer card after three spins: two show the cookie and one shows the salad. A label reads one customer, one spin. A small tag with a leader to the salad's wedge reads shown sometimes, so it can be learned about."
         }
       },
       {
-        "text": "Friday. The crowd wants more of everything, so every card reads 5 higher: 7, 6 and 5. Every needle takes five more strides. Every size is multiplied by the same factor, so the line of strips is longer by that factor too. Shrink it to fit and it is the same row: 0.665, 0.245, 0.090. Tomorrow's 0, minus 1 and minus 2 give it as well. Adding the same number to every score changes no share. Only the gaps between scores count.",
+        "text": "Friday. The crowd wants more of everything, so every card reads 5 higher: 7, 6 and 5. Every strip grows by the same factor, e five times over: about 148 times, and the rim with it, to about 165 m around, a wheel no counter holds. The spokes still fall at the same shares of the turn: 0.665, 0.245 and 0.090. Tomorrow's 0, minus 1 and minus 2 give the same shares. Adding the same number to every score changes no share. Only the gaps between scores count.",
         "facts": [
           "adding-one-number-changes-nothing"
         ],
         "figure": {
           "kind": "still",
-          "file": "five-more-strides-same-row.svg",
-          "alt": "Three lines of paper strips, one under the other, each followed by an arrow labelled shrink to fit and the row it becomes. The top line is for the cards 2, 1 and 0. The middle line, labelled Friday, is for the cards 7, 6 and 5: its strips are far longer and run off the edge of the picture, but stand in the same proportions. The bottom line, labelled tomorrow, is for the cards 0, minus 1 and minus 2: its strips are shorter, in the same proportions again. All three arrows lead to identical rows of tiles: cookie 0.665, dip 0.245, salad 0.090. On the natural tape beside them the three needles are shown twice, before and after five more strides right, the same one mark apart both times. A caption reads only the gaps count."
+          "file": "friday-same-wedges.svg",
+          "alt": "Three Order Wheels side by side, each turning clockwise from the pointer with the cookie wedge first, filled hub to rim in the strip colours, and each with the same three wedges. Above each wheel a row of three score cards. The left wheel is labelled today, cards 2, 1 and 0, rim 111.1 cm. The middle wheel is labelled Friday, cards 7, 6 and 5, rim about 165 m, with the note about 148 times as long, a wheel no counter holds. The right wheel is labelled tomorrow, cards 0, minus 1 and minus 2, and under it three strips drawn in proportion, 10 cm, 3.68 cm and 1.35 cm, each length written under its own strip. Each wheel's wedges read 0.665, 0.245 and 0.090. A caption reads only the gaps count."
         }
       },
       {
-        "text": "Suppose the cards read 1000, 999 and 998. A thousand strides right walks off the large end of the pass: overflow, as in episode 3. So take the top score off all three first. They read 0, minus 1 and minus 2, no needle moves right at all, and the row is unchanged. Computers work softmax out this way. At the other end, a 32 bit format's pass stops at the crumb tray: a landing far enough left snaps to 0, though in the maths no size is zero.",
+        "text": "Suppose the cards read 1000, 999 and 998. A computer holds each length as a number on a scale like episode 3's, and a number that big reads over. So take the top score off all three first. They read 0, minus 1 and minus 2. The strips are 10 cm, 3.68 cm and 1.35 cm, and the wedges are the same. Computers work softmax out this way. At the other end, a 32 bit format reads 0 when a score is far enough below the top, though in the maths no strip has length zero.",
         "facts": [
           "softmax-without-overflow",
           "softmax-defined",
@@ -95,12 +95,12 @@
         ],
         "figure": {
           "kind": "still",
-          "file": "off-the-large-end.svg",
-          "alt": "The pass of pizzas drawn in three pieces, left to right: the crumb tray at the far left, then a zigzag break labelled many bays left out, then the bays around the mark 1, then a second zigzag break labelled many bays left out, then the large end of the pass, where the bays stop. Above, three score cards read 1000, 999 and 998, and their three needles have walked across the break, past the last bay and off the end, into a hatched region labelled overflow. Below, the same three cards with the top score taken off each, now reading 0, minus 1 and minus 2. Their needles rest safely near the mark 1: one at the mark, one a tape mark to its left, one two tape marks to its left. An arrow leads from the lower needles to the row of tiles: cookie 0.665, dip 0.245, salad 0.090, labelled the same row. At the far left the crumb tray is drawn small, with a needle resting on it at 0, labelled a 32 bit format: far enough left snaps to 0."
+          "file": "strips-the-scale-cannot-hold.svg",
+          "alt": "Above, three score cards read 1000, 999 and 998, and their strips of rim run off the right edge of the picture, each one a row of its own; the hatched region at the right marks the lengths no scale can hold, and a ruled bar beside the strips, a scale like episode 3's, reads over. Below, the same cards with the top score taken off each, now reading 0, minus 1 and minus 2, with strips drawn in proportion, 10 cm, 3.68 cm and 1.35 cm, each length written beside its strip, and the Order Wheel, turning clockwise from the pointer with the cookie wedge first, whose wedges read 0.665, 0.245 and 0.090, labelled the same wedges. At the right a scale like episode 3's reads 0, labelled a 32 bit format: far enough below the top reads 0."
         }
       },
       {
-        "text": "The menu developer wants her new salad seen. \"Give the new one a go.\" She turns the dial on the wheel to 2. The dial divides: every stride count is divided by 2. The cards act as 1, 0.5 and 0. The needles land closer together, so the tiles are closer in width: 0.506, 0.307 and 0.186. A flatter row. The salad shows more often.",
+        "text": "The menu developer wants her new salad seen. \"Give the new one a go.\" She turns the temperature dial on the wheel to 2. The temperature dial divides every score by 2. The cards act as 1, 0.5 and 0. The strips are closer in length, so the wedges are closer in width, and the shares are 0.506, 0.307 and 0.186. A flatter wheel. The salad shows more often.",
         "facts": [
           "temperature-divides-the-scores",
           "temperature-worked",
@@ -108,12 +108,12 @@
         ],
         "figure": {
           "kind": "still",
-          "file": "the-dial-divides.svg",
-          "alt": "The Order Wheel with the temperature dial on it, the dial's pointer at 2. The menu developer, a person in a head office lanyard holding a salad bowl, has her hand on the dial. Beside the wheel the three score cards 2, 1 and 0 each carry a pencilled note divided by 2, and read 1, 0.5 and 0. On the natural tape the three needles are shown at their old landings, faint, and at their new ones, closer together: the cookie's one mark right of the mark 1, the dip's half a mark right, the salad's at the mark 1. Under the tape two rows of tiles are compared. The old row reads 0.665, 0.245, 0.090. The new row, labelled dial at 2: flatter, reads 0.506, 0.307, 0.186, and its salad tile is clearly wider."
+          "file": "the-temperature-dial-divides.svg",
+          "alt": "The Order Wheel, turning clockwise from the pointer with the cookie wedge first, filled hub to rim in the strip colours, with the temperature dial on its hub, the temperature dial's hand at 2. The menu developer, a person in a head office lanyard, stands beside the wheel with one hand on the temperature dial. Beside her the three score cards 2, 1 and 0 each carry a pencilled note divided by 2, and read 1, 0.5 and 0. Under them the strips are 27.2 cm, 16.5 cm and 10 cm, each length centred under its strip. Two wheels are compared. The old wheel reads 0.665, 0.245, 0.090. The new wheel, labelled temperature dial at 2: flatter, reads 0.506, 0.307, 0.186, and its salad wedge is clearly wider."
         }
       },
       {
-        "text": "The head office analyst turns it to 0.5. Dividing by a half doubles every count: 4, 2 and 0. The needles land further apart: 0.867, 0.117 and 0.016. A sharper row. Adding kept the gaps; dividing changes them. The order never changes: the cookie leads at every setting. At 100 the three get about a third each. The dial is called temperature.",
+        "text": "The head office analyst turns the temperature dial to 0.5. Dividing by a half doubles every score: 4, 2 and 0. The strips are further apart in length, so the shares are 0.867, 0.117 and 0.016. A sharper wheel. Adding kept the gaps; dividing changes them. The order never changes: the cookie leads at every setting. At 100 the three get about a third each. The number on the temperature dial is called the temperature.",
         "facts": [
           "temperature-divides-the-scores",
           "temperature-worked",
@@ -121,14 +121,14 @@
         ],
         "figure": {
           "kind": "still",
-          "file": "below-one-sharper.svg",
-          "alt": "Four rows of tiles stacked one under the other, each labelled with a dial setting and each filling the same width, with the cookie tile first in every row. Dial at 100: three tiles of almost equal width, labelled about a third each. Dial at 2: 0.506, 0.307, 0.186. Dial at 1: 0.665, 0.245, 0.090. Dial at 0.5: 0.867, 0.117, 0.016, the salad tile a thin sliver. An arrow down the side runs from flatter at the top to sharper at the bottom. Beside the rows the head office analyst, a person at a desk with a dashboard behind, holds the dial at 0.5. The three score cards 2, 1 and 0 each carry a pencilled note divided by 0.5, and read 4, 2 and 0. Above them the natural tape is drawn with the three needles at their old landings, faint, and at their new ones, further apart: the cookie's four marks right of the mark 1, the dip's two marks right, the salad's at the mark 1. A caption reads the order never changes."
+          "file": "temperature-dial-below-one.svg",
+          "alt": "Four Order Wheels, one for each setting of the temperature dial, each turning clockwise from the pointer with the cookie wedge first, filled hub to rim in the strip colours. Temperature dial at 100: three wedges of almost equal width, labelled about a third each. Temperature dial at 2: 0.506, 0.307, 0.186. Temperature dial at 1: 0.665, 0.245, 0.090. Temperature dial at 0.5: 0.867, 0.117, 0.016, the salad wedge a thin sliver. An arrow down the side runs from flatter at the top to sharper at the bottom. Beside the wheels the head office analyst, a person, stands with one hand on the temperature dial of the 0.5 wheel. At the top right the three score cards 2, 1 and 0 each carry a pencilled note divided by 0.5, and read 4, 2 and 0, and under them the strips at 0.5, drawn in proportion: cookie 546 cm, dip 73.9 cm, salad 10 cm. A caption reads the order never changes."
         }
       }
     ],
     "whatThisReallyIs": [
       {
-        "text": "The names. The scores are logits. Strides, then shrink to fit, is softmax, named by John Bridle in 1989. A language model does this for words. It scores every possible next token, softmax turns the scores into chances for one next choice, and one spin picks the token. Then it scores again. Temperature is this dial: low keeps to the likeliest token, high lets the others in.",
+        "text": "The names. The scores are logits. A strip of rim for each score, joined into a ring with spokes from the seams that make the wedges, is softmax, named by John Bridle in 1989. A language model does this for words. It scores every possible next token, softmax turns the scores into chances for one next choice, and one spin picks the token. Then it scores again. Temperature is the temperature dial: low keeps to the likeliest token, high lets the others in.",
         "facts": [
           "softmax-named",
           "softmax-defined",
@@ -138,24 +138,24 @@
         "figure": {
           "kind": "still",
           "file": "next-token-on-the-wheel.svg",
-          "alt": "Two strips drawn to match, one above the other. The upper strip is the kitchen: three score cards, an arrow labelled softmax, a row of three tiles of unequal width, and the Order Wheel with its temperature dial, the pointer resting on the cookie's wedge. The lower strip is a language model: a sentence that reads two large and then an empty slot with a question mark; a line of score cards, one for each possible next token, labelled logits; an arrow labelled softmax; a row of word tiles of unequal width with pepperoni the widest; and a wheel with a temperature dial, its pointer resting on pepperoni. A looping arrow from the wheel back to the sentence is labelled add the token, score again. Name tags are pinned to the upper strip: logits on the score cards, softmax on the arrow, temperature on the dial. No numbers are written."
+          "alt": "Two strips drawn to match, one above the other. The upper strip is the kitchen: three score cards, an arrow labelled softmax, a row of three tiles of unequal width, and the Order Wheel with its temperature dial, the pointer resting on the cookie's wedge. The lower strip is a language model: a sentence that reads two large and then an empty slot with a question mark; a line of score cards, one for each possible next token, labelled logits; an arrow labelled softmax; a row of word tiles of unequal width with pepperoni the widest; and a wheel with a temperature dial, its pointer resting on pepperoni. A looping arrow from the wheel back to the sentence is labelled add the token, score again. Name tags are pinned to the upper strip: logits on the score cards, softmax on the arrow, temperature on the temperature dial. No numbers are written."
         }
       },
       {
-        "text": "And the log undoes the e. Shrinking to fit divided every size by the total, about 11.107. On the tape, dividing is a slide left: by the natural log of 11.107, about 2.408 marks. So the natural logs of the three shares are the three landings, all slid left by that much, still exactly 1 apart, like the scores.",
+        "text": "And the log undoes the e. Each share is its strip out of the rim. The rim is 11.1 times the salad's strip, or 11.107 before rounding. So the salad's share is 1 over 11.107, and its natural log is minus the natural log of 11.107, about minus 2.41. The natural logs of the three shares are about minus 0.41, minus 1.41 and minus 2.41, still exactly 1 apart, like the scores. Episode 7 builds on this.",
         "facts": [
           "the-log-of-a-share"
         ],
         "figure": {
           "kind": "still",
-          "file": "the-log-slides-the-landings.svg",
-          "alt": "The natural tape along the pass of pizzas, pinned at the mark 1 where it reads 0. Three faint flags stand at the scores: 2, 1 and 0. Three solid flags stand at the natural logs of the shares, all to the left of the mark 1: the cookie's at about minus 0.408, the dip's at about minus 1.408, the salad's at about minus 2.408. Three equal arrows, each labelled divided by about 11.107: slid left by about 2.408, join each faint flag to its solid one. Brackets between neighbouring solid flags read 1 apart."
+          "file": "log-of-a-share.svg",
+          "alt": "The Order Wheel, turning clockwise from the pointer with the cookie wedge first, filled hub to rim in the strip colours, with wedges 0.665, 0.245 and 0.090. Beside it three rows: the score cards 2, 1 and 0, and beside each the natural log of its share, about minus 0.41, minus 1.41 and minus 2.41. Each log is its score minus about 2.41. Brackets between neighbouring logs read 1 apart. A note reads the rim is about 11.1 times as long as the salad's strip, 11.107 before rounding, and the natural log of 11.107 is about 2.41, so the natural log of the salad's share is minus 2.41."
         }
       }
     ],
     "formulaBesideCode": [
       {
-        "text": "Softmax in one line: the share of an item is e to its score, divided by the total of e to every score. With a dial, divide each score by the temperature first. In code: three scores in, three shares out, 0.665, 0.245 and 0.090, adding to 1.",
+        "text": "Softmax in one line: the share of an item is e to its score, divided by the total of e to every score. With the temperature dial, divide each score by the temperature first. In code: three scores in, three shares out, 0.665, 0.245 and 0.090, adding to 1.",
         "facts": [
           "softmax-defined",
           "softmax-worked",
@@ -163,26 +163,26 @@
         ],
         "figure": {
           "kind": "still",
-          "file": "strides-and-strips-to-formula.svg",
-          "alt": "A strip of three frames. First, the kitchen: three needles on the natural tape, then three paper strips laid end to end and shrunk into one row of tiles. Second, the numbers: about 7.389, about 2.718 and 1, total about 11.107, giving 0.665, 0.245 and 0.090. Third, the formula: the share of item i equals e to the power of its score, over the sum of e to the power of every score, with the words a stride count under each score and shrink to fit under the dividing line. A footnote reads with a dial: divide every score by the temperature first."
+          "file": "strips-and-wedges-to-formula.svg",
+          "alt": "A row of three frames. First, the kitchen: three strips of rim above, cookie 73.9 cm, dip 27.2 cm and salad 10 cm, with an arrow down to the Order Wheel they are joined into, turning clockwise from the pointer with the cookie wedge first, filled hub to rim in the strip colours, with spokes and wedges. Second, the numbers: 73.9, 27.2 and 10, rim 111.1 cm, giving 0.665, 0.245 and 0.090. Third, the formula: the share of item i equals e to the power of its score, over the sum of e to the power of every score, with the words a strip of rim under each score and the whole rim under the sum below the dividing line. A footnote inside the frame reads with the temperature dial: divide every score by the temperature first."
         }
       }
     ],
     "theCatch": [
       {
-        "text": "The catch. Turn the dial to 0 and you divide by zero: no row at all. Near 0 is fine. At 0.1 the cookie holds about 0.99995 of the row. Two cards tied at the top, 2, 2 and 0, never hand the row to one: near 0 they hold about 0.5 each. And the Shift Manager multiplies by the dial where she should divide. Her rows for 2 and 0.5 come out swapped.",
+        "text": "The catch. Turn the temperature dial to 0 and you divide by zero: no row at all. Near 0 is fine. At 0.1 the cookie holds about 0.99995 of the turn. Two cards tied at the top, 2, 2 and 0, never hand the wheel to one: near 0 they hold about 0.5 each. And the Shift Manager multiplies by the temperature dial where she should divide. Her rows for 2 and 0.5 come out swapped.",
         "facts": [
           "temperature-zero-is-undefined",
           "temperature-worked"
         ],
         "figure": {
           "kind": "still",
-          "file": "the-dial-has-no-zero.svg",
-          "alt": "Three small scenes. First, the temperature dial with its scale running down from 2 through 1, 0.5 and 0.1, and the place where 0 would be hatched and labelled dividing by zero: no row. Beside it the row for a dial at 0.1 is almost all cookie, labelled about 0.99995. Second, three score cards reading 2, 2 and 0 with the dial near 0, and a row holding two equal tiles labelled about 0.5 each and a third tile drawn as the thinnest sliver, labelled tiny, still above zero. Third, the Shift Manager, a person in the store's cap, with a clipboard on which the scores are multiplied by the dial; the two rows she has drawn for 2 and for 0.5 are crossed over by a pair of arrows labelled swapped: divide, do not multiply."
+          "file": "the-temperature-dial-has-no-zero.svg",
+          "alt": "Three small scenes. First, the temperature dial with its numbers running down from 2 through 1, 0.5 and 0.1, and the place where 0 would be left as a bare gap labelled dividing by zero: no row. Beside it the row for a temperature dial at 0.1 is almost all cookie, labelled about 0.99995. Second, three score cards reading 2, 2 and 0 with the temperature dial near 0, and a row holding two equal tiles labelled about 0.5 each and a third tile drawn as the thinnest sliver, labelled tiny, still above zero. Third, the Shift Manager, a person in the store's cap, with a clipboard on which the scores are multiplied by the temperature dial; the two rows she has drawn for 2 and for 0.5 are crossed over by a pair of arrows labelled swapped: divide, do not multiply."
         }
       },
       {
-        "text": "Now the card's own two buttons. Will this customer tap Add or No thanks? Add scores 2. No thanks is fixed at 0. Two strides and none: sizes about 7.389 and 1, tiles 0.881 and 0.119. Cards reading 5 and 3 give the same row, since only the gap counts. Equal cards give 0.5 each. That 0.881 has a name, the sigmoid of 2: softmax with two options, the curve logistic regression uses for yes or no.",
+        "text": "Now the card's own two buttons. Will this customer tap Add or No thanks? Add scores 2. No thanks is fixed at 0. The strips are 73.9 cm and 10 cm. Join them into a ring and draw a spoke from each seam: two wedges. Add takes 0.881 of the turn and No thanks takes 0.119. Cards reading 5 and 3 give the same wedges, since only the gap counts. Equal cards give 0.5 each. That 0.881 has a name, the sigmoid of 2: softmax with two options, the curve logistic regression uses for yes or no.",
         "facts": [
           "softmax-worked",
           "two-options-give-the-sigmoid",
@@ -190,12 +190,12 @@
         ],
         "figure": {
           "kind": "still",
-          "file": "two-buttons-on-the-tape.svg",
-          "alt": "The offer card with its two buttons, Add and No thanks, under the question which will this customer tap? Each button has a score card under it: Add reads 2 and No thanks reads 0, with the note fixed at 0. Below, on the natural tape, the needle for No thanks rests at the mark 1 and the needle for Add has taken two strides right. Two paper strips, about 7.389 and 1, are laid end to end and shrunk into one row of two tiles: Add 0.881 and No thanks 0.119. Beside the row a second pair of cards reads 5 and 3 with an arrow to the same row, labelled the same gap, and a third pair of equal cards leads to a row split in half, labelled 0.5 each. A name tag on the Add tile reads the sigmoid of 2."
+          "file": "two-buttons-on-the-wheel.svg",
+          "alt": "The offer card with its two buttons, Add and No thanks, under the question which will this customer tap? Each button has a score card under it: Add reads 2 and No thanks reads 0, with the note fixed at 0. Below, two strips of rim drawn in proportion, Add 73.9 cm and No thanks 10 cm, are joined into a wheel of two wedges, turning clockwise from the pointer with Add first: Add 0.881 and No thanks 0.119. A name tag with a leader on the Add wedge reads the sigmoid of 2. At the top right a second pair of cards reads 5 and 3 with an arrow to the same wheel, labelled the same gap, and at the lower right a third pair of equal cards, 2 and 2, has an arrow down to a wheel split in half, labelled 0.5 each."
         }
       },
       {
-        "text": "Out of the kitchen. Le Last Slice, its three items, their scores, the Friday 5, the paper strips, the spin, the menu developer and the dial at head office are made up. Real: chains do put one last offer before you pay, and a model can pick it; a delivery platform scores every item on a menu. Showing a lower score on purpose, to learn, and softmax with a temperature for it, come from research on learning systems.",
+        "text": "Out of the kitchen. Le Last Slice, its three items, their scores, the Friday 5, the strips of rim, the spin, the menu developer and the temperature dial at head office are made up. Real: chains do put one last offer before you pay, and a model can pick it; a delivery platform scores every item on a menu. Showing a lower score on purpose, to learn, and softmax with a temperature for it, come from research on learning systems.",
         "facts": [
           "last-offer-before-paying",
           "a-model-scores-the-candidates",
@@ -205,21 +205,21 @@
         "figure": {
           "kind": "still",
           "file": "where-the-wheel-stops.svg",
-          "alt": "A dashed chalk outline on the left holds the kitchen picture: the Le Last Slice offer card with a cookie, a dip and a salad, labelled made up; three score cards reading 2, 1 and 0, labelled made up for the lesson; a card reading plus 5 labelled our Friday; three paper strips and the menu developer, a person in a head office lanyard, labelled ours; and the Order Wheel with its dial, labelled our spin, our head office's dial. To the right, outside the outline, is what is true, as four tags: pizza chains put one last offer before you pay; a model can choose which item fills it; a delivery platform scores every item on a menu; showing a lower score on purpose, to learn, and softmax with a temperature: research on learning systems, not a pizza chain."
+          "alt": "A dashed chalk outline on the left holds the kitchen picture: the Le Last Slice offer card with a cookie, a dip and a salad, labelled made up; three score cards reading 2, 1 and 0, labelled made up for the lesson; a card reading plus 5 labelled our Friday; three strips of rim, 73.9 cm, 27.2 cm and 10 cm, and the menu developer, a person in a head office lanyard, labelled ours; and the Order Wheel, turning clockwise from the pointer, filled hub to rim in the strip colours, with the temperature dial on its hub, labelled our spin, our head office's temperature dial. To the right, outside the outline, is what is true, as four tags: pizza chains put one last offer before you pay; a model can choose which item fills it; a delivery platform scores every item on a menu; showing a lower score on purpose, to learn, and softmax with a temperature: research on learning systems, not a pizza chain."
         }
       }
     ],
     "next": [
       {
-        "text": "Next: the wheel stops on the salad. It held only 0.090 of the row. How surprised should you be? Episode 7, Surprise: a share's distance left on the tape, about 2.408 for the salad and about 0.408 for the cookie.",
+        "text": "Next: the wheel stops on the salad. It held only 0.090 of the turn. How surprised should you be? Episode 7, Surprise: lay the salad's wedge from the pointer against a gauge of marks on the stand, and the two marks its far spoke ends between are the surprise: for the salad, between 3 and 4 bits, which is about 2.41 natural units; for the cookie, under 1 bit, about 0.41 natural units.",
         "facts": [
           "softmax-worked",
           "the-log-of-a-share"
         ],
         "figure": {
           "kind": "still",
-          "file": "next-how-far-left.svg",
-          "alt": "The Order Wheel with its pointer resting on the narrow salad wedge, and a kiosk screen beside it whose offer card shows the salad. A customer, a person, stands at the kiosk and looks at the card. Under the wheel the natural tape runs left from the mark 1, with two flags: a near one for the cookie, labelled about minus 0.408, and a far one for the salad, labelled about minus 2.408. An arrow with a question mark runs from the mark 1 out to the salad's flag, labelled a distance of about 2.408: how surprised? A banner reads Episode 7: Surprise."
+          "file": "next-the-salad-wedge.svg",
+          "alt": "The Order Wheel, turning clockwise from the pointer, filled hub to rim in the strip colours, turned so the narrow salad wedge starts at the pointer: its near spoke is under the pointer, and a dashed arc outside the rim runs clockwise along the wedge to its far spoke. The salad wedge is labelled 0.090. A kiosk beside it shows the offer card with the salad, and a customer, a person, stands beside the kiosk and looks at the card. No gauge marks and no bit numbers are drawn. A banner reads Episode 7: Surprise."
         }
       }
     ]
@@ -234,7 +234,7 @@
       ]
     },
     "theTrick": {
-      "text": "The trick has two moves: ==kitchen:strides==, then ==kitchen:shrink to fit==.\n\n1. **Turn each score into a size**. The Head Chef lays its ==kitchen:natural tape== along the ==kitchen:pass== of pizzas, pinned at the mark 1. On this tape each mark to the right multiplies by a number called e, about 2.718, and each mark to the left divides by it. A score is a count of strides, and a stride is one mark of this tape, one natural unit, not one bay. A bay is still a halving, about 0.6931 of a mark, as in episode 4. Every ==kitchen:needle== starts at 1. The salad, 0, stays there. The dip, 1, takes one stride right. The cookie, 2, takes two. Where a needle stops is the item's size: 1 for the salad, about 2.718 for the dip, and e times e, about 7.389, for the cookie.\n2. **A score below 0 is a count of strides left**. Tomorrow's -2 divides by e twice, which is small but still above 0. Dividing by e shrinks a size and never reaches 0, so every score gets a size above 0.\n3. **Shrink the sizes to fit the row**. Cut each item a ==kitchen:paper strip== as long as its size and lay the three end to end. The line is about 11.107 long, and the card's row is 1 wide. Shrink the whole line to fit and each strip becomes a tile, its size out of the total: cookie 0.665, dip 0.245, salad 0.090. The row is full, the bigger score has the bigger tile, and the salad still shows.\n\n==takeaway:Softmax is those two moves, e to each score and then each size out of the total.==\n\nOne customer sees one item, so bend the row into a ring. That is the ==kitchen:Order Wheel==: one spin per customer, and the widest wedge wins most often.\n\nWhy not always show the cookie? Because an item never shown is an item nobody learns about. Showing a lower score on purpose, to learn, is an idea from research on recommendation systems, not from a pizza chain, and our shop borrows it.\n\nThree more things can be read off the same picture.\n\n- Adding the same number to every score changes no share. On Friday every card reads 5 higher: 7, 6 and 5. Every needle takes five more strides, so every size is multiplied by the same factor, and the line of strips is longer by that factor too. Shrink it to fit and it is the same row: 0.665, 0.245, 0.090. Tomorrow's 0, -1 and -2 give it as well. Only the gaps between the scores count.\n- That is how a computer keeps the needles on the pass. Cards reading 1000, 999 and 998 would walk a thousand strides right, off the large end of the pass, which is overflow. Take the top score off all three first and they read 0, -1 and -2. No needle moves right at all, and the row is unchanged. At the other end a landing far enough left snaps to 0 in a 32 bit format, though in the maths no size is 0.\n- A ==kitchen:dial== on the wheel divides every stride count. At 2 the cards act as 1, 0.5 and 0, the needles land closer together and the row is flatter: 0.506, 0.307, 0.186. At 0.5 the cards act as 4, 2 and 0, the needles land further apart and the row is sharper: 0.867, 0.117, 0.016. The cookie leads at every setting. The dial is called temperature.",
+      "text": "The trick builds the ==kitchen:Order Wheel== from the score cards.\n\n1. **Turn each score into a strip of rim**. Every item starts with a strip 10 cm long; any length would do. Each point on its score card multiplies the strip by e, about 2.718, episode 4's cut by e, run the other way. A score of 0 leaves the 10 cm strip. A point below 0 is one cut by e. Salad 10 cm, dip 27.2 cm, cookie 73.9 cm. Tomorrow's -2 is two cuts by e: 10 divided by e twice, 1.35 cm, still above 0. Dividing by e shortens a strip and never reaches 0, so every score gets a strip longer than 0.\n2. **Join the strips into a ring**. Lay the three strips end to end and join them: the rim is 111.1 cm around. Joining makes one whole; it does no dividing. The dividing comes when a strip is read as a part of the whole rim: 73.9 out of 111.1. Set the ring on its stand and mark the hub. From each of the three seams, where two strips meet, draw a straight spoke to the hub. The spokes cut the face into three wedges. A wedge is two spokes with one item's strip as its outer edge. A wedge's width is the length of its strip along the rim, never its reach from the hub.\n3. **A share of the turn is a chance**. The pointer is fixed on the stand. A fair spin stops with any centimetre of rim under the pointer as readily as any other. The cookie's strip is 73.9 of 111.1 cm, so its wedge takes 0.665 of the turn. The dip's share is 0.245 and the salad's is 0.090. Those shares are the chances. One customer sees one item.\n\n==takeaway:Softmax is e to each score, a strip of rim, a ring, and spokes that cut the wedges. A chance is a wedge's share of the turn.==\n\nWhy not always show the cookie? Because an item never shown is an item nobody learns about. Showing a lower score on purpose, to learn, is an idea from research on recommendation systems, not from a pizza chain, and our shop borrows it.\n\nThree more things can be read off the same picture.\n\n- Adding the same number to every score changes no share. On Friday every card reads 5 higher: 7, 6 and 5. Every strip grows by the same factor, e five times over: about 148 times, and the rim grows with it, to about 165 m around, a wheel no counter holds. The spokes still fall at the same shares of the turn: 0.665, 0.245 and 0.090. Tomorrow's 0, -1 and -2 give the same shares. Only the gaps between the scores count.\n- That is how a computer keeps the strips inside a format. Cards reading 1000, 999 and 998 need strips no format can hold: each length is a number on a scale like episode 3's, and a number that big reads over, the overflow of episode 3. Take the top score off all three first and they read 0, -1 and -2. The strips are 10 cm, 3.68 cm and 1.35 cm, and the wedges are the same. At the other end a 32 bit format reads 0 for a strip whose score is far enough below the top score, though in the maths no strip has length 0.\n- The ==kitchen:temperature dial== on the wheel divides every score before the strips are made. At 2 the cards act as 1, 0.5 and 0, the strips are closer in length and the wheel is flatter: 0.506, 0.307, 0.186. At 0.5 the cards act as 4, 2 and 0, the strips are further apart and the wheel is sharper: 0.867, 0.117, 0.016. The cookie leads at every setting. The number on the temperature dial is called the temperature.",
       "facts": [
         "softmax-defined",
         "softmax-worked",
@@ -250,7 +250,7 @@
     "whatThisReallyIs": {
       "steps": [
         {
-          "text": "A share is a part out of the total. Suppose the three numbers were counts: out of every 3 showings, 2 for the cookie, 1 for the dip and 0 for the salad. Divide each count by the total, 3, and you have the shares 2/3, 1/3 and 0.\n\nShares made this way are never below 0 and always add up to exactly 1, which is why they can be drawn as tiles that fill one row. In the kitchen a share is the width of a ==kitchen:tile== on the offer card's row.\n\nA share of 0 is allowed, just as a chance of 0 was in episode 5, where 0 means never. John Bridle, who named the rule this episode builds, asked more of a network's outputs: to be read as chances they must all be above 0 and add up to 1. So the rule built here never gives a share of 0.",
+          "text": "A share is a part out of the total. Suppose the three numbers were counts: out of every 3 showings, 2 for the cookie, 1 for the dip and 0 for the salad. Divide each count by the total, 3, and you have the shares 2/3, 1/3 and 0.\n\nShares made this way are never below 0 and always add up to exactly 1, which is why they can be drawn as tiles that fill one row. In the kitchen a share is a wedge's share of the turn, which is its strip's share of the rim. The offer card's row of tiles still shows one slot, one row.\n\nA share of 0 is allowed, just as a chance of 0 was in episode 5, where 0 means never. John Bridle, who named the rule this episode builds, asked more of a network's outputs: to be read as chances they must all be above 0 and add up to 1. So the rule built here never gives a share of 0.",
           "facts": [
             "softmax-worked",
             "softmax-named"
@@ -270,7 +270,7 @@
           ]
         },
         {
-          "text": "**From a score to a size**: multiply, do not add. Start every option at size 1. For each point of score, multiply the size by one fixed number. For each point below 0, divide by it. The number used is e, about 2.718, the base of the natural logs of episode 4.\n\nSo a score of 2 gives e x e, about 7.389, a score of 1 gives e, about 2.718, and a score of 0 gives 1, since nothing was multiplied. In symbols the size is e^score, read \"e to the score\". A score need not be a whole number: 0.5 is half a stride.\n\nIn the kitchen this is a needle walking the natural tape from the mark 1, one stride for each point of score.",
+          "text": "**From a score to a size**: multiply, do not add. Start every option at size 1. For each point of score, multiply the size by one fixed number. For each point below 0, divide by it. The number used is e, about 2.718, the base of the natural logs of episode 4.\n\nSo a score of 2 gives e x e, about 7.389, a score of 1 gives e, about 2.718, and a score of 0 gives 1, since nothing was multiplied. In symbols the size is e^score, read \"e to the score\". A score need not be a whole number: half a point multiplies the size by the square root of e, about 1.649.\n\nIn the kitchen this is a strip of rim, 10 cm, multiplied by e once for each point of score; half a point makes it 16.5 cm.",
           "facts": [
             "softmax-worked",
             "softmax-defined"
@@ -283,7 +283,7 @@
           ]
         },
         {
-          "text": "**From sizes to shares**. Now divide, as with counts. Add the sizes: 7.389 + 2.718 + 1 is about 11.107. Each option's share is its size out of that total: about 0.665 for the cookie, 0.245 for the dip and 0.090 for the salad, which add up to 1.\n\nThis rule is ==term:softmax==: raise e to each score, then divide each result by the total of them all. For scores z1 to zn the share of option i is softmax(z)i = e^zi / (e^z1 + ... + e^zn).\n\nIn the kitchen the sizes are paper strips laid end to end, and dividing by the total is shrinking the whole line to fit the row.",
+          "text": "**From sizes to shares**. Now divide, as with counts. Add the sizes: 7.389 + 2.718 + 1 is about 11.107. Each option's share is its size out of that total: about 0.665 for the cookie, 0.245 for the dip and 0.090 for the salad, which add up to 1.\n\nThis rule is ==term:softmax==: raise e to each score, then divide each result by the total of them all. For scores z1 to zn the share of option i is softmax(z)i = e^zi / (e^z1 + ... + e^zn).\n\nIn the kitchen the sizes are strips of rim laid end to end and joined into a ring. Joining does no dividing. The dividing comes when a strip is read as a part of the whole rim: 73.9 out of 111.1. A spoke from each seam to the hub cuts a wedge, and the wedge's share of the turn is its strip's share of the rim.",
           "facts": [
             "softmax-defined",
             "softmax-worked"
@@ -303,25 +303,25 @@
           ]
         },
         {
-          "text": "Adding the same number to every score changes no share. This is called ==term:shift invariance==, written softmax(z) = softmax(z + c).\n\nThe reason is that e^(z + c) = e^z x e^c: adding c to a score multiplies its size by e^c. Every size is multiplied by the same e^c, so the total is too, and the e^c cancels when one is divided by the other.\n\nThe scores 7, 6 and 5, and the scores 0, -1 and -2, give the same 0.665, 0.245 and 0.090 as 2, 1 and 0. So only the gaps between the scores matter: two shares stand in the ratio e to the power of the gap between their scores.\n\nIn the kitchen every needle takes the same extra strides, every strip grows by the same factor, and the line shrinks to the same row.",
+          "text": "Adding the same number to every score changes no share. This is called ==term:shift invariance==, written softmax(z) = softmax(z + c).\n\nThe reason is that e^(z + c) = e^z x e^c: adding c to a score multiplies its size by e^c. Every size is multiplied by the same e^c, so the total is too, and the e^c cancels when one is divided by the other.\n\nThe scores 7, 6 and 5, and the scores 0, -1 and -2, give the same 0.665, 0.245 and 0.090 as 2, 1 and 0. So only the gaps between the scores matter: two shares stand in the ratio e to the power of the gap between their scores.\n\nIn the kitchen every strip grows by the same factor, the rim grows with it, and the spokes fall at the same shares of the turn.",
           "facts": [
             "adding-one-number-changes-nothing"
           ]
         },
         {
-          "text": "**Softmax without overflow**. e to a large score is too big for a computer to hold. e^1000 has 435 digits before the decimal point. The largest 64 bit float is about 1.8 x 10^308, and its natural log is only about 709.78, so e to anything much above that cannot be stored. In Python, `math.exp(1000.0)` raises `OverflowError`. So the scores 1000, 999 and 998 fail if each is raised directly.\n\nShift invariance is the way out: subtract the top score from every score first, softmax(z - max z). The scores become 0, -1 and -2, the largest size is e^0, which is 1, nothing overflows, and the shares come out 0.665, 0.245 and 0.090.\n\nIn the kitchen no needle walks right of the mark 1, so none can walk off the large end of the pass, the overflow of episode 3.",
+          "text": "**Softmax without overflow**. e to a large score is too big for a computer to hold. e^1000 has 435 digits before the decimal point. The largest 64 bit float is about 1.8 x 10^308, and its natural log is only about 709.78, so e to anything much above that cannot be stored. In Python, `math.exp(1000.0)` raises `OverflowError`. So the scores 1000, 999 and 998 fail if each is raised directly.\n\nShift invariance is the way out: subtract the top score from every score first, softmax(z - max z). The scores become 0, -1 and -2, the largest size is e^0, which is 1, nothing overflows, and the shares come out 0.665, 0.245 and 0.090.\n\nIn the kitchen the strips after the shift are 10 cm, 3.68 cm and 1.35 cm, lengths a format can hold. Before the shift each length is a number on a scale like episode 3's that reads over, the overflow of episode 3.",
           "facts": [
             "softmax-without-overflow"
           ]
         },
         {
-          "text": "**The other end: underflow**. In the maths e to any score is above 0, but a float holds only so many values near 0, and ==term:underflow== is a number near 0 rounded to 0.\n\nIn a 32 bit float e to a score rounds to 0 once the score is below about -103.97. In a 64 bit float the cut is about -745.13. If every score were that far below 0, every size would be 0, the total would be 0, and each share would be a division by 0.\n\nSubtracting the top score first cures this as well: the largest size is then e^0, which is 1, so the total is at least 1.\n\nOne thing remains. A share far enough below the top can still round to 0: a score about 104 below the top in a 32 bit float, or about 745 below in a 64 bit one. In the kitchen that is the ==kitchen:crumb tray== at the far left of the pass, where a landing far enough left snaps to 0.",
+          "text": "**The other end: underflow**. In the maths e to any score is above 0, but a float holds only so many values near 0, and ==term:underflow== is a number near 0 rounded to 0.\n\nIn a 32 bit float e to a score rounds to 0 once the score is below about -103.97. In a 64 bit float the limit is about -745.13. If every score were that far below 0, every size would be 0, the total would be 0, and each share would be a division by 0.\n\nSubtracting the top score first cures this as well: the largest size is then e^0, which is 1, so the total is at least 1.\n\nOne thing remains. A share far enough below the top can still round to 0: a score about 104 below the top in a 32 bit float, or about 745 below in a 64 bit one. In the kitchen that is a length on a scale like episode 3's reading 0, though in the maths no strip has length 0.",
           "facts": [
             "softmax-underflow"
           ]
         },
         {
-          "text": "**Temperature**. ==term:Temperature== is a number that every score is divided by before the softmax: softmax(u / tau), where u is the list of scores and tau, a Greek letter, is the temperature. A temperature of 1 changes nothing and is the plain softmax.\n\n- A temperature above 1 pushes the scores closer together, so the row is flatter, toward equal shares.\n- A temperature below 1 spreads the scores further apart, so the top share grows: the row is sharper.\n\nWhat the other shares do is left to the going deeper step below.\n\nDividing by tau multiplies every gap between scores by 1/tau, and the gaps are what set the row. That is why temperature changes the row where adding a number to every score does not.\n\nThe word comes from thermodynamics, where a hot system wanders over many states and a cold one settles in a few. In the kitchen it is the dial on the Order Wheel, which divides every stride count.",
+          "text": "**Temperature**. ==term:Temperature== is a number that every score is divided by before the softmax: softmax(u / tau), where u is the list of scores and tau, a Greek letter, is the temperature. A temperature of 1 changes nothing and is the plain softmax.\n\n- A temperature above 1 pushes the scores closer together, so the row is flatter, toward equal shares.\n- A temperature below 1 spreads the scores further apart, so the top share grows: the row is sharper.\n\nWhat the other shares do is left to the going deeper step below.\n\nDividing by tau multiplies every gap between scores by 1/tau, and the gaps are what set the row. That is why temperature changes the row where adding a number to every score does not.\n\nThe word comes from thermodynamics, where a hot system wanders over many states and a cold one settles in a few. In the kitchen it is the temperature dial on the Order Wheel, which divides every score before the strips are made.",
           "facts": [
             "temperature-divides-the-scores"
           ]
@@ -333,7 +333,7 @@
           ]
         },
         {
-          "text": "==careful:Divide by the temperature, never multiply by it.==\n\nMultiplying the scores by 2 gives 4, 2 and 0, which is the row for temperature 0.5, and multiplying by 0.5 gives 1, 0.5 and 0, which is the row for temperature 2. The two rows come out swapped, and a dial meant to flatten the row sharpens it.",
+          "text": "==careful:Divide by the temperature, never multiply by it.==\n\nMultiplying the scores by 2 gives 4, 2 and 0, which is the row for temperature 0.5, and multiplying by 0.5 gives 1, 0.5 and 0, which is the row for temperature 2. The two rows come out swapped, and a temperature dial meant to flatten the row sharpens it.",
           "facts": [
             "temperature-worked",
             "temperature-divides-the-scores"
@@ -353,7 +353,7 @@
           "figure": {
             "kind": "still",
             "file": "a-runner-up-on-a-menu-of-100.svg",
-            "alt": "Three rows of tiles stacked one under the other, one row for each dial setting, each filling the same width and each standing for a menu of 100 items. In every row the first tile is the top item, the second is the runner up, and the rest of the row is one band labelled the other 98 items. Three score cards are drawn once, above the rows: one reading 10 over the top item, one reading 9 over the runner up, and a single card reading 0 over the band, labelled each of the 98. The upper row is labelled dial at 100: the top tile and the runner up tile are thin, about 1.1% each, and the band of 98 fills nearly all the row, labelled about 1.00% for each item. The middle row is labelled dial at 1: the top tile is about 72.9% of the row, the runner up tile about 26.8%, and the band of 98 is a sliver. The lower row is labelled dial at 0.1: the top tile fills almost the whole row and the runner up tile is a hairline, labelled below 0.01%. The runner up tile is outlined in all three rows, and an arrow beside the rows follows it: wider from the first row to the second, labelled cooling lifts it, then narrower from the second to the third, labelled cooling lowers it. Each row carries its own dial setting as its label, and no dial with three pointers is drawn. A caption reads sharper means the top gains, not that every other tile shrinks."
+            "alt": "Three rows of tiles stacked one under the other, one row for each temperature dial setting, each filling the same width and each standing for a menu of 100 items. In every row the first tile is the top item, the second is the runner up, and the rest of the row is one band labelled the other 98 items. Three score cards are drawn once, above the rows: one reading 10 over the top item, one reading 9 over the runner up, and a single card reading 0 over the band, labelled each of the 98. The upper row is labelled temperature dial at 100: the top tile and the runner up tile are thin, about 1.1% each, and the band of 98 fills nearly all the row, labelled about 1.00% for each item. The middle row is labelled temperature dial at 1: the top tile is about 72.9% of the row, the runner up tile about 26.8%, and the band of 98 is a sliver. The lower row is labelled temperature dial at 0.1: the top tile fills almost the whole row and the runner up tile is a hairline, labelled below 0.01%. The runner up tile is outlined in all three rows, and an arrow beside the rows follows it: wider from the first row to the second, labelled cooling lifts it, then narrower from the second to the third, labelled cooling lowers it. Each row carries its own temperature dial setting as its label, and no temperature dial with three hands is drawn. A caption reads sharper means the top gains, not that every other tile shrinks."
           }
         },
         {
@@ -363,7 +363,7 @@
           ]
         },
         {
-          "text": "**Two options: the sigmoid**. With two options scored s and 0, softmax gives the first a share of e^s / (e^s + 1), which is the same as 1 / (1 + e^-s). That function is the logistic ==term:sigmoid==.\n\nScores 2 and 0 give sizes about 7.389 and 1, so the shares are 0.881 and 0.119, and 0.881 is the sigmoid of 2, about 0.880797. By shift invariance any pair of scores a and b gives the sigmoid of a - b, so 5 and 3 also give 0.881, and equal scores give 0.5.\n\n==careful:The 0 must be the second score: put it first and the first share is the sigmoid of -s.==\n\nSoftmax needs only n - 1 free scores for n options, since one can be fixed at 0, and that is what the sigmoid does with two. Bridle called softmax a generalisation of the logistic to many inputs.\n\nIn the kitchen the two options are the card's own buttons, Add and No thanks, with No thanks fixed at 0.",
+          "text": "**Two options: the sigmoid**. With two options scored s and 0, softmax gives the first a share of e^s / (e^s + 1), which is the same as 1 / (1 + e^-s). That function is the logistic ==term:sigmoid==.\n\nScores 2 and 0 give sizes about 7.389 and 1, so the shares are 0.881 and 0.119, and 0.881 is the sigmoid of 2, about 0.880797. By shift invariance any pair of scores a and b gives the sigmoid of a - b, so 5 and 3 also give 0.881, and equal scores give 0.5.\n\n==careful:The 0 must be the second score: put it first and the first share is the sigmoid of -s.==\n\nSoftmax needs only n - 1 free scores for n options, since one can be fixed at 0, and that is what the sigmoid does with two. Bridle called softmax a generalisation of the logistic to many inputs.\n\nIn the kitchen the two options are the card's own buttons, Add and No thanks, with No thanks fixed at 0. They get strips of 73.9 cm and 10 cm, joined into a wheel of two wedges.",
           "facts": [
             "two-options-give-the-sigmoid"
           ]
@@ -375,20 +375,20 @@
           ]
         },
         {
-          "text": "**The log undoes the e**. Episode 4's log runs softmax backwards: the log of a share is its score minus one number that every option shares, log softmax(z)i = zi - log(e^z1 + ... + e^zn). That number is the log of the total of the sizes.\n\nFor 2, 1 and 0 it is ln 11.107, about 2.407606, so the natural logs of the three shares are about -0.4076, -1.4076 and -2.4076: exactly 1 apart, like the scores. The shared number is a little above the top score, 2.\n\nThe negative of the log of the true next token's share is the loss a language model is trained to lower: about 0.408, 1.408 or 2.408 here, depending on which option was right.\n\nIn the kitchen, dividing by the total slides every landing left along the natural tape by the same 2.408 marks. Episode 7 builds on this.",
+          "text": "**The log undoes the e**. Episode 4's log runs softmax backwards: the log of a share is its score minus one number that every option shares, log softmax(z)i = zi - log(e^z1 + ... + e^zn). That number is the log of the total of the sizes.\n\nFor 2, 1 and 0 it is ln 11.107, about 2.41, so the natural logs of the three shares are about -0.41, -1.41 and -2.41: exactly 1 apart, like the scores. The shared number is a little above the top score, 2.\n\nThe negative of the log of the true next token's share is the loss a language model is trained to lower: about 0.41, 1.41 or 2.41 here, depending on which option was right.\n\nIn the kitchen the rim is about 11.1 times as long as the salad's strip, 11.107 before rounding the strips, so the natural log of 11.107, about 2.41, is the number episode 7 will call the salad's surprise.",
           "facts": [
             "the-log-of-a-share"
           ]
         },
         {
-          "text": "**Why AI cares**. Softmax is how a language model turns its scores into the next step chances of episode 5. Given the tokens so far, its last layer gives one logit to every token in its vocabulary, and a softmax turns the logits into one row of chances for the next token: the chance of each next token given everything before.\n\nWriting text draws one token from that row, according to its chance, adds it to the text, and repeats. Temperature reshapes the row before each draw: a low temperature keeps to the likeliest tokens, and a high one lets the others in. The temperature setting on an AI tool is this dial.",
+          "text": "**Why AI cares**. Softmax is how a language model turns its scores into the next step chances of episode 5. Given the tokens so far, its last layer gives one logit to every token in its vocabulary, and a softmax turns the logits into one row of chances for the next token: the chance of each next token given everything before.\n\nWriting text draws one token from that row, according to its chance, adds it to the text, and repeats. Temperature reshapes the row before each draw: a low temperature keeps to the likeliest tokens, and a high one lets the others in. The temperature setting on an AI tool is this temperature dial.",
           "facts": [
             "one-next-choice-given-everything-before",
             "temperature-divides-the-scores"
           ]
         },
         {
-          "text": "**One dial, two jobs**. A system that learns which option is best has to try options that look worse now, because the one that looks best may only look best while the system knows too little.\n\nThe simplest rule, ==term:epsilon greedy==, shows the best estimate most of the time and a random option a fraction epsilon of the time. Epsilon, a Greek letter, is the setting for how often. The rule treats every option but the best alike.\n\n==term:Softmax action selection== answers that weakness: choose among the options with chances from a softmax of their values divided by a temperature, so better options are chosen more often and worse ones still get a turn. A high temperature gives almost equal chances, and as it falls toward 0 the best option is always chosen. A language model draws its next token by the same rule.\n\nThe business around the story is real too. Chains launch new items and want them seen, and a recommender knows little about a new item until it has been shown.\n\nDelivery Hero describes a model that gives each item on a restaurant's menu a score and sorts the items by score, and the first place matters most: 35% of the items added from its suggestions came from the first position, and 72% from the top three.",
+          "text": "**One temperature dial, two jobs**. A system that learns which option is best has to try options that look worse now, because the one that looks best may only look best while the system knows too little.\n\nThe simplest rule, ==term:epsilon greedy==, shows the best estimate most of the time and a random option a fraction epsilon of the time. Epsilon, a Greek letter, is the setting for how often. The rule treats every option but the best alike.\n\n==term:Softmax action selection== answers that weakness: choose among the options with chances from a softmax of their values divided by a temperature, so better options are chosen more often and worse ones are still shown sometimes. A high temperature gives almost equal chances, and as it falls toward 0 the best option is always chosen. A language model draws its next token by the same rule.\n\nThe business around the story is real too. Chains launch new items and want them seen, and a recommender knows little about a new item until it has been shown.\n\nDelivery Hero describes a model that gives each item on a restaurant's menu a score and sorts the items by score, and the first place matters most: 35% of the items added from its suggestions came from the first position, and 72% from the top three.",
           "facts": [
             "showing-a-lower-score-to-learn",
             "one-dial-explores-and-samples",
@@ -397,7 +397,7 @@
           ]
         },
         {
-          "text": "**In plain maths**: softmax raises e to each score and divides each result by the total of them all. Every share is above 0, the shares add up to 1, and the order of the scores is kept. Adding one number to every score changes nothing, so only the gaps between scores matter.\n\nA temperature divides every score first: 1 is the plain softmax, above 1 is flatter, below 1 is sharper, and 0 is undefined. With two options, one fixed at 0, softmax is the sigmoid. The log of a share is its score minus the log of the total.\n\nThe formula below uses two letters. s is a score, and T is the temperature, the dial that the steps above wrote as tau. The formula needs T above 0.\n\n==takeaway:Scores become shares in two moves, e to each score and then each size out of the total, and temperature divides the scores before the first move.==",
+          "text": "**In plain maths**: softmax raises e to each score and divides each result by the total of them all. Every share is above 0, the shares add up to 1, and the order of the scores is kept. Adding one number to every score changes nothing, so only the gaps between scores matter.\n\nA temperature divides every score first: 1 is the plain softmax, above 1 is flatter, below 1 is sharper, and 0 is undefined. With two options, one fixed at 0, softmax is the sigmoid. The log of a share is its score minus the log of the total.\n\nThe formula below uses two letters. s is a score, and T is the temperature, the number on the temperature dial that the steps above wrote as tau. The formula needs T above 0.\n\n==takeaway:Scores become shares in two moves, e to each score and then each size out of the total, and temperature divides the scores before the first move.==",
           "facts": [
             "softmax-defined",
             "adding-one-number-changes-nothing",
@@ -418,32 +418,32 @@
             ]
           },
           {
-            "text": "Sizes. Raise e, about 2.718, to each score: e^2 is about 7.389, e^1 is about 2.718 and e^0 is exactly 1.",
+            "text": "Sizes. Raise e, about 2.718, to each score and multiply a 10 cm strip: cookie 73.9 cm, dip 27.2 cm, salad 10 cm.",
             "facts": [
               "softmax-worked"
             ]
           },
           {
-            "text": "Shares. The sizes add to about 11.107. Each share is a size out of that total: about 0.665, 0.245 and 0.090. They add up to 1, each is above 0, and the order is the order of the scores.",
+            "text": "Shares. Join the strips into a ring, 111.1 cm around, and draw a spoke from each seam to the hub. Each share is its strip out of the rim: about 0.665, 0.245 and 0.090. They add up to 1, each is above 0, and the order is the order of the scores.",
             "facts": [
               "softmax-worked",
               "softmax-defined"
             ]
           },
           {
-            "text": "Friday. The scores 7, 6 and 5 are the same scores with 5 added to each. Every size is multiplied by the same e^5, and so is the total, so the shares are unchanged: 0.665, 0.245 and 0.090. Tomorrow's 0, -1 and -2 give the same row for the same reason.",
+            "text": "Friday. The scores 7, 6 and 5 are the same scores with 5 added to each. Every strip is multiplied by the same e^5, about 148, and so is the rim, which grows to about 165 m, so the shares are unchanged: 0.665, 0.245 and 0.090. Tomorrow's 0, -1 and -2 give the same row for the same reason.",
             "facts": [
               "adding-one-number-changes-nothing"
             ]
           },
           {
-            "text": "A thousand. Raising e to 1000 directly overflows a 64 bit float. Subtract the top score from each first: 1000, 999 and 998 become 0, -1 and -2, the largest size is 1, and the row is 0.665, 0.245 and 0.090 again.",
+            "text": "A thousand. Raising e to 1000 directly overflows a 64 bit float, and the strips cannot be held: each length is a number on a scale like episode 3's, and a number that big reads over. Subtract the top score from each first: 1000, 999 and 998 become 0, -1 and -2, the strips are 10 cm, 3.68 cm and 1.35 cm, and the wedges are the same.",
             "facts": [
               "softmax-without-overflow"
             ]
           },
           {
-            "text": "The dial. At temperature 2 each score is divided by 2, so the scores act as 1, 0.5 and 0 and the row is 0.506, 0.307 and 0.186: flatter. At temperature 0.5 they act as 4, 2 and 0 and the row is 0.867, 0.117 and 0.016: sharper. The cookie leads in both.",
+            "text": "The temperature dial. With the temperature dial at 2 each score is divided by 2, so the scores act as 1, 0.5 and 0 and the row is 0.506, 0.307 and 0.186: flatter. At 0.5 they act as 4, 2 and 0 and the row is 0.867, 0.117 and 0.016: sharper. The cookie leads in both.",
             "facts": [
               "temperature-worked",
               "temperature-divides-the-scores"
@@ -456,7 +456,7 @@
             ]
           },
           {
-            "text": "Two buttons. Add scores 2 and No thanks scores 0. The sizes are about 7.389 and 1, so the shares are 0.881 and 0.119. The 0.881 is the sigmoid of 2. Scores of 5 and 3 have the same gap and give the same row, and equal scores give 0.5 each.",
+            "text": "Two buttons. Add scores 2 and No thanks scores 0. The strips are 73.9 cm and 10 cm, so the shares are 0.881 and 0.119. The 0.881 is the sigmoid of 2. Scores of 5 and 3 have the same gap and give the same row, and equal scores give 0.5 each.",
             "facts": [
               "two-options-give-the-sigmoid"
             ]
@@ -471,7 +471,7 @@
       },
       "code": {
         "language": "python",
-        "source": "import math\n\n\ndef softmax(scores, temperature=1.0):\n    # the dial divides every score first: s / T\n    counts = [s / temperature for s in scores]\n    # take the top count off them all, so no needle walks right\n    top = max(counts)\n    # strides: a count becomes a size, e to that count\n    sizes = [math.exp(c - top) for c in counts]\n    # shrink to fit: each size out of the total\n    total = sum(sizes)\n    return [size / total for size in sizes]\n\n\ndef show(row):\n    print(\" \".join(f\"{share:.3f}\" for share in row))\n\n\nshow(softmax([2, 1, 0]))           # 0.665 0.245 0.090\nshow(softmax([7, 6, 5]))           # 0.665 0.245 0.090\nshow(softmax([1000, 999, 998]))    # 0.665 0.245 0.090\nshow(softmax([2, 1, 0], 2))        # 0.506 0.307 0.186\nshow(softmax([2, 1, 0], 0.5))      # 0.867 0.117 0.016\nshow(softmax([2, 0]))              # 0.881 0.119\n"
+        "source": "import math\n\n\ndef softmax(scores, temperature=1.0):\n    # the temperature dial divides every score first: s / T\n    acting = [s / temperature for s in scores]\n    # take the top score off them all, so no strip is too long to hold\n    top = max(acting)\n    # each becomes a size, e to that number\n    sizes = [math.exp(a - top) for a in acting]\n    # each size out of the total, a strip's share of the rim\n    total = sum(sizes)\n    return [size / total for size in sizes]\n\n\ndef show(row):\n    print(\" \".join(f\"{share:.3f}\" for share in row))\n\n\nshow(softmax([2, 1, 0]))           # 0.665 0.245 0.090\nshow(softmax([7, 6, 5]))           # 0.665 0.245 0.090\nshow(softmax([1000, 999, 998]))    # 0.665 0.245 0.090\nshow(softmax([2, 1, 0], 2))        # 0.506 0.307 0.186\nshow(softmax([2, 1, 0], 0.5))      # 0.867 0.117 0.016\nshow(softmax([2, 0]))              # 0.881 0.119\n"
       },
       "facts": [
         "softmax-defined",
@@ -484,7 +484,7 @@
       ]
     },
     "theCatch": {
-      "text": "Out of the kitchen: Le Last Slice, its three items, their scores, the Friday 5, the paper strips, the spin, the menu developer and the dial at head office are made up for the lesson.\n\nWhat is real is the practice. Chains do put one last offer before you pay, a model can pick what fills it, and a delivery platform scores every item on a menu. Showing a lower score on purpose, to learn, and softmax with a temperature for doing it, come from research on learning systems, not from a pizza chain.\n\nThe trick itself has limits.\n\n1. **The dial has no 0**. A temperature of 0 divides every score by 0, so there is no row. Near 0 is fine: at 0.1 the cookie holds about 0.99995 of the row.\n2. **A tie stays a tie**. With scores 2, 2 and 0, no temperature hands the row to one item: toward 0 the two top items hold about 0.5 each.\n3. **Sharper is about the top**. Lowering the temperature raises a single top share, but a runner up can rise first and fall later, as on the menu of 100.\n4. **A computer's pass has ends**. e to a large score overflows, which is why the top score is subtracted first. A share far enough below the top rounds to 0 in a float, though in the maths no share is ever 0.\n5. **The shares are only as good as the scores**. Softmax turns any scores into a full row, sensible or not.\n\n==careful:The Shift Manager multiplies by the dial where she should divide, and her rows for 2 and 0.5 come out swapped.==\n\n==takeaway:Softmax always fills exactly one row, so it fits a choice of exactly one item.== A basket that can hold several items at once is not one row, as episode 5 showed.",
+      "text": "Out of the kitchen: Le Last Slice, its three items, their scores, the Friday 5, the strips of rim, the spin, the menu developer and the temperature dial at head office are made up for the lesson.\n\nWhat is real is the practice. Chains do put one last offer before you pay, a model can pick what fills it, and a delivery platform scores every item on a menu. Showing a lower score on purpose, to learn, and softmax with a temperature for doing it, come from research on learning systems, not from a pizza chain.\n\nThe trick itself has limits.\n\n1. **The temperature dial has no 0**. A temperature of 0 divides every score by 0, so there is no row. Near 0 is fine: at 0.1 the cookie holds about 0.99995 of the turn.\n2. **A tie stays a tie**. With scores 2, 2 and 0, no temperature hands the row to one item: toward 0 the two top items hold about 0.5 each.\n3. **Sharper is about the top**. Lowering the temperature raises a single top share, but a runner up can rise first and fall later, as on the menu of 100.\n4. **A computer's format has ends**. e to a large score overflows, which is why the top score is subtracted first. A share far enough below the top rounds to 0 in a float, though in the maths no share is ever 0.\n5. **The shares are only as good as the scores**. Softmax turns any scores into a full row, sensible or not.\n\n==careful:The Shift Manager multiplies by the temperature dial where she should divide, and her rows for 2 and 0.5 come out swapped.==\n\n==takeaway:Softmax always fills exactly one row, so it fits a choice of exactly one item.== A basket that can hold several items at once is not one row, as episode 5 showed.",
       "facts": [
         "last-offer-before-paying",
         "a-model-scores-the-candidates",
@@ -499,7 +499,7 @@
       ]
     },
     "next": {
-      "text": "Next: episode 7, **Surprise**. The wheel stops on the salad, which held only a small share of the row.\n\nHow far left that share sits on the natural tape is how surprised you should be."
+      "text": "Next: episode 7, **Surprise**. The wheel stops on the salad, which held only 0.090 of the turn.\n\nEpisode 7 lays that wedge from the pointer against a gauge of marks on the stand, and the two marks its far spoke ends between are how surprised you should be. The 2.41 natural units there are this episode's natural log with its sign dropped."
     }
   },
   "needs": [
@@ -552,6 +552,6 @@
     "file": "math-101/softmax.mp4",
     "captions": "video/captions.vtt",
     "poster": "video/poster.png",
-    "durationSeconds": 637.57
+    "durationSeconds": 712.17
   }
 }

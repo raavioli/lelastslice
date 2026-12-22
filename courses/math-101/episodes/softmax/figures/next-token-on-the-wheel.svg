@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
 <title id="t">Next token on the wheel</title>
-<desc id="d">Two strips drawn to match, one above the other. The upper strip is the kitchen: three score cards, an arrow labelled softmax, a row of three tiles of unequal width, and the Order Wheel with its temperature dial, the pointer resting on the cookie's wedge. The lower strip is a language model: a sentence that reads two large and then an empty slot with a question mark; a line of score cards, one for each possible next token, labelled logits; an arrow labelled softmax; a row of word tiles of unequal width with pepperoni the widest; and a wheel with a temperature dial, its pointer resting on pepperoni. A looping arrow from the wheel back to the sentence is labelled add the token, score again. Name tags are pinned to the upper strip: logits on the score cards, softmax on the arrow, temperature on the dial. No numbers are written.</desc>
+<desc id="d">Two strips drawn to match, one above the other. The upper strip is the kitchen: three score cards, an arrow labelled softmax, a row of three tiles of unequal width, and the Order Wheel with its temperature dial, the pointer resting on the cookie's wedge. The lower strip is a language model: a sentence that reads two large and then an empty slot with a question mark; a line of score cards, one for each possible next token, labelled logits; an arrow labelled softmax; a row of word tiles of unequal width with pepperoni the widest; and a wheel with a temperature dial, its pointer resting on pepperoni. A looping arrow from the wheel back to the sentence is labelled add the token, score again. Name tags are pinned to the upper strip: logits on the score cards, softmax on the arrow, temperature on the temperature dial. No numbers are written.</desc>
 <defs>
 <filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
 <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
@@ -26,25 +26,25 @@
 <line x1="355.0" y1="157.0" x2="355.0" y2="184.0" stroke="#5A5650" stroke-width="2.5"/>
 <rect x="308.0" y="127.0" width="94.0" height="30.0" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5"/>
 <circle cx="317.0" cy="142.0" r="3.5" fill="none" stroke="#2B2B2B" stroke-width="2"/>
-<rect x="440.0" y="160.0" width="172.9" height="64.0" rx="4" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
-<rect x="612.9" y="160.0" width="63.7" height="64.0" rx="4" fill="#F3D3C9" stroke="#2B2B2B" stroke-width="3"/>
-<rect x="676.6" y="160.0" width="23.4" height="64.0" rx="4" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 880.0 196.0 L 793.1 245.5 A 100 100 0 1 1 966.9 245.5 Z" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 880.0 196.0 L 966.9 245.5 A 100 100 0 0 1 833.2 284.4 Z" fill="#E9C46A" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 880.0 196.0 L 833.2 284.4 A 100 100 0 0 1 793.1 245.5 Z" fill="#F6DE8D" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="440.0" y="160.0" width="172.9" height="64.0" rx="4" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="612.9" y="160.0" width="63.7" height="64.0" rx="4" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="676.6" y="160.0" width="23.4" height="64.0" rx="4" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 880.0 196.0 L 793.1 245.5 A 100.0 100.0 0 1 1 966.9 245.5 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 880.0 196.0 L 966.9 245.5 A 100.0 100.0 0 0 1 833.2 284.4 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 880.0 196.0 L 833.2 284.4 A 100.0 100.0 0 0 1 793.1 245.5 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="880.0" cy="196.0" r="100.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
-<polygon points="880.0,102.0 867.0,76.0 893.0,76.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="880.0" cy="196.0" r="30.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="903.4" y1="196.0" x2="908.5" y2="196.0" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="896.5" y1="212.5" x2="900.2" y2="216.2" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="880.0" y1="219.4" x2="880.0" y2="224.5" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="863.5" y1="212.5" x2="859.8" y2="216.2" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="856.6" y1="196.0" x2="851.5" y2="196.0" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="863.5" y1="179.5" x2="859.8" y2="175.8" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="880.0" y1="172.6" x2="880.0" y2="167.5" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="896.5" y1="179.5" x2="900.2" y2="175.8" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="880.0" y1="196.0" x2="880.0" y2="170.5" stroke="#C4472F" stroke-width="5"/>
-<circle cx="880.0" cy="196.0" r="4.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<line x1="880.0" y1="196.0" x2="793.1" y2="245.5" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="880.0" y1="196.0" x2="966.9" y2="245.5" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="880.0" y1="196.0" x2="833.2" y2="284.4" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<polygon points="880.0,96.0 866.0,68.0 894.0,68.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="880.0" cy="196.0" r="30" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="859.2" y1="208.0" x2="854.0" y2="211.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="859.2" y1="184.0" x2="854.0" y2="181.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="880.0" y1="172.0" x2="880.0" y2="166.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="900.8" y1="184.0" x2="906.0" y2="181.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="900.8" y1="208.0" x2="906.0" y2="211.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="880.0" y1="196.0" x2="880.0" y2="171.0" stroke="#C4472F" stroke-width="4" stroke-linecap="round"/>
+<circle cx="880.0" cy="196.0" r="4" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
 <line x1="1060.0" y1="135.0" x2="900.0" y2="190.0" stroke="#5A5650" stroke-width="2.5"/>
 <rect x="990.0" y="105.0" width="140.0" height="30.0" rx="8" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="2.5"/>
 <circle cx="999.0" cy="120.0" r="3.5" fill="none" stroke="#2B2B2B" stroke-width="2"/>
@@ -64,44 +64,46 @@
 <circle cx="394.0" cy="512.0" r="3.5" fill="none" stroke="#2B2B2B" stroke-width="2"/>
 <line x1="590.0" y1="590.0" x2="665.6" y2="590.0" stroke="#C4472F" stroke-width="5"/>
 <polygon points="680.0,590.0 665.6,598.0 665.6,582.0" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
-<rect x="700.0" y="566.0" width="119.6" height="56.0" rx="4" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
-<rect x="819.6" y="566.0" width="62.4" height="56.0" rx="4" fill="#F3D3C9" stroke="#2B2B2B" stroke-width="3"/>
-<rect x="882.0" y="566.0" width="41.6" height="56.0" rx="4" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3"/>
-<rect x="923.6" y="566.0" width="23.4" height="56.0" rx="4" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
-<rect x="947.0" y="566.0" width="13.0" height="56.0" rx="4" fill="#F3D3C9" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 1070.0 580.0 L 982.7 569.0 A 88 88 0 0 1 1157.3 569.0 Z" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 1070.0 580.0 L 1157.3 569.0 A 88 88 0 0 1 1086.5 666.4 Z" fill="#E9C46A" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 1070.0 580.0 L 1086.5 666.4 A 88 88 0 0 1 1005.9 640.2 Z" fill="#F6DE8D" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 1070.0 580.0 L 1005.9 640.2 A 88 88 0 0 1 983.6 596.5 Z" fill="#EBD27A" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 1070.0 580.0 L 983.6 596.5 A 88 88 0 0 1 982.7 569.0 Z" fill="#F4E3A6" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="700.0" y="566.0" width="119.6" height="56.0" rx="4" fill="#F3D3C9" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="819.6" y="566.0" width="62.4" height="56.0" rx="4" fill="#E9E2D3" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="882.0" y="566.0" width="39.0" height="56.0" rx="4" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="921.0" y="566.0" width="20.8" height="56.0" rx="4" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="941.8" y="566.0" width="18.2" height="56.0" rx="4" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 1070.0 580.0 L 982.7 569.0 A 88.0 88.0 0 0 1 1157.3 569.0 Z" fill="#F3D3C9" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 1070.0 580.0 L 1157.3 569.0 A 88.0 88.0 0 0 1 1086.5 666.4 Z" fill="#E9E2D3" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 1070.0 580.0 L 1086.5 666.4 A 88.0 88.0 0 0 1 1009.8 644.1 Z" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 1070.0 580.0 L 1009.8 644.1 A 88.0 88.0 0 0 1 986.3 607.2 Z" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 1070.0 580.0 L 986.3 607.2 A 88.0 88.0 0 0 1 982.7 569.0 Z" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="1070.0" cy="580.0" r="88.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
-<polygon points="1070.0,498.0 1057.0,472.0 1083.0,472.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="1070.0" cy="580.0" r="26.4" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="1090.6" y1="580.0" x2="1095.1" y2="580.0" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="1084.6" y1="594.6" x2="1087.7" y2="597.7" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="1070.0" y1="600.6" x2="1070.0" y2="605.1" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="1055.4" y1="594.6" x2="1052.3" y2="597.7" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="1049.4" y1="580.0" x2="1044.9" y2="580.0" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="1055.4" y1="565.4" x2="1052.3" y2="562.3" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="1070.0" y1="559.4" x2="1070.0" y2="554.9" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="1084.6" y1="565.4" x2="1087.7" y2="562.3" stroke="#FBF7EC" stroke-width="2"/>
-<line x1="1070.0" y1="580.0" x2="1070.0" y2="557.6" stroke="#C4472F" stroke-width="5"/>
-<circle cx="1070.0" cy="580.0" r="4.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<line x1="1070.0" y1="580.0" x2="982.7" y2="569.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="1070.0" y1="580.0" x2="1157.3" y2="569.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="1070.0" y1="580.0" x2="1086.5" y2="666.4" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="1070.0" y1="580.0" x2="1009.8" y2="644.1" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="1070.0" y1="580.0" x2="986.3" y2="607.2" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<polygon points="1070.0,492.0 1056.0,464.0 1084.0,464.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1070.0" cy="580.0" r="26" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="1052.7" y1="590.0" x2="1047.5" y2="593.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="1052.7" y1="570.0" x2="1047.5" y2="567.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="1070.0" y1="560.0" x2="1070.0" y2="554.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="1087.3" y1="570.0" x2="1092.5" y2="567.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="1087.3" y1="590.0" x2="1092.5" y2="593.0" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="1070.0" y1="580.0" x2="1070.0" y2="559.0" stroke="#C4472F" stroke-width="4" stroke-linecap="round"/>
+<circle cx="1070.0" cy="580.0" r="4" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
 <path d="M 1070 676 Q 1070 770 900 770 L 250 770 Q 150 770 150 690 L 150 652" fill="none" stroke="#C4472F" stroke-width="5"/>
 <polygon points="150.0,628.0 141.0,650.0 159.0,650.0" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
 </g>
-<text x="40.0" y="36.0" font-size="28" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the kitchen</text>
-<text x="40.0" y="410.0" font-size="28" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a language model</text>
-<text x="155.0" y="100.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">logits</text>
-<text x="360.0" y="142.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">softmax</text>
-<text x="880.0" y="130.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie</text>
-<text x="1065.0" y="120.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">temperature</text>
-<text x="40.0" y="590.0" font-size="32" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">two large</text>
-<text x="222.0" y="590.0" font-size="34" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
-<text x="432.0" y="512.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">logits</text>
-<text x="635.0" y="560.0" font-size="20" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">softmax</text>
-<text x="759.8" y="594.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="1070.0" y="521.9" font-size="15" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="600.0" y="748.0" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">add the token, score again</text>
+<text stroke="none" x="40.0" y="36.0" font-size="28" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the kitchen</text>
+<text stroke="none" x="40.0" y="410.0" font-size="28" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a language model</text>
+<text stroke="none" x="155.0" y="100.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">logits</text>
+<text stroke="none" x="360.0" y="142.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">softmax</text>
+<text stroke="none" x="880.0" y="130.0" font-size="18" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie</text>
+<text stroke="none" x="1065.0" y="120.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">temperature</text>
+<text stroke="none" x="40.0" y="590.0" font-size="32" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">two large</text>
+<text stroke="none" x="222.0" y="590.0" font-size="34" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text stroke="none" x="432.0" y="512.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">logits</text>
+<text stroke="none" x="635.0" y="560.0" font-size="20" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">softmax</text>
+<text stroke="none" x="759.8" y="594.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text stroke="none" x="1070.0" y="521.9" font-size="15" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text stroke="none" x="600.0" y="748.0" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">add the token, score again</text>
 <rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
 </svg>

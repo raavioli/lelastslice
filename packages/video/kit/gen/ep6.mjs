@@ -1,12 +1,12 @@
 // The pieces MATH 101 episode 6 (Softmax) needs beyond the kit, as the flow plan's "NEW kit pieces needed"
 // lists them (episodes/math-101/softmax/flow-plan.md): the menu developer; the kiosk's checkout page; the
-// offer card; the cookie, the dip and the salad; the blank score card and its clip; the natural tape with
-// bare marks, the needle and the flag; the paper strip; the row frame; the Order Wheel drawn from a list of
-// shares, its pointer and the temperature dial with a bare scale and a gap at its low end; the zigzag break
-// and the hatch past the pass's large end; the analyst's wall screen. The customers, the Shift Manager, the
-// seated analyst, the scribbled score cards, the pin, the tile, the crumb tray and the printed pizzas already
-// exist and are reused. Words and numbers are never drawn here; the video lays them over. No piece uses a
-// transform or an arc command, so every point is its own coordinate.
+// offer card; the cookie, the dip and the salad; the blank score card and its clip; a strip of rim; the
+// ring, the spoke and the stand of the Order Wheel; the row frame; the Order Wheel drawn from a list of
+// shares, its pointer and the temperature dial with a bare scale and a gap at its low end; the hatch past
+// a strip a format cannot hold; the analyst's wall screen. The customers, the Shift Manager, the seated
+// analyst, the scribbled score cards, the pin, the tile and the weighing scale already exist and are
+// reused. Words and numbers are never drawn here; the video lays them over. No piece uses a transform or
+// an arc command, so every point is its own coordinate.
 import { C, W, P, J, blob, rr, poly, curve, crClosed, eyes, smile, blush, brows } from './lib.mjs'
 import { person, cap } from './cast.mjs'
 import { scribble } from './props.mjs'
@@ -15,7 +15,7 @@ import { kioskFrame } from './ep5.mjs'
 const at = (cx, cy, r, deg) => [cx + Math.sin((deg * Math.PI) / 180) * r, cy - Math.cos((deg * Math.PI) / 180) * r]
 const pts = (list) => list.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')
 
-// one colour for each item, from the episode's stills: its flag, its strip and its tile carry it
+// one colour for each item, from the episode's stills: its strip and its wedge carry it
 export const ITEM = { cookie: '#F3DDAA', dip: '#E9B8A5', salad: '#BFD8A5', add: '#7FB069', 'no-thanks': '#E9E2D3', plain: '#DCD5C6' }
 
 // ------------------------------------------------------------ the items
@@ -79,43 +79,31 @@ const screenPieces = [
 
 const cardPieces = [
   { name: 'score-card-blank', w: 200, h: 90, title: 'A score card, blank',
-    desc: 'A loose white card with nothing on it yet: the Head Chef writes one score on it, and where the score is not said aloud the video shows it as a count of stride arcs instead. Nothing is written on it.',
+    desc: 'A loose white card with nothing on it yet: the Head Chef writes one score on it, and where the score is not said aloud the video shows it as a count of point marks instead. Nothing is written on it.',
     draw: () => P(rr(8, 8, 184, 74, 6), { f: C.white, w: W.mid }) },
   { name: 'card-clip', w: 70, h: 64, title: 'A clip for a score card',
     desc: 'A steel bulldog clip holding a small blank paper tab, clipped onto the corner of a score card: what is added to the score is laid on the tab. Nothing is written on it.',
     draw: () => P(rr(8, 22, 54, 36, 5), { f: C.cheese, w: W.mid }) + P(rr(20, 6, 30, 22, 5), { f: C.steelDark, w: W.mid }) + P(blob(35, 14, 4, 4, { n: 6 }), { f: C.steel, w: W.fine }) },
 ]
 
-// ------------------------------------------------------------ the natural tape, the needle, the flag, the strip
+// ------------------------------------------------------------ the strip of rim, the ring, the spoke, the stand
 
-// the tape: 2n + 1 bare marks, mark apart, the pin's mark in the middle; m is the paper left past the last mark
-export const TAPE = { mark: 100, n: 8, m: 30, h: 70, top: 14, bottom: 52 }
-// the flag: its pole's foot, which stands on a tick, and the top of its pole, where a plumb line stops
-export const FLAG = { w: 110, h: 150, footX: 20, footY: 144, topY: 10 }
-const tapePiece = {
-  name: 'natural-tape', w: 2 * TAPE.m + 2 * TAPE.n * TAPE.mark, h: TAPE.h, title: 'The natural tape',
-  desc: 'A long paper tape laid along the pass: a pale band with short ink marks at equal steps along its top edge, every mark bare. One mark to the right multiplies and one to the left divides; the video pins it at its middle mark and writes what is said. No numeral is drawn.',
-  draw: () => {
-    const w = 2 * TAPE.m + 2 * TAPE.n * TAPE.mark
-    let t = P(rr(6, TAPE.top, w - 12, TAPE.bottom - TAPE.top, 3), { f: '#E9D3A6', w: W.mid })
-    for (let i = -TAPE.n; i <= TAPE.n; i++) { const x = TAPE.m + (i + TAPE.n) * TAPE.mark; t += P(`M${x} ${TAPE.top}L${x} ${TAPE.top + (i === 0 ? 30 : 20)}`, { w: W.mid, x: `data-mark="${i}"` }) }
-    return t
-  },
-}
-const flag = (fill) => P(curve([[FLAG.footX, FLAG.footY], [FLAG.footX, 80], [FLAG.footX, FLAG.topY]], 0.2), { w: W.mid + 1 }) + P(poly([[FLAG.footX + 2, 14], [98, 20], [86, 40], [98, 60], [FLAG.footX + 2, 56]]), { f: fill })
-const flagPieces = Object.keys(ITEM).map((n) => ({
-  name: `needle-flag-${n}`, w: FLAG.w, h: FLAG.h, title: `A flag, ${n.replace('-', ' ')}`,
-  desc: `A small swallow tailed flag on a thin pole with no base, so the foot of the pole stands exactly on a mark of the tape, its cloth in the one colour of ${n === 'plain' ? 'no item at all' : `the ${n.replace('-', ' ')} piece`}. It is planted where a needle stops. Nothing is written on it.`,
-  draw: () => flag(ITEM[n]),
-}))
-const tapePieces = [tapePiece,
-  { name: 'tape-needle', w: 40, h: 120, title: 'The needle of the natural tape',
-    desc: 'A thin ink needle that stands above the tape with its point down on a mark and a small open ring at its top, where the picture of its item hangs. It starts at the pin and strides along the marks. Nothing is written on it.',
-    draw: () => P(curve([[20, 20], [20, 100]], 0.2), { w: W.mid + 1 }) + P(poly([[13, 96], [27, 96], [20, 116]]), { f: C.ink, w: W.fine }) + P(blob(20, 13, 8, 8, { n: 8, j: 0.3 }), { f: C.white, w: W.mid }) },
-  ...flagPieces,
-  { name: 'paper-strip', w: 260, h: 60, title: 'A paper strip',
-    desc: 'A strip of plain paper cut as long as a size, drawn at its standard length: the video draws it again at the length a scene needs, in its item colour, and lays the item picture on it. Nothing is written on it.',
+const rimPieces = [
+  { name: 'rim-strip', w: 260, h: 60, title: 'A strip of rim',
+    desc: 'A strip of rim cut as long as a size, drawn at its standard length: the video draws it again at the length a scene needs, in its item colour, and lays the item picture beside it. Nothing is written on it.',
     draw: () => P(rr(8, 10, 244, 40, 3), { f: C.white, w: W.mid }) + P(curve([[18, 42], [242, 42]], 0.4), { s: C.steelDark, w: W.fine, op: 0.6 }) },
+  { name: 'rim-ring', w: 280, h: 280, title: 'A ring of rim',
+    desc: 'A ring whose rim is strips joined end to end: a pale disc with a thicker outer band, three short seam ticks on the rim, and a small hub at the centre. Nothing is written on it.',
+    draw: () => P(blob(140, 140, 124, 124, { n: 24, j: 0.4 }), { f: C.paperLight, w: W.mid + 1 }) +
+      P(blob(140, 140, 124, 124, { n: 24, j: 0.2 }), { s: C.ink, w: W.out, f: null }) +
+      [0, 239.5, 327.6].map((d) => P(`M${pts([at(140, 140, 112, d), at(140, 140, 132, d)])}`, { w: W.mid })).join('') +
+      P(blob(140, 140, 10, 10, { n: 8 }), { f: C.paperLight, w: W.mid }) },
+  { name: 'wheel-spoke', w: 24, h: 160, title: 'A spoke of the Order Wheel',
+    desc: 'A straight ink spoke of the Order Wheel, drawn from a seam on the rim to the hub. The video draws it again at the length a scene needs. Nothing is written on it.',
+    draw: () => P('M12 8L12 152', { w: W.mid + 1 }) },
+  { name: 'wheel-stand', w: 180, h: 220, title: 'The stand of the Order Wheel',
+    desc: 'The stand of the Order Wheel: a vertical post under the hub and a short foot at the bottom. Nothing is written on it.',
+    draw: () => P('M90 8L90 188', { w: W.out }) + P('M20 188L160 188', { w: W.out }) },
   { name: 'row-frame', w: 520, h: 116, title: 'The frame of the row',
     desc: 'The empty frame of the offer card row: a long box with squared ends that one next choice fills exactly, its tiles set edge to edge inside it. The video draws it at the width a scene needs. Nothing is written on it.',
     draw: () => P(rr(8, 8, 504, 100, 12), { f: C.paperLight, w: W.mid + 1 }) },
@@ -123,17 +111,20 @@ const tapePieces = [tapePiece,
 
 // ------------------------------------------------------------ the Order Wheel from a list of shares, its pointer, the dial
 
-/** The turn of each wedge in degrees: a wedge is its tile's share of the row, so the wedges fill the wheel exactly. */
+/** The turn of each wedge in degrees: a wedge is its strip's share of the rim, so the wedges fill the wheel exactly. */
 export function wheelAngles(shares) {
   const tot = shares.reduce((a, b) => a + b, 0)
   return shares.map((s) => (s / tot) * 360)
 }
-/** The Order Wheel for a row of shares: one cheese wedge for each tile, from twelve going clockwise, no crust and no topping. */
+const WEDGE = [ITEM.cookie, ITEM.dip, ITEM.salad]
+/** The Order Wheel for a row of shares: one wedge for each strip, filled hub to rim in that strip's colour, spokes from the seams. */
 export function wheel(shares, cx, cy, r) {
   let a = 0, t = ''
+  const cols = shares.length === 3 ? WEDGE : shares.map((_, i) => WEDGE[i % 3])
   wheelAngles(shares).forEach((turn, i) => {
     const n = Math.max(2, Math.ceil(turn / 6)), arc = Array.from({ length: n + 1 }, (_, j) => at(cx, cy, r, a + (turn * j) / n))
-    t += P(`M${cx} ${cy}L${pts(arc)}Z`, { f: C.cheese, w: W.mid, x: `data-wedge="${i}"` })
+    t += P(`M${cx} ${cy}L${pts(arc)}Z`, { f: cols[i], w: W.mid, x: `data-wedge="${i}"` })
+    t += P(`M${cx} ${cy}L${pts([at(cx, cy, r, a)])}`, { w: W.mid })
     a += turn
   })
   return t
@@ -142,7 +133,7 @@ export function wheel(shares, cx, cy, r) {
 export const DIAL = { size: 200, r: 74, lo: -120, hi: 150, zero: -150, face: 40 }
 const wheelPieces = [
   { name: 'order-wheel-softmax', w: 320, h: 330, title: 'The Order Wheel of the offer card',
-    desc: 'The Order Wheel drawn from the row of the offer card: three wedges in cheese yellow, one for each tile and as wide as its share, told apart by their ink outlines, round a small hub, with a tomato red pointer at the top. It has no crust and no topping. The video draws it again from whatever row a scene shows. Nothing is written.',
+    desc: 'The Order Wheel drawn from the strips of the offer: three wedges, one for each strip and as wide as its share, each filled hub to rim in that strip colour, with a spoke from each seam to the hub, a small hub, and a tomato red pointer at the top. It has no crust and no topping. The video draws it again from whatever shares a scene shows. Nothing is written.',
     draw: () => wheel([0.665, 0.245, 0.09], 160, 176, 140) +
       P(blob(160, 176, 12, 12, { n: 8 }), { f: C.paperLight, w: W.mid }) + P(poly([[146, 8], [174, 8], [160, 40]]), { f: C.tomato, w: W.mid }) },
   { name: 'wheel-pointer', w: 44, h: 48, title: 'The pointer of the Order Wheel',
@@ -159,15 +150,12 @@ const wheelPieces = [
   },
 ]
 
-// ------------------------------------------------------------ the pass: the break and the hatch past its large end
+// ------------------------------------------------------------ overflow past a strip a format cannot hold
 
-const passPieces = [
-  { name: 'pass-break', w: 44, h: 150, title: 'A break in the pass',
-    desc: 'Two zigzag lines side by side, standing upright: the mark that many bays of the pass have been left out between what is drawn on its two sides. Nothing is written on it.',
-    draw: () => [12, 28].map((x) => P(`M${pts(Array.from({ length: 9 }, (_, i) => [x + (i % 2 ? 8 : 0), 8 + i * 16.5]))}`, { w: W.mid })).join('') },
-  { name: 'overflow-hatch', w: 260, h: 190, title: 'Past the large end of the pass',
-    desc: 'The region past the large end of the pass, where no bay is left to land in: a pale block covered in slanted hatching, which marks what is lost. A needle that runs this far has overflowed. Nothing is written on it.',
+const hatchPieces = [
+  { name: 'overflow-hatch', w: 260, h: 190, title: 'Past a strip a format cannot hold',
+    desc: 'The region past a strip a format cannot hold: a pale block covered in slanted hatching, which marks what is lost. A strip that runs this far has overflowed. Nothing is written on it.',
     draw: () => P(rr(8, 8, 244, 174, 6), { f: C.doughTint, s: null, op: 0.9 }) + P(rr(8, 8, 244, 174, 6), { f: 'url(#lls-hatch)', s: C.inkSoft, w: W.fine }) },
 ]
 
-export const ep6 = [...itemPieces, ...peoplePieces, ...screenPieces, ...cardPieces, ...tapePieces, ...wheelPieces, ...passPieces]
+export const ep6 = [...itemPieces, ...peoplePieces, ...screenPieces, ...cardPieces, ...rimPieces, ...wheelPieces, ...hatchPieces]
