@@ -9,6 +9,9 @@ COPY packages/course-format/package.json packages/course-format/package.json
 RUN pnpm install --frozen-lockfile
 COPY packages/course-format packages/course-format
 COPY apps/web apps/web
+# The comment card's address (docs/specs/product-page.md): a build value, empty unless the pipeline gives one.
+ARG VITE_FEEDBACK_ADDRESS
+ENV VITE_FEEDBACK_ADDRESS=$VITE_FEEDBACK_ADDRESS
 RUN pnpm --filter @lelastslice/web build
 
 FROM nginx:alpine

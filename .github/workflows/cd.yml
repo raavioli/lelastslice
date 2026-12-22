@@ -107,6 +107,8 @@ jobs:
           load: true
           tags: ghcr.io/raavioli/lelastslice-web:${{ inputs.sha }}
           labels: org.opencontainers.image.source=https://github.com/raavioli/lelastslice
+          build-args: |
+            VITE_FEEDBACK_ADDRESS=${{ vars.FEEDBACK_ADDRESS }}
       - name: "Web image: no secrets"
         run: bash tools/deploy/secret-check.sh "$IMAGE"
         env:

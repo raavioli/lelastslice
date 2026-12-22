@@ -1,9 +1,13 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test } from '@playwright/test'
-import { requestLink, signIn, unique } from './helpers'
+import { requestLink, signIn, unique, welcomeSeen } from './helpers'
 
 const SERVER = 'lelastslice-server-1'
 const DB = 'lelastslice-db-1'
+
+test.beforeEach(async ({ page }) => {
+  await welcomeSeen(page)
+})
 
 test('magic link: request, confirm only on click, stay signed in, sign out', async ({ page }) => {
   const email = unique()

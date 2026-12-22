@@ -1,16 +1,11 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
-import { signIn, unique } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { device, signIn, unique } from './helpers'
 
 // Synced desk notes against the real stack (backlog/docs/specs/doc-7 - LLS-2-Synced-desk-notes.md): a note written in the web client reaches the
 // server and comes back on a second device; sign out wipes the device copy and signing in again restores it.
 // Each "device" is its own browser context.
 
 const NOTES = 'Notes with the TA'
-
-async function device(browser: Browser) {
-  const context = await browser.newContext()
-  return { context, page: await context.newPage() }
-}
 
 const win = (page: Page) => page.getByRole('dialog', { name: NOTES })
 const pushed = (page: Page) => page.waitForResponse((r) => r.url().endsWith('/api/sync/push') && r.request().method() === 'POST' && r.status() === 200)

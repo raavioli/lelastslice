@@ -1,5 +1,5 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
-import { signIn, unique } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { device, signIn, unique } from './helpers'
 
 // Synced progress against the real stack: the web app, the server and the
 // database. Each "device" is its own browser context, so it has its own
@@ -12,11 +12,6 @@ async function pickCourse(page: Page) {
   const cat = (await (await page.request.get('/api/catalogue')).json()) as Catalogue
   for (const s of cat.schools) for (const c of s.courses) if ((c.seasons[0]?.episodes.length ?? 0) >= 2) return { path: `/course/${s.slug}/${c.slug}`, title: c.title }
   throw new Error('no course with two episodes in the catalogue')
-}
-
-async function device(browser: Browser) {
-  const context = await browser.newContext()
-  return { context, page: await context.newPage() }
 }
 
 const win = (page: Page, title: string) => page.getByRole('dialog', { name: `Roadmap: ${title}` })
