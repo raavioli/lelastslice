@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">One count, three units</title>
+<desc id="d">Three rows of the same two counts. The first is labelled bits, base 2: rings 700, pepperoni 600. The second is labelled decimal places, base 10: rings about 210.72, pepperoni about 180.62, with the note one bit: about 0.3010. The third is labelled natural units, base e, about 2.718282: rings about 485.20, pepperoni about 415.89, with the note one bit: about 0.6931. An arrow from natural units to bits is labelled times about 1.4427. A note reads same count, three units: pepperoni is smaller in every one. A second note reads a cut by e is not a kitchen act. From the kilo bag, ten halvings leave 0.98 g and seven cuts by e leave 0.91 g.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak" />
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade" />
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked" />
+<feMerge result="merged"><feMergeNode in="SourceGraphic" /><feMergeNode in="inked" /></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble" />
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G" />
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5" />
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11" />
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52" />
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF" />
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M 930,505 L 930,200" stroke="#C4472F" stroke-width="4" />
+<polygon points="930,176 918,204 942,204" fill="#C4472F" />
+</g>
+<text x="300" y="130" font-size="24" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bits, base 2</text>
+<text x="300" y="185" font-size="28" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">rings 700</text>
+<text x="620" y="185" font-size="28" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni 600</text>
+<text x="300" y="285" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">decimal places, base 10</text>
+<text x="300" y="340" font-size="26" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">rings about 210.72</text>
+<text x="620" y="340" font-size="26" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni about 180.62</text>
+<text x="300" y="385" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one bit: about 0.3010</text>
+<text x="300" y="445" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">natural units, base e, about 2.718282</text>
+<text x="300" y="500" font-size="26" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">rings about 485.20</text>
+<text x="620" y="500" font-size="26" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni about 415.89</text>
+<text x="300" y="545" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one bit: about 0.6931</text>
+<text x="948" y="350" font-size="20" fill="#C4472F" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">times about 1.4427</text>
+<text x="600" y="615" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">same count, three units: pepperoni is smaller in every one</text>
+<text x="600" y="660" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a cut by e is not a kitchen act</text>
+<text x="320" y="725" font-size="20" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">from the kilo bag: ten halvings leave 0.98 g</text>
+<text x="320" y="755" font-size="20" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">from the kilo bag: seven cuts by e leave 0.91 g</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45" />
+</svg>

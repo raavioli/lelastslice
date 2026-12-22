@@ -1,86 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
 <title id="t">Seven hundred on page two</title>
-<desc id="d">The pass of pizzas of the fine scale, coloured basil and labelled fp32, drawn small, with a break: the mark 1 on the right, then the bays, all the same width, each holding a pizza half the size of the one to its right, then the crumb tray and the mark 0 at the far left. A bracket over the bays reads 126 bays below 1. The needle rests on the mark 0 at the end of the crumb tray, labelled where it fell. Between the mark 0 and the first scratch a faint dot is labelled the score itself, off the scale. No needle and no mark stands anywhere else on the pass. In front of the pass the order book lies open at page two, headed how far, in bays, with the total 700 written large in pencil and outlined, labelled the length of the walk. A long arrow drawn above the pass, running leftward from the mark 1 and off the left edge of the picture past the mark 0, is labelled the walk: 700 bays, and a thin line joins it to the 700 on the page.</desc>
+<desc id="d">The fine scale, coloured basil and labelled fp32, drawn small, its bar ending at 0. The needle rests on 0, labelled where it fell. Beside 0 a faint mark is labelled the score itself, off the scale. In front of the scale the order book lies open at page two, headed how many halvings, with the total 700 written large in pencil and outlined, labelled the count. No arrow runs past 0.</desc>
 <defs>
-<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
 <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
-<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
 </filter>
-<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/></pattern>
-<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
 </defs>
 <rect width="1200" height="800" fill="#F8F0DF"/>
 <g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-<rect x="95.0" y="140.0" width="1040.0" height="265.0" rx="16" fill="none" stroke="#5B8A45" stroke-width="5"/>
-<rect x="728.0" y="257.0" width="372.0" height="86.0" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="1038.0" y1="257.0" x2="1038.0" y2="343.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
-<line x1="976.0" y1="257.0" x2="976.0" y2="343.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
-<line x1="914.0" y1="257.0" x2="914.0" y2="343.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
-<line x1="852.0" y1="257.0" x2="852.0" y2="343.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
-<line x1="790.0" y1="257.0" x2="790.0" y2="343.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
-<circle cx="1069.0" cy="300.0" r="28.0" fill="#F3DDAA" stroke="#C98B3E" stroke-width="4"/>
-<line x1="1041.0" y1="300.0" x2="1097.0" y2="300.0" stroke="#2B2B2B" stroke-width="1.75"/>
-<line x1="1049.2" y1="280.2" x2="1088.8" y2="319.8" stroke="#2B2B2B" stroke-width="1.75"/>
-<line x1="1069.0" y1="272.0" x2="1069.0" y2="328.0" stroke="#2B2B2B" stroke-width="1.75"/>
-<line x1="1088.8" y1="280.2" x2="1049.2" y2="319.8" stroke="#2B2B2B" stroke-width="1.75"/>
-<circle cx="1007.0" cy="300.0" r="14.0" fill="#F3DDAA" stroke="#C98B3E" stroke-width="2.0"/>
-<line x1="993.0" y1="300.0" x2="1021.0" y2="300.0" stroke="#2B2B2B" stroke-width="0.875"/>
-<line x1="997.1" y1="290.1" x2="1016.9" y2="309.9" stroke="#2B2B2B" stroke-width="0.875"/>
-<line x1="1007.0" y1="286.0" x2="1007.0" y2="314.0" stroke="#2B2B2B" stroke-width="0.875"/>
-<line x1="1016.9" y1="290.1" x2="997.1" y2="309.9" stroke="#2B2B2B" stroke-width="0.875"/>
-<circle cx="945.0" cy="300.0" r="7.0" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
-<line x1="938.0" y1="300.0" x2="952.0" y2="300.0" stroke="#2B2B2B" stroke-width="0.8"/>
-<line x1="940.1" y1="295.1" x2="949.9" y2="304.9" stroke="#2B2B2B" stroke-width="0.8"/>
-<line x1="945.0" y1="293.0" x2="945.0" y2="307.0" stroke="#2B2B2B" stroke-width="0.8"/>
-<line x1="949.9" y1="295.1" x2="940.1" y2="304.9" stroke="#2B2B2B" stroke-width="0.8"/>
-<circle cx="883.0" cy="300.0" r="3.5" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
-<line x1="879.5" y1="300.0" x2="886.5" y2="300.0" stroke="#2B2B2B" stroke-width="0.8"/>
-<line x1="880.5" y1="297.5" x2="885.5" y2="302.5" stroke="#2B2B2B" stroke-width="0.8"/>
-<line x1="883.0" y1="296.5" x2="883.0" y2="303.5" stroke="#2B2B2B" stroke-width="0.8"/>
-<line x1="885.5" y1="297.5" x2="880.5" y2="302.5" stroke="#2B2B2B" stroke-width="0.8"/>
-<circle cx="821.0" cy="300.0" r="1.8" fill="#F3DDAA" stroke="#C98B3E" stroke-width="1.2"/>
-<line x1="1100.0" y1="252.0" x2="1100.0" y2="348.0" stroke="#2B2B2B" stroke-width="5"/>
-<path d="M 699 251.0 L 691 294 L 707 306 L 699 349.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 709 251.0 L 701 294 L 717 306 L 709 349.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-<rect x="494.0" y="257.0" width="186.0" height="86.0" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="556.0" y1="257.0" x2="556.0" y2="343.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
-<line x1="618.0" y1="257.0" x2="618.0" y2="343.0" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/>
-<rect x="150.0" y="257.0" width="344.0" height="86.0" rx="0" fill="#EADFC0" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="236.0" y1="263.0" x2="236.0" y2="337.0" stroke="#2B2B2B" stroke-width="2.5"/>
-<line x1="322.0" y1="263.0" x2="322.0" y2="337.0" stroke="#2B2B2B" stroke-width="2.5"/>
-<line x1="408.0" y1="263.0" x2="408.0" y2="337.0" stroke="#2B2B2B" stroke-width="2.5"/>
-<line x1="150.0" y1="247.0" x2="150.0" y2="353.0" stroke="#2B2B2B" stroke-width="6"/>
-<line x1="150.0" y1="240.0" x2="150.0" y2="292.0" stroke="#2B2B2B" stroke-width="4"/>
-<circle cx="150.0" cy="292.0" r="8.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
-<polygon points="145.0,292.0 155.0,292.0 150.0,300.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1" stroke-linejoin="round"/>
-<line x1="154.0" y1="352.0" x2="174.0" y2="400.0" stroke="#2B2B2B" stroke-width="2"/>
-<circle cx="175.0" cy="300.0" r="6.0" fill="#EFC24B" stroke="#2B2B2B" stroke-width="2" opacity="0.55"/>
-<line x1="175.0" y1="292.0" x2="179.0" y2="212.0" stroke="#2B2B2B" stroke-width="2" stroke-dasharray="5 5"/>
-<path d="M 494 240 v -16 H 690" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M 718 224 H 1100 v 16" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="684.0" y1="216.0" x2="696.0" y2="232.0" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="712.0" y1="216.0" x2="724.0" y2="232.0" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="1100.0" y1="60.0" x2="704.0" y2="60.0" stroke="#C4472F" stroke-width="6"/>
-<line x1="696.0" y1="60.0" x2="30.0" y2="60.0" stroke="#C4472F" stroke-width="6"/>
-<polygon points="8.0,60.0 34.0,47.0 34.0,73.0" fill="#C4472F" stroke="#C4472F" stroke-width="1" stroke-linejoin="round"/>
-<line x1="700.0" y1="48.0" x2="688.0" y2="72.0" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="712.0" y1="48.0" x2="700.0" y2="72.0" stroke="#2B2B2B" stroke-width="3"/>
-<line x1="1100.0" y1="48.0" x2="1100.0" y2="72.0" stroke="#C4472F" stroke-width="4"/>
-<path d="M 60 66 L 60 530 L 458 530" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
-<rect x="272.0" y="432.0" width="636.0" height="336.0" rx="8" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="3"/>
-<rect x="280.0" y="440.0" width="620.0" height="320.0" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.5"/>
-<rect x="460.0" y="530.0" width="260.0" height="160.0" rx="14" fill="none" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="90" y="130" width="520" height="70" rx="14" fill="none" stroke="#3E7C4F" stroke-width="5"/>
+<rect x="100" y="155" width="400" height="40" rx="4" fill="#E6DCC6" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="120" y1="150" x2="120" y2="200" stroke="#2B2B2B" stroke-width="7"/>
+<line x1="120" y1="175" x2="120" y2="125" stroke="#2B2B2B" stroke-width="4"/>
+<circle cx="120" cy="175" r="7" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="62" cy="175" r="6" fill="#EFC24B" stroke="#2B2B2B" stroke-width="1.5" opacity="0.8"/>
+<line x1="244" y1="112" x2="66" y2="170" stroke="#5A5650" stroke-width="1.8"/>
+<rect x="180" y="400" width="840" height="340" rx="8" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="188" y="408" width="412" height="324" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="600" y="408" width="412" height="324" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="676" y="500" width="260" height="150" rx="12" fill="none" stroke="#2B2B2B" stroke-width="3.5"/>
 </g>
-<text x="115.0" y="165.0" font-size="30" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fp32</text>
-<text x="1100.0" y="374.0" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
-<text x="587.0" y="364.0" font-size="18" fill="#555" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pizzas too small to draw</text>
-<text x="150.0" y="374.0" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
-<text x="180.0" y="412.0" font-size="24" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">where it fell</text>
-<text x="183.0" y="200.0" font-size="22" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the score itself, off the scale</text>
-<text x="797.0" y="200.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">126 bays below 1</text>
-<text x="600.0" y="30.0" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the walk: 700 bays</text>
-<text x="590.0" y="476.0" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">how far, in bays</text>
-<text x="590.0" y="610.0" font-size="130" fill="#555" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">700</text>
-<text x="590.0" y="728.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the length of the walk</text>
-<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+<text x="130" y="108" font-size="26" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" opacity="1.0" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fp32</text>
+<text x="120" y="218" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" opacity="1.0" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="120" y="246" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" opacity="1.0" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">where it fell</text>
+<text x="250" y="108" font-size="20" fill="#444" text-anchor="start" dominant-baseline="central" opacity="1" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the score itself, off the scale</text>
+<text x="394" y="450" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" opacity="1.0" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">page one</text>
+<text x="806" y="450" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" opacity="1.0" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">how many halvings</text>
+<text x="806" y="575" font-size="96" fill="#555" text-anchor="middle" dominant-baseline="central" opacity="1.0" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">700</text>
+<text x="806" y="680" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" opacity="1.0" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the count</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
 </svg>

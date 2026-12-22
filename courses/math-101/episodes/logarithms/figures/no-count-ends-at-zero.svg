@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">No count ends at zero</title>
+<desc id="d">At the front edge of the serving pass the Order Taker, coloured brick, holds a pencil over a blank page two of the order book and looks at the fine scale, coloured basil, whose needle is on 0. Above, the flour row runs left without end, each heap half the one to its right, with three dots at the left, and the label halve as often as you like: no count ends at zero. On page two a question mark stands where the log should be, with the note zero has no log. A small note at the foot reads take the log of every word first, then add.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(0 -30)">
+<line x1="80.0" y1="230.0" x2="1140.0" y2="230.0" stroke="#8A847A" stroke-width="2"/>
+<text x="70.0" y="200.0" font-size="34" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">. . .</text>
+<ellipse cx="1080.0" cy="200.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="1080.0" y="256.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">125 g</text>
+<ellipse cx="942.9" cy="200.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="942.9" y="256.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">62.5 g</text>
+<ellipse cx="805.7" cy="200.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="805.7" y="256.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">31.25 g</text>
+<ellipse cx="668.6" cy="200.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="668.6" y="256.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">15.6 g</text>
+<ellipse cx="531.4" cy="200.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="531.4" y="256.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">7.8 g</text>
+<ellipse cx="394.3" cy="200.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="394.3" y="256.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3.9 g</text>
+<ellipse cx="257.1" cy="200.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="257.1" y="256.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1.95 g</text>
+<ellipse cx="120.0" cy="200.0" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<text x="120.0" y="256.0" font-size="16" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.98 g</text>
+<rect x="1030.0" y="146.0" width="100" height="32" rx="4" fill="#E8C07D" stroke="#2B2B2B" stroke-width="2"/>
+<text x="1080.0" y="162.0" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1: 125 g</text>
+</g>
+
+<rect x="40.0" y="470.0" width="1100.0" height="18.0" rx="3" fill="#BFB5A2" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="110.0" y="436.0" width="300.0" height="34.0" rx="0" fill="#EBDDB8" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="132.0" y1="446.0" x2="132.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="154.0" y1="446.0" x2="154.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="176.0" y1="446.0" x2="176.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="198.0" y1="446.0" x2="198.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="220.0" y1="446.0" x2="220.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="242.0" y1="446.0" x2="242.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="264.0" y1="446.0" x2="264.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="286.0" y1="446.0" x2="286.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="308.0" y1="446.0" x2="308.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="330.0" y1="446.0" x2="330.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="352.0" y1="446.0" x2="352.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="374.0" y1="446.0" x2="374.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="396.0" y1="446.0" x2="396.0" y2="468.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="110.0" y1="430.0" x2="110.0" y2="472.0" fill="none" stroke="#2B2B2B" stroke-width="6"/>
+<rect x="55.0" y="340.0" width="120.0" height="30.0" rx="8" fill="#3E7C4F" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="103.0" y="300.0" width="24.0" height="42.0" rx="4" fill="#3E7C4F" stroke="#2B2B2B" stroke-width="3.5"/>
+<line x1="115.0" y1="370.0" x2="115.0" y2="418.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<polygon points="115.0,432.0 105.0,408.0 125.0,408.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="607.6" y="463.5" width="64.8" height="83.7" rx="13.5" fill="#D9684C" stroke="#2B2B2B" stroke-width="3.5"/>
+<rect x="610.3" y="544.5" width="21.6" height="13.5" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="648.1" y="544.5" width="21.6" height="13.5" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="607.6" y="393.3" width="64.8" height="56.7" rx="16.200000000000003" fill="#D9684C" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="626.5" cy="417.6" r="6.8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="653.5" cy="417.6" r="6.8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="629.2" y1="436.5" x2="650.8" y2="436.5" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="640.0" y1="393.3" x2="640.0" y2="377.1" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="640.0" cy="373.0" r="5.4" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<path d="M 603.5,423.0 A 36.5,35.1 0 0 1 676.5,423.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="595.5" y="412.2" width="13.5" height="27.0" rx="3" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="671.0" y="412.2" width="13.5" height="27.0" rx="3" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+<path d="M 599.5,439.2 Q 599.5,460.8 626.5,450.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="626.5" cy="450.0" r="4.7" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 604.9,393.3 l 70.2,0 l -10.8,-16.2 z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="615.7" y="385.2" width="48.6" height="13.5" rx="5.4" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="623.8" y="479.7" width="32.4" height="21.6" rx="3" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="607.6" y1="477.0" x2="588.7" y2="504.0" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<line x1="672.4" y1="477.0" x2="691.3" y2="504.0" fill="none" stroke="#2B2B2B" stroke-width="5"/>
+<rect x="470.0" y="480.0" width="330.0" height="70.0" rx="6" fill="#C98B3E" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="850.0" y="420.0" width="290.0" height="150.0" rx="6" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="690.0" y1="518.0" x2="880.0" y2="456.0" fill="none" stroke="#C4472F" stroke-width="6"/>
+<polygon points="880.0,456.0 868.0,462.0 872.0,448.0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
+</g>
+<text x="600.0" y="50.0" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">halve as often as you like: no count ends at zero</text>
+<text x="110.0" y="520.0" font-size="30" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text x="260.0" y="520.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bar end</text>
+<text x="210.0" y="355.0" font-size="22" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fine scale</text>
+<text x="470.0" y="406.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">front edge of</text>
+<text x="470.0" y="430.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the serving pass</text>
+<text x="995.0" y="450.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">page two</text>
+<text x="995.0" y="518.0" font-size="72" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
+<text x="995.0" y="595.0" font-size="24" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">zero has no log</text>
+<text x="600.0" y="740.0" font-size="28" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">take the log of every word first, then add</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>
