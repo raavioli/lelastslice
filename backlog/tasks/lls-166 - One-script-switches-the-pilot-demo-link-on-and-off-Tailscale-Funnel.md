@@ -1,9 +1,11 @@
 ---
 id: LLS-166
 title: One script switches the pilot demo link on and off (Tailscale Funnel)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T09:38:08Z'
+updated_date: '2026-12-22T11:21:28Z'
 labels:
   - deploy
 dependencies: []

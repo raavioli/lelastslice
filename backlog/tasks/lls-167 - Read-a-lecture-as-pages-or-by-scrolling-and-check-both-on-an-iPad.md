@@ -1,9 +1,11 @@
 ---
 id: LLS-167
 title: Read a lecture as pages or by scrolling, and check both on an iPad
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T10:24:27Z'
+updated_date: '2026-12-22T11:21:30Z'
 labels:
   - web
 dependencies: []
