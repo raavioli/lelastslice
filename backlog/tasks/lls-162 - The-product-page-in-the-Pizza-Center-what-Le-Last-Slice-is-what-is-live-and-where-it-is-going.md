@@ -3,9 +3,11 @@ id: LLS-162
 title: >-
   The product page in the Pizza Center: what Le Last Slice is, what is live and
   where it is going
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T08:16:26Z'
+updated_date: '2026-12-22T09:01:06Z'
 labels:
   - web
 dependencies: []
