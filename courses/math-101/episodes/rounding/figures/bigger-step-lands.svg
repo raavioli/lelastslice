@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
-<title id="t">A bigger step lands on a cut</title>
-<desc id="d">The second and third pizzas of the strip. On the second pizza, cuts 16, 18, 20, 22, 24, 26, 28, 30, an arrow labelled plus 4 runs along the crust from 16 to 20 and ends in a tick on the cut marked 20; inside it a row of small arrows, each labelled plus 2, steps from 16 to 18 to 20 and on round the crust to an open seam just before twelve, which carries the note on to 32, next pizza. On the third pizza, cuts 32, 36, 40, 44, 48, 52, 56, 60, an arrow labelled plus 2 leaves 32 and reaches halfway to 36, where a pencilled 34 is written, and curls back to 32.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">A bigger step lands on a click</title>
+<desc id="d">The second and third stretches of the practice scale's bar, at true length, ending in the plate marked over. In the second stretch, clicks 16, 18, 20, 22, 24, 26, 28, 30, an arrow labelled plus 4 runs from 16 to 20 and ends in a tick on the click marked 20; under it a row of small arrows, each labelled plus 2, steps from 16 to 18 to 20 and on to 32, the first click of the third stretch. In the third stretch, clicks 32, 36, 40, 44, 48, 52, 56, 60, an arrow labelled plus 2 leaves 32 and reaches halfway to 36, where a pencilled 34 is written, and curls back to 32.</desc>
 <defs>
 <filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
 <feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
@@ -22,71 +22,70 @@
 <rect x="0.0" y="0.0" width="1200.0" height="800.0" rx="0" fill="#F8F0DF" stroke="none" stroke-width="0" />
 <rect x="14.0" y="12.0" width="1172.0" height="776.0" rx="18" fill="#D9B577" stroke="#2B2B2B" stroke-width="5" />
 <rect x="24.0" y="22.0" width="1152.0" height="756.0" rx="12" fill="#34393B" stroke="#2B2B2B" stroke-width="4" />
-<line x1="250.0" y1="339.0" x2="250.0" y2="561.0" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<line x1="328.5" y1="371.5" x2="171.5" y2="528.5" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<line x1="361.0" y1="450.0" x2="139.0" y2="450.0" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<line x1="328.5" y1="528.5" x2="171.5" y2="371.5" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<path d="M 250.0 338.0 A 112.0 112.0 0 1 1 221.0 341.8" fill="none" stroke="#C98B3E" stroke-width="5" />
-<circle cx="250.0" cy="450.0" r="3.9" fill="#FAF6EF" stroke="none" stroke-width="0"/>
-<line x1="760.0" y1="207.0" x2="760.0" y2="653.0" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<line x1="917.7" y1="272.3" x2="602.3" y2="587.7" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<line x1="983.0" y1="430.0" x2="537.0" y2="430.0" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<line x1="917.7" y1="587.7" x2="602.3" y2="272.3" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<path d="M 760.0 206.0 A 224.0 224.0 0 1 1 702.0 213.6" fill="none" stroke="#C98B3E" stroke-width="5" />
-<circle cx="760.0" cy="430.0" r="7.8" fill="#FAF6EF" stroke="none" stroke-width="0"/>
-<path d="M 258.8 356.4 A 94.0 94.0 0 0 1 306.4 374.8" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<polygon points="309.9,377.6 300.1,375.9 305.1,368.8" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<path d="M 322.4 390.1 A 94.0 94.0 0 0 1 343.1 436.8" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<polygon points="343.6,441.2 337.8,433.0 346.4,431.6" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<path d="M 343.6 458.8 A 94.0 94.0 0 0 1 325.2 506.4" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<polygon points="322.4,509.9 324.1,500.1 331.2,505.1" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<path d="M 309.9 522.4 A 94.0 94.0 0 0 1 263.2 543.1" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<polygon points="258.8,543.6 267.0,537.8 268.4,546.4" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<path d="M 241.2 543.6 A 94.0 94.0 0 0 1 193.6 525.2" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<polygon points="190.1,522.4 199.9,524.1 194.9,531.2" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<path d="M 177.6 509.9 A 94.0 94.0 0 0 1 156.9 463.2" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<polygon points="156.4,458.8 162.2,467.0 153.6,468.4" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<path d="M 156.4 441.2 A 94.0 94.0 0 0 1 174.8 393.6" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<polygon points="177.6,390.1 175.9,399.9 168.8,394.9" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<path d="M 190.1 377.6 A 94.0 94.0 0 0 1 218.2 361.6" fill="none" stroke="#FAF6EF" stroke-width="2.2" />
-<polygon points="222.4,360.2 215.5,367.4 212.4,359.4" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<path d="M 250.0 326.0 A 124.0 124.0 0 0 1 371.5 425.2" fill="none" stroke="#FAF6EF" stroke-width="4" />
-<polygon points="373.3,437.0 378.0,424.5 366.0,425.7" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
-<line x1="374.0" y1="438.0" x2="374.0" y2="462.0" fill="none" stroke="#FAF6EF" stroke-width="6" />
-<path d="M 48.0 142.0 L 48.0 270.0 L 200.0 270.0 L 214.0 334.0" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<path d="M 235.4 339.0 L 223.9 251.7 L 740.0 166.0" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<path d="M 771.3 190.3 C 807.6 129.7 858.5 142.4 863.3 180.6" fill="none" stroke="#C4472F" stroke-width="3.2" />
-<polygon points="863.3,180.6 855.5,168.4 867.9,166.9" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<path d="M 857.0 191.0 C 850.0 208.0 810.0 204.0 792.0 198.0" fill="none" stroke="#C4472F" stroke-width="3.2" />
-<polygon points="780.6,194.2 793.9,192.3 790.1,203.7" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<rect x="110" y="400" width="930.0" height="56" fill="none" stroke="#FAF6EF" stroke-width="3" />
+<line x1="120.0" y1="400" x2="120.0" y2="456" stroke="#FAF6EF" stroke-width="4.5" />
+<line x1="160.0" y1="400" x2="160.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="200.0" y1="400" x2="200.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="240.0" y1="400" x2="240.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="280.0" y1="400" x2="280.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="320.0" y1="400" x2="320.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="360.0" y1="400" x2="360.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="400.0" y1="400" x2="400.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="440.0" y1="400" x2="440.0" y2="456" stroke="#FAF6EF" stroke-width="4.5" />
+<line x1="520.0" y1="400" x2="520.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="600.0" y1="400" x2="600.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="680.0" y1="400" x2="680.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="760.0" y1="400" x2="760.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="840.0" y1="400" x2="840.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="920.0" y1="400" x2="920.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<line x1="1000.0" y1="400" x2="1000.0" y2="428" stroke="#FAF6EF" stroke-width="2.4" />
+<rect x="1040" y="388" width="70" height="80" fill="none" stroke="#FAF6EF" stroke-width="4" />
+<line x1="120.0" y1="300" x2="200.0" y2="300" stroke="#FAF6EF" stroke-width="3.5" />
+<polygon points="200.0,300 190.0,295 190.0,305" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<path d="M 192.0 270.0 L 198.0 278.0 L 212.0 258.0" fill="none" stroke="#7DA86A" stroke-width="4" />
+<line x1="120.0" y1="360" x2="160.0" y2="360" stroke="#FAF6EF" stroke-width="2" />
+<polygon points="160.0,360 153.0,356 153.0,364" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="160.0" y1="360" x2="200.0" y2="360" stroke="#FAF6EF" stroke-width="2" />
+<polygon points="200.0,360 193.0,356 193.0,364" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="200.0" y1="360" x2="240.0" y2="360" stroke="#FAF6EF" stroke-width="2" />
+<polygon points="240.0,360 233.0,356 233.0,364" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="240.0" y1="360" x2="280.0" y2="360" stroke="#FAF6EF" stroke-width="2" />
+<polygon points="280.0,360 273.0,356 273.0,364" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="280.0" y1="360" x2="320.0" y2="360" stroke="#FAF6EF" stroke-width="2" />
+<polygon points="320.0,360 313.0,356 313.0,364" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="320.0" y1="360" x2="360.0" y2="360" stroke="#FAF6EF" stroke-width="2" />
+<polygon points="360.0,360 353.0,356 353.0,364" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="360.0" y1="360" x2="400.0" y2="360" stroke="#FAF6EF" stroke-width="2" />
+<polygon points="400.0,360 393.0,356 393.0,364" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="400.0" y1="360" x2="440.0" y2="360" stroke="#FAF6EF" stroke-width="2" />
+<polygon points="440.0,360 433.0,356 433.0,364" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<line x1="440.0" y1="280" x2="480.0" y2="280" stroke="#FAF6EF" stroke-width="3" />
+<path d="M 480.0 280 C 505.0 315.0 465.0 330.0 440.0 310.0" fill="none" stroke="#FAF6EF" stroke-width="2.6" />
+<polygon points="440,312 454,310 448,322" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
 </g>
-<text x="250.0" y="290.0" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">16</text>
-<text x="363.1" y="336.9" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">18</text>
-<text x="410.0" y="450.0" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">20</text>
-<text x="363.1" y="563.1" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">22</text>
-<text x="250.0" y="610.0" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">24</text>
-<text x="136.9" y="563.1" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">26</text>
-<text x="90.0" y="450.0" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">28</text>
-<text x="136.9" y="336.9" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">30</text>
-<text x="760.0" y="158.0" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">32</text>
-<text x="952.3" y="237.7" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">36</text>
-<text x="1032.0" y="430.0" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">40</text>
-<text x="952.3" y="622.3" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">44</text>
-<text x="760.0" y="702.0" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">48</text>
-<text x="567.7" y="622.3" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">52</text>
-<text x="488.0" y="430.0" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">56</text>
-<text x="567.7" y="237.7" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">60</text>
-<text x="313.1" y="297.6" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="402.4" y="386.9" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="386.7" y="506.7" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="306.6" y="586.7" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="193.4" y="586.7" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="113.3" y="506.7" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="113.3" y="393.3" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="176.0" y="321.8" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="407.1" y="304.7" font-size="18" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 4</text>
-<text x="48.0" y="118.0" font-size="16" fill="#FAF6EF" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">on to 32, next pizza</text>
-<text x="840.6" y="116.2" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
-<text x="876.8" y="205.6" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none" opacity="0.62">34</text>
+<text x="120.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">16</text>
+<text x="160.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">18</text>
+<text x="200.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">20</text>
+<text x="240.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">22</text>
+<text x="280.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">24</text>
+<text x="320.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">26</text>
+<text x="360.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">28</text>
+<text x="400.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">30</text>
+<text x="440.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">32</text>
+<text x="520.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">36</text>
+<text x="600.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">40</text>
+<text x="680.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">44</text>
+<text x="760.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">48</text>
+<text x="840.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">52</text>
+<text x="920.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">56</text>
+<text x="1000.0" y="484" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">60</text>
+<text x="1075.0" y="428.0" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">over</text>
+<text x="160.0" y="278.0" font-size="18" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 4</text>
+<text x="480" y="268" font-size="26" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none" opacity="0.85">34</text>
+<text x="400" y="244" font-size="18" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2</text>
+<line x1="120" y1="332" x2="440" y2="332" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="120" y1="324" x2="120" y2="340" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="440" y1="324" x2="440" y2="340" stroke="#FAF6EF" stroke-width="2.4"/>
+<text x="340" y="312" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">plus 2, eight times</text>
 <rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
 </svg>

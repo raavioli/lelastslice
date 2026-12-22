@@ -1,6 +1,6 @@
 {
   "kitchenPicture": {
-    "text": "The ==kitchen:chalk practice strip==, copied from the coarse scale's dial: a pass of pizzas in equal bays, each pizza twice the size of the one in the bay before, each cut into the same 8 slices so every cut shows. The needle rests only where a cut meets the crust.\n\nPizza from 8 to 16: slices 1 wide. From 16 to 32: 2 wide. From 32 to 64: 4 wide. ==takeaway:Same cuts, bigger pizza, wider slices.==\n\nA cell of 17 has no cut: it sits between 16 and 18 and the needle snaps to 16. Nothing is kept behind the needle. On the practice strip, which has no end, doubling never misses: 10, 20, 40, same cut, next pizza. A real pass ends.",
+    "text": "The ==kitchen:practice scale==, chalked from the coarse scale's bar: three stretches, each twice as long as the one before, each with the same 8 clicks so every click shows. The needle rests only on a click.\n\nStretch from 8 to 16: gap 1. From 16 to 32: gap 2. From 32 to 64: gap 4. ==takeaway:Same clicks, longer stretch, wider gaps.==\n\nA cell of 17 has no click: it sits between 16 and 18 and the needle snaps to 16. Nothing is kept behind the needle. Doubling never misses until the bar ends: 10, 20, 40, same click, next stretch. From 62, half a gap past the top click, 60, the scale reads over. Below 8 lie the crumb clicks, 0 to 7.",
     "facts": [
       "toy-format",
       "gap-doubles",
@@ -8,34 +8,34 @@
     ],
     "figure": {
       "kind": "still",
-      "file": "slices-one-two-four.svg",
-      "alt": "The chalk practice strip: a long strip chalked on the slate and ruled into equal width bays, with three undressed pizzas drawn along it, one in each bay, seen from above, each twice the size of the one in the bay to its left, each cut through its centre into 8 equal slices. A number is written at the crust at each cut, starting at the top and going clockwise. First pizza: 8, 9, 10, 11, 12, 13, 14, 15. Second pizza: 16, 18, 20, 22, 24, 26, 28, 30. Third pizza: 32, 36, 40, 44, 48, 52, 56, 60. On each pizza one slice is tinted and a bracket along its crust gives its width: 1 on the first pizza, between 8 and 9; 2 on the second, between 16 and 18; 4 on the third, between 32 and 36. Under each pizza is written the run of its crust: 8 to 16, 16 to 32, 32 to 64.",
-      "caption": "Same 8 slices, twice the pizza, twice the slice. Close this and draw it."
+      "file": "gaps-one-two-four.svg",
+      "alt": "The practice scale, chalked on the slate: a straight bar ruled like a ruler and drawn at true length. Heavy marks at 8, 16 and 32 divide it into three stretches, 8 to 16, 16 to 32 and 32 to 64, each twice as long as the one to its left and each holding 8 clicks. A number is written under each click. First stretch: 8, 9, 10, 11, 12, 13, 14, 15. Second stretch: 16, 18, 20, 22, 24, 26, 28, 30. Third stretch: 32, 36, 40, 44, 48, 52, 56, 60. Left of 8 lie the crumb clicks, 0, 1, 2, 3, 4, 5, 6, 7, as far apart as the clicks of the first stretch. Past the top click, 60, the bar runs on for half a gap with no click and ends in a plate marked over. In each stretch the first gap is tinted and a bracket above it gives its width: 1 in the first stretch, between 8 and 9; 2 in the second, between 16 and 18; 4 in the third, between 32 and 36. Under each stretch is written its run: 8 to 16, 16 to 32, 32 to 64.",
+      "caption": "Same 8 clicks, twice the stretch, twice the gap. Close this and draw it."
     }
   },
   "mechanism": {
     "steps": [
       {
-        "text": "**Floating point**: a number is stored as plus or minus m x 2^e. The exponent e picks the pizza; the significand m, with p significant bits, picks the cut.",
+        "text": "**Floating point**: a number is stored as plus or minus m x 2^e. The exponent e picks the stretch; the significand m, with p significant bits, picks the click.",
         "facts": [
           "significand-and-exponent"
         ]
       },
       {
-        "text": "**Significant bits p**: 24 in fp32, 11 in fp16, 8 in bf16. The practice strip has 4.",
+        "text": "**Significant bits p**: 24 in fp32, 11 in fp16, 8 in bf16. The practice scale has 4.",
         "facts": [
           "significant-bits",
           "toy-format"
         ]
       },
       {
-        "text": "**Gap**: from 2^e to 2^(e + 1) there are 2^(p - 1) equal steps, each 2^(e - p + 1). ==takeaway:The gap doubles at each power of two.== fp16: gap 1 from 1,024 to 2,048, gap 2 from 2,048 to 4,096.",
+        "text": "**Gap**: from 2^e to 2^(e + 1) there are 2^(p - 1) equal gaps, each 2^(e - p + 1). ==takeaway:The gap doubles at each power of two.== fp16: gap 1 from 1,024 to 2,048, gap 2 from 2,048 to 4,096.",
         "facts": [
           "gap-doubles"
         ]
       },
       {
-        "text": "**Rounding**: every result goes to the nearest stored number, so the error is at most half a gap. A tie goes to the even neighbour: on the strip 17 becomes 16 and 19 becomes 20; in fp16 2,049 becomes 2,048 and 2,051 becomes 2,052.",
+        "text": "**Rounding**: every result goes to the nearest stored number, so the error is at most half a gap, while the needle stays on the bar. A tie goes to the even neighbour: on the practice scale 17 becomes 16 and 19 becomes 20; in fp16 2,049 becomes 2,048 and 2,051 becomes 2,052.",
         "facts": [
           "round-to-nearest",
           "ties-to-even",
@@ -45,12 +45,12 @@
         "figure": {
           "kind": "still",
           "file": "tie-to-even.svg",
-          "alt": "The second pizza of the strip. Its cuts are numbered inside the crust, clockwise from the top, 0, 1, 2, 3, 4, 5, 6, 7, and marked outside the crust 16, 18, 20, 22, 24, 26, 28, 30. The even cuts, 0, 2, 4 and 6, are drawn heavier. A pencilled 17 sits on the crust halfway between cut 0 and cut 1, with an arrow back to cut 0, marked 16. A pencilled 19 sits halfway between cut 1 and cut 2, with an arrow forward to cut 2, marked 20.",
-          "caption": "A tie goes to the even cut: 17 down, 19 up."
+          "alt": "A close view of the practice scale's stretch from 16 to 32: the clicks are numbered inside the bar from the stretch's start, 0, 1, 2, 3, 4, 5, 6, 7. The even clicks, 0, 2, 4 and 6, are ruled heavier. A pencilled 17 sits halfway between click 0 and click 1, with an arrow back to click 0, marked 16. A pencilled 19 sits halfway between click 1 and click 2, with an arrow forward to click 2, marked 20.",
+          "caption": "A tie goes to the even click: 17 down, 19 up."
         }
       },
       {
-        "text": "**After every operation**: a count by ones sticks at 2^p. 16 on the strip, 256 in bf16, 2,048 in fp16, 16,777,216 in fp32.",
+        "text": "**After every operation**: a count by ones sticks at 2^p. 16 on the practice scale, 256 in bf16, 2,048 in fp16, 16,777,216 in fp32.",
         "facts": [
           "toy-count-sticks",
           "count-sticks-real",
@@ -58,7 +58,7 @@
         ]
       },
       {
-        "text": "**Overflow**: the pass ends. Largest finite fp16 number 65,504; from 65,520 up the result is infinity. bf16 keeps the range of fp32 and gives up precision instead.",
+        "text": "**Overflow**: the bar ends. Largest finite fp16 number 65,504; from 65,520 up the result is infinity. bf16 keeps the range of fp32 and gives up precision instead.",
         "facts": [
           "largest-fp16",
           "overflow-to-infinity",
@@ -84,7 +84,7 @@
     ]
   },
   "theCatch": {
-    "text": "Out of the kitchen: a kitchen scale reports a true weight; a stored number has nothing behind it, and the cut is the number. The practice strip is ours; real formats have a last number.\n\n- Most values are rounded, and it raises no error by default: 0.1 is not exact in fp32.\n- ==careful:A small step added to a big number can vanish every time==: 2,048 plus 1, a thousand times, is still 2,048 in fp16.\n- In fp16 an update can vanish when its weight is at least 2,048 times larger, so mixed precision training keeps an fp32 master copy.\n- ==term:Quantization== is rounding too: whole numbers sharing one scale factor, read back within half a step.",
+    "text": "Out of the kitchen: a kitchen scale reports a true weight; a stored number has nothing behind it, and the click is the number. The practice scale is ours; real formats have many more clicks and stretches.\n\n- Most values are rounded, and it raises no error by default: 0.1 is not exact in fp32.\n- ==careful:A small step added to a big number can vanish every time==: 2,048 plus 1, a thousand times, is still 2,048 in fp16.\n- In fp16 an update can vanish when its weight is at least 2,048 times larger, so mixed precision training keeps an fp32 master copy.\n- ==term:Quantization== is rounding too: whole numbers sharing one scale factor, read back within half a step.",
     "facts": [
       "significand-and-exponent",
       "toy-format",

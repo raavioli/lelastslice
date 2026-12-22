@@ -1692,13 +1692,9 @@ def s28(k):
     cin = eo(k.p(tco - 0.3, 0.6))
     bx, by, bs = 290, 610, 1.35
     if sw < 1:
-        k.spr("scale-fine", bx - sw * 700, by, bs)
+        k.spr("scale-fine-bar", bx - sw * 700, by, bs)
     if cin > 0:
-        nb = k.p(tb, 0.35)
-        if nb < 1:
-            k.spr("scale-coarse", bx, by + (1 - cin) * -700, bs)
-        if nb > 0:
-            k.spr("scale-coarse-between", bx, by, bs, nb)
+        k.spr("scale-bar", bx, by + (1 - cin) * -700, bs)     # episode 3's coarse scale: a ruled bar, a few clicks far apart, the needle between two
     pc = eo(k.p(tcell - 0.5, 0.6))
     if pc > 0:
         ch = C28
@@ -1711,13 +1707,13 @@ def s28(k):
             wd, hh = GCW * ch.s - 8, GCH * ch.s - 8
             k.line([(x0, y0), (x0 + wd, y0), (x0 + wd, y0 + hh), (x0, y0 + hh), (x0, y0)], TOM, 5, p=eo(g))
             # the chart's corner is pinned to the scale's pan: a thread and two pins, no digit
-            pan = (bx + 60 * bs, by - 175 * bs)
+            pan = (bx, by - 182 * bs)
             pl = eo(k.p(tl, 0.6))
             k.line([(x0, y0 + hh / 2), pan], INK, 3, p=pl)
             if pl > 0.98:
                 k.spr("pin", pan[0], pan[1], 1.2, anchor="c")
     k.keyword("A COARSE SCALE", tco, tl - 0.2, y=150)
-    k.keyword("BETWEEN TWO CUT LINES", tb, k.n1 + 1.9, y=150)
+    k.keyword("BETWEEN TWO CLICKS", tb, k.n1 + 1.9, y=150)
     band(k, "COMING UP IN EPISODE 3", eo(k.p(0.1, 0.4)))
     end_card(k, eio(k.p(k.n1 + 2.0, 0.6)))
 

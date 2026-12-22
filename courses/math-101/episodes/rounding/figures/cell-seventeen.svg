@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
 <title id="t">The rich cell reads 17</title>
-<desc id="d">A corner of the flavour chart pinned to the wall: only the mozzarella column, with the rows sweet 1, salty 1 and fresh 0, and below them a new row ruled in fresh ink and labelled rich, whose mozzarella cell reads 17 and is outlined. No other cell of the rich row is shown. Beside the chart leans the slate with the chalk practice strip, and on the floor is a bin holding crumpled paper cells. A thin line joins the outlined cell to the strip's needle.</desc>
+<desc id="d">A corner of the flavour chart pinned to the wall: only the mozzarella column, with the rows sweet 1, salty 1 and fresh 0, and below them a new row ruled in fresh ink and labelled rich, whose mozzarella cell reads 17 and is outlined. No other cell of the rich row is shown. Beside the chart leans the slate with the practice scale chalked on it, a straight ruled bar with no numbers, and on the floor is a bin holding crumpled paper cells. A thin line joins the outlined cell to the scale's needle.</desc>
 <defs>
 <filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
 <feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
@@ -42,28 +42,46 @@
 <g transform="translate(530 290)">
 <rect x="0.0" y="0.0" width="540.0" height="350.0" rx="14" fill="#D9B577" stroke="#2B2B2B" stroke-width="5" />
 <rect x="14.0" y="14.0" width="512.0" height="322.0" rx="8" fill="#34393B" stroke="#2B2B2B" stroke-width="4" />
-<line x1="78.0" y1="155.0" x2="78.0" y2="205.0" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="95.7" y1="162.3" x2="60.3" y2="197.7" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="103.0" y1="180.0" x2="53.0" y2="180.0" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="95.7" y1="197.7" x2="60.3" y2="162.3" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<path d="M 78.0 154.0 A 26.0 26.0 0 1 1 71.3 154.9" fill="none" stroke="#C98B3E" stroke-width="3.5" />
-<circle cx="78.0" cy="180.0" r="2.2" fill="#FAF6EF" stroke="none" stroke-width="0"/>
-<line x1="170.0" y1="129.0" x2="170.0" y2="231.0" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="206.1" y1="143.9" x2="133.9" y2="216.1" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="221.0" y1="180.0" x2="119.0" y2="180.0" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="206.1" y1="216.1" x2="133.9" y2="143.9" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<path d="M 170.0 128.0 A 52.0 52.0 0 1 1 156.5 129.8" fill="none" stroke="#C98B3E" stroke-width="3.5" />
-<circle cx="170.0" cy="180.0" r="2.2" fill="#FAF6EF" stroke="none" stroke-width="0"/>
-<line x1="330.0" y1="85.0" x2="330.0" y2="275.0" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="397.2" y1="112.8" x2="262.8" y2="247.2" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="425.0" y1="180.0" x2="235.0" y2="180.0" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<line x1="397.2" y1="247.2" x2="262.8" y2="112.8" fill="none" stroke="#FAF6EF" stroke-width="1.8" />
-<path d="M 330.0 84.0 A 96.0 96.0 0 1 1 305.2 87.3" fill="none" stroke="#C98B3E" stroke-width="3.5" />
-<circle cx="330.0" cy="180.0" r="3.4" fill="#FAF6EF" stroke="none" stroke-width="0"/>
-<line x1="170.0" y1="114.0" x2="170.0" y2="96.0" fill="none" stroke="#FAF6EF" stroke-width="4.5" />
-<circle cx="170.0" cy="120.0" r="6.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<g transform="translate(4.400 20.000) scale(0.420000)">
+<rect x="80" y="400" width="1000" height="56" fill="none" stroke="#FAF6EF" stroke-width="3"/>
+<line x1="88.0" y1="400" x2="88.0" y2="456" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="104.0" y1="400" x2="104.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="120.0" y1="400" x2="120.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="136.0" y1="400" x2="136.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="152.0" y1="400" x2="152.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="168.0" y1="400" x2="168.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="184.0" y1="400" x2="184.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="200.0" y1="400" x2="200.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="216.0" y1="400" x2="216.0" y2="456" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="232.0" y1="400" x2="232.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="248.0" y1="400" x2="248.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="264.0" y1="400" x2="264.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="280.0" y1="400" x2="280.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="296.0" y1="400" x2="296.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="312.0" y1="400" x2="312.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="328.0" y1="400" x2="328.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="344.0" y1="400" x2="344.0" y2="456" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="376.0" y1="400" x2="376.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="408.0" y1="400" x2="408.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="440.0" y1="400" x2="440.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="472.0" y1="400" x2="472.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="504.0" y1="400" x2="504.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="536.0" y1="400" x2="536.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="568.0" y1="400" x2="568.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="600.0" y1="400" x2="600.0" y2="456" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="664.0" y1="400" x2="664.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="728.0" y1="400" x2="728.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="792.0" y1="400" x2="792.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="856.0" y1="400" x2="856.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="920.0" y1="400" x2="920.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="984.0" y1="400" x2="984.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<line x1="1048.0" y1="400" x2="1048.0" y2="428" stroke="#FAF6EF" stroke-width="2.4"/>
+<rect x="1080" y="388" width="80" height="80" fill="none" stroke="#FAF6EF" stroke-width="4"/>
+<line x1="360.0" y1="270" x2="360.0" y2="386" stroke="#FAF6EF" stroke-width="4.5"/>
+<circle cx="360.0" cy="392" r="8" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
 </g>
-<path d="M 404 480 L 500 480 L 500 350 L 700 350 L 700 382" fill="none" stroke="#5A5650" stroke-width="2" />
+</g>
+<path d="M 404 480 L 500 480 L 500 350 L 685.6 350 L 685.6 474.6" fill="none" stroke="#5A5650" stroke-width="2" />
 <path d="M 70.0 770.0 L 88.0 600.0 L 302.0 600.0 L 320.0 770.0 Z" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="5" />
 <path d="M 80.0 608.0 L 310.0 608.0 L 296.0 628.0 L 94.0 628.0 Z" fill="#BFB5A2" stroke="#2B2B2B" stroke-width="3" />
 <path d="M 116.0 636.0 C 146.0 608.0 186.0 628.0 180.0 652.0 C 206.0 656.0 196.0 684.0 164.0 688.0 C 136.0 706.0 106.0 676.0 110.0 658.0 C 92.0 644.0 100.0 626.0 116.0 636.0 Z" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2" />

@@ -15,15 +15,15 @@ EPISODE = Episode("math-101", "rounding").lecture_dir   # the lecture is read fr
 DURATION_RANGE = (620, 700)   # the plan said 650 to 730; the default speed measured 657.07 s (re-voiced 2026-12-12), so the range is set round the measurement; end card included
 LESSON = "Rounding: fixed significant bits, so most values round"   # course.json, episode "rounding"
 
-N1 = "Tonight's question: what happens to a number the scale has no mark for?"
+N1 = "Tonight's question: what happens to a number the scale has no place for?"
 N2 = "You will learn three things: where a format keeps its numbers, how rounding picks one, and why a small step can vanish."
 N3 = "By the end you will see what an AI model saves by keeping its numbers in 16 bits, and what that can cost."
 N4 = "The Space Saver wants everything smaller; you, the new cook, check what gets lost."
 E1 = ("In episode 2 a conversion chart was a matrix: a recipe card went under the flavour chart, "
       "and three scores came out, sweet, salty and fresh.")
 B1 = "Every cell of a chart is a number, and the scale must hold each one."
-R1 = "A format keeps a fixed number of significant bits, so its numbers sit on cuts that spread out as they grow."
-R2 = "Rounding goes to the nearest cut, and a tie goes to the even one."
+R1 = "A format keeps a fixed number of significant bits, so its numbers sit on clicks that spread out as they grow."
+R2 = "Rounding goes to the nearest click, and a tie goes to the even one."
 R3 = "A small step added to a big number can vanish."
 UNTOLD = {}   # panel number -> the words the video leaves out at its end: none, P23 is voiced whole
 T1_LAST = "Count the steps instead."   # the lecture's last sentence, voiced
