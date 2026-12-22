@@ -9,11 +9,11 @@ Governing rules: `episode-video-spec.md` ("Structure, in order", "Pace",
 "Succinct on screen", "Fixed"); `settled.md` of episode 5, points 6, 8
 and 9 (no phones; the suggestion row at the kiosk or in the app; the
 story approved as reviewed, 17 panels, 1,252 words);
+LLS-159 (decision-47) rewrote P11: 102 words, so the story is 1,285 words.
 `courses/university/legend.md`, rows "the order book" (the chance tally
 of whoever scores; never a count of events), "the tally board" (counts
-of what happened; never a model's score), "the pass of pizzas" (equal
-width bays, a multiplication is a stride of bays; never a batch of
-orders), "the Order
+of what happened; never a model's score), decision-47 item 3, the pile
+of baskets carries the count of halvings, "the Order
 Wheel" (a distribution over options; never a pizza), "the temperature
 dial on the wheel" (never an oven setting), "the joint table board"
 (a chalkboard, so the bought together table is never drawn as it),
@@ -193,9 +193,9 @@ with a name card; nobody appears before their card.
 | 34 | P10 | "The simplest language model counts: how often one word is followed by another, out of how often the first appears. In one textbook's three sentences, "am" follows "I" 2 times in 3." | the tally board, in chalk, with the three sentences of the still chalked one under the other; a ring on every "I", arrows to the "am" after two of them, a chalk line under the sentences; beside the board the order book open at page one, and an arrow from the chalk line to its entry | every "I" is ringed; an arrow from two of the rings to the "am" after it; a chalk line "am after I", then 2 and 3 on their words; an arrow carries the line to the order book, open at page one, where an entry is written with no new numeral | 2 in 3; three rings; fact `language-model-learns-next-step-chances`; the count sits on the tally board, the chance in the order book |
 | 35 | P10 | "A large language model does not count. It is trained on huge amounts of text to give every possible next token a chance, given all the tokens before." | meet, spliced after "3.": the Head Chef walks in, name card THE HEAD CHEF, the brilliant superstar; the tally board slides out of frame; a strip of token tiles with an empty slot, and over the slot one row of tiles; the keyword TRAINED, NOT COUNTED | keyword TRAINED, NOT COUNTED; the Head Chef reads along a strip of token tiles to an empty slot and writes over it one row of tiles edge to edge, a tile for every candidate, the row filled exactly | fact `language-model-scores-a-sequence`; no numeral |
 | 36 | P10 | "The chance of a whole reply is those chances multiplied." | the Head Chef; the strip of tokens growing; over each new slot its row of tiles, one tile taken from each; times signs between the taken tiles; the order book open at page one, with a line of crumbs for each step | at each new slot one tile is taken from that slot's row and a times sign joins it to the last; page one of the order book shows a line of crumbs under each step, each the same as the last or smaller and never bigger; one step in the run keeps the line as it was; join | no numeral; stays the same or shrinks |
-| 37 | P11, `three-strides-for-one-meal` | "And the product still shrinks. A long basket slides down the pass toward zero, as last episode. So the order book keeps page two: a stride for each item, added." | page one of the order book with its lines of crumbs; the pass of pizzas behind it, with a needle on it; a basket ticket beside the pass; then page two of the book with its heading | the crumbs on page one get smaller line by line; on the pass a needle slides left, bay after bay, as a basket ticket beside it grows longer; no basket is drawn on the pass; the book turns to page two, headed "how far, in bays" | no numeral; the pass is the number line, never a batch of orders |
-| 38 | P11 | "The pizza strides 1 bay, the garlic bread about 1.32 and the cola 2: about 4.32 bays in all." | a stretch of the pass, five equal bays running left from a bare start mark with no numeral, each pizza half the size of the one to its right; three arrows end to end with their labels; a flag where the last arrow ends; beside the pass the order book open at page two, with the three strides joined by plus signs | three arrows end to end leftward from the mark: the first spans one bay, "1 bay"; the second a little under one and a third, "about 1.32"; the third two bays, 2; a flag where the last ends, a little past the fourth divider, "about 4.32"; page two lists the three strides joined by plus signs | 1, 1.32, 2, 4.32; the start mark, at the pass's right hand end, stays bare, since its 1 is never spoken |
-| 39 | P11 | "The log of 0.05 in base 2, counted in bits, is minus that count. Each stride is that item's loss." | the pass with its three arrows and its flag; the label BAYS COUNT BITS; a log note hanging from the flag; a LOSS tag on each arrow in turn; page two of the order book, unchanged | 0.05 lands on the flag on its word; the bays are labelled BAYS COUNT BITS on "counted in bits", with no paper tape laid; a log note hangs from the flag and a minus sign inks into the note on "minus"; page two keeps its count of bays as it was, positive, with no minus sign on the page; each arrow is tagged LOSS in turn; hold | 0.05, base 2; fact `log-of-a-sequence-is-a-sum` |
+| 37 | P11, `halvings-for-one-meal` | "The product still shrinks: a long basket's share heads toward zero. So the order book's page two counts each item's halvings, from the baskets left for it down to the baskets it keeps." | page one of the order book with its three lines of crumbs; the pile row all lit on the dashboard headed baskets counted; a long ticket beside the book; then page two of the book headed halvings each item adds | opens on page one with its three lines of crumbs and the pile row all lit; on shrinks the crumb lines shorten, line by line; on heads, over 4 s, the lit run of the row shortens from the right: 20 lit, then 10, then 4, then 1, the rest going faint, and the long ticket beside the book grows; on page the book turns to page two, headed halvings each item adds; on halves all 20 baskets light again and the first tick (10 baskets) draws on the rule | no numeral |
+| 38 | P11 | "The pizza keeps 10 baskets of 20: 1 halving. The garlic bread keeps 4 of those 10. One halving leaves 5, two leave 2.5: between 1 and 2, about 1.32 by last episode's formula." | the pile of 20 baskets in one row on the dashboard; a rule above the row; ticks where halvings end; brackets from the left end for what each item keeps; the order book open at page two, headed halvings each item adds | opens with all 20 lit and the rule bare; on 10 baskets 11 to 20 go faint, the pizza bracket draws over the left 10, numeral 10 under the bracket's middle; on 20 the numeral 20 at the row's right end; on 1 the tick at 10 baskets draws and page two writes 1 with the pepperoni icon; on 4 baskets 5 to 10 go faint, the garlic bread bracket draws over the left 4, numeral 4; on the second 10 the pizza bracket pulses; on 5 the tick at 5 baskets draws with 5 over it; on 2.5 the tick at 2.5 baskets draws with 2.5 over it; on between the garlic bread bracket's right end pulses between those two ticks and the tag BETWEEN shows, with no numeral; on 1.32 page two writes + 1.32 with the garlic bread icon | 10, 20, 1, 4, 5, 2.5, 1.32; ticks only at halvings |
+| 39 | P11 | "The cola keeps 1 of those 4: 2 halvings. Added: 1 plus about 1.32 plus 2, about 4.32 halvings. In bits, the log of 0.05 is minus that, and each item's halvings are its loss." | the pile row as scene 38 ended, without the numerals 5, 2.5, 10 and 20 and without the tag; a cola in basket 1; the cola bracket; page two with its total; the tag HALVINGS COUNT BITS; a log note hanging from page two's total; a LOSS tag beside each of page two's three lines | opens as scene 38 ended, without those numerals and without the tag; on 1 a cola lands in basket 1 and the numeral 1 shows; on 4 the garlic bread bracket pulses and the numeral 4 shows; on 2 baskets 3 and 4 go faint, then 0.4 s later basket 2, two steps, 4 then 2 then 1, the cola bracket draws over the 1 basket left, and page two writes + 2 with the cola icon; on 4.32 the ticks at 1.25 and 0.625 baskets draw, without numerals, the cola bracket's right end pulses between them, and page two draws its line and writes about 4.32; on 0.05 the numeral 0.05 sits beside the one lit basket; on counted the tag HALVINGS COUNT BITS; on minus the log note hangs by a string from page two's total and a minus sign inks into the note, while page two itself stays positive; on each, the second count, and loss, a LOSS tag beside each of page two's three lines in turn; hold | 1, 4, 2, 4.32, 0.05, base 2; fact `log-of-a-sequence-is-a-sum` |
 
 ### The formula, P12
 
@@ -331,7 +331,7 @@ so "NEW" below means not in that folder.
 | Video call window | NEW | on the wall screen; no handset anywhere |
 | Order book | `order-book.svg` | page one and page two |
 | Tally board | `tally-board.svg` | scenes 33 and 34 only |
-| Pass of pizzas, needle, flag | episode 3's printed pass if it fits, else NEW | five bays leftward from a bare start mark; the flag carries a log note |
+| Pile row, halving ticks, log note | kit baskets, overlays | 20 baskets in one row; ticks where each halving ends; the note carries the minus |
 | Order Wheel and temperature dial | NEW | scene 59 |
 | Score cards | NEW | scribbled, no figure; scene 58 |
 | Prep table, counter, back office | `prep-table.svg`, NEW | rooms |
@@ -351,19 +351,18 @@ Opus check.
 | Intro N1 to N3 (17, 27, 20) | 64 | 27.2 |
 | P1 and P2 (82, 68) | 150 | 63.8 |
 | P3 to P8 (61 voiced of 64, 69, 84, 67, 72, 102) | 455 | 193.6 |
-| P9 to P11 (76, 86, 69) | 231 | 98.3 |
+| P9 to P11 (76, 86, 102) | 264 | 112.2 |
 | P12 | 53 | 22.6 |
 | P13 to P16 (60, 96, 64, 89) | 309 | 131.5 |
 | Recap R1 to R3 (14, 27, 14) | 55 | 23.4 |
 | Tease T1 (45 voiced of P17's 51) | 45 | 19.1 |
-| Spoken total | 1,362 | 579.6 |
+| Spoken total | 1,395 | 592.8 |
 
-The 17 panels add to 1,252 words, the figure in `settled.md`; 1,243 of
-them are voiced.
+The 17 panels add to 1,285 words; 1,276 of them are voiced.
 
 Beats per panel, in words: P1 27, 23, 32; P2 12, 33, 23; P3 26, 23, 12;
 P4 26, 22, 21; P5 29, 23, 32; P6 15, 33, 19; P7 17, 27, 28; P8 25, 30,
-33, 14; P9 28, 18, 30; P10 16, 32, 28, 10; P11 30, 19, 20; P12 31, 22;
+33, 14; P9 28, 18, 30; P10 16, 32, 28, 10; P11 33, 34, 35; P12 31, 22;
 P13 21, 24, 15; P14 34, 31, 31; P15 24, 24, 16; P16 21, 30, 8, 30; P17
 22, 23.
 
@@ -429,9 +428,8 @@ No words and no numerals inside any drawing.
 8. The clipboard.
 9. The Order Wheel with the temperature dial.
 10. The score card, scribbled.
-11. The flag for the pass with its log note, and the pass stretch,
-    needle and dashed outline where episodes 3 and 4 do not already
-    have them.
+11. The log note, and the dashed outline where episodes 3 and 4 do not
+    already have it.
 12. The item card, one size for every item, for scene 54.
 
 ## Fix list 2 applied
@@ -439,13 +437,11 @@ No words and no numerals inside any drawing.
 - 1: scene 21 writes 0.5 at the top of page one, then 0.2, then 0.05;
   scene 22 keeps the three tiles in its picture and its arrows point at
   the line above.
-- 2: scene 39 leaves page two positive; the minus sign is in a log note
-  on the flag.
+- 2: superseded by LLS-159.
 - 3: scene 54 sets the two orders out as equal item cards, not sized
   tiles.
-- 4: scene 38's start mark is bare.
-- 5: scene 39 lays no paper tape; the bays are labelled BAYS COUNT
-  BITS; the tape is out of the prop map and the kit list.
+- 4: superseded by LLS-159.
+- 5: superseded by LLS-159.
 - 6: scene 27 shows "nothing" as a basket with no side added.
 - 7: scene 31 shows the side with a blank price label and the 3 on
   scene 27's bar, never on the side. The price 6 is not spoken in P9,
@@ -531,3 +527,8 @@ Round 4 fixes whole classes across every scene, each measured in
   grey connector runs from outside the dashboard's bezel to outside the
   kiosk's bezel.
 - No approved panel word changed and no numeral was added.
+
+## Rework LLS-159 applied
+
+P11 reads the pile; spoken total 1,395 words; the measured length after
+the build is 654.90 s.

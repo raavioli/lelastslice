@@ -1,7 +1,8 @@
 """The drawing rules of the episode's figures, measured on what scenes.py draws (LLS-124, settled.md point 5).
 
 A row of shares is the suggestion row, each tile as wide as its share; one next choice fills exactly one row;
-the nested boxes of scene 24 hold 20, 10, 4 and 1 baskets; the strides of the pass are 1, about 1.32 and 2 bays.
+the nested boxes of scene 24 hold 20, 10, 4 and 1 baskets; the halvings of the pile are 10, 5, 2.5, 1.25 and 0.625
+baskets, and page two adds 1, about 1.32 and 2.
 Each check reads the calls the real scenes make (the drawing functions are wrapped, then the frame is drawn),
 and each has a control: the same predicate refuses a drawing that breaks the rule.
 """
@@ -188,36 +189,72 @@ def test_the_scenes_draw_the_boxes_the_function_lays_out(stub, sc, segs, monkeyp
         assert tuple(counts(boxes, cells)) == (20, 10, 4, 1)
 
 
-# ---- the strides of the pass
+# ---- the halvings of the pile
 
-def test_the_strides_are_1_about_1_point_32_and_2_bays(sc):
-    st = sc.strides_bays()
-    assert st == pytest.approx([1.0, 1.3219280948873624, 2.0])
-    assert sum(st) == pytest.approx(-math.log2(0.05)) == pytest.approx(4.321928, abs=1e-6)     # 4.32 bays in all
+def baskets_of(marks, sc):
+    return [m / sc.PILE_U * sc.PILE_N for m in marks]
 
 
-def test_the_stride_check_flags_the_wrong_base(sc):  # negative control
-    natural = [-math.log(p) for p in sc.STRIDE_CHANCES]
-    assert natural != pytest.approx([1.0, 1.32, 2.0], abs=0.01)
+def edges_sit_on_the_marks(marks, edges):
+    """The first kept edge equals mark 1; the second lies strictly between marks 2 and 3; the third strictly between marks 4 and 5."""
+    return (abs(edges[0] - marks[0]) < 1e-9
+            and marks[2] < edges[1] < marks[1]
+            and marks[4] < edges[2] < marks[3])
 
 
-def test_scene_38_draws_three_arrows_end_to_end_of_those_lengths(stub, sc, segs, monkeypatch):
-    arrows = []
-    real = sc.arrow
-    monkeypatch.setattr(sc, "arrow", lambda k, a, b, *args, **kw: (arrows.append((a, b)), real(k, a, b, *args, **kw))[1])
-    draw(sc, segs, "s38", fracs=(0.97,))
-    assert len(arrows) == 3, arrows
-    lens = [(a[0] - b[0]) / sc.BAY for a, b in arrows]
-    assert lens == pytest.approx(sc.strides_bays(), abs=1e-6)
-    assert all(abs(arrows[i][1][0] - arrows[i + 1][0][0]) < 1e-6 for i in range(2))              # end to end
-    assert all(a[1] == b[1] for a, b in arrows)                                                  # along one line
+def test_the_halving_marks_are_10_5_2_point_5_1_point_25_and_0_point_625_baskets(sc):
+    assert baskets_of(sc.halving_marks(), sc) == pytest.approx([10, 5, 2.5, 1.25, 0.625])
 
 
-def test_the_arrow_check_flags_strides_drawn_in_the_wrong_unit(stub, sc, segs, monkeypatch):  # negative control
-    monkeypatch.setattr(sc, "strides_bays", lambda chances=sc.STRIDE_CHANCES: [-math.log(p) for p in chances])
-    arrows = []
-    real = sc.arrow
-    monkeypatch.setattr(sc, "arrow", lambda k, a, b, *args, **kw: (arrows.append((a, b)), real(k, a, b, *args, **kw))[1])
-    draw(sc, segs, "s38", fracs=(0.97,))
-    lens = [(a[0] - b[0]) / sc.BAY for a, b in arrows]
-    assert lens != pytest.approx([1.0, 1.3219, 2.0], abs=0.01)
+def test_the_kept_edges_are_10_4_and_1_baskets(sc):
+    assert baskets_of(sc.kept_edges(), sc) == pytest.approx([10, 4, 1])
+
+
+def test_the_first_edge_equals_mark_1_and_the_others_lie_between_marks(sc):
+    assert edges_sit_on_the_marks(sc.halving_marks(), sc.kept_edges())
+
+
+def test_the_between_check_flags_marks_cut_in_thirds(sc, monkeypatch):  # negative control
+    monkeypatch.setattr(sc, "halving_marks", lambda n=5, unit=None: [(unit or sc.PILE_U) / 3 ** j for j in range(1, n + 1)])
+    assert not edges_sit_on_the_marks(sc.halving_marks(), sc.kept_edges())
+
+
+def test_halvings_are_1_about_1_point_32_and_2_and_sum_to_4_point_32(sc):
+    h = sc.halvings()
+    assert h == pytest.approx([1.0, 1.3219280948873624, 2.0])
+    assert sum(h) == pytest.approx(4.321928, abs=1e-6)
+
+
+def test_the_sum_check_flags_natural_logs(sc, monkeypatch):  # negative control
+    monkeypatch.setattr(sc, "halvings", lambda chances=None: [-math.log(p) for p in (chances or sc.MEAL_CHANCES)])
+    h = sc.halvings()
+    assert h != pytest.approx([1.0, 1.3219280948873624, 2.0])
+    assert sum(h) != pytest.approx(4.321928, abs=1e-6)
+
+
+def test_s39_last_frame_draws_five_ticks_at_halving_marks_and_three_brackets_at_kept_edges(stub, sc, segs, monkeypatch):
+    rows, ticks, brackets = [], [], []
+    real_row, real_br = sc.lined_row, sc.bracket
+    monkeypatch.setattr(sc, "lined_row", lambda x0, n, unit=sc.ROWU: (rows.append((x0, n, unit)), real_row(x0, n, unit))[1])
+    monkeypatch.setattr(sc, "bracket", lambda k, x0, x1, y, *a, **kw: (brackets.append((x0, x1)), real_br(k, x0, x1, y, *a, **kw))[1])
+    from lls_video import engine
+    real_line = engine.K.line
+
+    def line(self, pts, *a, **kw):
+        if len(pts) == 2 and abs(pts[0][0] - pts[1][0]) < 1.0 and abs(pts[0][1] - pts[1][1]) >= 16:
+            ticks.append(pts[0][0])
+        return real_line(self, pts, *a, **kw)
+    monkeypatch.setattr(engine.K, "line", line)
+    draw(sc, segs, "s39", fracs=(0.97,))
+    pile_rows = [r for r in rows if r[1] == sc.PILE_N]
+    assert pile_rows, rows
+    x0 = pile_rows[-1][0]
+    want_ticks = [x0 + m for m in sc.halving_marks()]
+    got_ticks = sorted({round(t, 4) for t in ticks if any(abs(t - w) < 1.0 for w in want_ticks)})
+    assert len(got_ticks) == 5, (got_ticks, want_ticks, ticks)
+    for w in want_ticks:
+        assert any(abs(t - w) < 1.0 for t in ticks), (w, ticks)
+    last_three = brackets[-3:]
+    assert len(last_three) == 3, brackets
+    for (a, b), e in zip(last_three, sc.kept_edges()):
+        assert abs(a - x0) < 1.0 and abs((b - a) - e) < 1.0, ((a, b), x0, e)
