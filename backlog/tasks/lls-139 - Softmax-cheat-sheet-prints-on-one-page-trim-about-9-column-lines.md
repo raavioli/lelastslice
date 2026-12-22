@@ -1,9 +1,11 @@
 ---
 id: LLS-139
 title: 'Softmax cheat sheet prints on one page: trim about 9 column lines'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude-curriculum'
 created_date: '2026-12-18T10:21:01Z'
+updated_date: '2026-12-22T16:48:20Z'
 labels:
   - content
   - web
@@ -38,3 +40,9 @@ Found 2026-12-18 in LLS-138. With the LLS-138 print styles (two columns, 9pt on 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Curriculum session lelastslice-10, 2026-12-22 (founder away, overnight run): measured on the pilot (main 301fbe5) the softmax sheet is 78 px over A4 and 124 px over Letter; target 40 px slack. Plan per the founder ruling on episode 7 (drop a figure rather than words): drop the third handout figure first, then the fewest word trims. Lane lls-139-softmax-sheet, preview on port 8307; the founder approves every word in the PR (AC 3), no merge without merge and push.
+<!-- SECTION:NOTES:END -->
