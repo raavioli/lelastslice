@@ -9,10 +9,11 @@ export type ShownLabel = { id: string; text: string; x: number; y: number; level
 
 // Which labels to show, and where on screen. Each level has its own rule:
 // schools at campus zoom, courses while their roof is on, rooms once the roof
-// is off, and items only for the room the breadcrumb is in. Course names and
-// place names are near detail: the far zoom band leaves them out. An empty
-// plot's "new school" shows in both bands, while its slot is a fair size on screen
-// and the label lies over no road there.
+// is off, and items only for the room the breadcrumb is in. Course names are near detail: the far zoom band leaves
+// them out. A civic name (the Registrar's Office and the places) shows in both bands from the width its building
+// has on screen (`minPx`), and `declutter` drops it where it would collide. An empty
+// plot's "new school" shows in the near band while its slot is a fair size on screen and the label lies over no road there,
+// and in the far band only for the plot that is picked.
 // A school name shows in both bands, while it can be written at a legible size and its island does not fill the view.
 export function visibleLabels(w: World, cam: Cam, vw: number, vh: number, open: number[], focus: string): ShownLabel[] {
   const out: ShownLabel[] = []
@@ -30,8 +31,8 @@ export function visibleLabels(w: World, cam: Cam, vw: number, vh: number, open: 
     let show = false
     const px = labelPx(l.level, far, cam.s)
     if (l.level === 'school') show = px >= MIN_SCHOOL_PX && width < 0.7 * vw // rule: school-name-fair-size
-    else if (l.level === 'plot') show = width > 60 && width < 1.3 * vw // rule: plot-name-fair-size
-    else if (l.level === 'course' && far) show = false // rule: far-band-no-course-or-place-name
+    else if (l.level === 'plot') show = (!far || l.ref === focus) && width > 60 && width < 1.3 * vw // rule: plot-name-fair-size
+    else if (l.level === 'course' && far && l.civic !== true) show = false // rule: far-band-no-course-name
     else if (l.level === 'course') show = o < 0.3 && width > (l.minPx ?? 50) && (l.civic === true || width < 0.8 * vw)
     else if (l.level === 'room') show = o > 0.5 && width > (l.minPx ?? 90) && width < 1.3 * vw
     else {

@@ -13,7 +13,8 @@ test('the campus loads with every district and building', async ({ page }) => {
     for (const c of s.courses) await expect(page.getByRole('button', { name: `Course: ${c.title}`, exact: true })).toBeVisible()
   }
   await expect(page.getByRole('button', { name: 'Prerequisite road: Algebra to Large Course' })).toBeAttached()
-  await expect(crumbs(page)).toHaveText('Campus')
+  // At the whole campus the trail is one word, so no breadcrumb is drawn (LLS-163).
+  await expect(crumbs(page)).toHaveCount(0)
 })
 
 test('clicking a building flies to the course and lifts its roof', async ({ page }) => {

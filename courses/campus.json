@@ -4,6 +4,7 @@
     {
       "slug": "sample-school",
       "title": "Sample School",
+      "hidden": true,
       "slot": {
         "i": -1,
         "j": 0

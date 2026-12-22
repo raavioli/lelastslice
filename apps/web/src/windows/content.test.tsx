@@ -926,3 +926,36 @@ describe('the Roadmap window marks, signed in', () => {
     expect(await rows()).toEqual([])
   })
 })
+
+describe('the closed places', () => {
+  const CLOSED = [
+    { id: 'library', title: 'Library', line: 'Every lecture, cheat sheet and flash card will sit on these shelves.', link: 'Read a lecture now', href: '/course/ai-engineering/large-course' },
+    { id: 'stadium', title: 'Stadium', line: 'The whole campus will meet here for big matches. The turf is still being rolled.', link: 'Take a season test', href: '/course/ai-engineering/large-course/seasons/s1/test' },
+    { id: 'pool', title: 'Swimming Pool', line: 'Laps between lectures. The tiles are down and the water is still filling.', link: 'Take a breath in the Meditation Room', href: '/place/meditation' },
+    { id: 'hangout', title: 'Hang Out', line: 'Sit about, swap notes and share the last slice. The benches are on order.', link: 'Open your notes', href: '/notes' },
+    { id: 'coffee', title: 'Coffee Shop', line: 'Fuel for a late study session. The kettle is still on.', link: 'See what Le Last Slice is', href: '/place/pizza' },
+  ]
+  for (const p of CLOSED) {
+    it(`${p.title} shows its heading, one decorative picture, its line and one link`, async () => {
+      boot(`/place/${p.id}`)
+      const w = await dialog(p.title)
+      expect(within(w).getByRole('heading', { name: 'Opening soon' })).toBeInTheDocument()
+      expect(within(w).getByText(p.line)).toBeInTheDocument()
+      const pictures = w.querySelectorAll('img')
+      expect(pictures).toHaveLength(1)
+      expect(pictures[0]!.getAttribute('alt')).toBe('')
+      await waitFor(() => expect(within(w).getAllByRole('link')).toHaveLength(1))
+      const link = within(w).getByRole('link')
+      expect(link).toHaveTextContent(p.link)
+      expect(link).toHaveAttribute('href', p.href)
+    })
+  }
+
+  it('with an empty catalogue the Library links back to the campus', async () => {
+    boot('/place/library', 1280, (url) => (url === '/api/catalogue' ? new Response(JSON.stringify({ schools: [] }), { status: 200 }) : undefined))
+    const w = await dialog('Library')
+    await within(w).findByRole('link')
+    expect(within(w).getByRole('link')).toHaveTextContent('Back to the campus')
+    expect(within(w).getByRole('link')).toHaveAttribute('href', '/')
+  })
+})

@@ -1,6 +1,7 @@
 import { Link, useRouteError } from 'react-router'
 import { Button, Highlight, Paper } from './design'
 import { Frame } from './AppLayout'
+import { placeArt } from './windows/place-art'
 
 function HomeLink() {
   return (
@@ -11,9 +12,11 @@ function HomeLink() {
 }
 
 export function NotFound() {
+  const picture = <img className="not-found-art" src={placeArt['order-ticket']} alt="" width={200} height={200} /> // rule: not-found-draws-its-picture
   return (
     <section className="page">
       <Paper tape>
+        {picture}
         <h1>
           This is <Highlight>not on the menu</Highlight>
         </h1>

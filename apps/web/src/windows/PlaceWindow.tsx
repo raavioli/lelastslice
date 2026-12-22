@@ -1,9 +1,12 @@
 // The Place window: what a campus amenity will become. Most have no features
 // behind them yet; the Meditation Room already holds a guided breath.
+import { Link } from 'react-router'
 import { Highlight } from '../design'
 import { placeById } from '../iso/placeSpecs'
 import { MeditationWindow } from './MeditationWindow'
 import { ProductPage } from '../product/ProductPage'
+import { placeArt } from './place-art'
+import { placeNext } from './placeNext'
 import { useWindows } from './WindowsProvider'
 
 export function PlaceWindow() {
@@ -30,12 +33,21 @@ export function PlaceWindow() {
       </div>
     )
   }
+  // The Library and the Stadium name a course, so they wait for the catalogue rather than say "Back to the campus" for a moment.
+  const waiting = w.catalogue === null && !w.catalogueFailed && (place.next === 'lecture' || place.next === 'test')
+  const next = waiting ? null : placeNext(place, w.catalogue)
   return (
-    <div className="place-win">
+    <div className="place-win place-closed">
+      {place.picture && <img className="place-art" src={placeArt[place.picture]} alt="" width={160} height={160} />}
       <h3 className="win-heading">
-        <Highlight>Coming soon</Highlight>
+        <Highlight>Opening soon</Highlight>
       </h3>
       <p>{place.blurb}</p>
+      {next && (
+        <Link className="sketch-button sketch-button-primary place-next" to={next.to}>
+          {next.label}
+        </Link>
+      )}
     </div>
   )
 }

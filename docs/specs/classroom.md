@@ -144,6 +144,43 @@ never empty and exactly one season in the list is pressed, the one whose
 test is on the desk. Pressing the season already pressed changes nothing,
 so the classroom is not redrawn and does not flicker.
 
+## The closed places
+
+The Library, the Stadium, the Swimming Pool, the Hang Out and the Coffee
+Shop are closed. Each opens a window (`/place/<id>`) that shows, top to
+bottom: its picture, the heading "Opening soon", one line, and exactly one
+link, its next step. The picture is decoration (empty alt text) and a byte
+copy of a kit file in `brand/illustrations/kit/`, kept in
+`apps/web/src/windows/place-art/` because the web image copies only
+`apps/web`; `art.test.ts` holds each copy to its source. The data is in
+`apps/web/src/iso/placeSpecs.ts` and the next step in
+`apps/web/src/windows/placeNext.ts`.
+
+| Place | Picture | Line | Next step |
+| --- | --- | --- | --- |
+| Library | `pantry-ledger.svg` | Every lecture, cheat sheet and flash card will sit on these shelves. | "Read a lecture now": the Roadmap of the first drawn course with an episode |
+| Stadium | `tally-board.svg` | The whole campus will meet here for big matches. The turf is still being rolled. | "Take a season test": the test of that course's first published season |
+| Swimming Pool | `olive.svg` | Laps between lectures. The tiles are down and the water is still filling. | "Take a breath in the Meditation Room": `/place/meditation` |
+| Hang Out | `pizza-margherita-family.svg` | Sit about, swap notes and share the last slice. The benches are on order. | "Open your notes": `/notes` |
+| Coffee Shop | `oven.svg` | Fuel for a late study session. The kettle is still on. | "See what Le Last Slice is": `/place/pizza` |
+
+Until the catalogue arrives the Library and the Stadium show no link; with no
+drawn course that has an episode (or when the catalogue fails) both link
+"Back to the campus" (`/`). The Pizza Center is the product page and the
+Meditation Room keeps its breath; neither is a closed place. The not found
+page draws `order-ticket.svg` above its heading, with its card centred.
+
+## The hidden school
+
+A school marked `"hidden": true` in `courses/campus.json` is not drawn on
+the campus (`drawnSchools` in `apps/web/src/catalogue.ts`) and its courses
+are not offered in the Notes course picker, unless one is the course picked.
+The windows keep the whole catalogue, so every address of its courses,
+episodes and tests still opens. A campus whose schools are all hidden says
+"No schools yet. Check back soon." The server stores and serves the mark
+(see `packages/course-format/README.md`).
+`sample-school` is hidden.
+
 ## Data
 
 - `roadmap.json`, beside `course.json`: every season and its stops

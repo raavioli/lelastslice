@@ -572,7 +572,7 @@ describe('the campus amenities', () => {
     it(`/place/${p.id} opens the ${p.title} window with what it will become`, async () => {
       boot(`/place/${p.id}`)
       const w = await dialog(p.title)
-      expect(within(w).getByRole('heading', { name: 'Coming soon' })).toBeInTheDocument()
+      expect(within(w).getByRole('heading', { name: 'Opening soon' })).toBeInTheDocument()
       expect(within(w).getByText(p.blurb)).toBeInTheDocument()
       expect(await screen.findByRole('group', { name: 'Campus map' })).toBeInTheDocument()
     })

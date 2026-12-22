@@ -71,6 +71,7 @@ export type CampusLayout = {
   network: Network // the trunks and the ring roads
   spans: Span[] // their bridge spans
   frame: Box3 // the campus frame: every island shown, empty plots included (camera.ts frameBox)
+  built: Box3 // the built campus: the hub, the sports island, the islet and the school islands, no plot; the first frame and Whole campus fit it
   sea: Rect // the world rectangle around every island, with room for boats and waves
 }
 
@@ -363,6 +364,8 @@ export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES)
     return { x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: ISLAND_TOP + (i.kind === 'plot' ? 0 : WALL_H) }
   })
   const frame = frameBox(boxes) // rule: frame-includes-the-plots
+  // What stands: the first view is the campus as built, so a phone shows its islands larger and not a third of the screen.
+  const built = frameBox(boxes.filter((_, k) => islands[k]!.kind !== 'plot')) // rule: built-frame-leaves-out-the-plots
   const SEA = 3 * T
   const sea: Rect = {
     x0: Math.min(...boxes.map((b) => b.x)) - SEA,
@@ -370,7 +373,7 @@ export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES)
     x1: Math.max(...boxes.map((b) => b.x + b.w)) + SEA,
     y1: Math.max(...boxes.map((b) => b.y + b.d)) + SEA,
   }
-  return { plaza, registrar, places: placed, civics, islands, islet, districts, buildings, roads, plots, network, spans, frame, sea }
+  return { plaza, registrar, places: placed, civics, islands, islet, districts, buildings, roads, plots, network, spans, frame, built, sea }
 }
 
 const rectOfBox = (b: Box3): Rect => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })

@@ -11,6 +11,7 @@ import { hitTest } from './hit'
 import { pickAt } from './pick'
 import { project, screenBounds } from './iso'
 import { labelPx, visibleLabels, type ShownLabel } from './labels'
+import { labelsWithPlots } from './plotLabels.testing'
 import { buildCampusLayout } from './layout'
 import { ink } from './drawlist'
 import { unionPoly } from './pieces/roads/span'
@@ -83,7 +84,8 @@ describe('no name is drawn across a roof with an island at the viewport edge', (
   const world = build(campusCatalogue)
   const roofs = roofsOf(world)
   const ground = groundOf(world)
-  const r = screenBounds(world.targets.get('campus')!.frame)
+  // The full frame, the empty plots included: the farthest the learner can zoom out, wider than the first frame (the built campus).
+  const r = screenBounds(buildCampusLayout(campusCatalogue).frame)
 
   it('the case of the review: 1280 by 800, 3 pixels for each iso unit, the camera at (131.4, -81.9)', () => {
     const got = namesAt(world, roofs, { cx: 131.4, cy: -81.9, s: 3 }, 1280, 800)
@@ -454,7 +456,7 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
   type Seen = Map<string, string>
   // The plot labels in a view, each with what a 17 by 5 grid of points over it as painted touches: 'road', 'roof' or nothing.
   function plotsAt(w: World, roofs: ReturnType<typeof roofsOf>, ground: ReturnType<typeof groundOf>, cam: Cam, vw: number, vh: number, seen: Seen) {
-    const shown = visibleLabels(w, cam, vw, vh, w.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus').filter((x) => x.level === 'plot')
+    const shown = labelsWithPlots(w, cam, vw, vh, w.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus').filter((x) => x.level === 'plot')
     return shown.map((l) => {
       const a = anchorOf(w, l, cam, vw, vh, false)
       const moved = Math.abs(a.x - l.x) > 0.01 || Math.abs(a.y - l.y) > 0.01
@@ -481,10 +483,10 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
   const world = build(campusCatalogue)
   const roofs = roofsOf(world)
   const ground = groundOf(world)
-  const frame = world.targets.get('campus')!.frame
+  const frame = buildCampusLayout(campusCatalogue).frame // the full frame: what the zoom floor allows, as far out as a view goes
   const r = screenBounds(frame)
 
-  it('the case of the review: the first frame at 1280 by 760, where 7 of the 8 labels lay over a road or a bridge', () => {
+  it('the case of the review: the full frame at 1280 by 760, where 7 of the 8 labels lay over a road or a bridge', () => {
     const cam = frameCam(frame, 1280, 760, 1)
     const got = plotsAt(world, roofs, ground, cam, 1280, 760, new Map())
     expect(got.filter((n) => n.on !== '').map((n) => `${n.id} on a ${n.on}`)).toEqual([]) // rule: plot-name-off-the-roads
@@ -542,14 +544,14 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
   })
 
   for (const [vw, vh] of [[1280, 760], [1280, 800], [1024, 768], [820, 1180]] as const) {
-    it(`shows "new school" at each of the 8 plots on the first frame, none over a road (${vw} by ${vh})`, () => {
+    it(`shows "new school" at each of the 8 plots in the full frame, none over a road (${vw} by ${vh})`, () => {
       const got = plotsAt(world, roofs, ground, frameCam(frame, vw, vh, 1), vw, vh, new Map())
       expect(got.map((n) => `${n.id}${n.on}`)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `plot:${n}/label`))
     })
   }
 
   it('on the smallest maps shows "new school" only where it lies over no road: 6 of the 8 on a phone 390 by 844, 2 on one 360 by 740, and 1 at 1.1 with the camera on the middle of the campus at 1280 by 800', () => {
-    const plots = (cam: Cam, vw: number, vh: number) => visibleLabels(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus').flatMap((l) => (l.level === 'plot' ? [Number(l.id.replace(/\D/g, ''))] : []))
+    const plots = (cam: Cam, vw: number, vh: number) => labelsWithPlots(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus').flatMap((l) => (l.level === 'plot' ? [Number(l.id.replace(/\D/g, ''))] : []))
     const [phone, small] = [frameCam(frame, 390, 844, 1), frameCam(frame, 360, 740, 1)]
     expect([phone.s, small.s].map((v) => Math.round(v * 1000) / 1000)).toEqual([1.204, 1.111])
     expect(plots(phone, 390, 844)).toEqual([1, 2, 3, 4, 5, 6])
@@ -561,7 +563,7 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
   it('at 1.25 pixels for each iso unit, the camera on the middle of the campus, shows "new school" at all 8 plots in a view 768 wide or wider, and at plots 1 to 6 on a phone 390 by 844', () => {
     const plots = (vw: number, vh: number) => {
       const cam = { cx: r.x + r.w / 2, cy: r.y + r.h / 2, s: 1.25 }
-      return visibleLabels(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus').flatMap((l) => (l.level === 'plot' ? [Number(l.id.replace(/\D/g, ''))] : []))
+      return labelsWithPlots(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus').flatMap((l) => (l.level === 'plot' ? [Number(l.id.replace(/\D/g, ''))] : []))
     }
     for (const [vw, vh] of [[1920, 1080], [1440, 900], [1280, 800], [1280, 760], [1024, 768], [820, 1180], [768, 1024]] as const) expect(plots(vw, vh), `${vw} by ${vh}`).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
     expect(plots(390, 844)).toEqual([1, 2, 3, 4, 5, 6])
@@ -672,7 +674,8 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
       expect([widthOf('new school', 'body'), widthOf('new school', 'display')].map((v) => Math.round(v * 1000) / 1000)).toEqual([3.808, 4.506])
       for (const s of [2.4, 4, 8.2]) {
         // The anchor is at the middle of a view 1280 by 760.
-        const [shown] = visibleLabels(w, { cx: a.x, cy: a.y, s }, 1280, 760, [], 'campus')
+        // In the far band only the picked plot shows its name, so the plot is the picked one.
+        const [shown] = visibleLabels(w, { cx: a.x, cy: a.y, s }, 1280, 760, [], 'plot:1')
         const b = nameBox('new school', shown!.x, shown!.y, PLOT_PX, 0, PLOT_INK, widthOf('new school', 'body'))
         // The first letter starts at the anchor, at every scale: the label is 13 pixels at each.
         expect([b.x0, b.x1].map((v) => Math.round(v * 1000) / 1000), `s=${s}`).toEqual([640, Math.round((640 + widthOf('new school', 'body') * PLOT_PX) * 1000) / 1000]) // rule: side-plot-name-in-its-own-font
@@ -680,15 +683,17 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
     })
 
     it('leaves the label out of a view where it would lie over a lane, and never moves it aside', () => {
-      expect(view([], 'campus')).toEqual([['new school', 640, 380, false]])
-      expect(view([lane(-5, -1, 5, -1)], 'campus')).toEqual([])
+      // The view is in the far band, where only the picked plot shows its name.
+      expect(view([], 'plot:1')).toEqual([['new school', 640, 380, true]])
+      expect(view([lane(-5, -1, 5, -1)], 'plot:1')).toEqual([])
     })
 
     it('draws the label of the picked plot with its cheese outline where that has room, and with its pale halo where only that has', () => {
       expect(view([], 'plot:1')).toEqual([['new school', 640, 380, true]]) // rule: picked-plot-name-halo-off-the-roads
       // A lane 3.5 pixels under the baseline: the pale halo ends 1.6 pixels under it and the cheese outline 4.6.
       expect(view([lane(-5, 0.875, 5, 0.875)], 'plot:1')).toEqual([['new school', 640, 380, false]]) // rule: picked-plot-name-plain-where-no-room
-      expect(view([lane(-5, 0.875, 5, 0.875)], 'campus')).toEqual([['new school', 640, 380, false]])
+      // Not picked, in the far band: no name at all.
+      expect(view([lane(-5, 0.875, 5, 0.875)], 'campus')).toEqual([])
     })
   })
 
@@ -848,7 +853,8 @@ describe('no school, course or plot name is cut off at an edge of the view, plai
 // near band, where an island is wider than the view, so its building is often at an edge of it.
 describe('no course or place name is cut off at any edge of the view, in the near band', () => {
   const world = build(campusCatalogue)
-  const r = screenBounds(world.targets.get('campus')!.frame)
+  // The full frame, the empty plots included: the farthest the learner can zoom out, wider than the first frame (the built campus).
+  const r = screenBounds(buildCampusLayout(campusCatalogue).frame)
   const MARGIN = 10
 
   for (const [vw, vh] of [[1280, 800], [1024, 768], [820, 1180], [390, 844]] as const) {

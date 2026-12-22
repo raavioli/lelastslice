@@ -241,3 +241,87 @@ test.describe('code and figures on a phone', () => {
     expect(await figure.evaluate((e) => ({ scrolls: e.scrollWidth > e.clientWidth, overflow: getComputedStyle(e).overflowX }))).toEqual({ scrolls: true, overflow: 'auto' })
   })
 })
+
+for (const { name, viewport } of BOTH) {
+  test.describe(`the hidden school, ${name}`, () => {
+    test.use({ viewport })
+
+    test('the campus does not draw the sample school, and its course still opens at its address', async ({ page, errors }) => {
+      await page.goto('/')
+      await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'School: Mathematics' })).toBeAttached()
+      await expect(page.getByRole('button', { name: 'School: Sample School' })).toHaveCount(0)
+      await expect(page.getByText('Sample School', { exact: true })).toHaveCount(0)
+      await page.goto('/course/sample-school/sample')
+      await expect(win(page, 'Roadmap')).toBeVisible()
+      await expect(win(page, 'Roadmap').getByRole('heading', { name: 'Sample Course' }).first()).toBeVisible()
+      expect(errors).toEqual([])
+    })
+  })
+}
+
+const CLOSED = [
+  { id: 'library', title: 'Library', link: 'Read a lecture now' },
+  { id: 'stadium', title: 'Stadium', link: 'Take a season test' },
+  { id: 'pool', title: 'Swimming Pool', link: 'Take a breath in the Meditation Room' },
+  { id: 'hangout', title: 'Hang Out', link: 'Open your notes' },
+  { id: 'coffee', title: 'Coffee Shop', link: 'See what Le Last Slice is' },
+]
+for (const { name, viewport } of BOTH) {
+  test.describe(`the closed places, ${name}`, () => {
+    test.use({ viewport })
+
+    for (const p of CLOSED) {
+      test(`${p.title} shows its picture, its line and its link inside the window, unscrolled`, async ({ page, errors }) => {
+        void errors
+        await page.goto(`/place/${p.id}`)
+        const w = win(page, p.title)
+        await expect(w.getByRole('heading', { name: 'Opening soon' })).toBeVisible()
+        const link = w.getByRole('link', { name: p.link })
+        await expect(link).toBeVisible()
+        const picture = w.locator('img')
+        await expect(picture).toBeVisible()
+        await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { message: 'the picture loads' }).toBe(true)
+        const body = (await w.locator('.win-body').boundingBox())!
+        const line = (await w.locator('.place-closed p').boundingBox())!
+        for (const part of [await picture.boundingBox(), line, await link.boundingBox()]) {
+          expect(part!.y).toBeGreaterThanOrEqual(body.y)
+          expect(part!.y + part!.height).toBeLessThanOrEqual(body.y + body.height + 0.5)
+        }
+        expect(await w.locator('.win-body').evaluate((b) => b.scrollTop)).toBe(0)
+      })
+    }
+  })
+}
+
+test.describe('the campus toolbar on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('at the whole campus it is one short row with no Back out and no breadcrumb', async ({ page, errors }) => {
+    void errors
+    await page.goto('/')
+    await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Back out' })).toHaveCount(0)
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0)
+    const bar = (await page.locator('.iso .toolbar').boundingBox())!
+    expect(bar.height).toBeLessThan(56)
+  })
+})
+
+for (const { name, viewport } of BOTH) {
+  test.describe(`the first view of the campus, ${name}`, () => {
+    test.use({ viewport })
+
+    test('shows a place name on first paint, no "new school", and records the zoom band', async ({ page, errors }, info) => {
+      void errors
+      await page.goto('/')
+      const map = page.getByRole('group', { name: 'Campus map' })
+      await expect(map).toBeVisible()
+      const places = ['Library', 'Stadium', 'Swimming Pool', 'Hang Out', 'Pizza Center', 'Coffee Shop', 'Meditation Room', "Registrar's Office"]
+      const shown = await page.locator('.labels .lbl-course').allTextContents()
+      expect(shown.filter((t) => places.includes(t)).length, `place names on first paint: ${shown.join(', ')}`).toBeGreaterThan(0)
+      await expect(page.locator('.labels .lbl-plot')).toHaveCount(0)
+      info.annotations.push({ type: 'data-band', description: `${name}: ${await map.getAttribute('data-band')}` })
+    })
+  })
+}

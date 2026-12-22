@@ -105,6 +105,7 @@ async fn real_catalogue_is_served_exactly() {
         "slug": "sample-school",
         "title": "Sample School",
         "slot": {"i": -1, "j": 0},
+        "hidden": true,
         "courses": [{
             "slug": "sample",
             "title": "Sample Course",

@@ -258,7 +258,8 @@ export function IsoCampus({
       const mx = e.clientX - b.left - size.vw / 2
       const my = e.clientY - b.top - size.vh / 2
       const k = Math.exp(-e.deltaY * 0.0022)
-      const floor = Math.max(MIN_S, frameCam(world.targets.get('campus')!.frame, size.vw, size.vh, 1).s * 0.8)
+      // The floor keeps the full frame, plots included, so a plot stays reachable (the first frame fits the built campus).
+      const floor = Math.max(MIN_S, frameCam(layout.frame, size.vw, size.vh, 1).s * 0.8)
       setCam((c) => {
         const s = Math.max(floor, Math.min(MAX_S, c.s * k))
         const px = c.cx + mx / c.s
@@ -411,14 +412,18 @@ export function IsoCampus({
   })
 
   const labels = size ? visibleLabels(world, cam, size.vw, size.vh, open, focus) : []
+  // "Back out" and the breadcrumb are drawn only below the whole campus, where they have somewhere to go.
+  const below = trail.length > 1 // rule: toolbar-below-the-campus-only
   const switchIndex = switching ? layout.buildings.findIndex((b) => b.id === switching) : -1
 
   return (
     <div className="iso">
       <div className="toolbar">
-        <button type="button" onClick={() => flyTo(trail[trail.length - 2] ?? 'campus')} disabled={trail.length <= 1}>
-          Back out
-        </button>
+        {below && (
+          <button type="button" onClick={() => flyTo(trail[trail.length - 2] ?? 'campus')}>
+            Back out
+          </button>
+        )}
         <button type="button" onClick={() => flyTo('campus')}>
           Whole campus
         </button>
@@ -427,7 +432,7 @@ export function IsoCampus({
             Pause motion
           </button>
         )}
-        <nav aria-label="Breadcrumb">{trail.map((id) => world.targets.get(id)?.title ?? id).join(' / ')}</nav>
+        {below && <nav aria-label="Breadcrumb">{trail.map((id) => world.targets.get(id)?.title ?? id).join(' / ')}</nav>}
       </div>
       <div className="stage" ref={wrap}>
         {size && (

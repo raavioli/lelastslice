@@ -13,8 +13,13 @@ export type Course = { slug: string; title: string; code?: string; summary?: str
 // "Lattice and slots"). The server serves it when the school has one; campus.json
 // always gives one, so it is absent only before the first import after the slots migration.
 export type Slot = { i: number; j: number }
-export type School = { slug: string; title: string; slot?: Slot; courses: Course[] }
+// hidden: campus.json marks the school not to be drawn on the campus; the server serves the key only when true. Its
+// courses stay in the catalogue, so every address of theirs still opens (courses/campus.json, packages/course-format README).
+export type School = { slug: string; title: string; slot?: Slot; hidden?: boolean; courses: Course[] }
 export type Catalogue = { schools: School[] }
+
+/** The catalogue as the campus draws it: without each school marked hidden. Windows keep the whole catalogue. */
+export const drawnSchools = (cat: Catalogue): Catalogue => ({ ...cat, schools: cat.schools.filter((s) => !s.hidden) }) // rule: hidden-school-not-drawn
 
 /** Whether the course has a published episode. One with none has no final exam yet (docs/specs/classroom.md, "A planned course"). */
 export const hasEpisodes = (course: Course): boolean => course.seasons.some((s) => s.episodes.length > 0)

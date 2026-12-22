@@ -73,6 +73,23 @@ describe('the campus frame', () => {
     }
   })
 
+  // The built campus (layout.built): the hub, the sports island, the islet and the school islands, with no empty plot. The
+  // first frame and "Whole campus" fit it; the pan clamp and the zoom floor keep the full frame, so a plot stays reachable.
+  it('fits a phone, 390 by 700, to the built campus at a larger scale than to the full frame, and holds every island of it', () => {
+    // The live campus today: one school drawn, so the empty plots stretch the full frame past what is built (measured 1.5 against 1.35 pixels for each iso unit).
+    const one = buildCampusLayout({ schools: [campusCatalogue.schools[1]!] })
+    expect(frameCam(one.built, 390, 700, 1).s).toBeGreaterThan(frameCam(one.frame, 390, 700, 1).s * 1.05)
+    const built = screenBounds(lay.built)
+    for (const [k, b] of boxes.entries()) {
+      if (lay.islands[k]!.kind === 'plot') continue
+      const r = screenBounds(b)
+      expect(r.x, lay.islands[k]!.id).toBeGreaterThanOrEqual(built.x - 1e-6)
+      expect(r.x + r.w, lay.islands[k]!.id).toBeLessThanOrEqual(built.x + built.w + 1e-6)
+      expect(r.y, lay.islands[k]!.id).toBeGreaterThanOrEqual(built.y - 1e-6)
+      expect(r.y + r.h, lay.islands[k]!.id).toBeLessThanOrEqual(built.y + built.h + 1e-6)
+    }
+  })
+
   it('fits the first frame at 1280 by 800 in the far band', () => {
     const first = frameCam(lay.frame, 1280, 753, 1)
     expect(first.s).toBeLessThan(LOD_FAR)

@@ -37,15 +37,29 @@ const AUDIT: { slug: string; page: Scanned }[] = [
   { slug: 'not-found', page: SCANNED.find((s) => s.route === NOT_FOUND_PATH)! },
 ]
 
-/** The open window's scroll container (its body), or the document when no window is open. */
-const scrollInfo = (page: Page) =>
-  page.evaluate(() => {
-    const body = document.querySelector('[role="dialog"]:not([hidden]) .win-body') as HTMLElement | null
-    const el = body ?? (document.scrollingElement as HTMLElement)
+/** The front window's body, which is the one that scrolls: at 1280 a window behind it also holds a dialog. */
+const FRONT_BODY = '.win.win-front:not([hidden]) .win-body'
+
+/**
+ * Scroll the front window's body (or the document when no window is open) to its foot. Resolves false when there is
+ * nothing more to see. A body with more content that did not move is a failed shot, so this throws: the bottom shot
+ * would be a second copy of the top.
+ */
+async function scrollToFoot(page: Page): Promise<boolean> {
+  const more = await page.evaluate((sel) => {
+    const el = (document.querySelector(sel) as HTMLElement | null) ?? (document.scrollingElement as HTMLElement)
     const more = el.scrollHeight > el.clientHeight + 1
     if (more) el.scrollTop = el.scrollHeight
     return more
-  })
+  }, FRONT_BODY)
+  if (!more) return false
+  await page
+    .waitForFunction((sel) => ((document.querySelector(sel) as HTMLElement | null) ?? (document.scrollingElement as HTMLElement)).scrollTop > 0, FRONT_BODY, { timeout: 5000 })
+    .catch(() => {
+      throw new Error('the front window has more content but did not scroll')
+    })
+  return true
+}
 
 test.describe('visual audit', () => {
   test.skip(!OUT, 'set AUDIT_SHOTS to an output folder to take the audit screenshots')
@@ -66,7 +80,7 @@ test.describe('visual audit', () => {
           await page.evaluate(() => document.fonts.ready)
           await page.waitForTimeout(300)
           await page.screenshot({ path: join(OUT!, `${name}.png`) })
-          if (await scrollInfo(page)) {
+          if (await scrollToFoot(page)) {
             await page.waitForTimeout(300)
             await page.screenshot({ path: join(OUT!, `${name}-bottom.png`) })
           }

@@ -3,7 +3,8 @@ import type { Catalogue, Course, Slot } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import type { Box3 } from './iso'
 import { BD, BW, buildCampusLayout, ROAD_W, WALL_H, type CampusLayout, type Rect } from './layout'
-import { ISLAND_TOP, TILE, tileAt, tileKey } from './pieces/ground/island'
+import { screenBounds } from './iso'
+import { ISLAND_TOP, TILE, tileAt, tileBounds, tileKey } from './pieces/ground/island'
 import { RE } from './pieces/roads/network'
 import { PITCH, slotCentre } from './slots'
 import { campusTestBudget } from '../test-campus-budget'
@@ -38,6 +39,22 @@ const landOf = (lay: CampusLayout) => {
 
 describe('campus layout', () => {
   const lay = buildCampusLayout(campusCatalogue)
+
+  it('has a built campus frame beside the full one: the islands that stand, no empty plot, so it is smaller than the full frame', () => {
+    const rects = lay.islands.filter((i) => i.kind !== 'plot').map((i) => {
+      const b = tileBounds(i.tiles)
+      return screenBounds({ x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: 0 })
+    })
+    const [x0, y0] = [Math.min(...rects.map((r) => r.x)), Math.min(...rects.map((r) => r.y))]
+    const built = screenBounds(lay.built)
+    const full = screenBounds(lay.frame)
+    // Worked out here from the islands that stand, not read from the layout, so a built frame that drifts fails.
+    expect(built.x).toBeCloseTo(x0, 6)
+    expect(built.x + built.w).toBeCloseTo(Math.max(...rects.map((r) => r.x + r.w)), 6)
+    expect(built.y).toBeLessThanOrEqual(y0 + 1e-6) // the box also holds the walls above the island tops
+    expect(built.w * built.h).toBeLessThan(full.w * full.h)
+    expect(lay.plots.length).toBeGreaterThan(0)
+  })
 
   it('a school takes its slot island: its district, its island and its halls stand at the slot its data gives', () => {
     for (const s of campusCatalogue.schools) {

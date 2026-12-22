@@ -709,10 +709,15 @@ Three zoom levels, as the stills show them at 1280 by 800:
 - The campus frame is the screen rectangle around the projected bounds
   of every island shown, empty plots included. It is not one world box
   around them: a diamond of slots projects to a rectangle on screen, and
-  a world box around it would waste half the view. The first frame and
-  "Whole campus" fit the frame, and the pan clamp keeps the view centre
-  over it. The run of the trunks past the last slot is outside the
-  frame.
+  a world box around it would waste half the view. The pan clamp keeps
+  the view centre over it, and the zoom floor is 0.8 of its fitted
+  scale, so a plot stays reachable. The run of the trunks past the last
+  slot is outside the frame.
+- The built campus frame (`built` beside `frame` in `layout.ts`, LLS-163)
+  is the same rectangle round the hub, the sports island, the islet and
+  the school islands, with no empty plot. The first frame and "Whole
+  campus" fit it, so a campus with few schools fills a phone's screen
+  and not a third of it. The campus target's frame is the built frame.
 - At 1280 by 800 with the demo fixture the first frame is in the far
   band, at 3.95 pixels for each iso unit (Decisions, item 8).
 
@@ -729,7 +734,10 @@ Two detail bands, split at `LOD_FAR`, 5 pixels per iso unit:
   hidden with CSS. Door kits are draw list items: the world built for
   the far band has none in `world.items`. Names are not draw list
   items: they are `world.labels`, and `visibleLabels` (`labels.ts`)
-  leaves course names and place names out in the far band.
+  leaves course names out in the far band. A civic name (the Registrar's
+  Office and the seven places) is the exception (LLS-163): it shows in
+  both bands once its building is as wide on screen as its `minPx`, 24
+  pixels, and `declutter` drops it where it collides.
 - Crossing the split builds the world's items for the new band. A
   camera move inside one band does not rebuild them.
 - The scene container, the element named "Campus map", carries the
@@ -930,7 +938,8 @@ Labels:
   size holds. Where the name would be under 12 pixels, below 2.33
   pixels for each iso unit, it is left out, as on a phone's first
   frame at 1.2. No other name changes size with the scale.
-- Every empty plot shows "new school" in both bands, in the small label
+- Every empty plot shows "new school" in the near band, and in the far
+  band only the plot that is picked (LLS-163), in the small label
   size and the soft ink colour, while the plot's frame (56 by 56 world
   units, 112 iso units wide) is at least 60 pixels wide and less than
   1.3 of the viewport width, and the label lies over no road in that
@@ -1015,10 +1024,12 @@ Labels:
   that is 768 pixels wide or wider: 1920 by 1080, 1440 by 900, 1280
   by 800, 1280 by 760, 1024 by 768, 820 by 1180 and 768 by 1024. On a
   phone 390 by 844 at 1.25 only plots 1 to 6 show.
-  On a phone's first frame, 390 by 844 at 1.2, plots 7 and 8 are left
-  out, so "new school" shows at 6 of the 8. Lower down the count
-  depends on the camera as well as the scale: the first frame of a
-  phone 360 by 740, at 1.11, shows it at plots 5 and 6, and at 1.1
+  With the full frame (the farthest zoom out, the plots included; the
+  first frame is the built campus since LLS-163) on a phone, 390 by 844
+  at 1.2, plots 7 and 8 are left out when picked, so "new school" shows
+  at 6 of the 8. Lower down the count depends on the camera as well as
+  the scale: the full frame of a phone 360 by 740, at 1.11, shows it at
+  plots 5 and 6, and at 1.1
   with the camera on the middle of the campus at 1280 by 800 it shows
   at plot 5 only (`names.edge.world.test.ts` holds all of these).
   So it outlasts the school names, which are left out below 2.33.
@@ -1051,6 +1062,9 @@ Labels:
   it. Movers are CSS animations, and the browser decides whether a
   hidden tab animates. No test covers this, because the app enforces
   nothing here.
+- "Back out" and the breadcrumb are drawn only below the whole campus,
+  where the trail has more than one place (LLS-163); at the whole
+  campus the toolbar is "Whole campus" and "Pause motion" on one row.
 - The map's toolbar has a "Pause motion" toggle beside "Whole campus".
   Its text stays the same and its pressed state says which, as the
   Bookmark toggle does (`classroom.md`). Pressed, every boat and bus

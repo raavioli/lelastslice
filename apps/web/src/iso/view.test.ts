@@ -6,6 +6,7 @@ import { fadeOf, openness } from './fade'
 import { trailAt, trailTo } from './focus'
 import { buildCampusLayout } from './layout'
 import { labelPx, visibleLabels, type ShownLabel } from './labels'
+import { labelsWithPlots } from './plotLabels.testing'
 import iso from './iso.css?raw'
 import { ISLAND_TOP } from './pieces/ground/island'
 import { slotCentre } from './slots'
@@ -86,12 +87,14 @@ describe('label level of detail', () => {
     expect(l.filter((x) => x.level === 'room' || x.level === 'item')).toEqual([])
   })
 
-  it('in the far band shows every school name and "new school" at each of the 8 plots, and no course or place name', () => {
+  it('in the far band shows every school name, no "new school" and no course name; a picked plot shows its own', () => {
     expect(bandOf(campus.s)).toBe('far')
     const l = shown(campus)
-    expect(l.filter((x) => x.level === 'plot').map((x) => x.text)).toEqual(Array.from({ length: 8 }, () => 'new school'))
-    expect(l.filter((x) => x.level === 'course')).toEqual([])
-    expect(l.map((x) => x.level).sort().filter((v, i, a) => v !== a[i - 1])).toEqual(['plot', 'school'])
+    expect(l.filter((x) => x.level === 'plot')).toEqual([]) // rule: plot-name-fair-size
+    expect(l.filter((x) => x.level === 'course').map((x) => x.text).filter((t) => !['Registrar\'s Office', ...PLACES.map((p) => p.title)].includes(t))).toEqual([])
+    const plot = layout.plots[4]!.hit
+    const picked = shown(campus, plot).filter((x) => x.level === 'plot')
+    expect(picked.map((x) => x.focus)).toEqual([true])
   })
 
   it('shows "new school" only while the plot is a fair size on screen, 60 pixels wide at least and below 1.3 of the viewport, and a school name only while it can be written 12 pixels high at least and its island is below 0.7 of the viewport', () => {
@@ -101,7 +104,8 @@ describe('label level of detail', () => {
       const p = project(lab.at.x, lab.at.y, lab.at.z)
       const w = screenBounds(world.targets.get(ref)!.frame).w
       const cam = { cx: p.x, cy: p.y, s: width / w }
-      return visibleLabels(world, cam, VW, VH, openAll(cam), '').some((x) => x.id === lab.id)
+      // In the far band only the picked plot shows its name, so the label's own thing is the picked one.
+      return visibleLabels(world, cam, VW, VH, openAll(cam), ref).some((x) => x.id === lab.id)
     }
     // Plot 5, on slot (1, 1): no road leaves it down the screen, where its label hangs.
     const plot = layout.plots[4]!.hit
@@ -113,7 +117,26 @@ describe('label level of detail', () => {
     const wide = screenBounds(world.targets.get('maths')!.frame).w
     expect([shown('maths', 61), shown('maths', (legible - 0.01) * wide), shown('maths', (legible + 0.01) * wide), shown('maths', 0.69 * VW), shown('maths', 0.71 * VW)]).toEqual([false, false, true, true, false]) // rule: school-name-legible-or-left-out
     // Flying to a plot frames it at 0.9 of the viewport at most, so its label shows there.
-    expect(visibleLabels(world, camOn(plot), VW, VH, openAll(camOn(plot)), '').some((x) => x.id === world.labels.find((l) => l.ref === plot)!.id)).toBe(true)
+    expect(visibleLabels(world, camOn(plot), VW, VH, openAll(camOn(plot)), plot).some((x) => x.id === world.labels.find((l) => l.ref === plot)!.id)).toBe(true)
+  })
+
+  it('in the far band shows a civic name (the Registrar or a place) once its building is as wide on screen as its minPx, never a course name, and never one that is narrower', () => {
+    const civic = world.labels.filter((l) => l.civic === true)
+    expect(civic.map((l) => l.text).sort()).toEqual(["Registrar's Office", ...PLACES.map((p) => p.title)].sort())
+    const widthOn = (l: (typeof civic)[number], s: number) => screenBounds(world.targets.get(l.ref)!.frame).w * s
+    // The camera on the middle of the campus at 4 pixels for each iso unit, still in the far band.
+    const at = (s: number): Cam => ({ cx: campus.cx, cy: campus.cy, s })
+    const names = (s: number) => shown(at(s)).filter((x) => x.level === 'course').map((x) => x.text)
+    expect(bandOf(4)).toBe('far')
+    const got = names(4)
+    expect(got.length).toBeGreaterThan(0) // rule: far-band-no-course-name
+    const wide = civic.filter((l) => widthOn(l, 4) > (l.minPx ?? 50)).map((l) => l.text)
+    for (const n of got) expect(wide, n).toContain(n)
+    expect(got.filter((n) => !civic.some((l) => l.text === n))).toEqual([])
+    // Narrower than minPx every one of them is gone: the widest civic building is 26 world units, 52 iso units across.
+    const widest = Math.max(...civic.map((l) => widthOn(l, 1)))
+    const floor = Math.max(...civic.map((l) => l.minPx ?? 50))
+    expect(names((floor * 0.99) / widest)).toEqual([])
   })
 
   it('from the near band up (5 pixels for each iso unit) shows course and place names too, and still the school names and the plots in view', () => {
@@ -125,7 +148,7 @@ describe('label level of detail', () => {
     expect(l.filter((x) => x.level === 'school').map((x) => x.text).sort()).toEqual(['AI Engineering', 'Mathematics', 'Sample School'])
     expect(l.some((x) => x.level === 'plot')).toBe(true)
     // A hair below the split the names are gone again.
-    expect(shown({ ...near, s: LOD_FAR - 0.01 }).filter((x) => x.level === 'course')).toEqual([])
+    expect(shown({ ...near, s: LOD_FAR - 0.01 }).filter((x) => x.level === 'course' && !["Registrar's Office", ...PLACES.map((p) => p.title)].includes(x.text))).toEqual([])
   })
 
   it('shows the names of the classroom parts and both tests when a course opens, but not its other items', () => {
@@ -198,7 +221,7 @@ describe('label placement', () => {
     ['4 schools', { schools: [...campusCatalogue.schools, arts] }],
   ]
   for (const [name, cat] of labelCases) {
-    it(`shows every school name and every plot at the campus frame, and with the built campus in the near band the Registrar, every amenity and every course too, none overlapping (${name})`, () => {
+    it(`shows every school name and no plot at the campus frame, with the civic names that clear each other, and with the built campus in the near band the Registrar, every amenity and every course too, none overlapping (${name})`, () => {
       const w = buildWorld(cat, buildCampusLayout(cat), {}, campusDone)
       const far = frameCam(w.targets.get('campus')!.frame, VW, VH, 1)
       // The built campus fills a window of 1600 by 1000 at 5 pixels for each iso unit.
@@ -206,13 +229,19 @@ describe('label placement', () => {
       const near: Cam = { cx: far.cx, cy: far.cy, s: LOD_FAR }
       const schools = cat.schools.map((s) => s.title)
       const built = ["Registrar's Office", ...PLACES.map((p) => p.title), ...cat.schools.flatMap((s) => s.courses.map((c) => c.title))]
+      const civic = ["Registrar's Office", ...PLACES.map((p) => p.title)]
       for (const [cam, vw, vh, want] of [
-        [far, VW, VH, [...schools, ...Array.from({ length: 8 }, () => 'new school')]],
+        [far, VW, VH, [...schools]],
         [near, nw, nh, [...schools, ...built]],
       ] as const) {
         const open = w.buildings.map((b) => openness(b.box, cam, vw, vh))
         const l = visibleLabels(w, cam, vw, vh, open, 'campus')
-        expect(l.filter((x) => cam === far || x.level !== 'plot').map((x) => x.text).sort()).toEqual([...want].sort())
+        if (cam === far) {
+          // The far band: every school name, no plot, no course name, and the civic names that clear each other.
+          expect(l.filter((x) => x.level === 'school').map((x) => x.text).sort()).toEqual([...want].sort())
+          expect(l.filter((x) => x.level === 'plot')).toEqual([])
+          expect(l.filter((x) => x.level === 'course').every((x) => civic.includes(x.text))).toBe(true)
+        } else expect(l.filter((x) => x.level !== 'plot').map((x) => x.text).sort()).toEqual([...want].sort())
         for (let i = 0; i < l.length; i++) {
           for (let j = i + 1; j < l.length; j++) {
             const a = boxOf(l[i]!, cam === far)
@@ -424,14 +453,14 @@ describe('names in the A4 look', () => {
 
   for (const [name, cam, vw, vh] of cams) {
     const isFar = bandOf(cam.s) === 'far'
-    const shown = () => visibleLabels(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus')
+    const shown = () => labelsWithPlots(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus')
     const toIso = ([x, y]: [number, number]): [number, number] => [(x - vw / 2) / cam.s + cam.cx, (y - vh / 2) / cam.s + cam.cy]
 
     it(`lays no school, course or place name across a roof or a hall's wall (${name})`, () => {
       const l = shown().filter((x) => x.level === 'school' || x.level === 'course')
-      // On a phone's first frame the map is too small for a school name: none shows. "new school" is as large against that map, and shows
+      // On a phone's first frame the map is too small for a school name: none shows (a civic name may). "new school" is as large against that map, and shows
       // at the six plots where it still lies over no road: at plots 7 and 8 it is left out.
-      if (cam.s < 2.33) expect([l.length, ...shown().filter((x) => x.level === 'plot').map((x) => x.id)]).toEqual([0, ...[1, 2, 3, 4, 5, 6].map((k) => `plot:${k}/label`)])
+      if (cam.s < 2.33) expect([l.filter((x) => x.level === 'school').length, ...shown().filter((x) => x.level === 'plot').map((x) => x.id)]).toEqual([0, ...[1, 2, 3, 4, 5, 6].map((k) => `plot:${k}/label`)])
       else expect(l.length).toBeGreaterThan(2)
       const across: string[] = []
       for (const x of l) if (pointsOf(x, isFar).some((p) => hitTest(roofs, ...toIso(p)) !== null)) across.push(x.text)
@@ -512,13 +541,16 @@ describe('names in the A4 look', () => {
       })
     }
 
-    it(`lays no name over another (${name})`, () => {
-      const l = shown()
+    it(`lays no name over another, in the plain view and with each plot picked in turn (${name})`, () => {
+      const open = world.buildings.map((b) => openness(b.box, cam, vw, vh))
       const clash: string[] = []
-      for (let i = 0; i < l.length; i++) {
-        for (let j = i + 1; j < l.length; j++) {
-          const [a, b] = [boxOf(l[i]!, isFar), boxOf(l[j]!, isFar)]
-          if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) clash.push(`${l[i]!.text} x ${l[j]!.text}`)
+      for (const focus of ['campus', ...world.labels.filter((q) => q.level === 'plot').map((q) => q.ref)]) {
+        const l = visibleLabels(world, cam, vw, vh, open, focus)
+        for (let i = 0; i < l.length; i++) {
+          for (let j = i + 1; j < l.length; j++) {
+            const [a, b] = [boxOf(l[i]!, isFar), boxOf(l[j]!, isFar)]
+            if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) clash.push(`${l[i]!.text} x ${l[j]!.text} (${focus})`)
+          }
         }
       }
       expect(clash).toEqual([])

@@ -15,3 +15,6 @@ export function findCourse(cat: Catalogue | null, id: string | null): Found | nu
 export function findCourseBySlug(cat: Catalogue | null, slug: string): Found | null {
   return allCourses(cat).find((c) => c.course.slug === slug) ?? null
 }
+
+/** The courses the Notes picker lists: those of drawn schools, and the one picked even when its school is hidden. */
+export const pickerCourses = (all: Found[], picked: string | null): Found[] => all.filter((c) => !c.school.hidden || c.id === picked) // rule: hidden-school-not-drawn

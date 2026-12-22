@@ -77,21 +77,28 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
 - `frameCam` and `frameIn` fit a world box (`fill` default 0.86) into the
   viewport or a part of it. `targetCam` (`overlay.ts`) frames a target with fill
   1 (campus), 0.7 (item), 0.9 (other), over the whole map.
-- The campus frame covers every island shown, the empty plots of the
-  future slots included, fitted to their projected bounds and not to one
-  world box around them. `clampCam` keeps the camera centre over that
-  frame; `backdrop.iso.test.tsx` checks it after a long drag.
+- The campus frame (`layout.frame`) covers every island shown, the empty
+  plots of the future slots included, fitted to their projected bounds and
+  not to one world box around them. `clampCam` keeps the camera centre over
+  that frame, and the wheel's zoom floor is 0.8 of its fitted scale, so a
+  plot stays reachable; `backdrop.iso.test.tsx` checks the drag. Beside it
+  `layout.built` is the same rectangle round what stands (hub, sports
+  island, islet, school islands, no plot): the first frame and "Whole
+  campus" fit it, and it is the `campus` target's frame (LLS-163).
 - The zoom band is `far` while `s` is below `LOD_FAR`, 5 pixels per iso
   unit, and `near` from there up. In the far band the near detail is not
   in the DOM, and it is never hidden with CSS: the door kit of every hall
-  is left out of `world.items`, and course names and place names, which
-  are `world.labels` and not draw list items, are left out by
-  `visibleLabels` (`labels.ts`). The map element carries the band as
+  is left out of `world.items`, and course names, which are `world.labels`
+  and not draw list items, are left out by `visibleLabels` (`labels.ts`).
+  A civic name (`civic: true`: the Registrar's Office and the places)
+  shows in the far band too, once its building is `minPx` wide on screen,
+  and an empty plot's "new school" shows in the far band only while that
+  plot is the picked one (LLS-163). The map element carries the band as
   `data-band`.
 - `flight` is the van Wijk and Nuij smooth zoom path; `ease` shapes time.
   `IsoCampus.tsx` `flyTo` takes 450 to 2400 ms, and jumps at once under
   `prefers-reduced-motion`.
-- The first frame fits the campus frame with fill 1, set once in a layout
+- The first frame fits the built campus frame with fill 1, set once in a layout
   effect (`IsoCampus.tsx`). Later world rebuilds keep the camera. At 1280
   by 800 with the demo fixture it is in the far band.
 
@@ -199,6 +206,9 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
   phrase on a named item goes into that item's accessible name too, whole
   and in order (`world.test.ts`, "holds each phrase painted on a named
   button in its name, as one unbroken run").
+- Toolbar: "Back out" and the breadcrumb are drawn only while the trail has
+  more than one place (`IsoCampus.tsx`, `below`); at the whole campus the bar
+  is "Whole campus" and "Pause motion".
 - Breadcrumb: `trailAt` (`focus.ts`) descends while a child fills at least
   `FILL` 0.6 of the view; `under` tests whether the view centre's line of sight
   crosses a frame. Roads are reached only by clicking.

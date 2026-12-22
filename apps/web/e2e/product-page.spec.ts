@@ -47,7 +47,7 @@ for (const size of SIZES) {
       await page.goto('/place/pizza')
       await win(page, 'Pizza Center').getByRole('link', { name: 'Open the Lecture' }).click()
       await expect(page).toHaveURL(`/course/${c.school.slug}/${c.course.slug}/${c.episodes[0]!.slug}/lecture`)
-      await expect(win(page, `Lecture: ${c.episodes[0]!.title}`)).toBeVisible()
+      await expect(win(page, 'Lecture')).toBeVisible()
       await page.goto('/place/pizza')
       await win(page, 'Pizza Center').getByRole('link', { name: 'Open the test' }).click()
       await expect(page).toHaveURL(`/course/${c.school.slug}/${c.course.slug}/seasons/${c.seasons[0]!.slug}/test`)
@@ -167,7 +167,8 @@ for (const size of SIZES) {
       await expect(note).toBeVisible()
       await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
       const box = (await note.boundingBox())!
-      const bar = [page.getByRole('button', { name: 'Back out' }), page.getByRole('button', { name: 'Whole campus' }), page.getByRole('button', { name: /pause motion|play motion/i }), page.getByRole('navigation', { name: 'Breadcrumb' })]
+      // "Back out" and the breadcrumb are drawn below the whole campus only (LLS-163), so the bar at first paint is these two.
+      const bar = [page.getByRole('button', { name: 'Whole campus' }), page.getByRole('button', { name: /pause motion|play motion/i })]
       for (const item of bar) {
         const b = (await item.boundingBox())!
         const apart = box.y + box.height <= b.y || b.y + b.height <= box.y || box.x + box.width <= b.x || b.x + b.width <= box.x
@@ -205,9 +206,9 @@ for (const width of [1280, 640]) {
         await expect(w).toBeVisible()
         await w.getByRole('button', { name: /^Minimise / }).click()
       }
-      await minimise(`Roadmap: ${c.course.title}`)
+      await minimise('Roadmap')
       await page.getByRole('button', { name: "Registrar's Office", exact: true }).click()
-      await minimise('Registration')
+      await minimise('Sign in')
       // Not the Pizza Center: opening that page is itself the end of the note.
       await page.getByRole('button', { name: 'Coffee Shop', exact: true }).focus() // off screen from here: the keyboard opens it
       await page.keyboard.press('Enter')

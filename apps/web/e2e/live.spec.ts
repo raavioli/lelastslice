@@ -29,5 +29,5 @@ test('/ draws the campus from GET /api/catalogue', async ({ page, errors }) => {
   await expect(page.getByRole('button', { name: 'School: Mock School', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Course: Mock Course', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'School: Mathematics', exact: true })).toHaveCount(0)
-  await expect(crumbs(page)).toHaveText('Campus')
+  await expect(crumbs(page)).toHaveCount(0) // at the whole campus the trail is one word, so none is drawn (LLS-163)
 })

@@ -5,6 +5,7 @@ import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { campusCatalogue } from './iso/campusFixture'
+import { addBookmark, createNotesStore, NOTES_KEY } from './notesStore'
 import { WELCOME_KEY } from './product/welcome'
 import { stubMapLayout } from './test-helpers'
 import { MAX_FLIGHT_MS } from './iso/IsoCampus'
@@ -39,7 +40,36 @@ describe('LiveCampus', () => {
     await map()
     expect(f).toHaveBeenCalledWith('/api/catalogue')
     expect(screen.getByRole('button', { name: 'School: Mathematics', exact: true } as never)).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Campus')
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull() // at the whole campus the trail is one word, so it is not drawn
+  })
+
+  it('draws no school that the catalogue marks hidden, and every other school still', async () => {
+    const hidden = { ...campusCatalogue.schools[2]!, hidden: true }
+    vi.stubGlobal('fetch', okFetch({ schools: campusCatalogue.schools.map((s, i) => (i === 2 ? hidden : s)) }))
+    render(<LiveCampus />)
+    await map()
+    expect(screen.queryByRole('button', { name: `School: ${hidden.title}` })).toBeNull() // rule: hidden-school-not-drawn
+    expect(screen.getByRole('button', { name: `School: ${campusCatalogue.schools[0]!.title}` })).toBeInTheDocument()
+  })
+
+  it('does not rebuild the campus world when the page draws again: the drawn catalogue keeps its identity', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
+    vi.stubGlobal('fetch', okFetch({ schools: campusCatalogue.schools.map((s, i) => (i === 2 ? { ...s, hidden: true } : s)) }))
+    render(<LiveCampus />)
+    await map()
+    const builds = () => window.__iso!.buildMs.length
+    const before = builds()
+    // A bookmark written in another tab reaches the page as a storage event, so the page draws again.
+    const store = createNotesStore(localStorage)
+    store.update((d) => addBookmark(d, 'ai-engineering/large-course', 'A bookmark', 'https://example.com/x'))
+    await act(async () => void window.dispatchEvent(new StorageEvent('storage', { key: NOTES_KEY })))
+    expect(builds()).toBe(before) // rule: drawn-catalogue-is-memoised
+  })
+
+  it('says there are no schools yet when every school is hidden', async () => {
+    vi.stubGlobal('fetch', okFetch({ schools: campusCatalogue.schools.map((s) => ({ ...s, hidden: true })) }))
+    render(<LiveCampus />)
+    await waitFor(() => expect(screen.getByText('No schools yet. Check back soon.')).toBeInTheDocument())
   })
 
   it('shows an alert when the fetch fails or is not 200', async () => {

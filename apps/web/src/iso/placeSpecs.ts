@@ -7,15 +7,17 @@ export type PlaceSpec = {
   w: number // footprint along x, world units
   d: number // footprint along y
   blurb: string // what the place will become (ASCII, brand voice)
+  picture?: string // a closed place: the kit picture shown in its window, by file name without .svg (windows/place-art)
+  next?: 'lecture' | 'test' | 'meditation' | 'notes' | 'pizza' // a closed place: its one next step (windows/placeNext.ts)
 }
 
 export const PLACES: PlaceSpec[] = [
-  { id: 'library', title: 'Library', w: 20, d: 14, blurb: 'Where every lecture, cheat sheet and flash card will sit on shelves you can browse. The doors open soon.' },
-  { id: 'stadium', title: 'Stadium', w: 26, d: 18, blurb: 'Where the whole campus will gather for big matches and bigger cheers. The turf is still being rolled.' },
-  { id: 'pool', title: 'Swimming Pool', w: 18, d: 12, blurb: 'Where you will swim laps between lectures. The tiles are down and the water is still filling.' },
-  { id: 'hangout', title: 'Hang Out', w: 16, d: 12, blurb: 'Where you will sit about, swap notes and share the last slice. The benches are on order.' },
+  { id: 'library', title: 'Library', w: 20, d: 14, blurb: 'Every lecture, cheat sheet and flash card will sit on these shelves.', picture: 'pantry-ledger', next: 'lecture' },
+  { id: 'stadium', title: 'Stadium', w: 26, d: 18, blurb: 'The whole campus will meet here for big matches. The turf is still being rolled.', picture: 'tally-board', next: 'test' },
+  { id: 'pool', title: 'Swimming Pool', w: 18, d: 12, blurb: 'Laps between lectures. The tiles are down and the water is still filling.', picture: 'olive', next: 'meditation' },
+  { id: 'hangout', title: 'Hang Out', w: 16, d: 12, blurb: 'Sit about, swap notes and share the last slice. The benches are on order.', picture: 'pizza-margherita-family', next: 'notes' },
   { id: 'pizza', title: 'Pizza Center', w: 12, d: 10, blurb: 'A university in one app, where every hard idea is served the way a pizza shop serves anything: by the slice.' },
-  { id: 'coffee', title: 'Coffee Shop', w: 10, d: 8, blurb: 'Where you will fuel a late study session with a hot cup. The kettle is still on.' },
+  { id: 'coffee', title: 'Coffee Shop', w: 10, d: 8, blurb: 'Fuel for a late study session. The kettle is still on.', picture: 'oven', next: 'pizza' },
   { id: 'meditation', title: 'Meditation Room', w: 14, d: 14, blurb: 'A quiet pavilion by the pond. Sit down, breathe slowly, and let the day go for a few minutes.' },
 ]
 

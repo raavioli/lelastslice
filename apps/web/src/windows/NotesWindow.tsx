@@ -7,13 +7,13 @@ import { Link } from 'react-router'
 import { Button } from '../design'
 import { pageUrl } from '../episode/api'
 import { addBookmark, addNote, addReminder, emptyNotes, removeItem, useNotes, visibleBookmarks, type Bookmark, type Kind, type NotesData } from '../notesStore'
-import { allCourses, type Found } from './courses'
+import { allCourses, pickerCourses, type Found } from './courses'
 import { useNotesOwner, useNotesReady } from '../notes-sync/NotesSyncProvider'
 import { useWindows } from './WindowsProvider'
 
 export function NotesWindow() {
   const w = useWindows()
-  const courses = allCourses(w.catalogue)
+  const courses = pickerCourses(allCourses(w.catalogue), w.state.notesCourse)
   const courseId = w.state.notesCourse && courses.some((c) => c.id === w.state.notesCourse) ? w.state.notesCourse : (courses[0]?.id ?? null)
   const data = useNotes(w.notes)
   const update = w.notes.update
