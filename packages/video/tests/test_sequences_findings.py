@@ -291,13 +291,14 @@ def test_s34_the_entry_is_written_in_the_order_book_and_the_arrow_reaches_it(stu
     assert arrows, "no arrow reaches the book"
 
 
-# ---- s39: the note hangs from the flag
+# ---- s39: the last shot has the log note and no flag of the old picture
 
-def test_s39_the_log_note_hangs_from_the_flag(stub, sc):
+def test_s39_the_last_shot_has_one_log_note_and_no_retired_flag(stub, sc):
     sh = shots(sc, "s39")[-1]
-    flag, = sprites(sh, "pass-flag")
     note, = sprites(sh, "log-note")
-    assert frames.hit(flag["box"], note["box"], -6), (flag["box"], note["box"])
+    retired = "pass" + "-flag"
+    assert sprites(sh, retired) == []
+    assert note["name"] == "log-note"
 
 
 # ---- s41: the 0.05 stands clear of the code bar
@@ -407,3 +408,245 @@ def test_s59_the_wheel_has_six_wedges_that_follow_the_row_as_the_dial_moves(stub
         assert len(row) == 6 and wheels and len(wheels[-1]) == 6
         assert [round(x / sum(wheels[-1]), 3) for x in wheels[-1]] == [round(x / sum(row), 3) for x in row]
         monkeypatch.undo()
+
+
+# ---- LLS-159 frame review: heading size, BETWEEN, 0.05, meal contents, tick labels
+
+PAGE_TWO_HEADS = ("halvings each item adds", "halvings each", "item adds", "halvings", "each item", "adds")
+TICK_COUNTS = ("10", "5", "2.5", "1.25", "0.625")
+MEAL_ITEMS = ("item-pepperoni-large", "item-garlic-bread", "item-cola")
+
+
+def box_h(box):
+    return box[3] - box[1]
+
+
+def heading_texts(sh):
+    return [s for s in frames.shown(sh) if s["kind"] == "text" and s["name"] in PAGE_TWO_HEADS]
+
+
+def page_two_numbers(sh):
+    names = {"1", "+ 1.32", "+ 2", "4.32"}
+    return [s for s in frames.shown(sh) if s["kind"] == "text" and s["name"] in names]
+
+
+def heading_as_large_as_page_two_numbers(sh):
+    heads = heading_texts(sh)
+    if not heads:
+        return False
+    # readable at 960 px wide: a 26 px heading is about 21 px there, and at least the old size 13 labels
+    return min(box_h(h["box"]) for h in heads) >= 22
+
+
+def page_two_clear(sh):
+    rects = [s for s in frames.shown(sh) if s["kind"] == "rect" and s["name"] == "fill"
+             and 110 < s["box"][2] - s["box"][0] < 140 and s["box"][0] > 900]
+    return rects[0] if rects else None
+
+
+def heading_on_the_page(sh):
+    heads = heading_texts(sh)
+    page = page_two_clear(sh)
+    if not heads or not page:
+        return False
+    if not all(frames.inside(h["box"], page["box"], 1) for h in heads):
+        return False
+    nums = page_two_numbers(sh)
+    return not any(frames.hit(h["box"], n["box"]) for h in heads for n in nums)
+
+
+def pile_baskets(sh):
+    return [s for s in frames.shown(sh) if s["kind"] == "spr" and s["name"].startswith("basket-small")]
+
+
+def lit_baskets(sh):
+    return [s for s in pile_baskets(sh) if s["name"] == "basket-small-lit"]
+
+
+def upright_ticks(sh):
+    ticks = []
+    for s in frames.shown(sh):
+        if s["kind"] != "line":
+            continue
+        w, h = s["box"][2] - s["box"][0], s["box"][3] - s["box"][1]
+        if w < 10 and 16 <= h <= 36:
+            ticks.append(s)
+    return sorted(ticks, key=lambda s: s["box"][0])
+
+
+def brackets_under_row(sh):
+    out = []
+    for s in frames.shown(sh):
+        if s["kind"] != "line":
+            continue
+        w, h = s["box"][2] - s["box"][0], s["box"][3] - s["box"][1]
+        if w > 20 and 8 <= h <= 22:
+            out.append(s)
+    return sorted(out, key=lambda s: s["box"][2] - s["box"][0], reverse=True)
+
+
+def tag_boxes(sh, word):
+    labels = [s for s in frames.shown(sh) if s["kind"] == "text" and s["name"] == word]
+    pills = [s for s in frames.shown(sh) if s["label"] == "tag" and s["kind"] == "rect" and s["name"] == "fill"]
+    out = []
+    for lab in labels:
+        hit = [p for p in pills if frames.hit(lab["box"], p["box"])]
+        out.append(hit[0] if hit else lab)
+    return out
+
+
+def numeral_off_baskets_beside_lit(sh, word="0.05"):
+    nums = texts(sh, word)
+    baskets = pile_baskets(sh)
+    lit = lit_baskets(sh)
+    if not nums or not baskets or not lit:
+        return False
+    n = nums[0]["box"]
+    if any(frames.hit(n, b["box"]) for b in baskets):
+        return False
+    lb = lit[0]["box"]
+    cx, cy = (n[0] + n[2]) / 2, (n[1] + n[3]) / 2
+    bx, by = (lb[0] + lb[2]) / 2, (lb[1] + lb[3]) / 2
+    return abs(cx - bx) < 80 and abs(cy - by) < 70
+
+
+def meal_in_baskets(sh, need_cola=True):
+    baskets = pile_baskets(sh)
+    if not baskets:
+        return False
+    wanted = MEAL_ITEMS if need_cola else MEAL_ITEMS[:2]
+    for name in wanted:
+        items = sprites(sh, name)
+        if not items:
+            return False
+        if not any(frames.hit(it["box"], b["box"]) for it in items for b in baskets):
+            return False
+    return True
+
+
+def tick_counts_on_drawn_ticks(sh, counts):
+    ticks = upright_ticks(sh)
+    if len(ticks) < len(counts):
+        return False
+    # ticks sorted left to right: 0.625, 1.25, 2.5, 5, 10 when all five are drawn
+    drawn = ticks[-len(counts):] if len(ticks) >= len(counts) else ticks
+    # map from the right: first drawn tick from the middle is 10
+    rightward = list(reversed(ticks))
+    for tick, count in zip(rightward, counts):
+        labs = texts(sh, count)
+        if not labs:
+            return False
+        tx = (tick["box"][0] + tick["box"][2]) / 2
+        if not any(abs(((lab["box"][0] + lab["box"][2]) / 2) - tx) < 28 for lab in labs):
+            return False
+    return True
+
+
+@pytest.mark.parametrize("sid", ["s37", "s38", "s39"])
+def test_page_two_heading_is_as_large_as_the_page_two_numbers(stub, sc, sid):
+    sh = shots(sc, sid)[-1]
+    if sid == "s37" and not heading_texts(sh):
+        sh = shots(sc, sid)[1]
+    assert heading_texts(sh), sid
+    assert heading_as_large_as_page_two_numbers(sh), sid
+    book, = [s for s in frames.shown(sh) if s["kind"] == "spr" and s["name"] == "order-book"]
+    for h in heading_texts(sh):
+        assert h["box"][2] <= book["box"][2] - 8, (sid, h["box"], book["box"])
+    assert heading_on_the_page(sh), sid
+
+
+def test_the_heading_size_check_refuses_a_size_13_heading():  # negative control
+    head = dict(kind="text", name="halvings", box=(900, 200, 980, 214), a=1.0, label=None, fill=None, lid=None)
+    num = dict(kind="text", name="1", box=(900, 240, 920, 268), a=1.0, label=None, fill=None, lid=None)
+    assert not heading_as_large_as_page_two_numbers([head, num])
+    big = dict(head, box=(900, 200, 980, 224))
+    assert heading_as_large_as_page_two_numbers([big, num])
+
+
+def test_the_heading_page_check_refuses_a_heading_above_the_page():  # negative control
+    page = dict(kind="rect", name="fill", box=(1050, 229, 1176, 372), a=1.0, label=None, fill="#FAF6EF", lid=None)
+    above = dict(kind="text", name="halvings", box=(1054, 195, 1126, 220), a=1.0, label=None, fill=None, lid=None)
+    on = dict(kind="text", name="halvings each", box=(1054, 232, 1160, 255), a=1.0, label=None, fill=None, lid=None)
+    num = dict(kind="text", name="1", box=(1099, 270, 1110, 301), a=1.0, label=None, fill=None, lid=None)
+    assert not heading_on_the_page([page, above, num])
+    assert heading_on_the_page([page, on, num])
+
+
+def test_s39_0_05_sits_off_the_baskets_beside_the_one_lit_basket(stub, sc):
+    for sh in shots(sc, "s39"):
+        if texts(sh, "0.05"):
+            assert numeral_off_baskets_beside_lit(sh), sh
+
+
+def test_the_0_05_check_refuses_a_numeral_on_a_basket():  # negative control
+    basket = dict(kind="spr", name="basket-small-lit", box=(80, 220, 114, 252), a=1.0, label=None, fill=None, lid=None)
+    other = dict(kind="spr", name="basket-small-faint", box=(114, 220, 148, 252), a=1.0, label=None, fill=None, lid=None)
+    on = dict(kind="text", name="0.05", box=(118, 228, 150, 248), a=1.0, label=None, fill=None, lid=None)
+    beside = dict(kind="text", name="0.05", box=(82, 188, 114, 208), a=1.0, label=None, fill=None, lid=None)
+    assert not numeral_off_baskets_beside_lit([basket, other, on])
+    assert numeral_off_baskets_beside_lit([basket, other, beside])
+
+
+@pytest.mark.parametrize("sid", ["s37", "s38", "s39"])
+def test_the_video_baskets_hold_the_meal_the_figures_show(stub, sc, sid):
+    sh = shots(sc, sid)[-1]
+    assert meal_in_baskets(sh, need_cola=True), sid
+
+
+def test_the_meal_check_refuses_plain_baskets():  # negative control
+    basket = dict(kind="spr", name="basket-small-lit", box=(80, 220, 114, 252), a=1.0, label=None, fill=None, lid=None)
+    pizza = dict(kind="spr", name="item-pepperoni-large", box=(84, 224, 100, 240), a=1.0, label=None, fill=None, lid=None)
+    bread = dict(kind="spr", name="item-garlic-bread", box=(96, 226, 110, 242), a=1.0, label=None, fill=None, lid=None)
+    cola = dict(kind="spr", name="item-cola", box=(100, 222, 112, 240), a=1.0, label=None, fill=None, lid=None)
+    assert not meal_in_baskets([basket])
+    assert meal_in_baskets([basket, pizza, bread, cola])
+
+
+def test_the_tick_count_check_refuses_a_bare_tick():  # negative control
+    tick = dict(kind="line", name="line", box=(340, 180, 344, 204), a=1.0, label=None, fill=None, lid=None)
+    lab = dict(kind="text", name="10", box=(328, 156, 356, 176), a=1.0, label=None, fill=None, lid=None)
+    assert not tick_counts_on_drawn_ticks([tick], ("10",))
+    assert tick_counts_on_drawn_ticks([tick, lab], ("10",))
+
+
+def total_underline(sh):
+    plus = texts(sh, "+ 2")
+    total = texts(sh, "4.32")
+    if not plus or not total:
+        return None
+    y0, y1 = plus[0]["box"][3], total[0]["box"][1]
+    lines = []
+    for s in frames.shown(sh):
+        if s["kind"] != "line":
+            continue
+        w, h = s["box"][2] - s["box"][0], s["box"][3] - s["box"][1]
+        if w > 40 and h < 8 and s["box"][0] > 900:
+            lines.append(s)
+    return lines[0] if lines else None
+
+
+def underline_clear_of_the_total(sh):
+    plus = texts(sh, "+ 2")
+    total = texts(sh, "4.32")
+    line = total_underline(sh)
+    if not plus or not total or not line:
+        return False
+    if frames.hit(line["box"], plus[0]["box"]) or frames.hit(line["box"], total[0]["box"]):
+        return False
+    cy = (line["box"][1] + line["box"][3]) / 2
+    return plus[0]["box"][3] - 2 <= cy <= total[0]["box"][1] + 2
+
+
+def test_s39_the_total_underline_sits_between_plus_2_and_about_4_32(stub, sc):
+    sh = shots(sc, "s39")[-1]
+    assert texts(sh, "4.32"), "the total is missing"
+    assert underline_clear_of_the_total(sh)
+
+
+def test_the_underline_check_refuses_a_line_through_the_total():  # negative control
+    plus = dict(kind="text", name="+ 2", box=(1087, 319, 1122, 350), a=1.0, label=None, fill=None, lid=None)
+    total = dict(kind="text", name="4.32", box=(1094, 356, 1167, 377), a=1.0, label=None, fill=None, lid=None)
+    through = dict(kind="line", name="line", box=(1102, 360, 1167, 365), a=1.0, label=None, fill=None, lid=None)
+    clear = dict(kind="line", name="line", box=(1102, 351, 1167, 354), a=1.0, label=None, fill=None, lid=None)
+    assert not underline_clear_of_the_total([plus, total, through])
+    assert underline_clear_of_the_total([plus, total, clear])

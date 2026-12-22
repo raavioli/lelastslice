@@ -9,7 +9,7 @@ edge to edge (next_row); the dashboard is a screen with a bezel and a glow, and 
 board and the dashed outline; no phone is drawn; keywords are four words at most, one at a time.
 
 Geometry the tests read (tests/test_sequences_scenes.py, tests/test_sequences_geometry.py): ROWU, share_row,
-next_row and NEXT_ROWS, lined_row, nested_boxes and LEVELS, strides_bays and BAY.
+next_row and NEXT_ROWS, lined_row, nested_boxes and LEVELS, halvings, halving_marks, kept_edges and PILE_U.
 
 Tiles are vector shapes (K.tile in lls_video/engine.py, via tile and item_tile here), so a border keeps its width at
 any tile width; item_tile lays the item's picture centred in the oval (flow-plan.md "Frame rules applied, round 4";
@@ -41,8 +41,11 @@ ROWU = 500             # the width of a whole, 1.0, in every row of shares that 
 NEXT_ROWS = {"s04": 560, "s32": 560, "s35": 560, "s36": 150, "s45": 560, "s46": 560, "s47": 560, "s50": 540, "s58": ROW_W, "s59": ROW_W}   # scene -> the width its next choice row fills
 LEVELS = (20, 10, 4, 1)                                  # the nested boxes of scene 24: baskets in each
 LAND_W = 60                                            # a tile that has landed on its box, in scene 24
-BAY = 150                                               # one bay of the pass, in scene units
-STRIDE_CHANCES = (0.5, 0.4, 0.25)                       # the tiles whose losses are the three strides
+PILE_N = 20                                              # the pile of the lesson
+PILE_U = 680                                             # the width of the whole pile in its row, in scene units
+KEPT = (10, 4, 1)                                        # baskets left after the pizza, the garlic bread, the cola
+MEAL_CHANCES = (0.5, 0.4, 0.25)                         # the tiles whose losses are the three counts
+MEAL_ICONS = ("pepperoni-large", "garlic-bread", "cola")
 
 # ---- the title card
 
@@ -88,9 +91,19 @@ def lined_row(x0, n, unit=ROWU):
     return step / BASKET_W, [x0 + i * step for i in range(n)]
 
 
-def strides_bays(chances=STRIDE_CHANCES):
-    """The stride of each tile along the pass, in bays: its loss in bits, minus the log to base 2 of its chance."""
+def halvings(chances=MEAL_CHANCES):
+    """What each item adds to page two: minus the log to base 2 of its chance."""
     return [-math.log2(p) for p in chances]
+
+
+def halving_marks(n=5, unit=PILE_U):
+    """Where each halving of the pile ends, from the row's left end: unit / 2, unit / 4, ..."""
+    return [unit / 2 ** j for j in range(1, n + 1)]
+
+
+def kept_edges(kept=KEPT, unit=PILE_U, pile=PILE_N):
+    """Where each item's kept baskets end, from the row's left end."""
+    return [unit * c / pile for c in kept]
 
 
 def nested_boxes(x, y, s=0.62, gap=12):
@@ -731,17 +744,21 @@ PAGE_BG = "#FAF6EF"
 
 def book(k, cx, cy, s=1.0, lines=(), page=1, head=None, a=1.0, crumbs=()):
     """The order book, its right page cleared for what the scene writes: lines is [(text, start time, pulse time or None)].
-    Page one holds the running product; page two is headed and lists the strides."""
+    Page one holds the running product; page two is headed and lists what each item adds."""
     k.spr("order-book", cx, cy, s, a, anchor="c")
     x0, y0 = cx - 150 * s, cy - 110 * s
-    k.rect(x0 + 164 * s, y0 + 50 * s, 120 * s, 136 * s, PAGE_BG, r=4 * s, a=a)
+    if page == 2:                                         # page two needs the top of the paper for a readable heading
+        k.rect(x0 + 164 * s, y0 + 42 * s, 120 * s, 148 * s, PAGE_BG, r=4 * s, a=a)
+    else:
+        k.rect(x0 + 164 * s, y0 + 50 * s, 120 * s, 136 * s, PAGE_BG, r=4 * s, a=a)
     if head:
         k.text(head, x0 + 222 * s, y0 + 66 * s, 11 * s * 1.6, SOFT, "hand", a=a)
     for i, (ln, t0) in enumerate(crumbs):                 # a line of crumbs for each step: its length is the chance, never longer than the last
         k.line([(x0 + 176 * s, y0 + (70 + i * 28) * s), (x0 + (176 + ln * 0.8) * s, y0 + (70 + i * 28) * s)], TOM, 5 * s, a=ap(k, t0, 0.4) * a)
     for i, (txt, t0, tp) in enumerate(lines):
-        sz = 28 * s * (1 + 0.25 * (pulse(k, tp, 0.7) if tp is not None else 0.0))
-        k.num(txt, x0 + 216 * s, y0 + (96 + i * 30) * s, sz, t0, TOM if page == 1 else INK)
+        sz = (25 if page == 2 else 28) * s * (1 + 0.25 * (pulse(k, tp, 0.7) if tp is not None else 0.0))
+        y = page_two_line_y(cy, s, i) if page == 2 else y0 + (96 + i * 30) * s
+        k.num(txt, x0 + (230 if page == 2 else 216) * s, y, sz, t0, TOM if page == 1 else INK)
 
 
 def table(k, x, y, w, t_rows=None, t_cols=None, t_dots=None, lit=None, dots=True, rows_n=4, rowh=50, top=None):
@@ -1234,94 +1251,194 @@ def s36(k):                                         # P10 beat 4: the strip grow
     book(k, 560, 540, 0.9, crumbs=[(lens[i], ts[i] + 0.3) for i in range(3)])
 
 
-def s37(k):                                         # P11 beat 1: the crumbs get smaller; a needle slides down the pass as a ticket grows; page two
-    room(k)
-    ts, tsl, tp = at(k, "shrinks"), at(k, "slides"), at(k, "page")
-    draw_pass(k, arrows=False)
-    nx = lerp(1050, 380, eio(k.p(tsl, 4.0)))
-    k.spr("strip-needle", nx, 345, 1.0, anchor="bc")
-    grow = eio(k.p(tsl, 4.0))
-    k.spr("order-ticket-long", 1010, 400, 0.5, anchor="tl", clip=(0, 0, 220, 90 + 430 * grow))
-    sh = k.p(tp - 0.2, 0.5)
-    book(k, 230, 500, 1.3, crumbs=[(100 - 14 * i - 18 * i * eio(k.p(ts + 0.4 * i, 0.5)), ts) for i in range(3)] if k.t < tp else [], page=1 if k.t < tp else 2,
-         head="how far, in bays" if k.t >= tp else None)
+def meal_dash(k):
+    """The back office dashboard of P11, moved left, headed baskets counted."""
+    room(k, "office")
+    x, y, w = dashboard(k, x=40)
+    k.text("baskets counted", 40 + 240, y - 22, 26, INK, "head", "l")
+    return x, y, w
 
 
-def draw_pass(k, t_arrows=None, arrows=True):
-    """Five equal bays running left from a bare start mark at the right hand end; each pizza half the one to its right."""
-    x0, y0 = 1090, 270
-    k.line([(x0, y0 - 100), (x0, y0 + 100)], INK, 6)
-    for j in range(1, 6):
-        k.line([(x0 - j * BAY, y0 - 100), (x0 - j * BAY, y0 + 100)], GREY, 2)
-    for j in range(5):
-        k.spr("strip-pizza-cut", x0 - (j + 0.5) * BAY, y0, 0.55 / 2 ** j, anchor="c")
-    k.line([(x0 - 5 * BAY, y0 + 100), (x0, y0 + 100)], GREY, 3)
-    st = strides_bays()
-    cum = [0.0]
-    for s_ in st:
-        cum.append(cum[-1] + s_)
-    cols = [TOM, BASIL, CRUST]
-    arrs = []
-    for i in range(3 if arrows else 0):
-        a, b = (x0 - cum[i] * BAY, 380 + i * 0), (x0 - cum[i + 1] * BAY, 380)
-        p = 1.0 if t_arrows is None else ap(k, t_arrows[i], 0.7)
-        arrow(k, a, b, cols[i], 5, p=p)
-        arrs.append((a, b))
-    return x0, y0, cum
+def meal_row(k, x, y):
+    """The pile row on the glass: scale, left edges, top, basket height, rule y."""
+    s20, xs = lined_row(x + 4, PILE_N, PILE_U)
+    ry = y + 130
+    bh = BASKET_H * s20
+    return s20, xs, ry, bh, ry - 26
 
 
-def pass_flag(k, fx, a=1.0):
-    """The flag stands with its pole's foot on the pass line (y0 + 100) exactly at x = fx, the cloth above it."""
-    k.spr("pass-flag", fx, 370, 0.7, a, anchor=(30, 170))
+BOOK_X = 965                                             # the order book of P11, left enough for the LOSS tags to stand just off its right edge, level with page two
+HALVING_LEFT = (10, 5, 2.5, 1.25, 0.625)                 # baskets left after each halving of the pile of 20
 
 
-ARROW_ICONS = ("pepperoni-large", "garlic-bread", "cola")   # the item of the red, green and orange arrow
-ICON_S = 0.26                                               # 130 units of art -> 34 on screen
+def draw_pile_baskets(k, xs, ry, s20, lit_n, cola=0.0):
+    """n baskets from the left stay lit; the rest go faint. Lit baskets hold the meal the figures show."""
+    n_lit = int(round(lit_n))
+    bw, bh = BASKET_W * s20, BASKET_H * s20
+    cy = ry + bh * 0.58
+    for i, px in enumerate(xs):
+        st = "lit" if i < n_lit else "faint"
+        k.spr(f"basket-small-{st}", px, ry, s20, anchor="tl")
+        if i >= n_lit:
+            continue
+        if i == 0:
+            item(k, "pepperoni-large", px + bw * 0.28, cy, 0.11)
+            item(k, "garlic-bread", px + bw * 0.52, cy, 0.10)
+            item(k, "cola", px + bw * 0.76, cy, 0.11)
+        elif i < 4:
+            item(k, "pepperoni-large", px + bw * 0.36, cy, 0.13)
+            item(k, "garlic-bread", px + bw * 0.68, cy, 0.12)
+        elif i < 10:
+            item(k, "pepperoni-large", px + bw * 0.50, cy, 0.16)
 
 
-def label_and_icon(k, lab, i, t, x0, cum):
-    """The number of arrow i with its item's small icon on its left, the pair kept between the arrow's two dividers."""
-    iw = 130 * ICON_S
-    w = k.tw(lab, 28)
-    mid = x0 - (cum[i] + cum[i + 1]) / 2 * BAY
-    if i == 1:
-        mid = x0 - 1.5 * BAY                              # centred between the dividers at 1 and 2 bays, off the one the arrow's middle (1.66 bays) crowds
-    left = mid - (iw + 4 + w) / 2
-    item(k, ARROW_ICONS[i], left + iw / 2, 350, ICON_S, ap(k, t, 0.3))
-    k.num(lab, left + iw + 4 + w / 2, 362, 28, t, TOM if i == 0 else BASIL if i == 1 else CRUST)
+def draw_rule(k, x0, rule_y, marks_on, labels=()):
+    """The rule the length of the pile, with a tick at each mark the scene has reached; only the marks in labels carry their basket count."""
+    k.line([(x0, rule_y), (x0 + PILE_U, rule_y)], INK, 3)
+    marks = halving_marks()
+    for i, on in enumerate(marks_on):
+        if on <= 0.003:
+            continue
+        tx = x0 + marks[i]
+        k.line([(tx, rule_y - 12), (tx, rule_y + 12)], INK, 3, a=on)
+        if i not in labels:
+            continue
+        lift = 22
+        n = HALVING_LEFT[i]
+        label = str(int(n)) if n == int(n) else str(n)
+        k.text(label, tx, rule_y - lift, 26, INK, "hand", a=on)
 
 
-def s38(k):                                         # P11 beat 2: five bays; three arrows end to end, 1 bay, about 1.32, 2; a flag at about 4.32; page two lists the strides
-    room(k)
-    t1, t132, t2, t432 = at(k, "1"), at(k, "1.32"), at(k, "2"), at(k, "4.32")
-    x0, y0, cum = draw_pass(k, [t1, t132, t2])
-    for lab, t, i in (("1 bay", t1, 0), ("about 1.32", t132, 1), ("2", t2, 2)):
-        label_and_icon(k, lab, i, t, x0, cum)
-    fx = x0 - cum[3] * BAY
-    pass_flag(k, fx, ap(k, t432 - 0.2, 0.4))
-    k.num("about 4.32", fx, 440, 30, t432, TOM)               # under the last arrow's tip, between the arrows and the counter edge
-    book(k, 280, 540, 0.9, page=2, head="how far, in bays", lines=[("1", t1, None), ("+ 1.32", t132, None), ("+ 2", t2, None)])
+def draw_kept_brackets(k, x0, by0, edges_on, pulses=(0.0, 0.0, 0.0)):
+    """Brackets from the row's left end to each kept edge, stacked 26 apart."""
+    edges = kept_edges()
+    for i, on in enumerate(edges_on):
+        if on <= 0.003:
+            continue
+        y = by0 + i * 26 - pulses[i] * 4
+        bracket(k, x0, x0 + edges[i], y, a=on, p=1.0)
+        if pulses[i] > 0:
+            k.line([(x0 + edges[i], y - 8), (x0 + edges[i], y + 8)], TOM, 5, a=pulses[i])
 
 
-def s39(k):                                         # P11 beat 3: 0.05 on the flag; BAYS COUNT BITS; a minus inks into the log note; LOSS on each arrow in turn
-    room(k)
-    t005, tc, tm, te, ts, tl = at(k, "0.05"), at(k, "counted"), at(k, "minus"), at(k, "each"), at(k, "stride"), at(k, "loss")
-    x0, y0, cum = draw_pass(k)
-    fx = x0 - cum[3] * BAY
-    pass_flag(k, fx)
-    k.num("0.05", fx + 78, 335, 34, t005, TOM)
-    k.tag("BAYS COUNT BITS", 600, 130, tc - 0.2, None, size=28)
+def book_line_y(cy, s, i):
+    y0 = cy - 110 * s
+    return y0 + (96 + i * 30) * s
+
+
+def page_two_line_y(cy, s, i):
+    """Page two numbers sit below the two line heading."""
+    y0 = cy - 110 * s
+    return y0 + (106 + i * 22) * s
+
+
+def draw_page_icons(k, cx, cy, s, ons):
+    x0 = cx - 150 * s
+    for i, on in enumerate(ons):
+        if on > 0.003:
+            item(k, MEAL_ICONS[i], x0 + 168 * s + 12, page_two_line_y(cy, s, i), 0.14 * s, on)
+
+
+def page_two_head(k, cx, cy, s, a=1.0):
+    """The page two heading, readable at 960 px, wrapped to sit on the right page."""
+    x0, y0 = cx - 150 * s, cy - 110 * s
+    x = x0 + 168 * s + 8
+    k.text("halvings each", x, y0 + 60 * s, 22, SOFT, "hand", "l", a=a)
+    k.text("item adds", x, y0 + 80 * s, 22, SOFT, "hand", "l", a=a)
+
+
+def s37(k):                                         # P11 beat 1: crumbs shorten; the lit run thins; page two; the first tick
+    x, y, w = meal_dash(k)
+    ts, th, tp, tv = at(k, "shrinks"), at(k, "heads"), at(k, "page"), at(k, "halvings")
+    s20, xs, ry, bh, rule_y = meal_row(k, x, y)
+    x0 = xs[0]
+    draw_rule(k, x0, rule_y, [ap(k, tv, 0.4), 0, 0, 0, 0])
+    if k.t < th:
+        lit = 20
+    elif k.t < tv:
+        lit = wp(k, 20, [(th, 10), (th + 1.3, 4), (th + 2.6, 1)], d=1.0)
+    else:
+        lit = 20
+    draw_pile_baskets(k, xs, ry, s20, lit)
+    grow = eio(k.p(th, 4.0))
+    k.spr("order-ticket-long", BOOK_X - 17, 468, 0.32, anchor="tl", clip=(0, 0, 220, 90 + 430 * grow))
+    crumbs = [(100 - 14 * i - 18 * i * eio(k.p(ts + 0.4 * i, 0.5)), -9) for i in range(3)] if k.t < tp else []
+    book(k, BOOK_X, 292, 1.05, crumbs=crumbs, page=1 if k.t < tp else 2)
+    if k.t >= tp:
+        page_two_head(k, BOOK_X, 292, 1.05)
+
+
+def s38(k):                                         # P11 beat 2: brackets, ticks and page two as each count is spoken
+    x, y, w = meal_dash(k)
+    t10, t20, t1 = at(k, "10"), at(k, "20"), at(k, "1")
+    t4, t10b, t5 = at(k, "4"), at(k, "10", 2), at(k, "5")
+    t25, tb, t132 = at(k, "2.5"), at(k, "between"), at(k, "1.32")
+    s20, xs, ry, bh, rule_y = meal_row(k, x, y)
+    x0 = xs[0]
+    by0 = ry + bh + 40
+    edges = kept_edges()
+    marks = halving_marks()
+    lit = 20
+    if k.t >= t4:
+        lit = 4
+    elif k.t >= t10:
+        lit = 10
+    draw_rule(k, x0, rule_y, [ap(k, t1, 0.35), ap(k, t5, 0.35), ap(k, t25, 0.35), 0, 0], labels=(1, 2))
+    draw_pile_baskets(k, xs, ry, s20, lit)
+    draw_kept_brackets(k, x0, by0, [ap(k, t10, 0.45), ap(k, t4, 0.45), 0],
+                       pulses=(pulse(k, t10b, 0.6), pulse(k, tb, 0.6), 0.0))
+    k.num("10", x0 + edges[0] + 14, by0 + 7, 26, t10, TOM, align="l")
+    k.num("20", x0 + PILE_U - 8, rule_y - 12, 26, t20, INK, align="r")
+    k.num("4", x0 + edges[1] + 8, by0 + 26 + 7, 26, t4, TOM, align="l")
+    k.tag("BETWEEN", x0 + edges[1] + 38, by0 + 26 + 7, tb, None, size=16, align="l")
+    lines = [("1", t1, None), ("+ 1.32", t132, None)]
+    book(k, BOOK_X, 292, 1.05, page=2, lines=lines)
+    page_two_head(k, BOOK_X, 292, 1.05)
+    draw_page_icons(k, BOOK_X, 292, 1.05, [ap(k, t1, 0.3), ap(k, t132, 0.3), 0])
+
+
+def s39(k):                                         # P11 beat 3: the cola, two halvings, the total, the log note, LOSS
+    x, y, w = meal_dash(k)
+    t1, t4, t2 = at(k, "1"), at(k, "4"), at(k, "2")
+    t432, t005, tc = at(k, "4.32"), at(k, "0.05"), at(k, "bits")
+    tm, te, ts, tl = at(k, "minus"), at(k, "each"), at(k, "halvings", 3), at(k, "loss")
+    s20, xs, ry, bh, rule_y = meal_row(k, x, y)
+    x0 = xs[0]
+    by0 = ry + bh + 40
+    edges = kept_edges()
+    marks = halving_marks()
+    lit = 4
+    if k.t >= t2 + 0.4:
+        lit = 1
+    elif k.t >= t2:
+        lit = 2
+    draw_rule(k, x0, rule_y, [1, 1, 1, ap(k, t432, 0.35), ap(k, t432, 0.35)])
+    draw_pile_baskets(k, xs, ry, s20, lit, cola=ap(k, t1, 0.35))
+    draw_kept_brackets(k, x0, by0, [1, 1, ap(k, t2, 0.45)],
+                       pulses=(0.0, pulse(k, t4, 0.6), pulse(k, t432, 0.6)))
+    k.num("1", x0 + edges[2] + 10, by0 + 52 + 7, 26, t1, TOM, align="l")
+    k.num("4", x0 + edges[1] + 8, by0 + 26 + 7, 26, t4, TOM, align="l")
+    k.num("0.05", xs[0] + 4, ry + bh + 25, 26, t005, TOM, align="l")
+    k.tag("HALVINGS COUNT BITS", 420, 64, tc - 0.2, None, size=24)
+    lines = [("1", -9, None), ("+ 1.32", -9, None), ("+ 2", t2, None)]
+    book(k, BOOK_X, 292, 1.05, page=2, lines=lines)
+    page_two_head(k, BOOK_X, 292, 1.05)
+    if k.t >= t432:
+        right = BOOK_X - 150 * 1.05 + 276 * 1.05
+        k.line([(BOOK_X - 150 * 1.05 + 204, page_two_line_y(292, 1.05, 2) + 9),
+                (right, page_two_line_y(292, 1.05, 2) + 9)], INK, 3, a=ap(k, t432, 0.3))
+        k.num("4.32", right, page_two_line_y(292, 1.05, 3) + 9, 25 * 1.05, t432, INK, align="r")
+        k.num("about", right - k.tw("4.32", 25 * 1.05) - 8, page_two_line_y(292, 1.05, 3) + 9, 18, t432, SOFT, align="r")
+    draw_page_icons(k, BOOK_X, 292, 1.05, [1, 1, ap(k, t2, 0.3)])
     na = ap(k, t005, 0.4)
-    nx, ny = fx - 96, 288                                  # the note hangs by a string from the pole, left of it, between two dividers and above the pass line
-    k.line([(fx, 272), (nx + 48, ny + 4)], INK, 3, na)
-    k.spr("log-note", nx, ny, 0.6, na, anchor="tl")
-    k.line([(nx + 31, ny + 43), (nx + 52, ny + 43)], TOM, 4, p=ap(k, tm, 0.4))
-    for i, t in enumerate([te, ts, tl - 0.2]):
-        mid = x0 - (cum[i] + cum[i + 1]) / 2 * BAY
-        mid = x0 - 1.5 * BAY if i == 1 else mid
-        item(k, ARROW_ICONS[i], mid - 39, 424, ICON_S)                      # the arrow's item, beside its LOSS tag, under the arrow
-        k.tag("LOSS", mid + 17, 424, t, None, size=22)
-    book(k, 280, 540, 0.9, page=2, head="how far, in bays", lines=[("1", -9, None), ("+ 1.32", -9, None), ("+ 2", -9, None)])
+    nx, ny = BOOK_X + 53, 500
+    k.line([(BOOK_X - 150 * 1.05 + 248 * 1.05, page_two_line_y(292, 1.05, 3) + 16), (nx + 44, ny + 4)], INK, 3, na)
+    k.spr("log-note", nx, ny, 0.5, na, anchor="tl")
+    k.line([(nx + 26, ny + 36), (nx + 44, ny + 36)], TOM, 4, p=ap(k, tm, 0.4))
+    loss_t = [te, ts, tl - 0.2]
+    loss_end = [ts, tl - 0.2, None]
+    for i, t in enumerate(loss_t):
+        k.tag("LOSS", BOOK_X + 172, page_two_line_y(292, 1.05, i) - 6, t, loss_end[i], size=16, align="l")
 
 
 def s40(k):                                         # P12 beat 1: the formula builds under three tiles, "given" under each upright bar
