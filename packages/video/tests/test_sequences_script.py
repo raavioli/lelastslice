@@ -104,8 +104,8 @@ def test_the_untold_question_is_the_first_sentence_of_the_last_panel_only(script
     assert not story[2].startswith(script.UNTOLD_LEAD[17])      # control: not a rule that matches every panel
 
 
-def test_the_spoken_total_is_the_plans_1362_words(segs):
-    assert sum(len(s["text"].split()) for s in segs) == 1362
+def test_the_spoken_total_is_the_plans_1395_words(segs):
+    assert sum(len(s["text"].split()) for s in segs) == 1395
 
 
 # ---- the silence

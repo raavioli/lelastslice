@@ -642,7 +642,7 @@
     {
       "id": "logarithms-bays-below-one",
       "kind": "number",
-      "prompt": "On the fine scale, fp32, halving a number moves the needle one bay down the pass. How many bays are there from 1 down to the smallest normal value, 2^-126?",
+      "prompt": "On the fine scale, fp32, the bar has one stretch for each halving below 1. How many stretches are there from 1 down to the smallest normal value, 2^-126?",
       "answer": 126,
       "tolerance": 0,
       "episode": "logarithms",
@@ -1249,11 +1249,11 @@
     {
       "id": "softmax-size-of-a-negative-score",
       "kind": "multiple-choice",
-      "prompt": "On the natural tape every needle starts at the mark 1 and a score is a count of strides. What size does a score of -2 reach?",
+      "prompt": "On the Order Wheel every item starts with a strip of rim 10 cm long, and each point of score multiplies the strip by e. What size, as a multiple of the start strip, does a score of -2 give?",
       "choices": [
-        "A size below 0, because the score is below 0",
-        "Exactly 0, because two strides left use the size up",
-        "1 divided by e twice: small, but still above 0",
+        "A strip of negative length, because the score is below 0",
+        "Exactly 0, because two cuts by e use the strip up",
+        "1 divided by e twice: a short strip, but still longer than 0",
         "e times e, about 7.389"
       ],
       "answer": 2,
@@ -1451,12 +1451,12 @@
     {
       "id": "softmax-spot-multiplying",
       "kind": "spot-the-mistake",
-      "prompt": "The Shift Manager sets the dial to 2 for the scores 2, 1 and 0. Which line goes wrong?",
+      "prompt": "The Shift Manager sets the temperature dial to 2 for the scores 2, 1 and 0. Which line goes wrong?",
       "lines": [
-        "At a dial of 1 the row is 0.665, 0.245 and 0.090.",
-        "The dial is at 2, so every score is multiplied by 2: they act as 4, 2 and 0.",
-        "A dial above 1 should make the row flatter.",
-        "Whatever the dial reads, the item with the top score keeps the widest tile."
+        "With the temperature dial at 1 the row is 0.665, 0.245 and 0.090.",
+        "The temperature dial is at 2, so every score is multiplied by 2: they act as 4, 2 and 0.",
+        "A temperature dial above 1 should make the row flatter.",
+        "Whatever the temperature dial reads, the item with the top score keeps the widest tile."
       ],
       "answer": 1,
       "episode": "softmax",
@@ -1516,9 +1516,9 @@
     {
       "id": "softmax-log-of-the-top-share",
       "kind": "number",
-      "prompt": "The log of a share is its score minus the log of the total of the sizes. For the scores 2, 1 and 0 the natural log of the total is about 2.407606. What is the natural log of the top item's share, to three decimal places?",
-      "answer": -0.408,
-      "tolerance": 0.0005,
+      "prompt": "The log of a share is its score minus the log of the total of the sizes. For the scores 2, 1 and 0 the natural log of the total is about 2.41. What is the natural log of the top item's share, to two decimal places?",
+      "answer": -0.41,
+      "tolerance": 0.005,
       "episode": "softmax",
       "fact": "the-log-of-a-share"
     },

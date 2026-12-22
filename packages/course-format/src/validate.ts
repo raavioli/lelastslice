@@ -3,8 +3,9 @@ import { join, sep } from 'node:path'
 import { captionCues } from './captions.ts'
 import { inlineMarkupIn, markupIn, marksIn, parseNotes, type NotesRule } from './notes.ts'
 import { checkSchema, type FileKind } from './schemas.ts'
+import { parseExpr } from './expr.ts'
 import { checkSvg } from './svg.ts'
-import type { Campus, Course, Deck, Figure, Handout, Lecture, Question, Roadmap, Test, Ticket, Video, VectorPlot } from './types.ts'
+import type { Campus, Course, Deck, Figure, FunctionAxis, FunctionPlot, Handout, Lecture, Question, Roadmap, Test, Ticket, Video, VectorPlot } from './types.ts'
 
 export const SUPPORTED_FORMAT_VERSIONS: readonly number[] = [1]
 
@@ -36,6 +37,7 @@ export type Rule =
   | 'figure-file'
   | 'figure-safety'
   | 'figure-plot'
+  | 'figure-expression'
   | 'figure-prose'
   | 'reviewer-note'
   | 'video-file'
@@ -43,6 +45,7 @@ export type Rule =
   | 'lesson-prose'
   | 'card-prose'
   | 'unknown-vector'
+  | 'unknown-function'
   | 'roadmap-mismatch'
   | 'planned-season-no-stops'
   | 'season-out-of-order'
@@ -939,9 +942,22 @@ function checkFigures(doc: Lecture | Handout | Deck, file: string, files: Figure
       ['/alt', figure.alt],
       ['/caption', figure.caption],
     ]
-    if (figure.kind === 'vectorPlot') {
-      texts.push(['/axes/x/label', figure.axes.x.label], ['/axes/y/label', figure.axes.y.label])
-      figure.vectors.forEach((v, i) => texts.push([`/vectors/${i}/label`, v.label]))
+    switch (figure.kind) {
+      case 'vectorPlot':
+        texts.push(['/axes/x/label', figure.axes.x.label], ['/axes/y/label', figure.axes.y.label])
+        figure.vectors.forEach((v, i) => texts.push([`/vectors/${i}/label`, v.label]))
+        break
+      case 'functionPlot':
+        texts.push(['/axes/x/label', figure.axes.x.label], ['/axes/y/label', figure.axes.y.label])
+        figure.functions.forEach((f, i) => texts.push([`/functions/${i}/label`, f.label]))
+        figure.points?.forEach((p, i) => texts.push([`/points/${i}/label`, p.label]))
+        break
+      case 'still':
+        break
+      default: {
+        const _exhaustive: never = figure
+        void _exhaustive
+      }
     }
     for (const [at, text] of texts) {
       const problem = text === undefined ? undefined : proseProblem(text)
@@ -950,9 +966,107 @@ function checkFigures(doc: Lecture | Handout | Deck, file: string, files: Figure
     const shown: TextAt[] = [{ pointer: `${pointer}/alt`, text: figure.alt }]
     if (figure.caption !== undefined) shown.push({ pointer: `${pointer}/caption`, text: figure.caption })
     checkPlain(shown, file, report) // rule: plain-prose-figures
-    if (figure.kind === 'still') files(figure.file, file, `${pointer}/file`)
-    else checkPlot(figure, pointer, file, report)
+    switch (figure.kind) {
+      case 'still':
+        files(figure.file, file, `${pointer}/file`)
+        break
+      case 'vectorPlot':
+        checkPlot(figure, pointer, file, report)
+        break
+      case 'functionPlot':
+        checkFunctionPlot(figure, pointer, file, report)
+        break
+      default: {
+        const _exhaustive: never = figure
+        void _exhaustive
+      }
+    }
   }
+}
+
+function formatAxisNumber(n: number): string {
+  const r = Math.round(n * 1e12) / 1e12
+  return String(r === 0 ? 0 : r)
+}
+
+function checkAxis(axis: FunctionAxis, at: string, bad: (at: string, message: string) => void): boolean {
+  let ok = true
+  if (!(axis.min < axis.max)) {
+    // The grid checks need a range: with none, they would only repeat this error.
+    bad(at, `min ${formatAxisNumber(axis.min)} is not below max ${formatAxisNumber(axis.max)}`)
+    return false
+  }
+  const span = axis.max - axis.min
+  const spaces = Math.round((span / axis.grid) * 1000) / 1000
+  if (spaces > 40) bad(`${at}/grid`, `gives ${spaces} grid spaces; at most 40`) // rule: figure-plot-axis-grid
+  const firstGrid = Math.ceil(axis.min / axis.grid - 1e-9) * axis.grid
+  if (firstGrid > axis.max + 1e-9) {
+    bad(`${at}/grid`, `grid ${formatAxisNumber(axis.grid)} has no value inside the range`) // rule: figure-plot-axis-grid-in-range
+    ok = false
+  }
+  return ok
+}
+
+// The numbers of a function plot make sense (docs/specs/figures.md).
+function checkFunctionPlot(plot: FunctionPlot, pointer: string, file: string, report: Report): void {
+  const bad = (at: string, message: string) => report(file, `${pointer}${at}`, 'figure-plot', message)
+  const { x, y } = plot.axes
+  let ranges = true
+  if (!checkAxis(x, '/axes/x', bad)) ranges = false
+  if (!checkAxis(y, '/axes/y', bad)) ranges = false
+
+  const ids = new Set<string>()
+  const evaluators = new Map<string, (xv: number) => number>()
+  plot.functions.forEach((fn, i) => {
+    if (ids.has(fn.id)) {
+      report(file, `${pointer}/functions/${i}/id`, 'duplicate-id', `function id ${fn.id} is used twice`)
+    }
+    ids.add(fn.id)
+    const parsed = parseExpr(fn.expr)
+    if (!parsed.ok) {
+      report(
+        file,
+        `${pointer}/functions/${i}/expr`,
+        'figure-expression',
+        `expression is invalid at position ${parsed.position}: ${parsed.message}`,
+      ) // rule: figure-expression
+      return
+    }
+    evaluators.set(fn.id, parsed.evaluate)
+    if (!ranges) return
+    const yMin = y.min
+    const yMax = y.max
+    let visible = false
+    for (let s = 0; s <= 200; s++) {
+      const xv = x.min + ((x.max - x.min) * s) / 200
+      const yv = parsed.evaluate(xv)
+      if (Number.isFinite(yv) && yv >= yMin && yv <= yMax) {
+        visible = true
+        break
+      }
+    }
+    if (!visible) bad(`/functions/${i}`, 'has no values inside the y range') // rule: figure-plot-visibility
+  })
+
+  const labels = new Map<string, number>()
+  plot.points?.forEach((pt, i) => {
+    if (!ids.has(pt.on)) {
+      report(file, `${pointer}/points/${i}/on`, 'unknown-function', `the plot has no function ${pt.on}`) // rule: unknown-function
+    }
+    const first = labels.get(pt.label)
+    if (first !== undefined) bad(`/points/${i}`, `label ${pt.label} is used twice`)
+    else labels.set(pt.label, i)
+    if (!ranges) return
+    if (pt.x < x.min || pt.x > x.max) {
+      bad(`/points/${i}`, `x ${pt.x} is outside the x range`)
+      return
+    }
+    const evaluate = evaluators.get(pt.on)
+    if (evaluate === undefined) return
+    const yv = evaluate(pt.x)
+    if (!Number.isFinite(yv)) bad(`/points/${i}`, `the function is not defined at x ${pt.x}`)
+    else if (yv < y.min || yv > y.max) bad(`/points/${i}`, `y ${formatAxisNumber(yv)} is outside the y range`)
+  })
 }
 
 // The numbers of a vector plot make sense (docs/specs/figures.md).

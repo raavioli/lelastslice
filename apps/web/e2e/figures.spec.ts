@@ -4,11 +4,18 @@
 // SHOTS_DIR set, the window, the plot and a drag in progress are saved there.
 import { writeFileSync } from 'node:fs'
 import type { Locator, Page } from '@playwright/test'
+import { plotFrame } from '../src/episode/functions'
 import { layout } from '../src/episode/vectors'
 import { expect, realEpisode, serveRealCourses, test, win } from './fixtures'
 
 const EP = '/course/sample-school/sample/episode-2'
 const STILL = 'Sample figure: a long red arrow and a short green arrow leave one corner at the same angle.'
+const FUNCTION_ALT =
+  'Sample function plot: a curve that climbs faster and faster, and a dashed straight line that touches it at one point.'
+const FUNCTION_FRAME = plotFrame(
+  { label: 'x', min: 0, max: 4, grid: 1 },
+  { label: 'y', min: 0, max: 16, grid: 4 },
+)
 const plotData = realEpisode('sample', 'episode-2')!.lecture.notes.whatThisReallyIs.steps[0]!.figure!
 if (plotData.kind !== 'vectorPlot') throw new Error('the sample note figure should be a vector plot')
 const L = layout(plotData.axes)
@@ -72,6 +79,24 @@ const readout = (page: Page, name: string) => page.getByRole('list', { name: 'Re
 // The tracks that hold the figures: the plot is in a note of What this really is, the still in a scene of The trick.
 const plotTrack = (page: Page) => page.getByRole('region', { name: 'What this really is' }).locator('.track-notes')
 const stillTrack = (page: Page) => page.getByRole('region', { name: 'The trick' }).locator('.track-story')
+const functionHandoutTrack = (page: Page) => page.getByRole('region', { name: 'Formula and code' })
+
+/** The function plot has drawn at a real size. */
+async function functionPlotDrawn(page: Page) {
+  const img = page.getByRole('img', { name: FUNCTION_ALT })
+  await img.scrollIntoViewIfNeeded()
+  await expect(img).toBeVisible()
+  expect((await img.boundingBox())!.height).toBeGreaterThan(40)
+}
+
+/** The function plot fits its track and keeps its view box's shape. */
+async function functionPlotFits(page: Page, track: Locator) {
+  const svg = (await page.locator('.figure-function .plot').first().boundingBox())!
+  const tb = (await track.boundingBox())!
+  expect(svg.x + svg.width).toBeLessThanOrEqual(tb.x + tb.width + 1)
+  expect(svg.width / svg.height).toBeCloseTo(FUNCTION_FRAME.width / FUNCTION_FRAME.height, 1)
+  return { svg, track: tb }
+}
 
 /** Show the notes, where the plot is: the window is too narrow for side by side until maximised. */
 async function showNotes(page: Page) {
@@ -116,7 +141,7 @@ for (const size of SIZES) {
   test.describe(`at ${size.name}`, () => {
     test.use({ viewport: { width: size.width, height: size.height } })
 
-    test('the lecture window draws both figures within their tracks', async ({ page, errors }) => {
+    test('the lecture window draws every figure within its track', async ({ page, errors }) => {
       void errors
       await open(page, 'lecture')
       const w = epWin(page, 'lecture')
@@ -135,7 +160,7 @@ for (const size of SIZES) {
       await shot(page, `figures-plot-${size.name}`, page.locator('.figure-plot'))
     })
 
-    test('the cheat sheet window draws both figures', async ({ page, errors }) => {
+    test('the cheat sheet window draws every figure', async ({ page, errors }) => {
       void errors
       await open(page, 'handout')
       const w = epWin(page, 'handout')
@@ -153,6 +178,28 @@ for (const size of SIZES) {
       await showNotes(page)
       await dragTip(page, `figures-mid-drag-${size.name}`)
       await noSidewaysScroll(page)
+    })
+    test('the lecture window draws the function plot within its track', async ({ page, errors }) => {
+      void errors
+      await open(page, 'lecture')
+      await showNotes(page)
+      await page.getByRole('region', { name: 'Worked example' }).scrollIntoViewIfNeeded()
+      await functionPlotDrawn(page)
+      const { svg, track } = await functionPlotFits(page, plotTrack(page))
+      if (track.width > 40 * 16) expect(svg.width).toBeLessThanOrEqual(34 * 16 + 1)
+      await noSidewaysScroll(page)
+      await shot(page, `figures-function-plot-lecture-${size.name}`, page.locator('.figure-function'))
+    })
+
+    test('the cheat sheet window draws the function plot within its track', async ({ page, errors }) => {
+      void errors
+      await open(page, 'handout')
+      const w = epWin(page, 'handout')
+      await w.getByRole('region', { name: 'Formula and code' }).scrollIntoViewIfNeeded()
+      await functionPlotDrawn(page)
+      await functionPlotFits(page, functionHandoutTrack(page))
+      await noSidewaysScroll(page)
+      await shot(page, `figures-function-plot-handout-${size.name}`, page.locator('.figure-function'))
     })
   })
 }
@@ -243,8 +290,101 @@ test('with reduced motion nothing in a figure moves on its own', async ({ page, 
   expect(moving).toBe(0)
 })
 
+test('the function plot prints at 6 cm with tick text of 7.5pt or more', async ({ page, errors }) => {
+  void errors
+  await open(page, 'handout')
+  await page.emulateMedia({ media: 'print' })
+  const plot = page.locator('.figure-function .plot').first()
+  await expect(plot).toBeVisible()
+  const width = (await plot.boundingBox())!.width
+  expect(width).toBeLessThanOrEqual((6 / 2.54) * 96 + 1)
+  const pt = await plot.evaluate((svg) => {
+    const tick = svg.querySelector('.plot-tick')!
+    const fs = parseFloat(getComputedStyle(tick).fontSize)
+    const boxW = svg.getBoundingClientRect().width
+    const vbW = (svg as SVGSVGElement).viewBox.baseVal.width
+    return fs * (boxW / vbW) * 0.75
+  })
+  expect(pt).toBeGreaterThanOrEqual(7.5)
+  await shot(page, 'figures-function-plot-print-6cm', plot)
+})
+
+/** Serves sample episode 2 with its cheat sheet's function plot changed, over the real courses. */
+async function serveEditedPlot(page: Page, edit: (fig: any) => void) {
+  const e = structuredClone(realEpisode('sample', 'episode-2')) as any
+  edit(e.handout.formulaAndCode.figure)
+  await page.route('**/api/courses/sample/episodes/episode-2', (route) => route.fulfill({ json: e }))
+}
+
+/** Every text drawn in the function plot lies inside the plot's own box, to the pixel. */
+async function textsInsideFrame(page: Page) {
+  const plot = page.locator('.figure-function .plot').first()
+  await expect(plot).toBeVisible()
+  const out = await plot.evaluate((svg) => {
+    const box = svg.getBoundingClientRect()
+    return [...svg.querySelectorAll('text')]
+      .map((t) => ({ text: t.textContent, r: t.getBoundingClientRect() }))
+      .filter(({ r }) => r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)
+      .map(({ text }) => text)
+  })
+  expect(out, 'texts drawn past the plot frame').toEqual([])
+}
+
+// Reviews of LLS-72 found a point label at x max and wide y tick numbers drawn past the frame.
+test('a point at the right edge and wide y tick numbers stay inside the function plot frame', async ({ page, errors }) => {
+  void errors
+  await serveEditedPlot(page, (fig) => {
+    fig.points = [{ label: 'Peak value', on: 'line', x: 4 }]
+  })
+  await open(page, 'handout')
+  await textsInsideFrame(page)
+  await page.unroute('**/api/courses/sample/episodes/episode-2')
+  await serveEditedPlot(page, (fig) => {
+    fig.axes.y = { label: 'y', min: -0.5, max: 0.5, grid: 0.25 }
+    fig.points = []
+  })
+  await open(page, 'handout')
+  await textsInsideFrame(page)
+  // Pass 2 of the review: a point just left of x max, and an x range that ends at or just past 0.
+  await page.unroute('**/api/courses/sample/episodes/episode-2')
+  await serveEditedPlot(page, (fig) => {
+    fig.points = [{ label: 'Peak value', on: 'line', x: 3.8 }]
+  })
+  await open(page, 'handout')
+  await textsInsideFrame(page)
+  await page.unroute('**/api/courses/sample/episodes/episode-2')
+  await serveEditedPlot(page, (fig) => {
+    fig.axes.x = { label: 'x', min: -10, max: 0.5, grid: 0.5 }
+    fig.axes.y = { label: 'slope', min: 0, max: 16, grid: 4 }
+    fig.points = []
+  })
+  await open(page, 'handout')
+  await textsInsideFrame(page)
+})
+
+// In print the legend is one column, so long function labels wrap inside the 6 cm figure.
+test('the function plot legend fits the 6 cm figure in print, with long labels', async ({ page, errors }) => {
+  void errors
+  await serveEditedPlot(page, (fig) => {
+    fig.functions[0].label = 'the sample parabola, x squared, climbing faster and faster'
+    fig.functions[1].label = 'the tangent line at the point P, four times x less four'
+  })
+  await open(page, 'handout')
+  await page.emulateMedia({ media: 'print' })
+  const legend = page.locator('.figure-function .plot-readouts').first()
+  await expect(legend).toBeVisible()
+  // A grid's own box keeps its container's width when its tracks overflow, so measure the entries, not the box.
+  const { contentWidth, overflow } = await legend.evaluate((ul) => {
+    const box = ul.getBoundingClientRect()
+    const right = Math.max(...[...ul.children].map((li) => li.getBoundingClientRect().right))
+    return { contentWidth: right - box.left, overflow: ul.scrollWidth - ul.clientWidth }
+  })
+  expect(overflow, 'the legend overflows its own box').toBeLessThanOrEqual(1)
+  expect(contentWidth).toBeLessThanOrEqual((6 / 2.54) * 96 + 1)
+})
+
 for (const format of ['A4', 'Letter'] as const) {
-  test(`the cheat sheet window with both figures prints on one ${format} page, the plot as it stands`, async ({ page, errors }) => {
+  test(`the cheat sheet window with its figures prints on one ${format} page, the plot as it stands`, async ({ page, errors }) => {
     void errors
     await open(page, 'handout')
     await tip(page).focus()

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Doubling back snaps again</title>
+<desc id="d">Two rows. Top row, one word: page two shows minus 7 bits, about minus 4.8520 natural units; an arrow labelled 2 to the power minus 7, or e to the power minus 4.8520 leads to the flour row, seven halvings down from 1 to about a gram, 1/128, about 0.0078125. Bottom row, the whole rings ticket: page two shows about minus 485.20 natural units; an arrow labelled e to the power minus 485.20 leads to the fine scale, whose needle is on 0, with a curved arrow labelled snap. Between the rows a dashed line is labelled about minus 103.97: below this, the fine scale gives 0. A note reads so the totals stay as logs.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="40" y="95" width="250" height="150" rx="8" fill="#FAF6EF" stroke-width="4"/>
+<line x1="300" y1="170" x2="390" y2="170" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="403,170 390,163 390,177" fill="#2B2B2B"/>
+<ellipse cx="1000" cy="150" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="922" cy="150" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="844" cy="150" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="766" cy="150" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="688" cy="150" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="610" cy="150" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="532" cy="150" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<ellipse cx="454" cy="150" rx="22" ry="14" fill="#F4EBD8" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="895" y="56" width="210" height="64" rx="4" fill="#E8C07D" stroke="#2B2B2B" stroke-width="2"/>
+<text x="1000" y="70" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">1: 125 g</text>
+<text x="1000" y="90" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">dough ball: 125 g flour,</text>
+<text x="1000" y="108" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">75 g water</text>
+<line x1="480" y1="258" x2="1000" y2="258" stroke-width="4"/>
+<polygon points="454,258 484,247 484,269" fill="#C4472F" stroke-width="2"/>
+<line x1="60" y1="385" x2="1140" y2="385" stroke="#C4472F" stroke-width="3" stroke-dasharray="10 8"/>
+<rect x="40" y="490" width="250" height="150" rx="8" fill="#FAF6EF" stroke-width="4"/>
+<line x1="300" y1="565" x2="507" y2="565" stroke="#2B2B2B" stroke-width="3.5"/>
+<polygon points="520,565 507,558 507,572" fill="#2B2B2B"/>
+<rect x="540" y="520" width="560" height="70" rx="6" fill="#3E7C4F" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="540" y="530" width="320" height="50" fill="#E6DCC6" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="549" y1="532" x2="549" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="567" y1="532" x2="567" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="585" y1="532" x2="585" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="603" y1="532" x2="603" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="621" y1="532" x2="621" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="639" y1="532" x2="639" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="657" y1="532" x2="657" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="675" y1="532" x2="675" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="693" y1="532" x2="693" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="711" y1="532" x2="711" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="729" y1="532" x2="729" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="747" y1="532" x2="747" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="765" y1="532" x2="765" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="783" y1="532" x2="783" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="801" y1="532" x2="801" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="819" y1="532" x2="819" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="837" y1="532" x2="837" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="855" y1="532" x2="855" y2="580" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="860" y="530" width="200" height="50" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="890.0" y="538" width="170.0" height="34" fill="#D8D0C4" opacity="0.55" stroke="none"/>
+<line x1="540" y1="528" x2="540" y2="592" stroke="#C4472F" stroke-width="6"/>
+<path d="M 640,455 Q 620,505 560,512" stroke="#C4472F" stroke-width="4"/>
+<polygon points="544,514 564,502 566,524" fill="#C4472F"/>
+</g>
+<text x="165" y="130" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">page two</text>
+<text x="165" y="175" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">minus 7 bits,</text>
+<text x="165" y="203" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">about minus 4.8520</text>
+<text x="165" y="231" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">natural units</text>
+<text x="470" y="78" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">2 to the power minus 7,</text>
+<text x="470" y="100" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">or e to the power minus 4.8520</text>
+<text x="730" y="234" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">seven halvings down from 1</text>
+<text x="1000" y="178" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">125 g</text>
+<text x="922" y="178" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">62.5 g</text>
+<text x="844" y="178" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">31.25 g</text>
+<text x="766" y="178" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">15.6 g</text>
+<text x="688" y="178" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">7.8 g</text>
+<text x="610" y="178" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">3.9 g</text>
+<text x="532" y="178" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">1.95 g</text>
+<text x="454" y="178" font-size="14.4" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">0.98 g</text>
+<text x="454" y="296" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">1/128,</text>
+<text x="454" y="320" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">about 0.0078125</text>
+<text x="600" y="375" font-size="24" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">about minus 103.97: below this, the fine scale gives 0</text>
+<text x="165" y="525" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">page two</text>
+<text x="165" y="570" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">about minus 485.20</text>
+<text x="165" y="600" font-size="24" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">natural units</text>
+<text x="165" y="670" font-size="20" fill="#555" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">the whole rings ticket</text>
+<text x="410" y="500" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">e to the power</text>
+<text x="410" y="528" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">minus 485.20</text>
+<text x="540" y="626" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">0</text>
+<text x="650" y="440" font-size="26" fill="#C4472F" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">snap</text>
+<text x="840" y="730" font-size="30" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">so the totals stay as logs</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

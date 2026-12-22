@@ -59,13 +59,14 @@
       "additionalProperties": false
     },
     "figure": {
-      "description": "A figure under a passage (docs/specs/figures.md). A still figure is an SVG file in the episode's figures folder; a vector plot is drawn by the app from this data. Every field either kind uses is listed here; each kind requires its own and forbids the other's.",
+      "description": "A figure under a passage (docs/specs/figures.md). A still figure is an SVG file in the episode's figures folder; a vector plot or function plot is drawn by the app from this data. Every field any kind uses is listed here; each kind requires its own fields and forbids those of the other kinds.",
       "type": "object",
       "properties": {
         "kind": {
           "enum": [
             "still",
-            "vectorPlot"
+            "vectorPlot",
+            "functionPlot"
           ]
         },
         "alt": {
@@ -81,7 +82,7 @@
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.svg$"
         },
         "axes": {
-          "$ref": "#/$defs/plotAxes"
+          "description": "Plot axes; the shape depends on kind (vectorPlot or functionPlot)."
         },
         "vectors": {
           "type": "array",
@@ -118,6 +119,22 @@
         "snap": {
           "description": "A dragged tip lands on whole numbers.",
           "type": "boolean"
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plotFunction"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plotPoint"
+          },
+          "minItems": 1,
+          "maxItems": 6
         }
       },
       "required": [
@@ -145,7 +162,9 @@
               "vectors": false,
               "readouts": false,
               "arcs": false,
-              "snap": false
+              "snap": false,
+              "functions": false,
+              "points": false
             },
             "required": [
               "file"
@@ -167,11 +186,46 @@
           "then": {
             "type": "object",
             "properties": {
-              "file": false
+              "file": false,
+              "functions": false,
+              "points": false,
+              "axes": {
+                "$ref": "#/$defs/plotAxes"
+              }
             },
             "required": [
               "axes",
               "vectors"
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "functionPlot"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "file": false,
+              "vectors": false,
+              "readouts": false,
+              "arcs": false,
+              "snap": false,
+              "axes": {
+                "$ref": "#/$defs/functionAxes"
+              }
+            },
+            "required": [
+              "axes",
+              "functions"
             ]
           }
         }
@@ -236,13 +290,7 @@
           "type": "number"
         },
         "colour": {
-          "description": "A palette token with at least 3 to 1 contrast on the paper.",
-          "enum": [
-            "tomato",
-            "basil",
-            "olive",
-            "ink"
-          ]
+          "$ref": "#/$defs/plotColour"
         },
         "draggable": {
           "type": "boolean"
@@ -578,6 +626,109 @@
           }
         }
       ]
+    },
+    "plotColour": {
+      "description": "A palette token with at least 3 to 1 contrast on the paper.",
+      "enum": [
+        "tomato",
+        "basil",
+        "olive",
+        "ink"
+      ]
+    },
+    "functionAxis": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "grid": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "label",
+        "min",
+        "max",
+        "grid"
+      ],
+      "additionalProperties": false
+    },
+    "functionAxes": {
+      "description": "The two axes, each with its own scale and grid spacing.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/functionAxis"
+        },
+        "y": {
+          "$ref": "#/$defs/functionAxis"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "plotFunction": {
+      "description": "One curve on a function plot, given as an expression in x.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "expr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "colour": {
+          "$ref": "#/$defs/plotColour"
+        },
+        "dashed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "expr",
+        "colour",
+        "dashed"
+      ],
+      "additionalProperties": false
+    },
+    "plotPoint": {
+      "description": "A marked point on a curve; y is computed from the function and x.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "on": {
+          "$ref": "#/$defs/id"
+        },
+        "x": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "label",
+        "on",
+        "x"
+      ],
+      "additionalProperties": false
     }
   }
 }

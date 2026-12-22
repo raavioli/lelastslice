@@ -12,7 +12,7 @@ export const CAMPUS_PATHS: string[] = [
   'registrar/confirm',
   'notes',
   'course/:school/:course',
-  // An episode's pages: lecture, practice, cheat sheet and flash cards (docs/specs/episode-pages.md, "Routes").
+  // An episode's pages: lecture, practice, cheat sheet, flash cards, formulas and takeaways (docs/specs/episode-pages.md, "Routes").
   ...PAGES.map((p) => `course/:school/:course/:episode/${p.page}`),
   // The practice tests: a season's test and the course's final exam (docs/specs/practice-tests.md, "Addresses and the Test window").
   'course/:school/:course/seasons/:season/test',

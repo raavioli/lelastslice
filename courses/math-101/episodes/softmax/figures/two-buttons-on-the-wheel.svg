@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Two buttons on the wheel</title>
+<desc id="d">The offer card with its two buttons, Add and No thanks, under the question which will this customer tap? Each button has a score card under it: Add reads 2 and No thanks reads 0, with the note fixed at 0. Below, two strips of rim drawn in proportion, Add 73.9 cm and No thanks 10 cm, are joined into a wheel of two wedges, turning clockwise from the pointer with Add first: Add 0.881 and No thanks 0.119. A name tag with a leader on the Add wedge reads the sigmoid of 2. At the top right a second pair of cards reads 5 and 3 with an arrow to the same wheel, labelled the same gap, and at the lower right a third pair of equal cards, 2 and 2, has an arrow down to a wheel split in half, labelled 0.5 each.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="2" opacity="0.6"/></pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="60" y="50" width="380" height="190" rx="14" fill="#FFFDF6" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="118.0" y="265.0" width="84.0" height="52.0" rx="7" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="298.0" y="265.0" width="84.0" height="52.0" rx="7" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="60.0" y="400.0" width="295.6" height="40.0" rx="3" fill="#7FB069" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="355.6" y="400.0" width="40.0" height="40.0" rx="3" fill="#E9E2D3" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="375.6" y1="440" x2="375.6" y2="490" stroke="#5A5650" stroke-width="2"/>
+<path d="M 700.0 330.0 L 700.0 215.0 A 115.0 115.0 0 1 1 621.8 245.7 Z" fill="#7FB069" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 700.0 330.0 L 621.8 245.7 A 115.0 115.0 0 0 1 700.0 215.0 Z" fill="#E9E2D3" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="700.0" cy="330.0" r="115.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="700.0" y1="330.0" x2="700.0" y2="215.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="700.0" y1="330.0" x2="621.8" y2="245.7" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="700.0" y1="445.0" x2="700.0" y2="590.0" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+<line x1="630.0" y1="590.0" x2="770.0" y2="590.0" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round"/>
+<polygon points="700.0,215.0 686.0,187.0 714.0,187.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="700.0" cy="330.0" r="9" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="658.0" y1="222.9" x2="649.2" y2="200.6" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="743" y1="437" x2="755" y2="478" stroke="#C4472F" stroke-width="2"/>
+<rect x="905.0" y="70.0" width="70.0" height="50.0" rx="7" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="1005.0" y="70.0" width="70.0" height="50.0" rx="7" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="990.0" y1="130.0" x2="830.0" y2="240.0" stroke="#C4472F" stroke-width="3" stroke-linecap="round"/>
+<polygon points="830.0,240.0 836.9,227.8 843.8,237.9" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<rect x="905.0" y="440.0" width="70.0" height="50.0" rx="7" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="1005.0" y="440.0" width="70.0" height="50.0" rx="7" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="990.0" y1="498.0" x2="990.0" y2="528.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<polygon points="990.0,528.0 983.9,515.4 996.1,515.4" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 990.0 640.0 L 990.0 570.0 A 70.0 70.0 0 0 1 990.0 710.0 Z" fill="#7FB069" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 990.0 640.0 L 990.0 710.0 A 70.0 70.0 0 0 1 990.0 570.0 Z" fill="#E9E2D3" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="990.0" cy="640.0" r="70.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+<line x1="990.0" y1="640.0" x2="990.0" y2="570.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<line x1="990.0" y1="640.0" x2="990.0" y2="710.0" stroke="#2B2B2B" stroke-width="3" stroke-linecap="round"/>
+<polygon points="990.0,570.0 976.0,542.0 1004.0,542.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="990.0" cy="640.0" r="9" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="3"/>
+</g>
+<text stroke="none" x="250.0" y="85.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Which will this customer tap?</text>
+<text stroke="none" x="160.0" y="160.0" font-size="28" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Add</text>
+<text stroke="none" x="340.0" y="160.0" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">No thanks</text>
+<text stroke="none" x="160.0" y="291.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2</text>
+<text stroke="none" x="340.0" y="291.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
+<text stroke="none" x="340.0" y="340.0" font-size="20" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fixed at 0</text>
+<text stroke="none" x="207.8" y="465.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Add 73.9 cm</text>
+<text stroke="none" x="375.6" y="505.0" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">No thanks 10 cm</text>
+<text stroke="none" x="726.0" y="396.4" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.881</text>
+<text stroke="none" x="643.0" y="195.0" font-size="24" fill="#2B2B2B" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.119</text>
+<text stroke="none" x="885.0" y="488.0" font-size="22" fill="#C4472F" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the sigmoid of 2</text>
+<text stroke="none" x="940.0" y="95.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">5</text>
+<text stroke="none" x="1040.0" y="95.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3</text>
+<text stroke="none" x="1010.0" y="195.0" font-size="22" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the same gap</text>
+<text stroke="none" x="940.0" y="465.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2</text>
+<text stroke="none" x="1040.0" y="465.0" font-size="26" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2</text>
+<text stroke="none" x="990.0" y="740.0" font-size="24" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.5 each</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

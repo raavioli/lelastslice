@@ -1,9 +1,10 @@
 ---
 id: LLS-158
 title: 'MATH 101 episode 4 rework: the flour row replaces the pass of pizzas (LLS-151)'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T08:55:13Z'
+updated_date: '2026-12-21T13:33:05Z'
 labels:
   - content
 milestone: m-1
@@ -37,3 +38,9 @@ Rework of Logarithms to decision-47 item 2: the flour row, one pizza's flour (12
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Claimed 2026-12-21 by curriculum session f4346d67. Spec by cursor grok-4.7-xhigh (Claude restricted by the founder), Fable's episode 3 and 5 specs as models. Lane lls-158-ep4-flour. Ledger: scratch/content-session/rework/ledger.md.
+<!-- SECTION:NOTES:END -->

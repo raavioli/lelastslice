@@ -1,12 +1,17 @@
 // Figures under a passage (docs/specs/figures.md, "Web"): a still figure is
 // an image, never markup in the page; a vector plot is drawn by the app,
-// moves with the keyboard and a pointer, and says what it shows.
-import type { Deck, StillFigure, VectorPlot } from '@lelastslice/course-format/types'
+// moves with the keyboard and a pointer, and says what it shows; a function
+// plot is one still image with a legend and each marked point as text.
+import type { Deck, FunctionPlot, StillFigure, VectorPlot } from '@lelastslice/course-format/types'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DeckPage } from './DeckPage'
 import { Figure } from './Figure'
+import { TICK_FONT, curvePaths, plotFrame } from './functions'
+import { COLOUR } from './plotPaper'
 import { layout } from './vectors'
+
+const pathOf = (pts: [number, number][]) => pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')
 
 const HOME = { course: 'sample', episode: 'episode-2' }
 
@@ -29,6 +34,21 @@ const plot: VectorPlot = {
   ],
   arcs: [{ between: ['a', 'b'] }],
   snap: true,
+}
+
+const fnPlot: FunctionPlot = {
+  kind: 'functionPlot',
+  alt: 'Sample function plot: a curve that climbs faster and faster, and a dashed straight line that touches it at one point.',
+  caption: 'Sample curve and sample line.',
+  axes: {
+    x: { label: 'x', min: 0, max: 4, grid: 1 },
+    y: { label: 'y', min: 0, max: 16, grid: 4 },
+  },
+  functions: [
+    { id: 'curve', label: 'x squared', expr: 'x^2', colour: 'tomato', dashed: false },
+    { id: 'line', label: '4 times x, less 4', expr: '4*x - 4', colour: 'basil', dashed: true },
+  ],
+  points: [{ label: 'P', on: 'curve', x: 2 }],
 }
 
 /** The value shown beside a readout or vector name in the list under the plot. */
@@ -224,6 +244,60 @@ describe('a vector plot', () => {
   })
 })
 
+describe('a function plot', () => {
+  it('is one image named by its alt, with its caption, and no tab stop', () => {
+    const { container } = render(<Figure figure={fnPlot} home={HOME} />)
+    const img = screen.getByRole('img', { name: fnPlot.alt })
+    expect(screen.getAllByRole('img')).toEqual([img])
+    expect(screen.getByRole('figure', { name: fnPlot.caption! })).toContainElement(img)
+    expect(screen.queryByRole('slider')).toBeNull()
+    expect(container.querySelector('[tabindex]')).toBeNull()
+    // The drawing inside is hidden, so the image is the one named thing.
+    expect(img.querySelector('[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  it('lists each function in a legend and each point as text', () => {
+    render(<Figure figure={fnPlot} home={HOME} />)
+    const legend = screen.getByRole('list', { name: 'Legend' })
+    expect(legend).toHaveTextContent('x squared')
+    expect(legend).toHaveTextContent('4 times x, less 4 (dashed)')
+    const point = within(legend)
+      .getAllByRole('listitem')
+      .find((li) => li.querySelector('.readout-name')?.textContent === 'P')
+    expect(point).toBeTruthy()
+    expect(point!.querySelector('.readout-value')).toHaveTextContent('x 2, y 4')
+  })
+
+  it("draws one path per piece, in the function's colour, dashed when asked", () => {
+    const { container } = render(<Figure figure={fnPlot} home={HOME} />)
+    const paths = [...container.querySelectorAll('svg path.plot-curve')]
+    expect(paths).toHaveLength(2)
+    const curve = paths.find((p) => (p.parentElement as HTMLElement | null)?.style.color === COLOUR.tomato)
+    const line = paths.find((p) => (p.parentElement as HTMLElement | null)?.style.color === COLOUR.basil)
+    expect(curve).toBeTruthy()
+    expect(line).toBeTruthy()
+    expect(curve).not.toHaveAttribute('stroke-dasharray')
+    expect(line).toHaveAttribute('stroke-dasharray', '8 6')
+    expect(curve).toHaveAttribute('stroke', 'currentColor')
+    expect(line).toHaveAttribute('stroke', 'currentColor')
+  })
+
+  it('draws each curve path equal to curvePaths, without jitter', () => {
+    const { container } = render(<Figure figure={fnPlot} home={HOME} />)
+    const frame = plotFrame(fnPlot.axes.x, fnPlot.axes.y)
+    for (const fn of fnPlot.functions) {
+      const pieces = curvePaths(fn.expr, frame, fnPlot.axes.x).filter((p) => p.points.length > 0)
+      const paths = [...container.querySelectorAll('svg path.plot-curve')].filter(
+        (p) => (p.parentElement as HTMLElement).style.color === COLOUR[fn.colour],
+      )
+      expect(paths).toHaveLength(pieces.length)
+      pieces.forEach((piece, i) => {
+        expect(paths[i]).toHaveAttribute('d', pathOf(piece.points))
+      })
+    }
+  })
+})
+
 describe('a figure on a flash card', () => {
   const deck: Deck = {
     cards: [
@@ -256,5 +330,20 @@ describe('a figure on a flash card', () => {
   it('draws a vector plot on a card', () => {
     render(<DeckPage deck={{ cards: [{ ...deck.cards[0]!, figure: plot } as Deck['cards'][number]] }} figures={HOME} />)
     expect(screen.getAllByRole('slider')).toHaveLength(1)
+  })
+
+  it('draws a function plot on a card', () => {
+    render(<DeckPage deck={{ cards: [{ ...deck.cards[0]!, figure: fnPlot } as Deck['cards'][number]] }} figures={HOME} />)
+    expect(screen.getByRole('img', { name: fnPlot.alt })).toBeInTheDocument()
+  })
+})
+
+// Tick numbers take their size from TICK_FONT on every plot kind; a CSS size alone once left the vector plot unsized.
+describe('tick numbers have one size, TICK_FONT', () => {
+  it('a vector plot draws every tick number at TICK_FONT', () => {
+    const { container } = render(<Figure figure={plot} home={HOME} />)
+    const ticks = [...container.querySelectorAll('.plot-tick')]
+    expect(ticks.length).toBeGreaterThan(0)
+    for (const t of ticks) expect(t).toHaveAttribute('font-size', String(TICK_FONT))
   })
 })

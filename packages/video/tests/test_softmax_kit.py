@@ -2,7 +2,7 @@
 
 The plan's "NEW kit pieces needed" (episodes/math-101/softmax/flow-plan.md) each have a piece, new in ep6.mjs or
 already in the kit; no drawing holds a word or a numeral; every drawing lies inside its own frame; the Order Wheel
-is drawn from a list of shares; and the tape, the flag and the dial have the geometry scenes.py mirrors. Each
+is drawn from a list of shares; and the dial has the geometry scenes.py mirrors. Each
 rule has a control that proves the check can fail. The pieces are read by running node on the generator.
 """
 import json
@@ -21,7 +21,7 @@ RUN = """
 import { seed } from './lib.mjs'
 import * as ep6 from './ep6.mjs'
 const out = { pieces: ep6.ep6.map((p) => { seed(p.name); return { name: p.name, w: p.w, h: p.h, title: p.title, desc: p.desc, inner: p.draw() } }) }
-out.consts = { TAPE: ep6.TAPE, FLAG: ep6.FLAG, DIAL: ep6.DIAL, ITEM: ep6.ITEM }
+out.consts = { DIAL: ep6.DIAL, ITEM: ep6.ITEM }
 out.wheel = ep6.wheelAngles([0.665, 0.245, 0.090])
 console.log(JSON.stringify(out))
 """
@@ -56,17 +56,16 @@ PLAN_LIST = {
     3: ["offer-card"],
     4: ["item-cookie", "item-dip", "item-salad"],
     5: ["score-card-blank", "score-card-long", "score-card-short", "score-card-minus", "card-clip", "pin"],
-    6: ["natural-tape", "tape-needle", "needle-flag-cookie", "needle-flag-dip", "needle-flag-salad", "needle-flag-add", "needle-flag-no-thanks", "needle-flag-plain"],
-    7: ["paper-strip"],
+    6: ["rim-strip"],
+    7: ["rim-ring", "wheel-spoke", "wheel-stand"],
     8: ["row-frame", "tile-item", "tile-word"],
     9: ["order-wheel-softmax", "wheel-pointer", "wheel-dial"],
-    10: ["pass-break", "overflow-hatch", "strip-tray"],
+    10: ["overflow-hatch", "scale-coarse"],
     11: ["wall-screen"],
 }
 NEW = ["menu-developer", "kiosk-checkout", "offer-card", "item-cookie", "item-dip", "item-salad", "score-card-blank", "card-clip",
-       "natural-tape", "tape-needle", "needle-flag-cookie", "needle-flag-dip", "needle-flag-salad", "needle-flag-add",
-       "needle-flag-no-thanks", "needle-flag-plain", "paper-strip", "row-frame", "order-wheel-softmax", "wheel-pointer", "wheel-dial",
-       "pass-break", "overflow-hatch", "wall-screen"]
+       "rim-strip", "rim-ring", "wheel-spoke", "wheel-stand", "row-frame", "order-wheel-softmax", "wheel-pointer", "wheel-dial",
+       "overflow-hatch", "wall-screen"]
 
 
 def missing(names, have):
@@ -127,16 +126,13 @@ def test_the_wheel_is_drawn_from_the_rows_shares(kit):
     assert abs(a[0] - 120) > 100                                                # control: not three equal wedges
 
 
-def test_the_tape_the_flag_and_the_dial_are_the_ones_the_scenes_mirror(kit):
+def test_the_dial_and_the_item_colours_are_the_ones_the_scenes_mirror(kit):
     sc = episode.load_scenes(EP)
     c = kit["consts"]
-    assert c["TAPE"] == sc.TAPE and c["FLAG"] == sc.FLAG and c["DIAL"] == sc.DIAL
+    assert c["DIAL"] == sc.DIAL
     assert c["ITEM"] == sc.ITEM_COLOUR
-    tape = next(p for p in kit["pieces"] if p["name"] == "natural-tape")
-    assert tape["w"] == 2 * c["TAPE"]["m"] + 2 * c["TAPE"]["n"] * c["TAPE"]["mark"]
-    ticks = sorted(float(x) for x in re.findall(r'data-mark="(-?\d+)"', tape["inner"]))
-    assert ticks == [float(i) for i in range(-c["TAPE"]["n"], c["TAPE"]["n"] + 1)]     # equal marks, the pin's in the middle
-    assert not re.search(r"<text", tape["inner"])                                      # the marks are bare
+    names = [p["name"] for p in kit["pieces"]]
+    assert "rim-strip" in names and "natural-tape" not in names
     dial = c["DIAL"]
     assert dial["lo"] < dial["hi"] and dial["zero"] < dial["lo"], "where 0 would be lies in the gap below the scale's low end"
     assert math.isclose(dial["hi"] - dial["lo"], 270) and (360 - (dial["hi"] - dial["lo"])) >= 60   # the gap is open

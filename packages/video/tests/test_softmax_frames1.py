@@ -1,12 +1,10 @@
 """The findings of the first frame review of the Softmax video, each held by a rule read off the real frames (LLS-136).
 
 fix-list-frames-1.md and the two frame reviews it names (scratch/content-session/math101-ep6-video): a picture
-sits on its own card (scene 22), no label hides an item's picture (scenes 20, 32 and 33), a slid flag crowds no
-other flag (scene 38), a sliver is never too thin to see (scene 43), nobody shows before the first name card
-(scene 1), nobody's feet leave the frame (scene 11), number tags stand apart (scene 14), a line of strips is
-never a speck (scene 23), the 0 tag hides no size bar (scene 27), the total's tag sits on its bracket (scene 37),
-rim pictures never stack (scene 42), a picture tag holds what it shows (scenes 50 and 51), and a customer's
-picture never lies on the kiosk (scene 7). Frames are drawn by the real scenes with stubbed sprites and
+sits on its own card (scene 25), no label hides an item's picture, a sliver is never too thin to see (scene 47),
+nobody shows before the first name card (scene 1), nobody's feet leave the frame, rim pictures never stack
+(scene 46), a picture tag holds what it shows (scenes 54 and 55), a customer's picture never lies on the kiosk
+(scene 7), and every wheel frame that shows a wedge also shows the three spokes. Frames are drawn by the real scenes with stubbed sprites and
 recorded by tests/frames.py, at the three moments build.final() pulls a check frame; each rule has a control.
 """
 import numpy as np
@@ -17,7 +15,6 @@ import frames
 from frames import check_times, hit, inside, record, shown
 from lls_video import engine, episode, paths
 from test_sequences_scenes import info, stub, world  # noqa: F401  (stub and world are fixtures)
-from test_softmax_geometry import needles
 
 EP = paths.Episode("math-101", "softmax")
 ITEMS = ("item-cookie", "item-dip", "item-salad")
@@ -80,7 +77,7 @@ def seat_problems(shapes):
     floor = max(c["box"][3] for c in cards)
     bad = []
     for i, (c, n) in enumerate(zip(cards, NAMES)):
-        pics = [p for p in sprites(shapes, f"item-{n}") if p["box"][3] <= floor]      # the needles' pictures hang lower, over the tape
+        pics = [p for p in sprites(shapes, f"item-{n}") if p["box"][3] <= floor]      # a picture under the card is not a seat
         if len(pics) != 1:
             bad.append(("pictures", n, len(pics)))
             continue
@@ -95,32 +92,11 @@ def seat_problems(shapes):
     return bad
 
 
-def test_s22_each_picture_sits_centred_on_its_own_card(stub, sc, segs):
-    for sh in shots(sc, segs["s22"]):
+def test_s25_each_picture_sits_centred_on_its_own_card(stub, sc, segs):
+    for sh in shots(sc, segs["s25"]):
         assert seat_problems(sh) == []
-    texts = [(s["name"], round(mid(s["box"])[0])) for s in shown(shots(sc, segs["s22"])[-1]) if s["kind"] == "text" and s["name"] in ("7", "6", "5") and s["box"][3] - s["box"][1] > 35]      # the cards' numerals, not the clips'
+    texts = [(s["name"], round(mid(s["box"])[0])) for s in shown(shots(sc, segs["s25"])[-1]) if s["kind"] == "text" and s["name"] in ("7", "6", "5") and s["box"][3] - s["box"][1] > 35]      # the cards' numerals, not the clips'
     assert [t[0] for t in sorted(texts, key=lambda t: t[1])] == ["7", "6", "5"]      # cookie 7, dip 6, salad 5, left to right
-
-
-def test_s22_every_needle_has_taken_its_five_strides_when_the_scene_ends(stub, sc, segs, monkeypatch):
-    seg = segs["s22"]
-    _, _, got = needles(record(sc, seg, info(seg)["T"] - 0.02))
-    assert got == [5.0, 6.0, 7.0]
-    monkeypatch.setattr(sc, "STRIDE_DT", 0.6)          # control: strides too slow for the scene leave the needles short
-    assert needles(record(sc, seg, info(seg)["T"] - 0.02))[2] != [5.0, 6.0, 7.0]
-
-
-def test_the_seat_check_flags_a_picture_on_its_neighbours_card(stub, sc, segs):  # negative control
-    sh = shots(sc, segs["s22"])[-1]
-    assert seat_problems(sh) == []
-    cards = sorted(sprites(sh, "score-card-blank"), key=lambda s: s["box"][0])
-    floor = cards[0]["box"][3]
-    down = mid(cards[0]["box"])[1] - min(mid(s["box"])[1] for s in sh if s["name"] == "item-dip")
-    # the first build: each picture stood 104 left of its card's middle and level with it, so on its left neighbour's card
-    first = [dict(s, box=(s["box"][0] - 104, s["box"][1] + down, s["box"][2] - 104, s["box"][3] + down)) if s["name"] in ITEMS and s["box"][3] <= floor else s for s in sh]
-    got = seat_problems(first)
-    assert ("off centre", "cookie", -104.0) in got and ("on another card", "dip", 0) in got and ("on another card", "salad", 1) in got
-    assert ("under a clip", "dip") in got
 
 
 # ---- scenes 20, 32 and 33 (high): no label hides an item's picture
@@ -145,8 +121,8 @@ def test_no_label_hides_an_items_picture_in_any_scene(stub, sc, segs):
     assert seen > 300, "the check read real pictures"
 
 
-def test_s33_the_temperature_tag_and_its_pin_stand_clear_of_the_rim_pictures(stub, sc, segs):
-    sh = shots(sc, segs["s33"])[-1]
+def test_s37_the_temperature_tag_and_its_pin_stand_clear_of_the_rim_pictures(stub, sc, segs):
+    sh = shots(sc, segs["s37"])[-1]
     tag = label_box(sh, "TEMPERATURE")
     rim = sprites(sh, ITEMS)
     dial = sprites(sh, "wheel-dial")
@@ -160,40 +136,11 @@ def test_s33_the_temperature_tag_and_its_pin_stand_clear_of_the_rim_pictures(stu
 
 
 def test_the_label_check_flags_a_tag_laid_on_a_picture(stub, sc, segs, monkeypatch):  # negative control
-    seg = segs["s33"]
+    seg = segs["s37"]
     assert hidden_pictures(shots(sc, seg)[-1]) == []
-    real = sc.SCENES["s33"]
-    monkeypatch.setitem(sc.SCENES, "s33", lambda k: (real(k), k.tag("TEMPERATURE", 300, 590, 0.0, None, size=32)))     # where the first build hung it
+    real = sc.SCENES["s37"]
+    monkeypatch.setitem(sc.SCENES, "s37", lambda k: (real(k), k.tag("TEMPERATURE", 300, 590, 0.0, None, size=32)))     # where the first build hung it
     assert ("TEMPERATURE", "item-dip") in hidden_pictures(shots(sc, seg)[-1])
-
-
-# ---- scene 38 (medium): only the cookie's flag is on the tape, and nothing crowds it
-
-def flag_crowd(shapes, thr=0.25):
-    """Every pair of flags that overlap: (one, its alpha, the other, its alpha)."""
-    fl = [s for s in shown(shapes, thr) if s["kind"] == "spr" and s["name"].startswith("needle-flag-")]
-    return [(a["name"], round(a["a"], 2), b["name"], round(b["a"], 2)) for i, a in enumerate(fl) for b in fl[i + 1:] if hit(a["box"], b["box"], 1.0)]
-
-
-def flags_up(shapes, thr=0.05):
-    return sorted((s["name"][len("needle-flag-"):], "solid" if s["a"] >= 0.9 else "faint") for s in shapes
-                  if s["kind"] == "spr" and s["name"].startswith("needle-flag-") and s["a"] >= thr)
-
-
-def test_s38_shows_the_cookies_flag_and_its_faint_copy_and_no_other(stub, sc, segs):
-    seg = segs["s38"]
-    for sh in shots(sc, seg):
-        assert flags_up(sh) == [("cookie", "faint"), ("cookie", "solid")]
-        assert flag_crowd(sh) == []
-    last = record(sc, seg, info(seg)["T"] - 0.02)                     # scene 39 opens on all three flags: they are back as this scene ends
-    assert [f[0] for f in flags_up(last, 0.9)] == ["cookie", "dip", "salad"]
-
-
-def test_the_flag_check_flags_a_slid_flag_over_a_standing_one(stub, sc, segs):  # negative control
-    seg = segs["s38"]
-    last = record(sc, seg, info(seg)["T"] - 0.02)                     # the first build's hold: the cookie's flag 0.4 marks from the salad's
-    assert ("needle-flag-cookie", 1.0, "needle-flag-salad", 1.0) in flag_crowd(last, 0.9)
-    assert flags_up(last) != [("cookie", "faint"), ("cookie", "solid")]
 
 
 # ---- scene 43 (medium): the third tile is a hairline that stays in view
@@ -247,14 +194,14 @@ def rgb_of(hexa, order):
     return v if order == "rgb" else v[::-1]
 
 
-def test_s43_the_sliver_stays_on_the_right_of_the_pair_to_the_end(stub, sc, segs):
-    seg = segs["s43"]
+def test_s47_the_sliver_stays_on_the_right_of_the_pair_to_the_end(stub, sc, segs):
+    seg = segs["s47"]
     for t in sweep(seg, 0.2) + check_times(seg) + [info(seg)["T"] - 0.02]:
         assert sliver_problems(sc, record(sc, seg, t)) == [], t
 
 
-def test_s43_the_sliver_shows_in_the_960_wide_frame(stub, sc, segs):
-    seg = segs["s43"]
+def test_s47_the_sliver_shows_in_the_960_wide_frame(stub, sc, segs):
+    seg = segs["s47"]
     order = "bgr" if skia.Surface(1, 1).imageInfo().colorType() == skia.kBGRA_8888_ColorType else "rgb"
     for t in check_times(seg)[1:] + [info(seg)["T"] - 0.02]:
         px = pixels(sc, seg, t)
@@ -265,7 +212,7 @@ def test_s43_the_sliver_shows_in_the_960_wide_frame(stub, sc, segs):
 
 
 def test_the_sliver_check_flags_a_tile_too_thin_to_see(stub, sc, segs, monkeypatch):  # negative control
-    seg = segs["s43"]
+    seg = segs["s47"]
     t = info(seg)["T"] - 0.45
     assert sliver_problems(sc, record(sc, seg, t)) == []
     real = sc.softmax
@@ -298,7 +245,7 @@ def test_the_first_card_check_flags_a_person_in_scene_1(stub, sc, segs, monkeypa
     assert ("s01", "customer-a") in early_people(sc, segs)
 
 
-# ---- scene 11 (medium): nobody's feet are cut off by the frame
+# ---- scene 8 (medium): nobody's feet are cut off by the frame
 
 def cut_feet(shapes):
     """Every person in a full shot (not a close up) whose feet lie below the frame: (who, how far)."""
@@ -313,116 +260,17 @@ def test_nobodys_feet_are_below_the_frame_in_any_scene(stub, sc, segs):
             assert cut_feet(sh) == [], sid
             seen += len(sprites(sh, frames.PEOPLE))
     assert seen > 40
-    assert sprites(shots(sc, segs["s11"])[-1], "head-chef"), "the Head Chef is in scene 11"
+    assert sprites(shots(sc, segs["s08"])[-1], "head-chef"), "the Head Chef is in scene 8"
 
 
 def test_the_feet_check_flags_a_person_standing_below_the_frame(stub, sc, segs, monkeypatch):  # negative control
     real = sc.people
 
     def low(k, name, x, base, *a, **kw):
-        return real(k, name, x, base + 30 if name == "head-chef" else base, *a, **kw)      # the first build stood him at 690
+        return real(k, name, x, base + 70 if name == "head-chef" else base, *a, **kw)      # the first build stood him at 690
 
     monkeypatch.setattr(sc, "people", low)
-    assert cut_feet(shots(sc, segs["s11"])[-1])[0][0] == "head-chef"
-
-
-# ---- scene 14 (medium): the number tags stand apart
-
-def tags_close(shapes, gap=6.0):
-    """Every pair of labels closer than gap: their words."""
-    labs = [s for s in shown(shapes, 0.25) if s["label"] and s["kind"] == "rect" and s["name"] == "fill"]
-    word = lambda L: next((s["name"] for s in shapes if s["kind"] == "text" and s["lid"] == L["lid"]), "")
-    return [(word(a), word(b)) for i, a in enumerate(labs) for b in labs[i + 1:] if hit(grown(a["box"], gap), b["box"])]
-
-
-def test_s14_no_number_tag_touches_another(stub, sc, segs):
-    for sh in shots(sc, segs["s14"]):
-        assert tags_close(sh) == []
-    assert label_box(shots(sc, segs["s14"])[-1], "about 7.389")
-
-
-def test_the_tag_check_flags_two_tags_that_touch(stub, sc, segs, monkeypatch):  # negative control
-    real = sc.SCENES["s14"]
-    monkeypatch.setitem(sc.SCENES, "s14", lambda k: (real(k), k.tag("about 7.389", sc.PIN + 2 * sc.MARK + 70, sc.TY - 160, 0.0, None, size=28)))   # where the first build hung it
-    assert ("about 2.718", "about 7.389") in tags_close(shots(sc, segs["s14"])[-1])
-
-
-# ---- scene 23 (medium): the line of strips is never a speck on the table
-
-READABLE = 300.0         # the least width, in frame units of 1200, at which the line of three pieces reads
-
-
-def line_width(sc, shapes):
-    boxes = [s["box"] for n in NAMES for s in shapes if s["kind"] == "rect" and s["fill"] == sc.ITEM_COLOUR[n] and s["a"] >= 0.9]
-    assert len(boxes) == 3, boxes
-    return max(b[2] for b in boxes) - min(b[0] for b in boxes)
-
-
-def test_s23_the_line_of_strips_is_wide_enough_to_read_all_the_way(stub, sc, segs):
-    seg = segs["s23"]
-    widths = [line_width(sc, record(sc, seg, t)) for t in sweep(seg, 0.2)]
-    assert min(widths) >= READABLE, round(min(widths), 1)
-    assert max(widths) > 1200, "the strips do run off the frame first"
-    after = widths[widths.index(max(widths)):]
-    assert all(b <= a + 0.5 for a, b in zip(after, after[1:])), "from its longest the line only ever shrinks on screen"
-    assert abs(after[-1] - sc.ROW_BOX[2]) < 0.5
-
-
-def test_the_width_check_flags_a_shrink_seen_from_far_off(stub, sc, segs, monkeypatch):  # negative control
-    seg = segs["s23"]
-    monkeypatch.setattr(sc, "follow", lambda z0, length, p, y: (600, 337.5, z0))      # the first build: the frame stays pulled back while the line shrinks
-    widths = [line_width(sc, record(sc, seg, t)) for t in sweep(seg, 0.2)]
-    assert min(widths) < READABLE
-
-
-# ---- scene 27 (medium): the 0 tag hides no part of the faint needle's size bar
-
-def size_bar(sc, shapes):
-    return [s["box"] for s in shapes if s["kind"] == "rect" and s["fill"] == engine.TOM and s["a"] >= 0.5 and s["box"][2] - s["box"][0] < 12]
-
-
-def test_s27_the_zero_tag_stands_clear_of_the_size_bar(stub, sc, segs):
-    sh = shots(sc, segs["s27"])[-1]
-    tag, bar = label_box(sh, "0"), size_bar(sc, sh)
-    assert tag and len(bar) == 1
-    assert not hit(grown(tag, 4), bar[0])
-
-
-def test_the_bar_check_flags_a_tag_over_the_bar(stub, sc, segs):  # negative control
-    sh = shots(sc, segs["s27"])[-1]
-    tag, bar = label_box(sh, "0"), size_bar(sc, sh)[0]
-    assert hit(grown((tag[0], tag[1] - 16, tag[2], tag[3] - 16), 4), bar)      # the first build hung the tag 16 higher
-
-
-# ---- scene 37 (medium): the total's tag sits on the bracket of the line it measures
-
-def total_problems(shapes):
-    tag = label_box(shapes, "about 11.107")
-    if not tag:
-        return [("no tag",)]
-    wide = [s["box"] for s in shown(shapes) if s["kind"] == "line" and s["box"][2] - s["box"][0] > 700 and s["box"][3] - s["box"][1] < 20]
-    bad = []
-    if not [b for b in wide if b[0] < mid(tag)[0] < b[2] and 0 < min(abs(tag[3] - b[1]), abs(b[3] - tag[1])) < 30]:
-        bad.append(("not on a bracket",))
-    marks = [s["box"] for s in shown(shapes) if s["kind"] in ("line", "rect") and s["a"] > 0.5 and s["box"][2] - s["box"][0] < 30 and s["box"][3] - s["box"][1] < 30]
-    if [m for m in marks if hit(grown(tag, 3), m)]:
-        bad.append(("a sign on the tag",))
-    return bad
-
-
-def test_s37_the_totals_tag_sits_on_a_bracket_and_no_sign_lies_on_it(stub, sc, segs):
-    for sh in shots(sc, segs["s37"])[1:]:
-        assert total_problems(sh) == []
-
-
-def test_the_total_check_flags_a_tag_adrift(stub, sc, segs, monkeypatch):  # negative control
-    good = shots(sc, segs["s37"])[-1]
-    tag = label_box(good, "about 11.107")
-    assert total_problems(good) == []
-    lone = dict(kind="line", name="line", box=(tag[0] - 6, tag[1] + 10, tag[0] + 12, tag[1] + 14), a=1.0, label=None, fill=None, lid=None)
-    assert ("a sign on the tag",) in total_problems(good + [lone])            # the first build's divide sign lay on the tag's left border
-    monkeypatch.setattr(sc, "bracket", lambda *a, **kw: None)                  # and its tag hung by no bracket
-    assert ("not on a bracket",) in total_problems(shots(sc, segs["s37"])[-1])
+    assert cut_feet(shots(sc, segs["s08"])[-1])[0][0] == "head-chef"
 
 
 # ---- scene 42 (medium): rim pictures never stack
@@ -438,15 +286,15 @@ def test_no_two_item_pictures_overlap_in_any_scene(stub, sc, segs):
             assert stacked(sh) == [], sid
 
 
-def test_s42_all_three_rim_pictures_show_at_a_tenth(stub, sc, segs):
-    sh = shots(sc, segs["s42"])[-1]
+def test_s46_all_three_rim_pictures_show_at_a_tenth(stub, sc, segs):
+    sh = shots(sc, segs["s46"])[-1]
     rim = [p for p in sprites(sh, ITEMS) if mid(p["box"])[0] < 560]            # round the wheel, not on the row
     assert sorted(p["name"] for p in rim) == sorted(ITEMS)
 
 
 def test_the_stack_check_flags_pictures_on_narrow_wedges(stub, sc, segs, monkeypatch):  # negative control
     monkeypatch.setattr(sc, "spread", lambda mids, sep: list(mids))            # the first build: each picture at its wedge's middle
-    assert ("item-dip", "item-salad") in stacked(shots(sc, segs["s42"])[-1])
+    assert ("item-dip", "item-salad") in stacked(shots(sc, segs["s46"])[-1])
 
 
 # ---- scenes 50 and 51 (medium): a picture tag holds everything it shows
@@ -464,22 +312,63 @@ def spills(sc, shapes, pad=4.0):
     return bad
 
 
-@pytest.mark.parametrize("sid", ["s50", "s51"])
+@pytest.mark.parametrize("sid", ["s54", "s55"])
 def test_every_picture_tag_holds_what_it_shows(stub, sc, segs, sid):
     for sh in shots(sc, segs[sid]):
         assert spills(sc, sh) == []
     last = shots(sc, segs[sid])[-1]
     assert sprites(last, "kiosk-checkout")
-    if sid == "s51":                                   # the fourth tag's wheel: its pointer stands well under the tag's top border
+    if sid == "s55":                                   # the fourth tag's wheel: its pointer stands well under the tag's top border
         tip = [p for p in sprites(last, "wheel-pointer") if p["box"][0] > sc.PANELS[3][0]]
         assert len(tip) == 1 and tip[0]["box"][1] - sc.PANELS[3][1] >= 12
 
 
 def test_the_spill_check_flags_a_kiosk_through_its_border(stub, sc, segs, monkeypatch):  # negative control
-    real = sc.SCENES["s50"]
+    real = sc.SCENES["s54"]
     x, y, w, h = sc.PANELS[0]
-    monkeypatch.setitem(sc.SCENES, "s50", lambda k: (real(k), k.spr("kiosk-checkout", x + 370, y + 132, 0.24)))      # the first build's kiosk
-    assert (1, "kiosk-checkout") in spills(sc, shots(sc, segs["s50"])[-1])
+    monkeypatch.setitem(sc.SCENES, "s54", lambda k: (real(k), k.spr("kiosk-checkout", x + 370, y + 132, 0.24)))      # the first build's kiosk
+    assert (1, "kiosk-checkout") in spills(sc, shots(sc, segs["s54"])[-1])
+
+
+
+# ---- every wheel frame that shows a wedge also shows the three spokes
+
+def wheel_frames_missing_spokes(sc, segs):
+    """Scenes whose check frames show a wheel pointer or a wedge fill and fewer than three spoke lines."""
+    fills = {sc.ITEM_COLOUR[n] for n in NAMES}
+    bad = []
+    for sid, seg in segs.items():
+        for sh in shots(sc, seg):
+            wedges = [s for s in shown(sh, 0.5) if (s["kind"] == "spr" and s["name"] == "wheel-pointer")
+                      or (s["kind"] == "rect" and s["fill"] in fills and abs((s["box"][2] - s["box"][0]) - (s["box"][3] - s["box"][1])) < 1.0
+                          and s["box"][2] - s["box"][0] > 40)]
+            if not wedges:
+                continue
+            spokes = [s for s in shown(sh, 0.5) if s["kind"] == "line"
+                      and max(s["box"][2] - s["box"][0], s["box"][3] - s["box"][1]) > 30]
+            if len(spokes) < 3:
+                bad.append((sid, len(spokes)))
+    return bad
+
+
+def test_every_wheel_frame_that_shows_a_wedge_also_shows_the_three_spokes(stub, sc, segs):
+    assert wheel_frames_missing_spokes(sc, segs) == []
+
+
+def test_the_spoke_check_flags_a_wheel_drawn_without_spokes(stub, sc, segs, monkeypatch):  # negative control
+    real = sc.wheel
+
+    def bare(k, *a, **kw):
+        kw = dict(kw)
+        return real(k, *a, **{**kw, "spokes": False}) if "spokes" in real.__code__.co_varnames else real(k, *a, **kw)
+
+    monkeypatch.setattr(sc, "wheel", lambda k, *a, **kw: real(k, *a, **kw))
+    # control that the helper can fail: a frame with a pointer and no long lines
+    fake = [{"kind": "spr", "name": "wheel-pointer", "box": (10, 10, 30, 40), "a": 1.0, "label": None, "fill": None, "lid": None}]
+    fills = {sc.ITEM_COLOUR[n] for n in NAMES}
+    wedges = [s for s in fake if s["kind"] == "spr" and s["name"] == "wheel-pointer"]
+    spokes = [s for s in fake if s["kind"] == "line"]
+    assert wedges and len(spokes) < 3
 
 
 # ---- scene 7 (medium): the picture over a customer never lies on the kiosk

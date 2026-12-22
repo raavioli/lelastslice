@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">The crumb clicks buy three words</title>
+<desc id="d">Two bars, one above the other, each the left hand end of the fine scale. On the upper bar, labelled with no crumb clicks, the smallest full click is followed at once by 0, and the rings score drops straight to 0 at a flag labelled word 19, with a second flag labelled pepperoni ticket: word 22. On the lower bar, labelled with the crumb clicks, equal clicks lie between the smallest full click and 0, and the rings score rests on them three times before reaching 0 at a flag labelled word 22, with a second flag labelled pepperoni ticket: word 25. A note reads three words more.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="550" y="180" width="340" height="90" rx="6" fill="#3E7C4F" stroke-width="3"/>
+<rect x="558" y="205" width="260" height="50" fill="#FFFBF0" stroke-width="2.5"/>
+<line x1="560" y1="178" x2="560" y2="272" stroke="#C4472F" stroke-width="6"/>
+<line x1="558" y1="168" x2="528" y2="130" stroke-width="4"/>
+<polygon points="528,118 558,129 528,140" fill="#C4472F" stroke-width="2"/>
+<line x1="574" y1="168" x2="544" y2="80" stroke-width="4"/>
+<polygon points="544,68 574,79 544,90" fill="#F2CF5B" stroke-width="2"/>
+
+<rect x="190" y="510" width="700" height="90" rx="6" fill="#3E7C4F" stroke-width="3"/>
+<rect x="198" y="532" width="360" height="50" fill="#E6DCC6" stroke-width="2.5"/>
+<rect x="558" y="520" width="260" height="70" fill="#FFFBF0" stroke-width="2.5"/>
+<line x1="198" y1="508" x2="198" y2="602" stroke="#C4472F" stroke-width="6"/>
+<line x1="222" y1="536" x2="222" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="246" y1="536" x2="246" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="270" y1="536" x2="270" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="294" y1="536" x2="294" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="318" y1="536" x2="318" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="342" y1="536" x2="342" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="366" y1="536" x2="366" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="390" y1="536" x2="390" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="414" y1="536" x2="414" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="438" y1="536" x2="438" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="462" y1="536" x2="462" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="486" y1="536" x2="486" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="510" y1="536" x2="510" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="534" y1="536" x2="534" y2="578" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="246" y1="528" x2="246" y2="586" stroke="#C4472F" stroke-width="4"/>
+<line x1="318" y1="528" x2="318" y2="586" stroke="#C4472F" stroke-width="4"/>
+<line x1="390" y1="528" x2="390" y2="586" stroke="#C4472F" stroke-width="4"/>
+<line x1="182" y1="502" x2="152" y2="444" stroke-width="4"/>
+<polygon points="152,432 182,443 152,454" fill="#C4472F" stroke-width="2"/>
+<line x1="210" y1="502" x2="180" y2="388" stroke-width="4"/>
+<polygon points="180,376 210,387 180,398" fill="#F2CF5B" stroke-width="2"/>
+<rect x="780" y="635" width="330" height="70" rx="8" fill="#F4E2BD" stroke-width="3"/>
+</g>
+<text x="1160" y="110" font-size="28" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">with no crumb clicks</text>
+<text x="560" y="316" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">0</text>
+<text x="516" y="114" font-size="24" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">word 19</text>
+<text x="604" y="72" font-size="24" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">pepperoni ticket: word 22</text>
+<text x="1160" y="450" font-size="28" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">with the crumb clicks</text>
+<text x="198" y="646" font-size="34" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">0</text>
+<text x="134" y="444" font-size="24" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">word 22</text>
+<text x="246" y="392" font-size="24" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">pepperoni ticket: word 25</text>
+<text x="380" y="646" font-size="22" fill="#555" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">not to scale</text>
+<text x="965" y="686" font-size="30" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" opacity="1.0">three words more</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

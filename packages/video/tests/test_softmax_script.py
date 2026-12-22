@@ -15,7 +15,7 @@ from lls_video import checks, episode, paths
 
 EP = paths.Episode("math-101", "softmax")
 PLAN = (EP.code_dir / "flow-plan.md").read_text()
-SCENES = 56
+SCENES = 61
 
 
 @pytest.fixture(scope="module")
@@ -60,9 +60,13 @@ def beat_problems(rows, segs):
     return bad
 
 
-def test_the_plan_gives_fifty_six_scenes_and_six_new_texts():
+def test_the_plan_gives_sixty_one_scenes_and_six_new_texts():
     assert sorted(plan_rows()) == list(range(1, SCENES + 1))
     assert sorted(plan_new_text()) == ["N1", "N2", "N3", "R1", "R2", "R3"]
+    assert "strips of rim" in plan_new_text()["N2"]
+    assert "temperature dial" in plan_new_text()["N2"]
+    assert "strip of rim" in plan_new_text()["R1"]
+    assert plan_new_text()["R3"].startswith("The temperature dial")
 
 
 def test_one_segment_for_each_scene_in_the_plans_order(segs):
@@ -75,8 +79,8 @@ def test_every_beats_narration_is_the_plans_word_for_word(segs):
 
 def test_the_beat_check_flags_a_changed_word(segs):  # negative control
     altered = copy.deepcopy(segs)
-    altered[17]["text"] = altered[17]["text"].replace("0.665", "0.666")
-    assert beat_problems(plan_rows(), altered) == [18]
+    altered[21]["text"] = altered[21]["text"].replace("0.665", "0.666")
+    assert beat_problems(plan_rows(), altered) == [22]
 
 
 def test_the_beats_are_the_plans_counts(script):
@@ -103,11 +107,11 @@ def test_the_panels_are_told_whole_except_the_words_the_tease_leaves_out(segs, s
         assert told[n] == story[n - 1], n
     assert checks.told_in_full(told[17], story[16], lead="Next:", inside=["How surprised should you be?"])
     assert "?" not in told[17] and "Next" not in told[17]
-    assert sum(len(t.split()) for t in told.values()) == 1203          # the plan: 1,203 of the 1,209 words are voiced
+    assert sum(len(t.split()) for t in told.values()) == 1366          # 1,372 panel words less Next: and the question
 
 
-def test_the_spoken_total_is_the_plans_1329_words(segs):
-    assert sum(len(s["text"].split()) for s in segs) == 1329
+def test_the_spoken_total_is_the_plans_1497_words(segs):
+    assert sum(len(s["text"].split()) for s in segs) == 1497
 
 
 # ---- the silence
@@ -127,7 +131,7 @@ def kinds(segs):
 def silence_ok(segs, end_card):
     k = kinds(segs)
     counts = all(len(k.get(kind, [])) == n and abs(sum(k.get(kind, [])) - sec) < 1e-6 for kind, (n, sec) in WANT.items())
-    named = all(abs(s["pre"] + s["post"] + sum(h[2] for h in s["holds"]) - (end_card if s["id"] == "s56" else 0) - sum(x[1] for x in s["sil"])) < 1e-6 for s in segs)
+    named = all(abs(s["pre"] + s["post"] + sum(h[2] for h in s["holds"]) - (end_card if s["id"] == "s61" else 0) - sum(x[1] for x in s["sil"])) < 1e-6 for s in segs)
     return counts and named
 
 
@@ -150,18 +154,18 @@ def test_the_silence_check_flags_a_dropped_join_and_an_unnamed_second(segs, scri
 def test_the_joins_and_holds_sit_in_the_scenes_the_plan_names(segs):
     joined = sorted(int(s["id"][1:]) for s in segs for kind, _ in s["sil"] if kind == "join")
     held = sorted(int(s["id"][1:]) for s in segs for kind, _ in s["sil"] if kind == "hold")
-    assert joined == [2, 3, 4, 7, 10, 13, 16, 21, 24, 30, 36, 48]
-    assert held == [19, 27, 33, 39, 41, 44, 51, 55, 56]
+    assert joined == [2, 3, 4, 7, 10, 13, 16, 24, 28, 34, 40, 52]
+    assert held == [20, 31, 37, 43, 45, 48, 55, 59, 61]
     by = {s["id"]: s for s in segs}
-    assert by["s51"]["post"] == 2.0 and by["s55"]["pre"] == 1.5 and by["s56"]["post"] == 2.0 + 3.0
-    assert [by[f"s{n}"]["post"] for n in (52, 53, 54)] == [1.5, 1.5, 1.5]
+    assert by["s55"]["post"] == 2.0 and by["s59"]["pre"] == 1.5 and by["s61"]["post"] == 2.0 + 3.0
+    assert [by[f"s{n}"]["post"] for n in (56, 57, 58)] == [1.5, 1.5, 1.5]
 
 
 def test_the_meets_sit_where_the_plan_says(segs):
     by = {s["id"]: s for s in segs}
     assert by["s05"]["holds"] == [("card", 1, 2.0)]            # the customer, after "card."
     assert by["s08"]["holds"] == [("shares", 1, 2.0)]          # the Head Chef, after "shares?"
-    for sid in ("s09", "s28", "s31"):                          # the Shift Manager, the menu developer, the analyst
+    for sid in ("s09", "s32", "s35"):                          # the Shift Manager, the menu developer, the analyst
         assert by[sid]["pre"] == 2.0 and ("meet", 2.0) in by[sid]["sil"], sid
 
 
@@ -178,8 +182,11 @@ def test_every_hold_follows_a_word_that_is_spoken(segs, script):
 def test_a_decimal_is_said_digit_by_digit_with_its_closing_zero(script):
     assert script.spoken("salad 0.090.") == "salad zero point zero nine zero."
     assert script.spoken("about 0.99995 of the row") == "about zero point nine nine nine nine five of the row"
-    assert script.spoken("about 11.107 long") == "about eleven point one zero seven long"
-    assert script.spoken("the mark 1") == "the mark 1"                      # control: a whole number is left to the voice
+    assert script.spoken("about 11.107 of the salad's strip") == "about eleven point one zero seven of the salad's strip"
+    assert script.spoken("about 2.41") == "about two point four one"
+    assert script.spoken("27.2 cm") == "twenty seven point two cm"
+    assert script.spoken("the rim, 111.1 cm") == "the rim, one hundred eleven point one cm"
+    assert script.spoken("Cookie 2") == "Cookie 2"                      # control: a whole number is left to the voice
 
 
 def test_three_decimals_in_a_row_take_a_comma_pause(script):
@@ -193,7 +200,7 @@ def test_the_year_the_tied_cards_and_the_letter_e(script):
     assert script.spoken("e is about 2.718.") == "E, is about two point seven one eight."
     assert script.spoken("a number called e, each mark") == "a number called E, each mark"
     assert script.spoken("the log undoes the e.") == "the log undoes the e."      # one token to the voice, which names the letter
-    assert script.spoken("the needle") == "the needle"                    # control: an e inside a word is not the letter
+    assert script.spoken("the strip") == "the strip"                    # control: an e inside a word is not the letter
 
 
 def test_the_edits_map_each_spoken_run_onto_its_written_text(script):
@@ -208,4 +215,4 @@ def test_the_edits_map_each_spoken_run_onto_its_written_text(script):
 def test_every_segment_has_a_spoken_form_without_a_decimal(segs, script):
     for s in segs:
         assert not re.search(r"\d\.\d", script.spoken(s["text"])), s["id"]
-    assert re.search(r"\d\.\d", segs[17]["text"])                            # control: the written text keeps them
+    assert re.search(r"\d\.\d", segs[21]["text"])                            # control: the written text keeps them
