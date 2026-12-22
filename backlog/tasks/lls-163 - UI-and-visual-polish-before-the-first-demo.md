@@ -1,9 +1,11 @@
 ---
 id: LLS-163
 title: UI and visual polish before the first demo
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-22T08:16:29Z'
+updated_date: '2026-12-22T09:47:18Z'
 labels:
   - web
 dependencies: []
