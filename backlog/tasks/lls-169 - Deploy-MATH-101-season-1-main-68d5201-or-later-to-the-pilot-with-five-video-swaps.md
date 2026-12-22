@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T13:08:54Z'
+updated_date: '2026-12-22T13:20:36Z'
 labels:
   - deploy
 dependencies: []
@@ -40,3 +41,9 @@ All seven MATH 101 season 1 episodes are on main: episodes 4 and 5 (PR 177, 178)
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder ruling 2026-12-22 (curriculum session f4346d67, panel): if this ticket is still open when the next curriculum session starts, that session may run the deploy itself (deploy-local for main, the five video copies, the smoke test, a live check of episodes 1 to 7), so the season 1 demo meet is not blocked. The platform session's UI tickets LLS-162, LLS-163 and LLS-167 stay its own.
+<!-- SECTION:NOTES:END -->
