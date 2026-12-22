@@ -226,6 +226,9 @@ sc_usage() {
   dl "$1" supervise
   must 'supervise alone: exit 2' [ "$code" = 2 ]
   must 'supervise alone: usage' has "$out" "usage: demo-link.sh on|off|status"
+  dl "$1" supervise 08
+  must 'supervise 08: exit 2' [ "$code" = 2 ]
+  must 'supervise 08: usage' has "$out" "usage: demo-link.sh on|off|status"
   dl "$1" supervise soon
   must 'supervise soon: exit 2' [ "$code" = 2 ]
   must 'supervise soon: usage' has "$out" "usage: demo-link.sh on|off|status"
@@ -555,15 +558,17 @@ reg sc_on_not_closed_again 'on never says closed again when the closing assertio
 # is tested without a supervisor. kill is a recording stand in for end_pid.
 fn_cut() { sed -n "/^$1() {/,/^}/p" "$2"; }
 sc_pid_zero_forms() {
-  local f="$TMP/fns.sh" kl="$TMP/killlog" r1 r2
+  local f="$TMP/fns.sh" kl="$TMP/killlog" r1 r2 r3
   bad=""
-  { fn_cut ours "$1"; fn_cut end_pid "$1"; } >"$f"
+  { fn_cut ours "$1"; fn_cut end_pid "$1"; fn_cut stop_supervisor "$1"; } >"$f"
   : >"$kl"
   r1=$(bash -c 'source "$1"; ours 00 ""; echo $?' _ "$f" 2>/dev/null)
   r2=$(bash -c 'source "$1"; K=$2; kill() { echo "$*" >>"$K"; return 1; }; end_pid 00; end_pid 000; echo done' _ "$f" "$kl" 2>/dev/null)
+  r3=$(bash -c 'source "$1"; K=$2; kill() { echo "$*" >>"$K"; return 0; }; sleep() { :; }; close_wait=1; stop_supervisor 0; a=$?; stop_supervisor 00; echo "$a $?"' _ "$f" "$kl" 2>/dev/null)
+  must 'stop_supervisor refuses 0 and 00 without a signal' [ "$r3" = "1 1" ]
   must 'ours refuses 00' [ "$r1" = 1 ]
   must 'end_pid reached its end' [ "$r2" = "done" ]
-  must 'end_pid sent no signal for 00 or 000' [ ! -s "$kl" ]
+  must 'end_pid and stop_supervisor sent no signal for 0 forms' [ ! -s "$kl" ]
   [ -z "$bad" ]
 }
 reg sc_pid_zero_forms 'a pid written 00 or 000 is refused like 0, so no process group is signalled'
@@ -587,6 +592,21 @@ sc_stop_waits_for_exec() {
   [ -z "$bad" ]
 }
 reg sc_stop_waits_for_exec 'a supervisor that has forked but not yet exec'"'"'d is still ended by shut_down'
+
+# sc_abort_no_job: a signal before any background job exists finds spid empty
+# and $! unset; under set -u on bash 3.2 that must not be an unbound variable.
+sc_abort_no_job() {
+  local f="$TMP/abort-fn.sh" o c
+  bad=""
+  { echo 'set -u'; echo 'say() { echo "demo link: $*"; }'; echo 'shut_down() { echo "shut_down got [$1]"; return 0; }'; fn_cut abort "$1"; } >"$f"
+  o=$(bash -c 'source "$1"; spid=""; abort' _ "$f" 2>&1)
+  c=$?
+  must 'exit 1' [ "$c" = 1 ]
+  must 'no unbound variable' lacks "$o" "unbound variable"
+  must 'shut_down was reached' has "$o" "shut_down got ["
+  [ -z "$bad" ]
+}
+reg sc_abort_no_job 'abort with no background job yet reaches shut_down and exits 1 under set -u'
 
 sc_on_reset_notice() {
   fresh; bad=""
@@ -748,7 +768,7 @@ reg sc_on_state_write_fails 'a supervisor that cannot write its state file ends 
 
 sc_on_signalled_early() {
   fresh; bad=""
-  export STUB_MV_DELAY=1
+  export STUB_MV_DELAY=2
   DL_SIGNAL=TERM DL_SIGNAL_FILE="$TMP/stub/funnel.pid" DL_BOUND=20
   dl "$1" on
   must 'exit 1' [ "$code" = 1 ]
@@ -911,6 +931,11 @@ sc_status() {
   must 'open: exit 0' [ "$code" = 0 ]
   must 'open: the address' has "$out" "OPEN at https://pilot-mac.example.ts.net/"
   must 'open: 120 minutes' has "$out" "closes by itself in 120 minutes"
+  read -r sa _ sc <"$TMP/state/demo-link.state"
+  echo "$sa 0$(($(date +%s) + 3000)) $sc" >"$TMP/state/demo-link.state"
+  dl "$1" status
+  must 'zero led future deadline: exit 0' [ "$code" = 0 ]
+  must 'zero led future deadline: refused as unreadable, so the sweep closes it' has "$out" "past its time limit"
   dl "$1" off
   export LLS_DEMO_LIMIT_SECONDS=90
   dl "$1" on
@@ -948,7 +973,7 @@ sc_portable_flags() {
   local f hits=""
   bad=""
   for f in "$TESTFILE" "$SCRIPT" ${PORTABLE_EXTRA:-}; do
-    hits=$(grep -nE "sed -i ''|sed -i \"\"|stat -f|date -j|date -v" "$f" | grep -vE 'grep -nE|^[0-9]+:#' )
+    hits=$(grep -nE "sed +-i +(''|\"\")|stat -f|date -j|date -v" "$f" | grep -vE '^[0-9]+:( *#|    hits=)')
     must "$f has no BSD only flag" [ -z "$hits" ]
   done
   [ -z "$bad" ]
@@ -1043,8 +1068,12 @@ mutant 'test hook value' 's#\[ "\$\{LLS_DEMO_TEST_TERM_AT_START:-\}" != yes \]#[
 mutant 'leading zero in the time limit' "s#'' \\| \\*\\[!0-9\\]\\* \\| 0\\* \\| #'' | *[!0-9]* | 0 | #" sc_on_limit_refused
 mutant 'zero forms in ours' 's#^(  case \$\{1:-\} in .. \| )0\*( \| .*\) return 1 ;; esac)$#\10\2#' sc_pid_zero_forms
 mutant 'zero forms in end_pid' 's#^(  case \$\{1:-\} in .. \| )0\*( \| .*\) return 0 ;; esac)$#\10\2#' sc_pid_zero_forms
-mutant 'closed again after a failed close in fail_on' '/^fail_on\(\) \{/,/^\}/s#if shut_down "\$\{spid:-\$\{!:-\}\}"; then say "closed again."; fi#shut_down "${spid:-${!:-}}"; say "closed again."#' sc_on_not_closed_again
-mutant 'closed again after a failed close in abort' '/^abort\(\) \{/,/^\}/s#if shut_down "\$\{spid:-\$\{!:-\}\}"; then say "closed again."; fi#shut_down "${spid:-${!:-}}"; say "closed again."#' sc_on_not_closed_again
+mutant 'closed again after a failed close in fail_on' '/^fail_on\(\) \{/,/^\}/s#if shut_down "\$spid"; then say "closed again."; fi#shut_down "$spid"; say "closed again."#' sc_on_not_closed_again
+mutant 'closed again after a failed close in abort' '/^abort\(\) \{/,/^\}/s#if shut_down "\$\{spid:-\$!\}"; then say "closed again."; fi#shut_down "${spid:-$!}"; say "closed again."#' sc_on_not_closed_again
+mutant 'set -u off in abort' '/^  set \+u$/d' sc_abort_no_job
+mutant 'stop_supervisor zero forms' '/^stop_supervisor\(\) \{/,/^\}/s#^  case \$\{1:-\} in .*$#  :#' sc_pid_zero_forms
+mutant 'leading zero in the supervise deadline' 's#0\[0-9\]\* \| ##' sc_usage
+mutant 'leading zero in the status deadline' "s#case [$]sdl in '' [|] 0[*] [|] #case "'$sdl'" in '' | #" sc_status
 mutant 'wait for a forked supervisor to exec' 's#^    ours "\$1" "demo-link.sh supervise" && break$#    break#' sc_stop_waits_for_exec
 mutant 'stale Tailscale text cleared' '/^  rm -f "\$out_file" /d' sc_on_supervisor_exits
 mutant 'shell error text kept out of the message' 's#\{ tr (.)\\n. . . <"\$out_file"; \} 2>/dev/null#tr \1\\n\1 \1 \1 <"$out_file" 2>/dev/null#' sc_on_supervisor_exits

@@ -49,7 +49,7 @@ case $cmd in
   supervise)
     [ "$#" = 2 ] || { echo "$usage" >&2; exit 2; }
     case ${2:-} in
-      '' | *[!0-9]*) echo "$usage" >&2; exit 2 ;;
+      '' | 0[0-9]* | *[!0-9]*) echo "$usage" >&2; exit 2 ;;
     esac ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
@@ -215,6 +215,7 @@ write_state() {
 # its Tailscale command and go; then kill -9. Returns 0 when PID was ours.
 stop_supervisor() {
   local i
+  case ${1:-} in '' | 0* | *[!0-9]*) return 1 ;; esac
   # A process just forked still shows its parent's command line until it
   # execs, so a live pid that is not recognised yet is given up to a second.
   for ((i = 0; i < 5; i++)); do
@@ -239,7 +240,7 @@ stop_supervisor() {
 shut_down() {
   local spid="" sdl="" tpid="" ended=0
   if stop_supervisor "${1:-}"; then ended=1; fi
-  if [ -f "$state_file" ]; then read -r spid sdl tpid <"$state_file"; fi
+  if [ -f "$state_file" ]; then { read -r spid sdl tpid <"$state_file"; } 2>/dev/null; fi
   if stop_supervisor "$spid"; then ended=1; fi
   if ours "$tpid" "tailscale funnel 8181"; then ended=1; end_pid "$tpid"; fi
   rm -f "$state_file"
@@ -266,8 +267,8 @@ swept_closed=0
 sweep() {
   local spid="" sdl="" tpid="" now
   read_funnel
-  if [ -f "$state_file" ]; then read -r spid sdl tpid <"$state_file"; fi
-  case $sdl in '' | *[!0-9]*) sdl=0 ;; esac
+  if [ -f "$state_file" ]; then { read -r spid sdl _ <"$state_file"; } 2>/dev/null; fi
+  case $sdl in '' | 0* | *[!0-9]*) sdl=0 ;; esac
   now=$(date +%s)
   if [ "$fstate" = open ] || [ "$fholds" = 1 ]; then
     if [ ! -f "$state_file" ] || ! ours "$spid" "demo-link.sh supervise"; then
@@ -343,21 +344,23 @@ supervise() {
 spid=""
 fail_on() {
   say "FAILED, $*"
-  # A signal between the "nohup ... &" line and "spid=$!" finds spid empty; $!
-  # then still names the child just forked (the trap runs after that command),
-  # and shut_down waits for it to exec before it is recognised.
-  if shut_down "${spid:-${!:-}}"; then say "closed again."; fi
+  if shut_down "$spid"; then say "closed again."; fi
   exit 1
 }
 abort() {
   trap '' INT TERM HUP
+  # A signal between the "nohup ... &" line and "spid=$!" finds spid empty; $!
+  # then still names the child just forked (the trap runs after that command),
+  # and shut_down waits for it to exec before it is recognised. $! is unset
+  # when no job exists yet, which set -u rejects, so the guard is off here.
+  set +u
   say "interrupted."
-  if shut_down "${spid:-${!:-}}"; then say "closed again."; fi
+  if shut_down "${spid:-$!}"; then say "closed again."; fi
   exit 1
 }
 turn_on() {
   local spid_old="" i opened=0 sd addr
-  if [ -f "$state_file" ]; then read -r spid_old _ _ <"$state_file"; fi
+  if [ -f "$state_file" ]; then { read -r spid_old _ _ <"$state_file"; } 2>/dev/null; fi
   if ! check_all; then
     if ours "$spid_old" "demo-link.sh supervise"; then
       say "the earlier link is still open. Run \"bash deploy/demo-link.sh off\" to close it."
@@ -369,7 +372,7 @@ turn_on() {
     say "FAILED, cannot write in the state folder $state_dir. Nothing was opened."
     exit 1
   fi
-  if [ -f "$state_file" ]; then read -r spid_old _ _ <"$state_file"; fi
+  if [ -f "$state_file" ]; then { read -r spid_old _ _ <"$state_file"; } 2>/dev/null; fi
   if ours "$spid_old" "demo-link.sh supervise"; then shut_down || exit 1; fi
   trap abort INT TERM HUP
   local deadline=$(($(date +%s) + limit))
@@ -380,7 +383,7 @@ turn_on() {
     sleep 1
     ours "$spid" "demo-link.sh supervise" || fail_on "the process that holds the link open stopped: $(tail -n 3 "$log_file" 2>/dev/null | tr '\n' ' ') Tailscale said: $({ tr '\n' ' ' <"$out_file"; } 2>/dev/null)"
     sd=""
-    [ ! -f "$state_file" ] || sd=$(awk '{ print $1 }' "$state_file")
+    [ ! -f "$state_file" ] || sd=$(awk '{ print $1 }' "$state_file" 2>/dev/null)
     if [ "$sd" = "$spid" ]; then
       read_funnel
       if [ "$fstate" = open ]; then opened=1; break; fi
@@ -412,8 +415,8 @@ show_status() {
   read_funnel
   case $fstate in
     open)
-      if [ -f "$state_file" ]; then read -r spid sdl tpid <"$state_file"; fi
-      case $sdl in '' | *[!0-9]*) sdl=0 ;; esac
+      if [ -f "$state_file" ]; then { read -r spid sdl _ <"$state_file"; } 2>/dev/null; fi
+      case $sdl in '' | 0* | *[!0-9]*) sdl=0 ;; esac
       now=$(date +%s)
       mins=$(((sdl - now + 59) / 60))
       [ "$mins" -ge 0 ] || mins=0

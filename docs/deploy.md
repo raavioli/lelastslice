@@ -229,7 +229,7 @@ failed too: quit Tailscale, then run `status`.
 - The pilot does not serve the feedback address: publish and deploy a main
   commit built after the address was set ("Deploy a main commit").
 - The pilot does not answer, or fails its smoke check: deploy it first.
-- A missing tool or state folder exits 2, naming it.
+- A missing tool, state folder or invalid time limit exits 2, naming it.
 
 A reboot or Tailscale restart ends the link and nothing brings it back: a
 process holds it, and only a `--bg` Funnel resumes (Tailscale docs, "Effects of
