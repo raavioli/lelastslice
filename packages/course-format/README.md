@@ -35,7 +35,7 @@ name any episode by slug alone.
 
 `examples/minimal/` is a complete campus folder with one school, one course,
 one season, two episodes, a season test and a final, all placeholder text.
-Its episode 1 carries a still figure and a vector plot.
+Its episode 1 carries a still figure, a vector plot and a function plot.
 
 ## The files
 
@@ -345,9 +345,35 @@ readouts follow:
 - `snap` (optional): tips land on whole numbers; the ranges and starting
   tips must then be whole numbers too.
 
-`alt` is required on both kinds and `caption` is optional; they, the
-axis labels and the vector labels follow the prose rule: printable
-ASCII, no dash glyph, no double hyphen, no hyphen joining two words.
+A function plot is drawn by the app from small expressions in x, with
+optional marked points:
+
+```json
+{
+  "kind": "functionPlot",
+  "alt": "Sample function plot: a curve that climbs faster and faster, and a dashed straight line that touches it at one point.",
+  "axes": {
+    "x": { "label": "x", "min": 0, "max": 4, "grid": 1 },
+    "y": { "label": "y", "min": 0, "max": 16, "grid": 4 }
+  },
+  "functions": [
+    { "id": "curve", "label": "x squared", "expr": "x^2", "colour": "tomato", "dashed": false },
+    { "id": "line", "label": "4 times x, less 4", "expr": "4*x - 4", "colour": "basil", "dashed": true }
+  ],
+  "points": [{ "label": "P", "on": "curve", "x": 2 }]
+}
+```
+
+- `axes`: a label, a range (min below max) and a `grid` above zero per
+  axis; scales are independent, unlike a vector plot.
+- `functions`: one to four curves; `expr` is parsed by `src/expr.ts` (also
+  exported as `@lelastslice/course-format/expr` for the app).
+- `points` (optional): one to six; `on` names a function id; y is computed.
+
+`alt` is required on every kind and `caption` is optional; they, the
+axis labels, vector labels, function labels and point labels follow the
+prose rule: printable ASCII, no dash glyph, no double hyphen, no hyphen
+joining two words.
 
 ## Episode video
 
@@ -464,48 +490,56 @@ Each error names its rule.
     XLink, no `xml:` attribute but `xml:space` and `xml:lang`, and at most
     100 `use` elements, none of something that holds another `use`. The
     first 50 problems of a file are listed, then a count.
-24. `figure-plot`: each axis range has `min` below `max` and holds 0; at
-    most 40 grid spaces (41 lines) across the longer axis; neither axis
-    more than three times the other; every tip inside the ranges; a
-    `between` names two different vectors; no readout or arc given twice;
-    with `snap`, whole numbers for range ends and tips.
-25. `unknown-vector`: a readout or arc names vectors of its plot. A vector
+24. `figure-plot`: for a vector plot, each axis range has `min` below
+    `max` and holds 0; at most 40 grid spaces (41 lines) across the longer
+    axis; neither axis more than three times the other; every tip inside
+    the ranges; a `between` names two different vectors; no readout or arc
+    given twice; with `snap`, whole numbers for range ends and tips. For a
+    function plot, each axis has `min` below `max` and at most 40 grid
+    spaces on that axis; each curve must parse and have a finite sample
+    inside the y range; each point's `x` lies in the x range with a
+    finite y in the y range; no two points share a label.
+25. `figure-expression`: a function plot's `expr` must parse; a refusal
+    names the position.
+26. `unknown-vector`: a readout or arc names vectors of its plot. A vector
     id used twice in a plot is `duplicate-id`.
-26. `figure-prose`: a figure's `alt`, `caption`, axis labels and vector
-    labels are printable ASCII with no dash glyph, no double hyphen and no
-    hyphen joining two words.
-27. `lesson-prose`: an episode's `lesson` in `course.json` is printable
+27. `unknown-function`: a function plot point's `on` names a function of
+    the plot. A function id used twice in a plot is `duplicate-id`.
+28. `figure-prose`: a figure's `alt`, `caption`, axis labels, vector
+    labels, function labels and point labels are printable ASCII with no
+    dash glyph, no double hyphen and no hyphen joining two words.
+29. `lesson-prose`: an episode's `lesson` in `course.json` is printable
     ASCII with no dash glyph, no double hyphen and no hyphen joining two
     words. The schema holds it to 1 to 60 characters. The check runs even
     for an episode whose slug is a duplicate. The same rule holds the
     `lesson` of a stop still to come in `roadmap.json`.
-28. `roadmap-mismatch`: where a course has a `roadmap.json`, it has at
+30. `roadmap-mismatch`: where a course has a `roadmap.json`, it has at
     least as many seasons as `course.json`; each of those seasons carries
     its `course.json` title, and its published stops (the ones naming an
     `episode`) are that season's episodes in `course.json` order, ahead of
     every stop still to come, so a stop has one number, such as 1.3, on the
     map and in `course.json`. Seasons past the last one in `course.json`
     hold only stops still to come.
-29. `slot-reserved`: no school's `slot` is `0, 0` (the hub) or `1, 0` (the
+31. `slot-reserved`: no school's `slot` is `0, 0` (the hub) or `1, 0` (the
     sports island). Reported on the school's `slot`.
-30. `planned-season-no-stops`: a season in `course.json` with
+32. `planned-season-no-stops`: a season in `course.json` with
     `"episodes": []` has an entry in `roadmap.json`, at the same place in
     its `seasons`. It refuses a missing `roadmap.json` (every such season is
     reported, on `roadmap.json` at `/seasons/<n>`) and a `roadmap.json` with
     no entry at that place. It does not refuse an entry with an empty
     `stops` list: the schema does, under `schema`, since every entry needs at
     least one stop. A season is planned by its own `episodes` list.
-31. `season-out-of-order`: a season has published episodes only when every
+33. `season-out-of-order`: a season has published episodes only when every
     earlier season in `course.json` has some, so the published seasons are
     a prefix of the list: planned seasons come last. Published, published,
     planned is valid; planned, published and published, planned, published
     are refused. Reported on `course.json` at `/seasons/<n>` of each season
     that is published after a planned one.
-32. `video-file`: a lecture's `video` captions and poster files exist by
+34. `video-file`: a lecture's `video` captions and poster files exist by
     exact name as regular files in the episode folder, with no link on the
     path and the real path inside the course folder.
-33. `video-captions`: the captions file is WebVTT.
-34. The notes text rules, in "Notes text" above: one `notes-` rule for each
+35. `video-captions`: the captions file is WebVTT.
+36. The notes text rules, in "Notes text" above: one `notes-` rule for each
     thing the subset refuses, `notes-term-repeated`, `notes-takeaway`,
     `notes-unformatted` and `plain-prose`.
 
@@ -537,6 +571,10 @@ import { validatePackage } from '@lelastslice/course-format'
 
 const errors = validatePackage('courses') // [{ file, pointer, message, rule }]
 ```
+
+Subpath exports: `./types`, `./notes` and `./expr` (the function plot
+expression parser). The main entry reads files with `node:fs`; the
+browser loads the subpaths only.
 
 The sources are TypeScript run directly by Node's type stripping, so there
 is no build step; it is run and tested on Node 26, the version the repo

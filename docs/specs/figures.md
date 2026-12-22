@@ -1,12 +1,15 @@
 # Figures
 
-Status: spec for the figures lane, 2026-11-05. The founder asked for
-visuals in episodes, of two kinds: still hand drawn figures that print on
-the cheat sheet, and an interactive vector plot that the app draws from
-data, where the learner drags a vector tip and watches its length, the
-angle and the cosine change. Episode 2.1 of Essential Maths, "Two Pizzas,
-One Flavour", is the first to use them, in a later lane; this lane adds
-the platform and one of each kind to the sample course's episode 2.
+Status: spec for the figures lane, 2026-11-05; function plots added
+2026-12-21 (LLS-72). The founder asked for visuals in episodes, of three
+kinds: still hand drawn figures that print on the cheat sheet, an
+interactive vector plot that the app draws from data, where the learner
+drags a vector tip and watches its length, the angle and the cosine
+change, and a function plot of up to four curves given as small
+expressions in x, with marked points and a legend. Episode 2.1 of Essential
+Maths, "Two Pizzas, One Flavour", is the first to use still and vector
+figures, in a later lane; this lane adds the platform and one of each
+kind to the sample course's episode 2.
 
 ## Where a figure goes
 
@@ -93,11 +96,64 @@ final test alike.
 - `snap`, optional, default false: a dragged tip lands on whole numbers.
 - `alt` is required and `caption` optional, as for a still figure.
 
+### functionPlot
+
+```json
+{
+  "kind": "functionPlot",
+  "alt": "Sample function plot: a curve that climbs faster and faster, and a dashed straight line that touches it at one point.",
+  "caption": "Sample curve and sample line.",
+  "axes": {
+    "x": { "label": "x", "min": 0, "max": 4, "grid": 1 },
+    "y": { "label": "y", "min": 0, "max": 16, "grid": 4 }
+  },
+  "functions": [
+    { "id": "curve", "label": "x squared", "expr": "x^2", "colour": "tomato", "dashed": false },
+    { "id": "line", "label": "4 times x, less 4", "expr": "4*x - 4", "colour": "basil", "dashed": true }
+  ],
+  "points": [{ "label": "P", "on": "curve", "x": 2 }]
+}
+```
+
+- `caption` and `points` are optional; every other key is required.
+- `axes.x` and `axes.y` each have a `label`, a range `min` to `max`, and a
+  `grid` above zero. Each axis has its own scale and its own grid spacing,
+  so x squared on 0 to 4 can use y from 0 to 16.
+- `functions`, one to four: an `id` unique in the plot, a `label`, an
+  `expr` of 1 to 120 characters, a `colour` token (`tomato`, `basil`,
+  `olive` or `ink`) and whether the curve is `dashed`.
+- `points`, optional, one to six: a `label`, the `id` of the function they
+  sit on (`on`) and an `x`. The app computes y; it is never written in
+  the JSON.
+- `expr` is read by a small grammar in `packages/course-format/src/expr.ts`
+  with no `eval`, no `Function` and no lookup by a computed name. Spaces
+  may sit between tokens.
+
+The grammar is:
+
+```text
+expr   = term { ("+" | "-") term }
+term   = unary { ("*" | "/") unary }
+unary  = "-" unary | power
+power  = atom [ "^" unary ]
+atom   = number | "x" | "e" | "pi" | name "(" expr ")" | "(" expr ")"
+number = digits [ "." digits ]
+name   = "exp" | "ln" | "log2" | "log10" | "sqrt" | "abs"
+```
+
+So `-x^2` is minus (x squared), `2^-x` is legal, and `x^2^3` is x to the
+(2 to the 3). A word is the longest run of lower case letters and digits
+that starts with a letter, and must be exactly one of the names above. At
+most 16 parentheses may be open at once. `parseExpr` returns an evaluator
+or a refusal with a position counted from 0.
+
+- `alt` is required and `caption` optional, as for the other kinds.
+
 ## Validator rules
 
 Each rule has a test that breaks it alone and asserts its one error, the
 negative control that the check fires; the sample course and the minimal
-example, which carry both kinds, are the positive case. New rules:
+example, which carry every kind, are the positive case. New rules:
 
 1. `figure-file`: a still figure's file exists in the episode's
    `figures/` folder, is a regular file (not a link, which could point
@@ -160,23 +216,31 @@ example, which carry both kinds, are the positive case. New rules:
    with no new dependency, linear in the size of the file; anything it
    cannot read as well formed XML is refused under `figure-file`. A file
    with many problems lists the first 50, then how many more there are.
-3. `figure-plot`: a vector plot's numbers make sense:
-   - each axis has `min` below `max`, and the origin in its range, since
-     every arrow starts there;
-   - the longer axis has at most 40 grid spaces (41 grid lines), and
-     neither axis is more than three times as long as the other, so the
-     plot stays readable in a narrow column;
-   - every vector's tip is inside the ranges;
-   - a readout or arc `between` names two different vectors;
-   - no readout or arc is given twice (a pair is the same either way
-     round);
-   - with `snap`, every range end and every tip is a whole number.
-4. `unknown-vector`: a readout's `of` and `between` and an arc's `between`
+3. `figure-plot`: a plot's numbers make sense.
+   - For a vector plot: each axis has `min` below `max`, and the origin
+     in its range, since every arrow starts there; the longer axis has at
+     most 40 grid spaces (41 grid lines), and neither axis is more than
+     three times as long as the other; every vector's tip is inside the
+     ranges; a readout or arc `between` names two different vectors; no
+     readout or arc is given twice (a pair is the same either way round);
+     with `snap`, every range end and every tip is a whole number.
+   - For a function plot: each axis has `min` below `max` and at most 40
+     grid spaces on that axis; each function's expression must parse and
+     the curve must have at least one finite sample inside the y range;
+     each point's `x` must lie in the x range, its function must be
+     defined and finite at that `x`, and the computed y must lie in the
+     y range; no two points may share a label.
+4. `figure-expression`: each function's `expr` must parse under the
+   grammar above; a refusal names the position.
+5. `unknown-vector`: a readout's `of` and `between` and an arc's `between`
    name vectors of the plot. A vector id used twice is `duplicate-id`.
-5. `figure-prose`: a figure's `alt`, `caption`, axis labels and vector
-   labels are printable ASCII, with no dash glyph, no double hyphen and
-   no hyphen joining two words, the repo's prose rule.
-6. `reviewer-note`: no note to the reviewer reaches a learner. Every
+6. `unknown-function`: a point's `on` names a function of the plot. A
+   function id used twice is `duplicate-id`.
+7. `figure-prose`: a figure's `alt`, `caption`, axis labels, vector
+   labels, function labels and point labels are printable ASCII, with no
+   dash glyph, no double hyphen and no hyphen joining two words, the
+   repo's prose rule.
+8. `reviewer-note`: no note to the reviewer reaches a learner. Every
    string, under any key, in a lecture, handout, deck or test file, and the
    `title` and `desc` text of each still figure's SVG, must not hold the
    phrase "for the check" in any case. That catches "[for the check]" and
@@ -184,8 +248,8 @@ example, which carry both kinds, are the positive case. New rules:
    brackets such as "[0, 1]" and the word "check" alone stay legal.
 
 The schemas check the shapes: the kinds, the required keys, the file name
-pattern, the colours, a `grid` above zero, one to four vectors, and two
-ids in each `between`.
+pattern, the colours, a `grid` above zero, one to four vectors or
+functions, two ids in each `between`, and one to six optional points.
 
 ## Text size
 
@@ -252,6 +316,19 @@ the files exactly as written.
   precomputed jitter (`apps/web/src/iso/jitter.ts`); the arrows, which
   move, are drawn straight, so they do not shimmer as they move. Colours
   are the design tokens.
+- A function plot is drawn by the app as an SVG in a `figure`, static: no
+  draggable control, no hint and no live region. The grid and axes use the
+  same wobbled paper as a vector plot; the curves are sampled from each
+  `expr`, clipped to the inner box, drawn straight in the function's
+  colour, dashed when asked, and never jittered. Marked points are filled
+  circles with their label beside them, held inside the frame. The SVG is
+  one image (`role="img"`) named by `alt`, with every graphic child inside
+  an `aria-hidden` group. Under it a legend lists each function with a
+  swatch and its label, adding the visible words " (dashed)" when the curve
+  is dashed, so colour is never the only cue; each point shows as text
+  ("P: x 2, y 4"). Tick labels use at most six numbers per axis, and 0 is
+  labelled when it is a grid value. Expressions that do not parse draw
+  nothing and do not throw.
 - A figure sizes itself from its container, never the window: it is as
   wide as the passage it sits in, up to 34rem, with the height following
   the plot's own proportions. So it fits a phone at 390 px, a laptop at
@@ -291,18 +368,20 @@ the files exactly as written.
   on the cheat sheet, which must have every image in hand when it prints.
   It takes no width or height: the page cannot know a figure's shape
   before it loads, so the space under it fills in as it does.
-- Printed, a plot is a still snapshot of where its tips are: the hint line
-  and the focus ring are hidden, the readouts print. Figures print at
-  most 8 cm wide and are never split across pages; on the cheat sheet
-  they print at most 6 cm wide (episode-pages.md, "Handout page"), so a
-  figure is drawn to read at 6 cm.
+- Printed, a vector plot is a still snapshot of where its tips are: the
+  hint line and the focus ring are hidden, the readouts print. A function
+  plot prints the same drawing as on screen, with the legend and each
+  point as text. Figures print at most 8 cm wide on the lecture and are
+  never split across pages; on the cheat sheet they print at most 6 cm
+  wide (episode-pages.md, "Handout page"), and tick numbers on a function
+  plot stay at least 7.5 pt when the plot box is 6 cm wide.
 - The pages take the course and episode slugs (`figures`) beside the
   lecture, handout or deck, to build the figure addresses.
 
 ## Out of scope
 
 - Figures in tests: tests stay text.
-- Other plot kinds (functions, points, matrices as transforms).
+- Other plot kinds (points alone, matrices as transforms).
 - A rule against an SVG file in `figures/` that no figure names; the
   server never serves it, so it is harmless.
 - Captions with formulas.

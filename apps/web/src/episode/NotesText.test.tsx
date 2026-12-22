@@ -155,7 +155,7 @@ describe('what the app takes from the course format', () => {
   it('is the types and the notes parser, never the index', () => {
     const all = Object.entries(sources).flatMap(([file, code]) => taken(code).map((from) => ({ file, from })))
     expect(all.some((x) => x.from === '@lelastslice/course-format/notes')).toBe(true)
-    expect(all.filter((x) => !['@lelastslice/course-format/types', '@lelastslice/course-format/notes'].includes(x.from))).toEqual([])
+    expect(all.filter((x) => !['@lelastslice/course-format/types', '@lelastslice/course-format/notes', '@lelastslice/course-format/expr'].includes(x.from))).toEqual([])
   })
 
   it.each([

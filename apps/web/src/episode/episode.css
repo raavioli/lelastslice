@@ -235,10 +235,13 @@
 .figure img,
 .figure .plot { display: block; width: 100%; height: auto; }
 .figure figcaption { margin-top: var(--space-2); font-size: 1rem; color: var(--ink-soft); }
-.figure-plot .plot { box-sizing: border-box; background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); overflow: visible; }
+.figure-plot .plot,
+.figure-function .plot { box-sizing: border-box; background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); overflow: visible; }
+.plot-curve { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.plot-point { fill: currentColor; }
 .plot-grid { fill: none; stroke: var(--ink-soft); stroke-width: 1; opacity: 0.35; }
 .plot-axis { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.plot-tick { font-family: var(--font-body); font-size: 16px; fill: var(--ink-soft); }
+.plot-tick { font-family: var(--font-body); fill: var(--ink-soft); }
 .plot-axis-label { font-family: var(--font-display); font-size: 18px; fill: var(--ink); paint-order: stroke; stroke: var(--paper-light); stroke-width: 4px; }
 .plot-vector { stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
 .plot-head { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
@@ -349,6 +352,7 @@
   .figure { max-width: 8cm; margin: 4pt 0; }
   .figure figcaption { margin-top: 2pt; font-size: 9pt; }
   .plot-readouts { font-size: 9pt; gap: 0 8pt; grid-template-columns: repeat(2, max-content); }
+  .figure-function .plot-readouts { grid-template-columns: minmax(0, 1fr); }
   .plot-focus { display: none !important; }
 
   /*
@@ -392,4 +396,5 @@
   .sheet .note-steps li > .figure:last-child { margin-bottom: 3pt; }
   .sheet .figure figcaption { margin-top: 1pt; font-size: 8pt; }
   .sheet .plot-readouts { font-size: 8pt; }
+  .sheet .figure-function .plot-readouts { grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,12 +1,12 @@
 // A vector plot (docs/specs/figures.md, "Web"): arrows from the origin on a
 // grid drawn by hand, a tip the learner drags with a pointer or moves with
 // the arrow keys, and readouts that follow. Plain SVG and pointer events.
-import type { PlotColour, VectorPlot } from '@lelastslice/course-format/types'
+import type { VectorPlot } from '@lelastslice/course-format/types'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { jitterPts } from '../iso/jitter'
+import { TICK_FONT } from './functions'
+import { COLOUR, gridValues } from './plotPaper'
 import { arcPath, decimalsOf, formatNumber, layout, length, place, readoutLines, steps, type Vec } from './vectors'
-
-const COLOUR: Record<PlotColour, string> = { tomato: 'var(--tomato)', basil: 'var(--basil)', olive: 'var(--olive)', ink: 'var(--ink)' }
 /** The live region speaks once a tip has been still this long. */
 const SETTLE_MS = 500
 const KEYS: Record<string, Vec> = { ArrowRight: { x: 1, y: 0 }, ArrowLeft: { x: -1, y: 0 }, ArrowUp: { x: 0, y: 1 }, ArrowDown: { x: 0, y: -1 } }
@@ -15,13 +15,6 @@ const HEAD = 14
 type Layout = ReturnType<typeof layout>
 
 const points = (p: number[]) => p.map((n) => n.toFixed(1)).join(' ')
-
-/** The values a grid line falls on along one axis, from min to max. */
-function gridValues(min: number, max: number, grid: number): number[] {
-  const out: number[] = []
-  for (let i = Math.ceil(min / grid - 1e-9); i <= Math.floor(max / grid + 1e-9); i++) out.push(Number((i * grid).toPrecision(12)))
-  return out
-}
 
 /** The grid, the axes and their numbers: drawn once, wobbled by hand. */
 function Paper({ plot, l }: { plot: VectorPlot; l: Layout }) {
@@ -40,10 +33,10 @@ function Paper({ plot, l }: { plot: VectorPlot; l: Layout }) {
       {line([l.px(x.min), l.py(0), l.px(x.max), l.py(0)], true, 'x-axis')}
       {line([l.px(0), l.py(y.min), l.px(0), l.py(y.max)], true, 'y-axis')}
       {xs.map((v, i) => i % every(xs.length) === 0 && (
-        <text key={`tx${v}`} className="plot-tick" x={l.px(v)} y={l.py(y.min) + 22} textAnchor="middle">{formatNumber(v, d)}</text>
+        <text key={`tx${v}`} className="plot-tick" fontSize={TICK_FONT} x={l.px(v)} y={l.py(y.min) + 22} textAnchor="middle">{formatNumber(v, d)}</text>
       ))}
       {ys.map((v, i) => i % every(ys.length) === 0 && (
-        <text key={`ty${v}`} className="plot-tick" x={l.px(x.min) - 10} y={l.py(v) + 5} textAnchor="end">{formatNumber(v, d)}</text>
+        <text key={`ty${v}`} className="plot-tick" fontSize={TICK_FONT} x={l.px(x.min) - 10} y={l.py(v) + 5} textAnchor="end">{formatNumber(v, d)}</text>
       ))}
       <text className="plot-axis-label" x={l.px(x.max) - 4} y={l.py(0) - 8} textAnchor="end">{x.label}</text>
       <text className="plot-axis-label" x={l.px(0) + 8} y={l.py(y.max) + 18}>{y.label}</text>
