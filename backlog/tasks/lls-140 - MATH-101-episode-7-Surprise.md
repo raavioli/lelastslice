@@ -1,11 +1,11 @@
 ---
 id: LLS-140
 title: 'MATH 101 episode 7: Surprise'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T11:10:29Z'
-updated_date: '2026-12-21T14:30:57Z'
+updated_date: '2026-12-22T14:36:01Z'
 labels:
   - content
 milestone: m-1
@@ -53,3 +53,9 @@ MATH 101 episode 7 (decision-36 order: 7 Surprise). Episode 6 closes on its prom
 
 2026-12-21: rework started on the founder's word (decision-47 item 5), with LLS-141, in this lane. Spec by cursor grok-4.7-xhigh; founder rulings: two decimals everywhere, meal on episode 5's pile, gauge on episode 6's wheel.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Episode 7 Surprise, PR #182, merged 68d5201 (hosted CI green on its head). Live on the pilot: main 301fbe5 deployed 2026-12-22 20:04 IST (LLS-169), smoke all 5 checks passed; live check of episodes 1 to 7 on 8181 (scratch/content-session/demo/live-check.mjs): every episode opens, figures load, video plays at its lecture.json length with captions in step at 3 cues, cheat sheet on one A4 and one Letter page, except episode 6 cheat sheet on 2 pages (LLS-139). Boxes were not ticked at merge and are left as they stand; evidence is the PR, its hosted CI, and this live check. Closed by the curriculum session lelastslice-10.
+<!-- SECTION:FINAL_SUMMARY:END -->

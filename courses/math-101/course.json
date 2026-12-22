@@ -249,7 +249,7 @@
         },
         {
           "slug": "rounding",
-          "title": "Same Cut, Next Pizza Along",
+          "title": "Same Click, Next Stretch",
           "lesson": "Rounding: fixed significant bits, so most values round",
           "sources": [
             {
@@ -677,6 +677,181 @@
               "kind": "primary-source",
               "url": "https://artint.info/3e/html/ArtInt3e.Ch13.S5.html",
               "citation": "David L. Poole and Alan K. Mackworth. Artificial Intelligence: Foundations of Computational Agents, third edition, online text, copyright 2023. Section 13.5, Exploration and Exploitation: an epsilon greedy agent selects a random action epsilon of the time and otherwise the action with the highest value, acting more randomly early and more greedily later by reducing epsilon; it treats all actions apart from the best equivalently. Softmax action selection chooses action a with probability e^(Q[s,a]/tau) divided by the sum over all actions, where tau > 0 is the temperature specifying how randomly values are chosen; when tau is high the actions are chosen in almost equal amounts, as it is reduced the higher valued actions are more likely, and in the limit as tau goes to 0 the best action is always chosen; the temperature can be reduced as the search progresses. Read on 17 December 2026."
+            }
+          ]
+        },
+        {
+          "slug": "surprise",
+          "title": "And a Side Salad",
+          "lesson": "Surprise and entropy: the log of one over a chance",
+          "sources": [
+            {
+              "id": "shannon-1948",
+              "title": "A Mathematical Theory of Communication",
+              "kind": "primary-source",
+              "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf",
+              "citation": "Claude E. Shannon. \"A Mathematical Theory of Communication\". The Bell System Technical Journal 27, pages 379 to 423 and 623 to 656, July and October 1948; read in the reprint with corrections at the URL given. Introduction: the choice of a logarithmic base is the choice of a unit for information; base 2 gives binary digits, or bits, a word suggested by J. W. Tukey; base 10 gives decimal digits, a decimal digit being about 3 1/3 bits; base e gives natural units; changing from base a to base b multiplies by log_b a. Part I, section 6, Choice, Uncertainty and Entropy: three requirements on H (continuous in the p_i; increasing in n when all p_i = 1/n; the weighted sum rule when a choice is broken into two successive choices); Theorem 2, the only H satisfying them is H = -K sum p_i log p_i, K a positive constant; H is called the entropy of the set of probabilities, after the same form in statistical mechanics; property 1, H = 0 if and only if all the p_i but one are zero, so only a certain outcome makes H vanish; property 2, for given n, H is a maximum, log n, when all p_i equal 1/n. Section 7: for a long message of N independent symbols, log p is about -NH, so H is about log(1/p)/N for a typical long sequence (Theorem 3); the ratio of a source's entropy to the maximum it could have with the same symbols is called its relative entropy. Section 9: a message of probability p_s gets a binary code of m_s digits with log2(1/p_s) <= m_s < 1 + log2(1/p_s), short codes for likely messages and long codes for rare ones, and the average digits per symbol approaches H. Read on 18 December 2026."
+            },
+            {
+              "id": "dl-ch3",
+              "title": "Deep Learning, chapter 3, section 3.13 Information Theory",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/prob.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 3, Probability and Information Theory; section 3.13: three intuitions, that likely events carry little information and certain events none, less likely events carry more, and independent events add, as two heads carry twice the information of one; the self information I(x) = -log P(x) (equation 3.48), log being the natural log, in nats, one nat being the information gained by observing an event of probability 1/e; base 2 gives bits or shannons, a rescaling; the Shannon entropy H(x) = E[I(x)] = -E[log P(x)] (equation 3.49), the expected information in an event drawn from the distribution and a lower bound on the bits needed on average to encode its symbols; nearly deterministic distributions have low entropy and nearly uniform ones high (figure 3.5); the KL divergence D_KL(P||Q) = E_P[log P(x) - log Q(x)] (equation 3.50), for discrete variables the extra information needed to send symbols drawn from P with a code designed for Q; it is non negative and 0 if and only if P and Q are the same for discrete variables; it is not symmetric, so not a true distance; the cross entropy H(P, Q) = H(P) + D_KL(P||Q) = -E_P[log Q(x)] (equation 3.51); minimising it with respect to Q is minimising the KL divergence; 0 log 0 is treated as the limit of x log x, 0. Cites Cover and Thomas (2006) and MacKay (2003) for more. Read on 18 December 2026."
+            },
+            {
+              "id": "dl-ch5",
+              "title": "Deep Learning, chapter 5, section 5.5 Maximum Likelihood Estimation",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/ml.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 5, Machine Learning Basics; section 5.5: maximum likelihood can be seen as minimising the KL divergence between the empirical distribution of the training set and the model (equation 5.60); the term from the data alone does not depend on the model, so only -E[log p_model(x)] need be minimised (equation 5.61), which is minimising the cross entropy; any loss that is a negative log likelihood is a cross entropy between the empirical distribution and the model's, so maximum likelihood becomes minimisation of the negative log likelihood, or equivalently of the cross entropy. Read on 18 December 2026."
+            },
+            {
+              "id": "dl-ch6",
+              "title": "Deep Learning, chapter 6, sections 6.2.1.1 and 6.2.2.3, maximum likelihood and the softmax",
+              "kind": "primary-source",
+              "url": "https://www.deeplearningbook.org/contents/mlp.html",
+              "citation": "Ian Goodfellow, Yoshua Bengio and Aaron Courville. Deep Learning. MIT Press, 2016. Chapter 6, Deep Feedforward Networks. Section 6.2.1.1, Learning Conditional Distributions with Maximum Likelihood: most modern neural networks are trained using maximum likelihood, so the cost is the negative log likelihood, equivalently the cross entropy between the training data and the model distribution, J(theta) = -E log p_model(y | x) (equation 6.12). Section 6.2.2.3: log softmax(z)_i = z_i - log sum over j of exp(z_j) (equation 6.30), reused from episode 6. Read on 18 December 2026."
+            },
+            {
+              "id": "mackay-2003",
+              "title": "Information Theory, Inference, and Learning Algorithms",
+              "kind": "primary-source",
+              "url": "https://www.inference.org.uk/itprnn/book.pdf",
+              "citation": "David J. C. MacKay. Information Theory, Inference, and Learning Algorithms. Cambridge University Press, 2003; read in the author's on screen edition at the URL given. Section 2.4: the Shannon information content of an outcome, h(x) = log2(1/P(x)) (equation 2.34), in bits; the entropy is the average Shannon information content of an outcome, H(X) = sum P(x) log(1/P(x)) (equation 2.35), with 0 x log(1/0) taken as 0; H(X) >= 0 with equality iff p_i = 1 for one i; H(X) <= log |A_X| with equality iff every p_i = 1/|A_X| (equation 2.36). Section 2.6: the relative entropy or Kullback Leibler divergence D_KL(P||Q) = sum P(x) log(P(x)/Q(x)) (equation 2.45) satisfies Gibbs' inequality, D_KL(P||Q) >= 0 (equation 2.46), with equality only if P = Q; in general it is not symmetric, so it is not strictly a distance. Section 4.1: figure 4.1 tabulates h(p) for p = 0.001, 0.01, 0.1, 0.2 and 0.5 as 10.0, 6.6, 3.3, 2.3 and 1.0 bits; for independent x and y, h(x, y) = h(x) + h(y) (equations 4.5 and 4.6). Section 5.4, The cost of using the wrong codelengths: a code whose lengths imply probabilities q_i has average length H(X) + sum p_i log(p_i/q_i) (equation 5.23), exceeding the entropy by D_KL(p||q). Section 18.3, Units of information content: information content, surprise value, and log likelihood or log evidence are the same thing; table 18.8 gives the units bit (log2 p), nat (log_e p), ban (log10 p) and deciban. Read on 18 December 2026."
+            },
+            {
+              "id": "jm-slp3-ch3",
+              "title": "Speech and Language Processing, chapter 3, N-gram Language Models",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Chapter 3, N-gram Language Models; read in the Internet Archive's copy of the URL given, because the Stanford server refused the connection on 18 December 2026. Section 3.1.3: language model probabilities are kept as log probabilities, since adding in log space is multiplying in linear space (equation 3.13). Section 3.3: perplexity is the inverse probability of the test set normalised by the number of words, P(w1 ... wN)^(-1/N) (equation 3.14), by the chain rule the Nth root of the product of 1/P(w_i | w1 ... w_i-1) (equation 3.15); the lower the perplexity, the better the model. Section 3.3.1: perplexity as the weighted average branching factor; three colours each 1/3 give perplexity 3 (equation 3.19); a model with P(red) = 0.8 and 0.1 for the others gives about 1.89 on red red red red blue (equations 3.20 and 3.21). Section 3.7, Perplexity's Relation to Entropy: entropy H(X) = -sum p(x) log2 p(x) in bits (equation 3.32), a lower bound on the bits to encode a decision; Cover and Thomas's horse race, chances 1/2, 1/4, 1/8, 1/16 and 1/64 four times, entropy 2 bits, coded 0, 10, 110, 1110, 111100, 111101, 111110, 111111 (equation 3.33); eight equal horses, 3 bits (equation 3.34); the cross entropy of a model m on p, H(p, m) (equations 3.39 and 3.40), is an upper bound on the entropy, H(p) <= H(p, m) (equation 3.41), never lower; perplexity is 2 raised to the cross entropy per word in bits (equation 3.42 and the display after it). Read on 18 December 2026."
+            },
+            {
+              "id": "jm-slp3-ch7",
+              "title": "Speech and Language Processing, chapter 7, Transformers and Pretraining",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/7.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Chapter 7, Transformers and Pretraining; read in the Internet Archive's copy of the URL given, because the Stanford server refused the connection on 18 December 2026. Section 7.7, Pretraining Transformer LLMs: the model is trained to predict the next token by minimising the cross entropy loss between its predicted distribution and the correct one (equation 7.53); the correct distribution is one hot on the true next token, so the loss is -log of the probability given to it (equation 7.54); the batch loss is its average over the sequence (equation 7.55), minimised by gradient descent. Section 7.7.1, Evaluating Large Language Models: Perplexity: the likelihood of a text is the product of its conditional token probabilities (equation 7.56); perplexity is P(w1:T)^(-1/T) (equation 7.57); the perplexity of a text is the exponent of the mean cross entropy loss (equation 7.58), in nats when log is the natural log; lower is better; perplexities are best compared between models with the same tokenizer. Read on 18 December 2026."
+            },
+            {
+              "id": "jelinek-1977",
+              "title": "Perplexity: a measure of the difficulty of speech recognition tasks",
+              "kind": "primary-source",
+              "url": "https://doi.org/10.1121/1.2016299",
+              "citation": "F. Jelinek, R. L. Mercer, L. R. Bahl and J. K. Baker, Computer Sciences Department, IBM Thomas J. Watson Research Center, Yorktown Heights. \"Perplexity: a measure of the difficulty of speech recognition tasks\". The Journal of the Acoustical Society of America 62, supplement 1, page S63, 1977; a meeting abstract, the whole of the paper, read word for word on the publisher's page (pubs.aip.org) reached from the DOI given. Counterexamples show that vocabulary size and static and dynamic branching factors are all inadequate as measures of the speech recognition complexity of finite state grammars; information theoretic arguments show that perplexity, whose logarithm is the familiar entropy, is a more appropriate measure of equivalent choice; it too has weaknesses, which the authors discuss; it can be applied to languages with no obvious statistical description, since an entropy maximizing probability assignment exists for any finite state grammar. Table I, phone perplexity, word perplexity, vocabulary size and dynamic branching factor: IBM Lasers 2.14, 21.11, 1000, 1000; IBM Raleigh 1.69, 7.74, 250, 7.32; CMU AIX05 1.52, 6.41, 1011, 35. Cited by Speech and Language Processing as the origin of perplexity. Read on 18 December 2026."
+            },
+            {
+              "id": "ouyang-2022",
+              "title": "Training language models to follow instructions with human feedback",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2203.02155",
+              "citation": "Long Ouyang, Jeff Wu, Xu Jiang and others, OpenAI. \"Training language models to follow instructions with human feedback\". arXiv 2203.02155, version 1, 4 March 2022. Section 3.5, Models, Reinforcement learning (RL): the supervised model is tuned with PPO against a reward model, adding a per token KL penalty from the supervised model at each token to mitigate over optimisation of the reward model; the objective (equation 2) subtracts beta log(pi_RL(y | x) / pi_SFT(y | x)) from the reward, beta being the KL reward coefficient. Read on 18 December 2026."
+            },
+            {
+              "id": "rafailov-2023",
+              "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+              "kind": "primary-source",
+              "url": "https://arxiv.org/abs/2305.18290",
+              "citation": "Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning and Chelsea Finn. \"Direct Preference Optimization: Your Language Model is Secretly a Reward Model\". NeurIPS 2023; arXiv 2305.18290, version 3, 29 July 2024. Section 1: RLHF tunes a model for high reward without drifting excessively far from the original model; DPO optimises the same objective, reward maximisation with a KL divergence constraint, without reinforcement learning, using a simple binary cross entropy objective. Section 3, Preliminaries, the RL fine tuning phase: max over pi_theta of E[r(x, y)] - beta D_KL(pi_theta(y | x) || pi_ref(y | x)) (equation 3), beta controlling the deviation from the reference model; the constraint keeps the model where the reward model is accurate, maintains generation diversity and prevents collapse to single high reward answers. Read on 18 December 2026."
+            },
+            {
+              "id": "donatos-revmo-2025",
+              "title": "Donatos Pizza Selects Revmo AI as Preferred Voice Ordering Partner to Enhance Customer Experience and Boost Revenue",
+              "kind": "primary-source",
+              "url": "https://www.prnewswire.com/news-releases/donatos-pizza-selects-revmo-ai-as-preferred-voice-ordering-partner-to-enhance-customer-experience-and-boost-revenue-302426938.html",
+              "citation": "Donatos Pizza, press release, Columbus, Ohio, 14 April 2025 (PR Newswire; source: Donatos Pizza). Donatos chose Revmo AI as its preferred voice ordering vendor to automate phone orders; the system takes card payments over the phone and finds and applies coupons, and is integrated with the Donatos point of sale system; rollout to all 174 Donatos restaurants was expected to finish by May 2025. Read on 18 December 2026."
+            },
+            {
+              "id": "revmo-donatos-case-study",
+              "title": "Donatos Rolls Out Revmo AI to 174 Stores, Boosting New Orders by 26,800",
+              "kind": "primary-source",
+              "url": "https://revmo.ai/case-studies/donatos-pizza-voice-ai-rollout",
+              "citation": "Revmo AI, case study, undated page. Donatos has 179 restaurants in several states and nearly 300 non traditional locations; all 174 stores went live in 7 waves; Revmo AI handles the entire ordering experience from start to finish: guests move through the full Donatos menu, apply coupons and pay over the phone; orders land in the Donatos point of sale system with in store sales; 301,388 calls handled from April to August; conversion 71 percent against a 58 percent benchmark, about 26,800 extra orders in 5 months; 99.9 percent order accuracy, about 1 in 1,000 corrected; human agents now take complex or high touch orders such as catering and special requests while the AI takes the routine calls; analytics cover call types, transfers and ring times. The page gives no year; the Donatos release of 14 April 2025 dates the rollout. Read on 18 December 2026."
+            },
+            {
+              "id": "soundhound-peter-piper-2025",
+              "title": "Peter Piper Pizza Rolls Out Voice AI Phone Ordering, Powered by SoundHound AI",
+              "kind": "primary-source",
+              "url": "https://www.soundhound.com/newsroom/press-releases/peter-piper-pizza-rolls-out-voice-ai-phone-ordering-powered-by-soundhound-ai/",
+              "citation": "SoundHound AI, press release, Santa Clara, California, 16 July 2025. Peter Piper Pizza guests place phone orders for pickup with a conversational voice AI agent that understands natural speech and is trained on the chain's full menu (pizzas, wings, desserts, family meal deals); live at all Peter Piper Pizza locations in Arizona and in Albuquerque, New Mexico; every call is answered however busy the restaurant is, and the agent handles several calls at once; it also answers questions on store hours, party packages and allergens. Peter Piper Pizza has more than 120 locations in the U.S. and Mexico. Read on 18 December 2026."
+            },
+            {
+              "id": "dominos-dom-2018",
+              "title": "Domino's on Quest for Digital Dominance Using Artificial Intelligence",
+              "kind": "primary-source",
+              "url": "https://ir.dominos.com/node/17411",
+              "citation": "Domino's Pizza, press release, Ann Arbor, Michigan, 23 April 2018 (PR Newswire); read in the Internet Archive's copy of 14 April 2024 of the URL given, because the Domino's server answered 403 on 18 December 2026. Domino's launched a voice recognition application to take telephone orders coming into its stores; its virtual ordering assistant DOM, first launched in 2014, was being tested on the phones in 20 U.S. stores, with plans to expand; it was first tested on phoned in carryout orders in a few company owned stores; based on the phone number it tells a new order from a call about an order already placed and gives that order's status. Domino's then had more than 14,800 stores in over 85 markets. Read on 18 December 2026."
+            },
+            {
+              "id": "soundhound-restaurants",
+              "title": "SoundHound AI for Restaurants and QSR",
+              "kind": "primary-source",
+              "url": "https://www.soundhound.com/industries/restaurants",
+              "citation": "SoundHound AI, product page, undated. Its ordering agents take orders by phone, SMS, apps, drive through and in car assistants from one platform; orders are captured through drive through noise, crackly speakers, accents and several voices, powered by Polaris, which SoundHound calls its speech to text (STT) and real time response LLM; the platform integrates with the restaurant's point of sale and menu systems, and takes the brand's menu vocabulary and tone and scales the same across every location. Vendor claims, not independent tests. Read on 18 December 2026."
+            },
+            {
+              "id": "google-food-ordering-agent",
+              "title": "Food Ordering AI Agent: concepts, and Build a multimodal ordering experience using the streaming API",
+              "kind": "primary-source",
+              "url": "https://docs.cloud.google.com/food-ai/concepts",
+              "citation": "Google Cloud documentation, two pages, both last updated 10 December 2026: Food Ordering AI Agent concepts (the URL given) and Build a multimodal ordering experience using the streaming API (https://docs.cloud.google.com/food-ai/ordering-integration). Concepts: a Brand holds configuration shared across all locations of a restaurant brand, such as greeting behaviour and voice; many of those settings can be overridden in a Store, one physical location, or per session; where Brand and Store conflict, the Store wins; a Menu must be associated with a Store, and dayparts set when items are available; the agent streams back synthesized speech, text, transcripts of recognized speech and updates to the order. Streaming guide: the agent uses the store to load the right menu and configuration; input is raw audio, text or events, among them CrewInterjectionEvent, for when a human takes over the order taking mid conversation; responses include SpeechRecognition, a transcript of the recognized user speech; in the example flow the user confirms the order, the agent sends the final order state and ends the session, and the client puts the order into the point of sale system; a session ends with an EndType such as AGENT_ESCALATION, when the application should, for example, notify a human supervisor. Papa Johns was the first quick service restaurant to adopt this agent, for voice ordering in its app, not on its phone lines (Google Cloud customer story, https://cloud.google.com/customers/papajohns). Read on 18 December 2026."
+            },
+            {
+              "id": "jm-slp3-ch16",
+              "title": "Speech and Language Processing, chapter 16, Automatic Speech Recognition",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/16.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Chapter 16, Automatic Speech Recognition; read in the Internet Archive's copy of the URL given, because the Stanford server refused the connection on 18 December 2026. Introduction: ASR maps a waveform to the right string of words. Section 16.1: speech is easier to recognize when the speaker uses the dialect or variety the system was trained on; regional or ethnic dialects, or children, can be quite hard for a system trained only on standard dialects or adults; recordings in a quiet room are easier than noisy ones. Figure 16.1, rough word error rates: Switchboard telephone conversations between strangers 5.8 percent, CALLHOME telephone conversations between family 11 percent, CORAAL sociolinguistic interviews in African American English 16.2 percent. Section 16.3.2: the decoder is essentially a conditional language model that generates the text one token at a time, conditioned on the audio and the text so far; a very large language model can rescore the beam's hypotheses, score(Y|X) = (1/|Y|c) log P(Y|X) + lambda log P_LM(Y) (equation 16.8). Section 16.3.3: such models are trained with the cross entropy loss, the negative log probability of the correct token (equations 16.9 and 16.10). Section 16.4: self supervised speech models are pretrained on untranscribed audio and then fine tuned for ASR on a smaller set of audio with transcripts. Section 16.6: the standard metric for speech recognition is the word error rate, 100 times (insertions plus substitutions plus deletions) over the words in the correct transcript. Read on 18 December 2026."
+            },
+            {
+              "id": "jm-slp3-appk",
+              "title": "Speech and Language Processing, appendix K, Frame Based Dialogue Systems",
+              "kind": "primary-source",
+              "url": "https://web.stanford.edu/~jurafsky/slp3/K.pdf",
+              "citation": "Daniel Jurafsky and James H. Martin. Speech and Language Processing, third edition draft of 19 August 2026. Appendix K, Frame Based Dialogue Systems; read in the Internet Archive's copy of the URL given, because the Stanford server refused the connection on 18 December 2026. Section K.1.3, Dialogue Policy: speech systems often misrecognize words or meaning, so a system must confirm what it understood or reject what it did not; explicit confirmation asks, as in 'Is that correct?'; implicit confirmation repeats the understanding inside the next question; explicit confirmation makes misrecognitions easy to correct with a 'no' but is slow and awkward; rejection says something like 'I'm sorry, I didn't understand that'; to choose, a system uses the recognizer's confidence in its transcription, often based on the log likelihood it gives the sentence; it may explicitly confirm only low confidence sentences, or use three thresholds: below alpha reject, at least alpha confirm explicitly, at least beta confirm implicitly, at least gamma do not confirm. Section K.1.2 lists ASR confidence and language model probability among the features for spotting a user's correction. Read on 18 December 2026."
+            },
+            {
+              "id": "vervint-little-caesars",
+              "title": "Making sure every Hot-N-Ready pizza is ready when you are",
+              "kind": "primary-source",
+              "url": "https://vervint.com/case-study/little-caesars",
+              "citation": "Vervint, case study for Little Caesars, undated page. Little Caesars was already working with Microsoft to explore whether machine learning could predict pizza demand at the store level, then brought in Vervint to build it with Microsoft; the system predicts demand store by store and generates hourly predictions of Hot N Ready sales at every store, telling each store how many Hot N Ready pizzas to have ready; it is grounded in historical sales data plus real world signals such as weather and major league baseball, football and hockey schedules; an inference engine weighs several data inputs per store at once; the algorithm improves by comparing its earlier projections with what actually sold; a data pipeline sends sales data to the cloud and pushes results downstream. The page gives no date, no store count and does not say whether this was a pilot or a full rollout. No sentence describes a forecast shared across stores or regions. Read on 18 December 2026."
+            },
+            {
+              "id": "microsoft-dominos-uki-2023",
+              "title": "Domino's Pizza: Ensuring customer satisfaction with data-driven demand planning in Microsoft Dynamics 365",
+              "kind": "primary-source",
+              "url": "https://www.microsoft.com/en/customers/story/1698105041618606470-dominos-microsoft-dynamics-365-united-kingdom",
+              "citation": "Microsoft, customer story, 1 November 2023, about Domino's Pizza UK and Ireland. Domino's sold more than 106 million pizzas from over 1,300 locations in 2022; planners had been manually planning for those locations; demand planning for the four distribution centres had relied on manual processes and hundreds of spreadsheets, with a plan for each supplier and each product; the aim is to deliver the right product to the right store at the right time; Dynamics 365 demand planning uses machine learning to predict demand from historical sales, economic indicators and external events, and planners run what if scenarios; automated forecasting models give the distribution centres information; individual stores were not always prepared for external events; the company reports a 72 percent improvement in accuracy. The story does not say whether the forecast is made per store, per distribution centre, regionally or for the whole business. Read on 18 December 2026."
+            },
+            {
+              "id": "dominos-10k-2025",
+              "title": "Domino's Pizza, Inc. annual report on Form 10-K for the fiscal year ended 28 December 2025",
+              "kind": "primary-source",
+              "url": "https://www.sec.gov/Archives/edgar/data/1286681/000119312526062321/dpz-20251228.htm",
+              "citation": "Domino's Pizza, Inc., annual report filed with the U.S. Securities and Exchange Commission on 23 February 2026. Business section: hand tossed dough is made fresh and distributed to stores around the world by Domino's and its franchisees; in the U.S. it operates 22 regional dough manufacturing and supply chain centres, two thin crust manufacturing facilities and one vegetable processing centre, and five regional dough manufacturing and supply chain centres in Canada; the centres produce fresh dough and deliver food and other items to substantially all U.S. stores and most Canadian franchised stores, regularly supplying over 7,800 stores; the vertically integrated system relieves store managers of mixing dough in the stores and sourcing other ingredients; DOM OS, built on the Domino's PULSE point of sale system, orchestrates operations at stores, including the flow of orders. The filing does not say how dough quantities are forecast or set, and does not mention kitchen screens. Read on 18 December 2026."
+            },
+            {
+              "id": "google-food-ordering-integration",
+              "title": "Food Ordering AI Agent: Build a multimodal ordering experience using the streaming API",
+              "kind": "primary-source",
+              "url": "https://docs.cloud.google.com/food-ai/ordering-integration",
+              "citation": "Google Cloud documentation, undated as read. Example integration flow, step 9: the user confirms the order and the agent sends the final UpdatedOrderState; step 10: the client closes the stream and finalizes the order in the point of sale system using the data from the last UpdatedOrderState. The page does not mention a kitchen or a kitchen display. Read on 18 December 2026."
+            },
+            {
+              "id": "speedline-voicify",
+              "title": "Turn Every Call Into Revenue: AI Voice Ordering With SpeedLine and Voicify",
+              "kind": "primary-source",
+              "url": "https://www.speedlinesolutions.com/hubfs/Voicify%20brochure.pdf",
+              "citation": "SpeedLine Solutions, brochure, undated (PDF last saved 18 June 2026). Voicify is a voice AI platform for restaurants; integrated with SpeedLine Point of Sale through SpeedLine Connect; when a customer calls, Voicify's AI answers, interprets the order with keyword recognition and natural language processing and converts it to structured data, which is injected directly into the POS terminal just like a manually entered order. Integration workflow: 1 the customer calls; 2 the AI answers; 3 the AI captures and interprets the spoken order; 4 the order becomes a SpeedLine Connect request; 5 the order is injected into SpeedLine's POS; 6 the kitchen receives the order as normal. Aimed at multi location groups and high volume delivery or takeout operations; the brochure names no chain and no store count. Read on 18 December 2026."
+            },
+            {
+              "id": "speedline-pos",
+              "title": "SpeedLine Point of Sale",
+              "kind": "primary-source",
+              "url": "https://www.speedlinesolutions.com/point-of-sale",
+              "citation": "SpeedLine Solutions, product page for its pizza and quick service point of sale, undated. Orders are received in real time from all sources and displayed directly on kitchen monitors or make tickets; item routing shows specific menu items at specific prep stations and kitchen displays; Make Routes reduce clutter on kitchen screens or make tickets and send order items to the correct prep station; SpeedLine integrates with its SpeedDine online ordering and third party ordering sites to send every order straight to the kitchen. The page names no pizza chain using kitchen screens. Read on 18 December 2026."
             }
           ]
         }

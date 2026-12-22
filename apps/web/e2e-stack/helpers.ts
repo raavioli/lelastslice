@@ -1,8 +1,22 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
+import { WELCOME_KEY } from '../src/product/welcome'
 
 // Shared by the full stack specs: a fresh address per call, the Mailpit
 // lookup, and the magic link sign in through the real page.
 const MAIL = process.env.STACK_MAIL ?? 'http://localhost:8025'
+
+/**
+ * A page that has already seen the first visit note (docs/specs/product-page.md): the note would sit over the campus
+ * these specs press. Give it to a context before any page opens, or to a page before its first goto.
+ */
+export const welcomeSeen = (target: Page | BrowserContext) => target.addInitScript((key) => window.localStorage.setItem(key, 'seen'), WELCOME_KEY)
+
+/** A second "device": its own browser context and page, with the note already seen. */
+export async function device(browser: Browser) {
+  const context = await browser.newContext()
+  await welcomeSeen(context)
+  return { context, page: await context.newPage() }
+}
 
 let n = 0
 export const unique = () => `stack-${Date.now().toString(36)}-${process.pid}-${n++}@example.com`

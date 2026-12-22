@@ -1,10 +1,10 @@
 ---
 id: LLS-141
 title: 'MATH 101 episode 7 video: Surprise, built by packages/video'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18T11:10:31Z'
-updated_date: '2026-12-21T14:30:56Z'
+updated_date: '2026-12-22T14:36:01Z'
 labels:
   - content
   - video
@@ -49,3 +49,9 @@ The video for episode 7, Surprise (LLS-140), built the way episodes 5 and 6 were
 
 Claimed 2026-12-21 by curriculum session f4346d67 with LLS-140 for the decision-47 rework, in lane lls-140-ep7-surprise. Spec by cursor grok-4.7-xhigh at scratch/content-session/rework/lls-140/spec.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Episode 7 video, shipped in PR #182, merged 68d5201; surprise.mp4 736.40 s. Live on the pilot: main 301fbe5 deployed 2026-12-22 20:04 IST (LLS-169), smoke all 5 checks passed; live check of episodes 1 to 7 on 8181 (scratch/content-session/demo/live-check.mjs): every episode opens, figures load, video plays at its lecture.json length with captions in step at 3 cues, cheat sheet on one A4 and one Letter page, except episode 6 cheat sheet on 2 pages (LLS-139). Boxes were not ticked at merge and are left as they stand; evidence is the PR, its hosted CI, and this live check. Closed by the curriculum session lelastslice-10.
+<!-- SECTION:FINAL_SUMMARY:END -->

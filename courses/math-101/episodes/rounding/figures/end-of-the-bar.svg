@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+<title id="t">The end of the bar</title>
+<desc id="d">The right hand ends of two bars, one above the other, drawn alike. Upper, labelled practice scale: the last clicks are marked 52, 56 and 60, and the bracket between 56 and 60 is labelled 4. Past 60 the bar runs on for half a gap with no click, to a pencilled 62; that half gap is tinted and labelled snaps back to 60. At 62 a plate marked over begins, a dashed mark on it is labelled 64: no click, and an arrow leads from 62 onto the plate. Lower, labelled fp16: the last two clicks are marked 65,472 and 65,504, and the bracket between them is labelled 32. Past 65,504 the bar runs on for half a gap with no click, to a pencilled 65,520; that half gap is tinted and labelled snaps back to 65,504. At 65,520 a plate marked over begins, an arrow leads from 65,520 onto it, and beside the plate are the infinity sign and the word infinity.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.55"/>
+</pattern>
+</defs>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0.0" y="0.0" width="1200.0" height="800.0" rx="0" fill="#F8F0DF" stroke="none" stroke-width="0" />
+<rect x="14.0" y="12.0" width="1172.0" height="776.0" rx="18" fill="#D9B577" stroke="#2B2B2B" stroke-width="5" />
+<rect x="24.0" y="22.0" width="1152.0" height="756.0" rx="12" fill="#34393B" stroke="#2B2B2B" stroke-width="4" />
+
+<text x="56" y="202" font-size="22" fill="#FAF6EF" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">practice scale</text>
+<rect x="900" y="220" width="100" height="56" fill="#FAF6EF" opacity="0.32" stroke="none"/>
+<line x1="48" y1="220" x2="1000" y2="220" stroke="#FAF6EF" stroke-width="3"/>
+<line x1="48" y1="276" x2="1000" y2="276" stroke="#FAF6EF" stroke-width="3"/>
+<line x1="500" y1="220" x2="500" y2="276" stroke="#FAF6EF" stroke-width="3"/>
+<text x="500" y="304" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">52</text>
+<line x1="700" y1="220" x2="700" y2="276" stroke="#FAF6EF" stroke-width="3"/>
+<text x="700" y="304" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">56</text>
+<line x1="900" y1="220" x2="900" y2="276" stroke="#FAF6EF" stroke-width="3"/>
+<text x="900" y="304" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">60</text>
+<rect x="1000" y="208" width="160" height="80" fill="none" stroke="#FAF6EF" stroke-width="4"/>
+<text x="1048" y="248" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">over</text>
+<line x1="700" y1="192" x2="900" y2="192" stroke="#FAF6EF" stroke-width="2"/>
+<line x1="700" y1="186" x2="700" y2="198" stroke="#FAF6EF" stroke-width="2"/>
+<line x1="900" y1="186" x2="900" y2="198" stroke="#FAF6EF" stroke-width="2"/>
+<text x="800.0" y="182" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">4</text>
+<text x="950" y="342" font-size="18" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">snaps back to 60</text>
+<text x="1000" y="196" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none" opacity="0.9">62</text>
+<line x1="1100" y1="220" x2="1100" y2="276" stroke="#FAF6EF" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="1100" y="306" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">64: no click</text>
+<path d="M 1026 196 Q 1060 180 1074 206" fill="none" stroke="#C4472F" stroke-width="3.5"/>
+<polygon points="1074,208 1064,198 1080,198" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<text x="56" y="502" font-size="22" fill="#FAF6EF" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">fp16</text>
+<rect x="900" y="520" width="100" height="56" fill="#FAF6EF" opacity="0.32" stroke="none"/>
+<line x1="48" y1="520" x2="1000" y2="520" stroke="#FAF6EF" stroke-width="3"/>
+<line x1="48" y1="576" x2="1000" y2="576" stroke="#FAF6EF" stroke-width="3"/>
+<line x1="500" y1="520" x2="500" y2="576" stroke="#FAF6EF" stroke-width="3"/>
+<line x1="700" y1="520" x2="700" y2="576" stroke="#FAF6EF" stroke-width="3"/>
+<text x="700" y="604" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">65,472</text>
+<line x1="900" y1="520" x2="900" y2="576" stroke="#FAF6EF" stroke-width="3"/>
+<text x="900" y="604" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">65,504</text>
+<rect x="1000" y="508" width="160" height="80" fill="none" stroke="#FAF6EF" stroke-width="4"/>
+<text x="1080" y="548.0" font-size="22" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">over</text>
+<line x1="700" y1="492" x2="900" y2="492" stroke="#FAF6EF" stroke-width="2"/>
+<line x1="700" y1="486" x2="700" y2="498" stroke="#FAF6EF" stroke-width="2"/>
+<line x1="900" y1="486" x2="900" y2="498" stroke="#FAF6EF" stroke-width="2"/>
+<text x="800.0" y="482" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">32</text>
+<text x="940" y="650" font-size="18" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">snaps back to 65,504</text>
+<text x="1000" y="496" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none" opacity="0.9">65,520</text>
+<path d="M 1050 496 Q 1076 478 1084 506" fill="none" stroke="#C4472F" stroke-width="3.5"/>
+<polygon points="1084,508 1074,498 1090,498" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<ellipse cx="1076" cy="626" rx="14" ry="9" fill="none" stroke="#FAF6EF" stroke-width="2.5"/>
+<ellipse cx="1104" cy="626" rx="14" ry="9" fill="none" stroke="#FAF6EF" stroke-width="2.5"/>
+<text x="1090" y="664" font-size="20" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">infinity</text>
+</g>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

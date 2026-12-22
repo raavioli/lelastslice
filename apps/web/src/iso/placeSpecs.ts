@@ -14,7 +14,7 @@ export const PLACES: PlaceSpec[] = [
   { id: 'stadium', title: 'Stadium', w: 26, d: 18, blurb: 'Where the whole campus will gather for big matches and bigger cheers. The turf is still being rolled.' },
   { id: 'pool', title: 'Swimming Pool', w: 18, d: 12, blurb: 'Where you will swim laps between lectures. The tiles are down and the water is still filling.' },
   { id: 'hangout', title: 'Hang Out', w: 16, d: 12, blurb: 'Where you will sit about, swap notes and share the last slice. The benches are on order.' },
-  { id: 'pizza', title: 'Pizza Center', w: 12, d: 10, blurb: 'Where the pies will come out hot, by the slice. The oven is still warming up.' },
+  { id: 'pizza', title: 'Pizza Center', w: 12, d: 10, blurb: 'A university in one app, where every hard idea is served the way a pizza shop serves anything: by the slice.' },
   { id: 'coffee', title: 'Coffee Shop', w: 10, d: 8, blurb: 'Where you will fuel a late study session with a hot cup. The kettle is still on.' },
   { id: 'meditation', title: 'Meditation Room', w: 14, d: 14, blurb: 'A quiet pavilion by the pond. Sit down, breathe slowly, and let the day go for a few minutes.' },
 ]

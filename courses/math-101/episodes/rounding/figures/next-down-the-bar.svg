@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+<title id="t">Needle stepping down the bar</title>
+<desc id="d">The left hand end of a scale's bar, ruled like a ruler. Heavy marks divide it into stretches, each half as long as the one to its right and each with the same count of clicks, down to the smallest stretch. Left of that lie the crumb clicks, as far apart as the clicks of the smallest stretch, running to the bar's left end, which is closed at the first click. The needle steps leftward from stretch to stretch, above a row of small arrows below the bar, one under each stretch, each labelled times a small chance. A question mark sits over the crumb clicks. No numbers are written.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.55"/>
+</pattern>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="24.0" y="28.0" width="1152.0" height="744.0" rx="18" fill="#34393B" stroke="#2B2B2B" stroke-width="5"/>
+
+<line x1="120" y1="300" x2="1156" y2="300" stroke="#FAF6EF" stroke-width="2.8"/>
+<line x1="120" y1="360" x2="1156" y2="360" stroke="#FAF6EF" stroke-width="2.8"/>
+<line x1="120" y1="300" x2="120" y2="360" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="180" y1="300" x2="180" y2="360" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="240" y1="300" x2="240" y2="360" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="360" y1="300" x2="360" y2="360" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="600" y1="300" x2="600" y2="360" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="1080" y1="300" x2="1080" y2="360" stroke="#FAF6EF" stroke-width="4.5"/>
+<line x1="127.5" y1="308" x2="127.5" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="135.0" y1="308" x2="135.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="142.5" y1="308" x2="142.5" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="150.0" y1="308" x2="150.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="157.5" y1="308" x2="157.5" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="165.0" y1="308" x2="165.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="172.5" y1="308" x2="172.5" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="187.5" y1="308" x2="187.5" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="195.0" y1="308" x2="195.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="202.5" y1="308" x2="202.5" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="210.0" y1="308" x2="210.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="217.5" y1="308" x2="217.5" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="225.0" y1="308" x2="225.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="232.5" y1="308" x2="232.5" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="255.0" y1="308" x2="255.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="270.0" y1="308" x2="270.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="285.0" y1="308" x2="285.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="300.0" y1="308" x2="300.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="315.0" y1="308" x2="315.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="330.0" y1="308" x2="330.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="345.0" y1="308" x2="345.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="390.0" y1="308" x2="390.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="420.0" y1="308" x2="420.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="450.0" y1="308" x2="450.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="480.0" y1="308" x2="480.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="510.0" y1="308" x2="510.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="540.0" y1="308" x2="540.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="570.0" y1="308" x2="570.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="660.0" y1="308" x2="660.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="720.0" y1="308" x2="720.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="780.0" y1="308" x2="780.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="840.0" y1="308" x2="840.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="900.0" y1="308" x2="900.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="960.0" y1="308" x2="960.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="1020.0" y1="308" x2="1020.0" y2="352" stroke="#FAF6EF" stroke-width="1.4"/>
+<line x1="840" y1="220" x2="840" y2="300" stroke="#FAF6EF" stroke-width="4.5"/>
+<circle cx="840" cy="304" r="8" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+</g>
+<text x="150" y="220" font-size="44" fill="#FAF6EF" text-anchor="middle" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">?</text>
+<line x1="246" y1="420" x2="174" y2="420" stroke="#FAF6EF" stroke-width="3"/>
+<polygon points="170,420 180,415 180,425" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<text x="210" y="452" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">times a small chance</text>
+<line x1="336" y1="420" x2="264" y2="420" stroke="#FAF6EF" stroke-width="3"/>
+<polygon points="260,420 270,415 270,425" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<text x="300" y="482" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">times a small chance</text>
+<line x1="516" y1="420" x2="444" y2="420" stroke="#FAF6EF" stroke-width="3"/>
+<polygon points="440,420 450,415 450,425" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<text x="480" y="452" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">times a small chance</text>
+<line x1="876" y1="420" x2="804" y2="420" stroke="#FAF6EF" stroke-width="3"/>
+<polygon points="800,420 810,415 810,425" fill="#FAF6EF" stroke="#FAF6EF" stroke-width="1"/>
+<text x="840" y="482" font-size="16" fill="#FAF6EF" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive" stroke="none">times a small chance</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.45"/>
+</svg>

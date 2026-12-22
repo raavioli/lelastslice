@@ -22,6 +22,8 @@ export type WindowsApi = {
   sheet: boolean
   front: WinId | null
   catalogue: Catalogue | null
+  // True when the catalogue request failed, so a window can tell a failure from a catalogue still on its way.
+  catalogueFailed: boolean
   seasons: SeasonStore
   // The learner's notes, reminders and bookmarks: one copy, shared by the Notes window, the Roadmap window and the desk.
   notes: NotesStore
@@ -59,7 +61,7 @@ const what = (w: { course?: string; place?: string; episode?: EpisodeAt; test?: 
 // Until the layer is measured: roughly the viewport less the header and footer.
 const guessBounds = (): Size => ({ w: window.innerWidth, h: Math.max(200, window.innerHeight - 140) })
 
-export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue | null; children: ReactNode }) {
+export function WindowsProvider({ catalogue, catalogueFailed = false, children }: { catalogue: Catalogue | null; catalogueFailed?: boolean; children: ReactNode }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const seasons = useSeasonStore()
@@ -175,6 +177,7 @@ export function WindowsProvider({ catalogue, children }: { catalogue: Catalogue 
     sheet: bounds.w < SHEET_BELOW,
     front: frontmost(state),
     catalogue,
+    catalogueFailed,
     seasons,
     notes,
     roadmaps,

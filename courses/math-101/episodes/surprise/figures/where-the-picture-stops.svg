@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">Where the picture stops</title>
+<desc id="d">A dashed chalk outline on the left holds the kitchen picture: the Order Wheel for the side question, with a halving gauge on its stand, our teaching instrument, labelled our model of the agent's guess, made up; a faint outlined agent holding a wheel of equal thirds, labelled the agent that learned nothing, made up; the gym shop and the town shop, labelled ours; the regular, a person with a phone, and a parked car, labelled ours; a jagged line of sound, labelled the crackly line, ours; the Shift Manager's clipboard with its crossed through lines, labelled her mistakes, ours; the Surprise Meter and its gauge, labelled our measuring props. To the right, outside the outline, is what is true, as four tags: pizza chains let a voice agent take the whole order and the card by phone; the order reaches the kitchen as a ticket; one agent, trained on the chain's full menu, can serve a whole chain; a real recognizer scores sounds and words together, far more than one wheel.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="25.0" y="70.0" width="680.0" height="660.0" rx="22" fill="none" stroke="#2B2B2B" stroke-width="3.5" stroke-dasharray="12 9"/>
+<line x1="135.00" y1="282.84" x2="135.00" y2="301.40" stroke="#2B2B2B" stroke-width="1.9315068493150684" stroke-linecap="round" />
+<line x1="109.80" y1="301.40" x2="160.20" y2="301.40" stroke="#2B2B2B" stroke-width="1.9315068493150684" stroke-linecap="round" />
+<line x1="123.84" y1="282.20" x2="135.00" y2="296.00" stroke="#2B2B2B" stroke-width="1.4383561643835616" stroke-linecap="round" />
+<line x1="146.16" y1="282.20" x2="135.00" y2="296.00" stroke="#2B2B2B" stroke-width="1.4383561643835616" stroke-linecap="round" />
+<path d="M 135.00 145.16 A 69.84 69.84 0 1 0 135.00 284.84 A 69.84 69.84 0 1 0 135.00 145.16 Z M 135.00 152.54 A 62.46 62.46 0 1 1 135.00 277.46 A 62.46 62.46 0 1 1 135.00 152.54 Z" fill="#FAF6EF" fill-rule="evenodd" stroke="none"/>
+<circle cx="135.00" cy="215.00" r="62.46" fill="none" stroke="#2B2B2B" stroke-width="1.3"/>
+<circle cx="135.00" cy="215.00" r="69.84" fill="none" stroke="#2B2B2B" stroke-width="1.3"/>
+<path d="M 135.00 215.00 L 135.00 155.00 A 60.00 60.00 0 1 1 83.31 245.46 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M 135.00 215.00 L 83.31 245.46 A 60.00 60.00 0 0 1 102.84 164.35 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M 135.00 215.00 L 102.84 164.35 A 60.00 60.00 0 0 1 135.00 155.00 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="1.3" stroke-linejoin="round"/>
+<circle cx="135.00" cy="215.00" r="60.00" fill="none" stroke="#2B2B2B" stroke-width="1.643835616438356"/>
+<line x1="135.00" y1="215.00" x2="135.00" y2="155.00" stroke="#2B2B2B" stroke-width="1.3" stroke-linecap="round" />
+<line x1="135.00" y1="215.00" x2="83.31" y2="245.46" stroke="#2B2B2B" stroke-width="1.3" stroke-linecap="round" />
+<line x1="135.00" y1="215.00" x2="102.84" y2="164.35" stroke="#2B2B2B" stroke-width="1.3" stroke-linecap="round" />
+<circle cx="135.00" cy="215.00" r="7.20" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="1.3"/>
+<line x1="146.80" y1="155.70" x2="150.38" y2="137.67" stroke="#C4472F" stroke-width="1.3" stroke-linecap="round" />
+<line x1="158.14" y1="159.14" x2="165.17" y2="142.16" stroke="#C4472F" stroke-width="1.3" stroke-linecap="round" />
+<line x1="177.75" y1="172.25" x2="190.75" y2="159.25" stroke="#C4472F" stroke-width="1.3" stroke-linecap="round" />
+<line x1="195.46" y1="215.00" x2="213.84" y2="215.00" stroke="#C4472F" stroke-width="1.3" stroke-linecap="round" />
+<line x1="135.00" y1="275.46" x2="135.00" y2="293.84" stroke="#C4472F" stroke-width="1.3" stroke-linecap="round" />
+<line x1="135.00" y1="154.54" x2="135.00" y2="136.16" stroke="#C4472F" stroke-width="1.3" stroke-linecap="round" />
+<polygon points="135.00,154.40 130.92,142.40 139.08,142.40" fill="#C4472F" stroke="#2B2B2B" stroke-width="1.30" stroke-linejoin="round"/>
+<g opacity="0.35" transform="translate(-65.9,-163.7) scale(0.72)">
+<rect x="493.6" y="636.0" width="20.8" height="28.8" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2" />
+<rect x="535.2" y="636.0" width="20.8" height="28.8" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2" />
+<rect x="480.0" y="552.0" width="89.6" height="89.6" rx="12.8" fill="#A8452F" stroke="#2B2B2B" stroke-width="4" />
+<line x1="481.6" y1="576.0" x2="462.4" y2="617.6" stroke="#A8452F" stroke-width="11.200000000000001"/>
+<circle cx="462.4" cy="617.6" r="8.0" fill="#A8452F" stroke="#2B2B2B" stroke-width="2.5"/>
+<line x1="568.0" y1="576.0" x2="587.2" y2="617.6" stroke="#A8452F" stroke-width="11.200000000000001"/>
+<circle cx="587.2" cy="617.6" r="8.0" fill="#A8452F" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="528.0" y="579.2" width="30.4" height="20.8" rx="2.4000000000000004" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2" />
+<circle cx="537.6" cy="589.6" r="4.8" fill="#EFC24B" stroke="#2B2B2B" stroke-width="1.5"/>
+<line x1="545.6" y1="586.4" x2="554.4" y2="586.4" stroke="#2B2B2B" stroke-width="2"/>
+<line x1="545.6" y1="592.8" x2="554.4" y2="592.8" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="485.1" y="481.6" width="79.4" height="64.0" rx="15.200000000000001" fill="#A8452F" stroke="#2B2B2B" stroke-width="4" />
+<circle cx="510.5" cy="510.4" r="7.7" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="511.3" cy="510.4" r="3.2" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<circle cx="539.1" cy="510.4" r="7.7" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2"/>
+<circle cx="539.9" cy="510.4" r="3.2" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 512.3 528.0 Q 524.8 539.2 537.1 528.0" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 485.1 487.2 Q 524.8 451.2 564.5 487.2 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="564.3" y1="487.2" x2="587.5" y2="492.0" stroke="#2B2B2B" stroke-width="5"/>
+<path d="M 483.5 505.6 Q 473.9 523.2 488.3 534.4 Q 499.5 544.0 513.9 542.4" fill="none" stroke="#2B2B2B" stroke-width="3"/>
+<rect x="477.1" y="504.0" width="12.8" height="22.4" rx="3" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2" />
+</g>
+<g opacity="0.45">
+<path d="M 410.0 240.0 L 410.0 188.0 A 52 52 0 0 1 455.0 266.0 Z" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3" />
+<path d="M 410.0 240.0 L 455.0 266.0 A 52 52 0 0 1 365.0 266.0 Z" fill="#E9C46A" stroke="#2B2B2B" stroke-width="3" />
+<path d="M 410.0 240.0 L 365.0 266.0 A 52 52 0 0 1 410.0 188.0 Z" fill="#F6DE8D" stroke="#2B2B2B" stroke-width="3" />
+<circle cx="410.0" cy="240.0" r="52.0" fill="none" stroke="#2B2B2B" stroke-width="4"/>
+</g>
+<rect x="507.0" y="210.0" width="80.0" height="90.0" rx="3" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3.5" />
+<rect x="501.0" y="196.0" width="92.0" height="22.0" rx="3" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" />
+<rect x="533.7" y="250.5" width="26.7" height="49.5" rx="2" fill="#D9B577" stroke="#2B2B2B" stroke-width="3" />
+<rect x="515.0" y="237.0" width="20.0" height="27.0" rx="2" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="559.0" y="237.0" width="20.0" height="27.0" rx="2" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="607.0" y="230.0" width="80.0" height="70.0" rx="3" fill="#F4E2BD" stroke="#2B2B2B" stroke-width="3.5" />
+<rect x="601.0" y="216.0" width="92.0" height="22.0" rx="3" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" />
+<rect x="633.7" y="261.5" width="26.7" height="38.5" rx="2" fill="#D9B577" stroke="#2B2B2B" stroke-width="3" />
+<rect x="615.0" y="251.0" width="20.0" height="21.0" rx="2" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="659.0" y="251.0" width="20.0" height="21.0" rx="2" fill="#FFFBF0" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="82.4" y="524.0" width="10.8" height="36.0" rx="3" fill="#5A5650" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="96.8" y="524.0" width="10.8" height="36.0" rx="3" fill="#5A5650" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="73.4" y="470.0" width="43.2" height="57.6" rx="12" fill="#C4472F" stroke="#2B2B2B" stroke-width="3" />
+<circle cx="95.0" cy="450.2" r="16.2" fill="#C68A5C" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="89.6" cy="448.4" r="1.6" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<circle cx="100.4" cy="448.4" r="1.6" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 89.6 457.4 Q 95.0 461.9 100.4 457.4" fill="none" stroke="#2B2B2B" stroke-width="2" />
+<line x1="113.0" y1="479.0" x2="125.6" y2="443.0" fill="none" stroke="#2B2B2B" stroke-width="6" />
+<rect x="121.0" y="428.0" width="9.0" height="16.0" rx="2" fill="#34393B" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="130.0" y="520.0" width="90.0" height="28.0" rx="10" fill="#5E9364" stroke="#2B2B2B" stroke-width="3" />
+<rect x="145.0" y="502.0" width="50.0" height="22.0" rx="8" fill="#5E9364" stroke="#2B2B2B" stroke-width="3" />
+<circle cx="152.0" cy="552.0" r="10.0" fill="#34393B" stroke="#2B2B2B" stroke-width="3"/>
+<circle cx="203.0" cy="552.0" r="10.0" fill="#34393B" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M 275,520 L 282.3,509.5 L 291.8,529.1 L 300.6,505.5 L 306.0,537.0 L 311.2,504.3 L 316.7,529.5 L 324.7,497.2 L 330.6,531.9 L 340.0,495.0 L 349.0,535.0 L 360.8,511.4 L 371.8,533.1 L 377.9,510.1 L 385.0,542.7 L 391.3,501.6 L 400.8,534.6 L 409.6,511.1 L 415.0,531.5 L 424.8,504.4 L 432.0,538.5 L 440.1,506.7 L 450.7,540.5 L 455.0,501.7" fill="none" stroke="#2B2B2B" stroke-width="4" />
+<rect x="545.0" y="455.0" width="100.0" height="130.0" rx="6" fill="#D9B577" stroke="#2B2B2B" stroke-width="3.5" />
+<rect x="555.0" y="471.0" width="80.0" height="104.0" rx="2" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="579.0" y="451.0" width="32.0" height="14.0" rx="3" fill="#BFB5A2" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="565.0" y1="493.0" x2="625.0" y2="493.0" fill="none" stroke="#5A5650" stroke-width="2" />
+<line x1="565.0" y1="510.5" x2="625.0" y2="510.5" fill="none" stroke="#5A5650" stroke-width="2" />
+<line x1="561.0" y1="510.5" x2="629.0" y2="510.5" fill="none" stroke="#C4472F" stroke-width="4" />
+<line x1="565.0" y1="528.0" x2="625.0" y2="528.0" fill="none" stroke="#5A5650" stroke-width="2" />
+<line x1="565.0" y1="545.5" x2="625.0" y2="545.5" fill="none" stroke="#5A5650" stroke-width="2" />
+<line x1="561.0" y1="545.5" x2="629.0" y2="545.5" fill="none" stroke="#C4472F" stroke-width="4" />
+<line x1="565.0" y1="563.0" x2="625.0" y2="563.0" fill="none" stroke="#5A5650" stroke-width="2" />
+<rect x="745.0" y="150.0" width="430.0" height="100.0" rx="12" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5" />
+<circle cx="765.0" cy="168.0" r="7.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="745.0" y="290.0" width="430.0" height="100.0" rx="12" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5" />
+<circle cx="765.0" cy="308.0" r="7.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="745.0" y="430.0" width="430.0" height="100.0" rx="12" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5" />
+<circle cx="765.0" cy="448.0" r="7.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="745.0" y="570.0" width="430.0" height="100.0" rx="12" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5" />
+<circle cx="765.0" cy="588.0" r="7.0" fill="#C4472F" stroke="#2B2B2B" stroke-width="2"/>
+</g>
+<text x="365.0" y="112.0" font-size="26" fill="#8A847A" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the kitchen picture</text>
+<text x="960.0" y="112.0" font-size="26" fill="#8A847A" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">what is true</text>
+<text x="135.0" y="352.0" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">our model of the</text>
+<text x="135.0" y="372.0" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">agent's guess, made up</text>
+<text x="365.0" y="350.0" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the agent that learned</text>
+<text x="365.0" y="370.0" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">nothing, made up</text>
+<text x="547.0" y="205.0" font-size="15" fill="#FAF6EF" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">gym</text>
+<text x="647.0" y="225.0" font-size="15" fill="#FAF6EF" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">town</text>
+<text x="595.0" y="350.0" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the gym shop and</text>
+<text x="595.0" y="370.0" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the town shop,</text>
+<text x="595.0" y="390.0" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">ours</text>
+<text x="365.0" y="640.0" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the crackly line: ours</text>
+<text x="960.0" y="194.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pizza chains let a voice agent take</text>
+<text x="960.0" y="222.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the whole order and the card by phone</text>
+<text x="960.0" y="334.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the order reaches the kitchen</text>
+<text x="960.0" y="362.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">as a ticket</text>
+<text x="960.0" y="474.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one agent, trained on the chain's full menu,</text>
+<text x="960.0" y="502.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">can serve a whole chain</text>
+<text x="960.0" y="614.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a real recognizer scores sounds and words</text>
+<text x="960.0" y="642.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">together, far more than one wheel</text>
+<text x="135.0" y="632" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the regular, a person</text>
+<text x="135.0" y="652" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">with a phone, and</text>
+<text x="135.0" y="672" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a parked car,</text>
+<text x="135.0" y="692" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">ours</text>
+<text x="595.0" y="632" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Shift Manager's</text>
+<text x="595.0" y="652" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">clipboard,</text>
+<text x="595.0" y="672" font-size="17" fill="#2B2B2B" text-anchor="middle" stroke="none" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">her mistakes, ours</text>
+<text x="190.00" y="396.00" font-size="15" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the gauge is our teaching instrument</text>
+<text x="365.00" y="716.00" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Surprise Meter and its gauge: our measuring props</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

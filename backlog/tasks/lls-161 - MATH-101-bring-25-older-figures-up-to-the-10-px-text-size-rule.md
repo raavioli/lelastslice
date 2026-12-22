@@ -1,10 +1,11 @@
 ---
 id: LLS-161
 title: 'MATH 101: bring 25 older figures up to the 10 px text size rule'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude-curriculum'
 created_date: '2026-12-22T07:52:58Z'
-updated_date: '2026-12-22T07:53:55Z'
+updated_date: '2026-12-22T14:14:39Z'
 labels:
   - content
 dependencies: []
@@ -35,3 +36,9 @@ The figures spec (docs/specs/figures.md, Text size) now says no figure text rend
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Curriculum session lelastslice-10, 2026-12-22: lane lls-161-figure-text-size (branch feat/lls-161-figure-text-size from main 7d38e14); preview on port 8301 for the founder; left uncommitted for review.
+<!-- SECTION:NOTES:END -->

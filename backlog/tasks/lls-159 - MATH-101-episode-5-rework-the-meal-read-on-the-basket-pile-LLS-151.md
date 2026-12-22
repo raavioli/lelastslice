@@ -1,10 +1,10 @@
 ---
 id: LLS-159
 title: 'MATH 101 episode 5 rework: the meal read on the basket pile (LLS-151)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-21T08:55:14Z'
-updated_date: '2026-12-21T09:15:31Z'
+updated_date: '2026-12-22T14:36:02Z'
 labels:
   - content
 milestone: m-1
@@ -44,3 +44,9 @@ Rework of Sequences to decision-47 item 3: the pile of baskets stays; the meal's
 <!-- SECTION:NOTES:BEGIN -->
 Claimed 2026-12-21 by curriculum session f4346d67, same routing as LLS-157. Ledger: scratch/content-session/rework/ledger.md.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Episode 5 rework (pile of baskets), PR #177, merged 2ec8cc5; sequences.mp4 654.90 s. Live on the pilot: main 301fbe5 deployed 2026-12-22 20:04 IST (LLS-169), smoke all 5 checks passed; live check of episodes 1 to 7 on 8181 (scratch/content-session/demo/live-check.mjs): every episode opens, figures load, video plays at its lecture.json length with captions in step at 3 cues, cheat sheet on one A4 and one Letter page, except episode 6 cheat sheet on 2 pages (LLS-139). Boxes were not ticked at merge and are left as they stand; evidence is the PR, its hosted CI, and this live check. Closed by the curriculum session lelastslice-10.
+<!-- SECTION:FINAL_SUMMARY:END -->

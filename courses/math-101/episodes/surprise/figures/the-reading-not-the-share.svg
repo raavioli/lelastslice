@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
+<title id="t">The reading, not the share</title>
+<desc id="d">The Shift Manager, a person in the store's cap with a clipboard. Her clipboard has a column headed surprise with two lines: salad about 0.090 and cookie about 0.665, and a pencilled note the cookie is the bigger surprise? The column is crossed through and labelled these are shares, the widths of the wedges. Beside her the Order Wheel shows the wide cookie wedge and the thin salad wedge, with a halving gauge on its stand, our teaching instrument. The cookie's wedge is laid from the pointer and its far spoke ends past the 1/2 mark, labelled cookie, wide wedge, under 1 bit. The salad's wedge is laid from the pointer and its far spoke ends between the 1/8 and 1/16 marks, labelled salad, thin wedge, between 3 and 4 bits. The gauge marks 1/2, 1/8 and 1/16 carry their bits: 1 bit, 3 bits and 4 bits. A caption reads the surprise is the reading, not the share.</desc>
+<defs>
+<filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="SourceGraphic" in2="tremble" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="lls-grain" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0.55 0 0 0 0 0.38 0 0 0 0 0.18 1.3 0 0 0 -0.52"/></filter>
+</defs>
+<rect width="1200" height="800" fill="#F8F0DF"/>
+<g filter="url(#lls-ink)" fill="none" stroke="#2B2B2B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="40.00" y="44.00" width="330.00" height="276.00" rx="10" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="3" />
+<rect x="52.00" y="60.00" width="306.00" height="248.00" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="150.00" y="36.00" width="110.00" height="26.00" rx="6" fill="#DCD5C6" stroke="#2B2B2B" stroke-width="2.5" />
+<line x1="70.00" y1="98.00" x2="340.00" y2="98.00" stroke="#2B2B2B" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+<line x1="60.00" y1="114.00" x2="350.00" y2="186.00" stroke="#C4472F" stroke-width="4" stroke-linecap="round" />
+<line x1="60.00" y1="186.00" x2="350.00" y2="114.00" stroke="#C4472F" stroke-width="4" stroke-linecap="round" />
+<g transform="translate(110.00,760.00) scale(1.0) translate(-110,-760)">
+<rect x="92.9" y="693.5" width="13.3" height="66.5" rx="2.8499999999999996" fill="#5A5650" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="113.8" y="693.5" width="13.3" height="66.5" rx="2.8499999999999996" fill="#5A5650" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="81.5" y="617.5" width="57.0" height="85.5" rx="11.399999999999999" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="3.5" />
+<line x1="83.4" y1="631.8" x2="73.9" y2="679.2" stroke="#D3E4D6" stroke-width="10.45"/>
+<line x1="136.6" y1="631.8" x2="146.1" y2="679.2" stroke="#D3E4D6" stroke-width="10.45"/>
+<circle cx="110.0" cy="590.9" r="24.7" fill="#F2CDB0" stroke="#2B2B2B" stroke-width="3.5"/>
+<circle cx="103.4" cy="589.0" r="2.5" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<circle cx="120.5" cy="589.0" r="2.5" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
+<path d="M 104.3 602.3 q 7.6 5.7 15.2 0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
+<path d="M 85.3 579.5 Q 110.0 539.6 134.7 579.5 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="3"/>
+<line x1="134.7" y1="579.5" x2="153.7" y2="583.3" stroke="#2B2B2B" stroke-width="4.5"/>
+<rect x="130.9" y="646.0" width="32.3" height="43.7" rx="2.8499999999999996" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="2.5" />
+<rect x="134.7" y="651.7" width="24.7" height="34.2" rx="0" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="1.5" />
+<line x1="137.6" y1="659.3" x2="156.6" y2="659.3" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+<line x1="137.6" y1="668.8" x2="156.6" y2="668.8" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+<line x1="137.6" y1="678.3" x2="156.6" y2="678.3" stroke="#2B2B2B" stroke-width="1.2" opacity="0.6"/>
+</g>
+<line x1="120.00" y1="590.00" x2="200.00" y2="330.00" stroke="#2B2B2B" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5" opacity="0.5"/>
+<line x1="660.00" y1="468.37" x2="660.00" y2="501.28" stroke="#2B2B2B" stroke-width="3.6054794520547944" stroke-linecap="round" />
+<line x1="612.96" y1="501.28" x2="707.04" y2="501.28" stroke="#2B2B2B" stroke-width="3.6054794520547944" stroke-linecap="round" />
+<line x1="639.17" y1="465.44" x2="660.00" y2="491.20" stroke="#2B2B2B" stroke-width="2.684931506849315" stroke-linecap="round" />
+<line x1="680.83" y1="465.44" x2="660.00" y2="491.20" stroke="#2B2B2B" stroke-width="2.684931506849315" stroke-linecap="round" />
+<path d="M 660.00 209.63 A 130.37 130.37 0 1 0 660.00 470.37 A 130.37 130.37 0 1 0 660.00 209.63 Z M 660.00 223.41 A 116.59 116.59 0 1 1 660.00 456.59 A 116.59 116.59 0 1 1 660.00 223.41 Z" fill="#FAF6EF" fill-rule="evenodd" stroke="none"/>
+<circle cx="660.00" cy="340.00" r="116.59" fill="none" stroke="#2B2B2B" stroke-width="1.6876712328767123"/>
+<circle cx="660.00" cy="340.00" r="130.37" fill="none" stroke="#2B2B2B" stroke-width="1.6876712328767123"/>
+<path d="M 660.00 340.00 L 660.00 228.00 A 112.00 112.00 0 1 1 563.51 396.87 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linejoin="round"/>
+<path d="M 660.00 340.00 L 563.51 396.87 A 112.00 112.00 0 0 1 599.97 245.45 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linejoin="round"/>
+<path d="M 660.00 340.00 L 599.97 245.45 A 112.00 112.00 0 0 1 660.00 228.00 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linejoin="round"/>
+<circle cx="660.00" cy="340.00" r="112.00" fill="none" stroke="#2B2B2B" stroke-width="3.0684931506849313"/>
+<line x1="660.00" y1="340.00" x2="660.00" y2="228.00" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linecap="round" />
+<line x1="660.00" y1="340.00" x2="563.51" y2="396.87" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linecap="round" />
+<line x1="660.00" y1="340.00" x2="599.97" y2="245.45" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linecap="round" />
+<circle cx="660.00" cy="340.00" r="13.44" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.3013698630136985"/>
+<line x1="682.36" y1="227.61" x2="688.71" y2="195.66" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="703.85" y1="234.13" x2="716.32" y2="204.03" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="741.03" y1="258.97" x2="764.06" y2="235.94" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="774.59" y1="340.00" x2="807.17" y2="340.00" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="660.00" y1="454.59" x2="660.00" y2="487.17" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="660.00" y1="225.41" x2="660.00" y2="192.83" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="563.51" y1="396.87" x2="538.04" y2="411.88" stroke="#C4472F" stroke-width="1.9945205479452055" stroke-linecap="round" stroke-dasharray="5 4"/>
+<circle cx="553.62" cy="402.70" r="4.07" fill="#C4472F" stroke="#2B2B2B" stroke-width="1.380821917808219"/>
+<polygon points="660.00,226.88 652.38,204.48 667.62,204.48" fill="#C4472F" stroke="#2B2B2B" stroke-width="1.92" stroke-linejoin="round"/>
+<line x1="990.00" y1="468.37" x2="990.00" y2="501.28" stroke="#2B2B2B" stroke-width="3.6054794520547944" stroke-linecap="round" />
+<line x1="942.96" y1="501.28" x2="1037.04" y2="501.28" stroke="#2B2B2B" stroke-width="3.6054794520547944" stroke-linecap="round" />
+<line x1="969.17" y1="465.44" x2="990.00" y2="491.20" stroke="#2B2B2B" stroke-width="2.684931506849315" stroke-linecap="round" />
+<line x1="1010.83" y1="465.44" x2="990.00" y2="491.20" stroke="#2B2B2B" stroke-width="2.684931506849315" stroke-linecap="round" />
+<path d="M 990.00 209.63 A 130.37 130.37 0 1 0 990.00 470.37 A 130.37 130.37 0 1 0 990.00 209.63 Z M 990.00 223.41 A 116.59 116.59 0 1 1 990.00 456.59 A 116.59 116.59 0 1 1 990.00 223.41 Z" fill="#FAF6EF" fill-rule="evenodd" stroke="none"/>
+<circle cx="990.00" cy="340.00" r="116.59" fill="none" stroke="#2B2B2B" stroke-width="1.6876712328767123"/>
+<circle cx="990.00" cy="340.00" r="130.37" fill="none" stroke="#2B2B2B" stroke-width="1.6876712328767123"/>
+<path d="M 990.00 340.00 L 990.00 228.00 A 112.00 112.00 0 0 1 1050.03 245.45 Z" fill="#BFD8A5" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linejoin="round"/>
+<path d="M 990.00 340.00 L 1050.03 245.45 A 112.00 112.00 0 1 1 878.06 336.29 Z" fill="#F3DDAA" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linejoin="round"/>
+<path d="M 990.00 340.00 L 878.06 336.29 A 112.00 112.00 0 0 1 990.00 228.00 Z" fill="#E9B8A5" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linejoin="round"/>
+<circle cx="990.00" cy="340.00" r="112.00" fill="none" stroke="#2B2B2B" stroke-width="3.0684931506849313"/>
+<line x1="990.00" y1="340.00" x2="990.00" y2="228.00" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linecap="round" />
+<line x1="990.00" y1="340.00" x2="1050.03" y2="245.45" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linecap="round" />
+<line x1="990.00" y1="340.00" x2="878.06" y2="336.29" stroke="#2B2B2B" stroke-width="2.3013698630136985" stroke-linecap="round" />
+<circle cx="990.00" cy="340.00" r="13.44" fill="#FBF7EC" stroke="#2B2B2B" stroke-width="2.3013698630136985"/>
+<line x1="1012.36" y1="227.61" x2="1018.71" y2="195.66" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="1033.85" y1="234.13" x2="1046.32" y2="204.03" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="1071.03" y1="258.97" x2="1094.06" y2="235.94" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="1104.59" y1="340.00" x2="1137.17" y2="340.00" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="990.00" y1="454.59" x2="990.00" y2="487.17" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="990.00" y1="225.41" x2="990.00" y2="192.83" stroke="#C4472F" stroke-width="1.917808219178082" stroke-linecap="round" />
+<line x1="1050.03" y1="245.45" x2="1065.88" y2="220.48" stroke="#C4472F" stroke-width="1.9945205479452055" stroke-linecap="round" stroke-dasharray="5 4"/>
+<circle cx="1056.18" cy="235.76" r="4.07" fill="#C4472F" stroke="#2B2B2B" stroke-width="1.380821917808219"/>
+<polygon points="990.00,226.88 982.38,204.48 997.62,204.48" fill="#C4472F" stroke="#2B2B2B" stroke-width="1.92" stroke-linejoin="round"/>
+</g>
+<text x="205.00" y="80.00" font-size="28" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">surprise</text>
+<text x="70.00" y="128.00" font-size="24" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salad about 0.090</text>
+<text x="70.00" y="172.00" font-size="24" fill="#2B2B2B" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie about 0.665</text>
+<text x="205.00" y="222.00" font-size="17" fill="#6B7280" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the cookie is the bigger surprise?</text>
+<text x="205.00" y="262.00" font-size="22" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">these are shares,</text>
+<text x="205.00" y="288.00" font-size="22" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the widths of the wedges</text>
+<text x="110.00" y="782.00" font-size="18" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Shift Manager</text>
+<text x="718.35" y="373.34" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie</text>
+<text x="592.49" y="323.75" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">dip</text>
+<text x="634.99" y="253.96" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salad</text>
+<text x="1015.01" y="253.96" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salad</text>
+<text x="1021.39" y="399.42" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie</text>
+<text x="941.72" y="290.09" font-size="17" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">dip</text>
+<text x="640.00" y="187.68" font-size="16" fill="#C4472F" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0 bits</text>
+<text x="646.00" y="485.60" font-size="16" fill="#C4472F" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1/2: 1 bit</text>
+<text x="528.76" y="417.31" font-size="16" fill="#C4472F" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">past the 1/2 mark</text>
+<text x="660.00" y="145.00" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie wedge laid</text>
+<text x="970.00" y="187.68" font-size="16" fill="#C4472F" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0 bits</text>
+<text x="1055.15" y="182.72" font-size="16" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1/16: 4 bits</text>
+<text x="1100.00" y="229.13" font-size="15" fill="#C4472F" text-anchor="start" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1/8: 3 bits</text>
+<text x="976.00" y="485.60" font-size="16" fill="#C4472F" text-anchor="end" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1/2: 1 bit</text>
+<text x="990.00" y="145.00" font-size="20" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salad wedge laid</text>
+<text x="660.00" y="540.00" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cookie, wide wedge,</text>
+<text x="660.00" y="568.00" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">under 1 bit</text>
+<text x="990.00" y="540.00" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salad, thin wedge,</text>
+<text x="990.00" y="568.00" font-size="24" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">between 3 and 4 bits</text>
+<text x="825.00" y="640.00" font-size="20" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Order Wheel, with its gauge on the stand</text>
+<text x="825.00" y="668.00" font-size="18" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the gauge is our teaching instrument</text>
+<text x="700.00" y="740.00" font-size="32" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the surprise is the reading, not the share</text>
+<rect width="1200" height="800" filter="url(#lls-grain)" opacity="0.35"/>
+</svg>

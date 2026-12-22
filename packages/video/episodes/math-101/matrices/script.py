@@ -47,7 +47,7 @@ def segments():
     p = story()
     assert p[19].endswith(" " + T1_DROPPED)
     t1 = p[19][: -len(T1_DROPPED) - 1]
-    assert t1.endswith("cut lines.")
+    assert t1.endswith("ruled bar.")
     J = 0.8
 
     def S(sid, panel, text, pre=0.0, post=0.0, holds=(), sil=()):
