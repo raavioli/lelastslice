@@ -2,7 +2,8 @@
 
 A3 scene s56: the drawn code is the lecture's code, line for line, and on screen code is exempt from the
 numeral rule while labels and tags are not. A2 scene s52: the score card carries its own minus, with no
-stray text or scribble on it. A1 scene s12: the 1/2 leader starts where the other four do.
+stray text or scribble on it. A1 scene s12: the 1/2 leader starts at the 1/2 tick end, clear of the stand post
+just below it (the other four leaders keep their 8 unit gap).
 """
 from frames import record
 from test_sequences_scenes import info, stub, world  # noqa: F401
