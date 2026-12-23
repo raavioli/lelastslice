@@ -4,7 +4,7 @@ title: The campus becomes a believable world a learner walks through
 status: In Progress
 assignee: []
 created_date: '2026-12-22T13:22:37Z'
-updated_date: '2026-12-23T13:37:13Z'
+updated_date: '2026-12-23T14:28:04Z'
 labels:
   - web
 dependencies: []
@@ -20,7 +20,7 @@ Founder request 2026-12-22, on the campus as it looks today (scratch/platform-se
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A design direction with online references and mockups at 390 and 1280 px is approved by the founder before any build
+- [x] #1 A design direction with online references and mockups at 390 and 1280 px is approved by the founder before any build
 - [ ] #2 The campus is one connected landmass with coastline, harbour, paths, trees, props, people, shadows and light, drawn through the iso engine and its tests (lls-iso-canvas skill)
 - [ ] #3 A learner walks a character along the paths by tap or arrow keys and enters a building to open it; clicking a building still opens it; keyboard and screen reader users reach every building; reduced motion is honoured
 - [ ] #4 Playwright checks the walk, the entry and axe at 390 and 1280; the founder sees before and after shots and a short screen recording
@@ -42,4 +42,6 @@ Founder request 2026-12-22, on the campus as it looks today (scratch/platform-se
 
 <!-- SECTION:NOTES:BEGIN -->
 Pulled forward by the founder 2026-12-23 (look and feel before the demo: land, believable water and boats, real trees, a living world). Design phase started by the platform session: research, three Fable directions with mockups at 390 and 1280, a Fable judge; output in scratch/platform-session/lls-171-design/. Build starts from main after LLS-163 merges, since both edit apps/web/src/iso.
+
+Founder 2026-12-23 approved the direction: the pizza peninsula with the harbour town basin grafted in (judge 27 of 35 against 26 and 22; scratch/platform-session/lls-171-design/recommendation.md and the six mockups beside it). To fix in the build: the Registrar's Office and MATH 101 are missing from the peninsula mockup and must be placed; place labels must not sit on roofs. Slice 1 (land, coast, harbour, trees) first; the walking character last and separable.
 <!-- SECTION:NOTES:END -->
