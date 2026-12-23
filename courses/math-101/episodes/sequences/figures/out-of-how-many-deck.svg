@@ -55,7 +55,7 @@
 <line x1="580.0" y1="458.0" x2="580.0" y2="482.0" stroke="#2B2B2B" stroke-width="4"/>
 <line x1="1120.0" y1="458.0" x2="1120.0" y2="482.0" stroke="#2B2B2B" stroke-width="4"/>
 </g>
-<text x="135.0" y="593.1" font-size="12.879999999999999" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Shift Manager</text>
+<text x="135.0" y="593.1" font-size="13.4" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">Shift Manager</text>
 <text x="380.0" y="435.0" font-size="30" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0.5 + 0.4 + 0.25</text>
 <text x="330.0" y="495.0" font-size="30" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">=</text>
 <text x="410.0" y="495.0" font-size="34" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1.15</text>
