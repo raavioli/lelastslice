@@ -226,7 +226,7 @@ test.describe('axe: states inside a page', () => {
 
 // The two layouts of the window layer that the other scans never draw (spec, "Scope", item 10): the tray of minimised windows
 // on a wide screen, and the sheets and their tabs on a phone.
-const NOTES = 'Notes with the TA'
+const NOTES = 'Notes'
 
 test.describe('axe: a minimised window', () => {
   test('axe: /notes, with the window minimised to the tray', async ({ page, errors }) => {

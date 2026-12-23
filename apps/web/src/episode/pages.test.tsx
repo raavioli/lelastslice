@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -92,9 +92,34 @@ describe('the episode header', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'The Order Book That Ran Out of Zeros' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Episode pages' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull() // rule: full-header-on-lecture-only
-    expect(document.querySelector('.kicker')).toBeNull()
-    expect(document.querySelector('.episode-head .lesson')).toBeNull()
-    expect(document.querySelector('.episode-head .summary')).toBeNull()
+    expect(document.querySelector('.episode-head .kicker:not(.print-kicker)')).toBeNull() // the print-only season line of the handout is not on the screen
+    expect(document.querySelector('.episode-head .lesson:not(.print-head .lesson)')).toBeNull()
+    expect(document.querySelector('.episode-head .summary:not(.print-head .summary)')).toBeNull()
+  })
+})
+
+describe('the header lines of the cheat sheet that only print', () => {
+  it('puts the season line above the title and the lesson and summary below it, in the header of the handout page and no other page', async () => {
+    boot(`${LOGS}/handout`)
+    await title()
+    const header = document.querySelector('.episode-head')!
+    const [kicker, h1, head] = [header.querySelector('.print-kicker'), header.querySelector('h1')!, header.querySelector('.print-head')]
+    expect(kicker, 'the season line').not.toBeNull() // rule: handout-keeps-its-header-for-print
+    expect(head, 'the lesson and the summary').not.toBeNull()
+    expect(kicker!.textContent).toMatch(/^Season 1: .+\. Episode \d+\.$/)
+    expect(head!.querySelector('.lesson')?.textContent).toBe(logs.episode.lesson)
+    expect(head!.querySelector('.summary')?.textContent).toBe(logs.lecture.summary)
+    // On paper the season line comes first, then the title, then the lesson (rule: print-kicker-above-the-title).
+    expect(kicker!.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING, 'the season line before the title').toBeTruthy()
+    expect(h1.compareDocumentPosition(head!) & Node.DOCUMENT_POSITION_FOLLOWING, 'the lesson after the title').toBeTruthy()
+    cleanup()
+    for (const page of ['lecture', 'practice', 'deck', 'formulas', 'takeaways']) {
+      boot(`${LOGS}/${page}`)
+      await title()
+      expect(document.querySelector('.print-head'), page).toBeNull()
+      expect(document.querySelector('.print-kicker'), page).toBeNull()
+      cleanup()
+    }
   })
 })
 
@@ -561,6 +586,7 @@ describe('the Practice page', () => {
     const user = userEvent.setup()
     boot(`${LOGS}/practice`, { signedIn: true })
     await title()
+    await waitFor(() => expect(localStorage.getItem('lls.notes.v2')).not.toBeNull()) // the signed in notes sync claims the device after its own /api/me; wait for that write so the snapshot is settled
     const keys = Object.keys(localStorage).sort()
     const q = question(1)
     await user.type(within(q).getByRole('textbox'), '0.1')

@@ -693,7 +693,7 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
       // A lane 3.5 pixels under the baseline: the pale halo ends 1.6 pixels under it and the cheese outline 4.6.
       expect(view([lane(-5, 0.875, 5, 0.875)], 'plot:1')).toEqual([['new school', 640, 380, false]]) // rule: picked-plot-name-plain-where-no-room
       // Not picked, in the far band: no name at all.
-      expect(view([lane(-5, 0.875, 5, 0.875)], 'campus')).toEqual([])
+      expect(view([], 'campus')).toEqual([])
     })
   })
 

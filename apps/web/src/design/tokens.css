@@ -76,7 +76,7 @@
   --measure: 46rem;
 
   /* The room the tray of minimised windows takes at the foot of the map, which the first visit note stands above */
-  --tray-height: 2.5rem;
+  --tray-height: 2.75rem;
 
   /* Focus */
   --focus-ring: 3px solid var(--basil);

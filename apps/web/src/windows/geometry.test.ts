@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { besideRect, clampRect, defaultRect, MIN_SIZE, moveRect, readingRect, resizeRect } from './geometry'
+import { BAR_H, besideRect, clampRect, defaultRect, MIN_SIZE, moveRect, readingRect, resizeRect } from './geometry'
 
 const B = { w: 1000, h: 600 }
 const R = { x: 100, y: 100, w: 400, h: 300 }
@@ -61,13 +61,19 @@ describe('defaultRect', () => {
     expect(b.y).toBeGreaterThan(a.y)
     for (let i = 0; i < 30; i++) expect(clampRect(defaultRect(i, B), B)).toEqual(defaultRect(i, B))
   })
+
+  it('staggers each window down by at least the height of a title bar, so the one behind shows its whole title', () => {
+    expect(BAR_H).toBeGreaterThanOrEqual(44) // the bar holds 44 px buttons
+    for (let i = 0; i < 2; i++) expect(defaultRect(i + 1, B).y - defaultRect(i, B).y, `window ${i + 1} below window ${i}`).toBeGreaterThanOrEqual(BAR_H) // rule: stagger-clears-the-title-bar
+  })
 })
 
 describe('defaultRect with a wanted size', () => {
   const LAPTOP = { w: 1280, h: 660 }
   const WANT = { w: 560, h: 600 }
-  it('opens as tall as asked where the bounds allow', () => {
-    expect(defaultRect(0, LAPTOP, WANT).h).toBe(600)
+  it('opens as tall as asked where the bounds allow two of them, one title bar apart', () => {
+    expect(defaultRect(0, { w: 1280, h: 700 }, WANT).h).toBe(600)
+    expect(defaultRect(0, LAPTOP, WANT).h).toBe(660 - 20 - BAR_H) // too tall for two slots: shortened so two fit
     expect(defaultRect(0, LAPTOP).h).toBeLessThan(600) // negative control: no ask, the usual height
   })
   it('stays inside the bounds however small they are, and for every stagger step', () => {
@@ -80,6 +86,56 @@ describe('defaultRect with a wanted size', () => {
       }
     }
   })
+})
+
+// Every window of a stack keeps its title bar whole: each opens at least BAR_H below the one behind it, even after the bounds clamp it
+// (rule: stagger-clears-the-title-bar). A stack is the windows from index 0 to where the slots begin again.
+describe('the slots of defaultRect and besideRect', () => {
+  const WANT = { w: 560, h: 600 }
+  const stack = (at: (k: number) => { y: number; h: number } | null, bounds: { w: number; h: number }) => {
+    const rects: { y: number; h: number }[] = []
+    for (let k = 0; k < 40; k++) {
+      const r = at(k)!
+      if (k > 0 && r.y === rects[0]!.y) break
+      rects.push(r)
+    }
+    expect(rects.length, 'the slots begin again').toBeLessThan(40)
+    rects.forEach((r) => expect(r.y + r.h, 'inside the bounds').toBeLessThanOrEqual(bounds.h))
+    return rects
+  }
+  for (const bounds of [{ w: 1280, h: 660 }, { w: 1280, h: 700 }, { w: 1000, h: 600 }, { w: 1440, h: 900 }]) {
+    for (const want of [undefined, WANT]) {
+      const name = `${bounds.w} by ${bounds.h}, ${want ? 'a desk window' : 'the usual size'}`
+      it(`defaultRect: at least two windows, each title bar whole (${name})`, () => {
+        const rects = stack((k) => defaultRect(k, bounds, want), bounds)
+        expect(rects.length).toBeGreaterThanOrEqual(2)
+        for (let k = 1; k < rects.length; k++) expect(rects[k]!.y - rects[k - 1]!.y, `window ${k} below window ${k - 1}`).toBeGreaterThanOrEqual(BAR_H)
+      })
+      it(`besideRect: at least two windows, each title bar whole (${name})`, () => {
+        const left = readingRect(bounds)
+        if (besideRect(left, 0, bounds, want) === null) return expect(besideRect(left, 1, bounds, want)).toBeNull() // no room beside the reading window
+        const rects = stack((k) => besideRect(left, k, bounds, want), bounds)
+        expect(rects.length).toBeGreaterThanOrEqual(2)
+        for (let k = 1; k < rects.length; k++) expect(rects[k]!.y - rects[k - 1]!.y, `window ${k} below window ${k - 1}`).toBeGreaterThanOrEqual(BAR_H)
+      })
+    }
+    // A desk window and a usual one in the same stack share the slots, so neither wraps onto the other (LLS-163 round 2, f1).
+    const mixed = (at: (k: number) => { y: number; h: number } | null) => {
+      for (let k = 0; k < 6; k++) {
+        const r = at(k)!
+        expect(r.y + r.h, `window ${k} inside the bounds`).toBeLessThanOrEqual(bounds.h)
+        if (k > 0) expect(r.y - at(k - 1)!.y, `window ${k} below window ${k - 1}`).toBeGreaterThanOrEqual(BAR_H)
+      }
+    }
+    it(`defaultRect: desk and usual windows mixed, six deep, each title bar whole (${bounds.w} by ${bounds.h})`, () => {
+      mixed((k) => defaultRect(k, bounds, k % 2 ? WANT : undefined))
+    })
+    it(`besideRect: desk and usual windows mixed, six deep, each title bar whole (${bounds.w} by ${bounds.h})`, () => {
+      const left = readingRect(bounds)
+      if (besideRect(left, 0, bounds) === null) return expect(besideRect(left, 0, bounds, WANT)).toBeNull() // no room beside the reading window
+      mixed((k) => besideRect(left, k, bounds, k % 2 ? WANT : undefined))
+    })
+  }
 })
 
 describe('readingRect: where the Episode window opens the first time', () => {

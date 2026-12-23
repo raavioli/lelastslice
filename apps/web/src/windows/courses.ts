@@ -1,4 +1,5 @@
 import type { Catalogue, Course, School } from '../catalogue'
+import type { CourseNotes, NotesData } from '../notesStore'
 
 export type Found = { id: string; school: School; course: Course }
 
@@ -16,5 +17,11 @@ export function findCourseBySlug(cat: Catalogue | null, slug: string): Found | n
   return allCourses(cat).find((c) => c.course.slug === slug) ?? null
 }
 
-/** The courses the Notes picker lists: those of drawn schools, and the one picked even when its school is hidden. */
-export const pickerCourses = (all: Found[], picked: string | null): Found[] => all.filter((c) => !c.school.hidden || c.id === picked) // rule: hidden-school-not-drawn
+/** Whether this device holds a note, bookmark or reminder for the course; tombstones do not count. */
+const holds = (n?: CourseNotes) => !!n && (n.notes.length > 0 || n.bookmarks.length > 0 || n.reminders.length > 0)
+
+/**
+ * The courses the Notes picker lists, in catalogue order: those of drawn schools, and a hidden school's course that is
+ * picked or already holds items on this device, so no item already filed is left out of reach.
+ */
+export const pickerCourses = (all: Found[], picked: string | null, data: NotesData): Found[] => all.filter((c) => !c.school.hidden || c.id === picked || holds(data[c.id])) // rule: hidden-school-not-drawn

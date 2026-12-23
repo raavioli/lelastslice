@@ -41,17 +41,22 @@ describe('campus layout', () => {
   const lay = buildCampusLayout(campusCatalogue)
 
   it('has a built campus frame beside the full one: the islands that stand, no empty plot, so it is smaller than the full frame', () => {
+    // The islands that stand, from their tiles: floor at z 0, walls up to ISLAND_TOP + WALL_H, as the layout draws them.
     const rects = lay.islands.filter((i) => i.kind !== 'plot').map((i) => {
       const b = tileBounds(i.tiles)
-      return screenBounds({ x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: 0 })
+      return screenBounds({ x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: ISLAND_TOP + WALL_H })
     })
     const [x0, y0] = [Math.min(...rects.map((r) => r.x)), Math.min(...rects.map((r) => r.y))]
+    const [x1, y1] = [Math.max(...rects.map((r) => r.x + r.w)), Math.max(...rects.map((r) => r.y + r.h))]
     const built = screenBounds(lay.built)
     const full = screenBounds(lay.frame)
-    // Worked out here from the islands that stand, not read from the layout, so a built frame that drifts fails.
+    // Worked out here from the islands that stand, not read from the layout, so a built frame that drifts fails on every edge.
     expect(built.x).toBeCloseTo(x0, 6)
-    expect(built.x + built.w).toBeCloseTo(Math.max(...rects.map((r) => r.x + r.w)), 6)
-    expect(built.y).toBeLessThanOrEqual(y0 + 1e-6) // the box also holds the walls above the island tops
+    expect(built.x + built.w).toBeCloseTo(x1, 6)
+    // The frame is never flatter than two to one (camera.ts frameBox): then it is that tall about the same middle.
+    const high = Math.max(y1 - y0, (x1 - x0) / 2)
+    expect(built.y).toBeCloseTo((y0 + y1) / 2 - high / 2, 6) // no empty plot north of the islands that stand
+    expect(built.y + built.h).toBeCloseTo((y0 + y1) / 2 + high / 2, 6) // and none south of them
     expect(built.w * built.h).toBeLessThan(full.w * full.h)
     expect(lay.plots.length).toBeGreaterThan(0)
   })
@@ -180,6 +185,15 @@ describe('campus layout', () => {
     const one = (courses: Course[]): Catalogue => ({ schools: [school('s', { i: -1, j: 0 }, courses)] })
     expect(() => buildCampusLayout(one([course('a', ['nope'])]))).toThrow(/Unknown prerequisite "nope"/)
     expect(() => buildCampusLayout(one([course('a'), course('a')]))).toThrow(/Duplicate course slug "a"/)
+  })
+
+  it('skips a prerequisite whose course lies in a hidden school (named undrawn), as for a school with no slot, and still rejects one that names no course', () => {
+    const cat = (undrawn: string[]): Catalogue => ({ schools: [school('s', { i: -1, j: 0 }, [course('a', ['hidden-one']), course('b')])], undrawn })
+    const lay = buildCampusLayout(cat(['hidden-one'])) // rule: undrawn-prerequisite-skipped
+    expect(lay.roads).toEqual([])
+    expect(lay.buildings.map((b) => b.id).sort()).toEqual(['s/a', 's/b'])
+    expect(() => buildCampusLayout(cat([]))).toThrow(/Unknown prerequisite "hidden-one"/)
+    expect(() => buildCampusLayout(cat(['other']))).toThrow(/Unknown prerequisite "hidden-one"/)
   })
 
   it('seats four halls on one island, and gives a fifth a lot further out instead of dropping it', () => {

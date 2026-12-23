@@ -3,7 +3,7 @@
 // moves with the keyboard and a pointer, and says what it shows; a function
 // plot is one still image with a legend and each marked point as text.
 import type { Deck, FunctionPlot, StillFigure, VectorPlot } from '@lelastslice/course-format/types'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DeckPage } from './DeckPage'
@@ -98,6 +98,46 @@ describe('a still figure', () => {
     await user.click(larger)
     expect(larger).toHaveAttribute('aria-pressed', 'false')
     expect(figure).not.toHaveClass('figure-large')
+  })
+
+  it('describes its Larger button by the caption of its figure, and leaves a caption-less figure with none', () => {
+    render(<Figure figure={still} home={HOME} />)
+    const larger = screen.getByRole('button', { name: 'Larger' })
+    expect(larger).toHaveAccessibleName('Larger')
+    expect(larger).toHaveAccessibleDescription('Two arrows, one direction.') // rule: larger-described-by-caption
+    cleanup()
+    const { caption: _, ...bare } = still
+    render(<Figure figure={bare} home={HOME} />)
+    expect(screen.getByRole('button', { name: 'Larger' })).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('puts only the picture in the box that scrolls once it is larger, and that box is a named keyboard stop', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Figure figure={still} home={HOME} />)
+    const figure = screen.getByRole('figure', { name: 'Two arrows, one direction.' })
+    const box = container.querySelector('.figure-scroll')!
+    expect(box.contains(screen.getByRole('img'))).toBe(true)
+    expect(box.contains(within(figure).getByRole('button', { name: 'Larger' }))).toBe(false)
+    expect(box.contains(container.querySelector('figcaption'))).toBe(false)
+    expect(box).not.toHaveAttribute('tabindex')
+    await user.click(within(figure).getByRole('button', { name: 'Larger' }))
+    expect(box).toHaveAttribute('tabindex', '0') // rule: larger-picture-box-is-a-keyboard-stop
+    expect(within(figure).getByRole('group', { name: `Larger picture: ${still.caption}` })).toBe(box) // rule: larger-box-named-by-its-figure
+  })
+
+  it('names the box of a larger picture by its alt text where the figure has no caption, so two enlarged figures differ', async () => {
+    const user = userEvent.setup()
+    const { caption: _, ...bare } = still
+    render(<Figure figure={bare} home={HOME} />)
+    await user.click(screen.getByRole('button', { name: 'Larger' }))
+    expect(screen.getByRole('group', { name: `Larger picture: ${bare.alt}` })).toHaveAttribute('tabindex', '0')
+  })
+
+  it('names the box by its alt text when the caption is empty, not "Larger picture: " alone', async () => {
+    const user = userEvent.setup()
+    render(<Figure figure={{ ...still, caption: '' }} home={HOME} />)
+    await user.click(screen.getByRole('button', { name: 'Larger' }))
+    expect(screen.getByRole('group', { name: `Larger picture: ${still.alt}` })).toHaveAttribute('tabindex', '0') // rule: larger-box-name-falls-back-on-empty-caption
   })
 
   it('has no Larger button on a plot, which is drawn at any width', () => {

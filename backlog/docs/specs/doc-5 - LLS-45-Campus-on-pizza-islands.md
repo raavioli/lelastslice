@@ -56,9 +56,11 @@ number with its reason under "Decisions".
    "Island sizes and the islet": long on the side away from the plaza,
    short toward it, so two neighbours still leave the gap. The gap rule
    did not change.
-8. The first frame at 1280 by 800 is at 3.95 pixels for each iso unit,
-   measured, where the far still is at 4.3: the built islands are wider
-   than the mockup's. It is in the far band, as the spec asks.
+8. The full frame (every plot, the farthest zoom out) at 1280 by 800 is at
+   3.95 pixels for each iso unit, measured, where the far still is at 4.3:
+   the built islands are wider than the mockup's. The first frame, which
+   fits the built campus (LLS-163), is at 4.21 there, measured. Both are
+   in the far band, as the spec asks.
 9. Two accessible names changed so that each holds every phrase painted
    on its button as one unbroken run of words (WCAG 2.5.3). The
    whiteboard was "Whiteboard: today's lesson, 1.4, the lesson, the
@@ -111,17 +113,21 @@ number with its reason under "Decisions".
       not built: it would hang over both trunks and the fountain, and
       no depth box holds it clear of a bus;
     - below 3.5 pixels for each iso unit a school name is written
-      smaller, in step with the map, and below 12 pixels it is left
-      out ("Zoom bands and labels"). A name's place is settled once,
+      smaller, in step with the map, and never below 12 pixels
+      ("Zoom bands and labels"). A name's place is settled once,
       for the size the name has against the map at 3.5. A window 1024
-      wide starts at 3.16 and a phone at 1.2, where a name of 18
+      wide starts at 3.37 and a phone at 1.28 (the built campus, measured), where a name of 18
       pixels is larger against the map and lay across the halls
       beside it. Settling again for each scale was tried and dropped:
       at most scales below 3.5 one or two of the three names found no
-      clear place. So a phone's first frame shows no school name
-      until the learner zooms in. "new school" still showed on every
-      plot there until the label fix of item 14, and now shows at
-      six of the eight;
+      clear place. So below 3.5 a school name is written at 12 pixels
+      at least and `declutter` leaves it out only where it lies across a
+      roof, a road or another name (LLS-163: the phone's first frame
+      shows "Mathematics" and the places that stand clear of the
+      roads). "new school" still showed on every
+      plot there until the label fix of item 14, then showed at
+      six of the eight, and since LLS-163 shows in the far band only
+      for the picked plot (and in the near band at a fair size);
     - a course or place name stands over the middle of its building.
       It leaned up to 3 iso units toward the building's highest
       point, often the chimney and its smoke; that lean is gone;
@@ -243,9 +249,9 @@ number with its reason under "Decisions".
       cheese outline, as the name of a picked school is. The cost is
       on the smallest maps: below 2 the label is larger against the
       map than the water between its plot and the roads, so it is
-      left out wherever it would lie over one. A phone's first frame,
-      390 by 844 at 1.2, shows it at 6 of the 8 plots, where it showed
-      at all 8: plots 7 and 8 are left out;
+      left out wherever it would lie over one. A phone's full frame,
+      390 by 844 at 1.2, shows it when picked at 6 of the 8 plots, where
+      it showed at all 8: plots 7 and 8 are left out;
     - a name is kept whole at the top and the bottom of the view, as
       it was at the sides. A review of 2026-11-26 traced a "new
       school" whose baseline was 4 pixels under the top edge: the
@@ -719,7 +725,8 @@ Three zoom levels, as the stills show them at 1280 by 800:
   campus" fit it, so a campus with few schools fills a phone's screen
   and not a third of it. The campus target's frame is the built frame.
 - At 1280 by 800 with the demo fixture the first frame is in the far
-  band, at 3.95 pixels for each iso unit (Decisions, item 8).
+  band, at 4.21 pixels for each iso unit, and the full frame at 3.95
+  (Decisions, item 8).
 
 Two detail bands, split at `LOD_FAR`, 5 pixels per iso unit:
 
@@ -935,9 +942,18 @@ Labels:
   found its place for, so its settled place stays clear at every
   scale and in every viewport. The label carries that size itself (`px` of a shown
   label, drawn as its own font size); from 3.5 up the style sheet's
-  size holds. Where the name would be under 12 pixels, below 2.33
-  pixels for each iso unit, it is left out, as on a phone's first
-  frame at 1.2. No other name changes size with the scale.
+  size holds. Below 2.33 pixels for each iso unit the name keeps 12
+  pixels, the floor (LLS-163, lead decision 2026-12-22, for the founder to confirm): it is
+  larger against the map than where it was settled, so `declutter`
+  leaves it out where it then lies across a roof, a road or another
+  name, and may move it up to half its width aside or a line up or
+  down, as it does a course name. A civic name (the Registrar's Office
+  and the places) in the far band is written the same way, from 16
+  pixels down to the same floor of 12, so a phone's first frame, the built
+  campus at 1.28, names "Mathematics" and the places that stand clear of the roads. The
+  Pizza Center and the Registrar's Office stand at the hub's crossing,
+  where every place for a name at that size lies across a road, so they
+  show from a closer view. No other name changes size with the scale.
 - Every empty plot shows "new school" in the near band, and in the far
   band only the plot that is picked (LLS-163), in the small label
   size and the soft ink colour, while the plot's frame (56 by 56 world
@@ -1032,7 +1048,7 @@ Labels:
   plots 5 and 6, and at 1.1
   with the camera on the middle of the campus at 1280 by 800 it shows
   at plot 5 only (`names.edge.world.test.ts` holds all of these).
-  So it outlasts the school names, which are left out below 2.33.
+  So it outlasts the school names, which are written at 12 pixels below 2.33 and left out only where they collide.
 - Labels are drawn text, hidden from assistive technology as today; the
   accessible names below carry the same words.
 
@@ -1065,6 +1081,9 @@ Labels:
 - "Back out" and the breadcrumb are drawn only below the whole campus,
   where the trail has more than one place (LLS-163); at the whole
   campus the toolbar is "Whole campus" and "Pause motion" on one row.
+  When "Back out" reaches the whole campus and goes away, the keyboard
+  focus moves to "Whole campus", so it is not dropped on the page (rule
+  `focus-leaves-back-out-for-whole-campus`).
 - The map's toolbar has a "Pause motion" toggle beside "Whole campus".
   Its text stays the same and its pressed state says which, as the
   Bookmark toggle does (`classroom.md`). Pressed, every boat and bus
@@ -1278,8 +1297,8 @@ folder) and nothing else. No drawing code changes.
 | Adding a school is a data change, at (-1, -1), (2, 1), (1, 1) and (1, -2) | `addschool.world.test.ts`, `validate.test.ts` |
 | The gap rule, for every pair of islands shown | `spacing.layout.test.ts`, `addschool.world.test.ts` |
 | The reach: every island on a slot inside it, one to four halls inside it on three slots, and the recorded extents of the hub and the sports island | `spacing.layout.test.ts` |
-| "new school" shows only at a fair size on screen, and on a phone's first frame only at the six plots where it lies over no road; a school name only where it can be written 12 pixels high and its island is under 0.7 of the viewport | `view.test.ts` |
-| A school name is written smaller below 3.5 pixels for each iso unit, and drawn at that size | `view.test.ts`, `IsoCampus.test.tsx` |
+| "new school" shows only at a fair size on screen in the near band, and in the far band only for the picked plot, over no road; a school name only while its island is under 0.7 of the viewport, written at 12 pixels at least and left out only where it lies across a roof, a road or a name | `view.test.ts` |
+| A school name is written smaller below 3.5 pixels for each iso unit, down to 12, and a civic name in the far band likewise from 16, each drawn at that size | `view.test.ts`, `IsoCampus.test.tsx` |
 | The import refuses a school with no slot or with an unknown key, two schools on one slot, and a school on a reserved slot | `server/tests/api.rs` |
 | The islet's site | `slots.test.ts`, `places.layout.test.ts`, `addschool.world.test.ts` |
 | The sea backdrop: one flat colour, deeper patches, no pattern and no clip path | `backdrop.iso.test.tsx`, `e2e/fullcanvas.spec.ts` |

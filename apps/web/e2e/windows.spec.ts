@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { boxOf, expect, LARGE, map, serveStandIn, settled, test, visit, win } from './fixtures'
 
-const NOTES = 'Notes with the TA'
+const NOTES = 'Notes'
 const COURSE = 'Roadmap'
 
 // Drag from a point to another with the real mouse.
@@ -202,7 +202,7 @@ test.describe('a 1280x800 window', () => {
     await page.keyboard.press('Alt+ArrowRight')
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
     await expect(win(page, 'Sign in')).toBeVisible()
-    // The gap is real: Registration is drawn, its focus step is held, and focus is not in it yet.
+    // The gap is real: the Sign in window is drawn, its focus step is held, and focus is not in it yet.
     expect(await gap.held()).toBeGreaterThan(0)
     expect(await win(page, 'Sign in').evaluate((e) => e.contains(document.activeElement))).toBe(false)
     await page.keyboard.press('F6')
@@ -457,7 +457,7 @@ test.describe('a 1280x800 window', () => {
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
     const registration = win(page, 'Sign in')
     await expect(registration).toBeVisible()
-    // Registration fills the space, so Notes is wholly covered: its centre shows Registration, and its title is dimmed.
+    // The Sign in window fills the space, so Notes is wholly covered: its centre shows the Sign in window, and its title is dimmed.
     await registration.getByRole('button', { name: 'Maximise Sign in' }).click()
     await expect(registration.getByRole('button', { name: 'Restore Sign in' })).toBeFocused()
     const topAtCentre = () =>
@@ -465,11 +465,11 @@ test.describe('a 1280x800 window', () => {
         const r = e.getBoundingClientRect()
         return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest<HTMLElement>('.win')?.dataset.win
       })
-    const titleOpacity = () => notes.getByRole('heading', { name: NOTES }).evaluate((e) => getComputedStyle(e).opacity)
+    const titleOpacity = () => notes.getByRole('heading', { level: 2, name: NOTES }).evaluate((e) => getComputedStyle(e).opacity)
     expect(await topAtCentre()).toBe('registration')
     expect(await titleOpacity()).toBe('0.65')
     const steps = await page.evaluate(() => history.length)
-    // The Tab key alone, from Registration on through the page, until focus is inside Notes.
+    // The Tab key alone, from the Sign in window on through the page, until focus is inside Notes.
     const inNotes = () => page.evaluate(() => document.activeElement?.closest<HTMLElement>('.win')?.dataset.win === 'notes')
     for (let i = 0; i < 60 && !(await inNotes()); i++) await page.keyboard.press('Tab')
     expect(await inNotes()).toBe(true)
@@ -617,7 +617,7 @@ test.describe('a 1280x800 window', () => {
     const registration = win(page, 'Sign in')
     await expect(registration).toHaveClass(/win-front/)
     await expect(page).toHaveURL(/\/registrar$/)
-    // Registration is moved aside, off the close button of Notes.
+    // The Sign in window is moved aside, off the close button of Notes.
     await settled(page)
     const bar = await titleBar(page, 'Sign in')
     await drag(page, { x: bar.x + 30, y: bar.y + bar.height / 2 }, { x: bar.x + 530, y: bar.y + bar.height / 2 + 300 })
@@ -669,7 +669,7 @@ test.describe('a 1280x800 window', () => {
 })
 
 test.describe('addresses', () => {
-  test('/registrar opens the campus with the Registration window up', async ({ page, errors }) => {
+  test('/registrar opens the campus with the Sign in window up', async ({ page, errors }) => {
     void errors
     await page.goto('/registrar')
     await expect(map(page)).toBeVisible()
@@ -757,7 +757,7 @@ test.describe('the windows over the classroom', () => {
     await expect(w).toBeVisible()
   })
 
-  test('the desk opens Notes with the TA', async ({ page }) => {
+  test('the desk opens Notes', async ({ page }) => {
     await page.getByRole('button', { name: 'Your desk: notes, reminders and bookmarks, Large Course', exact: true }).click()
     const w = win(page, NOTES)
     await expect(w).toBeVisible()

@@ -91,7 +91,7 @@ describe('the campus frame', () => {
   })
 
   it('fits the first frame at 1280 by 800 in the far band', () => {
-    const first = frameCam(lay.frame, 1280, 753, 1)
+    const first = frameCam(lay.built, 1280, 753, 1) // the first frame is the built campus (world.ts)
     expect(first.s).toBeLessThan(LOD_FAR)
     expect(bandOf(first.s)).toBe('far')
   })

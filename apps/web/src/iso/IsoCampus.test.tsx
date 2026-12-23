@@ -135,6 +135,29 @@ describe('IsoCampus', () => {
     expect(screen.getByRole('button', { name: 'Whole campus' })).toBeEnabled()
   })
 
+  it('moves the keyboard focus to "Whole campus" when Back out reaches the campus and goes away', async () => {
+    const user = await openLarge()
+    for (let i = 0; i < 8 && screen.queryByRole('button', { name: 'Back out' }); i++) {
+      const before = crumbs()
+      screen.getByRole('button', { name: 'Back out' }).focus()
+      await user.keyboard('{Enter}') // by keyboard, as a learner without a mouse does
+      // Each press goes up one level: wait for the breadcrumb to change (it ends at the campus, where Back out goes away).
+      await waitFor(() => expect(crumbs()).not.toBe(before))
+    }
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back out' })).toBeNull())
+    expect(screen.getByRole('button', { name: 'Whole campus' })).toHaveFocus() // rule: focus-leaves-back-out-for-whole-campus
+  })
+
+  it('moves the keyboard focus to "Whole campus" when a wheel zoom out settles on the campus while Back out has focus', async () => {
+    await openLarge()
+    screen.getByRole('button', { name: 'Back out' }).focus()
+    expect(screen.getByRole('button', { name: 'Back out' })).toHaveFocus()
+    for (let i = 0; i < 8; i++) fireEvent.wheel(campus(), { deltaY: 1000, clientX: 640, clientY: 380 })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back out' })).toBeNull())
+    expect(document.body).not.toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Whole campus' })).toHaveFocus()
+  })
+
   it('draws no "Back out" and no breadcrumb on first paint', () => {
     mount()
     expect(screen.queryByRole('button', { name: 'Back out' })).toBeNull()

@@ -5,11 +5,18 @@ import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { campusCatalogue } from './iso/campusFixture'
+import * as notesStore from './notesStore'
 import { addBookmark, createNotesStore, NOTES_KEY } from './notesStore'
 import { WELCOME_KEY } from './product/welcome'
 import { stubMapLayout } from './test-helpers'
 import { MAX_FLIGHT_MS } from './iso/IsoCampus'
 import { campusTestBudget } from './test-campus-budget'
+
+// deskFolders runs once for each notes snapshot the page draws, so its call count shows the page drew again.
+vi.mock('./notesStore', async (orig) => {
+  const real = await orig<typeof import('./notesStore')>()
+  return { ...real, deskFolders: vi.fn(real.deskFolders) }
+})
 
 // Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
 campusTestBudget()
@@ -59,10 +66,13 @@ describe('LiveCampus', () => {
     await map()
     const builds = () => window.__iso!.buildMs.length
     const before = builds()
+    const draws = () => vi.mocked(notesStore.deskFolders).mock.calls.length
+    const drawsBefore = draws()
     // A bookmark written in another tab reaches the page as a storage event, so the page draws again.
     const store = createNotesStore(localStorage)
     store.update((d) => addBookmark(d, 'ai-engineering/large-course', 'A bookmark', 'https://example.com/x'))
     await act(async () => void window.dispatchEvent(new StorageEvent('storage', { key: NOTES_KEY })))
+    expect(draws()).toBeGreaterThan(drawsBefore) // the page did draw again, so the next line is not vacuous
     expect(builds()).toBe(before) // rule: drawn-catalogue-is-memoised
   })
 

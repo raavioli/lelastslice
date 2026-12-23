@@ -81,6 +81,6 @@ a:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .account-card .chips li { background: var(--dough-tint); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); padding: 0 var(--space-2); }
 .back-link { align-self: center; }
 
-/* The not found page: its order ticket, and the card centred (LLS-163). */
+/* The not found page: its order ticket, and the text of its card centred; the page already centres the card (LLS-163). */
 .page .paper:has(.not-found-art) { text-align: center; } /* LLS-163 */
 .not-found-art { display: block; width: 9rem; max-width: 100%; height: auto; margin: 0 auto var(--space-3); } /* LLS-163 */

@@ -26,6 +26,9 @@ const find = (url: string): Scanned => {
 const firstSeasonTest = SCANNED.find((s) => s.route === 'course/:school/:course/seasons/:season/test' && s.url.startsWith(`${home}/`))
 if (!firstSeasonTest) throw new Error('no season test for math-101 in routes-list.ts')
 
+const notFound = SCANNED.find((s) => s.route === NOT_FOUND_PATH)
+if (!notFound) throw new Error(`no route ${NOT_FOUND_PATH} in routes-list.ts`)
+
 const AUDIT: { slug: string; page: Scanned }[] = [
   { slug: 'campus', page: find('/') },
   ...PLACES.map((p) => ({ slug: `place-${p.id}`, page: find(`/place/${p.id}`) })),
@@ -34,7 +37,7 @@ const AUDIT: { slug: string; page: Scanned }[] = [
   { slug: 'course-card', page: find(home) },
   ...PAGES.map((p) => ({ slug: `ep-${p.page}`, page: find(`${home}/vectors/${p.page}`) })),
   { slug: 'season-test', page: firstSeasonTest },
-  { slug: 'not-found', page: SCANNED.find((s) => s.route === NOT_FOUND_PATH)! },
+  { slug: 'not-found', page: notFound },
 ]
 
 /** The front window's body, which is the one that scrolls: at 1280 a window behind it also holds a dialog. */
@@ -70,6 +73,14 @@ test.describe('visual audit', () => {
       mkdirSync(OUT!, { recursive: true })
       await serveRealCourses(page)
       await serveTests(page)
+      // Each page starts with no saved windows, so those an earlier step opened do not stack behind this screenshot.
+      await page.addInitScript(() => {
+        try {
+          localStorage.clear()
+        } catch {
+          // a document with no storage has nothing to clear
+        }
+      })
       await page.setViewportSize({ width, height })
       const failed: string[] = []
       for (const [i, { slug, page: s }] of AUDIT.entries()) {

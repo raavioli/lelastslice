@@ -9,6 +9,12 @@ describe('drawnSchools', () => {
     expect(drawnSchools(cat).schools.map((s) => s.slug)).toEqual(['a', 'c', 'd']) // rule: hidden-school-not-drawn
   })
 
+  it('names the courses of each hidden school as undrawn, so a prerequisite of theirs is known and not drawn', () => {
+    const hidden = { ...school('b', true), courses: [{ slug: 'x', title: 'x', seasons: [] }, { slug: 'y', title: 'y', seasons: [] }] }
+    expect(drawnSchools({ schools: [school('a'), hidden] }).undrawn).toEqual(['x', 'y']) // rule: hidden-course-is-undrawn
+    expect(drawnSchools({ schools: [school('a')] }).undrawn).toBeUndefined()
+  })
+
   it('does not change the catalogue it is given', () => {
     const cat: Catalogue = { schools: [school('a', true)] }
     drawnSchools(cat)

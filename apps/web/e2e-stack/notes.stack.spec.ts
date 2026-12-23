@@ -5,7 +5,7 @@ import { device, signIn, unique } from './helpers'
 // server and comes back on a second device; sign out wipes the device copy and signing in again restores it.
 // Each "device" is its own browser context.
 
-const NOTES = 'Notes with the TA'
+const NOTES = 'Notes'
 
 const win = (page: Page) => page.getByRole('dialog', { name: NOTES })
 const pushed = (page: Page) => page.waitForResponse((r) => r.url().endsWith('/api/sync/push') && r.request().method() === 'POST' && r.status() === 200)

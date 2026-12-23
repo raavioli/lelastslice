@@ -5,7 +5,7 @@ import { Highlight } from '../design'
 import { placeById } from '../iso/placeSpecs'
 import { MeditationWindow } from './MeditationWindow'
 import { ProductPage } from '../product/ProductPage'
-import { placeArt } from './place-art'
+import { artSize, placeArt } from './place-art'
 import { placeNext } from './placeNext'
 import { useWindows } from './WindowsProvider'
 
@@ -33,12 +33,12 @@ export function PlaceWindow() {
       </div>
     )
   }
-  // The Library and the Stadium name a course, so they wait for the catalogue rather than say "Back to the campus" for a moment.
+  // The Library and the Stadium link to a course (its Roadmap, or a season test of it), so they wait for the catalogue rather than say "Back to the campus" for a moment.
   const waiting = w.catalogue === null && !w.catalogueFailed && (place.next === 'lecture' || place.next === 'test')
   const next = waiting ? null : placeNext(place, w.catalogue)
   return (
     <div className="place-win place-closed">
-      {place.picture && <img className="place-art" src={placeArt[place.picture]} alt="" width={160} height={160} />}
+      {place.picture && <img className="place-art" src={placeArt[place.picture]} alt="" {...artSize(place.picture, 128)} />}
       <h3 className="win-heading">
         <Highlight>Opening soon</Highlight>
       </h3>

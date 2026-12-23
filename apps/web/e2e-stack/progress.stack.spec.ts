@@ -14,7 +14,7 @@ async function pickCourse(page: Page) {
   throw new Error('no course with two episodes in the catalogue')
 }
 
-const win = (page: Page, title: string) => page.getByRole('dialog', { name: 'Roadmap' })
+const win = (page: Page) => page.getByRole('dialog', { name: 'Roadmap' })
 const pushed = (page: Page) => page.waitForResponse((r) => r.url().endsWith('/api/sync/push') && r.request().method() === 'POST' && r.status() === 200)
 
 test('progress made on one device appears on a second device after signing in as the same user', async ({ browser }) => {
@@ -24,7 +24,7 @@ test('progress made on one device appears on a second device after signing in as
 
   await signIn(one.page, email)
   await one.page.goto(course.path)
-  const w1 = win(one.page, course.title)
+  const w1 = win(one.page)
   const done = pushed(one.page)
   await w1.getByRole('button', { name: 'Mark lecture finished, 1.1' }).click()
   await expect(w1.getByText(/^Finished \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
@@ -33,7 +33,7 @@ test('progress made on one device appears on a second device after signing in as
   const two = await device(browser)
   await signIn(two.page, email)
   await two.page.goto(course.path)
-  const w2 = win(two.page, course.title)
+  const w2 = win(two.page)
   await expect(w2.getByText(/^Finished \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
   await expect(w2.getByRole('button', { name: 'Mark lecture finished, 1.1' })).toHaveCount(0)
   await expect(w2.getByRole('button', { name: 'Mark lecture finished, 1.2' })).toBeVisible()
@@ -42,30 +42,30 @@ test('progress made on one device appears on a second device after signing in as
   await two.context.close()
 })
 
-test('marking while signed out saves nothing and asks for a sign in; after signing in a mark is saved and synced', async ({ browser }) => {
+test('while signed out there is no Mark tick and nothing is saved; after signing in a mark is saved and synced', async ({ browser }) => {
   const email = unique()
   const device1 = await device(browser)
   const course = await pickCourse(device1.page)
 
-  // Signed out: the click is refused with a prompt, nothing is shown as done, and no sync endpoint is called.
+  // Signed out: the Course window draws no Mark tick (LLS-163), nothing is shown as done, and no sync endpoint is called.
   const syncCalls: string[] = []
   device1.page.on('request', (r) => {
     if (r.url().includes('/api/sync/')) syncCalls.push(r.url())
   })
   await device1.page.goto(course.path)
-  const w = win(device1.page, course.title)
-  await w.getByRole('button', { name: 'Mark flash cards done, 1.2' }).click()
-  await expect(w.getByRole('status')).toHaveText('Sign in to save your progress.')
+  const w = win(device1.page)
+  await expect(w.getByRole('button', { name: /^Bookmark / }).first(), 'the window has drawn its parts').toBeVisible()
+  await expect(w.getByRole('button', { name: /^Mark / }), 'no Mark tick while signed out').toHaveCount(0)
   await expect(w.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(0)
   await device1.page.reload()
-  await expect(win(device1.page, course.title).getByText(/^Done /)).toHaveCount(0)
+  await expect(win(device1.page).getByText(/^Done /)).toHaveCount(0)
   expect(syncCalls).toEqual([])
 
   // Signed in on the same browser: the mark is saved, pushed, and shows on the account's other device.
   await signIn(device1.page, email)
   await device1.page.goto(course.path)
-  const signedIn = win(device1.page, course.title)
-  await expect(signedIn.getByText(/^Done /)).toHaveCount(0) // the refused mark was not kept for this account
+  const signedIn = win(device1.page)
+  await expect(signedIn.getByText(/^Done /)).toHaveCount(0) // nothing was kept for this account
   const done = pushed(device1.page)
   await signedIn.getByRole('button', { name: 'Mark flash cards done, 1.2' }).click()
   await expect(signedIn.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
@@ -74,7 +74,7 @@ test('marking while signed out saves nothing and asks for a sign in; after signi
   const device2 = await device(browser)
   await signIn(device2.page, email)
   await device2.page.goto(course.path)
-  await expect(win(device2.page, course.title).getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
+  await expect(win(device2.page).getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
 
   await device1.context.close()
   await device2.context.close()
@@ -84,7 +84,7 @@ test('two learners share one browser: each syncs under their own device, sign ou
   const [emailA, emailB] = [unique(), unique()]
   const one = await device(browser)
   const course = await pickCourse(one.page)
-  const w = () => win(one.page, course.title)
+  const w = () => win(one.page)
   const signOut = async () => {
     await one.page.goto('/registrar')
     await one.page.getByRole('button', { name: 'Sign out' }).click()
@@ -100,7 +100,8 @@ test('two learners share one browser: each syncs under their own device, sign ou
   // A signs out: the device is cleared, so the next person sees none of it.
   await signOut()
   await one.page.goto(course.path)
-  await expect(w().getByRole('button', { name: 'Mark lecture finished, 1.1' })).toBeVisible()
+  await expect(w().getByRole('button', { name: /^Bookmark / }).first(), 'the window has drawn its parts').toBeVisible()
+  await expect(w().getByRole('button', { name: /^Mark / }), 'no Mark tick once signed out').toHaveCount(0)
   await expect(w().getByText(/^Finished /)).toHaveCount(0)
 
   // B, on the same browser, can sync: the push is accepted (200) and the progress round trips.
@@ -113,8 +114,8 @@ test('two learners share one browser: each syncs under their own device, sign ou
   const other = await device(browser)
   await signIn(other.page, emailB)
   await other.page.goto(course.path)
-  await expect(win(other.page, course.title).getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
-  await expect(win(other.page, course.title).getByText(/^Finished /)).toHaveCount(0)
+  await expect(win(other.page).getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toHaveCount(1)
+  await expect(win(other.page).getByText(/^Finished /)).toHaveCount(0)
 
   // Back to A: A's own progress returns from the server, B's does not appear.
   await signOut()

@@ -16,13 +16,13 @@ async function servePlanned(page: Page, hold?: Promise<void>) {
     return found ? route.fulfill({ json: found }) : route.fallback()
   })
 }
-const roadmap = (page: Page, course: string) => win(page, 'Roadmap').getByRole('list', { name: 'Roadmap', exact: true })
+const roadmap = (page: Page) => win(page, 'Roadmap').getByRole('list', { name: 'Roadmap', exact: true })
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true })
 
 test('a planned course shows every stop Coming soon, and its classroom is drawn with no lesson offered as today', async ({ page, errors }) => {
   await servePlanned(page)
   await page.goto(`/course/${PLANNED}`)
-  const list = roadmap(page, 'Planned Course')
+  const list = roadmap(page)
   await expect(list.getByText('1.1 First Stop 1')).toBeVisible()
   // Every stop, and each one Coming soon: nothing to open, mark or bookmark.
   await expect(list.locator('ol.episodes > li')).toHaveCount(PLANNED_STOPS)
@@ -52,7 +52,7 @@ test('a planned course says Coming soon in each season while its roadmap has not
   let release!: () => void
   await servePlanned(page, new Promise<void>((r) => (release = r)))
   await page.goto(`/course/${PLANNED}`)
-  const list = roadmap(page, 'Planned Course')
+  const list = roadmap(page)
   await expect(list.getByText('Season 1: First Room')).toBeVisible()
   await expect(list.getByText('Coming soon')).toHaveCount(2)
   await expect(button(page, "Whiteboard: today's lesson, coming soon, Planned Course")).toBeAttached()
@@ -64,7 +64,7 @@ test('a planned course says Coming soon in each season while its roadmap has not
 test('a mixed course opens its published stops, marks the rest Coming soon and offers its first published stop as today', async ({ page, errors }) => {
   await servePlanned(page)
   await page.goto(`/course/${MIXED}`)
-  const list = roadmap(page, 'Mixed Course')
+  const list = roadmap(page)
   await expect(list.getByRole('link', { name: 'Lecture, 1.1', exact: true })).toHaveAttribute('href', `/course/${MIXED}/m-e1/lecture`)
   await expect(list.locator('ol.episodes > li').filter({ hasText: 'Coming soon' })).toHaveCount(3)
   await expect(list.locator('li[data-episode]')).toHaveCount(2)

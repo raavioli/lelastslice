@@ -55,9 +55,10 @@ function boot(path: string, o: { width?: number; planned?: boolean } = {}) {
 }
 const where = () => router.state.location.pathname
 // The Roadmap window opens before the campus has named its course ("Loading the campus..."), now that its title is the word alone: wait for the course heading.
-const dialog = async (name: string | RegExp) => {
+// A Roadmap is ready once its course title shows; pass the title when the window moves between courses, since the old title is still there.
+const dialog = async (name: string | RegExp, course?: string) => {
   const w = await screen.findByRole('dialog', { name })
-  if (name === 'Roadmap') await within(w).findByRole('heading', { level: 3 })
+  if (name === 'Roadmap') await within(w).findByRole('heading', { level: 3, ...(course ? { name: course } : {}) })
   return w
 }
 const rectOf = (el: HTMLElement) => {
@@ -177,7 +178,7 @@ describe('the Roadmap window', () => {
     expect(map.querySelector('[data-season="2"]')!.querySelector('a')).toBeNull()
     expect(within(mixed).getByRole('link', { name: 'Take the final exam' })).toBeInTheDocument()
     await act(() => router.navigate(`/course/${PLANNED}`))
-    const planned = await dialog('Roadmap')
+    const planned = await dialog('Roadmap', 'Planned Course')
     await within(planned).findByRole('list', { name: 'Roadmap' })
     expect(within(planned).queryByRole('link', { name: /^Take the/ })).toBeNull()
   })

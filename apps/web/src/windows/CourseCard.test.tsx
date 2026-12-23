@@ -111,9 +111,10 @@ function boot(path: string) {
 }
 const where = () => router.state.location.pathname
 // The Roadmap window opens before the campus has named its course ("Loading the campus..."), now that its title is the word alone: wait for the course heading.
-const dialog = async (name: string | RegExp) => {
+// A Roadmap is ready once its course title shows; pass the title when the window moves between courses, since the old title is still there.
+const dialog = async (name: string | RegExp, course?: string) => {
   const w = await screen.findByRole('dialog', { name })
-  if (name === 'Roadmap') await within(w).findByRole('heading', { level: 3 })
+  if (name === 'Roadmap') await within(w).findByRole('heading', { level: 3, ...(course ? { name: course } : {}) })
   return w
 }
 
@@ -161,7 +162,7 @@ describe('the course card in the Roadmap window', () => {
     link.focus()
     await user.keyboard('{Enter}')
     // The same window, now showing Algebra, which has no card.
-    expect(await dialog('Roadmap')).toBe(w)
+    expect(await dialog('Roadmap', 'Algebra')).toBe(w)
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(where()).toBe('/course/maths/algebra')
     expect(within(w).queryByRole('list', { name: 'Requires' })).toBeNull()
@@ -177,7 +178,7 @@ describe('the course card in the Roadmap window', () => {
     const onFocus = (e: FocusEvent) => arrivals.push(e.target!)
     w.addEventListener('focusin', onFocus)
     await act(() => router.navigate(-1))
-    expect(await dialog('Roadmap')).toBe(w)
+    expect(await dialog('Roadmap', 'Large Course')).toBe(w)
     w.removeEventListener('focusin', onFocus)
     expect(where()).toBe(LARGE)
     expect(within(w).getByText(CARD.code)).toBeInTheDocument()

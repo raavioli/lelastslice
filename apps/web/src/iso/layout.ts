@@ -252,15 +252,17 @@ export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES)
       slugs.set(co.slug, `${s.slug}/${co.slug}`)
     }
   }
+  // A prerequisite may name a course of a hidden school: known, and not drawn, so it gets no road. // rule: undrawn-prerequisite-skipped
+  const undrawn = new Set(c.undrawn)
   for (const s of c.schools) {
     for (const co of s.courses) {
       for (const p of co.prerequisites ?? []) {
-        if (!slugs.has(p)) throw new Error(`Unknown prerequisite "${p}" for course "${co.slug}"`)
+        if (!slugs.has(p) && !undrawn.has(p)) throw new Error(`Unknown prerequisite "${p}" for course "${co.slug}"`)
       }
     }
   }
 
-  // The schools, each on the island of the slot its data gives. A school with no slot is not drawn.
+  // The schools, each on the island of the slot its data gives. A school with no slot is not drawn, and neither is a hidden one (the web drops it before this, catalogue.ts drawnSchools).
   const held = new Map<string, string>()
   const districts: DistrictLayout[] = []
   const buildings: BuildingLayout[] = []
@@ -349,7 +351,7 @@ export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES)
   for (const school of c.schools) {
     for (const co of school.courses) {
       for (const p of co.prerequisites ?? []) {
-        const from = byId.get(slugs.get(p)!)
+        const from = byId.get(slugs.get(p) ?? '')
         const to = byId.get(`${school.slug}/${co.slug}`)
         if (!from || !to) continue // one of the two schools has no slot, so it is not drawn
         const [ca, cb] = [centreOf.get(from.id)!, centreOf.get(to.id)!]

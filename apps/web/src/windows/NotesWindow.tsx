@@ -1,4 +1,4 @@
-// Notes with the TA: the learner's notes, bookmarks and reminders for one
+// Notes: the learner's notes, bookmarks and reminders for one
 // course, kept on this device for now, beside the TA chat panel (coming soon).
 // A bookmark is a web address, or a cheat sheet or deck bookmarked from the
 // Roadmap window, which links to its page and lies on the classroom desk.
@@ -13,9 +13,9 @@ import { useWindows } from './WindowsProvider'
 
 export function NotesWindow() {
   const w = useWindows()
-  const courses = pickerCourses(allCourses(w.catalogue), w.state.notesCourse)
-  const courseId = w.state.notesCourse && courses.some((c) => c.id === w.state.notesCourse) ? w.state.notesCourse : (courses[0]?.id ?? null)
   const data = useNotes(w.notes)
+  const courses = pickerCourses(allCourses(w.catalogue), w.state.notesCourse, data)
+  const courseId = w.state.notesCourse && courses.some((c) => c.id === w.state.notesCourse) ? w.state.notesCourse : (courses[0]?.id ?? null)
   const update = w.notes.update
   const ta = useRef<HTMLElement>(null)
   const intent = w.state.intent?.id === 'notes' ? w.state.intent : null
@@ -83,7 +83,6 @@ export function NotesWindow() {
       <section ref={ta} tabIndex={-1} className="ta-panel" aria-label="TA chat">
         <h3>TA{title ? `: ${title}` : ''}</h3>
         <p className="ta-soon">TA: coming soon</p>
-        <p>Your teaching assistant will answer questions about the course here. It is not open yet.</p>
       </section>
     </div>
   )

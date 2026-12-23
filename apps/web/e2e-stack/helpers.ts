@@ -50,7 +50,8 @@ export function linkIn(text: string): string {
 
 export async function requestLink(page: Page, email: string): Promise<string> {
   await page.goto('/')
-  await page.getByRole('button', { name: "Registrar's Office", exact: true }).click()
+  // The header link, not the building on the campus: a window left open by an earlier step (the Roadmap, Notes) can lie over the building.
+  await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/\/registrar$/)
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Email me a sign in link' }).click()

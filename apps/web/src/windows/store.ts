@@ -10,7 +10,7 @@ import { besideRect, clampRect, defaultRect, readingRect, type Rect, type Size }
 
 export type WinId = 'registration' | 'notes' | 'course' | 'place' | 'episode' | 'test'
 export const WIN_IDS: WinId[] = ['registration', 'notes', 'course', 'place', 'episode', 'test']
-export const TITLES: Record<WinId, string> = { registration: 'Sign in', notes: 'Notes with the TA', course: 'Roadmap', place: 'Place', episode: 'Episode', test: 'Test' }
+export const TITLES: Record<WinId, string> = { registration: 'Sign in', notes: 'Notes', course: 'Roadmap', place: 'Place', episode: 'Episode', test: 'Test' }
 
 /** The episode and the page of it the Episode window shows (docs/specs/episode-pages.md). `part` names the page, the Practice page too: the saved name, kept so saved state loads as it was. */
 export type EpisodeAt = { school: string; course: string; episode: string; part: PageId }

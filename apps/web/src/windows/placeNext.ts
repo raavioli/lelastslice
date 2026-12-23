@@ -1,26 +1,28 @@
 import { hasEpisodes, type Catalogue } from '../catalogue'
 import type { PlaceSpec } from '../iso/placeSpecs'
+import { FEATURED_COURSE } from '../product/live'
 import { testUrl } from '../testpage/api'
 
 export type Next = { label: string; to: string }
 
 const BACK: Next = { label: 'Back to the campus', to: '/' }
 
-/** The first course of a drawn school that has an episode, and its first published season. */
+/** The featured course when a drawn school has it with an episode, else the first drawn course with an episode, and its first published season. */
 function firstCourse(cat: Catalogue | null) {
+  const found: { school: string; course: string; season: string }[] = []
   for (const school of cat?.schools ?? []) {
     if (school.hidden) continue // rule: closed-place-next-skips-hidden
     for (const course of school.courses) {
       const season = course.seasons.find((s) => s.episodes.length > 0)
-      if (hasEpisodes(course) && season) return { school: school.slug, course: course.slug, season: season.slug }
+      if (hasEpisodes(course) && season) found.push({ school: school.slug, course: course.slug, season: season.slug })
     }
   }
-  return null
+  return found.find((f) => f.course === FEATURED_COURSE) ?? found[0] ?? null // rule: closed-place-next-prefers-the-featured-course
 }
 
 /**
  * The one next step a closed place offers (docs/specs/classroom.md, "The closed places"): the Library and the Stadium go
- * to the first drawn course with an episode, and back to the campus when there is none; the rest have a fixed address.
+ * to the featured course where a drawn school has it with an episode, else to the first drawn course with one, and back to the campus when there is none; the rest have a fixed address.
  */
 export function placeNext(place: PlaceSpec, cat: Catalogue | null): Next | null {
   switch (place.next) {

@@ -91,13 +91,14 @@ describe('label level of detail', () => {
     expect(bandOf(campus.s)).toBe('far')
     const l = shown(campus)
     expect(l.filter((x) => x.level === 'plot')).toEqual([]) // rule: plot-name-fair-size
+    expect(l.filter((x) => x.level === 'school').map((x) => x.text).sort(), 'every school name shows').toEqual(campusCatalogue.schools.map((x) => x.title).sort())
     expect(l.filter((x) => x.level === 'course').map((x) => x.text).filter((t) => !['Registrar\'s Office', ...PLACES.map((p) => p.title)].includes(t))).toEqual([])
     const plot = layout.plots[4]!.hit
     const picked = shown(campus, plot).filter((x) => x.level === 'plot')
     expect(picked.map((x) => x.focus)).toEqual([true])
   })
 
-  it('shows "new school" only while the plot is a fair size on screen, 60 pixels wide at least and below 1.3 of the viewport, and a school name only while it can be written 12 pixels high at least and its island is below 0.7 of the viewport', () => {
+  it('shows "new school" only while the plot is a fair size on screen, 60 pixels wide at least and below 1.3 of the viewport, and a school name only while its island is below 0.7 of the viewport, written 12 pixels high at least', () => {
     // The camera looks at the label itself, so only the size rule decides: for a plot, one whose label has no road near it at any scale.
     const shown = (ref: string, width: number) => {
       const lab = world.labels.find((x) => x.ref === ref)!
@@ -112,10 +113,12 @@ describe('label level of detail', () => {
     expect(layout.plots[4]!.slot).toEqual({ i: 1, j: 1 })
     expect(screenBounds(world.targets.get(plot)!.frame).w).toBeCloseTo(112, 5)
     expect([shown(plot, 59), shown(plot, 61), shown(plot, 1.29 * VW), shown(plot, 1.31 * VW)]).toEqual([false, true, true, false])
-    // A school name is 12 pixels high at 3.5 * 12 / 18 pixels for each iso unit, and smaller below that.
+    // A school name is 12 pixels high at 3.5 * 12 / 18 pixels for each iso unit, and stays 12 below that (LLS-163): it is left out then only where
+    // it would lie across a roof or another name, so a map too small for it at 61 pixels wide still has no room, and one a little below the
+    // old threshold still shows it.
     const legible = (3.5 * 12) / 18
     const wide = screenBounds(world.targets.get('maths')!.frame).w
-    expect([shown('maths', 61), shown('maths', (legible - 0.01) * wide), shown('maths', (legible + 0.01) * wide), shown('maths', 0.69 * VW), shown('maths', 0.71 * VW)]).toEqual([false, false, true, true, false]) // rule: school-name-legible-or-left-out
+    expect([shown('maths', 61), shown('maths', (legible - 0.01) * wide), shown('maths', (legible + 0.01) * wide), shown('maths', 0.69 * VW), shown('maths', 0.71 * VW)]).toEqual([false, true, true, true, false])
     // Flying to a plot frames it at 0.9 of the viewport at most, so its label shows there.
     expect(visibleLabels(world, camOn(plot), VW, VH, openAll(camOn(plot)), plot).some((x) => x.id === world.labels.find((l) => l.ref === plot)!.id)).toBe(true)
   })
@@ -134,9 +137,11 @@ describe('label level of detail', () => {
     for (const n of got) expect(wide, n).toContain(n)
     expect(got.filter((n) => !civic.some((l) => l.text === n))).toEqual([])
     // Narrower than minPx every one of them is gone: the widest civic building is 26 world units, 52 iso units across.
-    const widest = Math.max(...civic.map((l) => widthOn(l, 1)))
-    const floor = Math.max(...civic.map((l) => l.minPx ?? 50))
-    expect(names((floor * 0.99) / widest)).toEqual([])
+    // The scale just under which every building is narrower than its own minPx (minPx can differ between buildings).
+    const under = Math.min(...civic.map((l) => (l.minPx ?? 50) / widthOn(l, 1))) * 0.99
+    expect(names(under)).toEqual([])
+    // And each name is gone below its own minPx, not only below the largest one.
+    for (const l of civic) expect(names(((l.minPx ?? 50) * 0.99) / widthOn(l, 1)), `${l.text} below its own minPx`).not.toContain(l.text)
   })
 
   it('from the near band up (5 pixels for each iso unit) shows course and place names too, and still the school names and the plots in view', () => {
@@ -240,7 +245,9 @@ describe('label placement', () => {
           // The far band: every school name, no plot, no course name, and the civic names that clear each other.
           expect(l.filter((x) => x.level === 'school').map((x) => x.text).sort()).toEqual([...want].sort())
           expect(l.filter((x) => x.level === 'plot')).toEqual([])
-          expect(l.filter((x) => x.level === 'course').every((x) => civic.includes(x.text))).toBe(true)
+          const named = l.filter((x) => x.level === 'course')
+          expect(named.length, 'a civic name is drawn in the far band').toBeGreaterThan(0)
+          expect(named.every((x) => civic.includes(x.text))).toBe(true)
         } else expect(l.filter((x) => x.level !== 'plot').map((x) => x.text).sort()).toEqual([...want].sort())
         for (let i = 0; i < l.length; i++) {
           for (let j = i + 1; j < l.length; j++) {
@@ -319,10 +326,14 @@ describe('names in the A4 look', () => {
     expect([size('lbl-school'), size('lbl-school', 'far'), size('lbl-course'), size('lbl-plot')]).toEqual([23, 18, 16, 13])
   })
 
-  it('writes a school name smaller in step with the map below 3.5 pixels for each iso unit, so it is never larger against the map than where its place was settled', () => {
-    expect([3.95, 3.5, 2.8, 1.75].map((s) => Math.round(labelPx('school', true, s) * 1000) / 1000)).toEqual([18, 18, 14.4, 9]) // rule: school-name-shrinks-with-the-map
-    // Against the map: never more than 18 pixels at 3.5.
-    for (const s of [1, 2, 3, 3.5, 4, 4.99]) expect(labelPx('school', true, s) / s).toBeLessThanOrEqual(18 / 3.5 + 1e-9)
+  it('writes a school name smaller in step with the map below 3.5 pixels for each iso unit, down to 12 pixels, so it is never larger against the map than where its place was settled unless the floor holds it', () => {
+    expect([3.95, 3.5, 2.8, 2.4, 1.75, 1].map((s) => Math.round(labelPx('school', true, s) * 1000) / 1000)).toEqual([18, 18, 14.4, 12.343, 12, 12]) // rule: school-name-shrinks-with-the-map
+    expect([2.33, 1.75, 1].map((s) => labelPx('school', true, s))).toEqual([12, 12, 12]) // rule: school-name-written-at-the-floor-at-least
+    // Against the map: never more than 18 pixels at 3.5, from where the floor of 12 pixels stops holding it.
+    for (const s of [2.4, 3, 3.5, 4, 4.99]) expect(labelPx('school', true, s) / s).toBeLessThanOrEqual(18 / 3.5 + 1e-9)
+    // A civic name (the Registrar's Office or a place) does the same from 16 pixels, in the far band only.
+    expect([5, 3.95, 3.5, 2.8, 2, 1].map((s) => Math.round(labelPx('course', true, s, true) * 1000) / 1000)).toEqual([16, 16, 16, 12.8, 12, 12]) // rule: civic-name-shrinks-with-the-map
+    expect([labelPx('course', true, 1, false), labelPx('course', false, 1, true)]).toEqual([16, 16])
     // No other name changes with the scale.
     expect([labelPx('school', false, 5), labelPx('course', false, 5), labelPx('plot', true, 2), labelPx('plot', true, 1)]).toEqual([23, 16, 13, 13])
     // The label carries its size only where the style sheet's does not hold.
@@ -338,7 +349,7 @@ describe('names in the A4 look', () => {
   const far = frameCam(world.targets.get('campus')!.frame, 1280, 800, 1)
   const hubAt = project(-30, 0, ISLAND_TOP)
   const frame = world.targets.get('campus')!.frame
-  // The learner's first frame at 1280 by 800, 'far', is 3.95 pixels for each iso unit; a narrower window and a phone start lower.
+  // The learner's first frame at 1280 by 800, 'far', is the built frame at 4.21 pixels for each iso unit (the full frame is 3.95); a narrower window and a phone start lower.
   const cams: [string, Cam, number, number][] = [
     ['far', far, 1280, 800],
     ['mid', { cx: far.cx, cy: far.cy, s: 5.6 }, 1280, 800],
@@ -415,7 +426,7 @@ describe('names in the A4 look', () => {
       if (o === lab) break
       if (o.level !== 'school' && o.level !== 'course') continue
       const p = project(o.at.x, o.at.y, o.at.z)
-      // A school name is settled with the halo it has at the smallest scale it shows at, 12 pixels high: 3.5 * 12 / 18.
+      // A school name is settled at SETTLED_S (3.5) with the halo it has at its smallest size, 12 pixels, which is at the scale SETTLED_S * 12 / 18.
       const [h, line, halo] = o.level === 'school' ? [(widthOf(o.text) * 18) / 2 / SETTLED_S, 18 / SETTLED_S, NAME_HALO / ((SETTLED_S * 12) / 18)] : [(widthOf(o.text) * 3.2) / 2, 3.2, NAME_HALO / 5]
       const t = nameBox(o.text, p.x + (o.side ?? 0) * h, o.drop ? p.y + line : p.y, line, halo)
       if (b.x0 < t.x1 && t.x0 < b.x1 && b.y0 < t.y1 && t.y0 < b.y1) return `the name ${o.text}`
@@ -458,9 +469,14 @@ describe('names in the A4 look', () => {
 
     it(`lays no school, course or place name across a roof or a hall's wall (${name})`, () => {
       const l = shown().filter((x) => x.level === 'school' || x.level === 'course')
-      // On a phone's first frame the map is too small for a school name: none shows (a civic name may). "new school" is as large against that map, and shows
-      // at the six plots where it still lies over no road: at plots 7 and 8 it is left out.
-      if (cam.s < 2.33) expect([l.filter((x) => x.level === 'school').length, ...shown().filter((x) => x.level === 'plot').map((x) => x.id)]).toEqual([0, ...[1, 2, 3, 4, 5, 6].map((k) => `plot:${k}/label`)])
+      // On a phone's first frame the map is small, and a school name is written at the 12 pixel floor, not left out; a civic name may show with it (LLS-163).
+      // "new school" is as large against that map, and shows at the six plots where it still lies over no road: at plots 7 and 8 it is left out.
+      if (cam.s < 2.33) {
+        expect(l.filter((x) => x.level === 'school').map((x) => x.text)).toContain('Mathematics')
+        // The places that stand clear of the roads at that size are named; the Pizza Center and the Registrar's Office sit at the hub's crossing, and every spot of theirs lies across a road.
+        expect(l.filter((x) => x.level === 'course' && x.civic === true).map((x) => x.text)).toEqual(expect.arrayContaining(['Library', 'Stadium']))
+        expect(shown().filter((x) => x.level === 'plot').map((x) => x.id)).toEqual([1, 2, 3, 4, 5, 6].map((k) => `plot:${k}/label`))
+      }
       else expect(l.length).toBeGreaterThan(2)
       const across: string[] = []
       for (const x of l) if (pointsOf(x, isFar).some((p) => hitTest(roofs, ...toIso(p)) !== null)) across.push(x.text)
@@ -490,8 +506,12 @@ describe('names in the A4 look', () => {
         const [x0, y0] = toIso([b.x0, b.y0])
         const [, y1] = toIso([b.x0, b.y1])
         expect(x0 - mid.x, `${x.text} starts beside its roundabout`).toBeGreaterThan(rx)
-        expect(x0 - mid.x, `${x.text} starts beside its roundabout`).toBeLessThan(21) // rule: side-name-keeps-its-near-end
-        expect([y0 < mid.y, y1 > mid.y], `${x.text} level with its roundabout`).toEqual([true, true])
+        // A name held at the 12 pixel floor on a small map (it carries its size) may be moved up to half its width aside to a free place, as a course name is.
+        const aside = x.px !== 12 ? 0 : ((widthOf(x.text, faceOf('school')) * x.px) / 2 + NAME_HALO) / cam.s
+        expect(x0 - mid.x, `${x.text} starts beside its roundabout`).toBeLessThan(21 + aside) // rule: side-name-keeps-its-near-end
+        // A name held at the floor may also move a line up or down to a free place, and then it is not level with it.
+        if (x.px !== 12) expect([y0 < mid.y, y1 > mid.y], `${x.text} level with its roundabout`).toEqual([true, true])
+        else expect(Math.abs((y0 + y1) / 2 - mid.y), `${x.text} no more than a line from its roundabout`).toBeLessThanOrEqual((x.px + 4 + 2 * NAME_HALO) / cam.s + (y1 - y0) / 2)
       }
       // Each school name was settled to one side, 20 iso units from the middle of its roundabout: at 16 its ink and halo, which are taller than its em box, do not fit between the two roads.
       const sides = world.labels.filter((q) => q.level === 'school').map((q) => {

@@ -46,7 +46,7 @@ export function CourseWindow() {
   const notes = useNotes(w.notes)
   const progressStore = useProgressStore()
   const progress = useProgress(progressStore)
-  const { mark, canMark, signInPrompt } = useMark()
+  const { mark, canMark, signedIn, signInPrompt } = useMark()
   // Read the device's saved progress when the window opens; without IndexedDB it simply starts empty.
   useEffect(() => {
     progressStore.load().catch(() => {})
@@ -168,12 +168,12 @@ export function CourseWindow() {
                                       <TickBox ticked />
                                       {`${info.done} ${localDate(at)}`}
                                     </em>
-                                  ) : (
+                                  ) : signedIn /* rule: no-mark-tick-while-signed-out */ ? (
                                     <button type="button" className="mark tick" disabled={!canMark} aria-label={`${info.mark}, ${n}`} onClick={() => mark(course.slug, slug, part).catch(() => {})}>
                                       <TickBox ticked={false} />
                                       Mark
                                     </button>
-                                  )
+                                  ) : null
                                 )}
                                 {folder && (
                                   <button type="button" className="mark tick bookmark" aria-pressed={marked} disabled={!marked && deskFull} aria-label={`Bookmark ${p.name}, ${n}`} onClick={() => w.notes.update((d) => toggleFolder(d, id, slug, folder, listed))}>

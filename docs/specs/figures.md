@@ -380,8 +380,13 @@ the files exactly as written.
 - A still figure has a button "Larger" above its picture (LLS-163). It is
   a toggle: `aria-pressed` says whether it is on, and its name stays
   "Larger". On, the figure takes the class `figure-large`: the picture is
-  600 pixels wide, inside the figure's own box, which scrolls sideways when
-  the screen is narrower. The button and the large size are for the screen
+  600 pixels wide, or the whole box where that is wider (it never makes the
+  picture smaller). The figure lifts its usual width cap while large, so on
+  a wide window the picture grows whole; it sits in the figure's own box,
+  which scrolls sideways only where the window is narrower than the picture.
+  That box is a keyboard stop named "Larger picture:"
+  and the caption (the alt text where there is none). The button is described
+  by the figure's caption. The button and the large size are for the screen
   alone: the button is hidden in print and the 6 cm and 8 cm print widths
   above are unchanged. A plot has no such button, since it is drawn at any
   width.

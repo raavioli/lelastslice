@@ -8,7 +8,7 @@ import { labelPx, visibleLabels } from './labels'
 import { labelsWithPlots } from './plotLabels.testing'
 import { BD, BW, buildCampusLayout, WALL_H } from './layout'
 import { targetCam } from './overlay'
-import { faceOf, widthOf } from './names'
+import { faceOf, SETTLED_S, widthOf } from './names'
 import { buildWorld } from './world'
 
 const layout = buildCampusLayout(campusCatalogue)
@@ -84,7 +84,7 @@ describe('the Registrar in the world', () => {
       const shown = labelsWithPlots(world, cam, vw, vh, world.buildings.map(() => 0), 'campus')
       expect(shown.length).toBeGreaterThan(0)
       for (const l of shown) {
-        const w = widthOf(l.text, faceOf(l.level)) * labelPx(l.level, bandOf(cam.s) === 'far') + 6
+        const w = widthOf(l.text, faceOf(l.level)) * (l.px ?? labelPx(l.level, bandOf(cam.s) === 'far', SETTLED_S, l.civic === true)) + 6
         expect(l.x - w / 2, `${l.text} at ${vw}`).toBeGreaterThanOrEqual(9.5)
         expect(l.x + w / 2, `${l.text} at ${vw}`).toBeLessThanOrEqual(vw - 9.5)
       }

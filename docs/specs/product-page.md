@@ -315,7 +315,8 @@ prompt itself, a hero picture, and one illustration per section.
 - The page body is held to `--measure` (46rem, in `tokens.css`) and centred
   with `margin-inline: auto`, so lines stop growing in a maximised window.
 - The note stands at the foot of the map, above the tray of minimised
-  windows by `--tray-height` (`tokens.css`), so it covers neither the
+  windows by `--tray-height` (`tokens.css`, at least one tap, 44 px,
+  so a chip of the tray fits in it), so it covers neither the
   toolbar and breadcrumb at the top nor the tray chips; the browser suite
   checks both at 390 and 1280, and the tray at 640.
 - The capture asserts that its episode is the first episode of the first

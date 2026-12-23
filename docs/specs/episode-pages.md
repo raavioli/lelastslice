@@ -40,17 +40,33 @@ The window frame (LLS-163): the three title bar buttons are drawn icons in
 ink, each at least 44 by 44 pixels (the `--tap` token), named by their
 `aria-label`, with no letters in them. The focus ring is drawn on the paper
 of the window with the window's own corner radius. The body starts under a
-solid rule. The place windows and the sign in window first open 600 pixels
-tall where the space allows. On a phone a chip in the tab bar is at most 60%
-of the bar wide and cuts a long name with an ellipsis, and the bar fades at
-its right edge while more chips wait there.
+solid rule. A window opens one title bar (64 pixels, `BAR_H` in
+`geometry.ts`) lower than the one before it, so the title of the window behind
+it shows whole. The slots run down and to the left from the window offsets
+(24 pixels from the right edge, 20 from the top) and are the same for every
+window, whatever its height: they are counted from the layer height at the
+smallest window height, 160 pixels, so 8 slots on a 660 pixel layer. A window
+lower in the stack opens shorter so it ends inside the layer, and the stack
+starts again at the top only past the last slot. A window beside the Episode
+window stacks the same way, and a window too tall for two slots opens shorter
+so two fit (rule `stagger-clears-the-title-bar`). The place windows and the
+sign in window first open 600 pixels tall in the first two slots where two of
+them fit the space (576 on a 660 pixel layer). On a phone a chip in the tab
+bar is at most 60% of the bar wide and cuts a long name with an ellipsis; the
+cap is the tab bar's alone, so a chip in the tray of minimised windows shows
+its whole name (rule `tray-chip-keeps-its-name`). The tab bar fades at its
+right edge while more chips wait there: the fade is drawn above the chips, so
+overflowing chips do not cover it, and it goes at the end of the bar (rule
+`tab-fade-above-the-chips`; a browser with no scroll driven animation draws
+no fade). A pressed Bookmark keeps a visible border
+at rest (rule `pressed-bookmark-border-colour`).
 
 Plain words in the other windows (LLS-163): the Sign in window opens with
 the note "Sign in is not open to friends yet. Every lesson, cheat sheet and
 test opens without it. Marking a part done needs an account, so that waits
 too." above the form, while signed out. Notes says "Your notes are kept on
-this device." under its heading. The TA panel is the line "TA: coming soon"
-in soft ink and one sentence; it has no box to type in and no Send button.
+this device." under its heading. The TA panel reads only "TA: coming soon"
+in soft ink; it has no box to type in and no Send button.
 
 One window shows one episode, with its Lecture, Practice, Cheat sheet,
 Flash cards, Formulas and Takeaways as tabs, in that order (founder
@@ -460,10 +476,16 @@ An episode whose lecture has a `video` entry opens on the video; see
   button that says "Copied" for two seconds. There is no highlighter: the
   listings are short, the comments carry the explanation, and a
   highlighter would add weight to every episode page for colour alone.
-  On a screen wider than 640 px a long line scrolls inside its block,
-  which can take keyboard focus; on a phone (640 px or less) the line
-  wraps instead, so the code shows whole and nothing scrolls sideways
-  (LLS-163). Print is unchanged.
+  A long line scrolls inside its block, which can take keyboard focus, on
+  a desktop and on a phone alike (founder 2026-12-22, as for formulas); on
+  a screen 640 px wide or less the code is set at 14 px or more. A still
+  figure's Larger button widens the picture to 600 px, or to the whole box
+  where that is wider, so it never makes the picture smaller (rule
+  `larger-never-shrinks`), inside a box of its own that scrolls sideways and
+  is a keyboard stop named "Larger picture:" and the figure's caption (its
+  alt text where it has none), so the button and the caption stay in view;
+  the button is described by the figure's caption (LLS-163). Print is
+  unchanged.
 - After the beats, where the practice check sat until LLS-100, one link
   opens the Practice page: "Practice check: 3 questions", or "Practice
   check: 1 question" for one (founder 2026-12-19). The tab is the other
@@ -640,8 +662,8 @@ own, so the lecture is for reading and the Practice page is for trying.
 - No mark button, and nothing written: no progress on the device or the
   server, no saved answers. A signed out learner sees the same page and is
   not asked to sign in, since nothing on it saves. Progress keeps its
-  three parts, and the Roadmap shows those three with no Practice link
-  (founder 2026-12-19).
+  three parts; the Roadmap row links all six pages, Practice included, and
+  shows a mark only for those three (LLS-163, plan item B5).
 - No video and no "Before this one": those belong to the lecture.
 - Loading, an episode that is not found and a server error show as they do
   on every page.
@@ -814,7 +836,12 @@ faint ink.
 - The sheet on paper (LLS-138). One print style serves every sheet, with
   no rule for one episode, and none of it applies on screen:
   - The page margin is 10 mm.
-  - The title, lesson and summary run across the page. Under them the
+  - The season and episode line, the title, the lesson and the summary run
+    across the page, in that order. On screen the Cheat sheet page has only
+    the title and the tabs, like every page but Lecture, so the season line
+    (`.print-kicker`, above the title) and the lesson and summary
+    (`.print-head`, below it) only print, hidden on screen (LLS-163, rule
+    `print-kicker-above-the-title`). Under them the
     sheet is set in two columns: The kitchen picture and The mechanism
     flow down the first and on into the second, Formula and code runs
     across both, and The catch is split over the two again.
@@ -942,7 +969,9 @@ Ticket LLS-101, founder defaults of section 2 of the implementation plan
   addresses, so each opens the Episode window at that part, or brings it to
   the front showing it; the Course window stays open behind it. The mark
   buttons stay in the Course window, as a quick way to record a part without
-  opening it. The row links Practice too (LLS-163, the plan's item B5; this
+  opening it, and are drawn only for a signed in learner: a signed out one
+  sees none, and one is not shown while the sign in state loads. The
+  row links Practice too (LLS-163, the plan's item B5; this
   replaces the founder's 2026-12-19 line that the Course window has no
   Practice link, which the report of LLS-163 slice 8 flags); the page is
   also reached from its tab and from the lecture's "Practice check" link.
