@@ -1,10 +1,10 @@
 ---
 id: LLS-77
 title: Backups, restore drill and a feedback link
-status: To Do
+status: Parked
 assignee: []
 created_date: '2026-12-07T09:39:13Z'
-updated_date: '2026-12-10T09:11:23Z'
+updated_date: '2026-12-23T05:54:07Z'
 labels:
   - deploy
   - web
@@ -39,3 +39,9 @@ M1 piece 6d (docs/m1-plan.md). The pilot needs its data safe and a way to collec
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): parked, blocked on LLS-74 and decision-34; the feedback link half is covered by LLS-162 and LLS-166.
+<!-- SECTION:NOTES:END -->

@@ -1,11 +1,11 @@
 ---
 id: LLS-16
 title: 'CI minutes: cut what the ci workflow spends per push, about 20 minutes today'
-status: Parked
+status: Done
 assignee:
   - '@claude'
-created_date: '2026-11-10 10:28'
-updated_date: '2026-11-10 14:00'
+created_date: '2026-11-10T10:28:00Z'
+updated_date: '2026-12-23T05:54:04Z'
 labels:
   - tooling
 dependencies: []
@@ -87,4 +87,6 @@ Parked 2026-11-10. Founder ruling, verbatim: "github ci switched off immediately
 The built work is kept uncommitted, on purpose, in .claude/worktrees/lls-16-ci-minutes (branch feat/lls-16-ci-minutes, on main ce5314f): .github/scripts/ci-changes.sh and its test (the gate, 66 cases), .github/scripts/ci-minutes.mjs and its test, the ci.yml wiring, and the ci-local changes (the gate steps mirrored, job conditions accepted, CI_ONLY_ENV). The local CI ticket may take ci-changes.sh and the ci-local job condition change. Do not delete that worktree without asking lelastslice-33. At the park: 23 of 23 local CI steps passed; review passes 1 to 4 each found new defects, all fixed; pass 5 was stopped when CI was switched off, so the review loop did not reach a clean pass. Acceptance criterion 5, the re-measure, is moot while GitHub CI is off.
 
 Learning log entries owed to LLS-14: the reader search missed paths built from join segments (the brand kit, caught by review pass 1); several negative controls were dead (matched the passing wording, or a PATH that still held the tools); the mutation harness exposed four redundant guards, which were removed.
+
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): closed, overtaken by decision-39: standard GitHub hosted runners are free in public repositories; ci.yml is dispatch only.
 <!-- SECTION:NOTES:END -->
