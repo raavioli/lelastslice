@@ -31,7 +31,7 @@
         ]
       },
       {
-        "text": "==term:Entropy== is the surprise to expect: each surprise weighted by its chance, added up. The wheel's entropy is about 0.83 natural units, not the plain average of the three surprises, about 1.41.\n\nA certain row has an entropy of 0; equal chances give the most: for three sides, ln 3, about 1.099 natural units.",
+        "text": "==term:Entropy== is the surprise to expect: each surprise weighted by its chance, added up. The wheel's entropy is about 0.83 natural units, not the plain average of the three surprises, about 1.41 natural units.\n\nA certain row has an entropy of 0; equal chances give the most: for three sides, ln 3, about 1.099 natural units.",
         "facts": [
           "entropy-defined",
           "entropy-of-the-wheel",
@@ -39,7 +39,7 @@
         ]
       },
       {
-        "text": "==term:Cross entropy== is the surprise to expect when the callers follow one row and the agent scores with another. At the gym shop the callers order in thirds and the agent holds the chain's row: about 1.41 natural units.\n\nIt is never below the entropy of the callers' row, here about 1.099 natural units.",
+        "text": "==term:Cross entropy== is the surprise to expect when the callers follow one row and the agent scores with another. At the gym shop the callers order in thirds and the agent holds the chain's row: about 1.41 natural units.\n\nIt is never below the callers' own entropy, here about 1.099 natural units.",
         "facts": [
           "cross-entropy-defined",
           "cross-entropy-worked"
@@ -55,7 +55,7 @@
         ]
       },
       {
-        "text": "==term:Perplexity== undoes the surprise into a count of equal wedges: 2 raised to a cross entropy in bits, or e raised to it in natural units. When the callers' own row is scored, the cross entropy is the entropy.\n\n- 2 bits, or about 1.386 natural units, undo to 4; equal thirds undo to 3.\n- The wheel's entropy, about 0.832 natural units, undoes to about 2.30.",
+        "text": "==term:Perplexity== undoes the surprise into a count of equal wedges (equally likely choices): 2 raised to a cross entropy in bits, or e raised to it in natural units. When the callers' own row is scored, the cross entropy is the entropy.\n\n- 2 bits, or about 1.386 natural units, undo to 4; equal thirds undo to 3.\n- The wheel: about 0.832 natural units undo to about 2.30 equal wedges.",
         "facts": [
           "perplexity-defined",
           "perplexity-worked"
@@ -76,7 +76,7 @@
     },
     "code": {
       "language": "python",
-      "source": "import math\nq = [0.665, 0.245, 0.090]  # the agent's row: cookie, dip, salad\np = [1/3, 1/3, 1/3]        # the callers' row at the gym shop\ndef surprise(c): return math.log(1 / c)  # log of one over the chance\ndef entropy(row): return sum(c * surprise(c) for c in row)  # surprise to expect\ndef cross_entropy(p, q): return sum(a * surprise(b) for a, b in zip(p, q))\ndef kl(p, q): return cross_entropy(p, q) - entropy(p)  # the extra surprise\ndef perplexity(row): return math.exp(entropy(row))  # surprise as equal wedges\nprint(f\"{surprise(q[2]):.2f}\")              # 2.41, the salad's surprise\nprint(f\"{entropy(q):.2f}\")                  # 0.83, the surprise to expect\nprint(f\"{cross_entropy(p, q):.2f}\")         # 1.41, the gym shop\nprint(f\"{kl(p, q):.3f} {kl(q, p):.3f}\")     # 0.309 0.266, two directions\nprint(f\"{perplexity(q):.2f}\")               # 2.30 equal wedges\n"
+      "source": "import math\nq = [0.665, 0.245, 0.090]  # the agent's row: cookie, dip, salad\np = [1/3, 1/3, 1/3]        # the callers' row at the gym shop\ndef surprise(c): return math.log(1 / c)  # log(1/c) in natural units\ndef entropy(row): return sum(c * surprise(c) for c in row)  # surprise to expect\ndef cross_entropy(p, q): return sum(a * surprise(b) for a, b in zip(p, q))\ndef kl(p, q): return cross_entropy(p, q) - entropy(p)  # the extra surprise\ndef perplexity(row): return math.exp(entropy(row))  # surprise as equal wedges\nprint(f\"{surprise(q[2]):.2f}\")              # 2.41, the salad's surprise\nprint(f\"{entropy(q):.2f}\")                  # 0.83, the surprise to expect\nprint(f\"{cross_entropy(p, q):.2f}\")         # 1.41, the gym shop\nprint(f\"{kl(p, q):.3f} {kl(q, p):.3f}\")     # 0.309 0.266, two directions\nprint(f\"{perplexity(q):.2f}\")               # 2.30 equal wedges\n"
     },
     "facts": [
       "surprise-defined",
@@ -99,7 +99,7 @@
     }
   },
   "theCatch": {
-    "text": "Out of the kitchen: the wheel as the agent's guess, both shops, the thirds and the Shift Manager's mistakes are made up. A voice agent taking a chain's phone orders, card included, is real.\n\n- ==careful:Rare is not unclear: the agent asks \"Did you say salad?\" when it is unsure of what it heard, not because the salad is rare.==\n- **A surprise has a unit**. Undo about 1.386 natural units as bits and you get about 2.61 wedges, not 4. Undo 2 bits as natural units and you get about 7.39 wedges.\n- **Entropy needs the right callers**. The running average settles at the entropy only when callers order the way the wheel's wedges say.",
+    "text": "Out of the kitchen: the wheel as the agent's guess, both shops, the thirds and the Shift Manager's mistakes are made up. A voice agent taking a chain's phone orders, card included, is real.\n\n- ==careful:Rare is not unclear: the agent asks \"Did you say salad?\" when it is unsure of what it heard, not because the salad is rare.==\n- **A surprise has a unit**. Undo about 1.386 natural units as bits: about 2.61 equal wedges, not 4. Undo 2 bits as natural units: about 7.39 equal wedges.\n- **Entropy needs the right callers**. The running average settles at the entropy only when callers order the way the wheel's wedges say.",
     "facts": [
       "voice-agents-take-pizza-calls",
       "unsure-agent-confirms-asks-or-hands-over",

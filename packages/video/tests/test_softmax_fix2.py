@@ -220,10 +220,10 @@ def test_s58_the_one_tag_sits_on_the_wheel_clear_of_the_dial_ring(stub, sc, segs
 
 # ---- round 4
 
-def test_s12_every_strip_says_times_e_and_none_says_cut(stub, sc, segs):
+def test_s12_every_strip_says_times_e_and_only_the_cut_strip_says_cut_by_e(stub, sc, segs):
     seg = segs["s12"]
     names = [s["name"] for s in shown(record(sc, seg, end(seg)), 0.3) if s["label"] == "tag" and s["kind"] == "text"]
-    assert not any("cut" in n for n in names), names
+    assert not any("cut" in n for n in names if n != "cut by e"), names   # LLS-174: the one tag that says cut is the voice's own "cut by e"
     rects = [s["box"] for s in shown(record(sc, seg, end(seg))) if s["kind"] == "rect" and s["name"] == "fill" and 3 < s["box"][3] - s["box"][1] < 80]
     widths = sorted(round(b[2] - b[0]) for b in rects)
     assert round(27.2 * 9) in widths and round(10 * 9) in widths, widths          # the dip's strip has grown to 27.2 cm, the salad's stays 10 cm
