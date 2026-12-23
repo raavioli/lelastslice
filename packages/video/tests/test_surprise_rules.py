@@ -4,6 +4,7 @@ The number rule: a numeral shows only on the word that says it, and every on scr
 unit or is tagged a chance or a share. The screen rule: the Order Taker's screen face never shows a
 number. Each rule has a control.
 """
+import json
 import re
 
 import pytest
@@ -67,14 +68,34 @@ def spoken_numerals(seg):
     return out
 
 
+def lecture_code_lines():
+    """Every line of every code source in the lecture: on screen code is exempt from the numeral rule (founder 2026-12-23)."""
+    out = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("source"), str):
+                out.update(o["source"].split("\n"))
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(json.loads((EP.lecture_dir / "lecture.json").read_text()))
+    out.discard("")
+    return out
+
+
 def early_numerals(sc, segs, step=STEP, thr=0.05):
     bad, said = [], {}
+    code = lecture_code_lines()
     for s in segs:
         now = spoken_numerals(s)
         kept = said.get(s["panel"], set()) if s["panel"] else set()
         for t in times(s, step):
             for x in record(sc, s, t):
-                if x["kind"] != "text" or x["a"] < thr or x["name"] in CARDS:
+                if x["kind"] != "text" or x["a"] < thr or x["name"] in CARDS or x["name"] in code:
                     continue
                 for n in NUM.findall(x["name"]):
                     if n in kept or (n in now and now[n] <= t + 0.05):
