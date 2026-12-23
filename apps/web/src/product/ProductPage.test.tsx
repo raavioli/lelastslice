@@ -9,9 +9,10 @@ import { MILESTONES } from './milestones'
 import { StartHere } from '../StartHere'
 import { ProductPage } from './ProductPage'
 
-// The page reads the catalogue, whether it failed, and the roadmaps from the windows.
+// The page reads the catalogue, whether it failed, and the roadmaps from the windows; the Start here pop up reads the front
+// window, and shows only when none is open, so the mock has none.
 let windows: { catalogue: Catalogue | null; catalogueFailed?: boolean; roadmaps: Record<string, Roadmap> }
-vi.mock('../windows/WindowsProvider', () => ({ useWindows: () => windows }))
+vi.mock('../windows/WindowsProvider', () => ({ useWindows: () => ({ front: null, ...windows }) }))
 
 const ep = (slug: string) => ({ slug, title: `Story ${slug}`, lesson: `Lesson ${slug}` })
 const mathWith = (episodes: string[], seasons = 1): Catalogue => ({
