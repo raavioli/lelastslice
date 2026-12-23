@@ -811,7 +811,7 @@ def s12(k):
         tags_pair(k, frac, at(k, wf), bits, at(k, wb), 560, ty)
         leader(k, f, cx, cy, r, 560, ty, at(k, wf))
     tags_pair(k, "1/2", at(k, "1/2"), "1 bit", at(k, "1"), 470, 600)
-    leader(k, 0.5, cx, cy, r, 470, 600, at(k, "1/2"))
+    leader(k, 0.5, cx, cy, r, 470, 600, at(k, "1/2"), extra=0)  # the post starts just past this tick, so no gap
     end = tags_pair(k, "whole turn", at(k, "whole"), "0 bits", at(k, "0"), 80, 165)
     x0, y0 = polar(cx, cy, r + 8, 0.0)
     k.line([(x0, y0 - 4), (end + 8, 158)], TOM, 2, ap(k, at(k, "whole"), 0.3))

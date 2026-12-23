@@ -31,6 +31,16 @@ def test_a_numeral_in_a_non_lecture_code_line_is_still_flagged(stub, sc, segs, m
     assert "2" in {b[3] for b in early_numerals(sc, [s])}
 
 
+def test_a_tag_carrying_a_lecture_code_line_is_still_flagged(stub, sc, segs, monkeypatch):  # negative control
+    """Only code drawn as plain text is exempt; a tag is a label, so the numeral rule still holds for it."""
+    real = sc.SCENES["s56"]
+    s = seg_of(segs, "s56")
+    line = "    return math.log(1 / chance)"
+    assert line in lecture_code_lines()
+    monkeypatch.setitem(sc.SCENES, "s56", lambda k: (real(k), k.tag(line, 600, 600, 0.0, None, size=20)))
+    assert "1" in {b[3] for b in early_numerals(sc, [s])}
+
+
 def test_s52_score_card_has_its_own_minus_and_nothing_scribbled_on_it(stub, sc, segs):
     s = seg_of(segs, "s52")
     shapes, lines = record_with_lines(sc, s, info(s)["T"] - 0.4)
@@ -42,12 +52,17 @@ def test_s52_score_card_has_its_own_minus_and_nothing_scribbled_on_it(stub, sc, 
     assert inside == []
 
 
-def test_s12_half_leader_starts_like_the_other_leaders(stub, sc, segs):
+def test_s12_half_leader_starts_at_the_half_tick_and_clear_of_the_stand(stub, sc, segs):
+    """The 1/2 tick sits right above the stand's post, so its leader starts at the tick's outer end (no gap),
+    not the 8 unit gap the other leaders use, which lands inside the post (cross model review, 2026-12-23)."""
     from math import hypot
     s = seg_of(segs, "s12")
     _, lines = record_with_lines(sc, s, info(s)["T"] - 0.05)
-    want = sc.gauge_xy(330, 380, 120, 0.5, 8)
+    cx, cy, r = 330, 380, 120
+    tick_end = sc.gauge_xy(cx, cy, r, 0.5, 0)
+    post_top = cy + r * 1.3                                   # draw_stand: the post runs down from here, 4 wide
     ends = [ln for ln in lines if len(ln["pts"]) == 2 and hypot(ln["pts"][1][0] - 460 * U, ln["pts"][1][1] - 593 * U) < 3 * U]
     assert len(ends) == 1
     x0, y0 = ends[0]["pts"][0]
-    assert hypot(x0 - want[0] * U, y0 - want[1] * U) <= 4, (x0 / U, y0 / U, want)
+    assert hypot(x0 - tick_end[0] * U, y0 - tick_end[1] * U) <= 1 * U, (x0 / U, y0 / U, tick_end)
+    assert y0 / U < post_top - 2, (y0 / U, post_top)

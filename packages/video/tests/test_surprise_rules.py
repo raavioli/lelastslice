@@ -69,12 +69,13 @@ def spoken_numerals(seg):
 
 
 def lecture_code_lines():
-    """Every line of every code source in the lecture: on screen code is exempt from the numeral rule (founder 2026-12-23)."""
+    """Every line of every code block (an object with a language and a source) in the lecture: on screen code is
+    exempt from the numeral rule (founder 2026-12-23)."""
     out = set()
 
     def walk(o):
         if isinstance(o, dict):
-            if isinstance(o.get("source"), str):
+            if isinstance(o.get("source"), str) and "language" in o:
                 out.update(o["source"].split("\n"))
             for v in o.values():
                 walk(v)
@@ -95,7 +96,7 @@ def early_numerals(sc, segs, step=STEP, thr=0.05):
         kept = said.get(s["panel"], set()) if s["panel"] else set()
         for t in times(s, step):
             for x in record(sc, s, t):
-                if x["kind"] != "text" or x["a"] < thr or x["name"] in CARDS or x["name"] in code:
+                if x["kind"] != "text" or x["a"] < thr or x["name"] in CARDS or (x["label"] is None and x["name"] in code):
                     continue
                 for n in NUM.findall(x["name"]):
                     if n in kept or (n in now and now[n] <= t + 0.05):
