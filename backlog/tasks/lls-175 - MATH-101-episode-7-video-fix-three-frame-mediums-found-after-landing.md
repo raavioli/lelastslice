@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T17:04:19Z'
-updated_date: '2026-12-23T06:01:17Z'
+updated_date: '2026-12-23T06:14:04Z'
 labels:
   - content
 dependencies: []
@@ -43,4 +43,11 @@ A read only Gemini frames audit of the landed episode 7 video (one still per sce
 Founder ruling 2026-12-23 (panel, curriculum session lelastslice-10): code shown on screen is exempt from the no numeral before it is spoken rule; on screen code reads exactly as the lecture code (math.log(1 / chance)); the rule still applies to labels and tags. Next session: fix s56 and s52 (and check A1, s12), adjust test_surprise_rules.py so code is exempt with a test that pins it, rebuild episode 7, review, PR.
 
 Claimed 2026-12-23 by the curriculum session lelastslice-f1 (founder order); lane lls-175-ep7-video-fix.
+
+Plan, approved by the founder 2026-12-23 (spec by Opus, build by Sonnet, decision-46). All in packages/video, lane lls-175-ep7-video-fix. Tests first, each seen failing for the right reason.
+
+1. A3, s56 (scenes.py): the second code line reads "    return math.log(1 / chance)", as lecture.json's code. test_surprise_rules.py: (a) new test, every s56 text line that starts with "def " or "    return" is a line of the lecture code (the "source" of lecture.json's code cells), so it fails on main; (b) early_numerals skips a text whose name is exactly a line of the lecture code (founder ruling: on screen code is exempt, labels and tags are not); (c) negative control: a code like line not in the lecture code, such as "    return math.log(2 / chance)", drawn in s56 before 2 is spoken, is still flagged.
+2. A2, s52: remove the loose "-" text, its show_minus fade and the stray three point line. The card is score-card-blank faded in at "likelihood", cross faded to score-card-minus (episode 5 kit: a red bar then a scribble, a number below zero, no numeral) at "negative"; it stays the minus card to the end, since the card is the log likelihood and the surprise is the marker on the doubt track, whose slide at "minus it" is unchanged. Test: at the end of s52 score-card-minus is drawn at alpha above 0.5, and no line record lies inside the card's bounds; it fails on main.
+3. A1, s12: the 1/2 leader starts at the 1/2 mark like the other four leaders (leader default extra 8, not 40). Test: the 1/2 leader's first point is within 4 px of gauge_xy(cx, cy, r, 0.5, 8); it fails on main.
+4. Then the lead (not the builder): the fast video suite, rebuild surprise.mp4 from the lls-140 build cache and check its length equals lecture.json durationSeconds, stills of s12, s52 and s56 read, review by decision-32 (Opus plus a Gemini cross pass), ci-local, PR, hosted CI; the founder merges.
 <!-- SECTION:NOTES:END -->
