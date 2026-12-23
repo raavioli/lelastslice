@@ -21,4 +21,15 @@ describe('product.css', () => {
     expect(css).not.toMatch(/rgba?\(/i)
     expect(css).not.toMatch(/hsla?\(/i)
   })
+
+  it('never sets a colour on every link of the pop up, which would beat the primary button text', () => {
+    expect(css).not.toMatch(/\.start-here-actions a\s*\{[^}]*color/)
+    expect(css).toMatch(/\.start-here-actions a:not\(\.sketch-button\)\s*\{[^}]*color:\s*var\(--ink\)/)
+  })
+
+  it('lays the cards out by the container, not the viewport', () => {
+    expect(css).toMatch(/\.product-page\s*\{[^}]*container-type:\s*inline-size/)
+    expect(css).toMatch(/@container\s*\(min-width:\s*720px\)/)
+    expect(css).not.toMatch(/@media/)
+  })
 })
