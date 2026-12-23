@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude-curriculum'
 created_date: '2026-12-22T13:08:54Z'
-updated_date: '2026-12-22T14:36:03Z'
+updated_date: '2026-12-23T06:57:27Z'
 labels:
   - deploy
 dependencies: []
@@ -49,6 +49,8 @@ All seven MATH 101 season 1 episodes are on main: episodes 4 and 5 (PR 177, 178)
 Founder ruling 2026-12-22 (curriculum session f4346d67, panel): if this ticket is still open when the next curriculum session starts, that session may run the deploy itself (deploy-local for main, the five video copies, the smoke test, a live check of episodes 1 to 7), so the season 1 demo meet is not blocked. The platform session's UI tickets LLS-162, LLS-163 and LLS-167 stay its own.
 
 Curriculum session lelastslice-10, 2026-12-22, measured: the pilot VM crashed at 18:15:53 IST (probable cause per the platform session: a test cleanup in lane lls-166 that killed every process, since fixed). Hosted ci.yml 51070041105 on main 301fbe5 green 7 of 7. cd.yml for 301fbe5 failed twice (runs 51072461293, 51073462063) at "Push the server image": docker push answers "unknown blob"; no image published; no GitHub incident; deploy files unchanged since 8682771. Handed to the platform session (CD is its work). The pilot is back on the last good 8682771, smoke all 5 checks passed, 19:27 IST. The five videos match lecture.json on main by ffprobe and wait in their lanes until a publish works.
+
+Curriculum session lelastslice-f1, 2026-12-23 12:10 IST: deployed main 5e9577d (code as 4cece9a: LLS-139, LLS-161, LLS-174) after ci.yml run 51264346286 (7 of 7) and cd.yml run 51265829795 (gate and publish) on that sha; softmax.mp4 replaced by the LLS-174 rebuild (712.166667 s, equal to lecture.json; the previous file kept as a hard link at scratch/content-session/demo/old-media-d036da5/math-101/softmax.mp4). Smoke 5 of 5; live check 75 of 75 (every episode, every cheat sheet one page on A4 and Letter). Needed the temporary DNS fix noted on LLS-173.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
