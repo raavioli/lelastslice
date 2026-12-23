@@ -89,7 +89,7 @@
     {
       "id": "card-walks-add",
       "kind": "what",
-      "front": "Episode 5's meal has step chances 0.5, 0.4 and 0.25, which multiply to 0.05. What are the three step surprises in bits, and what is the surprise of the whole meal?",
+      "front": "Episode 5's meal has step chances 0.5, 0.4 and 0.25, which multiply to 0.05. What is the surprise of the whole meal in bits?",
       "back": "1 bit, about 1.32 bits and 2 bits. Added they come to about 4.32 bits, which is the surprise of a chance of 0.05. Multiplying the chances is adding the surprises. The meal is read on episode 5's pile of 20 baskets; no new wheel is made for it.",
       "facts": [
         "surprises-add"
@@ -237,14 +237,14 @@
       "id": "card-wrong-tape",
       "kind": "spot-the-mistake",
       "front": "\"The loss is about 1.386 natural units. Each bit undone doubles the count, so the side question is as hard as about 2.61 equal wedges.\" What is wrong?",
-      "back": "The surprise was measured in natural units and undone as bits. In natural units each natural unit undone multiplies the count by e, and about 1.386 natural units undo to 4 equal wedges. The same surprise is 2 bits, which also undo to 4 equal wedges. The other mix is just as wrong: 2 bits undone as natural units give about 7.39 wedges.",
+      "back": "The surprise was measured in natural units and undone as bits. In natural units each natural unit undone multiplies the count by e, and about 1.386 natural units undo to 4 equal wedges. The same surprise is 2 bits, which also undo to 4 equal wedges. The other mix is just as wrong: 2 bits undone as natural units give about 7.39 equal wedges.",
       "facts": [
         "perplexity-worked"
       ],
       "figure": {
         "kind": "still",
         "file": "undo-in-its-own-unit-deck.svg",
-        "alt": "One chance of 0.25, read in both units: 2 bits and about 1.386 natural units, with the note the same surprise. On the clipboard of the Shift Manager one arrow is drawn from the natural reading: about 1.386 natural units undone as bits gives about 2.61 wedges. The arrow is not crossed through and carries no label. Beside it two more arrows, one from each reading, lead to blank wheels with question marks. No tick, no cross, no count of 4 and no caption is drawn. What should each reading undo to, and in which unit?"
+        "alt": "One chance of 0.25, read in both units: 2 bits and about 1.386 natural units, with the note the same surprise. On the clipboard of the Shift Manager one arrow is drawn from the natural reading: about 1.386 natural units undone as bits gives about 2.61 equal wedges. The arrow is not crossed through and carries no label. Beside it two more arrows, one from each reading, lead to blank wheels with question marks. No tick, no cross, no count of 4 and no caption is drawn. What should each reading undo to, and in which unit?"
       }
     },
     {
@@ -280,7 +280,7 @@
       "id": "card-entropy-counts-bits",
       "kind": "what",
       "front": "Entropy is also a length. A length of what?",
-      "back": "Of messages. Give each answer a binary code as long as its surprise in bits, rounded up to a whole number, so likely answers get short codes and rare ones long codes, and the average code length comes close to the entropy. Eight horses with chances 1/2, 1/4, 1/8 and 1/16, and 1/64 for each of the other four, have an entropy of 2 bits and a code that averages 2 bits a race. Eight equally likely horses need 3 bits.",
+      "back": "Of messages. Give each answer a binary code as long as its surprise in bits, rounded up to a whole number, so likely answers get short codes and rare ones long codes, and the average code length comes close to the entropy. Eight horses with chances 1/2, 1/4, 1/8 and 1/16, and 1/64 for each of the other four, have an entropy of 2 bits and a code that averages 2 bits a race. Eight equally likely horses need 3 bits each.",
       "facts": [
         "entropy-counts-bits"
       ]

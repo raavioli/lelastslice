@@ -3,12 +3,10 @@ import type { StillFigure } from '@lelastslice/course-format/types'
 import { takeawaysOf } from '@lelastslice/course-format/notes'
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { BEATS } from './LecturePage'
 import { FormulasPage } from './FormulasPage'
 import { TakeawaysPage } from './TakeawaysPage'
 import { realEpisode } from './realEpisodes'
 
-const beatTitle = (beat: ReturnType<typeof takeawaysOf>[number]['beat']) => BEATS.find(([k]) => k === beat)![1]
 
 const still: StillFigure = { kind: 'still', file: 'two-arrows.svg', alt: 'Two arrows from one corner.', caption: 'Two arrows, one direction.' }
 
@@ -20,7 +18,7 @@ describe('the Takeaways page', () => {
   })
 
 
-  it("lists the lecture's takeaways in beat order, each with its beat", () => {
+  it("lists the lecture's takeaways in beat order, without the beat line", () => {
     const e = realEpisode('math-101', 'vectors')!
     const listed = takeawaysOf(e.lecture.notes)
     render(<TakeawaysPage lecture={e.lecture} />)

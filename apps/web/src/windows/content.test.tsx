@@ -8,6 +8,8 @@ import { campusCatalogue } from '../iso/campusFixture'
 import { realCatalogue, realEpisode } from '../episode/realEpisodes'
 import { LECTURE_KEY, resetLectureMode } from '../episode/lectureMode'
 import { forgetPlaces, publishedVideo, publishVideo, rememberPlace, requestWatch, watchPending, type PublishedVideo } from '../episode/lectureVideo'
+import { placeById } from '../iso/placeSpecs'
+import { PLACE_ART_BOX } from './place-art'
 import { MIXED, PLANNED, PLANNED_STOPS, plannedCatalogue, plannedRoadmaps } from '../iso/plannedFixture'
 import { routes } from '../routes'
 import { stubMapLayout } from '../test-helpers'
@@ -48,6 +50,14 @@ function boot(path: string, width = 1280, api?: (url: string, init: RequestInit)
   return render(<RouterProvider router={router} />)
 }
 const where = () => router.state.location.pathname
+/** A signed in learner whose device and server agree: the Roadmap offers Mark ticks only to such a learner. */
+const learner = { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] }
+const asLearner = (url: string) => {
+  if (url === '/api/me') return new Response(JSON.stringify(learner), { status: 200 })
+  if (url === '/api/sync/push') return new Response(JSON.stringify({ userId: 'u1', applied: 0, skipped: 0, lastSeq: 0 }), { status: 200 })
+  if (url === '/api/sync/pull') return new Response(JSON.stringify({ userId: 'u1', changes: [], lastSeq: 0, more: false }), { status: 200 })
+  return undefined
+}
 // The Roadmap window opens before the campus has named its course ("Loading the campus..."), now that its title is the word alone: wait for the course heading.
 const dialog = async (name: string | RegExp) => {
   const w = await screen.findByRole('dialog', { name })
@@ -83,10 +93,11 @@ const LARGE_MAP = {
 const serveMap = (url: string) => (url === '/api/courses/large-course/roadmap' ? new Response(JSON.stringify(LARGE_MAP), { status: 200 }) : undefined)
 
 describe('the Roadmap window', () => {
-  it('draws the mark and the bookmark as tick boxes, ticked with the done word and date once marked', async () => {
-    boot(`/course/${LARGE}`)
+  it('draws the mark and the bookmark as tick boxes, both unticked until pressed, and the bookmark ticks when pressed', async () => {
+    boot(`/course/${LARGE}`, 1280, asLearner)
     const w = await dialog('Roadmap')
     const ep4 = within(w).getByRole('list', { name: 'Stops of Season 1' }).querySelector<HTMLElement>('[data-episode="s1-e4"]')!
+    await within(ep4).findAllByRole('button', { name: /^Mark / }) // a signed in learner has both kinds
     for (const b of within(ep4).getAllByRole('button')) {
       expect(b.querySelector('svg.tick-box')).toHaveAttribute('aria-hidden', 'true')
       expect(b.querySelector('svg.tick-box')).not.toHaveClass('ticked')
@@ -99,8 +110,9 @@ describe('the Roadmap window', () => {
   })
 
   it('lists every season and every stop, numbered season.episode, with each part, its mark and the lesson', async () => {
-    boot(`/course/${LARGE}`)
+    boot(`/course/${LARGE}`, 1280, asLearner)
     const w = await dialog('Roadmap')
+    await within(w).findAllByRole('button', { name: /^Mark lecture finished/ })
     const map = within(w).getByRole('list', { name: 'Roadmap' })
     expect(within(map).getAllByRole('listitem').filter((li) => li.hasAttribute('data-season'))).toHaveLength(large.seasons.length)
     expect(map.querySelectorAll('[data-episode]')).toHaveLength(STOPS)
@@ -115,8 +127,9 @@ describe('the Roadmap window', () => {
   })
 
   it("links each stop's six pages to their addresses, named by page and row number", async () => {
-    boot(`/course/${LARGE}`)
+    boot(`/course/${LARGE}`, 1280, asLearner)
     const w = await dialog('Roadmap')
+    await within(w).findAllByRole('button', { name: /^Mark lecture finished/ })
     const ep4 = within(w).getByRole('list', { name: 'Stops of Season 1' }).querySelector<HTMLElement>('[data-episode="s1-e4"]')!
     expect(within(ep4).getByRole('link', { name: 'Lecture, 1.4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/lecture`)
     expect(within(ep4).getByRole('link', { name: 'Cheat sheet, 1.4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/handout`)
@@ -270,7 +283,7 @@ describe('the Roadmap window', () => {
     expect(mark).toHaveAttribute('aria-pressed', 'true')
     expect(folders()).toEqual(['Flash cards: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked'])
     await act(() => router.navigate('/notes'))
-    const notes = await dialog('Notes with the TA')
+    const notes = await dialog('Notes')
     expect(within(notes).getByRole('link', { name: 'Flash cards, 1.4: Maths of S1 E4' })).toHaveAttribute('href', `/course/${LARGE}/s1-e4/deck`)
     await user.click(within(notes).getByRole('button', { name: 'Remove bookmark: Flash cards, 1.4: Maths of S1 E4' }))
     expect(folders()).toEqual([])
@@ -356,17 +369,15 @@ async function enabled(w: HTMLElement, name: string) {
 describe('recording progress in the Roadmap window', () => {
   const me = { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] }
 
-  it('signed out: a mark is refused, nothing is saved, and the learner is told to sign in', async () => {
+  it('signed out: the Roadmap offers no Mark tick, since a mark cannot be saved; the Bookmark ticks stay', async () => {
     boot(`/course/${LARGE}`)
     const w = await dialog('Roadmap')
-    const user = userEvent.setup()
+    await within(w).findByRole('list', { name: 'Stops of Season 1' })
+    expect(within(w).queryAllByRole('button', { name: /^Mark / })).toHaveLength(0) // rule: no-mark-tick-while-signed-out
+    expect(within(w).getAllByRole('button', { name: /^Bookmark /i }).length).toBeGreaterThan(0)
+    expect(within(w).getAllByRole('link', { name: /^Lecture, 1\.\d+$/ })).toHaveLength(9)
     expect(within(w).getByRole('status')).toBeEmptyDOMElement()
-    await user.click(within(w).getByRole('button', { name: 'Mark lecture finished, 1.4' }))
-    await vi.waitFor(() => expect(within(w).getByRole('status')).toHaveTextContent('Sign in to save your progress.'))
-    const ep4 = within(w).getByText('1.4 S1 E4').closest('li')!
-    expect(within(ep4).queryByText(/^Finished /)).toBeNull()
-    expect(within(ep4).getByRole('button', { name: 'Mark lecture finished, 1.4' })).toBeInTheDocument()
-    expect(await new ProgressDb('lls-progress').progress.count()).toBe(0)
+    expect(await new ProgressDb('lls-progress').progress.count()).toBe(0) // nothing is saved
     expect(posts.filter((u) => u.startsWith('/api/sync'))).toEqual([])
   })
 
@@ -483,8 +494,10 @@ describe('recording progress in the Roadmap window', () => {
     expect(order.lastIndexOf('/api/sync/push')).toBeLessThan(order.indexOf('/api/auth/logout'))
     await act(() => router.navigate(`/course/${LARGE}`))
     const again = await dialog('Roadmap')
-    await enabled(again, 'Mark lecture finished, 1.3') // the button waits for the progress store, like the first time
-    expect(within(again).queryByText(/^Finished /)).toBeNull()
+    // Signed out now: the device's progress is gone, and the Roadmap offers no Mark tick.
+    await vi.waitFor(async () => expect(await new ProgressDb('lls-progress').progress.count()).toBe(0))
+    await vi.waitFor(() => expect(within(again).queryByText(/^Finished /)).toBeNull())
+    await vi.waitFor(() => expect(within(again).queryByRole('button', { name: 'Mark lecture finished, 1.3' })).toBeNull())
     document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
   })
 })
@@ -554,7 +567,7 @@ describe('opening windows from the classroom', () => {
     const user = userEvent.setup()
     await user.click(await btn('Course: Large Course'))
     await user.click(await btn('Your desk: notes, reminders and bookmarks, Large Course'))
-    const notes = await dialog('Notes with the TA')
+    const notes = await dialog('Notes')
     expect(within(notes).getByRole('combobox', { name: 'Course' })).toHaveValue(LARGE)
     expect(notes.contains(document.activeElement)).toBe(true)
     expect(document.activeElement).not.toBe(within(notes).getByRole('region', { name: 'TA chat' }))
@@ -566,7 +579,7 @@ describe('opening windows from the classroom', () => {
 describe('the Notes window', () => {
   it('keeps notes, bookmarks and reminders for the course on this device, and says so', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     expect(within(w).getByText(/your notes are kept on this device/i)).toBeInTheDocument()
     const user = userEvent.setup()
     await user.type(await within(w).findByLabelText('New note'), 'Base case first')
@@ -591,7 +604,7 @@ describe('the Notes window', () => {
   it('lists a bookmark whose episode the course no longer has, so it can be taken off', async () => {
     localStorage.setItem(NOTES_KEY, JSON.stringify({ v: 1, courses: { [LARGE]: { notes: [], reminders: [], bookmarks: [{ id: 'b1', episode: 'gone', part: 'deck' }] } } }))
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const user = userEvent.setup()
     await user.selectOptions(await within(w).findByRole('combobox', { name: 'Course' }), LARGE)
     expect(within(w).getByText('Flash cards of an episode no longer in the course')).toBeInTheDocument()
@@ -601,7 +614,7 @@ describe('the Notes window', () => {
 
   it('shows what another tab saved, so a change here cannot write over it', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const course = ((await within(w).findByRole('combobox', { name: 'Course' })) as HTMLSelectElement).value
     const saved = { v: 1, courses: { [course]: { notes: [{ id: 'n1', text: 'Written in the other tab', at: '2026-11-07T10:00:00.000Z' }], bookmarks: [], reminders: [] } } }
     act(() => {
@@ -617,7 +630,7 @@ describe('the Notes window', () => {
 
   it('shows what an older tab saved under the v1 key, and keeps a note it saved there', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const course = ((await within(w).findByRole('combobox', { name: 'Course' })) as HTMLSelectElement).value
     act(() => {
       localStorage.setItem('lls.notes.v1', JSON.stringify({ v: 1, courses: { [course]: { notes: [{ id: 'n1', text: 'Written by the old build', at: '2026-11-07T10:00:00.000Z' }], bookmarks: [], reminders: [] } } }))
@@ -634,7 +647,7 @@ describe('the Notes window', () => {
     })
     try {
       boot('/notes')
-      const w = await dialog('Notes with the TA')
+      const w = await dialog('Notes')
       expect(screen.queryByText(/something went wrong/i)).toBeNull()
       const user = userEvent.setup()
       await user.type(await within(w).findByLabelText('New note'), 'Kept for this visit')
@@ -648,7 +661,7 @@ describe('the Notes window', () => {
 
   it('says under the heading only that the notes are kept on this device', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const side = within(w).getByRole('region', { name: 'Your notes' })
     expect(within(side).getByText('Your notes are kept on this device.')).toBeInTheDocument()
     expect(within(side).queryByText(/server side arrives/)).toBeNull()
@@ -656,7 +669,7 @@ describe('the Notes window', () => {
 
   it('shows the TA panel as a plain coming soon line, with no box and no Send', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const ta = within(w).getByRole('region', { name: 'TA chat' })
     expect(within(ta).getByText('TA: coming soon')).toBeInTheDocument()
     expect(within(ta).queryByLabelText('Ask the TA')).toBeNull()
@@ -666,26 +679,26 @@ describe('the Notes window', () => {
 
   it('Escape while typing a note leaves the box and keeps the words; the next Escape closes the window', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const user = userEvent.setup()
     expect(w).toHaveAccessibleDescription(expect.stringContaining('Escape closes the window you are in. In a box or a list, the first Escape leaves it and keeps your text; the next one closes the window. While a desk folder tooltip shows, the first Escape only dismisses it.'))
     const box = await within(w).findByLabelText('New note')
     await user.type(box, 'half a note')
     expect(box).toHaveFocus()
     await user.keyboard('{Escape}')
-    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+    expect(screen.getByRole('dialog', { name: 'Notes' })).toBe(w)
     expect(box).toHaveValue('half a note')
     // Focus is on the window itself: out of the box, and never dropped on the page body.
     expect(w).toHaveFocus()
     expect(where()).toBe('/notes')
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Notes' })).toBeNull()
     expect(where()).toBe('/')
   })
 
   it('Escape leaves every kind of field first: the course list, a one line box, and text edited in place', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const user = userEvent.setup()
     const inPlace = document.createElement('div')
     inPlace.setAttribute('contenteditable', 'true')
@@ -695,31 +708,31 @@ describe('the Notes window', () => {
       act(() => field.focus())
       expect(field).toHaveFocus()
       await user.keyboard('{Escape}')
-      expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+      expect(screen.getByRole('dialog', { name: 'Notes' })).toBe(w)
       expect(w).toHaveFocus()
     }
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Notes' })).toBeNull()
   })
 
   // An open course list is drawn by the browser, and some browsers (Chromium on Linux, measured for LLS-96) keep the
   // Escape press that shuts it: the page gets the release alone. The release with no press is that Escape.
   it('Escape that shut the open course list, seen only as the key coming up, leaves the list for the window; the next Escape closes it', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const list = await within(w).findByRole('combobox', { name: 'Course' })
     act(() => list.focus())
     fireEvent.keyUp(list, { key: 'Escape' })
-    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+    expect(screen.getByRole('dialog', { name: 'Notes' })).toBe(w)
     expect(w).toHaveFocus()
     fireEvent.keyDown(w, { key: 'Escape' })
     fireEvent.keyUp(w, { key: 'Escape' })
-    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Notes' })).toBeNull()
   })
 
   it('the key coming up after a press the page saw does nothing more, and one press covers one release only', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const list = await within(w).findByRole('combobox', { name: 'Course' })
     act(() => list.focus())
     // A press the page saw and left alone (text being composed), so focus is still on the list when keys come up.
@@ -736,13 +749,13 @@ describe('the Notes window', () => {
 
   it('the key coming up alone on a box is not ours: a box is not drawn by the browser, so its Escape always arrives as a press', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const list = await within(w).findByRole('combobox', { name: 'Course' })
     const box = within(w).getByLabelText('New note')
     act(() => box.focus())
     fireEvent.keyUp(box, { key: 'Escape' })
     expect(box).toHaveFocus()
-    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+    expect(screen.getByRole('dialog', { name: 'Notes' })).toBe(w)
     // The same release on the list does move focus, so the rule was listening all along.
     act(() => list.focus())
     fireEvent.keyUp(list, { key: 'Escape' })
@@ -751,7 +764,7 @@ describe('the Notes window', () => {
 
   it('the key coming up after a press that another part stopped on its way down is still a press the page saw', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const list = await within(w).findByRole('combobox', { name: 'Course' })
     act(() => list.focus())
     const stop = (e: Event) => e.stopPropagation()
@@ -769,7 +782,7 @@ describe('the Notes window', () => {
   // The press that closes a window hands focus back to what opened it; its release then lands on that opener.
   it('the key coming up on the list, after its press closed a window the list opened, does nothing more: one Escape is one step', async () => {
     boot('/notes')
-    const notes = await dialog('Notes with the TA')
+    const notes = await dialog('Notes')
     const list = await within(notes).findByRole('combobox', { name: 'Course' })
     act(() => list.focus())
     await act(() => router.navigate('/registrar'))
@@ -780,12 +793,12 @@ describe('the Notes window', () => {
     await waitFor(() => expect(list).toHaveFocus())
     fireEvent.keyUp(list, { key: 'Escape' })
     expect(list).toHaveFocus()
-    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(notes)
+    expect(screen.getByRole('dialog', { name: 'Notes' })).toBe(notes)
   })
 
   it('the key coming up is left alone while text is composed or when another part claimed it, and a press is forgotten once the page loses the keyboard', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const list = await within(w).findByRole('combobox', { name: 'Course' })
     act(() => list.focus())
     fireEvent.keyUp(list, { key: 'Escape', isComposing: true })
@@ -804,14 +817,14 @@ describe('the Notes window', () => {
 
   it('the key coming up on a course list in a window behind is left alone', async () => {
     boot('/notes')
-    const notes = await dialog('Notes with the TA')
+    const notes = await dialog('Notes')
     const list = await within(notes).findByRole('combobox', { name: 'Course' })
     await act(() => router.navigate('/registrar'))
     const reg = await dialog('Sign in')
     expect(reg).toHaveFocus()
     fireEvent.keyUp(list, { key: 'Escape' })
     expect(reg).toHaveFocus()
-    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Notes' })).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument()
   })
 
@@ -831,14 +844,14 @@ describe('the Notes window', () => {
     ],
   ])('Escape from %s closes the window at once: there is no text to keep', async (_name, make) => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     await within(w).findByLabelText('New note')
     const el = make()
     w.querySelector('.win-body')!.append(el)
     act(() => el.focus())
     expect(el).toHaveFocus()
     fireEvent.keyDown(el, { key: 'Escape' })
-    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Notes' })).toBeNull()
   })
 
   it.each([
@@ -846,12 +859,12 @@ describe('the Notes window', () => {
     ['key code 229', { keyCode: 229 }],
   ])('Escape that cancels text still being composed (%s) is left to the keyboard: focus stays in the box and the window stays', async (_name, init) => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const box = await within(w).findByLabelText('New note')
     act(() => box.focus())
     const sent = fireEvent.keyDown(box, { key: 'Escape', ...init })
     expect(box).toHaveFocus()
-    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(w)
+    expect(screen.getByRole('dialog', { name: 'Notes' })).toBe(w)
     // Not claimed either: the key is left for the keyboard that is composing.
     expect(sent).toBe(true)
     // The same key once composing is over leaves the box as usual.
@@ -861,13 +874,13 @@ describe('the Notes window', () => {
 
   it('Escape from a button in the window closes it at once, as before', async () => {
     boot('/notes')
-    const w = await dialog('Notes with the TA')
+    const w = await dialog('Notes')
     const user = userEvent.setup()
     await within(w).findByLabelText('New note')
     const add = within(within(w).getByRole('region', { name: 'Notes' })).getByRole('button', { name: 'Add' })
     act(() => add.focus())
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Notes with the TA' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Notes' })).toBeNull()
   })
 })
 
@@ -1103,5 +1116,70 @@ describe('the lecture video in the Roadmap', () => {
     act(() => requestWatch())
     await waitFor(() => expect(watchPending()).toBe(false)) // rule: no-video-clears-the-watch-request
     expect(section.querySelector('[role="status"]')).toHaveFocus() // rule: no-video-focuses-the-failure-line
+  })
+})
+
+describe('the closed places', () => {
+  const CLOSED = [
+    { id: 'library', title: 'Library', line: 'Every lecture, cheat sheet and flash card will sit on these shelves.', link: 'Read a lecture now', href: '/course/ai-engineering/large-course' },
+    { id: 'stadium', title: 'Stadium', line: 'The whole campus will meet here for big matches. The turf is still being rolled.', link: 'Take a season test', href: '/course/ai-engineering/large-course/seasons/s1/test' },
+    { id: 'pool', title: 'Swimming Pool', line: 'Laps between lectures. The tiles are down and the water is still filling.', link: 'Take a breath in the Meditation Room', href: '/place/meditation' },
+    { id: 'hangout', title: 'Hang Out', line: 'Sit about, swap notes and share the last slice. The benches are on order.', link: 'Open your notes', href: '/notes' },
+    { id: 'coffee', title: 'Coffee Shop', line: 'Fuel for a late study session. The kettle is still on.', link: 'See what Le Last Slice is', href: '/place/pizza' },
+  ]
+  for (const p of CLOSED) {
+    it(`${p.title} shows its heading, one decorative picture, its line and one link`, async () => {
+      boot(`/place/${p.id}`)
+      const w = await dialog(p.title)
+      expect(within(w).getByRole('heading', { name: 'Opening soon' })).toBeInTheDocument()
+      expect(within(w).getByText(p.line)).toBeInTheDocument()
+      const pictures = w.querySelectorAll('img')
+      expect(pictures).toHaveLength(1)
+      expect(pictures[0]!.getAttribute('alt')).toBe('')
+      const box = PLACE_ART_BOX[placeById(p.id)!.picture!]!
+      const [pw, ph] = [Number(pictures[0]!.getAttribute('width')), Number(pictures[0]!.getAttribute('height'))]
+      expect(ph / pw, `${p.title} picture keeps the ratio of its viewBox`).toBeCloseTo(box[1] / box[0], 1) // rule: place-art-size-follows-viewbox
+      await waitFor(() => expect(within(w).getAllByRole('link')).toHaveLength(1))
+      const link = within(w).getByRole('link')
+      expect(link).toHaveTextContent(p.link)
+      expect(link).toHaveAttribute('href', p.href)
+    })
+  }
+
+  it('with an empty catalogue the Library links back to the campus', async () => {
+    boot('/place/library', 1280, (url) => (url === '/api/catalogue' ? new Response(JSON.stringify({ schools: [] }), { status: 200 }) : undefined))
+    const w = await dialog('Library')
+    await within(w).findByRole('link')
+    expect(within(w).getByRole('link')).toHaveTextContent('Back to the campus')
+    expect(within(w).getByRole('link')).toHaveAttribute('href', '/')
+  })
+
+  // A hidden school is not drawn, so a closed place never sends a learner to it (placeNext.ts).
+  const withHidden = (hidden: (slug: string, k: number) => boolean) => (url: string) => {
+    if (url !== '/api/catalogue') return undefined
+    const schools = campusCatalogue.schools.map((q, k) => (hidden(q.slug, k) ? { ...q, hidden: true } : q))
+    return new Response(JSON.stringify({ schools }), { status: 200 })
+  }
+
+  it.each([
+    ['library', 'Library', 'Read a lecture now'],
+    ['stadium', 'Stadium', 'Take a season test'],
+  ] as const)('the %s skips a hidden school listed before a visible one', async (id, title, text) => {
+    boot(`/place/${id}`, 1280, withHidden((_, k) => k === 0)) // rule: closed-place-next-skips-hidden
+    const w = await dialog(title)
+    const [first, second] = campusCatalogue.schools
+    const link = await within(w).findByRole('link', { name: text })
+    expect(link.getAttribute('href')!.startsWith(`/course/${second!.slug}/${second!.courses[0]!.slug}`)).toBe(true)
+    expect(link.getAttribute('href')).not.toContain(`/${first!.slug}/`)
+  })
+
+  it.each([
+    ['library', 'Library'],
+    ['stadium', 'Stadium'],
+  ] as const)('the %s links back to the campus when the only schools are hidden', async (id, title) => {
+    boot(`/place/${id}`, 1280, withHidden(() => true))
+    const w = await dialog(title)
+    const link = await within(w).findByRole('link', { name: 'Back to the campus' })
+    expect(link).toHaveAttribute('href', '/')
   })
 })

@@ -1,9 +1,10 @@
 ---
 id: LLS-57
 title: Remaining findings of the Cursor CI review of 2026-11-26
-status: To Do
+status: Parked
 assignee: []
 created_date: '2026-11-27T14:39:13Z'
+updated_date: '2026-12-23T05:54:06Z'
 labels:
   - tooling
 dependencies: []
@@ -35,3 +36,9 @@ A read-only Cursor review of the CI (2026-11-26) raised findings the founder has
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): parked, blocked on the founder: AC1, the founder rules on each of the six findings.
+<!-- SECTION:NOTES:END -->

@@ -27,7 +27,7 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
   const location = useLocation()
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [mode, setMode] = useLectureMode()
-  // The empty place in the compact row where the lecture draws its Read switch (LecturePage, `slot`); held in state so the lecture draws again once it exists.
+  // The empty place in the compact row where the lecture draws its Read switch (LecturePage, `slot`); held in state, and only while the lecture is read as pages (the one mode that draws into it), so the lecture draws again once it exists. In a scroll no state is set from the ref: a set in the commit is urgent work right after it (LLS-106, e2e/windows.spec.ts "F6 pressed before a closed window").
   const [slot, setSlot] = useState<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -122,7 +122,9 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
       </ol>
     </nav>
   )
-  const kicker = <p className="kicker">{`Season ${e.season.number}: ${e.season.title}. Episode ${e.episode.number}.`}</p>
+  const season = `Season ${e.season.number}: ${e.season.title}. Episode ${e.episode.number}.`
+  const kicker = <p className="kicker">{season}</p>
+  const sheet = part === 'handout' // rule: handout-keeps-its-header-for-print
   const lesson = (
     <p className="lesson" id="episode-lesson">
       {e.episode.lesson}
@@ -159,11 +161,19 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
       {full && crumbs}
       <header className={full ? 'episode-head' : compact ? 'episode-head episode-head-compact' : 'episode-head episode-head-short'}>
         {full && kicker}
+        {sheet && <p className="kicker print-kicker">{season}</p>}
         <h1 {...(compact ? { title: e.episode.title } : {})}>
           <Highlight>{e.episode.title}</Highlight>
         </h1>
         {full && lesson}
         {full && summary}
+        {/* The short header of the cheat sheet drops its season line, lesson and summary from the screen; the sheet on paper keeps them, the season line above the title (docs/specs/episode-pages.md, "The sheet on paper"). */}
+        {sheet && (
+          <div className="print-head">
+            <p className="lesson">{e.episode.lesson}</p>
+            <p className="summary">{e.lecture.summary}</p>
+          </div>
+        )}
       </header>
       {/* The tabs, the switch and the video button in one row, on every page and in both modes so no button is remounted when the mode changes (LLS-167). */}
       <div className={`head-row no-print${compact ? ' head-row-compact' : ''}`}>
@@ -189,7 +199,7 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
             ))}
           </div>
         )}
-        <div className="head-slot" ref={setSlot} />
+        <div className="head-slot" ref={compact ? setSlot : undefined} />
         {part === 'lecture' && e.lecture.video && mode === 'pages' /* rule: pages-have-no-video-in-the-lecture */ && (
           <p className="watch-in-roadmap no-print">
             <button

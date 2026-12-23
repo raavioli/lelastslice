@@ -3,11 +3,11 @@ id: LLS-162
 title: >-
   The product page in the Pizza Center: what Le Last Slice is, what is live and
   where it is going
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T08:16:26Z'
-updated_date: '2026-12-22T09:33:40Z'
+updated_date: '2026-12-22T16:32:52Z'
 labels:
   - web
 dependencies: []
@@ -23,21 +23,21 @@ Founder request 2026-12-22: a product page inside the app to present Le Last Sli
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The page lives in the campus place the founder picks, and a first time visitor is pointed to it
-- [ ] #2 Its five sections show what Le Last Slice is, what a learner gets, what is live, where it is going, and how to give feedback; counts come from the catalogue and no date appears
-- [ ] #3 Playwright opens it at 390 and 1280 px; the axe scan is clean; shots are taken for the founder
+- [x] #1 The page lives in the campus place the founder picks, and a first time visitor is pointed to it
+- [x] #2 Its five sections show what Le Last Slice is, what a learner gets, what is live, where it is going, and how to give feedback; counts come from the catalogue and no date appears
+- [x] #3 Playwright opens it at 390 and 1280 px; the axe scan is clean; shots are taken for the founder
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
-- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
-- [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
-- [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
+- [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [x] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
+- [x] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -351,3 +351,9 @@ build (B2 item 6).
   `video` block in `lecture.json` (logarithms has none); the first in the
   course order is `vectors`, which has one.
 <!-- SECTION:PLAN:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged as d036da5 (PR #183) on the founder's merge and push; hosted CI 51086493190 green 7 of 7 on the PR head dfa3e06, and ci.yml 51107628443 green on main d036da5. Published by cd.yml 51107628443 and deployed to the pilot with deploy-local, smoke 5 of 5. Exercised live at <http://127.0.0.1:8181/place/pizza> at 1280 and 390 px: the Pizza Center window shows its five sections and nothing scrolls sideways; shots in scratch/platform-session/product-page/live/. The cross family pass was Gemini through Antigravity, because the Cursor weekly quota was spent. DoD 6 does not apply (no course content). Open: the comment card reads "not set up in this build" until the founder gives the feedback address and the repository variable FEEDBACK_ADDRESS is set; then publish and deploy again.
+<!-- SECTION:FINAL_SUMMARY:END -->

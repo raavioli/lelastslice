@@ -256,9 +256,14 @@ functions, two ids in each `between`, and one to six optional points.
 No text in a figure SVG may render under 10 px when the SVG is drawn 900 px
 wide. The rendered size is the text's font size, times the scale of every
 ancestor group, times 900 over the viewBox width. The rule is checked by
-`packages/course-format/test/figure-text-size.test.ts`, for the episodes that
-meet it (math-101 logarithms and rounding); the episodes that do not yet are
-named in that file and are not checked.
+`packages/course-format/test/figure-text-size.test.ts`, for every math-101
+episode, read from its episodes folder, so a new episode is checked too
+(LLS-161).
+
+A label that does not fit its share sized tile at that size sits below the
+tile. The tile keeps its width, so every share stays exact and readable by
+width; the tile is never widened to make room for its label (decision-50).
+No test checks this rule; the figure review does.
 
 ## Server
 
@@ -380,8 +385,13 @@ the files exactly as written.
 - A still figure has a button "Larger" above its picture (LLS-163). It is
   a toggle: `aria-pressed` says whether it is on, and its name stays
   "Larger". On, the figure takes the class `figure-large`: the picture is
-  600 pixels wide, inside the figure's own box, which scrolls sideways when
-  the screen is narrower. The button and the large size are for the screen
+  600 pixels wide, or the whole box where that is wider (it never makes the
+  picture smaller). The figure lifts its usual width cap while large, so on
+  a wide window the picture grows whole; it sits in the figure's own box,
+  which scrolls sideways only where the window is narrower than the picture.
+  That box is a keyboard stop named "Larger picture:"
+  and the caption (the alt text where there is none). The button is described
+  by the figure's caption. The button and the large size are for the screen
   alone: the button is hidden in print and the 6 cm and 8 cm print widths
   above are unchanged. A plot has no such button, since it is drawn at any
   width.

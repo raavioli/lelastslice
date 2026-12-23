@@ -28,11 +28,9 @@ function realSheets(): (readonly [string, string, string])[] {
 }
 
 const SHEETS = realSheets()
-// Sheets known to run past one page, each with the ticket that trims it (founder 2026-12-18) and the paper sizes it
-// still overflows on. The test asserts such a sheet still overflows there, so the day it fits this test fails until the
-// size is removed here. LLS-163 cut the summary and lesson lines from a cheat sheet's header, which took softmax off
-// A4; it still runs past one Letter page.
-const OVERFLOW_TICKETS: Readonly<Record<string, { ticket: string; on: readonly string[] }>> = { 'math-101/softmax': { ticket: 'LLS-139', on: ['Letter'] } }
+// Sheets known to run past one page, each with the ticket that trims it (founder 2026-12-18). The test asserts such a
+// sheet still overflows, so the day it fits this test fails until its entry is removed here.
+const OVERFLOW_TICKETS: Readonly<Record<string, string>> = {}
 // The paper's width less the 10 mm print margins of episode.css, in CSS px (96 to the inch): A4 190 mm, Letter 195.9 mm.
 // The test below holds the margin to 10 mm, so the two cannot drift apart.
 const MARGIN_MM = 10
@@ -79,8 +77,7 @@ test.describe('every real cheat sheet prints on one page', () => {
         expect(over, `${course}/${episode} is ${over}px wider than ${format} paper`).toBeLessThanOrEqual(1)
         const pdf = await page.pdf({ format })
         const pages = pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []
-        const known = OVERFLOW_TICKETS[`${course}/${episode}`]
-        const ticket = known?.on.includes(format) ? known.ticket : undefined
+        const ticket = OVERFLOW_TICKETS[`${course}/${episode}`]
         if (ticket) {
           expect(pages.length, `${course}/${episode} now fits one ${format} page: remove its ${ticket} entry`).toBeGreaterThan(1)
         } else {

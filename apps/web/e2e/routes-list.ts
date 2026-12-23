@@ -52,7 +52,7 @@ export const SCANNED: Scanned[] = [
   { route: '', campus: 'live', url: '/', ready: map },
   { route: 'registrar', campus: 'live', url: '/registrar', ready: (page) => win(page, 'Sign in').getByRole('heading', { name: 'Sign in or create an account' }) },
   { route: 'registrar/confirm', campus: 'live', url: '/registrar/confirm#token=tok-123', ready: (page) => page.getByRole('button', { name: 'Confirm sign in' }) },
-  { route: 'notes', campus: 'live', url: '/notes', ready: (page) => win(page, 'Notes with the TA') },
+  { route: 'notes', campus: 'live', url: '/notes', ready: (page) => win(page, 'Notes') },
   ...coursePages,
   ...testPages,
   ...PLACES.map((p) => ({ route: `place/${p.id}`, campus: 'live' as const, url: `/place/${p.id}`, ready: (page: Page) => win(page, p.title).getByText(p.blurb) })),

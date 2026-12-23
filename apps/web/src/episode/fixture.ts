@@ -93,6 +93,7 @@ export function composeCatalogue(f: CourseFiles): Catalogue {
       slug: s.slug,
       title: s.title,
       ...(s.slot ? { slot: s.slot } : {}),
+      ...(s.hidden ? { hidden: true } : {}),
       courses: s.courses.flatMap((slug) => {
         const c = f.courses.find((x) => x.slug === slug)
         if (!c) return []

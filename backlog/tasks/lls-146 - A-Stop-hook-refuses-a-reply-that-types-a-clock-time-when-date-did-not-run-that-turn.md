@@ -3,10 +3,10 @@ id: LLS-146
 title: >-
   A Stop hook refuses a reply that types a clock time when date did not run that
   turn
-status: To Do
+status: Parked
 assignee: []
 created_date: '2026-12-19T09:06:15Z'
-updated_date: '2026-12-19T17:19:14Z'
+updated_date: '2026-12-23T05:54:08Z'
 labels:
   - tooling
 milestone: m-1
@@ -46,4 +46,6 @@ Founder approved 2026-12-19 in curriculum session 36b40355, after a rules follow
 
 <!-- SECTION:NOTES:BEGIN -->
 Founder 2026-12-19, retro consolidation: waits on LLS-131 (every turn carries the real date and time); revisit then, since a measured time in context may make this hook redundant.
+
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): parked, waits on LLS-131 and a founder ruling on the two clock time rules.
 <!-- SECTION:NOTES:END -->

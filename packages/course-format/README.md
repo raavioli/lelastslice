@@ -387,7 +387,11 @@ folder), `poster` (an image in the episode folder) and `durationSeconds`
 
 A school may carry `hidden`, a boolean that defaults to false and may be
 left out. Any value that is not a boolean is refused by the schema. A
-hidden school is not drawn on the campus, and that is all it changes: its
+hidden school is not drawn on the campus; the web app also leaves its
+courses out of the Notes course picker (unless one is the course picked, or
+already holds a note, bookmark or reminder on the device) and out of the
+Library and Stadium next step, and gives a prerequisite that names one no
+road. Beyond those four effects its
 courses, episodes and tests are still validated in full, imported and
 served at their addresses, so a learner who has the address still opens
 them. Nothing in the validator branches on `hidden`; a hidden school still

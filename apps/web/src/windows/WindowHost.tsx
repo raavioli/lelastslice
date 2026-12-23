@@ -122,8 +122,7 @@ export function WindowHost() {
     }
     // "Season test: The Pantry Scales" or "Final exam: MATH 101"; the kind alone until the catalogue names it.
     if (id === 'test') return w.state.test ? testTitle(w.catalogue, w.state.test) : TITLES.test
-    if (id !== 'course') return TITLES[id]
-    return TITLES.course
+    return TITLES[id]
   }
   return (
     <div ref={layer} className="win-layer">

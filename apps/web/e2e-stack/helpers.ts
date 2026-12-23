@@ -6,12 +6,12 @@ import { WELCOME_KEY } from '../src/product/welcome'
 const MAIL = process.env.STACK_MAIL ?? 'http://localhost:8025'
 
 /**
- * A page that has already seen the first visit note (docs/specs/product-page.md): the note would sit over the campus
+ * A page that has already seen the Start here pop up (docs/specs/product-page.md): the pop up would sit over the campus
  * these specs press. Give it to a context before any page opens, or to a page before its first goto.
  */
 export const welcomeSeen = (target: Page | BrowserContext) => target.addInitScript((key) => window.localStorage.setItem(key, 'seen'), WELCOME_KEY)
 
-/** A second "device": its own browser context and page, with the note already seen. */
+/** A second "device": its own browser context and page, with the pop up already seen. */
 export async function device(browser: Browser) {
   const context = await browser.newContext()
   await welcomeSeen(context)
@@ -50,7 +50,8 @@ export function linkIn(text: string): string {
 
 export async function requestLink(page: Page, email: string): Promise<string> {
   await page.goto('/')
-  await page.getByRole('button', { name: "Registrar's Office", exact: true }).click()
+  // The header link, not the building on the campus: a window left open by an earlier step (the Roadmap, Notes) can lie over the building.
+  await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
   await expect(page).toHaveURL(/\/registrar$/)
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Email me a sign in link' }).click()

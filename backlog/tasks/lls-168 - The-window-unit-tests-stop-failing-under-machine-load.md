@@ -4,6 +4,7 @@ title: The window unit tests stop failing under machine load
 status: To Do
 assignee: []
 created_date: '2026-12-22T11:53:12Z'
+updated_date: '2026-12-23T05:54:06Z'
 labels:
   - web
 dependencies: []
@@ -35,3 +36,9 @@ Measured by the platform session on 2026-12-22, at machine load averages of 84 t
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): absorbs LLS-41 (closed as merged here); carry over its AC3: a failure record on every run.
+<!-- SECTION:NOTES:END -->

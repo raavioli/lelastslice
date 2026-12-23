@@ -1,10 +1,10 @@
 ---
 id: LLS-18.2
-title: 'Merge train script, and doc-1 rule 3 rewritten for it'
+title: Merge train script, and doc-1 rule 3 rewritten for it
 status: To Do
 assignee: []
-created_date: '2026-11-10 18:25'
-updated_date: '2026-11-11 06:51'
+created_date: '2026-11-10T18:25:00Z'
+updated_date: '2026-12-23T05:54:05Z'
 labels:
   - tooling
 dependencies:
@@ -42,3 +42,9 @@ ordinal: 28000
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): absorbs LLS-18 (closed as merged here).
+<!-- SECTION:NOTES:END -->

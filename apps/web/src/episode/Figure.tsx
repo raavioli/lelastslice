@@ -35,10 +35,13 @@ function StillFigure({ file, alt, caption, loading }: { file: string; alt: strin
   const cls = large ? 'figure figure-still figure-large' : 'figure figure-still' // rule: larger-sets-figure-large
   return (
     <figure className={cls} aria-labelledby={caption ? id : undefined}>
-      <button type="button" className="figure-larger no-print" aria-pressed={large} onClick={() => setLarge(!large)}>
+      <button type="button" className="figure-larger no-print" aria-pressed={large} aria-describedby={caption ? id : undefined} onClick={() => setLarge(!large)}>
         Larger
       </button>
-      <img src={file} alt={alt} loading={loading} decoding="async" />
+      {/* Only the picture scrolls sideways, in a box the keyboard can reach, so the button and the caption stay in view. */}
+      <div className="figure-scroll" {...(large ? { tabIndex: 0, role: 'group', 'aria-label': `Larger picture: ${caption || alt}` } : {})}>
+        <img src={file} alt={alt} loading={loading} decoding="async" />
+      </div>
       {caption && <figcaption id={id}>{caption}</figcaption>}
     </figure>
   )

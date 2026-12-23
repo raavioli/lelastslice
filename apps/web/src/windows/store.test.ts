@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { besideRect, defaultRect, readingRect } from './geometry'
+import { BAR_H, besideRect, defaultRect, readingRect } from './geometry'
 import { addressOf, addressShows, dropUnlistedEpisode, frontmost, initialState, loadState, reduce, refill, saveState, STORAGE_KEY, windowAt, type WindowsState } from './store'
 
 const B = { w: 1000, h: 600 }
@@ -379,16 +379,52 @@ describe('the episode window', () => {
     expect(s.wins.notes.rect).toEqual({ x: 40, y: 40, w: 300, h: 200 })
   })
 
-  it('opens the place and the registration windows 600 tall where the bounds allow, the others at the usual height', () => {
-    const LAPTOP = { w: 1280, h: 660 }
-    const rectOf = (id: 'place' | 'registration' | 'notes' | 'course') => reduce(s, { type: 'open', id, bounds: LAPTOP, ...(id === 'place' ? { place: 'meditation' } : {}) }).wins[id].rect!
+  it('opens the place and the registration windows 600 tall where two fit the bounds, shorter where they do not, the others at the usual height', () => {
+    const TALLER = { w: 1280, h: 700 }
+    const rectOf = (id: 'place' | 'registration' | 'notes' | 'course', bounds = TALLER) => reduce(s, { type: 'open', id, bounds, ...(id === 'place' ? { place: 'meditation' } : {}) }).wins[id].rect!
     expect(rectOf('place').h).toBe(600)
     expect(rectOf('registration').h).toBe(600)
     expect(rectOf('notes').h).toBeLessThan(600)
     expect(rectOf('course').h).toBeLessThan(600)
+    // On a laptop layer (660 tall) two 600 tall windows would hide a title bar: they open 576 tall, so two stack whole.
+    expect(rectOf('place', LAPTOP).h).toBe(660 - 20 - BAR_H)
     // Where the bounds are short, the window fits them.
     const short = { w: 1000, h: 500 }
-    expect(reduce(s, { type: 'open', id: 'registration', bounds: short }).wins.registration.rect!.h).toBe(500)
+    expect(reduce(s, { type: 'open', id: 'registration', bounds: short }).wins.registration.rect!.h).toBeLessThanOrEqual(500)
+  })
+
+  // LLS-163 round 2, f1: a desk window opened third took slot 0 of its own two slot stack, exactly over Notes.
+  const openFour = (st: WindowsState, bounds: { w: number; h: number }) => {
+    st = reduce(st, { type: 'open', id: 'notes', bounds })
+    st = reduce(st, { type: 'open', id: 'course', bounds, course: 'a/b' })
+    st = reduce(st, { type: 'open', id: 'place', bounds, place: 'meditation' })
+    st = reduce(st, { type: 'open', id: 'registration', bounds })
+    return (['notes', 'course', 'place', 'registration'] as const).map((id) => st.wins[id].rect!)
+  }
+
+  it('a desk window opened third keeps both title bars behind it whole (rule: stagger-clears-the-title-bar)', () => {
+    for (const bounds of [LAPTOP, { w: 1280, h: 700 }]) {
+      const rects = openFour(s, bounds)
+      rects.forEach((later, l) => {
+        expect(later.y + later.h, `window ${l} inside the bounds at ${bounds.h}`).toBeLessThanOrEqual(bounds.h)
+        for (let e = 0; e < l; e++) expect(later.y - rects[e]!.y, `window ${l} below window ${e} at ${bounds.h}`).toBeGreaterThanOrEqual(BAR_H)
+      })
+    }
+    expect(openFour(s, LAPTOP)[2]).toEqual({ x: 568, y: 148, w: 560, h: 512 })
+  })
+
+  it('a desk window opened third beside the reading window keeps both title bars behind it whole', () => {
+    const rects = openFour(reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP }), LAPTOP)
+    expect(rects.map((r) => r.y)).toEqual([20, 84, 148, 212])
+    rects.forEach((r, k) => expect(r.y + r.h, `window ${k} inside the bounds`).toBeLessThanOrEqual(660))
+  })
+
+  it('opens a desk window beside the reading window as tall as it opens alone (negative control: the usual height is shorter)', () => {
+    const open = reduce(s, { type: 'open', id: 'episode', bounds: LAPTOP, episode: EP })
+    const beside = reduce(open, { type: 'open', id: 'place', bounds: LAPTOP, place: 'meditation' }).wins.place.rect!
+    expect(beside).toEqual(besideRect(open.wins.episode.rect!, 0, LAPTOP, { w: 560, h: 600 }))
+    expect(beside.h).toBe(defaultRect(0, LAPTOP, { w: 560, h: 600 }).h)
+    expect(beside.h).toBeGreaterThan(defaultRect(0, LAPTOP).h)
   })
 
   it('opens the others where they always open when it is not showing as a window (negative control: closed, minimised, maximised)', () => {

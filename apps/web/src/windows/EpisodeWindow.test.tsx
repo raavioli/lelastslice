@@ -8,6 +8,7 @@ import { routes } from '../routes'
 import { campusTestBudget } from '../test-campus-budget'
 import { stubMapLayout } from '../test-helpers'
 import { besideRect, readingRect } from './geometry'
+import { WELCOME_KEY } from '../product/welcome'
 import { STORAGE_KEY } from './store'
 import { TAB_H } from './Window'
 
@@ -63,6 +64,8 @@ const campus = () => screen.findByRole('group', { name: 'Campus map' })
 
 beforeEach(() => {
   localStorage.clear()
+  // The Start here pop up (StartHere) shows over a first visit to /; these tests start with it seen.
+  localStorage.setItem(WELCOME_KEY, 'seen')
   stubMapLayout()
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('min-width: 1024px') || q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
 })
@@ -72,7 +75,7 @@ afterEach(() => {
 })
 
 describe('an episode address', () => {
-  it('opens the Episode window over the campus, named for the part and the episode, large enough to read', async () => {
+  it('opens the Episode window over the campus, named for the part alone, large enough to read', async () => {
     boot(`${LOGS}/lecture`)
     const w = await dialog('Lecture')
     expect(await within(w).findByRole('heading', { level: 1, name: LOGS_TITLE })).toBeInTheDocument()
@@ -90,7 +93,7 @@ describe('an episode address', () => {
     // After the title in the header, so it reads second.
     expect(within(w).getByRole('heading', { level: 1 }).compareDocumentPosition(lesson) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(w).toHaveAccessibleDescription(new RegExp(`${LOGS_LESSON}$`))
-    // The title bar keeps the story title alone: it is one line and cut short.
+    // The title bar names the part alone, "Lecture": it is one line and cut short.
     expect(within(w).getByRole('heading', { level: 2, name: 'Lecture' })).toBeInTheDocument()
   })
 
@@ -123,7 +126,7 @@ describe('an episode address', () => {
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
   })
 
-  it('shows the Practice page in the same window from its tab, named "Practice" and the episode (docs/specs/episode-pages.md, "Practice page")', async () => {
+  it('shows the Practice page in the same window from its tab, named "Practice" alone (docs/specs/episode-pages.md, "Practice page")', async () => {
     boot(`${LOGS}/lecture`)
     const w = await dialog('Lecture')
     await within(w).findByRole('heading', { level: 1, name: LOGS_TITLE })
@@ -222,7 +225,7 @@ describe('the way in', () => {
     await user.click(link)
     const ep = await dialog('Lecture')
     await act(() => router.navigate('/notes'))
-    const notes = await dialog('Notes with the TA')
+    const notes = await dialog('Notes')
     // From the back: Roadmap, Notes, Episode.
     await user.pointer({ keys: '[MouseLeft]', target: within(ep).getByTestId('titlebar') })
     expect(Number(ep.style.zIndex)).toBeGreaterThan(Number(notes.style.zIndex))
@@ -248,7 +251,7 @@ describe('beside the other windows', () => {
     boot(`${LOGS}/lecture`)
     const w = await dialog('Lecture')
     await act(() => router.navigate('/notes'))
-    const notes = await dialog('Notes with the TA')
+    const notes = await dialog('Notes')
     expect(rectOf(notes)).toEqual(besideRect(rectOf(w), 0, { w: 1280, h: H }))
     expect(rectOf(notes).x).toBeGreaterThanOrEqual(rectOf(w).x + rectOf(w).w)
     const user = userEvent.setup()
@@ -260,7 +263,7 @@ describe('beside the other windows', () => {
     expect(where()).toBe(`${LOGS}/lecture`)
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: 'Lecture' })).toBeNull()
-    expect(screen.getByRole('dialog', { name: 'Notes with the TA' })).toBe(notes)
+    expect(screen.getByRole('dialog', { name: 'Notes' })).toBe(notes)
     expect(where()).toBe('/notes')
   })
 
@@ -358,7 +361,7 @@ describe('on a phone', () => {
     expect(rectOf(w)).toEqual({ x: 0, y: 0, w: 390, h: H - TAB_H })
     expect(within(w).queryByRole('button', { name: /^Maximise/ })).toBeNull()
     await act(() => router.navigate('/notes'))
-    await dialog('Notes with the TA')
+    await dialog('Notes')
     expect(screen.queryByRole('dialog', { name: 'Lecture' })).toBeNull()
     const tabs = screen.getByRole('navigation', { name: 'Open windows' })
     fireEvent.click(within(tabs).getByRole('button', { name: 'Lecture' }))

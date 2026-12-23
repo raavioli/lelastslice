@@ -5,10 +5,18 @@ import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DemoCampus, LiveCampus } from './CampusPage'
 import { campusCatalogue } from './iso/campusFixture'
+import * as notesStore from './notesStore'
+import { addBookmark, createNotesStore, NOTES_KEY } from './notesStore'
 import { WELCOME_KEY } from './product/welcome'
 import { stubMapLayout } from './test-helpers'
 import { MAX_FLIGHT_MS } from './iso/IsoCampus'
 import { campusTestBudget } from './test-campus-budget'
+
+// deskFolders runs once for each notes snapshot the page draws, so its call count shows the page drew again.
+vi.mock('./notesStore', async (orig) => {
+  const real = await orig<typeof import('./notesStore')>()
+  return { ...real, deskFolders: vi.fn(real.deskFolders) }
+})
 
 // Mounting the campus in jsdom is about 200 ms idle and several times slower under load.
 campusTestBudget()
@@ -39,7 +47,39 @@ describe('LiveCampus', () => {
     await map()
     expect(f).toHaveBeenCalledWith('/api/catalogue')
     expect(screen.getByRole('button', { name: 'School: Mathematics', exact: true } as never)).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Campus')
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull() // at the whole campus the trail is one word, so it is not drawn
+  })
+
+  it('draws no school that the catalogue marks hidden, and every other school still', async () => {
+    const hidden = { ...campusCatalogue.schools[2]!, hidden: true }
+    vi.stubGlobal('fetch', okFetch({ schools: campusCatalogue.schools.map((s, i) => (i === 2 ? hidden : s)) }))
+    render(<LiveCampus />)
+    await map()
+    expect(screen.queryByRole('button', { name: `School: ${hidden.title}` })).toBeNull() // rule: hidden-school-not-drawn
+    expect(screen.getByRole('button', { name: `School: ${campusCatalogue.schools[0]!.title}` })).toBeInTheDocument()
+  })
+
+  it('does not rebuild the campus world when the page draws again: the drawn catalogue keeps its identity', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
+    vi.stubGlobal('fetch', okFetch({ schools: campusCatalogue.schools.map((s, i) => (i === 2 ? { ...s, hidden: true } : s)) }))
+    render(<LiveCampus />)
+    await map()
+    const builds = () => window.__iso!.buildMs.length
+    const before = builds()
+    const draws = () => vi.mocked(notesStore.deskFolders).mock.calls.length
+    const drawsBefore = draws()
+    // A bookmark written in another tab reaches the page as a storage event, so the page draws again.
+    const store = createNotesStore(localStorage)
+    store.update((d) => addBookmark(d, 'ai-engineering/large-course', 'A bookmark', 'https://example.com/x'))
+    await act(async () => void window.dispatchEvent(new StorageEvent('storage', { key: NOTES_KEY })))
+    expect(draws()).toBeGreaterThan(drawsBefore) // the page did draw again, so the next line is not vacuous
+    expect(builds()).toBe(before) // rule: drawn-catalogue-is-memoised
+  })
+
+  it('says there are no schools yet when every school is hidden', async () => {
+    vi.stubGlobal('fetch', okFetch({ schools: campusCatalogue.schools.map((s) => ({ ...s, hidden: true })) }))
+    render(<LiveCampus />)
+    await waitFor(() => expect(screen.getByText('No schools yet. Check back soon.')).toBeInTheDocument())
   })
 
   it('shows an alert when the fetch fails or is not 200', async () => {
@@ -238,49 +278,62 @@ describe('LiveCampus with the API shape', () => {
   })
 })
 
-describe('the first visit note', () => {
-  const note = () => screen.queryByRole('complementary', { name: 'Welcome' })
+describe('the Start here pop up', () => {
+  const note = () => screen.queryByRole('dialog', { name: 'Start here' })
+  const withMaths = {
+    schools: [
+      ...campusCatalogue.schools,
+      { slug: 'mathematics', title: 'Mathematics', courses: [{ slug: 'math-101', title: 'MATH 101', seasons: [{ slug: 'season-1', title: 'Season 1', episodes: [{ slug: 'a', title: 'Story a', lesson: 'Lesson a' }] }] }] },
+    ],
+  }
   beforeEach(() => localStorage.clear())
   afterEach(() => localStorage.clear())
 
-  it('shows on a first visit, with a link to the Pizza Center', async () => {
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+  it('shows on a first visit, with the first lesson as its main link', async () => {
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     await map()
     expect(note()).toBeInTheDocument()
-    expect(within(note()!).getByRole('link', { name: 'Take me there' })).toHaveAttribute('href', '/place/pizza')
+    expect(within(note()!).getByRole('link', { name: 'Start the first lesson' })).toHaveAttribute('href', '/course/mathematics/math-101/a/lecture')
+  })
+
+  it('does not show when the featured course is absent', async () => {
+    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    render(<LiveCampus />)
+    await map()
+    expect(note()).toBeNull()
   })
 
   it('does not show once the key is set', async () => {
     localStorage.setItem(WELCOME_KEY, 'seen')
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     await map()
     expect(note()).toBeNull()
   })
 
-  it('"Not now" sets the key and closes the note', async () => {
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+  it('Close sets the key and closes it', async () => {
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     await map()
-    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Close' }))
     expect(localStorage.getItem(WELCOME_KEY)).toBe('seen')
     expect(note()).toBeNull()
   })
 
-  it('"Not now" moves focus to the campus map, not to the page behind', async () => {
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+  it('Close moves focus to the campus map, not to the page behind', async () => {
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     const campus = await map()
-    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Close' }))
     expect(campus).toHaveFocus()
   })
 
   it('keeps the map\'s focus right while the map stays the active element, and gives it up when focus moves on', async () => {
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     const campus = await map()
-    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Close' }))
     expect(campus).toHaveAttribute('tabindex', '-1')
     // The browser window loses focus (an app switch): blur fires, the map is still document.activeElement.
     fireEvent.blur(campus)

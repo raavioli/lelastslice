@@ -322,13 +322,13 @@ there is one.
   Bookmarks and reminders are not gated: the switch wipe keeps them, they
   have no server copy until slices 2 and 3, and each slice widens the gate by
   its own kind.
-- Not built: the Notes window subtitle ("Kept on this device for now. They
-  move to your account when the server side arrives.", `NotesWindow.tsx`) is
-  now false for notes, which go up to the account at sign in and are wiped from
-  the device at sign out. It is learner visible, goes through `lls-ui-builder`,
-  and needs founder wording (decision-11 asks that learners be told notes are
-  stored on the server); no wording is invented here, and slice 1 should not
-  land while the subtitle stands.
+- Not built: the Notes window subtitle now reads "Your notes are kept on this
+  device." (`NotesWindow.tsx`, founder approved in LLS-163). That holds while
+  sign in is shut, but for a signed in learner notes go up to the account at
+  sign in and are wiped from the device at sign out, so the subtitle is false
+  for them. It is learner visible, goes through `lls-ui-builder`, and needs
+  founder wording before sign in opens (decision-11 asks that learners be told
+  notes are stored on the server); no wording is invented here.
 - Not built: a 20000 character limit in the note editor (matching the server's
   `MAX_NOTE_TEXT`) and the notice shown at the cap or for a refused note. Both
   are learner visible, go through `lls-ui-builder`, and need founder wording;

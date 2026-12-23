@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 80" role="img" aria-labelledby="t d">
+<title id="t">Topping: olives</title>
+<desc id="d">A whole green olive stuffed with red pepper, and one olive sliced into a ring.</desc>
+<defs>
+<filter id="lls-ink" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="2" seed="11" result="streak"/>
+<feColorMatrix in="streak" type="matrix" values="0 0 0 0 0.17 0 0 0 0 0.12 0 0 0 0 0.08 0.9 0 0 0 -0.5" result="shade"/>
+<feComposite in="shade" in2="SourceAlpha" operator="in" result="inked"/>
+<feMerge result="merged"><feMergeNode in="SourceGraphic"/><feMergeNode in="inked"/></feMerge>
+<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
+<feDisplacementMap in="merged" in2="tremble" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<pattern id="lls-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<line x1="0" y1="0" x2="0" y2="9" stroke="#2B2B2B" stroke-width="1.6" opacity="0.5"/>
+</pattern>
+</defs>
+<g filter="url(#lls-ink)">
+<g id="lls-olive" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M52.8 55C48.5 57.5 42.2 58.5 37 58.9C31.8 59.4 25.5 59.6 21.8 57.8C18.1 56 15.8 51.7 14.9 48C14 44.3 14.1 39.6 16.1 35.8C18.2 32 22.8 27.8 27.3 25.1C31.8 22.5 38.2 20.1 43.2 19.8C48.2 19.5 53.5 21.2 57.2 23.2C60.8 25.3 64.3 28.5 65.2 32C66.2 35.4 64.8 40.1 62.7 44C60.7 47.8 57.1 52.5 52.8 55Z" fill="#7A7F3A"/><path d="M15.2 40.8C17 40.1 20.2 40 22 40.8C23.8 41.7 25.7 44.2 25.9 45.9C26.2 47.7 24.8 50 23.4 51.3C22 52.7 19.3 54.3 17.4 54.2C15.5 54 13 52.2 11.9 50.7C10.9 49.1 10.5 46.8 11 45.1C11.5 43.5 13.3 41.5 15.2 40.8Z" fill="#C4472F" stroke-width="3"/><path d="M38.9 34.2C37.5 33.9 36.1 32.7 36.8 31.6C37.5 30.5 40.7 28.8 43 27.7C45.3 26.6 48.7 25.1 50.8 24.9C52.9 24.7 55.3 25.6 55.5 26.5C55.7 27.4 53.6 29.3 52 30.5C50.3 31.8 47.6 33.3 45.4 33.9C43.3 34.5 40.4 34.6 38.9 34.2Z" fill="#D3E4D6" stroke="none" opacity="0.7"/><path d="M70.6 35.8C72.6 33.2 76.9 31.3 80.3 30.4C83.7 29.6 87.6 29.7 91 30.6C94.3 31.5 98.3 33.2 100.4 35.7C102.6 38.2 103.9 42.4 103.9 45.7C103.8 49 102.2 52.7 100.2 55.4C98.2 58.1 95 60.6 91.8 61.8C88.5 63 83.8 63.8 80.6 62.8C77.3 61.8 74.4 58.5 72.3 55.7C70.3 53 68.5 49.6 68.2 46.3C67.9 43 68.5 38.4 70.6 35.8ZM88.2 52.4C86.5 52.9 83.9 52.7 82.3 51.7C80.8 50.8 78.9 48.6 78.7 46.8C78.5 45 79.7 42.3 81 41C82.4 39.6 85.1 38.5 86.9 38.7C88.7 39 90.7 40.9 91.7 42.5C92.7 44.1 93.2 46.7 92.6 48.4C92.1 50 89.9 51.8 88.2 52.4Z" fill="#7A7F3A" fill-rule="evenodd"/>
+</g>
+</g>
+</svg>

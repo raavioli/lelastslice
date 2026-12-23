@@ -258,7 +258,8 @@ export function IsoCampus({
       const mx = e.clientX - b.left - size.vw / 2
       const my = e.clientY - b.top - size.vh / 2
       const k = Math.exp(-e.deltaY * 0.0022)
-      const floor = Math.max(MIN_S, frameCam(world.targets.get('campus')!.frame, size.vw, size.vh, 1).s * 0.8)
+      // The floor keeps the full frame, plots included, so a plot stays reachable (the first frame fits the built campus).
+      const floor = Math.max(MIN_S, frameCam(layout.frame, size.vw, size.vh, 1).s * 0.8)
       setCam((c) => {
         const s = Math.max(floor, Math.min(MAX_S, c.s * k))
         const px = c.cx + mx / c.s
@@ -411,15 +412,29 @@ export function IsoCampus({
   })
 
   const labels = size ? visibleLabels(world, cam, size.vw, size.vh, open, focus) : []
+  // "Back out" and the breadcrumb are drawn only below the whole campus, where they have somewhere to go.
+  const below = trail.length > 1 // rule: toolbar-below-the-campus-only
+  // Back out leaves the page when the trail reaches the campus, by a press, a wheel or a drag: the keyboard focus goes to "Whole campus", not to the page. // rule: focus-leaves-back-out-for-whole-campus
+  const wholeRef = useRef<HTMLButtonElement>(null)
+  // A stable callback, so its cleanup runs when the button is removed (and once more on mount under StrictMode in development, where the focus guard makes it a no op).
+  const backRef = useCallback((node: HTMLButtonElement | null) => {
+    if (!node) return
+    return () => {
+      if (document.activeElement === node) wholeRef.current?.focus()
+    }
+  }, [])
+  const backOut = () => flyTo(trail[trail.length - 2] ?? 'campus')
   const switchIndex = switching ? layout.buildings.findIndex((b) => b.id === switching) : -1
 
   return (
     <div className="iso">
       <div className="toolbar">
-        <button type="button" onClick={() => flyTo(trail[trail.length - 2] ?? 'campus')} disabled={trail.length <= 1}>
-          Back out
-        </button>
-        <button type="button" onClick={() => flyTo('campus')}>
+        {below && (
+          <button type="button" ref={backRef} onClick={backOut}>
+            Back out
+          </button>
+        )}
+        <button type="button" ref={wholeRef} onClick={() => flyTo('campus')}>
           Whole campus
         </button>
         {!still && (
@@ -427,7 +442,7 @@ export function IsoCampus({
             Pause motion
           </button>
         )}
-        <nav aria-label="Breadcrumb">{trail.map((id) => world.targets.get(id)?.title ?? id).join(' / ')}</nav>
+        {below && <nav aria-label="Breadcrumb">{trail.map((id) => world.targets.get(id)?.title ?? id).join(' / ')}</nav>}
       </div>
       <div className="stage" ref={wrap}>
         {size && (

@@ -1,5 +1,5 @@
-/* The product page in the Pizza Center (docs/specs/product-page.md). Tokens only: no colour literal. One column. */
-.product-page { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; max-width: var(--measure); margin-inline: auto; overflow-wrap: anywhere; }
+/* The product page in the Pizza Center (docs/specs/product-page.md). Tokens only: no colour literal. */
+.product-page { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; max-width: var(--measure); margin-inline: auto; overflow-wrap: anywhere; }
 .product-page section { min-width: 0; }
 .product-page section > :first-child { margin-top: 0; }
 .product-page p { margin: var(--space-2) 0; }
@@ -8,7 +8,7 @@
 
 .pp-cards { list-style: none; margin: var(--space-3) 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 .pp-card { margin: 0; padding: var(--space-2) var(--space-3) var(--space-3); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); background: var(--paper-light); }
-.pp-card h4 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; }
+.pp-card h5 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; }
 .pp-card p { margin: var(--space-1) 0 var(--space-2); }
 .pp-shot { display: block; width: 100%; max-width: 32rem; height: auto; margin: 0 0 var(--space-2); border: var(--stroke) solid var(--ink-soft); border-radius: var(--radius-sm); }
 .pp-card a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; display: inline-block; min-height: 32px; }
@@ -18,13 +18,38 @@
 .pp-go, .pp-mail { display: inline-block; margin: var(--space-1) 0; padding: var(--space-1) var(--space-3); min-height: 32px; box-sizing: border-box; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); background: var(--dough); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); text-decoration: none; box-shadow: var(--shadow-paper); }
 .pp-go:hover, .pp-mail:hover { box-shadow: var(--shadow-lift); }
 
+.pp-hero { display: flex; flex-direction: column; }
+.pp-hero .pp-go { align-self: flex-start; }
+.pp-hero .pp-avatar, .pp-hero .win-heading { order: -2; }
+.pp-lead { order: -1; font-family: var(--font-display); font-size: 1.5rem; }
+.pp-counts { list-style: none; margin: var(--space-2) 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); font-family: var(--font-display); font-size: 1.15rem; }
+.pp-sub, .pp-school h4, .pp-course h5 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-display); font-weight: 400; }
+.pp-tag { display: inline-block; padding: 0 var(--space-2); background: var(--basil-tint); color: var(--ink); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); font-size: 0.85rem; }
+.pp-tag-coming { background: var(--dough-tint); border-style: dashed; }
+.pp-course h5 { font-size: 1.1rem; }
+.pp-course details { margin: var(--space-2) 0; }
+.pp-course summary { min-height: 32px; cursor: pointer; font-weight: 700; }
+.pp-stops, .pp-steps { margin: var(--space-2) 0; padding-left: var(--space-4); }
+.pp-stops li { margin: 0 0 var(--space-2); }
+.pp-stops a, .pp-course p a { color: var(--ink); font-weight: 700; display: inline-block; min-height: 32px; }
+.pp-lesson { display: block; color: var(--ink-soft); }
+.pp-stops a:focus-visible, .pp-course p a:focus-visible, .pp-course summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+@container (min-width: 720px) {
+  .pp-cards { display: grid; grid-template-columns: 1fr 1fr; }
+  .pp-counts { flex-direction: row; gap: var(--space-4); }
+}
+
 .pp-milestones { margin: var(--space-3) 0; padding-left: var(--space-4); }
 .pp-milestones li { margin: 0 0 var(--space-2); }
 .pp-milestones strong { font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; }
 
-/* The note a first time visitor sees over the campus (FirstVisitNote): at the foot of the map, clear of the toolbar and the breadcrumb at the top. */
-.first-visit { position: absolute; z-index: 5; bottom: calc(var(--space-3) + var(--tray-height)); left: var(--space-3); right: var(--space-3); max-width: 24rem; margin: 0 auto; }
-.first-visit .paper { padding: var(--space-3) var(--space-4); }
-.first-visit p { margin: 0 0 var(--space-3); }
-.first-visit-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-.first-visit-actions a { text-decoration: none; }
+/* The Start here pop up over the campus (StartHere): a modal dialog, centred by the browser. */
+.start-here { padding: 14px 8px 8px; /* room for the tape and the paper shadow, which overhang the paper */ border: 0; background: transparent; color: var(--ink); width: 24rem; max-width: calc(100vw - 2 * var(--space-3)); max-height: calc(100dvh - 2 * var(--space-3)); overflow: auto; }
+.start-here::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.start-here .paper { padding: var(--space-3) var(--space-4); }
+.start-here h2 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 400; }
+.start-here p { margin: 0 0 var(--space-3); }
+.start-here-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.start-here-actions a:not(.sketch-button) { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink); }
+.start-here-actions .sketch-button { text-decoration: none; }
+.start-here a:focus-visible, .start-here button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }

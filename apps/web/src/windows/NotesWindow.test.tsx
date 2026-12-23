@@ -4,13 +4,15 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Catalogue } from '../catalogue'
 import { campusCatalogue } from '../iso/campusFixture'
-import { addBookmark, addNote, addReminder, createNotesStore, NOTES_KEY } from '../notesStore'
+import { addBookmark, addNote, addReminder, createNotesStore, loadNotes, NOTES_KEY, removeItem } from '../notesStore'
 import { routes } from '../routes'
 import { resetStandIn } from '../storage'
 import { campusTestBudget } from '../test-campus-budget'
 import { stubMapLayout } from '../test-helpers'
 import { allCourses } from './courses'
+import { STORAGE_KEY } from './store'
 
 // The Notes window in the whole app, around an account switch (doc-7 section 5): while the device's notes belong to
 // another account, it shows no note and takes none. Bookmarks and reminders are not gated.
@@ -19,6 +21,8 @@ campusTestBudget()
 const COURSE = allCourses(campusCatalogue)[0]!.id
 const u2 = { id: 'u2', email: 'b@example.com', displayName: 'B', roles: ['learner'], identities: [] }
 let signedIn: boolean
+// What GET /api/catalogue serves in this test.
+let served: Catalogue = campusCatalogue
 // The notes run's own /api/me call waits here, so the store stays the previous owner's until a test lets it go.
 let letSyncAskWho: () => void
 let syncAsked: number
@@ -32,7 +36,7 @@ function boot() {
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url === '/api/catalogue') return Response.json(campusCatalogue)
+      if (url === '/api/catalogue') return Response.json(served)
       if (url === '/api/auth/providers') return Response.json([{ id: 'email', enabled: true }])
       if (!signedIn) return Response.json({ error: 'signed_out' }, { status: 401 })
       if (url === '/api/me') {
@@ -64,9 +68,10 @@ async function fromAnotherTab(change: (other: ReturnType<typeof createNotesStore
   await act(async () => void window.dispatchEvent(new StorageEvent('storage', { key: NOTES_KEY })))
 }
 const stored = () => localStorage.getItem(NOTES_KEY) ?? ''
-const notesSection = async () => within(await screen.findByRole('dialog', { name: 'Notes with the TA' })).findByRole('region', { name: 'Notes' })
+const notesSection = async () => within(await screen.findByRole('dialog', { name: 'Notes' })).findByRole('region', { name: 'Notes' })
 
 beforeEach(async () => {
+  served = campusCatalogue
   localStorage.clear()
   resetStandIn()
   await Dexie.delete('lls-progress')
@@ -94,7 +99,7 @@ describe('the Notes window while the device\'s notes belong to another account',
     expect(box).toBeDisabled() // rule: unready-disables-note-controls
     expect(add).toBeDisabled()
     // Bookmarks and reminders are not gated: the switch wipe keeps them.
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     expect(within(win).getByText('A kept bookmark')).toBeInTheDocument()
     expect(within(win).getByText('A kept reminder')).toBeInTheDocument()
     expect(within(win).getByRole('textbox', { name: 'New reminder' })).toBeEnabled()
@@ -166,7 +171,7 @@ describe('the words typed in the new note box and not yet added', () => {
     boot()
     const notes = await notesSection()
     await waitFor(() => expect(syncAsked).toBeGreaterThan(0))
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const box = within(notes).getByRole('textbox', { name: 'New note' })
     await waitFor(() => expect(box).toBeEnabled())
     await userEvent.setup().type(box, 'half a private note')
@@ -184,7 +189,7 @@ describe('the words typed in the new note box and not yet added', () => {
     boot()
     const notes = await notesSection()
     await waitFor(() => expect(syncAsked).toBeGreaterThan(0))
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const box = within(notes).getByRole('textbox', { name: 'New note' })
     const user = userEvent.setup()
     await user.type(box, 'x')
@@ -229,7 +234,7 @@ describe('the words typed in the new note box and not yet added', () => {
     boot()
     const notes = await notesSection()
     await waitFor(() => expect(syncAsked).toBeGreaterThan(0))
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const remove = await within(notes).findByRole('button', { name: 'Remove note: the secret of u1' })
     await act(async () => remove.focus())
     expect(remove).toHaveFocus()
@@ -243,7 +248,7 @@ describe('the words typed in the new note box and not yet added', () => {
     seed('u1')
     boot()
     const notes = await notesSection()
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const remove = await within(notes).findByRole('button', { name: 'Remove note: the secret of u1' })
     await act(async () => remove.focus())
     expect(remove).toHaveFocus()
@@ -272,7 +277,7 @@ describe('the words typed in the new note box and not yet added', () => {
     boot()
     const notes = await notesSection()
     await waitFor(() => expect(syncAsked).toBeGreaterThan(0))
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const box = within(notes).getByRole('textbox', { name: 'New note' })
     await userEvent.setup().type(box, 'half a note')
     // What a tab or window switch sends: blur and focusout with no related element; the page's focus stays on the box.
@@ -289,7 +294,7 @@ describe('the words typed in the new note box and not yet added', () => {
     boot()
     const notes = await notesSection()
     await waitFor(() => expect(syncAsked).toBeGreaterThan(0))
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const box = within(notes).getByRole('textbox', { name: 'New note' })
     const user = userEvent.setup()
     await user.type(box, 'x')
@@ -309,7 +314,7 @@ describe('the words typed in the new note box and not yet added', () => {
     boot()
     const notes = await notesSection()
     await waitFor(() => expect(syncAsked).toBeGreaterThan(0))
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const remove = await within(notes).findByRole('button', { name: 'Remove note: the secret of u1' })
     await act(async () => remove.focus())
     await fromAnotherTab((other) => other.setMeta((m) => ({ ...m, owner: 'u1' })))
@@ -327,7 +332,7 @@ describe('the words typed in the new note box and not yet added', () => {
     boot()
     const notes = await notesSection()
     await waitFor(() => expect(syncAsked).toBeGreaterThan(0))
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const box = within(notes).getByRole('textbox', { name: 'New note' })
     const add = within(notes).getByRole('button', { name: 'Add' })
     const user = userEvent.setup()
@@ -345,7 +350,7 @@ describe('the words typed in the new note box and not yet added', () => {
     boot()
     const notes = await notesSection()
     await waitFor(() => expect(syncAsked).toBeGreaterThan(0))
-    const win = screen.getByRole('dialog', { name: 'Notes with the TA' })
+    const win = screen.getByRole('dialog', { name: 'Notes' })
     const box = within(notes).getByRole('textbox', { name: 'New note' })
     await waitFor(() => expect(box).toBeEnabled())
     await userEvent.setup().type(box, 'x')
@@ -358,5 +363,71 @@ describe('the words typed in the new note box and not yet added', () => {
     await fromAnotherTab((other) => other.setMeta((m) => ({ ...m, owner: 'u1' })))
     await waitFor(() => expect(box).toBeDisabled())
     expect(win).toHaveFocus()
+  })
+})
+
+describe('the course picker of the Notes window and a hidden school', () => {
+  const hideFirst: Catalogue = { schools: campusCatalogue.schools.map((s, i) => (i === 0 ? { ...s, hidden: true } : s)) }
+  const hiddenCourse = campusCatalogue.schools[0]!.courses[0]!
+  const options = async () => {
+    const win = await screen.findByRole('dialog', { name: 'Notes' })
+    const select = await within(win).findByRole('combobox', { name: /Course/ })
+    return within(select).getAllByRole('option').map((o) => o.textContent)
+  }
+
+  it('lists no course of a hidden school, and starts on the first course that is drawn', async () => {
+    signedIn = false
+    served = hideFirst
+    boot()
+    const titles = await options()
+    expect(titles).not.toContain(hiddenCourse.title) // rule: hidden-school-not-drawn
+    expect(titles).toContain('Algebra')
+    expect(screen.getByRole('combobox', { name: /Course/ })).toHaveValue(allCourses(hideFirst).find((c) => !c.school.hidden)!.id)
+  })
+
+  it('keeps a hidden school\'s course in the list while it is the one picked', async () => {
+    signedIn = false
+    served = hideFirst
+    const id = allCourses(campusCatalogue)[0]!.id
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, wins: { notes: { open: true, minimised: false, maximised: false, rect: { x: 10, y: 10, w: 600, h: 500 } } }, order: ['notes'], course: null, notesCourse: id, place: null, episode: null, test: null }))
+    boot()
+    expect(await options()).toContain(hiddenCourse.title)
+    expect(screen.getByRole('combobox', { name: /Course/ })).toHaveValue(id) // the pick itself is kept, not moved to another course
+  })
+
+  it('keeps a hidden school\'s course, and starts on it, while this device holds items for it', async () => {
+    signedIn = false
+    served = hideFirst
+    const id = allCourses(campusCatalogue)[0]!.id
+    createNotesStore(localStorage).update((d) => addNote(d, id, 'old note'))
+    boot()
+    expect(await options()).toContain(hiddenCourse.title) // rule: hidden-school-held-items-stay-listed
+    expect(screen.getByRole('combobox', { name: /Course/ })).toHaveValue(id)
+    expect(await within(await notesSection()).findByText('old note')).toBeInTheDocument()
+  })
+
+  it('lists no course of a hidden school whose items on this device are all removed', async () => {
+    signedIn = false
+    served = hideFirst
+    const id = allCourses(campusCatalogue)[0]!.id
+    const s = createNotesStore(localStorage)
+    s.update((d) => addNote(d, id, 'gone note'))
+    s.update((d) => removeItem(d, id, 'notes', d[id]!.notes[0]!.id))
+    expect(loadNotes(localStorage)[id]).toMatchObject({ notes: [], bookmarks: [], reminders: [], tombstones: [{ kind: 'note' }] }) // only a tombstone is left
+    boot()
+    expect(await options()).not.toContain(hiddenCourse.title)
+  })
+})
+
+describe('the TA panel of the Notes window', () => {
+  it('reads only "TA: coming soon" under its heading: no second sentence, no box and no Send', async () => {
+    signedIn = false
+    boot()
+    const panel = within(await screen.findByRole('dialog', { name: 'Notes' })).getByLabelText('TA chat')
+    expect(within(panel).getByText('TA: coming soon')).toBeInTheDocument()
+    expect(within(panel).queryByText(/teaching assistant/i)).toBeNull()
+    expect([...panel.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['TA: coming soon'])
+    expect(within(panel).queryByRole('textbox')).toBeNull()
+    expect(within(panel).queryByRole('button')).toBeNull()
   })
 })

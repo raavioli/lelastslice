@@ -44,9 +44,12 @@ lists every season, "Season 2: The Prep Table, the prep table", and its stops,
 numbered season.episode, written "1.1 Title" with the lesson under it and no
 "Lesson:" prefix. A published stop links all six pages of the episode (Lecture,
 Practice, Cheat sheet, Flash cards, Formulas and Takeaways), each named by page
-and row number ("Takeaways, 1.4"), in ink with an underline. A page that
-records progress keeps its mark, drawn as a tick box: empty with the word
-"Mark", or ticked with the done word and the date once marked. Its cheat sheet
+and row number ("Takeaways, 1.4"), in ink with an underline. The pages of a stop
+are a grid, one page to a line on a phone. A page that records progress keeps its
+mark, drawn as a tick box: empty with the word "Mark", or ticked with the done
+word and the date once marked. While nobody is signed in no mark can be saved,
+so the empty "Mark" is not offered (the Notes panel drops its dead controls the
+same way); a mark already made still shows its date. Its cheat sheet
 and its deck each have a "Bookmark" toggle, a second tick box, that lays the
 folder on the desk or takes it off. The toggle's text stays "Bookmark" and its
 pressed state says which, so its name holds its text (WCAG 2.5.3). Every link
@@ -143,6 +146,57 @@ the season list then both show the last published season, so the desk is
 never empty and exactly one season in the list is pressed, the one whose
 test is on the desk. Pressing the season already pressed changes nothing,
 so the classroom is not redrawn and does not flicker.
+
+## The closed places
+
+The Library, the Stadium, the Swimming Pool, the Hang Out and the Coffee
+Shop are closed. Each opens a window (`/place/<id>`) that shows, top to
+bottom: its picture, the heading "Opening soon", one line, and exactly one
+link, its next step, at least 44 by 44 pixels (the `--tap` token, rule
+`place-next-tap`). The picture is decoration (empty alt text) and a byte
+copy of a kit file in `brand/illustrations/kit/`, kept in
+`apps/web/src/windows/place-art/` because the web image copies only
+`apps/web` and `packages/course-format`; `art.test.ts` holds each copy to
+its source. It is drawn only through an `img` address, never inlined (the
+files share ids inside), and its width and height attributes keep the ratio of
+its own viewBox (`PLACE_ART_BOX`, rules `place-art-only-through-img` and
+`place-art-size-follows-viewbox`). The data is in
+`apps/web/src/iso/placeSpecs.ts` and the next
+step in `apps/web/src/windows/placeNext.ts`.
+
+| Place | Picture | Line | Next step |
+| --- | --- | --- | --- |
+| Library | `pantry-ledger.svg` | Every lecture, cheat sheet and flash card will sit on these shelves. | "Read a lecture now": the Roadmap of the featured course (math-101, `FEATURED_COURSE`) when a drawn school has it with an episode, else of the first drawn course with an episode |
+| Stadium | `tally-board.svg` | The whole campus will meet here for big matches. The turf is still being rolled. | "Take a season test": the test of that course's first published season |
+| Swimming Pool | `olive.svg` | Laps between lectures. The tiles are down and the water is still filling. | "Take a breath in the Meditation Room": `/place/meditation` |
+| Hang Out | `pizza-margherita-family.svg` | Sit about, swap notes and share the last slice. The benches are on order. | "Open your notes": `/notes` |
+| Coffee Shop | `oven.svg` | Fuel for a late study session. The kettle is still on. | "See what Le Last Slice is": `/place/pizza` |
+
+Until the catalogue arrives the Library and the Stadium show no link; with no
+drawn course that has an episode (or when the catalogue fails) both link
+"Back to the campus" (`/`). The Pizza Center is the product page and the
+Meditation Room keeps its breath; neither is a closed place. The not found
+page draws `order-ticket.svg` above its heading, with its card centred.
+
+## The hidden school
+
+A school marked `"hidden": true` in `courses/campus.json` is not drawn on
+the campus (`drawnSchools` in `apps/web/src/catalogue.ts`) and its courses
+are not offered in the Notes course picker, unless one is the course picked
+or this device already holds a note, bookmark or reminder for it (a removed
+item's tombstone does not count), so nothing a learner filed is out of reach.
+The picker keeps catalogue order, so with no course picked it starts on the
+first course it lists, as before the school was hidden.
+The windows keep the whole catalogue, so every address of its courses,
+episodes and tests still opens. The Library and the Stadium next steps also
+skip a hidden school (the featured course first among the drawn ones). A
+prerequisite that names a course of a hidden school is known to the campus
+layout (`undrawn` on the drawn catalogue) and gets no road, as a school with
+no slot gets none; one that names no course still stops the layout (rule
+`undrawn-prerequisite-skipped`). A campus whose schools are all hidden says
+"No schools yet. Check back soon." The server stores and serves the mark
+(see `packages/course-format/README.md`).
+`sample-school` is hidden.
 
 ## Data
 

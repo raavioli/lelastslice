@@ -226,7 +226,7 @@ test.describe('axe: states inside a page', () => {
 
 // The two layouts of the window layer that the other scans never draw (spec, "Scope", item 10): the tray of minimised windows
 // on a wide screen, and the sheets and their tabs on a phone.
-const NOTES = 'Notes with the TA'
+const NOTES = 'Notes'
 
 test.describe('axe: a minimised window', () => {
   test('axe: /notes, with the window minimised to the tray', async ({ page, errors }) => {
@@ -365,7 +365,7 @@ test.describe('controls', () => {
     expect(rules(await violationsFor(page, HERE)), 'the page is clean before the plant').toEqual([])
     await plant(page, IMG)
     expect(rules(await violationsFor(page, HERE)), 'a critical finding fails the gate').toEqual(['image-alt (critical)'])
-    await expect(expectNoSeriousViolations(page, HERE), 'the assertion the scan tests use fails too').rejects.toThrow(/serious or critical accessibility violations on control[^]*image-alt \(critical\) at img/)
+    await expect(expectNoSeriousViolations(page, HERE), 'the assertion the scan tests use fails too').rejects.toThrow(/serious or critical accessibility violations on control[^]*image-alt \(critical\) at (#lls-control > )?img/)
   })
 
   test('control: every level of the standard is scanned', async ({ page }) => {
@@ -401,7 +401,7 @@ test.describe('controls', () => {
     expect(rules(await violationsFor(page, { label: 'control', campus: 'demo' }, table)), 'inside the element, only the rule named is allowed').toEqual(['image-alt (critical)'])
     await plant(page, link('lls-link-outside'), 'lls-outside')
     const found = await violationsFor(page, { label: 'control', campus: 'demo' }, table)
-    expect(found.map((f) => `${f.rule} at ${f.target}`), 'the same rule outside the element still fails').toEqual(['image-alt at img', 'link-name at #lls-link-outside'])
+    expect(found.map((f) => `${f.rule} at ${f.target}`), 'the same rule outside the element still fails').toEqual(['image-alt at #lls-inside > img', 'link-name at #lls-link-outside'])
   })
 
   /** A button on the live campus map, as the drawing makes one (a g.hit with a role and a data-id), painting "Open lesson" and named "Close". */

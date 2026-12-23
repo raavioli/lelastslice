@@ -1,3 +1,4 @@
+import { PLACES } from '../src/iso/placeSpecs'
 import { expect, map, test } from './fixtures'
 
 // The render budget (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Render budget"; LLS-45 AC4, which absorbs LLS-23's node ceiling).
@@ -23,7 +24,10 @@ test('first render stays under the SVG element ceiling', async ({ page, errors }
   expect(count, 'elements inside the campus SVG').toBeLessThanOrEqual(CEILING)
   // Near detail is left out of the far band, not hidden in it.
   expect(await page.locator('[aria-label="Campus map"] [data-id$="/kit"]').count()).toBe(0)
-  expect(await page.locator('[aria-label="Campus map"] .lbl-course').count()).toBe(0)
+  // Course names are near detail; the civic names (the Registrar and the places) show in the far band too (LLS-163).
+  const civic = ["Registrar's Office", ...PLACES.map((p) => p.title)]
+  const courseNames = (await page.locator('[aria-label="Campus map"] .lbl-course').allTextContents()).filter((t) => !civic.includes(t))
+  expect(courseNames).toEqual([])
 })
 
 // The instrument, checked: one more element in the map is one more in the count, and the near band, which draws
