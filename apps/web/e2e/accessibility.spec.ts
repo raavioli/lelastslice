@@ -78,7 +78,7 @@ async function bookmarkedCampus(page: Page): Promise<string[]> {
   const season = course?.seasons.find((s) => s.episodes.some((e) => e.slug === EPISODE))
   if (!school || !course || !season) throw new Error(`the live campus should serve ${COURSE}/${EPISODE}`)
   await page.goto(`/course/${school.slug}/${COURSE}`)
-  const toggles = win(page, `Roadmap: ${course.title}`).locator(`li[data-episode="${EPISODE}"]`).getByRole('button', { name: /^Bookmark / })
+  const toggles = win(page, 'Roadmap').locator(`li[data-episode="${EPISODE}"]`).getByRole('button', { name: /^Bookmark / })
   await expect(toggles, 'a cheat sheet and a deck to bookmark').toHaveCount(2)
   for (const toggle of await toggles.all()) {
     await toggle.click()
@@ -129,7 +129,7 @@ test.describe('axe', () => {
     await serveCardCourse(page)
     const url = `/course/${CARD.school}/${CARD.course}`
     await page.goto(url)
-    const card = page.getByRole('dialog', { name: /^Roadmap: / }).locator('.course-card')
+    const card = page.getByRole('dialog', { name: 'Roadmap' }).locator('.course-card')
     // Found as an element, not by its name: a picture with no alt text is for the scan to report.
     const picture = card.locator('img')
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: 'the kitchen picture is drawn' }).toBe(true)
@@ -138,7 +138,7 @@ test.describe('axe', () => {
     await settled(page)
     await expectNoSeriousViolations(page, { label: `${url}, with a course card`, campus: 'live' })
     // The headings of the window step down one level at a time: the window, the course, then the parts of the course.
-    const levels = await page.getByRole('dialog', { name: /^Roadmap: / }).getByRole('heading').evaluateAll((all) => all.map((h) => Number(h.tagName.slice(1))))
+    const levels = await page.getByRole('dialog', { name: 'Roadmap' }).getByRole('heading').evaluateAll((all) => all.map((h) => Number(h.tagName.slice(1))))
     expect(levels.slice(0, 3), 'the window title, the course title, then Requires').toEqual([2, 3, 4])
     expect(levels.every((l, i) => i === 0 || l <= levels[i - 1]! + 1), `no heading level skipped: ${levels.join(' ')}`).toBe(true)
   })
@@ -158,7 +158,7 @@ test.describe('axe', () => {
     // draws the Account view and the header draws the account badge. Both are asserted before the scan.
     await page.route('**/api/me', (route) => route.fulfill({ json: LEARNER })) // rule: signed-in-scan-names-a-learner
     await page.goto('/registrar')
-    const account = win(page, 'Registration')
+    const account = win(page, 'Sign in')
     await expect(account.getByRole('heading', { name: 'Your account' }), 'the Account view is drawn, not the sign in form').toBeVisible()
     await expect(account.getByRole('region', { name: 'Your account' })).toContainText(LEARNER.email)
     await expect(account.getByRole('button', { name: 'Sign out' })).toBeVisible()
@@ -226,7 +226,7 @@ test.describe('axe: states inside a page', () => {
 
 // The two layouts of the window layer that the other scans never draw (spec, "Scope", item 10): the tray of minimised windows
 // on a wide screen, and the sheets and their tabs on a phone.
-const NOTES = 'Notes with the TA'
+const NOTES = 'Notes'
 
 test.describe('axe: a minimised window', () => {
   test('axe: /notes, with the window minimised to the tray', async ({ page, errors }) => {
@@ -265,7 +265,7 @@ test.describe('axe: a 390x844 phone', () => {
     await page.goto('/notes')
     await expect(win(page, NOTES)).toBeVisible()
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     await expect(tabs(page).getByRole('button')).toHaveCount(2)
     await settled(page)
     await expectNoSeriousViolations(page, { label: '/registrar on a phone, with two windows open', campus: 'live' })
@@ -365,7 +365,7 @@ test.describe('controls', () => {
     expect(rules(await violationsFor(page, HERE)), 'the page is clean before the plant').toEqual([])
     await plant(page, IMG)
     expect(rules(await violationsFor(page, HERE)), 'a critical finding fails the gate').toEqual(['image-alt (critical)'])
-    await expect(expectNoSeriousViolations(page, HERE), 'the assertion the scan tests use fails too').rejects.toThrow(/serious or critical accessibility violations on control[^]*image-alt \(critical\) at img/)
+    await expect(expectNoSeriousViolations(page, HERE), 'the assertion the scan tests use fails too').rejects.toThrow(/serious or critical accessibility violations on control[^]*image-alt \(critical\) at (#lls-control > )?img/)
   })
 
   test('control: every level of the standard is scanned', async ({ page }) => {
@@ -401,7 +401,7 @@ test.describe('controls', () => {
     expect(rules(await violationsFor(page, { label: 'control', campus: 'demo' }, table)), 'inside the element, only the rule named is allowed').toEqual(['image-alt (critical)'])
     await plant(page, link('lls-link-outside'), 'lls-outside')
     const found = await violationsFor(page, { label: 'control', campus: 'demo' }, table)
-    expect(found.map((f) => `${f.rule} at ${f.target}`), 'the same rule outside the element still fails').toEqual(['image-alt at img', 'link-name at #lls-link-outside'])
+    expect(found.map((f) => `${f.rule} at ${f.target}`), 'the same rule outside the element still fails').toEqual(['image-alt at #lls-inside > img', 'link-name at #lls-link-outside'])
   })
 
   /** A button on the live campus map, as the drawing makes one (a g.hit with a role and a data-id), painting "Open lesson" and named "Close". */

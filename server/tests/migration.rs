@@ -87,6 +87,7 @@ async fn migration_creates_the_columns() {
         &["episodes", "season_slug", "text", "NO"],
         &["episodes", "slug", "text", "NO"],
         &["episodes", "title", "text", "NO"],
+        &["schools", "hidden", "boolean", "NO"],
         &["schools", "position", "integer", "NO"],
         &["schools", "slot_i", "integer", "YES"],
         &["schools", "slot_j", "integer", "YES"],
@@ -401,7 +402,7 @@ async fn the_slots_migration_swaps_place_for_slot_without_backfill_and_rolls_bac
     // The place columns are gone and the slot columns are in.
     assert_eq!(
         school_columns(&db.conn).await,
-        ["position", "slot_i", "slot_j", "slug", "title"]
+        ["hidden", "position", "slot_i", "slot_j", "slug", "title"]
     );
     // The row survived and has no slot: no backfill (the next import writes it).
     assert_eq!(
@@ -508,5 +509,55 @@ async fn the_course_card_migration_adds_empty_columns_and_rolls_back() {
     assert_eq!(
         course_columns(&db.conn).await,
         ["format_version", "position", "school_slug", "slug", "title"]
+    );
+}
+
+/// How many migrations come before the hidden school one, counted from its
+/// own place in the list so a later migration needs no edit here.
+fn migrations_before_school_hidden() -> u32 {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let at = Migrator::migrations()
+        .iter()
+        .position(|m| m.name().ends_with("_school_hidden"))
+        .unwrap(); // a missing migration is the test failing
+    u32::try_from(at).unwrap()
+}
+
+#[tokio::test]
+async fn the_school_hidden_migration_defaults_old_rows_to_false_and_rolls_back() {
+    use lelastslice_server::migration::{Migrator, MigratorTrait as _};
+    let db = TestDb::empty().await;
+    Migrator::up(&db.conn, Some(migrations_before_school_hidden()))
+        .await
+        .unwrap();
+    db.conn
+        .execute_unprepared("INSERT INTO schools (slug, title, position) VALUES ('old', 'Old', 0)")
+        .await
+        .unwrap();
+
+    Migrator::up(&db.conn, None).await.unwrap();
+
+    // The row survived and is not hidden.
+    assert_eq!(
+        rows(
+            &db.conn,
+            "SELECT slug::text AS s, hidden::text AS h FROM schools",
+            &["s", "h"],
+        )
+        .await,
+        strs(&[&["old", "false"]])
+    );
+
+    // Rolling back through the hidden school migration, and any later one, drops the column.
+    let names: Vec<String> = Migrator::migrations()
+        .iter()
+        .map(|m| m.name().to_owned())
+        .collect();
+    Migrator::down(&db.conn, Some(steps_back_through(&names, "_school_hidden")))
+        .await
+        .unwrap();
+    assert_eq!(
+        school_columns(&db.conn).await,
+        ["position", "slot_i", "slot_j", "slug", "title"]
     );
 }

@@ -6,8 +6,8 @@ export type PartInfo = { part: Part; name: string; mark: string; done: string; d
 
 export const PARTS: PartInfo[] = [
   { part: 'lecture', name: 'Lecture', mark: 'Mark lecture finished', done: 'Finished', doneOn: 'Lecture finished on' },
-  { part: 'handout', name: 'Cheat sheet', mark: 'Mark handout seen', done: 'Seen', doneOn: 'Handout seen on' },
-  { part: 'deck', name: 'Flash cards', mark: 'Mark deck done', done: 'Done', doneOn: 'Deck done on' },
+  { part: 'handout', name: 'Cheat sheet', mark: 'Mark cheat sheet read', done: 'Read', doneOn: 'Cheat sheet read on' },
+  { part: 'deck', name: 'Flash cards', mark: 'Mark flash cards done', done: 'Done', doneOn: 'Flash cards done on' },
 ]
 
 export const partInfo = (part: Part): PartInfo => PARTS.find((p) => p.part === part)!

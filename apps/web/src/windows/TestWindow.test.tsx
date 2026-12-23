@@ -55,7 +55,13 @@ function boot(path: string, o: { width?: number; planned?: boolean } = {}) {
   return render(<RouterProvider router={router} />)
 }
 const where = () => router.state.location.pathname
-const dialog = (name: string | RegExp) => screen.findByRole('dialog', { name })
+// The Roadmap window opens before the campus has named its course ("Loading the campus..."), now that its title is the word alone: wait for the course heading.
+// A Roadmap is ready once its course title shows; pass the title when the window moves between courses, since the old title is still there.
+const dialog = async (name: string | RegExp, course?: string) => {
+  const w = await screen.findByRole('dialog', { name })
+  if (name === 'Roadmap') await within(w).findByRole('heading', { level: 3, ...(course ? { name: course } : {}) })
+  return w
+}
 const rectOf = (el: HTMLElement) => {
   const [x, y] = /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(el.style.transform)!.slice(1, 3).map(Number) as [number, number]
   return { x, y, w: parseFloat(el.style.width), h: parseFloat(el.style.height) }
@@ -140,7 +146,7 @@ describe('a test address', () => {
 describe('the Roadmap window', () => {
   it('links the season test under each published season, and the final exam under the roadmap', async () => {
     boot(COURSE)
-    const w = await dialog('Roadmap: Sample Course')
+    const w = await dialog('Roadmap')
     const map = await within(w).findByRole('list', { name: 'Roadmap' })
     const tests = within(map).getAllByRole('link', { name: /^Take the season test/ })
     expect(tests.map((a) => [a.textContent, a.getAttribute('aria-label'), a.getAttribute('href')])).toEqual([
@@ -156,7 +162,7 @@ describe('the Roadmap window', () => {
   it('opens the season test in the Test window, and the address follows', async () => {
     const user = userEvent.setup()
     boot(COURSE)
-    const w = await dialog('Roadmap: Sample Course')
+    const w = await dialog('Roadmap')
     await user.click(await within(w).findByRole('link', { name: 'Take the season test, season 2' }))
     const t = await dialog('Season test: Season 2')
     expect(await within(t).findByRole('group', { name: 'Question 1 of 1' })).toBeInTheDocument()
@@ -167,7 +173,7 @@ describe('the Roadmap window', () => {
 
   it('links no test for a planned season, and neither test for a planned course', async () => {
     boot(`/course/${MIXED}`, { planned: true })
-    const mixed = await dialog('Roadmap: Mixed Course')
+    const mixed = await dialog('Roadmap')
     const map = await within(mixed).findByRole('list', { name: 'Roadmap' })
     // The control: the published season of the same course has its link.
     const tests = within(map).getAllByRole('link', { name: /^Take the season test/ })
@@ -175,7 +181,7 @@ describe('the Roadmap window', () => {
     expect(map.querySelector('[data-season="2"]')!.querySelector('a')).toBeNull()
     expect(within(mixed).getByRole('link', { name: 'Take the final exam' })).toBeInTheDocument()
     await act(() => router.navigate(`/course/${PLANNED}`))
-    const planned = await dialog('Roadmap: Planned Course')
+    const planned = await dialog('Roadmap', 'Planned Course')
     await within(planned).findByRole('list', { name: 'Roadmap' })
     expect(within(planned).queryByRole('link', { name: /^Take the/ })).toBeNull()
   })
@@ -193,7 +199,7 @@ describe('a miss in the review', () => {
     expect(within(w).getByRole('heading', { level: 2, name: 'Your score: 0 of 3' })).toHaveFocus()
     const first = within(within(w).getByRole('list', { name: 'Review' })).getAllByRole('listitem')[0]!
     await user.click(within(first).getByRole('link', { name: 'Lecture: Episode 1' }))
-    const lecture = await dialog('Lecture: Episode 1')
+    const lecture = await dialog('Lecture')
     expect(await within(lecture).findByRole('heading', { level: 1, name: 'Episode 1' })).toBeInTheDocument()
     expect(where()).toBe(`${COURSE}/episode-1/lecture`)
     // Back: the Test window is in front again, with the score it had.

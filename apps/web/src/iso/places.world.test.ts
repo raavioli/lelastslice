@@ -5,12 +5,13 @@ import { compareBoxes } from './depth'
 import { trailTo } from './focus'
 import { project, screenBounds, type Box3 } from './iso'
 import { labelPx, visibleLabels } from './labels'
+import { labelsWithPlots } from './plotLabels.testing'
 import { buildCampusLayout } from './layout'
 import { targetCam } from './overlay'
 import { PLACES } from './placeSpecs'
 import { C, shade } from './shapes'
 import { buildWorld, type Target, type World } from './world'
-import { faceOf, inkOf, nameBox, NAME_HALO, NAME_INK, PLOT_INK, widthOf } from './names'
+import { faceOf, inkOf, nameBox, FOCUS_HALO, NAME_HALO, NAME_INK, PLOT_INK, widthOf } from './names'
 
 // How far a name stands over the highest point its building paints, in iso units: 0.7, or for a name with a tail that would hang into the roof, higher by the depth of the tail.
 const gapsOver = (text: string) => [0.7, 0.7 + (inkOf(text).down - NAME_INK.down) * 3.2].map((v) => Math.round(v * 1000) / 1000)
@@ -86,14 +87,19 @@ describe('the campus amenities in the world', () => {
         expect(l.spots).toBeUndefined()
       })
 
-      it('leaves its label out of the far band, shows it from the near band up, and on a phone once the camera has flown to it', () => {
+      it('in the far band shows its label once its building is as wide on screen as its minPx and not before, shows it from the near band up, and on a phone once the camera has flown to it', () => {
         const desk = frameCam(world.targets.get('campus')!.frame, 1280, 700, 1)
         expect(bandOf(desk.s)).toBe('far')
-        expect(visibleLabels(world, desk, 1280, 700, world.buildings.map(() => 0), 'campus').map((s) => s.id)).not.toContain(`${spec.id}/label`)
-        // The same view centred on the place, at the first scale of the near band.
+        // The same view centred on the place, at 1 part in 100 under its minPx.
         const c = screenBounds(lay.box)
-        const near = { cx: c.x + c.w / 2, cy: c.y + c.h / 2, s: LOD_FAR }
-        expect(visibleLabels(world, near, 1280, 700, world.buildings.map(() => 0), 'campus').map((s) => s.id)).toContain(`${spec.id}/label`)
+        const lab = world.labels.find((l) => l.id === `${spec.id}/label`)!
+        const at = (s: number) => visibleLabels(world, { cx: c.x + c.w / 2, cy: c.y + c.h / 2, s }, 1280, 700, world.buildings.map(() => 0), 'campus').map((x) => x.id)
+        expect(at((0.99 * lab.minPx!) / c.w)).not.toContain(`${spec.id}/label`) // rule: far-band-no-course-name
+        // At 4 pixels for each iso unit, still the far band, with the camera on the place: its building is wider than its minPx.
+        expect(c.w * 4).toBeGreaterThan(lab.minPx!)
+        expect(at(4)).toContain(`${spec.id}/label`)
+        // And at the first scale of the near band.
+        expect(at(LOD_FAR)).toContain(`${spec.id}/label`)
         const cam = targetCam(world.targets.get(spec.id)!, 390, 700)
         expect(visibleLabels(world, cam, 390, 700, world.buildings.map(() => 0), spec.id).map((s) => s.id)).toContain(`${spec.id}/label`)
       })
@@ -184,7 +190,7 @@ describe('labels stay by their buildings', () => {
   // Every shown label of a view that stands where no allowed move puts it, and how many were moved off their anchor.
   function strays(cam: { cx: number; cy: number; s: number }, vw: number, vh: number, of: World = world) {
     const far = bandOf(cam.s) === 'far'
-    const shown = visibleLabels(of, cam, vw, vh, of.buildings.map(() => 0), 'campus')
+    const shown = labelsWithPlots(of, cam, vw, vh, of.buildings.map(() => 0), 'campus')
     const wrong: string[] = []
     let [moved, courses] = [0, 0]
     for (const l of shown) {
@@ -197,13 +203,15 @@ describe('labels stay by their buildings', () => {
       const ax = (p.x - cam.cx) * cam.s + vw / 2 + ((lab.side ?? 0) * ems * f) / 2
       const ay = (p.y - cam.cy) * cam.s + vh / 2 + (lab.drop ? f : 0)
       const [named, plot] = [l.level === 'school' || l.level === 'course', l.level === 'plot']
-      // No name is picked in these views, so both halos are the pale one.
-      const line = f + 4 + NAME_HALO + NAME_HALO
+      // No name is picked in these views, so both halos are the pale one; a plot name of the far band is the picked one, with its cheese outline.
+      const halo = plot && l.focus ? FOCUS_HALO : NAME_HALO
+      const line = f + 4 + NAME_HALO + halo
       const allowed = (named ? MOVES : MOVES.slice(0, 1)).map(([mx, my]) => {
         if (!named && !plot) return [ax, ay] as const
-        const x = Math.max(w / 2 + MARGIN, Math.min(vw - w / 2 - MARGIN, ax + mx * w))
+        const half = w / 2 - 3 + Math.max(3, halo) // the room of its line and of its outline, as declutter has it
+        const x = Math.max(half + MARGIN, Math.min(vw - half - MARGIN, ax + mx * w))
         const free = ay + my * line
-        const b = nameBox(l.text, x, free, f, NAME_HALO, plot ? PLOT_INK : undefined, ems)
+        const b = nameBox(l.text, x, free, f, halo, plot ? PLOT_INK : undefined, ems)
         return [x, free + Math.max(MARGIN - b.y0, Math.min(vh - MARGIN - b.y1, 0))] as const
       })
       const at = `${l.text} (${l.level}), ${(l.x - ax).toFixed(2)} across and ${(l.y - ay).toFixed(2)} down from its anchor`

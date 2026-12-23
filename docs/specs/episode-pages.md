@@ -22,12 +22,51 @@ its three parts.
 
 ## Windows over the campus
 
-The campus opens everything in floating windows: Registration, Notes,
+The campus opens everything in floating windows: Sign in, Notes,
 Course, the places, the episodes, and the practice tests (the Test window,
 `practice-tests.md`, "The test page"). An episode opens in the Episode
 window over the campus (founder decision, 2026-11-05: links on the campus
 open as windows that can be moved, resized, minimised and maximised), so a
 learner can read the lecture with Notes and the TA beside it.
+
+Window titles (LLS-163, founder 2026-12-22): the Registration window is
+titled "Sign in", the Course window "Roadmap", and the Episode window the
+tab name alone ("Lecture", "Practice", "Cheat sheet", "Flash cards",
+"Formulas", "Takeaways"). The course name and the episode title stay as the
+heading inside each window; the browser tab title is unchanged ("Lecture:
+the episode title").
+
+The window frame (LLS-163): the three title bar buttons are drawn icons in
+ink, each at least 44 by 44 pixels (the `--tap` token), named by their
+`aria-label`, with no letters in them. The focus ring is drawn on the paper
+of the window with the window's own corner radius. The body starts under a
+solid rule. A window opens one title bar (64 pixels, `BAR_H` in
+`geometry.ts`) lower than the one before it, so the title of the window behind
+it shows whole. The slots run down and to the left from the window offsets
+(24 pixels from the right edge, 20 from the top) and are the same for every
+window, whatever its height: they are counted from the layer height at the
+smallest window height, 160 pixels, so 8 slots on a 660 pixel layer. A window
+lower in the stack opens shorter so it ends inside the layer, and the stack
+starts again at the top only past the last slot. A window beside the Episode
+window stacks the same way, and a window too tall for two slots opens shorter
+so two fit (rule `stagger-clears-the-title-bar`). The place windows and the
+sign in window first open 600 pixels tall in the first two slots where two of
+them fit the space (576 on a 660 pixel layer). On a phone a chip in the tab
+bar is at most 60% of the bar wide and cuts a long name with an ellipsis; the
+cap is the tab bar's alone, so a chip in the tray of minimised windows shows
+its whole name (rule `tray-chip-keeps-its-name`). The tab bar fades at its
+right edge while more chips wait there: the fade is drawn above the chips, so
+overflowing chips do not cover it, and it goes at the end of the bar (rule
+`tab-fade-above-the-chips`; a browser with no scroll driven animation draws
+no fade). A pressed Bookmark keeps a visible border
+at rest (rule `pressed-bookmark-border-colour`).
+
+Plain words in the other windows (LLS-163): the Sign in window opens with
+the note "Sign in is not open to friends yet. Every lesson, cheat sheet and
+test opens without it. Marking a part done needs an account, so that waits
+too." above the form, while signed out. Notes says "Your notes are kept on
+this device." under its heading. The TA panel reads only "TA: coming soon"
+in soft ink; it has no box to type in and no Send button.
 
 One window shows one episode, with its Lecture, Practice, Cheat sheet,
 Flash cards, Formulas and Takeaways as tabs, in that order (founder
@@ -80,7 +119,7 @@ keeps each:
    A window opened for the first time while the Episode window is open,
    not minimised and not maximised, opens beside it on the right when
    there is room for it (at least the smallest window, 280 px), so Notes,
-   Course and Registration sit next to the lecture rather than over it.
+   Course and Sign in sit next to the lecture rather than over it.
    The Test window (`docs/specs/practice-tests.md`) opens in the same
    reading place, and a window opened while it shows there opens beside
    it in the same way: at 1280 px Notes starts at 826 px, right of a
@@ -424,8 +463,10 @@ An episode whose lecture has a `video` entry opens on the video; see
   problem, its numbered steps and its answer, in a box of its own.
 - Formula beside code shows the formula with the code under it, at full
   width, because a formula can be wide. On a phone the formula is set
-  smaller so it fits whole; the browser tests check that no formula box
-  has to scroll at 390 px or at 1280 px.
+  smaller to fit, but never below the smallest text size (`--text-xs`,
+  14 px; LLS-163), so a formula wider than the phone scrolls sideways
+  inside its own box, which takes the keyboard (`tabindex` 0). At 1280 px
+  the browser tests check that no formula box has to scroll.
 - Formulas are TeX rendered on the client by KaTeX (MIT, 0.19.1, released
   2026-10-23; repository active 2026-11-03), in display mode, with
   `throwOnError` false so a bad formula shows its source instead of
@@ -435,13 +476,31 @@ An episode whose lecture has a `video` entry opens on the video; see
   button that says "Copied" for two seconds. There is no highlighter: the
   listings are short, the comments carry the explanation, and a
   highlighter would add weight to every episode page for colour alone.
-  A long line scrolls inside its block, which can take keyboard focus.
+  A long line scrolls inside its block, which can take keyboard focus, on
+  a desktop and on a phone alike (founder 2026-12-22, as for formulas); on
+  a screen 640 px wide or less the code is set at 14 px or more. A still
+  figure's Larger button widens the picture to 600 px, or to the whole box
+  where that is wider, so it never makes the picture smaller (rule
+  `larger-never-shrinks`), inside a box of its own that scrolls sideways and
+  is a keyboard stop named "Larger picture:" and the figure's caption (its
+  alt text where it has none), so the button and the caption stay in view;
+  the button is described by the figure's caption (LLS-163). Print is
+  unchanged.
 - After the beats, where the practice check sat until LLS-100, one link
   opens the Practice page: "Practice check: 3 questions", or "Practice
   check: 1 question" for one (founder 2026-12-19). The tab is the other
   way there.
 - "Mark lecture finished" at the end records `lectureDoneAt`; once marked
   the page says "Lecture finished" with the date instead.
+
+## Short header on the other pages
+
+LLS-163, founder 2026-12-22. The full header (the breadcrumb, the season
+and episode line, the title, the lesson line and the summary) is the
+Lecture page's alone. Every other page (Practice, Cheat sheet, Flash
+cards, Formulas, Takeaways) shows the title as a short heading, in the
+large text size, then the tabs, so the content starts high on a phone. The
+lesson line carries no "Lesson:" prefix on the Lecture page.
 
 ## Video first lecture
 
@@ -590,22 +649,21 @@ lecture file (`practiceCheck`, at least one question) has a page of its
 own, so the lecture is for reading and the Practice page is for trying.
 
 - The address is `/course/:school/:course/:episode/practice`; it opens in
-  the Episode window like the other pages, titled "Practice: " and the
-  episode title, and its tab sits second: Lecture, Practice, Cheat sheet,
-  Flash cards, Formulas, Takeaways.
-- The usual header (the breadcrumb, the season and episode line, the
-  title, the lesson and the summary), then the tabs, then the practice
-  check, then one link: "Take the season test: " and the title of the
-  season the episode is in, which opens that test in the Test window
-  (`docs/specs/practice-tests.md`, "Addresses and the Test window"). A
-  published episode is in a published season, whose test the course
-  validator requires, so the link always leads to a test. The final exam
-  is not linked here (founder 2026-12-19).
+  the Episode window like the other pages, titled "Practice", and its tab
+  sits second: Lecture, Practice, Cheat sheet, Flash cards, Formulas,
+  Takeaways.
+- The short header (the title, then the tabs; see "Short header on the other
+  pages"), then the practice check, then one link: "Take the season test: " and
+  the title of the season the episode is in, which opens that test in the Test
+  window (`docs/specs/practice-tests.md`, "Addresses and the Test window"). A
+  published episode is in a published season, whose test the course validator
+  requires, so the link always leads to a test. The final exam is not linked
+  here (founder 2026-12-19).
 - No mark button, and nothing written: no progress on the device or the
   server, no saved answers. A signed out learner sees the same page and is
   not asked to sign in, since nothing on it saves. Progress keeps its
-  three parts, and the Roadmap shows those three with no Practice link
-  (founder 2026-12-19).
+  three parts; the Roadmap row links all six pages, Practice included, and
+  shows a mark only for those three (LLS-163, plan item B5).
 - No video and no "Before this one": those belong to the lecture.
 - Loading, an episode that is not found and a server error show as they do
   on every page.
@@ -778,7 +836,12 @@ faint ink.
 - The sheet on paper (LLS-138). One print style serves every sheet, with
   no rule for one episode, and none of it applies on screen:
   - The page margin is 10 mm.
-  - The title, lesson and summary run across the page. Under them the
+  - The season and episode line, the title, the lesson and the summary run
+    across the page, in that order. On screen the Cheat sheet page has only
+    the title and the tabs, like every page but Lecture, so the season line
+    (`.print-kicker`, above the title) and the lesson and summary
+    (`.print-head`, below it) only print, hidden on screen (LLS-163, rule
+    `print-kicker-above-the-title`). Under them the
     sheet is set in two columns: The kitchen picture and The mechanism
     flow down the first and on into the second, Formula and code runs
     across both, and The catch is split over the two again.
@@ -819,8 +882,9 @@ faint ink.
     step's figure and that the screen keeps one column and its own gap.
     A sheet that does not fit at the floor is cut by its author, with the
     founder; the style is not squeezed for it.
-- A "Print this sheet" button, and "Mark handout seen", which records
-  `handoutSeenAt`.
+- A "Print this sheet" button, and "Mark cheat sheet read", which records
+  `handoutSeenAt`; once marked the page says "Cheat sheet read on" and
+  the date (LLS-163).
 
 ## Deck page
 
@@ -844,7 +908,8 @@ faint ink.
   and moves on. The page counts the cards left and known; when every card
   is known it says so and offers "Start again". Nothing is stored: card
   reviews are kept from slice 4 (`card_review`).
-- "Mark deck done" records `deckDoneAt`.
+- "Mark flash cards done" records `deckDoneAt`; once marked the page says
+  "Flash cards done on" and the date (LLS-163).
 
 ## Formulas page
 
@@ -852,12 +917,12 @@ Ticket LLS-101, founder defaults of section 2 of the implementation plan
 (2026-12-21), open until the founder rules on the questions there.
 
 - The address is `/course/:school/:course/:episode/formulas`; it opens in
-  the Episode window like the other pages, titled "Formulas: " and the
-  episode title, and its tab is fifth: Lecture, Practice, Cheat sheet,
-  Flash cards, Formulas, Takeaways.
-- The usual header (the breadcrumb, the season and episode line, the
-  title, the lesson and the summary), then the tabs, then one section
-  headed "Formula beside code". It draws the lecture's
+  the Episode window like the other pages, titled "Formulas", and its tab
+  is fifth: Lecture, Practice, Cheat sheet, Flash cards, Formulas,
+  Takeaways.
+- The short header (the title, then the tabs), then one section
+  headed "The formula and its code", with the line under it "One formula
+  from this lecture, then the same working as code you can run." It draws the lecture's
   `formulaBesideCode` block exactly as the cheat sheet's "Formula and code"
   does: the formula in TeX, the code with a "Copy code" button, and the
   still figure when the block names one (`docs/specs/figures.md`).
@@ -877,16 +942,15 @@ Ticket LLS-101, founder defaults of section 2 of the implementation plan
 (2026-12-21), open until the founder rules on the questions there.
 
 - The address is `/course/:school/:course/:episode/takeaways`; it opens in
-  the Episode window like the other pages, titled "Takeaways: " and the
-  episode title, and its tab is last in the list above.
-- The usual header, then the tabs, then one section headed "Takeaways".
-  It lists every `takeaway` mark of the lecture's notes in beat order,
-  using `takeawaysOf` from `@lelastslice/course-format/notes`: each item
-  draws the mark's inline children as notes text, with no `mark` element and
-  no "Takeaway:" label, then a quiet line "From: " and the beat's name as
-  plain text, with no link to the beat in the lecture.
-- When the lecture marks no takeaways, only this line shows: "This episode
-  marks no takeaways yet."
+  the Episode window like the other pages, titled "Takeaways", and its
+  tab is last in the list above.
+- The short header, then the tabs, then one section headed "What to keep from
+  this episode". It lists every `takeaway` mark of the lecture's notes in beat
+  order, using `takeawaysOf` from `@lelastslice/course-format/notes`: each item
+  draws the mark's inline children as notes text, with no `mark` element and no
+  "Takeaway:" label and no line naming the beat it came from (LLS-163).
+- When the lecture marks no takeaways, only this line shows: "No takeaways
+  for this episode yet."
 - No mark button, and nothing written: no progress on the device or the
   server. Progress keeps its three parts.
 - No video and no "Before this one": those belong to the lecture.
@@ -900,13 +964,17 @@ Ticket LLS-101, founder defaults of section 2 of the implementation plan
 
 ## Entry points
 
-- The Course window: each episode's Lecture, Cheat sheet and Flash cards
-  are links to the three addresses, so each opens the Episode window at
-  that part, or brings it to the front showing it; the Course window stays
-  open behind it. The mark buttons stay in the Course window, as a quick
-  way to record a part without opening it. The Course window has no
-  Practice link (founder 2026-12-19); the Practice page is reached from
-  its tab and from the lecture's "Practice check" link.
+- The Course window: each episode's six pages (Lecture, Practice, Cheat
+  sheet, Flash cards, Formulas and Takeaways) are links to their six
+  addresses, so each opens the Episode window at that part, or brings it to
+  the front showing it; the Course window stays open behind it. The mark
+  buttons stay in the Course window, as a quick way to record a part without
+  opening it, and are drawn only for a signed in learner: a signed out one
+  sees none, and one is not shown while the sign in state loads. The
+  row links Practice too (LLS-163, the plan's item B5; this
+  replaces the founder's 2026-12-19 line that the Course window has no
+  Practice link, which the report of LLS-163 slice 8 flags); the page is
+  also reached from its tab and from the lecture's "Practice check" link.
 - The Practice page links its season's test; a miss on a test still
   links the lecture that teaches it (`docs/specs/practice-tests.md`).
 - The classroom (`classroom.md`): the whiteboard opens today's lecture,
@@ -961,10 +1029,9 @@ campus tells a learner what an episode teaches before they open it.
   window: its body scrolls up and down, never sideways.
 - Reduced motion: the card flip and every transition are instant.
 - Keyboard and screen reader: the window is a non modal dialog named by
-  its title bar (the part and the episode title, such as "Lecture: The
-  Order Book That Ran Out of Zeros"; the story title alone, because the
-  bar is one line and cut short), described by the lesson line "Lesson:
-  Logarithms turn products into sums" that sits under the `h1`; inside it
+  its title bar (the tab name alone, such as "Lecture"; the episode title is
+  the `h1` inside), described, on the Lecture page only, by the lesson line
+  "Logarithms turn products into sums" that sits under the `h1`; inside it
   one `h1`, a heading per beat and block, a breadcrumb `nav` and an
   episode `nav` between the six pages (the current one marked
   `aria-current="page"`), labelled controls, live regions for feedback, and

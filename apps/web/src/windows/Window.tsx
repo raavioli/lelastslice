@@ -13,6 +13,15 @@ const KEY_STEP = 16
 const EDGES: Edge[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
+/** A drawn window button icon, in ink: the button's aria-label names it, so the picture is hidden from readers. */
+function Icon({ d }: { d: string }) {
+  return (
+    <svg className="win-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 type Drag = { kind: 'move' | Edge; start: Rect; x: number; y: number }
 
 export function Window({ id, title, describedBy, children }: { id: WinId; title?: string; describedBy?: string; children: ReactNode }) {
@@ -131,15 +140,15 @@ export function Window({ id, title, describedBy, children }: { id: WinId; title?
             {!w.sheet && (
               <>
                 <Button className="win-btn" aria-label={`Minimise ${name}`} onClick={() => w.minimise(id)}>
-                  _
+                  <Icon d="M5 15h10" />
                 </Button>
                 <Button className="win-btn" aria-label={`${win.maximised ? 'Restore' : 'Maximise'} ${name}`} onClick={() => w.toggleMaximise(id)}>
-                  {win.maximised ? '[-]' : '[ ]'}
+                  {win.maximised ? <Icon d="M7 5h8v8M5 7h8v8H5z" /> : <Icon d="M5 5h10v10H5z" />}
                 </Button>
               </>
             )}
             <Button className="win-btn" aria-label={`Close ${name}`} onClick={() => w.close(id)}>
-              x
+              <Icon d="M5 5l10 10M15 5L5 15" />
             </Button>
           </div>
         </div>

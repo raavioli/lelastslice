@@ -1,7 +1,7 @@
 import type { BrowserContext, Page } from '@playwright/test'
 import { expect, stubApi, test, watchErrors, win } from './fixtures'
 
-const NOTES = 'Notes with the TA'
+const NOTES = 'Notes'
 
 async function addNote(page: Page, text: string) {
   const w = win(page, NOTES)

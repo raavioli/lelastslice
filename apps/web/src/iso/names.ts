@@ -91,7 +91,7 @@ export function nameBox(text: string, mid: number, base: number, em: number, hal
   return { x0: mid - half - halo, x1: mid + half + halo, y0: base - ink.up * em - halo, y1: base + ink.down * em + halo }
 }
 
-/** A school name is left out where it would be written smaller than this, in pixels (`visibleLabels`). */
+/** The least size, in pixels, a school or civic name is written at in the far band; below it the name is not shrunk further, and declutter leaves it out where it collides. */
 export const LEAST_SCHOOL_PX = 12
 
 // The height of the line of a name, which is its em, and the width of its halo, in iso units, where each is largest
@@ -416,7 +416,7 @@ export function settleNames<L extends Named>(labels: L[], items: DrawItem[]): L[
   }
   const free = (l: L, s: NameSpot): boolean => {
     const b = boxOf(l, s)
-    // A course or place name is in view only in the near band, so "new school" meets it at the size it has there.
+    // A course name is in view only in the near band, so "new school" meets it at the size it has there.
     const small = l.level === 'plot' ? boxOf(l, s, true) : b // rule: plot-name-meets-a-near-name-at-its-near-size
     const meets = (t: { box: Box; near: boolean }): boolean => {
       const [a, o] = [t.near ? small : b, t.box]

@@ -16,7 +16,7 @@ test('on a CPU sixteen times slower than a laptop, /registrar still shows the ma
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOWDOWN })
   await page.goto('/registrar')
   await expect(map(page)).toBeVisible()
-  await expect(win(page, 'Registration').getByRole('heading', { name: 'Sign in or create an account' })).toBeVisible()
+  await expect(win(page, 'Sign in').getByRole('heading', { name: 'Sign in or create an account' })).toBeVisible()
 })
 
 // LLS-23 AC1, measured (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Render budget"): milliseconds from the start of navigation to the

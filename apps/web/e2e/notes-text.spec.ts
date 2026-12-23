@@ -11,7 +11,7 @@ import { expect, serveRealCourses, test, win } from './fixtures'
 const EP = '/course/sample-school/sample/episode-3'
 type Part = 'lecture' | 'handout'
 const PART = { lecture: 'Lecture', handout: 'Cheat sheet' } as const
-const epWin = (page: Page, part: Part) => win(page, `${PART[part]}: Episode 3`)
+const epWin = (page: Page, part: Part) => win(page, PART[part])
 
 test.beforeEach(async ({ page }) => {
   await serveRealCourses(page)

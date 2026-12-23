@@ -165,7 +165,7 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
   const targets = new Map<string, Target>()
   const labels: Label[] = []
   const reducedMotion = opts.reducedMotion ?? false
-  targets.set('campus', { id: 'campus', level: 'campus', name: 'Whole campus', title: 'Campus', frame: layout.frame, parent: null })
+  targets.set('campus', { id: 'campus', level: 'campus', name: 'Whole campus', title: 'Campus', frame: layout.built, parent: null }) // rule: first-frame-fits-the-built-campus
 
   // Where nothing may float or grow: the roads, over land and over water, and every footprint.
   const lines: Rect[] = layout.network.roads.map((r) => (r.axis === 'x' ? { x0: r.from, y0: r.at, x1: r.to, y1: r.at } : { x0: r.at, y0: r.from, x1: r.at, y1: r.to }))

@@ -20,6 +20,11 @@
         "slug": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/slug" },
         "title": { "$ref": "urn:lelastslice:course-format:1:common#/$defs/text" },
         "slot": { "$ref": "#/$defs/slot" },
+        "hidden": {
+          "description": "A hidden school is not drawn on the campus. Its courses, episodes and tests are still validated, imported and served at their addresses. Optional; absent means false.",
+          "type": "boolean",
+          "default": false
+        },
         "courses": {
           "description": "Course slugs in the order the school shows them.",
           "type": "array",

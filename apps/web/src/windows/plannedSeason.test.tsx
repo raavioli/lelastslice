@@ -54,7 +54,7 @@ afterEach(() => {
 // The app with the Roadmap window of the two open course up, and the season store it runs on.
 async function open() {
   render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [`/course/${TWO_OPEN}`] })} />)
-  const w = await screen.findByRole('dialog', { name: 'Roadmap: Two Open Course' })
+  const w = await screen.findByRole('dialog', { name: 'Roadmap' })
   await screen.findByRole('group', { name: 'Campus map' })
   const picks = () => within(within(w).getByRole('list', { name: 'Seasons' })).getAllByRole('button')
   const pressed = () => picks().filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent)

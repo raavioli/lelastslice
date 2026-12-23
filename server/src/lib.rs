@@ -87,6 +87,9 @@ struct SchoolFile {
     slug: String,
     title: String,
     slot: SlotFile, // rule: import-requires-slot
+    /// Not drawn on the campus; the courses are still imported and served. Optional, false when absent.
+    #[serde(default)] // rule: import-hidden-defaults-false
+    hidden: bool,
     courses: Vec<String>,
 }
 
@@ -401,6 +404,7 @@ async fn store_catalogue(
                 position: Set(db_position(dir, i)?),
                 slot_i: Set(Some(s.slot.i)),
                 slot_j: Set(Some(s.slot.j)),
+                hidden: Set(s.hidden),
             })
         })
         .collect::<Result<_, LoadError>>()?;
@@ -493,7 +497,19 @@ struct School {
     title: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     slot: Option<SlotFile>,
+    /// Present, as true, only on a hidden school.
+    #[serde(skip_serializing_if = "is_false")] // rule: catalogue-serves-hidden-only-when-true
+    hidden: bool,
     courses: Vec<Course>,
+}
+
+/// Whether a flag is false, for `skip_serializing_if`, which hands over a reference.
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "serde calls the predicate with a reference to the field"
+)]
+const fn is_false(flag: &bool) -> bool {
+    !*flag
 }
 
 #[derive(Serialize)]
@@ -632,6 +648,7 @@ async fn read_catalogue(db: &DatabaseConnection) -> Result<Catalogue, DbErr> {
             slug: s.slug,
             title: s.title,
             slot,
+            hidden: s.hidden,
             courses: courses_out,
         });
     }

@@ -56,6 +56,22 @@ async function mount() {
 const rows = () => new ProgressDb('lls-progress').progress.toArray()
 const ownDevice = (owner: string | null) => (owner === null ? Promise.resolve() : createProgressStore(new ProgressDb('lls-progress')).adoptUser(owner))
 
+describe('MarkPart, in plain words', () => {
+  it.each([
+    ['handout', 'Mark cheat sheet read'],
+    ['deck', 'Mark flash cards done'],
+  ] as const)('names the %s button %s', async (part, name) => {
+    render(
+      <AuthProvider>
+        <Grab />
+        <MarkPart course="c" episode="e" part={part} />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(auth.state.status).toBe('in'))
+    expect(screen.getByRole('button', { name })).toBeInTheDocument()
+  })
+})
+
 describe('MarkPart, signed in', () => {
   it('marks when the device belongs to the signed in account', async () => {
     await ownDevice('u1')

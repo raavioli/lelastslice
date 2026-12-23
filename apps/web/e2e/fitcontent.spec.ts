@@ -1,18 +1,19 @@
 import { campusCatalogue } from '../src/iso/campusFixture'
 import { frameCam } from '../src/iso/camera'
 import { screenBounds } from '../src/iso/iso'
-import { buildCampusLayout } from '../src/iso/layout'
-import { tileBounds } from '../src/iso/pieces/ground/island'
+import { buildCampusLayout, WALL_H } from '../src/iso/layout'
+import { ISLAND_TOP, tileBounds } from '../src/iso/pieces/ground/island'
 import { expect, map, settled, test } from './fixtures'
 
-// The Whole campus view frames every island shown, the empty plots included
-// (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Zoom bands and labels"), fitted to their bounds on
-// screen, and not the long run of the trunk roads past the last slot.
+// The Whole campus view frames the campus as built: every island that stands, and no empty plot (LLS-163;
+// backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Zoom bands and labels"), fitted to their bounds on
+// screen, and not the long run of the trunk roads past the last slot. The zoom floor keeps the full frame, plots included.
 const layout = buildCampusLayout(campusCatalogue)
 // Worked out here from the islands, not read from the campus target, so a frame that drifts fails.
-const rects = layout.islands.map((i) => {
+const rects = layout.islands.filter((i) => i.kind !== 'plot').map((i) => {
   const b = tileBounds(i.tiles)
-  return screenBounds({ x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: 0 })
+  // With the height of what stands on the island top, as the frame is boxed.
+  return screenBounds({ x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: ISLAND_TOP + WALL_H })
 })
 const x0 = Math.min(...rects.map((r) => r.x))
 const y0 = Math.min(...rects.map((r) => r.y))
@@ -42,6 +43,6 @@ for (const [w, h, dim] of [[390, 844, 'w'], [1280, 800, 'h']] as const) {
     const of = dim === 'w' ? stage.width : stage.height
     expect(px / of, `${dim} fill`).toBeGreaterThanOrEqual(0.85)
     expect(px / of, `${dim} fill`).toBeLessThanOrEqual(1.001)
-    expect(frameCam(layout.frame, stage.width, stage.height, 1).s).toBeCloseTo(s, 1)
+    expect(frameCam(layout.built, stage.width, stage.height, 1).s).toBeCloseTo(s, 1)
   })
 }

@@ -57,7 +57,7 @@ for (const size of SIZES) {
       await page.goto('/place/pizza')
       await win(page, 'Pizza Center').getByRole('link', { name: 'Start the first lesson' }).first().click()
       await expect(page).toHaveURL(lecture())
-      await expect(win(page, `Lecture: ${c.episodes[0]!.title}`)).toBeVisible()
+      await expect(win(page, 'Lecture')).toBeVisible()
     })
 
     test('3: the episode count equals the real catalogue, and every live MATH 101 episode is a link', async ({ page }) => {
@@ -119,7 +119,7 @@ for (const size of SIZES) {
       expect(await page.evaluate(() => document.querySelector('dialog.start-here')!.matches(':modal'))).toBe(true)
       await popup(page).getByRole('link', { name: 'Start the first lesson' }).click()
       await expect(page).toHaveURL(lecture())
-      await expect(win(page, `Lecture: ${course().episodes[0]!.title}`)).toBeVisible()
+      await expect(win(page, 'Lecture')).toBeVisible()
       await page.goto('/')
       await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
       await expect(popup(page)).toHaveCount(0)
@@ -165,7 +165,7 @@ for (const size of SIZES) {
 
     test('6: a lecture address and /demo show no pop up', async ({ page }) => {
       await page.goto(lecture())
-      await expect(win(page, `Lecture: ${course().episodes[0]!.title}`)).toBeVisible()
+      await expect(win(page, 'Lecture')).toBeVisible()
       await expect(popup(page)).toHaveCount(0)
       await page.goto('/demo')
       await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()

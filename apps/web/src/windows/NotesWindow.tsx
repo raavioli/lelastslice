@@ -1,4 +1,4 @@
-// Notes with the TA: the learner's notes, bookmarks and reminders for one
+// Notes: the learner's notes, bookmarks and reminders for one
 // course, kept on this device for now, beside the TA chat panel (coming soon).
 // A bookmark is a web address, or a cheat sheet or deck bookmarked from the
 // Roadmap window, which links to its page and lies on the classroom desk.
@@ -7,15 +7,15 @@ import { Link } from 'react-router'
 import { Button } from '../design'
 import { pageUrl } from '../episode/api'
 import { addBookmark, addNote, addReminder, emptyNotes, removeItem, useNotes, visibleBookmarks, type Bookmark, type Kind, type NotesData } from '../notesStore'
-import { allCourses, type Found } from './courses'
+import { allCourses, pickerCourses, type Found } from './courses'
 import { useNotesOwner, useNotesReady } from '../notes-sync/NotesSyncProvider'
 import { useWindows } from './WindowsProvider'
 
 export function NotesWindow() {
   const w = useWindows()
-  const courses = allCourses(w.catalogue)
-  const courseId = w.state.notesCourse && courses.some((c) => c.id === w.state.notesCourse) ? w.state.notesCourse : (courses[0]?.id ?? null)
   const data = useNotes(w.notes)
+  const courses = pickerCourses(allCourses(w.catalogue), w.state.notesCourse, data)
+  const courseId = w.state.notesCourse && courses.some((c) => c.id === w.state.notesCourse) ? w.state.notesCourse : (courses[0]?.id ?? null)
   const update = w.notes.update
   const ta = useRef<HTMLElement>(null)
   const intent = w.state.intent?.id === 'notes' ? w.state.intent : null
@@ -35,7 +35,7 @@ export function NotesWindow() {
   return (
     <div className="notes-win">
       <section className="notes-side" aria-label="Your notes">
-        <p className="win-sub">Kept on this device for now. They move to your account when the server side arrives.</p>
+        <p className="win-sub">Your notes are kept on this device.</p>
         {courses.length > 0 && (
           <label className="notes-course">
             Course{' '}
@@ -83,10 +83,6 @@ export function NotesWindow() {
       <section ref={ta} tabIndex={-1} className="ta-panel" aria-label="TA chat">
         <h3>TA{title ? `: ${title}` : ''}</h3>
         <p className="ta-soon">TA: coming soon</p>
-        <p>Your teaching assistant will answer questions about the course here. It is not open yet.</p>
-        <label htmlFor="ta-ask">Ask the TA</label>
-        <textarea id="ta-ask" disabled rows={3} placeholder="Coming soon" />
-        <Button disabled>Send</Button>
       </section>
     </div>
   )

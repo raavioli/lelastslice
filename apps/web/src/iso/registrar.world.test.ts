@@ -5,9 +5,10 @@ import { compareBoxes } from './depth'
 import { trailTo } from './focus'
 import { project, screenBounds, type Box3 } from './iso'
 import { labelPx, visibleLabels } from './labels'
+import { labelsWithPlots } from './plotLabels.testing'
 import { BD, BW, buildCampusLayout, WALL_H } from './layout'
 import { targetCam } from './overlay'
-import { faceOf, widthOf } from './names'
+import { faceOf, SETTLED_S, widthOf } from './names'
 import { buildWorld } from './world'
 
 const layout = buildCampusLayout(campusCatalogue)
@@ -63,13 +64,16 @@ describe('the Registrar in the world', () => {
     expect(Math.abs(at.x - mid.x)).toBeLessThanOrEqual((widthOf("Registrar's Office") * 3.2) / 2 + 1e-6)
   })
 
-  it('leaves its label out of the far band, shows it from the near band up, and on a phone once the camera has flown to it', () => {
+  it('in the far band shows its label once its building is as wide on screen as its minPx and not before, shows it from the near band up, and on a phone once the camera has flown to it', () => {
     const desk = frameCam(world.targets.get('campus')!.frame, 1280, 700, 1)
     expect(desk.s).toBeLessThan(LOD_FAR)
-    expect(visibleLabels(world, desk, 1280, 700, world.buildings.map(() => 0), 'campus').map((s) => s.id)).not.toContain('registrar/label')
     const c = screenBounds(layout.registrar.box)
-    const near = { cx: c.x + c.w / 2, cy: c.y + c.h / 2, s: LOD_FAR }
-    expect(visibleLabels(world, near, 1280, 700, world.buildings.map(() => 0), 'campus').map((s) => s.id)).toContain('registrar/label')
+    const minPx = world.labels.find((l) => l.id === 'registrar/label')!.minPx!
+    const at = (s: number) => visibleLabels(world, { cx: c.x + c.w / 2, cy: c.y + c.h / 2, s }, 1280, 700, world.buildings.map(() => 0), 'campus').map((x) => x.id)
+    expect(at((0.99 * minPx) / c.w)).not.toContain('registrar/label')
+    expect(c.w * 4).toBeGreaterThan(minPx)
+    expect(at(4)).toContain('registrar/label') // far band, camera on the building
+    expect(at(LOD_FAR)).toContain('registrar/label')
     const cam = targetCam(world.targets.get('registrar')!, 390, 700)
     expect(visibleLabels(world, cam, 390, 700, world.buildings.map(() => 0), 'registrar').map((s) => s.id)).toContain('registrar/label')
   })
@@ -77,10 +81,10 @@ describe('the Registrar in the world', () => {
   it('keeps every school and course name inside the viewport with a 10 px margin, so none touches or is cut off at the edge', () => {
     for (const [vw, vh] of [[1280, 700], [390, 700], [320, 600]] as const) {
       const cam = frameCam(world.targets.get('campus')!.frame, vw, vh, 1)
-      const shown = visibleLabels(world, cam, vw, vh, world.buildings.map(() => 0), 'campus')
+      const shown = labelsWithPlots(world, cam, vw, vh, world.buildings.map(() => 0), 'campus')
       expect(shown.length).toBeGreaterThan(0)
       for (const l of shown) {
-        const w = widthOf(l.text, faceOf(l.level)) * labelPx(l.level, bandOf(cam.s) === 'far') + 6
+        const w = widthOf(l.text, faceOf(l.level)) * (l.px ?? labelPx(l.level, bandOf(cam.s) === 'far', SETTLED_S, l.civic === true)) + 6
         expect(l.x - w / 2, `${l.text} at ${vw}`).toBeGreaterThanOrEqual(9.5)
         expect(l.x + w / 2, `${l.text} at ${vw}`).toBeLessThanOrEqual(vw - 9.5)
       }

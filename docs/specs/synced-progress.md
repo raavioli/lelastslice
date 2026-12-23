@@ -257,11 +257,11 @@ lost its local cursor can recover from the stored one.
   The client must not clear on merely seeing "signed
   out": the page also reports "out" when `/api/me` fails for a moment or the
   30 day session expires, and wiping on those would lose unpushed progress.
-- UI: the Course window shows each episode's three parts (Lecture, Cheat
-  sheet, Flash cards). No episode pages exist yet, so each part has a
-  placeholder button: "Mark lecture finished", "Mark handout seen", "Mark
-  deck done"; once marked it shows the learner's local calendar date. When
-  the pages arrive they call the same store.
+- UI: the Roadmap window links each episode's pages, and the three that
+  record progress (Lecture, Cheat sheet, Flash cards) each keep a Mark tick,
+  an empty box with the word "Mark" that is not offered while nobody is
+  signed in; once marked it shows the learner's local calendar date. The
+  episode pages call the same store.
 
 ## Out of scope
 

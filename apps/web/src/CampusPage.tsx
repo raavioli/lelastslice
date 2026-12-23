@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { UNSAFE_DataRouterContext, useNavigate } from 'react-router'
-import { fetchCatalogue, type Catalogue } from './catalogue'
+import { drawnSchools, fetchCatalogue, type Catalogue } from './catalogue'
 import { liveCount } from './product/live'
 import { StartHere } from './StartHere'
 import { IsoCampus } from './iso/IsoCampus'
@@ -76,6 +76,8 @@ function LiveBody({ load }: { load: Load }) {
     progressStore.load().catch(() => {})
   }, [progressStore])
   const catalogue = load.state === 'ready' ? load.catalogue : null
+  // Hidden schools are not drawn. Memoised: IsoCampus rebuilds its whole world when its catalogue prop changes identity.
+  const drawn = useMemo(() => (catalogue ? drawnSchools(catalogue) : null), [catalogue]) // rule: drawn-catalogue-is-memoised
   // A sync or a note that changes no progress and no bookmark leaves these as they were, so no classroom is redrawn.
   const fresh = useMemo(() => (catalogue ? progressSets(catalogue, progress) : null), [catalogue, progress])
   const sets = useStable(fresh, fresh ? `${[...fresh.done].sort().join(' ')}|${[...fresh.started].sort().join(' ')}` : '')
@@ -86,14 +88,14 @@ function LiveBody({ load }: { load: Load }) {
   if (load.state === 'error') {
     return <p role="alert" className="status error">Could not load the campus: {load.message}</p>
   }
-  if (load.catalogue.schools.length === 0) {
+  if (drawn!.schools.length === 0) {
     return <p className="status">No schools yet. Check back soon.</p>
   }
   return (
     <>
     <StartHere live={liveCount(load.catalogue)} />
     <IsoCampus
-      catalogue={load.catalogue}
+      catalogue={drawn!}
       done={sets!.done}
       started={sets!.started}
       roadmaps={windows.roadmaps}

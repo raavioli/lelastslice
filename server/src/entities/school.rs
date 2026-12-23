@@ -20,6 +20,8 @@ pub struct Model {
     pub slot_i: Option<i32>,
     /// Slot of the school on the campus lattice, along j; may be negative.
     pub slot_j: Option<i32>,
+    /// Whether the campus leaves the school undrawn; its courses are still served. False until an import says otherwise.
+    pub hidden: bool,
     /// The courses of the school.
     #[sea_orm(has_many)]
     pub courses: HasMany<super::course::Entity>,

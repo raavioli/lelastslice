@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import { createSeasonStore } from '../seasonStore'
 import type { DeskFolder } from './interior'
+import { PLACES } from './placeSpecs'
+import { frameCam } from './camera'
+import { buildCampusLayout } from './layout'
 import { IsoCampus, MAX_FLIGHT_MS, MIN_FLIGHT_MS, PERF_CAP, type WindowRequest } from './IsoCampus'
 import { campusTestBudget } from '../test-campus-budget'
 
@@ -60,7 +63,8 @@ const STOPS = campusCatalogue.schools[0]!.courses[0]!.seasons.reduce((n, x) => n
 const ROADMAP = `Roadmap: ${STOPS} stops, 3 done, seasons 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20, Large Course`
 type Extra = { seasonStore?: ReturnType<typeof createSeasonStore>; onOpenWindow?: (r: WindowRequest) => void; onVisit?: (path: string) => void; folders?: Record<string, DeskFolder[]> }
 const mount = (extra: Extra = {}) => render(<IsoCampus catalogue={campusCatalogue} done={campusDone} folders={FOLDERS} {...extra} />)
-const crumbs = () => screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent
+// The breadcrumb is drawn only below the whole campus; at the campus its trail is the one word.
+const crumbs = () => screen.queryByRole('navigation', { name: 'Breadcrumb' })?.textContent ?? 'Campus'
 // The campus items are <g role="button" aria-label>. getByRole would compute the
 // accessible role and name of every node in a map of thousands: seconds under CPU
 // load, which is what timed these tests out. Reading the attributes is the same
@@ -121,6 +125,45 @@ describe('IsoCampus', () => {
     expect(container.querySelector('[filter]')).toBeNull()
   })
 
+  it('shows "Back out" and the breadcrumb only below the whole campus, so the toolbar of a phone is one line', async () => {
+    const user = await openLarge()
+    expect(screen.getByRole('button', { name: 'Back out' })).toBeEnabled()
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Whole campus' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back out' })).toBeNull()) // rule: toolbar-below-the-campus-only
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Whole campus' })).toBeEnabled()
+  })
+
+  it('moves the keyboard focus to "Whole campus" when Back out reaches the campus and goes away', async () => {
+    const user = await openLarge()
+    for (let i = 0; i < 8 && screen.queryByRole('button', { name: 'Back out' }); i++) {
+      const before = crumbs()
+      screen.getByRole('button', { name: 'Back out' }).focus()
+      await user.keyboard('{Enter}') // by keyboard, as a learner without a mouse does
+      // Each press goes up one level: wait for the breadcrumb to change (it ends at the campus, where Back out goes away).
+      await waitFor(() => expect(crumbs()).not.toBe(before))
+    }
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back out' })).toBeNull())
+    expect(screen.getByRole('button', { name: 'Whole campus' })).toHaveFocus() // rule: focus-leaves-back-out-for-whole-campus
+  })
+
+  it('moves the keyboard focus to "Whole campus" when a wheel zoom out settles on the campus while Back out has focus', async () => {
+    await openLarge()
+    screen.getByRole('button', { name: 'Back out' }).focus()
+    expect(screen.getByRole('button', { name: 'Back out' })).toHaveFocus()
+    for (let i = 0; i < 8; i++) fireEvent.wheel(campus(), { deltaY: 1000, clientX: 640, clientY: 380 })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back out' })).toBeNull())
+    expect(document.body).not.toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Whole campus' })).toHaveFocus()
+  })
+
+  it('draws no "Back out" and no breadcrumb on first paint', () => {
+    mount()
+    expect(screen.queryByRole('button', { name: 'Back out' })).toBeNull()
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull()
+  })
+
   it('flying to a course updates the breadcrumb and opens the roof', async () => {
     await openLarge()
     expect(crumbs()).toBe('Campus / AI Engineering / Large Course')
@@ -179,15 +222,21 @@ describe('IsoCampus', () => {
 
 describe('the zoom band', () => {
   const kits = () => document.querySelectorAll('[data-id$="/kit"]').length
-  const courseNames = () => document.querySelectorAll('.labels .lbl-course').length
+  // The Registrar's Office and the places show their names in the far band too, from the width their building has on screen
+  // (labels.ts, far-band-no-course-name); a course name is near detail only.
+  const CIVIC = ["Registrar's Office", ...PLACES.map((p) => p.title)]
+  const lbl = () => [...document.querySelectorAll('.labels .lbl-course')].map((t) => t.textContent ?? '')
+  const courseNames = () => lbl().filter((t) => !CIVIC.includes(t)).length
+  const civicNames = () => lbl().filter((t) => CIVIC.includes(t)).length
 
-  it('starts in the far band at 1280 by 760: no door kit and no course or place name in the DOM, the school names and the 8 plots shown', () => {
+  it('starts in the far band at 1280 by 760: no door kit and no course name in the DOM, the school names and the civic names shown and no "new school"', () => {
     mount()
     expect(campus()).toHaveAttribute('data-band', 'far')
     expect(kits()).toBe(0)
     expect(courseNames()).toBe(0)
+    expect(civicNames()).toBe(CIVIC.length)
     expect([...document.querySelectorAll('.labels .lbl-school')].map((t) => t.textContent).sort()).toEqual(['AI Engineering', 'Mathematics', 'Sample School'])
-    expect([...document.querySelectorAll('.labels .lbl-plot')].map((t) => t.textContent)).toEqual(Array.from({ length: 8 }, () => 'new school'))
+    expect([...document.querySelectorAll('.labels .lbl-plot')]).toEqual([])
     // Left out, not hidden: nothing in the map is hidden with CSS to make the far band.
     expect(document.querySelector('.iso svg [style*="display: none"], .iso svg [visibility="hidden"]')).toBeNull()
   })
@@ -199,9 +248,26 @@ describe('the zoom band', () => {
     first.unmount()
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 900, bottom: 700, width: 900, height: 700, toJSON() {} } as DOMRect)
     mount()
-    // 18 pixels at 3.5 pixels for each iso unit; this frame is at 2.78, so 14.3.
-    expect(sizes().map((v) => Math.round(parseFloat(v) * 10) / 10)).toEqual([14.3, 14.3, 14.3]) // rule: school-name-drawn-at-its-size
-    expect([...document.querySelectorAll<SVGTextElement>('.labels .lbl-plot')].map((t) => t.style.fontSize)).toEqual(Array.from({ length: 8 }, () => ''))
+    // 18 pixels at 3.5 pixels for each iso unit; the built campus frame is at 2.95 here, so 15.2.
+    expect(sizes().map((v) => Math.round(parseFloat(v) * 10) / 10)).toEqual([15.2, 15.2, 15.2]) // rule: school-name-drawn-at-its-size
+    expect([...document.querySelectorAll('.labels .lbl-plot')]).toEqual([])
+  })
+
+  // The scale the map is drawn at, from the transform of the scene group.
+  const scaleNow = () => Number(/scale\(([\d.]+)\)/.exec(campus().querySelector('g[transform]')!.getAttribute('transform')!)![1])
+
+  it('starts on the built campus, and Whole campus returns to it, while the zoom floor keeps the full frame so an empty plot stays reachable', async () => {
+    const layout = buildCampusLayout(campusCatalogue)
+    mount()
+    const built = frameCam(layout.built, 1280, 760, 1).s
+    const full = frameCam(layout.frame, 1280, 760, 1).s
+    expect(built).toBeGreaterThan(full)
+    expect(scaleNow()).toBeCloseTo(built, 2) // rule: first-frame-fits-the-built-campus
+    // Far out with the wheel: no further than the floor, 0.8 of the full frame's scale.
+    for (let i = 0; i < 6; i++) fireEvent.wheel(campus(), { deltaY: 1000, clientX: 640, clientY: 380 })
+    expect(scaleNow()).toBeCloseTo(full * 0.8, 2)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Whole campus' }))
+    expect(scaleNow()).toBeCloseTo(built, 2)
   })
 
   it('crosses to the near band at 5 pixels for each iso unit: the door kit of every hall and the course and place names are drawn, and go again on the way out', () => {

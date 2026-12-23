@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test'
 import { boxOf, expect, LARGE, map, serveStandIn, settled, test, visit, win } from './fixtures'
 
-const NOTES = 'Notes with the TA'
-const COURSE = 'Roadmap: Large Course'
+const NOTES = 'Notes'
+const COURSE = 'Roadmap'
 
 // Drag from a point to another with the real mouse.
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
@@ -105,12 +105,12 @@ test.describe('a 1280x800 window', () => {
     await page.goto('/notes')
     await expect(win(page, NOTES)).toBeVisible()
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     await expect(win(page, NOTES)).toBeVisible()
     await expect(page).toHaveURL(/\/registrar$/)
-    expect(await z(page, 'Registration')).toBeGreaterThan(await z(page, NOTES))
+    expect(await z(page, 'Sign in')).toBeGreaterThan(await z(page, NOTES))
     await win(page, NOTES).click({ position: { x: 100, y: 6 } }) // the strip of its title bar the front window leaves showing
-    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Registration'))
+    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Sign in'))
     await expect(page).toHaveURL(/\/notes$/)
   })
 
@@ -150,12 +150,12 @@ test.describe('a 1280x800 window', () => {
     const grip = (await win(page, NOTES).getByTestId('resize-se').boundingBox())!
     await drag(page, { x: grip.x + 9, y: grip.y + 9 }, { x: grip.x + 9 + 30, y: grip.y + 9 + 20 })
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     const notes = await boxOf(page, NOTES)
-    const reg = await boxOf(page, 'Registration')
+    const reg = await boxOf(page, 'Sign in')
     await page.goto('/')
     await expect(map(page)).toBeVisible()
-    for (const [name, want] of [[NOTES, notes], ['Registration', reg]] as const) {
+    for (const [name, want] of [[NOTES, notes], ['Sign in', reg]] as const) {
       await expect(win(page, name)).toBeVisible()
       const got = await boxOf(page, name)
       expect([Math.round(got.x), Math.round(got.y), Math.round(got.width), Math.round(got.height)], name).toEqual([Math.round(want.x), Math.round(want.y), Math.round(want.width), Math.round(want.height)])
@@ -175,12 +175,12 @@ test.describe('a 1280x800 window', () => {
     await page.keyboard.press('Alt+Shift+ArrowRight')
     expect(Math.round((await boxOf(page, NOTES)).width - b.width)).toBe(16)
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     await page.keyboard.press('F6')
     await expect(page).toHaveURL(/\/notes$/)
     await page.keyboard.press('Escape')
     await expect(win(page, NOTES)).toHaveCount(0)
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     await expect(page).toHaveURL(/\/registrar$/)
   })
 
@@ -201,21 +201,21 @@ test.describe('a 1280x800 window', () => {
     await settled(page)
     await page.keyboard.press('Alt+ArrowRight')
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    await expect(win(page, 'Registration')).toBeVisible()
-    // The gap is real: Registration is drawn, its focus step is held, and focus is not in it yet.
+    await expect(win(page, 'Sign in')).toBeVisible()
+    // The gap is real: the Sign in window is drawn, its focus step is held, and focus is not in it yet.
     expect(await gap.held()).toBeGreaterThan(0)
-    expect(await win(page, 'Registration').evaluate((e) => e.contains(document.activeElement))).toBe(false)
+    expect(await win(page, 'Sign in').evaluate((e) => e.contains(document.activeElement))).toBe(false)
     await page.keyboard.press('F6')
     await gap.release()
     await expect(page).toHaveURL(/\/notes$/)
     await expect(win(page, NOTES)).toBeFocused()
-    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Registration'))
+    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Sign in'))
     // Nothing arrives later to undo it, and Escape closes the window F6 chose.
     await settled(page)
     await expect(page).toHaveURL(/\/notes$/)
     await page.keyboard.press('Escape')
     await expect(win(page, NOTES)).toHaveCount(0)
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     await expect(page).toHaveURL(/\/registrar$/)
   })
 
@@ -389,7 +389,8 @@ test.describe('a 1280x800 window', () => {
     await expect(box).toHaveValue('half a note')
     // Focus is on the window itself, and it shows: the ring is drawn, not left on the page body.
     await expect(notes).toBeFocused()
-    expect(await notes.evaluate((e) => e.matches(':focus-visible') && getComputedStyle(e).outlineStyle !== 'none')).toBe(true)
+    // (LLS-163: the ring is drawn on the paper of the window, so its corners match.)
+    expect(await notes.evaluate((e) => e.matches(':focus-visible') && getComputedStyle(e.querySelector('.win-paper')!).outlineStyle !== 'none')).toBe(true)
     await expect(page).toHaveURL(/\/notes$/)
     await page.keyboard.press('Escape')
     await expect(notes).toHaveCount(0)
@@ -425,27 +426,27 @@ test.describe('a 1280x800 window', () => {
     const notes = win(page, NOTES)
     await expect(notes).toBeVisible()
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    await expect(win(page, 'Registration')).toBeVisible()
-    expect(await z(page, 'Registration')).toBeGreaterThan(await z(page, NOTES))
+    await expect(win(page, 'Sign in')).toBeVisible()
+    expect(await z(page, 'Sign in')).toBeGreaterThan(await z(page, NOTES))
     // Focus arrives without a pointer, as a script would bring it.
     const steps = await page.evaluate(() => history.length)
     const box = notes.getByLabel('New note')
     await box.focus()
     await expect(box).toBeFocused()
     await expect(notes).toHaveClass(/win-front/)
-    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Registration'))
+    expect(await z(page, NOTES)).toBeGreaterThan(await z(page, 'Sign in'))
     // The address follows by replacing the entry, so history is no longer than it was.
     await expect(page).toHaveURL(/\/notes$/)
     expect((await page.evaluate(() => history.length)) - steps).toBe(0)
     await page.keyboard.press('Escape')
     await expect(notes).toBeFocused()
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(notes).toHaveCount(0)
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     await expect(page).toHaveURL(/\/registrar$/)
     // Focus is not dropped on the page: it lands on the front window.
-    await expect(win(page, 'Registration')).toBeFocused()
+    await expect(win(page, 'Sign in')).toBeFocused()
   })
 
   test('Tab into a covered window leaves it fully visible, and Escape then closes the window the learner sees', async ({ page, errors }) => {
@@ -454,21 +455,21 @@ test.describe('a 1280x800 window', () => {
     const notes = win(page, NOTES)
     await expect(notes).toBeVisible()
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    const registration = win(page, 'Registration')
+    const registration = win(page, 'Sign in')
     await expect(registration).toBeVisible()
-    // Registration fills the space, so Notes is wholly covered: its centre shows Registration, and its title is dimmed.
-    await registration.getByRole('button', { name: 'Maximise Registration' }).click()
-    await expect(registration.getByRole('button', { name: 'Restore Registration' })).toBeFocused()
+    // The Sign in window fills the space, so Notes is wholly covered: its centre shows the Sign in window, and its title is dimmed.
+    await registration.getByRole('button', { name: 'Maximise Sign in' }).click()
+    await expect(registration.getByRole('button', { name: 'Restore Sign in' })).toBeFocused()
     const topAtCentre = () =>
       notes.evaluate((e) => {
         const r = e.getBoundingClientRect()
         return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest<HTMLElement>('.win')?.dataset.win
       })
-    const titleOpacity = () => notes.getByRole('heading', { name: NOTES }).evaluate((e) => getComputedStyle(e).opacity)
+    const titleOpacity = () => notes.getByRole('heading', { level: 2, name: NOTES }).evaluate((e) => getComputedStyle(e).opacity)
     expect(await topAtCentre()).toBe('registration')
     expect(await titleOpacity()).toBe('0.65')
     const steps = await page.evaluate(() => history.length)
-    // The Tab key alone, from Registration on through the page, until focus is inside Notes.
+    // The Tab key alone, from the Sign in window on through the page, until focus is inside Notes.
     const inNotes = () => page.evaluate(() => document.activeElement?.closest<HTMLElement>('.win')?.dataset.win === 'notes')
     for (let i = 0; i < 60 && !(await inNotes()); i++) await page.keyboard.press('Tab')
     expect(await inNotes()).toBe(true)
@@ -613,12 +614,12 @@ test.describe('a 1280x800 window', () => {
     const notes = win(page, NOTES)
     await expect(notes).toBeVisible()
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    const registration = win(page, 'Registration')
+    const registration = win(page, 'Sign in')
     await expect(registration).toHaveClass(/win-front/)
     await expect(page).toHaveURL(/\/registrar$/)
-    // Registration is moved aside, off the close button of Notes.
+    // The Sign in window is moved aside, off the close button of Notes.
     await settled(page)
-    const bar = await titleBar(page, 'Registration')
+    const bar = await titleBar(page, 'Sign in')
     await drag(page, { x: bar.x + 30, y: bar.y + bar.height / 2 }, { x: bar.x + 530, y: bar.y + bar.height / 2 + 300 })
     await expect(registration).toHaveClass(/win-front/)
     const before = await page.evaluate(() => ({ length: history.length, pushed: (window as unknown as { pushed: string[] }).pushed.length }))
@@ -668,11 +669,11 @@ test.describe('a 1280x800 window', () => {
 })
 
 test.describe('addresses', () => {
-  test('/registrar opens the campus with the Registration window up', async ({ page, errors }) => {
+  test('/registrar opens the campus with the Sign in window up', async ({ page, errors }) => {
     void errors
     await page.goto('/registrar')
     await expect(map(page)).toBeVisible()
-    await expect(win(page, 'Registration').getByRole('heading', { name: 'Sign in or create an account' })).toBeVisible()
+    await expect(win(page, 'Sign in').getByRole('heading', { name: 'Sign in or create an account' })).toBeVisible()
   })
 
   // No console error check: the browser logs the 400 this test makes on purpose.
@@ -681,7 +682,7 @@ test.describe('addresses', () => {
     page.on('request', (r) => r.method() === 'POST' && posts.push(r.url()))
     await page.route('**/api/auth/magic-link/verify', (route) => route.fulfill({ status: 400, json: { error: 'link' } }))
     await page.goto('/registrar/confirm#token=tok-1')
-    const w = win(page, 'Registration')
+    const w = win(page, 'Sign in')
     await expect(w.getByRole('button', { name: 'Confirm sign in' })).toBeEnabled()
     expect(page.url()).not.toContain('tok-1')
     await page.waitForTimeout(400)
@@ -756,12 +757,12 @@ test.describe('the windows over the classroom', () => {
     await expect(w).toBeVisible()
   })
 
-  test('the desk opens Notes with the TA', async ({ page }) => {
+  test('the desk opens Notes', async ({ page }) => {
     await page.getByRole('button', { name: 'Your desk: notes, reminders and bookmarks, Large Course', exact: true }).click()
     const w = win(page, NOTES)
     await expect(w).toBeVisible()
     await expect(page).toHaveURL(/\/notes$/)
-    await expect(w.getByText(/kept on this device for now/i)).toBeVisible()
+    await expect(w.getByText('Your notes are kept on this device.')).toBeVisible()
     await expect(w.getByText('TA: coming soon')).toBeVisible()
   })
 
@@ -781,16 +782,16 @@ test.describe('a 390x844 phone', () => {
     await page.goto('/notes')
     await expect(win(page, NOTES)).toBeVisible()
     await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click()
-    await expect(win(page, 'Registration')).toBeVisible()
+    await expect(win(page, 'Sign in')).toBeVisible()
     await expect(win(page, NOTES)).toHaveCount(0)
     const main = (await page.locator('.site-main').boundingBox())!
-    const sheet = await boxOf(page, 'Registration')
+    const sheet = await boxOf(page, 'Sign in')
     expect(Math.round(sheet.width)).toBe(390)
     expect(sheet.height).toBeGreaterThan(main.height - 60)
     const tabs = page.getByRole('navigation', { name: 'Open windows' })
     await tabs.getByRole('button', { name: NOTES }).click()
     await expect(win(page, NOTES)).toBeVisible()
-    await expect(win(page, 'Registration')).toHaveCount(0)
+    await expect(win(page, 'Sign in')).toHaveCount(0)
     await expect(win(page, NOTES).getByRole('button', { name: /^Minimise/ })).toHaveCount(0)
   })
 })

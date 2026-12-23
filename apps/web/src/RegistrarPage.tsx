@@ -17,6 +17,9 @@ const MAGIC_LINK_FAILED = {
   unavailable: 'We could not send the email, try again.',
 }
 
+/** Above the form: sign in is shut for now, and what still works without it. */
+const SIGN_IN_NOTE = 'Sign in is not open to friends yet. Every lesson, cheat sheet and test opens without it. Marking a part done needs an account, so that waits too.' // rule: sign-in-note-before-the-form
+
 const TOO_MANY_STARTS = 'Too many sign in attempts from this network. Try again in a few minutes.'
 
 const PASSKEY_FAILED: Record<ReturnType<typeof passkeyFailure>, string> = {
@@ -91,6 +94,9 @@ function SignIn() {
           <Highlight>Sign in</Highlight> or create an account
         </h1>
         <p>Take a number at the registration desk. One email is all it takes; no password to remember.</p>
+        <p className="notice" id="sign-in-note">
+          {SIGN_IN_NOTE}
+        </p>
         {linkFailed && (
           <p role="alert" className="notice notice-bad">
             That sign in link did not work. It may have expired or already been used. Ask for a fresh one below.

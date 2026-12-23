@@ -2,7 +2,7 @@ import { TAGLINES } from '../src/tagline'
 import { expect, map, test, win } from './fixtures'
 
 // The page clock is fake: the specs move it, never wait on it.
-const ROADMAP = 'Roadmap: Large Course'
+const ROADMAP = 'Roadmap'
 const banner = (page: import('@playwright/test').Page) => page.getByTestId('sky-banner')
 
 test.beforeEach(async ({ page, errors }) => {

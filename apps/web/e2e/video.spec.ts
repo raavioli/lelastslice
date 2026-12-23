@@ -19,7 +19,7 @@ const SIZES = [
   { name: '390x844', width: 390, height: 844 },
 ] as const
 
-const lecture = (page: Page) => win(page, `Lecture: ${VIDEO_EPISODE.title}`)
+const lecture = (page: Page) => win(page, 'Lecture')
 const video = (page: Page) => lecture(page).locator('video')
 /** What to read first, the section straight under the video. */
 const needs = (page: Page) => lecture(page).getByRole('region', { name: 'Before this one' })
@@ -142,12 +142,12 @@ test.describe('with its video', () => {
     await open(page)
     await ready(page)
     await lecture(page).getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Cheat sheet' }).click()
-    const sheet = win(page, `Cheat sheet: ${VIDEO_EPISODE.title}`)
+    const sheet = win(page, 'Cheat sheet')
     await expect(sheet.getByRole('heading', { level: 2, name: 'The kitchen picture' })).toBeVisible()
     await expect(page).toHaveURL(/\/episode-2\/handout$/)
     await expect(page.locator('video')).toHaveCount(0)
     await sheet.getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: 'Flash cards' }).click()
-    await expect(win(page, `Flash cards: ${VIDEO_EPISODE.title}`).getByRole('group', { name: /^Card 1 of / })).toBeVisible()
+    await expect(win(page, 'Flash cards').getByRole('group', { name: /^Card 1 of / })).toBeVisible()
   })
 
   test('on paper the video is left out, with no transcript in its place, and the notes are printed', async ({ page, errors }) => {

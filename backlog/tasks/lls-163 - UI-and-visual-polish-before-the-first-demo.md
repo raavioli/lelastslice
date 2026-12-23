@@ -92,7 +92,9 @@ to the campus" (`/`). Each picture has empty alt text: it is decoration.
 Not found page (V50): words unchanged, picture `order-ticket.svg`, card
 centred. Campus (V5, V6): an empty plot keeps "new school", shown only in
 the near band; "Back out" and the breadcrumb show only below the whole
-campus. The picker in Notes (V21) lists only courses of drawn schools.
+campus. The picker in Notes (V21) lists only courses of drawn schools,
+and a hidden school's course that is picked or already holds items on this
+device.
 
 ## Part B: the build
 
@@ -154,7 +156,9 @@ Web:
    `School: <title>` button and a plain one still does; a catalogue with
    only a hidden school shows "No schools yet. Check back soon.";
    `web/windows/NotesWindow.test.tsx`, the picker leaves out a hidden
-   school's course unless it is the one picked. Playwright, both widths:
+   school's course unless it is the one picked or this device holds a
+   note, bookmark or reminder for it (a tombstone alone does not count),
+   and with no pick it starts on such a course. Playwright, both widths:
    `/` shows no "Sample School"; `/course/sample-school/sample` opens the
    Roadmap window with an empty `errors` fixture.
 2. Change: `School` in `web/catalogue.ts` gains `hidden?: boolean` and a

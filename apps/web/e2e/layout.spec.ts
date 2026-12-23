@@ -27,7 +27,8 @@ for (const [w, h] of [[1280, 800], [390, 844]] as const) {
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(h)
 
     // The toolbar buttons stay on one line.
-    for (const name of ['Back out', 'Whole campus']) {
+    // At the whole campus there is no "Back out" (LLS-163).
+    for (const name of ['Whole campus']) {
       const b = (await page.getByRole('button', { name, exact: true }).boundingBox())!
       expect(b.height, name).toBeLessThan(48)
       expect(b.y).toBeGreaterThanOrEqual(main.y)

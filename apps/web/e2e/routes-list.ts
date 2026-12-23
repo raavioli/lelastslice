@@ -26,14 +26,14 @@ export type Scanned = {
 const coursePages: Scanned[] = realCatalogue().schools.flatMap((school) =>
   school.courses
     .flatMap((course) => [
-      { route: 'course/:school/:course', campus: 'live' as const, url: `/course/${school.slug}/${course.slug}`, ready: (page: Page) => win(page, `Roadmap: ${course.title}`).getByRole('heading', { level: 3 }).first() },
+      { route: 'course/:school/:course', campus: 'live' as const, url: `/course/${school.slug}/${course.slug}`, ready: (page: Page) => win(page, 'Roadmap').getByRole('heading', { level: 3 }).first() },
       ...course.seasons.flatMap((season) =>
         season.episodes.flatMap((episode) =>
           PAGES.map((p) => ({
             route: `course/:school/:course/:episode/${p.page}`,
             campus: 'live' as const,
             url: `/course/${school.slug}/${course.slug}/${episode.slug}/${p.page}`,
-            ready: (page: Page) => win(page, `${p.name}: ${episode.title}`).getByRole('heading', { level: 1, name: episode.title }),
+            ready: (page: Page) => win(page, p.name).getByRole('heading', { level: 1, name: episode.title }),
           })),
         ),
       ),
@@ -50,9 +50,9 @@ const testPages: Scanned[] = realTestPages().map((t) => ({
 
 export const SCANNED: Scanned[] = [
   { route: '', campus: 'live', url: '/', ready: map },
-  { route: 'registrar', campus: 'live', url: '/registrar', ready: (page) => win(page, 'Registration').getByRole('heading', { name: 'Sign in or create an account' }) },
+  { route: 'registrar', campus: 'live', url: '/registrar', ready: (page) => win(page, 'Sign in').getByRole('heading', { name: 'Sign in or create an account' }) },
   { route: 'registrar/confirm', campus: 'live', url: '/registrar/confirm#token=tok-123', ready: (page) => page.getByRole('button', { name: 'Confirm sign in' }) },
-  { route: 'notes', campus: 'live', url: '/notes', ready: (page) => win(page, 'Notes with the TA') },
+  { route: 'notes', campus: 'live', url: '/notes', ready: (page) => win(page, 'Notes') },
   ...coursePages,
   ...testPages,
   ...PLACES.map((p) => ({ route: `place/${p.id}`, campus: 'live' as const, url: `/place/${p.id}`, ready: (page: Page) => win(page, p.title).getByText(p.blurb) })),

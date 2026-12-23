@@ -10,7 +10,7 @@ import { besideRect, clampRect, defaultRect, readingRect, type Rect, type Size }
 
 export type WinId = 'registration' | 'notes' | 'course' | 'place' | 'episode' | 'test'
 export const WIN_IDS: WinId[] = ['registration', 'notes', 'course', 'place', 'episode', 'test']
-export const TITLES: Record<WinId, string> = { registration: 'Registration', notes: 'Notes with the TA', course: 'Roadmap', place: 'Place', episode: 'Episode', test: 'Test' }
+export const TITLES: Record<WinId, string> = { registration: 'Sign in', notes: 'Notes', course: 'Roadmap', place: 'Place', episode: 'Episode', test: 'Test' }
 
 /** The episode and the page of it the Episode window shows (docs/specs/episode-pages.md). `part` names the page, the Practice page too: the saved name, kept so saved state loads as it was. */
 export type EpisodeAt = { school: string; course: string; episode: string; part: PageId }
@@ -62,6 +62,9 @@ export type Action =
 
 // The windows made for long reading: they open large, at the left.
 const READING: WinId[] = ['episode', 'test']
+/** The places and the sign in desk hold a whole page, so they ask for a taller window than the rest (LLS-163). */
+const DESK_WINDOWS: WinId[] = ['place', 'registration']
+const TALL: Size = { w: 560, h: 600 }
 
 const openIds = (s: WindowsState) => s.order.filter((id) => s.wins[id].open)
 
@@ -77,14 +80,15 @@ export function frontmost(s: WindowsState): WinId | null {
  */
 function firstRect(s: WindowsState, id: WinId, bounds: Size): Rect {
   if (READING.includes(id)) return readingRect(bounds) // rule: test-opens-in-the-reading-place
+  const want = DESK_WINDOWS.includes(id) ? TALL : undefined // rule: desk-windows-open-tall
   const showing = (x: WinId) => READING.includes(x) && s.wins[x].open && !s.wins[x].minimised && !s.wins[x].maximised && s.wins[x].rect
   const read = [...s.order].reverse().find(showing) // rule: opens-beside-the-reading-window
   const left = read && s.wins[read].rect
   if (left) {
-    const beside = besideRect(left, openIds(s).filter((x) => !READING.includes(x)).length, bounds)
+    const beside = besideRect(left, openIds(s).filter((x) => !READING.includes(x)).length, bounds, want)
     if (beside) return beside
   }
-  return defaultRect(openIds(s).length, bounds)
+  return defaultRect(openIds(s).length, bounds, want)
 }
 
 const toFront = (order: WinId[], id: WinId) => [...order.filter((x) => x !== id), id]

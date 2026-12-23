@@ -44,7 +44,7 @@ Each schema lives in `schemas/` under the same name as the file it checks;
 
 | File | Purpose |
 | --- | --- |
-| `campus.json` | Every school: slug, title, its `slot` on the campus lattice, and its course slugs in the order the school shows them. Carries `formatVersion`. |
+| `campus.json` | Every school: slug, title, its `slot` on the campus lattice, an optional `hidden` flag, and its course slugs in the order the school shows them. Carries `formatVersion`. |
 | `course.json` | Slug, title, school slug, `formatVersion`, `prerequisites` (course slugs, `[]` for none), the optional card fields `code`, `summary` and `kitchenPicture` with its alt text (see "Course card fields" below), seasons in order, and each season's episodes in order. Each episode has its story `title`, its `lesson` (the maths lesson name in plain words, at most 60 characters), and its sources: an id, a title, a kind (`course-article` or `primary-source`), and a url, a citation, or both. |
 | `ticket.json` | The episode's verified facts. Each has a stable id, the statement, and the ids of the sources that back it. Every other episode file cites facts by these ids. |
 | `lecture.json` | The episode page: a one line summary; the story as scenes and the notes (notes text, see "Notes text" below), each in the six beats (`coldOpen`, `theTrick`, `whatThisReallyIs`, `formulaBesideCode`, `theCatch`, `next`); a worked example with real numbers inside `whatThisReallyIs`; the formula beside the code; `needs` links; a practice check; and an optional `video` entry (see "Episode video" below). |
@@ -382,6 +382,20 @@ MP4, which lives outside git), `captions` (a `.vtt` file in the episode
 folder), `poster` (an image in the episode folder) and `durationSeconds`
 (greater than 0). The full rules, and rules 32 and 33 below, are in
 `docs/specs/episode-video.md`.
+
+## Hidden schools
+
+A school may carry `hidden`, a boolean that defaults to false and may be
+left out. Any value that is not a boolean is refused by the schema. A
+hidden school is not drawn on the campus; the web app also leaves its
+courses out of the Notes course picker (unless one is the course picked, or
+already holds a note, bookmark or reminder on the device) and out of the
+Library and Stadium next step, and gives a prerequisite that names one no
+road. Beyond those four effects its
+courses, episodes and tests are still validated in full, imported and
+served at their addresses, so a learner who has the address still opens
+them. Nothing in the validator branches on `hidden`; a hidden school still
+needs its `slot` and every other rule applies as before.
 
 ## Campus slots
 

@@ -20,6 +20,8 @@ export function useMark() {
   return {
     /** False while the store may hold another account's rows or a sign out is running. */
     canMark: ready && !signingOut,
+    /** Whether a mark can be saved at all: only an account keeps one, so a signed out learner is offered no mark button where it can be left out. */
+    signedIn: state.status === 'in',
     /**
      * SIGN_IN_TO_SAVE after a mark was refused because nobody is signed in, else ''. Render it
      * in an always present status element: text inserted with its element is often not read out.

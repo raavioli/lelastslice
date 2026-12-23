@@ -46,6 +46,14 @@ describe('root layout', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument()
   })
 
+  it('draws the order ticket on the 404 page, as decoration with no alt text', () => {
+    at('/nope')
+    const page = screen.getByRole('heading', { name: /not on the menu/i }).closest('.page')!
+    const pictures = page.querySelectorAll('img')
+    expect(pictures).toHaveLength(1)
+    expect(pictures[0]!.getAttribute('alt')).toBe('')
+  })
+
   it('renders the error page when a route throws', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const Boom = () => {

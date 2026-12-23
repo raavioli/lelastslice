@@ -19,6 +19,7 @@ mod m20261106_000009_concept_vectors;
 mod m20261113_000010_school_slots;
 mod m20261113_000011_notes;
 mod m20261208_000012_course_card;
+mod m20261222_000013_school_hidden;
 
 /// The ordered list of schema migrations; run it with `Migrator::up` at start up.
 #[derive(Debug)]
@@ -40,6 +41,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261113_000010_school_slots::Migration),
             Box::new(m20261113_000011_notes::Migration),
             Box::new(m20261208_000012_course_card::Migration),
+            Box::new(m20261222_000013_school_hidden::Migration),
         ]
     }
 }

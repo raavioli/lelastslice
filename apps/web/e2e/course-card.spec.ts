@@ -14,7 +14,7 @@ const SAMPLE = titled(CARD.course)
 // The catalogue lists a course's prerequisites in code unit order (COLLATE "C", LLS-105), whatever order its
 // course.json names them in. The fixture sorts them the same way.
 const REQUIRED = [...CARD.prerequisites].sort().map(titled)
-const requires = (page: Page) => win(page, `Roadmap: ${SAMPLE.title}`).getByRole('list', { name: 'Requires' })
+const requires = (page: Page) => win(page, 'Roadmap').getByRole('list', { name: 'Requires' })
 
 test.beforeEach(async ({ page }) => {
   await serveCardCourse(page)
@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 test('the Roadmap window shows the code, the summary and the kitchen picture, under the school and above the season test picker', async ({ page, errors }) => {
   void errors
   await page.goto(HOME)
-  const w = win(page, `Roadmap: ${SAMPLE.title}`)
+  const w = win(page, 'Roadmap')
   await expect(w.getByText(CARD.code, { exact: true })).toBeVisible()
   await expect(w.getByText(CARD.summary, { exact: true })).toBeVisible()
   const picture = w.getByRole('img', { name: CARD.alt })
@@ -33,7 +33,7 @@ test('the Roadmap window shows the code, the summary and the kitchen picture, un
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: 'the kitchen picture loads' }).toBe(true)
   const y = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!.y
   const school = await y(w.getByText('Sample School', { exact: true }))
-  const picker = await y(w.getByRole('heading', { level: 4, name: /^Season test/ }))
+  const picker = await y(w.getByRole('heading', { level: 4, name: 'Which season are you on?' }))
   for (const part of [w.getByText(CARD.code, { exact: true }), w.getByText(CARD.summary, { exact: true }), picture, requires(page)]) {
     expect(await y(part), 'under the school').toBeGreaterThan(school)
     expect(await y(part), 'above the season test picker').toBeLessThan(picker)
@@ -55,7 +55,7 @@ test('following a Requires link by keyboard shows that course in the same window
   const link = requires(page).getByRole('link', { name: to.title, exact: true })
   await link.focus()
   await page.keyboard.press('Enter')
-  const next = win(page, `Roadmap: ${to.title}`)
+  const next = win(page, 'Roadmap')
   await expect(next).toBeVisible()
   await expect(page).toHaveURL(new RegExp(`${to.home}$`))
   await expect(page.getByRole('dialog')).toHaveCount(1)
@@ -68,7 +68,7 @@ test('following a Requires link by keyboard shows that course in the same window
   expect(await next.evaluate((el) => el.contains(document.activeElement) && el !== document.activeElement), 'Tab from the title stays in the window').toBe(true)
 
   await page.goBack()
-  const back = win(page, `Roadmap: ${SAMPLE.title}`)
+  const back = win(page, 'Roadmap')
   await expect(back).toBeVisible()
   await expect(page).toHaveURL(new RegExp(`${HOME}$`))
   await expect(back.getByText(CARD.code, { exact: true })).toBeVisible()
@@ -83,7 +83,7 @@ for (const size of [
     void errors
     await page.setViewportSize({ width: size.width, height: size.height })
     await page.goto(HOME)
-    const w = win(page, `Roadmap: ${SAMPLE.title}`)
+    const w = win(page, 'Roadmap')
     const picture = w.getByRole('img', { name: CARD.alt })
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth), { message: 'the picture is drawn 2400 wide' }).toBe(2400)
     const body = w.locator('.win-body')
@@ -115,7 +115,7 @@ test('a kitchen picture drawn three times as tall as wide is at most 220 high', 
   // Registered after the one in beforeEach, so this picture is the one served.
   await serveCardCourse(page, TALL_PICTURE)
   await page.goto(HOME)
-  const picture = win(page, `Roadmap: ${SAMPLE.title}`).getByRole('img', { name: CARD.alt })
+  const picture = win(page, 'Roadmap').getByRole('img', { name: CARD.alt })
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]), { message: 'the tall picture is drawn' }).toEqual([600, 1800])
   const p = (await picture.boundingBox())!
   expect(p.height, 'at most 220 high').toBeLessThanOrEqual(220)
@@ -133,7 +133,7 @@ test('Back straight after a Requires link moves focus afresh to the title of the
   const to = REQUIRED[0]!
   await requires(page).getByRole('link', { name: to.title, exact: true }).focus()
   await page.keyboard.press('Enter')
-  await expect(win(page, `Roadmap: ${to.title}`).getByRole('heading', { level: 3, name: to.title })).toBeFocused()
+  await expect(win(page, 'Roadmap').getByRole('heading', { level: 3, name: to.title })).toBeFocused()
   // Focus is on the title and nothing else is pressed. Note every element focus arrives on from here.
   await page.evaluate(() => {
     const seen: string[] = []
@@ -141,7 +141,7 @@ test('Back straight after a Requires link moves focus afresh to the title of the
     document.addEventListener('focusin', (e) => seen.push(`${(e.target as Element).tagName}: ${(e.target as Element).textContent}`))
   })
   await page.goBack()
-  const back = win(page, `Roadmap: ${SAMPLE.title}`)
+  const back = win(page, 'Roadmap')
   await expect(back.getByRole('heading', { level: 3, name: SAMPLE.title })).toBeFocused()
   // A focus event on the title is what tells a screen reader which course is shown now.
   expect(await page.evaluate(() => (window as unknown as { __arrivals: string[] }).__arrivals), 'focus arrived on the title').toContain(`H3: ${SAMPLE.title}`)
@@ -154,13 +154,13 @@ test('in a short window scrolled down, the course that Back returns starts at it
   const to = REQUIRED[0]!
   await requires(page).getByRole('link', { name: to.title, exact: true }).focus()
   await page.keyboard.press('Enter')
-  const next = win(page, `Roadmap: ${to.title}`)
+  const next = win(page, 'Roadmap')
   await expect(next.getByRole('heading', { level: 3, name: to.title })).toBeFocused()
   // The learner reads down the roadmap: focus on its last link scrolls the window far below the title.
   await next.getByRole('list', { name: 'Roadmap' }).getByRole('link').last().focus()
   expect(await next.locator('.win-body').evaluate((el) => el.scrollTop), 'the window is scrolled down before Back').toBeGreaterThan(0)
   await page.goBack()
-  const back = win(page, `Roadmap: ${SAMPLE.title}`)
+  const back = win(page, 'Roadmap')
   const title = back.getByRole('heading', { level: 3, name: SAMPLE.title })
   await expect(title).toBeFocused()
   const body = back.locator('.win-body')
