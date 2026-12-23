@@ -922,6 +922,7 @@ sc_sweep_stale_file() {
 reg sc_sweep_stale_file 'a stale state file of a shut link is removed without a word'
 
 sc_status() {
+  local sa="" sc=""
   fresh; bad=""
   dl "$1" status
   must 'closed: exit 0' [ "$code" = 0 ]
@@ -931,7 +932,8 @@ sc_status() {
   must 'open: exit 0' [ "$code" = 0 ]
   must 'open: the address' has "$out" "OPEN at https://pilot-mac.example.ts.net/"
   must 'open: 120 minutes' has "$out" "closes by itself in 120 minutes"
-  read -r sa _ sc <"$TMP/state/demo-link.state"
+  must 'open: the state file exists before it is rewritten' [ -s "$TMP/state/demo-link.state" ]
+  { read -r sa _ sc <"$TMP/state/demo-link.state"; } 2>/dev/null
   echo "$sa 0$(($(date +%s) + 3000)) $sc" >"$TMP/state/demo-link.state"
   dl "$1" status
   must 'zero led future deadline: exit 0' [ "$code" = 0 ]
@@ -1073,7 +1075,9 @@ mutant 'closed again after a failed close in abort' '/^abort\(\) \{/,/^\}/s#if s
 mutant 'set -u off in abort' '/^  set \+u$/d' sc_abort_no_job
 mutant 'stop_supervisor zero forms' '/^stop_supervisor\(\) \{/,/^\}/s#^  case \$\{1:-\} in .*$#  :#' sc_pid_zero_forms
 mutant 'leading zero in the supervise deadline' 's#0\[0-9\]\* \| ##' sc_usage
-mutant 'leading zero in the status deadline' "s#case [$]sdl in '' [|] 0[*] [|] #case "'$sdl'" in '' | #" sc_status
+# The status clause of the same guard sits behind the sweep, which runs first on every
+# command and closes a zero led link, so this scenario cannot tell the two clauses apart.
+mutant 'leading zero in the sweep deadline, with the status clause as a second line of defence' "s#case [$]sdl in '' [|] 0[*] [|] #case "'$sdl'" in '' | #" sc_status
 mutant 'wait for a forked supervisor to exec' 's#^    ours "\$1" "demo-link.sh supervise" && break$#    break#' sc_stop_waits_for_exec
 mutant 'stale Tailscale text cleared' '/^  rm -f "\$out_file" /d' sc_on_supervisor_exits
 mutant 'shell error text kept out of the message' 's#\{ tr (.)\\n. . . <"\$out_file"; \} 2>/dev/null#tr \1\\n\1 \1 \1 <"$out_file" 2>/dev/null#' sc_on_supervisor_exits
