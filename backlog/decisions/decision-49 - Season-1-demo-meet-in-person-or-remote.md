@@ -40,3 +40,12 @@ we are just going to share the link. We will have a local server
 running." That is the remote option by the decision-48 demo link
 (LLS-166, PR #184). Left proposed: the founder also answered "decide
 later" to session lelastslice-f1 the same morning.
+
+## Founder ruling 2026-12-23, afternoon
+
+The founder does not want the demo link: "I don't want the demo link ...
+don't create any of these demo scripts. I just want to see what I can see
+as the outcome on the front end ... The website is the outcome." The
+outcome to show is the pilot website itself, <http://127.0.0.1:8181>. The
+Tailscale Funnel route of this decision and decision-48 is not used for the
+meet; the platform session was told (session lelastslice-f1).

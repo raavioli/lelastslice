@@ -1,11 +1,11 @@
 ---
 id: LLS-166
 title: One script switches the pilot demo link on and off (Tailscale Funnel)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T09:38:08Z'
-updated_date: '2026-12-22T12:12:55Z'
+updated_date: '2026-12-23T08:58:19Z'
 labels:
   - deploy
 dependencies: []
@@ -21,22 +21,22 @@ Founder ruling 2026-12-22 (decision-48): show the pilot to friends and the pilot
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 deploy/demo-link.sh on opens a Funnel to 127.0.0.1:8181 in the background and prints the https address; off closes it; status says open or closed; after off, tailscale funnel status shows no Funnel, asserted in the same run
-- [ ] #2 on refuses, naming the reason, when the repository variable FEEDBACK_ADDRESS is empty or the served web bundle does not contain that address, and when deploy/smoke.sh fails on the pilot
-- [ ] #3 deploy/demo-link.test.sh covers on, off, status and each refusal with tailscale, gh and curl stubbed on PATH, each refusal with a negative control; it runs in CI beside the other deploy tests
+- [x] #1 deploy/demo-link.sh on opens a Funnel to 127.0.0.1:8181 in the background and prints the https address; off closes it; status says open or closed; after off, tailscale funnel status shows no Funnel, asserted in the same run
+- [x] #2 on refuses, naming the reason, when the repository variable FEEDBACK_ADDRESS is empty or the served web bundle does not contain that address, and when deploy/smoke.sh fails on the pilot
+- [x] #3 deploy/demo-link.test.sh covers on, off, status and each refusal with tailscale, gh and curl stubbed on PATH, each refusal with a negative control; it runs in CI beside the other deploy tests
 - [ ] #4 A walk on the real machine: on, the address opens the product page from a phone off the home network, off, the address no longer answers
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
 - [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
 - [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -343,3 +343,9 @@ product page (LLS-162) is not on main. Step 1 can be done today.
 3. Settled: the feedback address is not named yet. The refusal stays, and
    the walk of criterion 4 waits for the address.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Closed 2026-12-23 on the founder's word ("yes close LLS-166"). Merged as 74524ef (PR #184, head 34b0be0, hosted ci.yml 51286100298 green on that head). Criterion 4, the real machine walk, is NOT done: the founder dropped the demo link the same day ("I don't want the demo link ... The website is the outcome"), so deploy/demo-link.sh stays on main, unused. Repository variable FEEDBACK_ADDRESS set to `feedback@lelastslice.com`; main 74524ef built by cd.yml 51291056426 and deployed to the pilot with deploy-local.sh, smoke 5 of 5, the served bundle holds the address (control: an absent address matched nothing). Review gap: the last pass ran Fable and Gemini only; Cursor refused for weekly quota, so DoD 5 is not checked. Lane and branch removed.
+<!-- SECTION:NOTES:END -->
