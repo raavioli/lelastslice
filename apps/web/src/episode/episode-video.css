@@ -1,0 +1,18 @@
+/* The lecture video's player (LLS-167): the browser's own player in an inked frame, its focus ring and its failure line.
+   Imported by EpisodeVideo.tsx, so the Episode window and the Roadmap panel draw one player. Each place sets its own
+   margins and caption size (episode.css, windows/roadmap-video.css). */
+.video-frame video {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-paper);
+}
+.video-frame video:focus-visible,
+.video-frame [role='status']:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+.video-frame [role='status'] { margin: 0; }
+.video-frame .video-failed { padding: var(--space-3) var(--space-4); background: var(--tomato-tint); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }

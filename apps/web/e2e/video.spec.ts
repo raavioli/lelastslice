@@ -110,8 +110,13 @@ test.describe('with its video', () => {
     void errors
     await open(page)
     await ready(page)
-    // Tab from the last of the episode's page links lands on the video.
+    // Tab from the last of the episode's page links reaches the Show as switch (LLS-167: Pages, then Scroll), and Tab from
+    // the switch lands on the video.
     await lecture(page).getByRole('navigation', { name: 'Episode pages' }).getByRole('link', { name: PAGES[PAGES.length - 1]!.name }).focus()
+    await page.keyboard.press('Tab')
+    await expect(lecture(page).getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'Pages' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(lecture(page).getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'Scroll' })).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(video(page)).toBeFocused()
     await page.keyboard.press('Space')

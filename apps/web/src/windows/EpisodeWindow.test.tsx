@@ -366,3 +366,52 @@ describe('on a phone', () => {
     expect(where()).toBe(`${LOGS}/lecture`)
   })
 })
+
+describe('the lecture read as pages, with other windows about it (LLS-167)', () => {
+  // A restart at the campus with the lecture and the Roadmap both stored, the Roadmap in front: the lecture's arrow keys
+  // must write the address of the lecture as it is now, and not the address the page had when the lecture first drew.
+  async function bootBoth() {
+    localStorage.setItem('lls.lecture.v1', JSON.stringify({ v: 1, mode: 'pages' }))
+    boot(`${LOGS}/lecture`).unmount()
+    boot(COURSE).unmount()
+    boot('/')
+    await campus()
+    const lecture = await dialog('Lecture')
+    await within(lecture).findByRole('heading', { level: 1, name: LOGS_TITLE })
+    await dialog('Roadmap')
+    return lecture
+  }
+
+  it('an arrow key turns the page of the lecture the learner clicked in, and closes no window (negative control: the stale address closes it)', async () => {
+    const lecture = await bootBoth()
+    expect(where()).toBe('/')
+    const user = userEvent.setup()
+    await user.click(within(lecture).getByRole('heading', { level: 1 }))
+    await waitFor(() => expect(where()).toBe(`${LOGS}/lecture`)) // the click raised the lecture, and the address followed
+    await user.keyboard('{ArrowRight}')
+    expect(within(screen.getByRole('dialog', { name: 'Lecture' })).getByText('Page 2 of 6')).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Roadmap' })).toBeInTheDocument()
+    expect(where()).toBe(`${LOGS}/lecture`)
+    expect(router.state.location.hash).toBe('#the-trick')
+  })
+
+  it('a swipe on the lecture behind the Roadmap turns its page and writes no page to the campus address (negative control: it is written)', async () => {
+    const lecture = await bootBoth()
+    expect(where()).toBe('/')
+    const navigated = vi.spyOn(router, 'navigate')
+    const h = lecture.querySelector<HTMLElement>('.beat-current > h2')!
+    fireEvent.touchStart(h, { touches: [{ clientX: 250, clientY: 300 }], changedTouches: [{ clientX: 250, clientY: 300 }] })
+    fireEvent.touchEnd(h, { touches: [], changedTouches: [{ clientX: 100, clientY: 300 }] })
+    expect(within(lecture).getByText('Page 2 of 6')).toBeInTheDocument()
+    // The first thing the turn did to the address: nothing at "/" (the focus on the new heading then raised the lecture, and its own address followed).
+    const pathOf = (to: unknown) => (typeof to === 'string' ? to.replace(/[?#].*$/, '') : to !== null && typeof to === 'object' ? ((to as { pathname?: string }).pathname ?? '') : '') // a string or an object `to`
+    const toCampus = navigated.mock.calls.filter(([to]) => pathOf(to) === '/' || (pathOf(to) === '' && JSON.stringify(to).includes('#'))) // a bare # writes to the address showing, which is the campus // rule: only-the-lectures-own-address-is-written
+    expect(toCampus).toEqual([])
+    await waitFor(() => expect(router.state.location.hash).toBe('#the-trick'))
+    // The filter is live: the spy saw the lecture's own write.
+    expect(navigated.mock.calls.filter(([to]) => pathOf(to) === `${LOGS}/lecture`)).not.toHaveLength(0)
+    expect(where()).toBe(`${LOGS}/lecture`)
+    expect(screen.getByRole('dialog', { name: 'Roadmap' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Lecture' })).toBeInTheDocument()
+  })
+})

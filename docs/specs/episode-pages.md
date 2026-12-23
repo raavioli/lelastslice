@@ -422,9 +422,12 @@ says which check refused. Tests: `server/tests/video.rs`.
 An episode whose lecture has a `video` entry opens on the video; see
 "Video first lecture" for what that changes here.
 
-- The title, the summary, then the six beats in order: Cold open, The
-  trick, What this really is, Formula beside code, The catch, Next. Each
-  beat is a heading (`h2`) with its story scenes and its notes.
+- In Scroll: the title, the summary, then the six beats in order. In
+  Pages: the title, the row, then the intro (breadcrumb, season line,
+  lesson line, summary, "Before this one"), which shows on page 1 only, then
+  the beats one page at a time. The six beats are Cold open, The trick,
+  What this really is, Formula beside code, The catch, Next. Each beat is a
+  heading (`h2`) with its story scenes and its notes.
 - Two tracks. A "Read" switch offers Story, Notes and Side by side. Side
   by side puts each beat's scenes beside its notes, beat by beat, so the
   two stay level. It is offered, and is the default, while the lecture
@@ -471,14 +474,201 @@ An episode whose lecture has a `video` entry opens on the video; see
 - "Mark lecture finished" at the end records `lectureDoneAt`; once marked
   the page says "Lecture finished" with the date instead.
 
+### Read as pages or by scrolling
+
+LLS-167, founder 2026-12-22. Under the tabs, a group named "Show as" has
+two buttons, Pages and Scroll; the chosen one is pressed. In Pages the
+group sits in the one compact row beside the tabs, and the row is what
+stays at the top; see "Compact header in Pages". The group is on the
+Lecture page only. In Scroll it stays at the top of the window body while
+the lecture scrolls (`position: sticky`, over the body's top padding, on the
+light paper colour, `--paper-light`), so it can be reached from anywhere
+in the lecture. Its buttons are 44 px tall (`--tap`) and as wide, and so
+is "Watch the video in the Roadmap". A heading brought to the top of the
+window body lands just under
+the switch, and the beat being read is the first whose bottom is below the
+switch. The choice is one per device, for every lecture,
+kept under `lls.lecture.v1` as `{"v":1,"mode":"pages"}` or `"scroll"` in
+local storage (`apps/web/src/episode/lectureMode.ts`). A first visit, and
+anything unreadable (not JSON, another version, another word), opens in
+Scroll. A write that fails (storage full or refused) is swallowed and the
+choice lasts the visit.
+
+- Scroll is the lecture as it was, with the switch added: nothing is
+  paged, no pager, and arrows and swipes turn nothing.
+- Pages shows one beat at a time, in the order of the app's own `BEATS`
+  (Cold open, The trick, What this really is, Formula beside code, The
+  catch, Next). All six `section.beat` stay in the page. The root takes the
+  class `lecture-paged` and the shown beat `beat-current`; the rule that
+  hides the others sits inside `@media screen`, so print still gives every
+  beat (never the `hidden` attribute, which print obeys). A long page
+  scrolls inside the window, and nothing slides or fades on a turn.
+- The pager is `nav.pager.no-print`, named "Lecture pages", sticky at the
+  foot of the lecture: Back, "Page 2 of 6", Next. Back is disabled on page
+  1 and Next on page 6. The buttons are named for where they lead, "Back:
+  Cold open" and "Next: What this really is"; at an end the name is the
+  word alone. Both are 44 px tall (`--tap`). The sixth beat is itself
+  titled "Next", so page 5's Next button leads to a page headed Next.
+- The link to the practice check shows on page 6 only.
+- "Mark lecture finished" stays on every page, under the pager; only the
+  link to the practice check waits for page 6. The mark is the learner's
+  own call, so a reader who already knows the lecture can use it from page
+  1. Open for the founder: hiding it until page 6 like the practice link
+  needs the page known to the episode page, or a `:has()` rule.
+- A turn puts the new heading at the top of the window body and focus on
+  it (`h2`, `tabindex` -1, described by the pager line, so a screen reader
+  says "The trick, heading level 2, Page 2 of 6"). Opening the page moves no
+  focus: the window takes it. There is no separate live announcement.
+- Pressing Pages lands on the beat the address names, else the one being
+  read. When that is page 1 the window body is scrolled to the top, so the
+  title, the row and the intro show; on any later page the heading goes to
+  the top of the body, under the row.
+- Keys: the right arrow turns forward and the left arrow back, from
+  anywhere in the lecture's own window, with no modifier held, only when
+  nothing has handled the key already and its owner is not an `input`,
+  `textarea`, `select`, `video`, `pre`, `.formula`, `.plot-tip` or
+  `.figure-large`. Plot handles keep their arrows because they handle them.
+  Alt with an arrow still moves a window. The key writes the address of the
+  lecture as it is at that moment, never the address from when the lecture
+  first drew (the Roadmap may have been in front since).
+- Swipe: left turns forward, right back. One finger, 60 px or more
+  sideways, at least twice as far sideways as up or down, under 800 ms, and
+  not begun on `pre`, `.formula`, `.figure` or `video`. Touch events are
+  used, because a browser cancels a pointer once it starts to scroll. A
+  cancelled touch forgets where it began.
+- Addresses: a beat has a `#` part on the lecture address, its title in
+  lower case with dashes (`#the-trick`, `#formula-beside-code`). The address
+  names the beat, not the mode. In Pages it opens that page; in Scroll it
+  scrolls to that heading once, when the lecture opens, also when it opens
+  from another page of the same episode (Back from Practice): the window
+  body's return to the top that a changed page makes stands aside for that
+  one case. An unknown `#` is
+  ignored. A turn writes the address with `replace`, keeping the path and
+  the search, so Back leaves the lecture in one step and not six. Scroll
+  never writes the address. The windows read the path only, so a `#` change
+  moves no window. The `#` is written only while the address is the
+  lecture's own (one trailing slash is ignored, as the router ignores it): with
+  another window in front its address is showing, and the lecture does not
+  move it. When the lecture's address comes back with no `#`
+  while a page past the first is shown (the Roadmap was in front, and the
+  lecture window came back by its plain address), the page is written to it
+  again with `replace`, so a reload opens the same page. When the `#` changes
+  to another beat while Pages shows (Back, Forward, a link), that page turns;
+  a `#` that names no beat changes nothing: the page stays and the `#`
+  stays in the address.
+- A turned page's heading shows the focus ring (`--focus-ring`) for the
+  keyboard (the browser test turns a page with the keys and reads the ring).
+- Changing the mode keeps the place. To Pages: the beat the address names,
+  else the beat being read (the first whose bottom is below the
+  switch); that page's heading then goes to the top of the window
+  body, under the switch, without taking focus. To Scroll: the heading of the
+  page shown goes to the top of the window body. Because a turn writes the
+  address and Scroll does not, the address's beat can be an earlier turn's:
+  that is the rule as given.
+- Every turn writes its page to the address, even when the address as the
+  router last showed it already names that page (it lags a turn behind), so
+  two opposite turns in a row end on the first page with the address
+  agreeing. The tab of the page shown replaces its entry and keeps the `#`,
+  so clicking it adds no step to Back; it does so only while the address is
+  that page's own, and with another window's address in front (the Roadmap,
+  the campus) it is a plain link to the page, which adds a step, so Back
+  returns to that window's address as it was.
+- With the compact header (below) the pager is in view on page 1 with nothing
+  scrolled, at 390 px as at 1280 px, and holds the foot of the window after
+  that. A `.lecture { overflow-x: clip }` rule (with
+  `overflow-clip-margin: 8px`, inside `@media screen` only, so a focus ring at
+  the edge stays whole) stops a highlighted phrase at a line's end running
+  0.6 px past the body. The
+  body's `scroll-padding` at the foot is the pager's whole height (70 px),
+  set only on a body that holds the pager (`:has(.pager)`), and at the top the
+  switch's, set only on a body that holds the switch (`:has(.show-switch)`), so
+  Practice, the cheat sheet and Takeaways keep their whole scroll area.
+
+### Compact header in Pages
+
+LLS-167, founder 2026-12-23 ("Compact header"). Three headers, by page and
+mode: the Lecture read by scrolling keeps the full header; the Lecture read as
+pages has the compact header; every other page has the short header (see
+"Short header on the other pages"). Measured before, from the founder's
+screenshots: at 1280 by 800 the header took about 470 px of the window and
+the page about 70 px; at 390 by 844 no lecture text and no pager showed on
+the first screen.
+
+The compact header, top to bottom:
+
+1. The title: the one `h1`, inside `Highlight`, at `--text-lg`, and at
+   `--text-md` when the window body is 640 px wide or less (a container
+   query; the body is a container). At most two lines
+   (`-webkit-line-clamp: 2`), and `title` holds the episode title. Nothing
+   else is in `header.episode-head`, which takes the class
+   `episode-head-compact`; the page root takes `episode-page-compact`.
+2. One row, `div.head-row.head-row-compact`, that never wraps and holds, left
+   to right: the six tabs (the `nav` named "Episode pages", whose list
+   scrolls sideways when too narrow, with no scrollbar drawn; no select at
+   any width); the group "Show as"; for a lecture without a video, the group
+   "Read" (Story, Notes and, when wide, Side by side), drawn into the empty
+   `div.head-slot` of the row by a portal; for a lecture with a video, the
+   button whose visible word is "Video" and whose accessible name stays
+   "Watch the video in the Roadmap" (`aria-label`). The switch, the Read
+   group and the video button never shrink; only the tab strip gives way (at
+   390 px only the first one or two tabs show until the strip is swiped).
+   Every link and button in the row is at least `--tap` high and wide, the
+   pills use `--text-sm` and `--space-2` side padding, tabs sit `--space-1`
+   apart and the row's members `--space-2` apart. The row is sticky at the
+   top of the window body; the title scrolls away.
+3. The row exists on every page and in both modes, as `div.head-row` with no
+   box of its own (`display: contents`) outside Pages, so a button is never
+   remounted when the mode changes and focus stays on the pressed one.
+
+What the compact header gave up moves, in its old order and with its old
+classes, ids and words, into one block `div.lecture-intro`, the first child of
+`.lecture`: the breadcrumb, the season line (`p.kicker`), the lesson line
+(`p.lesson#episode-lesson`), the summary (`p.summary`) and "Before this one"
+(`section.needs`) when the episode has needs. On screen the block shows on
+page 1 only (`.lecture` has `lecture-first` on page 1); on pages 2 to 6 the
+sheet hides it, but it stays in the document because the Episode window is
+described by `#episode-lesson`. Print shows it on every print. Nothing is
+deleted; a turn back to page 1 still lands on the "Cold open" heading, with the
+intro one scroll up.
+
+Measurable target, in Pages on page 1 with nothing scrolled, at 1280 by 800
+and 390 by 844, for a lecture with a video and one without: the page (the top
+of `.pager` minus the bottom of `.head-row`) is at least 60 percent of the
+height of the Lecture window, title bar included; the pager lies inside the
+window body and the viewport; the summary lies between the row and the pager;
+the row is at most `--tap` plus 9 px high; the switch buttons and the last
+control lie inside the window body; at 1280 all six tabs lie inside the row;
+nothing scrolls sideways. If the six tabs do not fit at 1280, the text size
+does not go below `--text-sm` nor the targets below `--tap`: the widths are
+reported instead.
+
+Scroll mode and the other five pages are unchanged.
+
+Tests: `apps/web/src/episode/lectureMode.test.ts`,
+`apps/web/src/episode/lecturePaging.test.ts`,
+`apps/web/src/episode/pagerLayer.test.ts` (the pager above beat contents,
+scroll padding only where something is sticky, switch buttons tap sized),
+`apps/web/src/episode/compactHeader.test.ts` (the compact row and intro in the sheet),
+the "compact header of a lecture read as pages" block of
+`apps/web/src/episode/pages.test.tsx`,
+the "as pages", "pager",
+"arrow keys", "swipe" and "addresses of the pages" blocks of
+`apps/web/src/episode/pages.test.tsx`, the "lecture read as pages, with other
+windows about it" block of `apps/web/src/windows/EpisodeWindow.test.tsx`, and
+`apps/web/e2e/lecture-pages.spec.ts`
+(four sizes, both modes, axe, print, keys, touch events sent with
+`dispatchEvent`, the address, the choice kept over a reload). The browser
+suite runs Chromium only: no test runs in Safari's engine.
+
 ## Short header on the other pages
 
 LLS-163, founder 2026-12-22. The full header (the breadcrumb, the season
 and episode line, the title, the lesson line and the summary) is the
-Lecture page's alone. Every other page (Practice, Cheat sheet, Flash
-cards, Formulas, Takeaways) shows the title as a short heading, in the
-large text size, then the tabs, so the content starts high on a phone. The
-lesson line carries no "Lesson:" prefix on the Lecture page.
+Lecture page's alone, read by scrolling; read as pages it has the compact
+header (see "Compact header in Pages"). Every other page (Practice, Cheat
+sheet, Flash cards, Formulas, Takeaways) shows the title as a short heading,
+in the large text size, then the tabs, so the content starts high on a
+phone. The lesson line carries no "Lesson:" prefix on the Lecture page.
 
 ## Video first lecture
 
@@ -489,22 +679,24 @@ keeps the lecture page above, unchanged, and asks the server for no video.
 
 What the learner sees, in this order, under the episode's page links:
 
-1. The video: the browser's own player (`<video controls
+1. The "Show as" switch (Pages and Scroll), which stays at the top of the
+   window body ("Read as pages or by scrolling").
+2. The video: the browser's own player (`<video controls
    preload="metadata" playsinline>`) with the poster, at 16 to 9 and never
    wider than the window. It never plays by itself, loops or starts muted.
    Its addresses are the three of "Episode video, served with seeking":
    the MP4, the captions and the poster.
-2. Its length in words, to the nearest second and never less than one
+3. Its length in words, to the nearest second and never less than one
    second, as the figure's caption: "Video, 7 min 13 s", "Video, 45 s",
    "Video, 1 h 2 min 3 s"; a length under half a second reads "Video, 1 s".
-3. "Before this one", when the lecture has `needs` links.
-4. The six beats with their notes. The video tells the story, so the story
+4. "Before this one", when the lecture has `needs` links.
+5. The six beats with their notes. The video tells the story, so the story
    prose, the "Read" switch and Side by side are not shown, at any width
    (founder 2026-12-10). The story's figures stay: each beat's story
    figures are drawn under that beat's notes, in story order, with the alt
    text and caption they have on the story track, and print keeps them
    (founder 2026-12-14). A beat with no story figure gains nothing.
-5. The link to the Practice page, then "Mark lecture finished".
+6. The link to the Practice page, then "Mark lecture finished".
 
 Rules:
 
@@ -527,9 +719,10 @@ Rules:
   are below." The length and the notes stay. If the video had focus when
   it failed, focus moves to that line, so it stays in the window;
   otherwise focus is left where it is.
-- Keyboard: Tab reaches the video, then the player's own controls, then
-  the next thing on the page that takes focus, which is the first link of
-  "Before this one" when the lecture has one. The keys on the video are
+- Keyboard: Tab reaches the "Show as" switch first, then the video, then
+  the player's own controls, then the next thing on the page that takes
+  focus, which is the first link of "Before this one" when the lecture has
+  one. The keys on the video are
   the browser's own (in Chromium: Space plays and pauses, Home and End
   seek to the start and the end). The page adds no shortcut
   of its own, and Escape closes the window as on every page.
@@ -538,6 +731,54 @@ Rules:
   out when it appears.
 - Print leaves the video and its length out and puts nothing in their
   place; the notes and their figures are printed.
+
+### The video of a lecture read as pages
+
+LLS-167, founder 2026-12-22. In Scroll the video is where this section
+puts it, second on the page after the "Show as"
+switch. In Pages the lecture window shows no video
+(never two on screen): a button stands in its place, for an episode with
+a video only. Its visible word is "Video", its accessible name stays
+"Watch the video in the Roadmap", and it sits at the end of the compact
+row; see "Compact header in Pages". It
+opens or raises the course's Roadmap window and puts focus on the player.
+The button is `.no-print`: print leaves it out, as it leaves the video out.
+The same rule holds on every screen size: on a phone under 640 px the
+Roadmap is the front sheet, and going back to the lecture pauses the
+player.
+
+- The Episode window publishes `{ course, episode, title, durationSeconds }`
+  to a small store (`apps/web/src/episode/lectureVideo.ts`) while it shows
+  the lecture of an episode with a video in Pages, and null otherwise and
+  when it goes. The same value is never set twice.
+- The Roadmap draws `section.roadmap-video` above the seasons: the heading
+  "Lecture video" (`h4`), the episode title, the player and its length. Only
+  when the published course is the one the Roadmap shows; with nothing
+  published, another course, Scroll, no lecture open, or an episode with no
+  video it draws nothing. It is `.no-print`, and its styles are its own file
+  (`apps/web/src/windows/roadmap-video.css`) because `episode.css` loads
+  only with the Episode window.
+- The player lives in the Roadmap's tree, so a turn of the page never draws
+  it again: it keeps playing while both windows show. When the Roadmap is
+  hidden (minimised, or a sheet behind the front one) a playing video is
+  paused, so sound never plays with no control in sight.
+- The player keeps the second it had reached, by video address, for the
+  visit. Drawn again (the lecture changed mode, the Roadmap closed) it
+  starts there, paused, once it knows its length. A video that never loaded
+  keeps nothing, so a first draw cannot write 0 over a kept place.
+- "Watch the video in the Roadmap" leaves focus on the player, also when the
+  Roadmap was open on another course and switches to this one (the Roadmap's
+  own move of focus to its new course's heading stands aside while focus is
+  in the video, and the course's return to the top stands aside too, so the
+  player that focus scrolled into view stays in view). A request to watch
+  that finds no player (the video failed to load) moves focus to the line
+  that says so and is dropped, so a later showing of the Roadmap does not
+  take focus. A request to watch ends when another episode's video is
+  published in place of the one it was made for.
+- Focus: the panel coming moves no focus and announces nothing (the
+  learner is in the other window). A panel that goes while focus is inside
+  it moves focus to the Roadmap's heading. Arrows on the player seek and
+  turn no page.
 
 The player is one component,
 `apps/web/src/episode/EpisodeVideo.tsx`, which takes a title, the three
@@ -581,8 +822,13 @@ timing line or no text. The same file holds `clock`, which writes a
 time in seconds as a player does (`0:06`, `7:13`, `1:02:03`).
 
 Tests: `apps/web/src/episode/vtt.test.ts`,
-`apps/web/src/episode/EpisodeVideo.test.tsx`, the video cases of
-`apps/web/src/episode/pages.test.tsx`, and `apps/web/e2e/video.spec.ts`,
+`apps/web/src/episode/EpisodeVideo.test.tsx`,
+`apps/web/src/episode/lectureVideo.test.ts`,
+`apps/web/src/episode/videoStyles.test.ts` (the player's rules live in one
+sheet), the video cases of
+`apps/web/src/episode/pages.test.tsx`, the "lecture video in the Roadmap"
+block of `apps/web/src/windows/content.test.tsx`, and
+`apps/web/e2e/video.spec.ts`,
 which plays a three second AV1 clip (`apps/web/e2e/media/`), since the
 real episodes are H.264 and their MP4s are outside git. The mocked API of
 the browser tests serves that clip as the MP4 of every episode with a
@@ -1002,7 +1248,8 @@ campus tells a learner what an episode teaches before they open it.
 - Keyboard and screen reader: the window is a non modal dialog named by
   its title bar (the tab name alone, such as "Lecture"; the episode title is
   the `h1` inside), described, on the Lecture page only, by the lesson line
-  "Logarithms turn products into sums" that sits under the `h1`; inside it
+  "Logarithms turn products into sums" that sits under the `h1` in Scroll and
+  inside the intro, shown on page 1 only, in Pages; inside it
   one `h1`, a heading per beat and block, a breadcrumb `nav` and an
   episode `nav` between the six pages (the current one marked
   `aria-current="page"`), labelled controls, live regions for feedback, and

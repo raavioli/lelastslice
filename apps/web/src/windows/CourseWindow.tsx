@@ -19,6 +19,7 @@ import { roadmapOf, type RoadmapSeason } from '../roadmap'
 import { useSeasons } from '../seasonStore'
 import { testUrl } from '../testpage/api'
 import { CourseCard } from './CourseCard'
+import { RoadmapVideo } from './RoadmapVideo'
 import { findCourse } from './courses'
 import { useWindows } from './WindowsProvider'
 
@@ -67,10 +68,14 @@ export function CourseWindow() {
     shown.current = found?.id
     const h = heading.current
     if (!changed || !h) return
-    const body = h.closest('.win-body')
-    if (body) body.scrollTop = 0 // rule: changed-course-starts-at-top
-    if (w.frontNow() !== 'course') return
     const at = document.activeElement
+    // The watch button just sent focus to the player, which scrolled it into view: the course starts at the top by that, not by
+    // scrolling the player away again (rule: followed-course-leaves-the-player-in-view).
+    const onPlayer = at instanceof Element && at.closest('.roadmap-video') !== null
+    const body = h.closest('.win-body')
+    if (body && !onPlayer) body.scrollTop = 0 // rule: changed-course-starts-at-top
+    if (w.frontNow() !== 'course') return
+    if (onPlayer) return // rule: followed-course-leaves-the-player-focus
     if (at === document.body || h.closest('.win')?.contains(at)) h.focus({ preventScroll: true }) // rule: followed-course-takes-focus
   }, [found?.id])
 
@@ -109,6 +114,7 @@ export function CourseWindow() {
       </h3>
       <p className="win-sub">{found.school.title}</p>
       <CourseCard course={course} catalogue={w.catalogue} />
+      <RoadmapVideo course={course.slug} />
       {/* Only what exists: a planned course has no season test to pick, and a season with no episode has none. */}
       {index >= 0 /* rule: planned-course-has-no-test-picker */ && (
         <>
