@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude-curriculum'
 created_date: '2026-12-22T13:08:54Z'
-updated_date: '2026-12-23T06:57:27Z'
+updated_date: '2026-12-23T07:23:39Z'
 labels:
   - deploy
 dependencies: []
@@ -51,6 +51,8 @@ Founder ruling 2026-12-22 (curriculum session f4346d67, panel): if this ticket i
 Curriculum session lelastslice-10, 2026-12-22, measured: the pilot VM crashed at 18:15:53 IST (probable cause per the platform session: a test cleanup in lane lls-166 that killed every process, since fixed). Hosted ci.yml 51070041105 on main 301fbe5 green 7 of 7. cd.yml for 301fbe5 failed twice (runs 51072461293, 51073462063) at "Push the server image": docker push answers "unknown blob"; no image published; no GitHub incident; deploy files unchanged since 8682771. Handed to the platform session (CD is its work). The pilot is back on the last good 8682771, smoke all 5 checks passed, 19:27 IST. The five videos match lecture.json on main by ffprobe and wait in their lanes until a publish works.
 
 Curriculum session lelastslice-f1, 2026-12-23, recorded 12:26 IST: deployed main 5e9577d (code as 4cece9a: LLS-139, LLS-161, LLS-174) after ci.yml run 51264346286 (7 of 7) and cd.yml run 51265829795 (gate and publish) on that sha; softmax.mp4 replaced by the LLS-174 rebuild (712.166667 s, equal to lecture.json; the previous file kept as a hard link at scratch/content-session/demo/old-media-d036da5/math-101/softmax.mp4). Smoke 5 of 5; live check 75 of 75 (every episode, every cheat sheet one page on A4 and Letter). Needed the temporary DNS fix noted on LLS-173.
+
+Curriculum session lelastslice-f1, 2026-12-23, recorded 12:52 IST: deployed main c9c3562 (LLS-175) after ci.yml run 51272581587 and cd.yml run 51274574333 on that sha, with the LLS-175 surprise.mp4 (736.4 s, equal to lecture.json); smoke 5 of 5; live check 75 of 75 at 12:53 IST.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
