@@ -238,49 +238,62 @@ describe('LiveCampus with the API shape', () => {
   })
 })
 
-describe('the first visit note', () => {
-  const note = () => screen.queryByRole('complementary', { name: 'Welcome' })
+describe('the Start here pop up', () => {
+  const note = () => screen.queryByRole('dialog', { name: 'Start here' })
+  const withMaths = {
+    schools: [
+      ...campusCatalogue.schools,
+      { slug: 'mathematics', title: 'Mathematics', courses: [{ slug: 'math-101', title: 'MATH 101', seasons: [{ slug: 'season-1', title: 'Season 1', episodes: [{ slug: 'a', title: 'Story a', lesson: 'Lesson a' }] }] }] },
+    ],
+  }
   beforeEach(() => localStorage.clear())
   afterEach(() => localStorage.clear())
 
-  it('shows on a first visit, with a link to the Pizza Center', async () => {
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+  it('shows on a first visit, with the first lesson as its main link', async () => {
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     await map()
     expect(note()).toBeInTheDocument()
-    expect(within(note()!).getByRole('link', { name: 'Take me there' })).toHaveAttribute('href', '/place/pizza')
+    expect(within(note()!).getByRole('link', { name: 'Start the first lesson' })).toHaveAttribute('href', '/course/mathematics/math-101/a/lecture')
+  })
+
+  it('does not show when the featured course is absent', async () => {
+    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    render(<LiveCampus />)
+    await map()
+    expect(note()).toBeNull()
   })
 
   it('does not show once the key is set', async () => {
     localStorage.setItem(WELCOME_KEY, 'seen')
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     await map()
     expect(note()).toBeNull()
   })
 
-  it('"Not now" sets the key and closes the note', async () => {
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+  it('Close sets the key and closes it', async () => {
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     await map()
-    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Close' }))
     expect(localStorage.getItem(WELCOME_KEY)).toBe('seen')
     expect(note()).toBeNull()
   })
 
-  it('"Not now" moves focus to the campus map, not to the page behind', async () => {
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+  it('Close moves focus to the campus map, not to the page behind', async () => {
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     const campus = await map()
-    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Close' }))
     expect(campus).toHaveFocus()
   })
 
   it('keeps the map\'s focus right while the map stays the active element, and gives it up when focus moves on', async () => {
-    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    vi.stubGlobal('fetch', okFetch(withMaths))
     render(<LiveCampus />)
     const campus = await map()
-    await userEvent.click(within(note()!).getByRole('button', { name: 'Not now' }))
+    await userEvent.click(within(note()!).getByRole('button', { name: 'Close' }))
     expect(campus).toHaveAttribute('tabindex', '-1')
     // The browser window loses focus (an app switch): blur fires, the map is still document.activeElement.
     fireEvent.blur(campus)

@@ -8,6 +8,7 @@ import { routes } from '../routes'
 import { campusTestBudget } from '../test-campus-budget'
 import { stubMapLayout } from '../test-helpers'
 import { besideRect, readingRect } from './geometry'
+import { WELCOME_KEY } from '../product/welcome'
 import { STORAGE_KEY } from './store'
 import { TAB_H } from './Window'
 
@@ -58,6 +59,8 @@ const campus = () => screen.findByRole('group', { name: 'Campus map' })
 
 beforeEach(() => {
   localStorage.clear()
+  // The Start here pop up (StartHere) shows over a first visit to /; these tests start with it seen.
+  localStorage.setItem(WELCOME_KEY, 'seen')
   stubMapLayout()
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('min-width: 1024px') || q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
 })

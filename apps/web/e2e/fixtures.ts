@@ -255,8 +255,8 @@ export function watchErrors(page: Page, errors: string[], expected?: { is: (text
 // Every test runs against the server the config started, and fails on any
 // console error or uncaught page error.
 //
-// The first visit note (docs/specs/product-page.md, "The first visit note") shows until the learner has seen it, so each
-// page starts with it already seen, and the campus looks as it did before the note. A test of the note sets `firstVisit`.
+// The Start here pop up (docs/specs/product-page.md, "3. The \"Start here\" pop up") shows until the learner has seen it, so each
+// page starts with it already seen, and the campus looks as it did before the pop up. A test of the pop up sets `firstVisit`.
 export const test = base.extend<{ errors: string[]; firstVisit: boolean }>({
   firstVisit: [false, { option: true }],
   page: async ({ page, firstVisit }, use) => {
