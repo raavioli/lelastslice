@@ -122,6 +122,16 @@ describe('the header lines of the cheat sheet that only print', () => {
       expect(document.querySelector('.print-kicker'), page).toBeNull()
       cleanup()
     }
+    // The lecture read as pages has the third header layout; it prints no cheat sheet header either.
+    storeMode('pages')
+    resetLectureMode()
+    boot(`${LOGS}/lecture`)
+    await title()
+    expect(document.querySelector('header.episode-head-compact'), 'the compact header').not.toBeNull()
+    expect(document.querySelector('.print-head'), 'lecture as pages').toBeNull()
+    expect(document.querySelector('.print-kicker'), 'lecture as pages').toBeNull()
+    cleanup()
+    resetLectureMode()
   })
 })
 
@@ -1173,6 +1183,18 @@ describe('the compact header of a lecture read as pages', () => {
     expect(kids[2]).toContainElement(read)
     await userEvent.setup().click(within(read).getByRole('button', { name: 'Notes' }))
     expect(lecture()).toHaveClass('lecture-notes')
+  })
+
+  it('moves the Read switch into the row when Pages is pressed, and back into the lecture on Scroll', async () => {
+    boot(`${LOGS}/lecture`)
+    await title()
+    const user = userEvent.setup()
+    expect(screen.getByRole('group', { name: 'Read' }).closest('.lecture')).not.toBeNull()
+    await user.click(within(showAs()).getByRole('button', { name: 'Pages' }))
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Read' }).closest('.head-slot')).not.toBeNull()) // rule: slot-follows-the-mode
+    await user.click(within(showAs()).getByRole('button', { name: 'Scroll' }))
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Read' }).closest('.lecture')).not.toBeNull())
+    expect(screen.getByRole('group', { name: 'Read' }).closest('.head-slot')).toBeNull()
   })
 
   it('keeps the full header in Scroll mode', async () => {
