@@ -1,0 +1,6 @@
+/* The lecture video in the Roadmap window (LLS-167): the player in the width of the window, above the seasons. The player's
+   own rules are episode/episode-video.css, loaded with the player; these set only the panel's margins and caption size. */
+.roadmap-video { margin: var(--space-3) 0; }
+.roadmap-video .episode-video { margin-bottom: var(--space-2); }
+.roadmap-video .video-frame { margin: 0 0 var(--space-2); }
+.roadmap-video .video-frame figcaption { font-size: var(--text-xs); }

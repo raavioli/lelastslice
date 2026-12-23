@@ -98,10 +98,13 @@ async function functionPlotFits(page: Page, track: Locator) {
   return { svg, track: tb }
 }
 
+/** The plot in the middle of the window body: a bar stays at the top of the body (the lecture's Show as switch, LLS-167), and a plot scrolled to the very top edge would sit under it. */
+const centrePlot = (page: Page) => page.locator('.figure-plot').evaluate((el) => el.scrollIntoView({ block: 'center' }))
+
 /** Show the notes, where the plot is: the window is too narrow for side by side until maximised. */
 async function showNotes(page: Page) {
   await epWin(page, 'lecture').getByRole('button', { name: 'Notes', exact: true }).click()
-  await page.locator('.figure-plot').scrollIntoViewIfNeeded()
+  await centrePlot(page)
 }
 
 /** The plot fits its track and keeps its view box's shape: both axes at one scale. */
@@ -221,7 +224,7 @@ test.describe('in a window resized or maximised', () => {
     await page.mouse.move(at.x - 420, at.y, { steps: 8 })
     await page.mouse.up()
     expect((await w.boundingBox())!.width).toBeLessThan(420)
-    await page.locator('.figure-plot').scrollIntoViewIfNeeded()
+    await centrePlot(page)
     const after = await plotFits(page)
     expect(after.svg.width).toBeLessThan(before.svg.width - 100)
     expect(after.svg.width).toBeGreaterThan(after.track.width * 0.7)
@@ -242,7 +245,7 @@ test.describe('in a window resized or maximised', () => {
     await w.getByRole('button', { name: 'Maximise Lecture' }).click()
     await expect(w.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true')
     await stillDrawn(w.getByRole('img', { name: STILL }))
-    await page.locator('.figure-plot').scrollIntoViewIfNeeded()
+    await centrePlot(page)
     const { svg } = await plotFits(page)
     expect(svg.width).toBeLessThanOrEqual(34 * 16 + 1)
     await noSidewaysScroll(page)

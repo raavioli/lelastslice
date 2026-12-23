@@ -19,6 +19,7 @@
 .crumbs li + li::before { content: '/'; margin-right: var(--space-2); color: var(--ink-soft); }
 .crumbs [aria-current='page'] { color: var(--ink-soft); }
 
+.head-row, .head-slot { display: contents; } /* LLS-167: a row with no box outside Pages, so nothing looks different */
 .episode-head { max-width: 46rem; margin-bottom: var(--space-4); }
 .episode-head h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); margin-bottom: var(--space-2); }
 .episode-head-short h1 { font-size: var(--text-lg); margin-bottom: var(--space-2); } /* LLS-163 */
@@ -26,7 +27,8 @@
 .summary { font-size: 1.25rem; }
 /* The cheat sheet's season line (above the title), lesson and summary (below it): on the page only when it is printed. */
 .print-kicker, .print-head { display: none; } /* LLS-163 */
-.episode-head .lesson { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink-soft); margin: 0 0 var(--space-2); }
+.episode-head .lesson,
+.lecture-intro .lesson { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink-soft); margin: 0 0 var(--space-2); }
 
 /* The six pages, the lecture's Read switch, and the links on to the next step: picks like the season picks */
 .part-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; }
@@ -52,7 +54,48 @@
 .go:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 /* The lecture's way to its practice check, and the Practice page's way to the season test */
 .episode-page .next-step { max-width: 46rem; margin: var(--space-4) 0; }
-.read-switch { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.read-switch,
+.show-switch { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+/* LLS-167: the way the lecture is shown stays at the top of the window body while it scrolls, down over the body's own top padding, so changing it never needs a scroll back up. */
+.show-switch { position: sticky; top: calc(-1 * var(--space-1)); z-index: 3; padding: var(--space-1) 0; background: var(--paper-light); }
+/* LLS-167: a highlighted phrase at the end of a line on a 390 px phone ran 0.6 px past the window body and made it scroll sideways. clip, not hidden: the pager inside stays sticky. */
+/* LLS-167: the lecture as pages. Screen only: print gives every beat, so the hiding rule never sits outside this block. The clip is screen only too (rule: clip-is-screen-only); its margin leaves a focus ring whole at the edge. */
+@media screen {
+  .lecture { overflow-x: clip; overflow-clip-margin: 8px; }
+  .lecture-paged .beat:not(.beat-current) { display: none; } /* rule: print-holds-every-beat */
+  .lecture-paged .next-step { display: none; }
+  /* LLS-167, "Compact header in Pages": the title, then one sticky row that never wraps; only the tab strip gives way. */
+  .head-row-compact { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); position: sticky; top: calc(-1 * var(--space-1)); z-index: 3; background: var(--paper-light); margin-bottom: var(--space-2); }
+  .head-row-compact .show-switch { position: static; margin: 0; flex: none; flex-wrap: nowrap; }
+  .head-row-compact .read-switch,
+  .head-row-compact .watch-in-roadmap { margin: 0; flex: none; flex-wrap: nowrap; }
+  .head-row-compact .part-nav { flex: 1 1 auto; min-width: 0; }
+  .head-row-compact .part-nav ul { margin: 0; padding: 0 var(--space-1) var(--space-1) 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: var(--space-1); }
+  .head-row-compact .part-nav ul::-webkit-scrollbar { display: none; }
+  .head-row-compact .part-nav li { flex: none; }
+  .head-row-compact .part-nav a,
+  .head-row-compact .read-pick { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; white-space: nowrap; font-size: var(--text-sm); padding: 0 var(--space-2); min-height: var(--tap); min-width: var(--tap); }
+  .head-row-compact .part-nav a:focus-visible,
+  .head-row-compact .read-pick:focus-visible { outline-offset: -3px; } /* the ring inside the pill, so the strip does not clip it */
+  .episode-head-compact { max-width: none; margin-bottom: 0; }
+  .episode-head-compact h1 { font-size: var(--text-lg); margin: 0 0 var(--space-1); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  @container (max-width: 640px) { .episode-head-compact h1 { font-size: var(--text-md); } }
+  .win-body .episode-page.episode-page-compact { padding-top: 0; }
+  .lecture-intro { max-width: 46rem; }
+  .lecture-paged:not(.lecture-first) .lecture-intro { display: none; } /* rule: intro-on-page-1-only; in the document still: #episode-lesson describes the Episode window */
+  .lecture-paged .beat { margin-top: var(--space-3); }
+  .lecture-paged.lecture-last .next-step { display: block; }
+}
+/* The pager stays at the foot of the window's body in page mode, down over the body's own bottom padding (so no text peeks under it); scroll-padding keeps a focused element off it. */
+.pager { position: sticky; z-index: 3; bottom: calc(-1 * var(--space-2)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-2) 0 calc(2 * var(--space-2)); background: var(--paper); border-top: var(--stroke) solid var(--ink); } /* LLS-167 */
+.pager-at { margin: 0; font-family: var(--font-display); font-size: var(--text-sm); color: var(--ink-soft); text-align: center; } /* LLS-167 */
+.pager-btn { min-height: var(--tap); min-width: var(--tap); } /* LLS-167 */
+.pager-btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; } /* LLS-167 */
+.win-episode .win-body:has(.show-switch) { scroll-padding-top: calc(var(--tap) + 2 * var(--space-1)); } /* LLS-167: the sticky switch above, on the Lecture page only */
+.win-episode .win-body:has(.pager) { scroll-padding-bottom: calc(var(--tap) + 3 * var(--space-2) + var(--stroke)); } /* LLS-167: the sticky pager below, in page mode only */
+.show-switch .read-pick, .watch-in-roadmap .read-pick { min-height: var(--tap); min-width: var(--tap); } /* LLS-167 */
+.beat > h2:focus { outline: none; } /* LLS-167: a turned page's heading takes focus from the script; the ring shows for the keyboard */
+.beat > h2:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 .needs { max-width: 46rem; margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); background: var(--basil-tint); }
 .needs h2 { font-size: 1.3rem; margin-bottom: var(--space-1); }
@@ -61,22 +104,7 @@
 /* The video first lecture: the browser's own player in an inked frame, with its length under it */
 .episode-video { max-width: 54rem; margin-bottom: var(--space-4); }
 .video-frame { margin: 0 0 var(--space-3); }
-.video-frame video {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  background: var(--ink);
-  border: var(--stroke) solid var(--ink);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-paper);
-}
-.video-frame video:focus-visible,
-.video-frame [role='status']:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .video-frame figcaption { margin-top: var(--space-2); font-size: 1rem; color: var(--ink-soft); }
-.episode-page .video-frame [role='status'] { margin: 0; }
-.episode-page .video-frame .video-failed { padding: var(--space-3) var(--space-4); background: var(--tomato-tint); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }
 
 /* The story's figures, kept under a beat's notes when the video tells the story */
 .story-figures { margin-top: var(--space-3); }
@@ -347,6 +375,7 @@
   .kicker { font-size: 9pt; }
   .summary { font-size: 11pt; }
   .episode-head .lesson,
+  .lecture-intro .lesson,
   .print-head .lesson { font-size: 9pt; }
   .print-kicker { display: block; } /* LLS-163 */
   .print-head { display: block; max-width: none; } /* LLS-163 */

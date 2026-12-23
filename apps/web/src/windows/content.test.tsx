@@ -5,6 +5,9 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { campusCatalogue } from '../iso/campusFixture'
+import { realCatalogue, realEpisode } from '../episode/realEpisodes'
+import { LECTURE_KEY, resetLectureMode } from '../episode/lectureMode'
+import { forgetPlaces, publishedVideo, publishVideo, rememberPlace, requestWatch, watchPending, type PublishedVideo } from '../episode/lectureVideo'
 import { placeById } from '../iso/placeSpecs'
 import { PLACE_ART_BOX } from './place-art'
 import { MIXED, PLANNED, PLANNED_STOPS, plannedCatalogue, plannedRoadmaps } from '../iso/plannedFixture'
@@ -937,6 +940,182 @@ describe('the Roadmap window marks, signed in', () => {
     await waitFor(() => expect(marks).toHaveLength(1))
     await expect(marks[0]).rejects.toBeInstanceOf(StaleSessionError) // the positive sign: the store refused it
     expect(await rows()).toEqual([])
+  })
+})
+
+// The lecture read as pages has no video of its own: the Roadmap of its course plays it (docs/specs/episode-pages.md,
+// "Video first lecture"). The real catalogue and episodes are served here; the episode with no video of its own is given one.
+describe('the lecture video in the Roadmap', () => {
+  const ESS = '/course/mathematics/essential-maths'
+  const EP = 'logs-turn-products-into-sums'
+  const V: PublishedVideo = { course: 'essential-maths', episode: EP, title: 'Logs, on video', durationSeconds: 433 }
+  const SRC = `/api/courses/essential-maths/episodes/${EP}/video`
+  const serve = (url: string) => {
+    if (url === '/api/catalogue') return new Response(JSON.stringify(realCatalogue()), { status: 200 })
+    const m = /^\/api\/courses\/([^/]+)\/episodes\/([^/]+)$/.exec(url)
+    if (!m) return undefined
+    const e = structuredClone(realEpisode(decodeURIComponent(m[1]!), decodeURIComponent(m[2]!))!)
+    e.lecture.video = { file: 'x.mp4', captions: 'video/captions.vtt', poster: 'video/poster.png', durationSeconds: 433 }
+    return new Response(JSON.stringify(e), { status: 200 })
+  }
+  beforeEach(() => {
+    publishVideo(null)
+    forgetPlaces()
+    resetLectureMode()
+  })
+  const panel = () => screen.queryByRole('region', { name: 'Lecture video' })
+  const roadmap = async () => dialog('Roadmap')
+
+  it('shows the player for the video published for the course of the Roadmap, above the seasons', async () => {
+    publishVideo(V)
+    boot(ESS, 1280, serve)
+    const w = await roadmap()
+    const p = within(w).getByRole('region', { name: 'Lecture video' })
+    expect(within(p).getByRole('heading', { level: 4, name: 'Lecture video' })).toBeInTheDocument()
+    expect(within(p).getByText('Logs, on video')).toBeInTheDocument()
+    expect(p.querySelectorAll('video')).toHaveLength(1)
+    expect(p.querySelector('video')).toHaveAttribute('src', SRC)
+    expect(within(p).getByRole('figure', { name: 'Video, 7 min 13 s' })).toBeInTheDocument()
+    expect(p).toHaveClass('no-print')
+    const seasons = within(w).getByRole('heading', { level: 4, name: 'Which season are you on?' })
+    expect(p.compareDocumentPosition(seasons) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows nothing for no video, for another course, and once the video is taken back', async () => {
+    boot(ESS, 1280, serve)
+    await roadmap()
+    expect(panel()).toBeNull()
+    act(() => publishVideo({ ...V, course: 'math-101' }))
+    expect(panel()).toBeNull() // rule: panel-only-for-the-roadmaps-course
+    act(() => publishVideo(V))
+    expect(panel()).not.toBeNull()
+    act(() => publishVideo(null))
+    expect(panel()).toBeNull()
+  })
+
+  it('comes from the lecture button: the Roadmap opens with the player in focus, and goes when the Episode window closes', async () => {
+    localStorage.setItem(LECTURE_KEY, JSON.stringify({ v: 1, mode: 'pages' }))
+    const focused: Element[] = []
+    const real = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, o?: FocusOptions) {
+      focused.push(this)
+      if (this.tagName === 'VIDEO') this.tabIndex = 0 // a browser lets a video with controls take focus; jsdom needs telling
+      real.call(this, o)
+    })
+    boot(`${ESS}/${EP}/lecture`, 1280, serve)
+    const lecture = await screen.findByRole('dialog', { name: 'Lecture' })
+    await userEvent.setup().click(await within(lecture).findByRole('button', { name: 'Watch the video in the Roadmap' }))
+    const w = await roadmap()
+    const video = await waitFor(() => {
+      const v = within(w).getByRole('region', { name: 'Lecture video' }).querySelector('video')
+      expect(v).not.toBeNull()
+      return v!
+    })
+    expect(where()).toBe(ESS)
+    expect(focused.at(-1), 'the last thing to take focus').toBe(video)
+    expect(video).toHaveFocus() // rule: watch-button-focuses-the-player
+    expect(lecture.querySelector('video')).toBeNull()
+    await userEvent.setup().click(within(lecture).getByRole('button', { name: /^Close / }))
+    await waitFor(() => expect(panel()).toBeNull())
+    expect(publishedVideo()).toBeNull()
+  })
+
+  it('pauses a playing video when the Roadmap is hidden', async () => {
+    publishVideo(V)
+    boot(ESS, 1280, serve)
+    const w = await roadmap()
+    const video = within(w).getByRole('region', { name: 'Lecture video' }).querySelector('video')!
+    Object.defineProperty(video, 'paused', { value: false, configurable: true })
+    const pause = vi.spyOn(video, 'pause').mockImplementation(() => {})
+    await userEvent.setup().click(within(w).getByRole('button', { name: /^Minimise / }))
+    expect(pause).toHaveBeenCalledTimes(1) // rule: hidden-video-pauses
+  })
+
+  it('pauses a playing video on a phone when the lecture comes back to the front', async () => {
+    publishVideo(V)
+    boot(ESS, 390, serve)
+    const w = await roadmap()
+    const video = within(w).getByRole('region', { name: 'Lecture video' }).querySelector('video')!
+    Object.defineProperty(video, 'paused', { value: false, configurable: true })
+    const pause = vi.spyOn(video, 'pause').mockImplementation(() => {})
+    await act(async () => router.navigate(`${ESS}/${EP}/lecture`))
+    await screen.findByRole('dialog', { name: 'Lecture' })
+    await waitFor(() => expect(pause).toHaveBeenCalled())
+  })
+
+  it('starts the player at the second it was left at', async () => {
+    rememberPlace(SRC, 5)
+    publishVideo(V)
+    boot(ESS, 1280, serve)
+    const w = await roadmap()
+    const video = within(w).getByRole('region', { name: 'Lecture video' }).querySelector('video')!
+    expect(video.currentTime).toBe(0) // not set on mount: a browser ignores it before the length is known
+    fireEvent.loadedMetadata(video)
+    expect(video.currentTime).toBe(5)
+  })
+
+  it('moves focus to the Roadmap heading when the panel goes while focus is in it', async () => {
+    publishVideo(V)
+    boot(ESS, 1280, serve)
+    const w = await roadmap()
+    const video = within(w).getByRole('region', { name: 'Lecture video' }).querySelector('video')!
+    video.tabIndex = 0 // a browser lets a video with controls take focus; jsdom needs telling
+    video.focus()
+    expect(video).toHaveFocus()
+    act(() => publishVideo(null))
+    expect(within(w).getByRole('heading', { level: 3 })).toHaveFocus() // rule: panel-gone-focus-goes-to-the-heading
+  })
+
+  it('keeps the player in focus when the Roadmap was open on another course (LLS-167 review)', async () => {
+    localStorage.setItem(LECTURE_KEY, JSON.stringify({ v: 1, mode: 'pages' }))
+    boot('/course/mathematics/math-101', 1280, serve).unmount() // the Roadmap stays stored, on another course
+    const focused: Element[] = []
+    const real = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, o?: FocusOptions) {
+      focused.push(this)
+      if (this.tagName === 'VIDEO') {
+        this.tabIndex = 0 // a browser lets a video with controls take focus; jsdom needs telling
+        const body = this.closest('.win-body')
+        if (body) body.scrollTop = 250 // and focus scrolls the player into view
+      }
+      real.call(this, o)
+    })
+    boot(`${ESS}/${EP}/lecture`, 1280, serve)
+    const lecture = await screen.findByRole('dialog', { name: 'Lecture' })
+    await userEvent.setup().click(await within(lecture).findByRole('button', { name: 'Watch the video in the Roadmap' }))
+    const w = await roadmap()
+    const video = await waitFor(() => {
+      const v = within(w).getByRole('region', { name: 'Lecture video' }).querySelector('video')
+      expect(v).not.toBeNull()
+      return v!
+    })
+    expect(focused).toContain(video)
+    expect(focused.at(-1), 'the last thing to take focus').toBe(video)
+    expect(video).toHaveFocus() // rule: followed-course-leaves-the-player-focus
+    expect(video.closest('.win-body')!.scrollTop).toBe(250) // the new course starts at the top, but not by scrolling the focused player out of sight (rule: followed-course-leaves-the-player-in-view)
+  })
+
+  it('clears a pending watch request once focus was tried on the player, even when focus did not take', async () => {
+    publishVideo({ ...V, durationSeconds: 433 })
+    boot(ESS, 1280, serve)
+    const w = await roadmap()
+    const v = within(w).getByRole('region', { name: 'Lecture video' }).querySelector('video')!
+    const tried = vi.spyOn(v, 'focus').mockImplementation(() => {}) // focus is refused: nothing takes it
+    act(() => requestWatch())
+    await waitFor(() => expect(tried).toHaveBeenCalled())
+    expect(v).not.toHaveFocus()
+    await waitFor(() => expect(watchPending()).toBe(false)) // rule: tried-focus-clears-the-watch-request
+  })
+
+  it('clears a pending watch request when the panel has no video to focus, so a later show does not steal focus', async () => {
+    publishVideo({ ...V, durationSeconds: 433 })
+    boot(ESS, 1280, serve)
+    const w = await roadmap()
+    const section = within(w).getByRole('region', { name: 'Lecture video' })
+    section.querySelector('video')?.remove() // the player failed: nothing to focus
+    act(() => requestWatch())
+    await waitFor(() => expect(watchPending()).toBe(false)) // rule: no-video-clears-the-watch-request
+    expect(section.querySelector('[role="status"]')).toHaveFocus() // rule: no-video-focuses-the-failure-line
   })
 })
 

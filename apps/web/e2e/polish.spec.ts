@@ -57,7 +57,8 @@ test.describe('the short episode header on a phone', () => {
       await page.goto(`${VECTORS}/${part}`)
       const nav = page.getByRole('navigation', { name: 'Episode pages' })
       await expect(nav).toBeVisible()
-      const first = nav.locator('xpath=following-sibling::*[1]')
+      // The tabs sit in the head row with the switch (LLS-167), so the content is the first block after that row.
+      const first = nav.locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " head-row ")][1]/following-sibling::*[1]')
       await expect(first).toBeVisible()
       const box = (await first.boundingBox())!
       expect(box.y, `the first block after the tabs on ${part}`).toBeLessThan(320)
