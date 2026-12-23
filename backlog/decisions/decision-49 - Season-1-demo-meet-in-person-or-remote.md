@@ -27,3 +27,11 @@ A screen share needs nothing new and exposes nothing. The Funnel would let other
 <!-- SECTION:ALTERNATIVES:BEGIN -->
 Remote with the Funnel once LLS-166 lands, switched on only for the meet (decision-48).
 <!-- SECTION:ALTERNATIVES:END -->
+
+## Founder note 2026-12-23
+
+The founder, to the curriculum session (about 10:50 IST): "most probably
+we are just going to share the link. We will have a local server
+running." That is the remote option by the decision-48 demo link
+(LLS-166, PR #184). Left proposed: the founder also answered "decide
+later" to session lelastslice-f1 the same morning.
