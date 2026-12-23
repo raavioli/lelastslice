@@ -80,29 +80,29 @@
 <rect x="700.0" y="295.0" width="60.0" height="100.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3.5"/>
 <rect x="716.6" y="306.0" width="26.9" height="23.5" rx="3" fill="#8A5A2B" stroke="#2B2B2B" stroke-width="2.8000000000000003"/>
 <line x1="723.3" y1="314.4" x2="736.7" y2="314.4" fill="none" stroke="#C98B3E" stroke-width="1.2"/>
-<rect x="40.0" y="490.0" width="720.0" height="62.0" rx="6" fill="none" stroke="#8A847A" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.45"/>
-<rect x="50.0" y="498.0" width="110.0" height="46.0" rx="8" fill="#FAF6EF" stroke="#8A847A" stroke-width="2" opacity="0.5"/>
-<circle cx="105.0" cy="516.0" r="12.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.9933333333333334" opacity="0.5"/>
+<rect x="40.0" y="490.0" width="720.0" height="72.0" rx="6" fill="none" stroke="#8A847A" stroke-width="1.5" stroke-dasharray="5 6" opacity="0.45"/>
+<rect x="50.0" y="498.0" width="110.0" height="56.0" rx="8" fill="#FAF6EF" stroke="#8A847A" stroke-width="2" opacity="0.5"/>
+<circle cx="105.0" cy="516" r="12.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.9933333333333334" opacity="0.5"/>
 <circle cx="110.2" cy="518.8" r="2.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" opacity="0.5"/>
-<circle cx="99.9" cy="519.0" r="2.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" opacity="0.5"/>
-<circle cx="104.9" cy="510.0" r="2.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" opacity="0.5"/>
-<line x1="93.0" y1="516.0" x2="117.0" y2="516.0" fill="none" stroke="#2B2B2B" stroke-width="1" opacity="0.5"/>
-<line x1="105.0" y1="504.0" x2="105.0" y2="527.9" fill="none" stroke="#2B2B2B" stroke-width="1" opacity="0.5"/>
-<rect x="182.0" y="498.0" width="72.0" height="46.0" rx="8" fill="#FAF6EF" stroke="#8A847A" stroke-width="2" opacity="0.5"/>
+<circle cx="99.9" cy="519" r="2.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" opacity="0.5"/>
+<circle cx="104.9" cy="510" r="2.4" fill="#C4472F" stroke="#C4472F" stroke-width="1" opacity="0.5"/>
+<line x1="93.0" y1="516" x2="117.0" y2="516" fill="none" stroke="#2B2B2B" stroke-width="1" opacity="0.5"/>
+<line x1="105.0" y1="504" x2="105.0" y2="527.9" fill="none" stroke="#2B2B2B" stroke-width="1" opacity="0.5"/>
+<rect x="182.0" y="498.0" width="72.0" height="56.0" rx="8" fill="#FAF6EF" stroke="#8A847A" stroke-width="2" opacity="0.5"/>
 <rect x="203.1" y="508.8" width="29.9" height="14.4" rx="5.98" fill="#E8C07D" stroke="#C98B3E" stroke-width="1.9933333333333334" opacity="0.5"/>
 <line x1="209.0" y1="512.4" x2="212.6" y2="519.5" fill="none" stroke="#C98B3E" stroke-width="1.328888888888889" opacity="0.5"/>
 <line x1="216.2" y1="512.4" x2="219.8" y2="519.5" fill="none" stroke="#C98B3E" stroke-width="1.328888888888889" opacity="0.5"/>
 <line x1="223.4" y1="512.4" x2="227.0" y2="519.5" fill="none" stroke="#C98B3E" stroke-width="1.328888888888889" opacity="0.5"/>
-<circle cx="215.6" cy="516.0" r="1.4" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1" opacity="0.5"/>
+<circle cx="215.6" cy="516" r="1.4" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1" opacity="0.5"/>
 <circle cx="227.6" cy="513.6" r="1.4" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1" opacity="0.5"/>
-<rect x="276.0" y="498.0" width="52.0" height="46.0" rx="8" fill="#FAF6EF" stroke="#8A847A" stroke-width="2" opacity="0.5"/>
+<rect x="276.0" y="498.0" width="52.0" height="56.0" rx="8" fill="#FAF6EF" stroke="#8A847A" stroke-width="2" opacity="0.5"/>
 <path d="M294.8,507.6 L309.2,507.6 L307.4,527.9 L296.6,527.9 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="1.9933333333333334" opacity="0.5"/>
 <line x1="295.4" y1="514.8" x2="308.6" y2="514.8" fill="none" stroke="#FAF6EF" stroke-width="1.495" opacity="0.5"/>
 <line x1="303.2" y1="507.6" x2="308.0" y2="500.4" fill="none" stroke="#2B2B2B" stroke-width="1.9933333333333334" opacity="0.5"/>
-<rect x="350.0" y="498.0" width="60.0" height="46.0" rx="8" fill="#FAF6EF" stroke="#8A847A" stroke-width="2" opacity="0.5"/>
+<rect x="350.0" y="498.0" width="60.0" height="56.0" rx="8" fill="#FAF6EF" stroke="#8A847A" stroke-width="2" opacity="0.5"/>
 <rect x="369.2" y="509.4" width="17.9" height="13.2" rx="5.98" fill="#D9684C" stroke="#2B2B2B" stroke-width="1.9933333333333334" opacity="0.5"/>
-<line x1="387.2" y1="516.0" x2="394.4" y2="518.4" fill="none" stroke="#FAF6EF" stroke-width="2.99" opacity="0.5"/>
-<circle cx="394.9" cy="519.0" r="1.8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="1.2" opacity="0.5"/>
+<line x1="387.2" y1="516" x2="394.4" y2="518.4" fill="none" stroke="#FAF6EF" stroke-width="2.99" opacity="0.5"/>
+<circle cx="394.9" cy="519" r="1.8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="1.2" opacity="0.5"/>
 <path d="M985.0,330.0 L985.0,205.0 A125,125 0 0 1 1045.2,439.5 Z" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="4"/>
 <path d="M985.0,330.0 L1045.2,439.5 A125,125 0 0 1 875.5,390.2 Z" fill="#EFC24B" stroke="#2B2B2B" stroke-width="4"/>
 <path d="M985.0,330.0 L875.5,390.2 A125,125 0 0 1 883.9,256.5 Z" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="4"/>
@@ -133,10 +133,10 @@
 <text x="660.0" y="389.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">dip</text>
 <text x="730.0" y="389.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">brownie</text>
 <text x="400.0" y="432.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one next choice: shares that fill exactly one row</text>
-<text x="105.0" y="538.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" opacity="0.5" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="218.0" y="538.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" opacity="0.5" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
-<text x="302.0" y="538.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" opacity="0.5" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
-<text x="380.0" y="538.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" opacity="0.5" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">wings</text>
+<text x="105.0" y="545.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" opacity="0.5" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="218.0" y="545.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" opacity="0.5" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="302.0" y="545.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" opacity="0.5" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
+<text x="380.0" y="545.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" opacity="0.5" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">wings</text>
 <text x="400.0" y="590.0" font-size="21" fill="#8A847A" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a basket can hold several items: these need not fill a row</text>
 <text x="885.0" y="515.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">flatter</text>
 <text x="1085.0" y="515.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">sharper</text>

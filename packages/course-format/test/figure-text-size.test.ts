@@ -1,7 +1,7 @@
 // No text in a figure may render under 10 px when the SVG is drawn 900 px
 // wide (font size times every ancestor scale, times 900 over the viewBox
-// width). Scoped to the episodes whose figures meet the rule; see
-// docs/specs/figures.md.
+// width). Covers every MATH 101 episode, read from its episodes folder, so a
+// new episode is covered too (LLS-161); see docs/specs/figures.md.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
@@ -10,9 +10,10 @@ const COURSES = join(import.meta.dirname, '../../../courses')
 const MIN_PX = 10
 const DRAWN_WIDTH = 900
 
-// Episodes whose figures meet the rule today.
-// Failing the rule today, left alone: math-101 matrices, sequences, softmax, vectors.
-const EPISODES = ['math-101/logarithms', 'math-101/rounding']
+// Every MATH 101 episode, as its folders stand.
+const EPISODES = readdirSync(join(COURSES, 'math-101', 'episodes'), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => `math-101/${d.name}`)
 
 export type Small = { file: string; text: string; px: number }
 
@@ -81,6 +82,10 @@ describe('figure text size at 900 px wide', () => {
   test('the rule catches text under 10 px', () => {
     const svg = '<svg viewBox="0 0 1200 800"><text font-size="13">a</text><text font-size="14">b</text></svg>'
     expect(smallText('f.svg', svg)).toEqual([{ file: 'f.svg', text: 'a', px: 9.8 }])
+  })
+
+  test('every MATH 101 episode is measured', () => {
+    expect(EPISODES).toHaveLength(7)
   })
 
   for (const episode of EPISODES) {
