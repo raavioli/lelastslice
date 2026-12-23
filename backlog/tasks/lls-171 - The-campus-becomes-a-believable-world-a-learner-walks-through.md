@@ -1,9 +1,10 @@
 ---
 id: LLS-171
 title: The campus becomes a believable world a learner walks through
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T13:22:37Z'
+updated_date: '2026-12-23T13:37:13Z'
 labels:
   - web
 dependencies: []
@@ -36,3 +37,9 @@ Founder request 2026-12-22, on the campus as it looks today (scratch/platform-se
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Pulled forward by the founder 2026-12-23 (look and feel before the demo: land, believable water and boats, real trees, a living world). Design phase started by the platform session: research, three Fable directions with mockups at 390 and 1280, a Fable judge; output in scratch/platform-session/lls-171-design/. Build starts from main after LLS-163 merges, since both edit apps/web/src/iso.
+<!-- SECTION:NOTES:END -->
