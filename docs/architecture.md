@@ -218,6 +218,8 @@ under AFFiNE's MIT terms.
   by email off) and `EMBEDDINGS=off`. `/healthz` is the server's health
   endpoint. A rollback to the last good sha cannot undo a database migration
   (`docs/deploy.md`).
+  `deploy/demo-link.sh` opens and closes a Tailscale Funnel to the pilot for a
+  demo, with a 2 hour timer that closes it by itself (decision-48).
 - Not used: AFFiNE's server (Enterprise licence) and OctoBase (AGPL-3.0).
 
 ### The Registrar's Office: accounts and sign in
@@ -391,6 +393,8 @@ Spec: [specs/knowledge-graph.md](specs/knowledge-graph.md). Tables in
 - Local pilot (LLS-74.1): `cd.yml` publishes the images to ghcr.io and
   `deploy/deploy-local.sh` runs them from `deploy/compose.prod.yaml` on this
   Mac under its own Colima profile (`docs/deploy.md`).
+  `deploy/demo-link.sh` shows that pilot to people outside the tailnet for a
+  demo and closes the link again (decision-48, `docs/deploy.md`).
 - Pilot (M1): one small hosted staging deploy from the CI images, with
   HTTPS, a real mail provider and an invite list; host, domain and mail
   provider are an open founder decision (docs/m1-plan.md, piece 6).

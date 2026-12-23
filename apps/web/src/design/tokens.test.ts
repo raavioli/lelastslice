@@ -117,13 +117,6 @@ describe('design tokens', () => {
     expect(css).toMatch(/^\s*--tap\s*:\s*44px\s*;/m)
   })
 
-  // rule: tray-room-holds-a-chip
-  it('keeps the room of the tray at least one tap tall, so the first visit note stands wholly above a chip', () => {
-    const m = css.match(/^\s*--tray-height\s*:\s*([0-9.]+)rem\s*;/m)
-    expect(m, '--tray-height in rem').not.toBeNull()
-    expect(Number(m![1]) * 16).toBeGreaterThanOrEqual(44)
-  })
-
   // rule: marked-font-size-is-token
   it('the marked-rule checker accepts a token and refuses a raw size', () => {
     expect(unmarkedSizes('.a { font-size: var(--text-sm); /* LLS-163 */ }')).toEqual([])

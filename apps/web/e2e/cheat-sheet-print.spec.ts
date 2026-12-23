@@ -30,7 +30,7 @@ function realSheets(): (readonly [string, string, string])[] {
 const SHEETS = realSheets()
 // Sheets known to run past one page, each with the ticket that trims it (founder 2026-12-18). The test asserts such a
 // sheet still overflows, so the day it fits this test fails until its entry is removed here.
-const OVERFLOW_TICKETS: Readonly<Record<string, string>> = { 'math-101/softmax': 'LLS-139' }
+const OVERFLOW_TICKETS: Readonly<Record<string, string>> = {}
 // The paper's width less the 10 mm print margins of episode.css, in CSS px (96 to the inch): A4 190 mm, Letter 195.9 mm.
 // The test below holds the margin to 10 mm, so the two cannot drift apart.
 const MARGIN_MM = 10

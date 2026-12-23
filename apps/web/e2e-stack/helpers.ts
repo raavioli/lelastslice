@@ -6,12 +6,12 @@ import { WELCOME_KEY } from '../src/product/welcome'
 const MAIL = process.env.STACK_MAIL ?? 'http://localhost:8025'
 
 /**
- * A page that has already seen the first visit note (docs/specs/product-page.md): the note would sit over the campus
+ * A page that has already seen the Start here pop up (docs/specs/product-page.md): the pop up would sit over the campus
  * these specs press. Give it to a context before any page opens, or to a page before its first goto.
  */
 export const welcomeSeen = (target: Page | BrowserContext) => target.addInitScript((key) => window.localStorage.setItem(key, 'seen'), WELCOME_KEY)
 
-/** A second "device": its own browser context and page, with the note already seen. */
+/** A second "device": its own browser context and page, with the pop up already seen. */
 export async function device(browser: Browser) {
   const context = await browser.newContext()
   await welcomeSeen(context)

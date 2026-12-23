@@ -24,7 +24,7 @@ const MP4 = join(MEDIA, entry.file)
 const API = `/api/courses/${COURSE}/episodes/${EPISODE}/video`
 const PAGE = `/course/${SCHOOL}/${COURSE}/${EPISODE}/lecture`
 
-// The first visit note is not what this suite looks at (docs/specs/product-page.md).
+// The Start here pop up is not what this suite looks at (docs/specs/product-page.md).
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((key) => window.localStorage.setItem(key, 'seen'), WELCOME_KEY)
 })

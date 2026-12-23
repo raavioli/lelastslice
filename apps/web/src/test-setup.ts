@@ -2,6 +2,17 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 
+// jsdom 30 has no showModal or close on <dialog>; the browser suite proves the real ones.
+// A file that opts into the node environment has no DOM classes, so the patch is skipped there.
+if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open')
+  }
+}
+
 // Every render runs in React.StrictMode, so the double mount and the double effects of the dev build run here.
 // The e2e suite serves the production build, which has neither (LLS-19).
 configure({ reactStrictMode: true })

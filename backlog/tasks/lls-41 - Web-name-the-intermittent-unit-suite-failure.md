@@ -1,10 +1,10 @@
 ---
 id: LLS-41
 title: 'Web: name the intermittent unit suite failure'
-status: To Do
+status: Done
 assignee: []
-created_date: '2026-11-11 19:15'
-updated_date: '2026-11-11 19:19'
+created_date: '2026-11-11T19:15:00Z'
+updated_date: '2026-12-23T05:54:06Z'
 labels:
   - web
   - test
@@ -42,4 +42,6 @@ Seen 2026-11-11 and 2026-11-12 during LLS-24: the full apps/web vitest suite fai
 
 <!-- SECTION:NOTES:BEGIN -->
 Named 2026-11-12 00:49 IST by a ci-local count rerun in the LLS-24 lane (load about 30): apps/web/src/windows/content.test.tsx, "recording progress in the Roadmap window > signed in: the mark is pushed to the server with the CSRF header and the account is adopted", AssertionError expected false to be true at content.test.tsx:235, the vi.waitFor on sent.some(c => c.url starting /api/syn...), test duration 11374 ms; the rerun passed. content.test.tsx does not reference IsoCampus (rg, measured). Start with this test: why the sync POST takes over the waitFor bound under load.
+
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): closed as merged into LLS-168, the same content.test.tsx timeouts under load; its AC3 (a failure record on every run) carries over.
 <!-- SECTION:NOTES:END -->

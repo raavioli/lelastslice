@@ -4,6 +4,7 @@ title: The colima VMs run outside VS Code, so a VS Code restart cannot stop the 
 status: To Do
 assignee: []
 created_date: '2026-12-22T14:28:49Z'
+updated_date: '2026-12-23T06:57:27Z'
 labels:
   - deploy
 dependencies: []
@@ -35,3 +36,9 @@ Reported by the control room session (claude-19) on 2026-12-22, investigating a 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Curriculum session lelastslice-f1, 2026-12-23 (founder approved the temporary fix): after colima stop and start of the pilot profile (10:18 and 12:03 IST), the VM resolver 192.168.5.3 times out for every name (getent hosts ghcr.io fails; the Mac resolves fine), so deploy-local could not pull. A throwaway container with --dns 1.1.1.1 resolved ghcr.io, so only the colima host resolver is dead. Temporary fix: /etc/resolv.conf inside the pilot VM now reads nameserver 1.1.1.1 (colima original saved at /tmp/resolv.conf.colima in the VM); no colima config was changed, and colima rewrites the file at the next VM restart, when the fault will return. For the platform session: find why the lima host resolver stopped answering, or set a DNS server in the pilot profile.
+<!-- SECTION:NOTES:END -->

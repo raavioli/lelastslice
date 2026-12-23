@@ -1,6 +1,6 @@
 {
   "kitchenPicture": {
-    "text": "The ==kitchen:offer card== has ==kitchen:one slot==, and three items want it. A share is a part out of the total, so shares fill one row; on the wheel, one turn.\n\nThe Head Chef hands over scores, not shares: cookie 2, dip 1, salad 0. Dividing scores by their total fails: 2/3, 1/3 and 0 today, and for tomorrow's 0, -1 and -2 it gives 0, 1/3 and 2/3, upside down.\n\n1. ==kitchen:Strips of rim==. Every item starts with 10 cm. Each point on its score card multiplies the strip by e, about 2.718. Salad 10 cm, dip 27.2 cm, cookie 73.9 cm. A point below 0 is a cut by e, which shortens a strip but never to 0, so every strip is longer than 0.\n2. ==kitchen:The ring and the spokes==. Join the strips into a ring, 111.1 cm around. Joining does no dividing. The dividing comes when a strip is read as a part of the whole rim: 73.9 out of 111.1. A spoke from each seam to the hub cuts a wedge. The cookie's wedge takes 0.665 of the turn, the dip's 0.245, the salad's 0.090.\n\n==takeaway:Softmax is e to each score, then each strip's share of the rim.== The ==kitchen:temperature dial== on the ==kitchen:Order Wheel== divides every score first. The items and their scores are made up for the lesson.",
+    "text": "The ==kitchen:offer card== has ==kitchen:one slot==, and three items want it. A share is a part out of the total, so shares fill one row; on the wheel, one turn.\n\nThe Head Chef hands over scores, not shares: cookie 2, dip 1, salad 0. Dividing scores by their total fails: 2/3, 1/3 and 0 today, and for tomorrow's 0, -1 and -2 it gives 0, 1/3 and 2/3, upside down.\n\n1. ==kitchen:Strips of rim==. Every item starts with 10 cm. Each point on its score card multiplies the strip by e, about 2.718. Salad 10 cm, dip 27.2 cm, cookie 73.9 cm. A point below 0 is a cut by e, which shortens a strip but never to 0.\n2. ==kitchen:The ring and the spokes==. Join the strips into a ring, 111.1 cm around. Joining does no dividing. The dividing comes when a strip is read as a part of the whole rim: 73.9 out of 111.1. A spoke from each seam to the hub cuts a wedge. The cookie's wedge takes 0.665 of the turn, the dip's 0.245, the salad's 0.090.\n\n==takeaway:Softmax is e to each score, then each strip's share of the rim.==",
     "facts": [
       "softmax-defined",
       "softmax-worked",
@@ -16,7 +16,7 @@
   "mechanism": {
     "steps": [
       {
-        "text": "**A score is not a share**. A share is a part out of the total, at or above 0, and the shares of one row add up to 1. A score, also called a ==term:logit==, can be any number.\n\nScore over total score fails: 2, 0 and -1 give a share below 0, 0, -1 and -2 turn the order round, and 1, 0 and -1 divide by 0.",
+        "text": "**A score is not a share**. A share is at or above 0 and a row adds to 1. A score, also called a ==term:logit==, can be any number.\n\nScore over total score fails: 2, 0 and -1 give a share below 0, 0, -1 and -2 turn the order round, and 1, 0 and -1 divide by 0.",
         "facts": [
           "softmax-worked",
           "softmax-defined"
@@ -30,7 +30,7 @@
         ]
       },
       {
-        "text": "**Only the gaps count**: adding the same number to every score changes no share, since every size and the total are multiplied by the same factor. 7, 6, 5 and 0, -1, -2 give the row of 2, 1, 0.\n\nComputers use it: subtract the top score first, so 1000, 999, 998 become 0, -1, -2 and nothing overflows. A share far enough below the top can still round to 0 in a float.",
+        "text": "**Only the gaps count**: adding the same number to every score changes no share, since every size and the total are multiplied by the same factor.\n\nComputers use it: subtract the top score first, so 1000, 999, 998 become 0, -1, -2 and nothing overflows. A share far below the top can round to 0 in a float.",
         "facts": [
           "adding-one-number-changes-nothing",
           "softmax-without-overflow",
@@ -38,17 +38,11 @@
         ]
       },
       {
-        "text": "==term:Temperature== divides every score before the softmax. At 1 it is the plain softmax.\n\n- Above 1 the row is flatter: at 2 the scores act as 1, 0.5, 0 and give 0.506, 0.307, 0.186.\n- Below 1 it is sharper: at 0.5 they act as 4, 2, 0 and give 0.867, 0.117, 0.016.\n- At 100, about a third each.\n\nThe order never changes.\n\nThe temperature dial sits on the Order Wheel.",
+        "text": "==term:Temperature== divides every score first. At 1 it is the plain softmax.\n\n- Above 1 the row is flatter: at 2 the scores act as 1, 0.5, 0 and give 0.506, 0.307, 0.186.\n- Below 1 it is sharper: at 0.5 they act as 4, 2, 0 and give 0.867, 0.117, 0.016.\n- At 100, about a third each.\n\nThe order never changes.",
         "facts": [
           "temperature-divides-the-scores",
           "temperature-worked"
-        ],
-        "figure": {
-          "kind": "still",
-          "file": "temperature-dial-below-one.svg",
-          "alt": "Four Order Wheels, one for each setting of the temperature dial, each turning clockwise from the pointer with the cookie wedge first, filled hub to rim in the strip colours. Temperature dial at 100: three wedges of almost equal width, labelled about a third each. Temperature dial at 2: 0.506, 0.307, 0.186. Temperature dial at 1: 0.665, 0.245, 0.090. Temperature dial at 0.5: 0.867, 0.117, 0.016, the salad wedge a thin sliver. An arrow down the side runs from flatter at the top to sharper at the bottom. Beside the wheels the head office analyst, a person, stands with one hand on the temperature dial of the 0.5 wheel. At the top right the three score cards 2, 1 and 0 each carry a pencilled note divided by 0.5, and read 4, 2 and 0, and under them the strips at 0.5, drawn in proportion: cookie 546 cm, dip 73.9 cm, salad 10 cm. A caption reads the order never changes.",
-          "caption": "The temperature dial divides: above 1 flatter, below 1 sharper."
-        }
+        ]
       },
       {
         "text": "**Two options**, scores s and 0: the first share is 1 / (1 + e^-s), the ==term:sigmoid==, the curve of logistic regression. Scores 2 and 0 give 0.881 and 0.119. Scores 5 and 3 give the same, and equal scores give 0.5 each.",
@@ -58,13 +52,13 @@
         ]
       },
       {
-        "text": "**The log undoes the e**: the log of a share is its score minus the log of the total. The rim is about 11.1 times as long as the salad's strip, 11.107 before rounding the strips, so ln 11.107 is about 2.41, and the natural logs of the shares are about -0.41, -1.41 and -2.41, still 1 apart.",
+        "text": "**The log undoes the e**: the log of a share is its score minus the log of the total; ln 11.107 is about 2.41, so the natural logs of the shares are about -0.41, -1.41 and -2.41, still 1 apart.",
         "facts": [
           "the-log-of-a-share"
         ]
       },
       {
-        "text": "**Language models**: one logit for every possible next token, softmax turns them into one row of chances, one token is drawn, and the model scores again. Temperature reshapes the row before each draw: low keeps to the likeliest token, high lets the others in.",
+        "text": "**Language models**: one logit for every possible next token, softmax turns them into one row of chances; one token is drawn. Temperature reshapes the row before the draw: low keeps to the likeliest token, high lets the others in.",
         "facts": [
           "one-next-choice-given-everything-before",
           "temperature-divides-the-scores"

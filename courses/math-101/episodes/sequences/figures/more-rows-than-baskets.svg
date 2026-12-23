@@ -48,8 +48,8 @@
 <path d="M98.2,163.2 L104.8,163.2 L104.0,172.5 L99.0,172.5 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="1.5"/>
 <line x1="98.5" y1="166.4" x2="104.5" y2="166.4" fill="none" stroke="#FAF6EF" stroke-width="1.2"/>
 <line x1="102.0" y1="163.2" x2="104.2" y2="159.8" fill="none" stroke="#2B2B2B" stroke-width="1.5"/>
-<path d="M235,159 L235,194 Q235,202 243,202 L287,202 Q295,202 295,194 L295,159" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
-<path d="M303,159 L303,194 Q303,202 311,202 L339,202 Q347,202 347,194 L347,159" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M235,159 L235,198 Q235,206 243,206 L299,206 Q307,206 307,198 L307,159" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
+<path d="M316.6,159 L316.6,198 Q316.6,206 324.6,206 L361.4,206 Q369.4,206 369.4,198 L369.4,159" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="3"/>
 <line x1="51.0" y1="216.0" x2="379.0" y2="216.0" fill="none" stroke="#8A847A" stroke-width="1.5" stroke-dasharray="4 5"/>
 <path d="M55.0,264.0 L131.0,264.0 L126.0,290.0 L60.0,290.0 Z" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.5"/>
 <path d="M61.0,264.0 Q93.0,246.0 125.0,264.0" fill="none" stroke="#2B2B2B" stroke-width="2.5"/>
@@ -154,8 +154,8 @@
 <line x1="164.0" y1="623.0" x2="175.0" y2="623.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
 <line x1="169.5" y1="617.5" x2="169.5" y2="628.5" fill="none" stroke="#2B2B2B" stroke-width="1"/>
 <path d="M235,632 L235,608 Q235,600 243,600 L357,600 Q365,600 365,608 L365,632" fill="none" stroke="#8A847A" stroke-width="2" stroke-dasharray="6 6" opacity="0.7"/>
-<rect x="445.0" y="140.0" width="330.0" height="330.0" rx="10" fill="#5A5650" stroke="#2B2B2B" stroke-width="4"/>
-<rect x="453.0" y="148.0" width="314.0" height="314.0" rx="4" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2"/>
+<rect x="445.0" y="140.0" width="330.0" height="398.0" rx="10" fill="#5A5650" stroke="#2B2B2B" stroke-width="4"/>
+<rect x="453.0" y="148.0" width="314.0" height="382.0" rx="4" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2"/>
 <rect x="453.0" y="148.0" width="314.0" height="34.0" rx="4" fill="#D3E4D6" stroke="#2B2B2B" stroke-width="2"/>
 <circle cx="483.0" cy="223.0" r="14.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.3333333333333335"/>
 <circle cx="489.1" cy="226.4" r="2.8" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
@@ -163,90 +163,90 @@
 <circle cx="482.9" cy="216.0" r="2.8" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
 <line x1="469.0" y1="223.0" x2="497.0" y2="223.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
 <line x1="483.0" y1="209.0" x2="483.0" y2="237.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
-<rect x="517.0" y="198.0" width="90.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="517.0" y="198.0" width="90.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
 <circle cx="562.0" cy="219.1" r="15.1" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
 <circle cx="568.6" cy="222.7" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
 <circle cx="555.5" cy="223.0" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
 <circle cx="561.9" cy="211.5" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
 <line x1="546.9" y1="219.1" x2="577.1" y2="219.1" fill="none" stroke="#2B2B2B" stroke-width="1"/>
 <line x1="562.0" y1="204.0" x2="562.0" y2="234.2" fill="none" stroke="#2B2B2B" stroke-width="1"/>
-<rect x="615.0" y="198.0" width="60.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="615.0" y="198.0" width="60.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
 <rect x="626.1" y="210.0" width="37.7" height="18.1" rx="7.54" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
 <line x1="633.7" y1="214.6" x2="638.2" y2="223.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
 <line x1="642.7" y1="214.6" x2="647.3" y2="223.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
 <line x1="651.8" y1="214.6" x2="656.3" y2="223.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
 <circle cx="642.0" cy="219.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
 <circle cx="657.1" cy="216.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<rect x="683.0" y="198.0" width="50.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="683.0" y="198.0" width="50.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
 <path d="M699.6,208.2 L716.4,208.2 L714.3,232.0 L701.7,232.0 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.3333333333333335"/>
 <line x1="700.3" y1="216.6" x2="715.7" y2="216.6" fill="none" stroke="#FAF6EF" stroke-width="1.7500000000000002"/>
 <line x1="709.4" y1="208.2" x2="715.0" y2="199.8" fill="none" stroke="#2B2B2B" stroke-width="2.3333333333333335"/>
-<rect x="465.5" y="280.6" width="35.0" height="16.8" rx="7.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.3333333333333335"/>
-<line x1="472.5" y1="284.8" x2="476.7" y2="293.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555556"/>
-<line x1="480.9" y1="284.8" x2="485.1" y2="293.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555556"/>
-<line x1="489.3" y1="284.8" x2="493.5" y2="293.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555556"/>
-<circle cx="480.2" cy="289.0" r="1.7" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<circle cx="494.2" cy="286.2" r="1.7" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<rect x="517.0" y="264.0" width="50.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<circle cx="542.0" cy="284.0" r="14.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.3333333333333335"/>
-<circle cx="548.1" cy="287.4" r="2.8" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<circle cx="536.0" cy="287.6" r="2.8" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<circle cx="541.9" cy="277.0" r="2.8" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<line x1="528.0" y1="284.0" x2="556.0" y2="284.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
-<line x1="542.0" y1="270.0" x2="542.0" y2="298.0" fill="none" stroke="#2B2B2B" stroke-width="1"/>
-<rect x="575.0" y="264.0" width="100.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<rect x="606.1" y="276.0" width="37.7" height="18.1" rx="7.54" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
-<line x1="613.7" y1="280.6" x2="618.2" y2="289.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
-<line x1="622.7" y1="280.6" x2="627.3" y2="289.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
-<line x1="631.8" y1="280.6" x2="636.3" y2="289.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
-<circle cx="622.0" cy="285.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<circle cx="637.1" cy="282.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<rect x="683.0" y="264.0" width="60.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<path d="M704.0,274.5 L722.0,274.5 L719.8,300.2 L706.2,300.2 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
-<line x1="704.7" y1="283.6" x2="721.3" y2="283.6" fill="none" stroke="#FAF6EF" stroke-width="1.885"/>
-<line x1="714.5" y1="274.5" x2="720.5" y2="265.5" fill="none" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
-<path d="M474.6,345.2 L491.4,345.2 L489.3,369.0 L476.7,369.0 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.3333333333333335"/>
-<line x1="475.3" y1="353.6" x2="490.7" y2="353.6" fill="none" stroke="#FAF6EF" stroke-width="1.75"/>
-<line x1="484.4" y1="345.2" x2="490.0" y2="336.8" fill="none" stroke="#2B2B2B" stroke-width="2.3333333333333335"/>
-<rect x="517.0" y="330.0" width="70.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<circle cx="552.0" cy="351.1" r="15.1" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
-<circle cx="558.6" cy="354.7" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<circle cx="545.5" cy="355.0" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<circle cx="551.9" cy="343.5" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<line x1="536.9" y1="351.1" x2="567.1" y2="351.1" fill="none" stroke="#2B2B2B" stroke-width="1"/>
-<line x1="552.0" y1="336.0" x2="552.0" y2="366.2" fill="none" stroke="#2B2B2B" stroke-width="1"/>
-<rect x="595.0" y="330.0" width="50.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<rect x="602.5" y="341.6" width="35.0" height="16.8" rx="7.000000000000001" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.3333333333333335"/>
-<line x1="609.5" y1="345.8" x2="613.7" y2="354.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555558"/>
-<line x1="617.9" y1="345.8" x2="622.1" y2="354.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555558"/>
-<line x1="626.3" y1="345.8" x2="630.5" y2="354.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555558"/>
-<circle cx="617.2" cy="350.0" r="1.7" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<circle cx="631.2" cy="347.2" r="1.7" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<rect x="653.0" y="330.0" width="80.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<path d="M684.0,340.5 L702.0,340.5 L699.8,366.2 L686.2,366.2 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
-<line x1="684.7" y1="349.6" x2="701.3" y2="349.6" fill="none" stroke="#FAF6EF" stroke-width="1.885"/>
-<line x1="694.5" y1="340.5" x2="700.5" y2="331.5" fill="none" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
-<rect x="470.4" y="413.3" width="21.0" height="15.4" rx="7.0" fill="#D9684C" stroke="#2B2B2B" stroke-width="2.3333333333333335"/>
-<line x1="491.4" y1="421.0" x2="499.8" y2="423.8" fill="none" stroke="#FAF6EF" stroke-width="3.5"/>
-<circle cx="500.5" cy="424.5" r="2.1" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="1.2"/>
-<rect x="517.0" y="396.0" width="60.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<circle cx="547.0" cy="417.1" r="15.1" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
-<circle cx="553.6" cy="420.7" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<circle cx="540.5" cy="421.0" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<circle cx="546.9" cy="409.5" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
-<line x1="531.9" y1="417.1" x2="562.1" y2="417.1" fill="none" stroke="#2B2B2B" stroke-width="1"/>
-<line x1="547.0" y1="402.0" x2="547.0" y2="432.2" fill="none" stroke="#2B2B2B" stroke-width="1"/>
-<rect x="585.0" y="396.0" width="70.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<rect x="601.1" y="408.0" width="37.7" height="18.1" rx="7.54" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
-<line x1="608.7" y1="412.6" x2="613.2" y2="421.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
-<line x1="617.7" y1="412.6" x2="622.3" y2="421.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
-<line x1="626.8" y1="412.6" x2="631.3" y2="421.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
-<circle cx="617.0" cy="417.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<circle cx="632.1" cy="414.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
-<rect x="663.0" y="396.0" width="60.0" height="58.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
-<path d="M684.0,406.5 L702.0,406.5 L699.8,432.2 L686.2,432.2 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
-<line x1="684.7" y1="415.6" x2="701.3" y2="415.6" fill="none" stroke="#FAF6EF" stroke-width="1.885"/>
-<line x1="694.5" y1="406.5" x2="700.5" y2="397.5" fill="none" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
+<rect x="465.5" y="286.6" width="35.0" height="16.8" rx="7.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.3333333333333335"/>
+<line x1="472.5" y1="290.8" x2="476.7" y2="299.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555556"/>
+<line x1="480.9" y1="290.8" x2="485.1" y2="299.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555556"/>
+<line x1="489.3" y1="290.8" x2="493.5" y2="299.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555556"/>
+<circle cx="480.2" cy="295" r="1.7" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<circle cx="494.2" cy="292.2" r="1.7" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<rect x="517.0" y="270" width="50.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="542.0" cy="290" r="14.0" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.3333333333333335"/>
+<circle cx="548.1" cy="293.4" r="2.8" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="536.0" cy="293.6" r="2.8" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="541.9" cy="283" r="2.8" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<line x1="528.0" y1="290" x2="556.0" y2="290" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="542.0" y1="276" x2="542.0" y2="304" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<rect x="575.0" y="270" width="100.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="606.1" y="282" width="37.7" height="18.1" rx="7.54" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
+<line x1="613.7" y1="286.6" x2="618.2" y2="295.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
+<line x1="622.7" y1="286.6" x2="627.3" y2="295.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
+<line x1="631.8" y1="286.6" x2="636.3" y2="295.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
+<circle cx="622.0" cy="291.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<circle cx="637.1" cy="288.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<rect x="683.0" y="270" width="60.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<path d="M704.0,280.5 L722.0,280.5 L719.8,306.2 L706.2,306.2 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
+<line x1="704.7" y1="289.6" x2="721.3" y2="289.6" fill="none" stroke="#FAF6EF" stroke-width="1.885"/>
+<line x1="714.5" y1="280.5" x2="720.5" y2="271.5" fill="none" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
+<path d="M474.6,380.2 L491.4,380.2 L489.3,404 L476.7,404 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.3333333333333335"/>
+<line x1="475.3" y1="388.6" x2="490.7" y2="388.6" fill="none" stroke="#FAF6EF" stroke-width="1.75"/>
+<line x1="484.4" y1="380.2" x2="490.0" y2="371.8" fill="none" stroke="#2B2B2B" stroke-width="2.3333333333333335"/>
+<rect x="517.0" y="365" width="70.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="552.0" cy="386.1" r="15.1" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
+<circle cx="558.6" cy="389.7" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="545.5" cy="390" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="551.9" cy="378.5" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<line x1="536.9" y1="386.1" x2="567.1" y2="386.1" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="552.0" y1="371" x2="552.0" y2="401.2" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<rect x="595.0" y="365" width="50.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="602.5" y="376.6" width="35.0" height="16.8" rx="7.000000000000001" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.3333333333333335"/>
+<line x1="609.5" y1="380.8" x2="613.7" y2="389.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555558"/>
+<line x1="617.9" y1="380.8" x2="622.1" y2="389.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555558"/>
+<line x1="626.3" y1="380.8" x2="630.5" y2="389.2" fill="none" stroke="#C98B3E" stroke-width="1.5555555555555558"/>
+<circle cx="617.2" cy="385" r="1.7" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<circle cx="631.2" cy="382.2" r="1.7" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<rect x="653.0" y="365" width="80.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<path d="M684.0,375.5 L702.0,375.5 L699.8,401.2 L686.2,401.2 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
+<line x1="684.7" y1="384.6" x2="701.3" y2="384.6" fill="none" stroke="#FAF6EF" stroke-width="1.885"/>
+<line x1="694.5" y1="375.5" x2="700.5" y2="366.5" fill="none" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
+<rect x="470.4" y="454.3" width="21.0" height="15.4" rx="7.0" fill="#D9684C" stroke="#2B2B2B" stroke-width="2.3333333333333335"/>
+<line x1="491.4" y1="462" x2="499.8" y2="464.8" fill="none" stroke="#FAF6EF" stroke-width="3.5"/>
+<circle cx="500.5" cy="465.5" r="2.1" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="1.2"/>
+<rect x="517.0" y="437" width="60.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<circle cx="547.0" cy="458.1" r="15.1" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
+<circle cx="553.6" cy="461.7" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="540.5" cy="462" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<circle cx="546.9" cy="450.5" r="3.0" fill="#C4472F" stroke="#C4472F" stroke-width="1"/>
+<line x1="531.9" y1="458.1" x2="562.1" y2="458.1" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<line x1="547.0" y1="443" x2="547.0" y2="473.2" fill="none" stroke="#2B2B2B" stroke-width="1"/>
+<rect x="585.0" y="437" width="70.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<rect x="601.1" y="449" width="37.7" height="18.1" rx="7.54" fill="#E8C07D" stroke="#C98B3E" stroke-width="2.513333333333333"/>
+<line x1="608.7" y1="453.6" x2="613.2" y2="462.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
+<line x1="617.7" y1="453.6" x2="622.3" y2="462.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
+<line x1="626.8" y1="453.6" x2="631.3" y2="462.6" fill="none" stroke="#C98B3E" stroke-width="1.6755555555555555"/>
+<circle cx="617.0" cy="458.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<circle cx="632.1" cy="455.1" r="1.8" fill="#3E7C4F" stroke="#3E7C4F" stroke-width="1"/>
+<rect x="663.0" y="437" width="60.0" height="64.0" rx="8" fill="#FAF6EF" stroke="#2B2B2B" stroke-width="2.5"/>
+<path d="M684.0,447.5 L702.0,447.5 L699.8,473.2 L686.2,473.2 Z" fill="#C4472F" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
+<line x1="684.7" y1="456.6" x2="701.3" y2="456.6" fill="none" stroke="#FAF6EF" stroke-width="1.885"/>
+<line x1="694.5" y1="447.5" x2="700.5" y2="438.5" fill="none" stroke="#2B2B2B" stroke-width="2.513333333333333"/>
 <g transform="translate(824.0 -503.1) scale(1.7)"><rect x="63.2" y="516.0" width="33.6" height="43.4" rx="7.0" fill="#F2CF5B" stroke="#2B2B2B" stroke-width="3.5"/>
 <rect x="64.6" y="558.0" width="11.2" height="7.0" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
 <rect x="84.2" y="558.0" width="11.2" height="7.0" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="2"/>
@@ -315,34 +315,34 @@
 </g></g>
 <g transform="translate(0 20)">
 <text x="215.0" y="106.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bought together</text>
-<text x="265.0" y="194.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="325.0" y="194.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="271.0" y="194.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="343.0" y="194.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
 <text x="295.0" y="384.0" font-size="15" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">no basket like this</text>
 <text x="295.0" y="403.0" font-size="15" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">was ever counted:</text>
 <text x="295.0" y="422.0" font-size="15" fill="#C4472F" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">no share of nothing</text>
 <text x="610.0" y="172.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bought together</text>
-<text x="562.0" y="250.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="645.0" y="250.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
-<text x="708.0" y="250.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
-<text x="542.0" y="316.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="625.0" y="316.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
-<text x="713.0" y="316.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
-<text x="552.0" y="382.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="620.0" y="382.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
-<text x="693.0" y="382.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
-<text x="547.0" y="448.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="620.0" y="448.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
-<text x="693.0" y="448.0" font-size="11" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
-<text x="610.0" y="540.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">keep only the last item:</text>
-<text x="610.0" y="568.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">an approximation</text>
+<text x="562.0" y="252" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="645.0" y="252" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="708.0" y="252" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
+<text x="542.0" y="350.5" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="625.0" y="324" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="713.0" y="324" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
+<text x="552.0" y="419" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="620.0" y="419" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="693.0" y="419" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
+<text x="547.0" y="518.5" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="620.0" y="491" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="693.0" y="491" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
+<text x="610.0" y="568" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">keep only the last item:</text>
+<text x="610.0" y="596" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">an approximation</text>
 <text x="995.0" y="110.0" font-size="18" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a whole basket</text>
 <text x="840.0" y="222.0" font-size="16" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">first item</text>
 <text x="1050.0" y="222.0" font-size="16" fill="#2B2B2B" text-anchor="end" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">last item</text>
 <text x="975.0" y="492.0" font-size="18" fill="#2B2B2B" text-anchor="start" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">one fresh row</text>
-<text x="890.0" y="579.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
-<text x="988.0" y="579.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
-<text x="1053.0" y="579.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
-<text x="1115.0" y="579.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">wings</text>
+<text x="890.0" y="575.5" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">pepperoni</text>
+<text x="988.0" y="575.5" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">bread</text>
+<text x="1053.0" y="575.5" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">cola</text>
+<text x="1115.0" y="575.5" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">wings</text>
 <text x="995.0" y="625.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">a large model writes the row</text>
 <text x="995.0" y="653.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">it needs, from everything</text>
 <text x="995.0" y="681.0" font-size="22" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">so far</text>

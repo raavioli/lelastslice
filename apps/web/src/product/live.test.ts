@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalogue } from '../catalogue'
-import { FEATURED_COURSE, liveCount } from './live'
+import { FEATURED_COURSE, liveCount, startPath } from './live'
 
 const ep = (slug: string) => ({ slug, title: `Title ${slug}`, lesson: 'x' })
 const catalogue = (seasons: Catalogue['schools'][number]['courses'][number]['seasons'], slug = FEATURED_COURSE): Catalogue => ({
@@ -24,8 +24,13 @@ describe('liveCount', () => {
       seasons: 2,
       episodes: 3,
       firstSeason: { slug: 'season-1', title: 'Lists' },
-      firstEpisode: { slug: 'a', title: 'Title a' },
+      firstEpisode: { slug: 'a', title: 'Title a', lesson: 'x' },
     })
+  })
+
+  it('startPath is the lecture address of the first episode', () => {
+    const live = liveCount(catalogue([{ slug: 'season-1', title: 'Lists', episodes: [ep('a')] }]))!
+    expect(startPath(live)).toBe('/course/mathematics/math-101/a/lecture')
   })
 
   it('is null when the course is absent', () => {

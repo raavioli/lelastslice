@@ -1,18 +1,29 @@
-// The product page in the Pizza Center (docs/specs/product-page.md): the five sections, the real counts and links, the
-// first visit note, and the founder's shots. Served with the real courses, at a desktop and a phone width.
+// The product page in the Pizza Center (docs/specs/product-page.md): the six sections, the real counts and links, the
+// Start here pop up, and the founder's shots. Served with the real courses, at a desktop and a phone width.
 import { mkdirSync } from 'node:fs'
+import type { Page } from '@playwright/test'
 import { expectNoSeriousViolations } from './axe'
+import { NOT_ADVERTISED } from '../src/product/curriculum'
 import { FEATURED_COURSE } from '../src/product/live'
 import { WELCOME_KEY } from '../src/product/welcome'
 import { expect, realCatalogue, serveRealCourses, test, win } from './fixtures'
-import { serveTests } from './serveTests'
 
-const HEADINGS = ['Le Last Slice', 'On the counter today', 'Out of the oven', 'Where the shop is going', 'Tell us what you think']
+const HEADINGS = ['Le Last Slice', 'What you get', 'The curriculum', 'How to start', 'What is coming', 'Tell us what you think']
 const course = () => {
   const school = realCatalogue().schools.find((s) => s.courses.some((c) => c.slug === FEATURED_COURSE))!
   const c = school.courses.find((x) => x.slug === FEATURED_COURSE)!
   const seasons = c.seasons.filter((s) => s.episodes.length > 0)
   return { school, course: c, seasons, episodes: seasons.flatMap((s) => s.episodes) }
+}
+const liveEpisodes = () =>
+  realCatalogue()
+    .schools.flatMap((s) => s.courses)
+    .filter((c) => !NOT_ADVERTISED.has(c.slug))
+    .reduce((n, c) => n + c.seasons.reduce((m, s) => m + s.episodes.length, 0), 0)
+const popup = (page: Page) => page.getByRole('dialog', { name: 'Start here' })
+const lecture = () => {
+  const c = course()
+  return `/course/${c.school.slug}/${c.course.slug}/${c.episodes[0]!.slug}/lecture`
 }
 const SIZES = [
   { name: '1280', width: 1280, height: 800 },
@@ -25,10 +36,9 @@ for (const size of SIZES) {
     test.beforeEach(async ({ page, errors }) => {
       void errors
       await serveRealCourses(page)
-      await serveTests(page)
     })
 
-    test('1: opens the Pizza Center window with the five headings, and does not scroll sideways', async ({ page }) => {
+    test('1: opens the Pizza Center window with the six headings, and does not scroll sideways', async ({ page }) => {
       await page.goto('/place/pizza')
       const w = win(page, 'Pizza Center')
       await expect(w).toBeVisible()
@@ -42,44 +52,48 @@ for (const size of SIZES) {
       }
     })
 
-    test('2: the Lecture card opens the Lecture of the first episode, and the test card the season test', async ({ page }) => {
+    test('2: the Start link opens the Lecture of the first episode', async ({ page }) => {
       const c = course()
       await page.goto('/place/pizza')
-      await win(page, 'Pizza Center').getByRole('link', { name: 'Open the Lecture' }).click()
-      await expect(page).toHaveURL(`/course/${c.school.slug}/${c.course.slug}/${c.episodes[0]!.slug}/lecture`)
+      await win(page, 'Pizza Center').getByRole('link', { name: 'Start the first lesson' }).first().click()
+      await expect(page).toHaveURL(lecture())
       await expect(win(page, 'Lecture')).toBeVisible()
-      await page.goto('/place/pizza')
-      await win(page, 'Pizza Center').getByRole('link', { name: 'Open the test' }).click()
-      await expect(page).toHaveURL(`/course/${c.school.slug}/${c.course.slug}/seasons/${c.seasons[0]!.slug}/test`)
-      await expect(win(page, `Season test: ${c.seasons[0]!.title}`)).toBeVisible()
     })
 
-    test('3: the count shown equals the count of the real catalogue', async ({ page }) => {
+    test('3: the episode count equals the real catalogue, and every live MATH 101 episode is a link', async ({ page }) => {
       const c = course()
       await page.goto('/place/pizza')
-      const sentence = `${c.course.title} has ${c.episodes.length} episode${c.episodes.length === 1 ? '' : 's'} out of the oven, in ${c.seasons.length} season${c.seasons.length === 1 ? '' : 's'}`
-      await expect(win(page, 'Pizza Center').getByText(sentence)).toBeVisible()
+      const w = win(page, 'Pizza Center')
+      await expect(w.locator('.pp-counts')).toContainText(new RegExp(`(^|\\D)${liveEpisodes()} episodes? live\\.`))
+      for (const e of c.episodes) {
+        const link = w.locator('#pp-curriculum').locator('xpath=ancestor::section[1]').getByRole('link', { name: e.title, exact: true, includeHidden: true })
+        await expect(link).toHaveCount(1)
+        await expect(link).toHaveAttribute('href', new RegExp(`/${e.slug}/lecture$`))
+      }
+      await expect(w.getByText('Sample')).toHaveCount(0)
     })
 
-    test('5: no serious accessibility violation on the page', async ({ page }) => {
+    test('8: no serious accessibility violation on the page', async ({ page }) => {
       await page.goto('/place/pizza')
       // The cards come from the catalogue; scan once they are there.
-      await expect(win(page, 'Pizza Center').getByRole('link', { name: /Open the Lecture$/ })).toBeVisible()
+      await expect(win(page, 'Pizza Center').getByRole('link', { name: 'Start the first lesson' }).first()).toBeVisible()
       await expectNoSeriousViolations(page, { label: `/place/pizza at ${size.name}`, campus: 'live' })
     })
 
-    test('6: saves the founder shots when SHOTS_DIR is set', async ({ page }) => {
+    test('9: saves the founder shots when SHOTS_DIR is set', async ({ page }) => {
       test.skip(!process.env.SHOTS_DIR, 'set SHOTS_DIR to save the founder shots')
       mkdirSync(process.env.SHOTS_DIR!, { recursive: true })
       await page.goto('/place/pizza')
       const w = win(page, 'Pizza Center')
-      await expect(w.getByRole('link', { name: /Open the Lecture$/ })).toBeVisible()
-      if (size.width === 1280) await w.getByRole('button', { name: /maximi[sz]e/i }).click()
-      // Every picture on the page, so the shot shows each card and not a blank where one has not loaded yet.
+      await expect(w.getByRole('link', { name: 'Start the first lesson' }).first()).toBeVisible()
+      // Every picture and font on the page, so each shot shows each card and not a blank where one has not loaded yet.
       await page.evaluate(async () => {
         for (const img of Array.from(document.images)) img.loading = 'eager'
         await Promise.all(Array.from(document.images).map((i) => i.decode()))
+        await document.fonts.ready
       })
+      if (size.width === 1280) await w.screenshot({ path: `${process.env.SHOTS_DIR}/product-page-window-1280.png` })
+      if (size.width === 1280) await w.getByRole('button', { name: /maximi[sz]e/i }).click()
       // As tall as the page is, so the window shows all of it at once: the window fits the viewport.
       const body = w.locator('.win-body')
       const tall = await body.evaluate((el) => el.scrollHeight)
@@ -90,47 +104,126 @@ for (const size of SIZES) {
   })
 }
 
-test.describe('the first visit note', () => {
+for (const size of SIZES) {
+  test.describe(`the Start here pop up at ${size.name}`, () => {
+    test.use({ firstVisit: true, viewport: { width: size.width, height: size.height } })
+    test.beforeEach(async ({ page, errors }) => {
+      void errors
+      await serveRealCourses(page)
+    })
+
+    test('4: shows on / with focus on the main button and the campus inert; the main button lands on the first lecture; a reload of / has no pop up', async ({ page }) => {
+      await page.goto('/')
+      await expect(popup(page)).toBeVisible()
+      await expect(popup(page).getByRole('link', { name: 'Start the first lesson' })).toBeFocused()
+      expect(await page.evaluate(() => document.querySelector('dialog.start-here')!.matches(':modal'))).toBe(true)
+      await popup(page).getByRole('link', { name: 'Start the first lesson' }).click()
+      await expect(page).toHaveURL(lecture())
+      await expect(win(page, 'Lecture')).toBeVisible()
+      await page.goto('/')
+      await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
+      await expect(popup(page)).toHaveCount(0)
+    })
+
+    test('4b: See what is inside opens the Pizza Center and keeps the key', async ({ page }) => {
+      await page.goto('/')
+      await popup(page).getByRole('link', { name: 'See what is inside' }).click()
+      await expect(page).toHaveURL(/\/place\/pizza$/)
+      await expect(win(page, 'Pizza Center')).toBeVisible()
+      // The page sets the same key on render, so the unit test in StartHere.test.tsx is the real proof the pop up keeps it.
+      expect(await page.evaluate((k) => localStorage.getItem(k), WELCOME_KEY)).toBe('seen')
+    })
+
+    test('5: Escape closes it, focus is on the campus map, and a reload shows no pop up', async ({ page }) => {
+      await page.goto('/')
+      await expect(popup(page)).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(popup(page)).toHaveCount(0)
+      await expect(page.getByRole('group', { name: 'Campus map' })).toBeFocused()
+      // A second Escape closes nothing by mistake.
+      await page.keyboard.press('Escape')
+      await expect(page).toHaveURL(/\/$/)
+      await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
+      await page.reload()
+      await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
+      await expect(popup(page)).toHaveCount(0)
+    })
+
+    test('5b: Close closes it and puts focus on the campus map', async ({ page }) => {
+      await page.goto('/')
+      await popup(page).getByRole('button', { name: 'Close' }).click()
+      await expect(popup(page)).toHaveCount(0)
+      await expect(page.getByRole('group', { name: 'Campus map' })).toBeFocused()
+    })
+
+    test('5c: a press on the backdrop does not close it', async ({ page }) => {
+      await page.goto('/')
+      await expect(popup(page)).toBeVisible()
+      await page.mouse.click(5, 5)
+      await expect(popup(page)).toBeVisible()
+    })
+
+    test('6: a lecture address and /demo show no pop up', async ({ page }) => {
+      await page.goto(lecture())
+      await expect(win(page, 'Lecture')).toBeVisible()
+      await expect(popup(page)).toHaveCount(0)
+      await page.goto('/demo')
+      await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
+      await expect(popup(page)).toHaveCount(0)
+    })
+
+    test('7: the pop up fits the viewport with all three controls in view', async ({ page }) => {
+      await page.goto('/')
+      await expect(popup(page)).toBeVisible()
+      const box = (await popup(page).boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.y).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width)
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height)
+      await expect(popup(page).getByRole('link', { name: 'Start the first lesson' })).toBeInViewport({ ratio: 1 })
+      await expect(popup(page).getByRole('link', { name: 'See what is inside' })).toBeInViewport({ ratio: 1 })
+      await expect(popup(page).getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 })
+    })
+
+    test('8: no serious accessibility violation on / with the pop up open', async ({ page }) => {
+      await page.goto('/')
+      await expect(popup(page)).toBeVisible()
+      await expectNoSeriousViolations(page, { label: `/ with the Start here pop up at ${size.name}`, campus: 'live' })
+    })
+
+    test('9: saves the founder shot of / with the pop up when SHOTS_DIR is set', async ({ page }) => {
+      test.skip(!process.env.SHOTS_DIR, 'set SHOTS_DIR to save the founder shots')
+      mkdirSync(process.env.SHOTS_DIR!, { recursive: true })
+      await page.goto('/')
+      await expect(popup(page)).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/start-here-${size.name}.png` })
+    })
+  })
+}
+
+test.describe('the Start here pop up, once', () => {
   test.use({ firstVisit: true })
   test.beforeEach(async ({ page, errors }) => {
     void errors
     await serveRealCourses(page)
   })
 
-  test('4: shows on /, "Take me there" lands on the page, and a reload of / has no note', async ({ page }) => {
-    await page.goto('/')
-    const note = page.getByRole('complementary', { name: 'Welcome' })
-    await expect(note).toBeVisible()
-    await note.getByRole('link', { name: 'Take me there' }).click()
-    await expect(page).toHaveURL(/\/place\/pizza$/)
-    await expect(win(page, 'Pizza Center')).toBeVisible()
-    await page.goto('/')
-    await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
-    await expect(page.getByRole('complementary', { name: 'Welcome' })).toHaveCount(0)
-  })
-
-  test('1: the note stays away once the page was opened from its building', async ({ page }) => {
+  test('the pop up stays away once the page was opened from its building', async ({ page }) => {
     await page.goto('/place/pizza')
     await expect(win(page, 'Pizza Center')).toBeVisible()
     await page.getByRole('button', { name: 'Close Pizza Center' }).click()
-    await expect(page.getByRole('complementary', { name: 'Welcome' })).toHaveCount(0)
+    await expect(popup(page)).toHaveCount(0)
     await page.goto('/')
     await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
-    await expect(page.getByRole('complementary', { name: 'Welcome' })).toHaveCount(0)
+    await expect(popup(page)).toHaveCount(0)
     expect(await page.evaluate((key) => window.localStorage.getItem(key), WELCOME_KEY)).toBe('seen')
-  })
-
-  test('"Not now" puts focus on the campus map', async ({ page }) => {
-    await page.goto('/')
-    await page.getByRole('complementary', { name: 'Welcome' }).getByRole('button', { name: 'Not now' }).click()
-    await expect(page.getByRole('group', { name: 'Campus map' })).toBeFocused()
-    await expect(page.getByRole('complementary', { name: 'Welcome' })).toHaveCount(0)
   })
 
   test('pressing the map to drag it with a window open does not stop Escape handing focus back to the building', async ({ page }) => {
     await page.goto('/')
-    // "Not now" gives the map focus and a tabindex; focus moving on to the building takes the tabindex away again.
-    await page.getByRole('complementary', { name: 'Welcome' }).getByRole('button', { name: 'Not now' }).click()
+    // "Close" gives the map focus and a tabindex; focus moving on to the building takes the tabindex away again.
+    await popup(page).getByRole('button', { name: 'Close' }).click()
     await expect(page.getByRole('group', { name: 'Campus map' })).toBeFocused()
     const building = page.getByRole('button', { name: 'Pizza Center', exact: true })
     await building.focus()
@@ -147,82 +240,4 @@ test.describe('the first visit note', () => {
     await expect(win(page, 'Pizza Center')).toHaveCount(0)
     await expect(building).toBeFocused()
   })
-
-  test('5: no serious accessibility violation on / with the note showing', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.getByRole('complementary', { name: 'Welcome' })).toBeVisible()
-    await expectNoSeriousViolations(page, { label: '/ with the first visit note', campus: 'live' })
-  })
 })
-
-for (const size of SIZES) {
-  test.describe(`the first visit note at ${size.name}`, () => {
-    test.use({ firstVisit: true, viewport: { width: size.width, height: size.height } })
-
-    test('the note overlaps no toolbar button and not the breadcrumb', async ({ page, errors }) => {
-      void errors
-      await serveRealCourses(page)
-      await page.goto('/')
-      const note = page.getByRole('complementary', { name: 'Welcome' })
-      await expect(note).toBeVisible()
-      await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
-      const box = (await note.boundingBox())!
-      // "Back out" and the breadcrumb are drawn below the whole campus only (LLS-163), so the bar at first paint is these two.
-      const bar = [page.getByRole('button', { name: 'Whole campus' }), page.getByRole('button', { name: /pause motion|play motion/i })]
-      for (const item of bar) {
-        const b = (await item.boundingBox())!
-        const apart = box.y + box.height <= b.y || b.y + b.height <= box.y || box.x + box.width <= b.x || b.x + b.width <= box.x
-        expect(apart, `the note ${JSON.stringify(box)} against ${JSON.stringify(b)}`).toBe(true)
-      }
-    })
-
-    test('6: saves the founder shot of / with the note showing when SHOTS_DIR is set', async ({ page, errors }) => {
-      void errors
-      test.skip(!process.env.SHOTS_DIR, 'set SHOTS_DIR to save the founder shots')
-      await serveRealCourses(page)
-      mkdirSync(process.env.SHOTS_DIR!, { recursive: true })
-      await page.goto('/')
-      await expect(page.getByRole('complementary', { name: 'Welcome' })).toBeVisible()
-      await expect(page.getByRole('group', { name: 'Campus map' })).toBeVisible()
-      await page.evaluate(() => document.fonts.ready)
-      await page.screenshot({ path: `${process.env.SHOTS_DIR}/note-${size.name}.png` })
-    })
-  })
-}
-
-// The tray of minimised windows stands at the foot of the map too (WindowHost): the note must clear its chips. 640 is the
-// narrowest width that still has the tray; below it windows are sheets with tabs.
-for (const width of [1280, 640]) {
-  test.describe(`the first visit note with a minimised window at ${width}`, () => {
-    test.use({ firstVisit: true, viewport: { width, height: 800 } })
-
-    test('stands above the tray of several minimised windows', async ({ page, errors }) => {
-      void errors
-      await serveRealCourses(page)
-      const c = course()
-      await page.goto(`/course/${c.school.slug}/${c.course.slug}`)
-      const minimise = async (name: string | RegExp) => {
-        const w = win(page, name)
-        await expect(w).toBeVisible()
-        await w.getByRole('button', { name: /^Minimise / }).click()
-      }
-      await minimise('Roadmap')
-      await page.getByRole('button', { name: "Registrar's Office", exact: true }).click()
-      await minimise('Sign in')
-      // Not the Pizza Center: opening that page is itself the end of the note.
-      await page.getByRole('button', { name: 'Coffee Shop', exact: true }).focus() // off screen from here: the keyboard opens it
-      await page.keyboard.press('Enter')
-      await minimise('Coffee Shop')
-      const chips = page.getByRole('toolbar', { name: 'Minimised windows' }).getByRole('button')
-      await expect(chips).toHaveCount(3)
-      const note = page.getByRole('complementary', { name: 'Welcome' })
-      await expect(note).toBeVisible()
-      const box = (await note.boundingBox())!
-      // Vertical clearance alone, at every width: the tray runs along the foot, so the note must sit wholly above its chips.
-      for (const chip of await chips.all()) {
-        const b = (await chip.boundingBox())!
-        expect(box.y + box.height, `the note ${JSON.stringify(box)} against the tray chip ${JSON.stringify(b)}`).toBeLessThanOrEqual(b.y)
-      }
-    })
-  })
-}

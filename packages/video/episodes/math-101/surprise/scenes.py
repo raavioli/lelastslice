@@ -811,7 +811,7 @@ def s12(k):
         tags_pair(k, frac, at(k, wf), bits, at(k, wb), 560, ty)
         leader(k, f, cx, cy, r, 560, ty, at(k, wf))
     tags_pair(k, "1/2", at(k, "1/2"), "1 bit", at(k, "1"), 470, 600)
-    leader(k, 0.5, cx, cy, r, 470, 600, at(k, "1/2"), extra=40)
+    leader(k, 0.5, cx, cy, r, 470, 600, at(k, "1/2"), extra=0)  # the post starts just past this tick, so no gap
     end = tags_pair(k, "whole turn", at(k, "whole"), "0 bits", at(k, "0"), 80, 165)
     x0, y0 = polar(cx, cy, r + 8, 0.0)
     k.line([(x0, y0 - 4), (end + 8, 158)], TOM, 2, ap(k, at(k, "whole"), 0.3))
@@ -1370,12 +1370,11 @@ def s52(k):
     k.spr("doubt-track", 600, 400, 1.5, anchor="c")
     for i in range(6):
         k.tile(200 + i * 70, 160, 64, 48, "word", ap(k, at(k, "transcript")))
-    k.spr("score-card-blank", 900, 180, 0.7, ap(k, at(k, "likelihood")), anchor="c")
+    neg = ap(k, at(k, "negative"))
+    k.spr("score-card-blank", 900, 180, 0.7, ap(k, at(k, "likelihood")) * (1.0 - neg), anchor="c")
+    k.spr("score-card-minus", 900, 180, 0.7, neg, anchor="c")
     k.tag("LOG LIKELIHOOD", 900, 120, at(k, "likelihood"), None, size=20)
     t_minus = cue(k, "minus", "minus it")
-    show_minus = ap(k, at(k, "negative")) * (0.0 if k.t >= t_minus else 1.0)
-    k.text("-", 870, 190, 36, INK, "hand", a=show_minus)
-    k.line([(900, 180), (950, 190), (930, 200)], SOFT, 2, ap(k, at(k, "negative")))
     p = ap(k, t_minus, 0.8)
     nx = lerp(980, 620, p)
     k.spr("doubt-marker", nx, 370, 0.85, anchor=(18, 124))
@@ -1420,7 +1419,7 @@ def s55(k):
 def s56(k):
     paper(k)
     k.tag("IN CODE", 600, 70, at(k, "code"), None, size=28, color=TOM)
-    lines = ["def surprise(chance):", "    return math.log(one / chance)",
+    lines = ["def surprise(chance):", "    return math.log(1 / chance)",
              "def entropy(row):", "    return sum(c * surprise(c) for c in row)"]
     for i, line in enumerate(lines):
         k.text(line, 80, 160 + i * 36, 22, INK, "hand", align="l", a=ap(k, at(k, "code") + 0.1 * i))

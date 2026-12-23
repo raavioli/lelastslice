@@ -83,6 +83,7 @@ STEPS=(
   "bash deploy/tag-free.test.sh"
   "bash deploy/smoke.test.sh"
   "bash deploy/deploy-local.test.sh"
+  "bash deploy/demo-link.test.sh"
   "bash deploy/secret-check.test.sh"
   "bash .github/scripts/lint-markdown.test.sh"
   "set -o pipefail; n=\$(git ls-files -z --cached --others --exclude-standard '*.md' | tr -cd '\\0' | wc -c | tr -d ' '); [ \"\$n\" -gt 0 ] || { echo \"lint-markdown: markdownlint-cli2 was given no files\" >&2; exit 1; }; git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 bash .github/scripts/lint-markdown.sh markdownlint-cli2"
@@ -123,7 +124,7 @@ step_group() {
     *campus-guard.*) echo campus ;;
     "bash .github/scripts/board-scope"*) echo always ;;
     "bash .github/scripts/board-check"* | "node .github/scripts/board-check.mjs") echo board ;;
-    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash .github/scripts/lint-markdown.test.sh" | "bash deploy/compose.test.sh" | "bash deploy/cd-gate.test.sh" | "bash deploy/cd-workflow.test.sh" | "bash deploy/tag-free.test.sh" | "bash deploy/smoke.test.sh" | "bash deploy/deploy-local.test.sh" | "bash deploy/secret-check.test.sh") echo tooling ;;
+    "bash .githooks/"* | "bash .claude/"* | "node --test .claude/"* | "bash .github/scripts/guard-tests"* | "bash .github/scripts/agent-rules"* | "bash .github/scripts/rule-control"* | "bash .github/scripts/pin-check"* | "bash .github/scripts/rust-pin-check"* | "bash .github/scripts/lint-markdown.test.sh" | "bash deploy/compose.test.sh" | "bash deploy/cd-gate.test.sh" | "bash deploy/cd-workflow.test.sh" | "bash deploy/tag-free.test.sh" | "bash deploy/smoke.test.sh" | "bash deploy/deploy-local.test.sh" | "bash deploy/demo-link.test.sh" | "bash deploy/secret-check.test.sh") echo tooling ;;
     # the lint reads every rule line under apps, packages and server, so it runs when they change
     "node .github/scripts/rule-control.mjs lint") echo rules ;; # // rule: rule-lint-step-in-rules-group
     "uv run --locked --project packages/video "*) echo video ;;

@@ -1,7 +1,8 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { UNSAFE_DataRouterContext, useNavigate } from 'react-router'
-import { FirstVisitNote } from './FirstVisitNote'
 import { drawnSchools, fetchCatalogue, type Catalogue } from './catalogue'
+import { liveCount } from './product/live'
+import { StartHere } from './StartHere'
 import { IsoCampus } from './iso/IsoCampus'
 import { campusCatalogue, campusDone } from './iso/campusFixture'
 import { deskFolders, useNotes } from './notesStore'
@@ -92,7 +93,7 @@ function LiveBody({ load }: { load: Load }) {
   }
   return (
     <>
-    <FirstVisitNote />
+    <StartHere live={liveCount(load.catalogue)} />
     <IsoCampus
       catalogue={drawn!}
       done={sets!.done}

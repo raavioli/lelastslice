@@ -42,13 +42,13 @@
 <rect x="441.0" y="479.0" width="34.0" height="14.0" rx="6" fill="none" stroke="#2B2B2B" stroke-width="3"/>
 <path d="M 1081.6,250.0 L 1040.0,253.2 L 1065.8,274.0 L 1040.0,294.8 L 1081.6,298.0" fill="none" stroke="#2B2B2B" stroke-width="5.6"/>
 </g>
-<text x="68.0" y="134.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">sweet</text>
-<text x="68.0" y="204.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salty</text>
-<text x="68.0" y="274.0" font-size="14" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fresh</text>
-<text x="158.0" y="80.8" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
-<text x="258.0" y="80.8" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
-<text x="358.0" y="80.8" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
-<text x="458.0" y="80.8" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
+<text x="68.0" y="134.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">sweet</text>
+<text x="68.0" y="204.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">salty</text>
+<text x="68.0" y="274.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">fresh</text>
+<text x="158.0" y="80.8" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
+<text x="258.0" y="80.8" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
+<text x="358.0" y="80.8" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
+<text x="458.0" y="80.8" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
 <text x="158.0" y="135.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">2</text>
 <text x="258.0" y="135.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
 <text x="358.0" y="135.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
@@ -62,13 +62,13 @@
 <text x="358.0" y="275.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3</text>
 <text x="458.0" y="275.0" font-size="20" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
 <text x="158.0" y="434.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3</text>
-<text x="158.0" y="513.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
+<text x="158.0" y="513.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">tomato</text>
 <text x="258.0" y="422.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">4</text>
-<text x="258.0" y="513.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
+<text x="258.0" y="513.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mozzarella</text>
 <text x="358.0" y="458.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">1</text>
-<text x="358.0" y="513.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
+<text x="358.0" y="513.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">basil</text>
 <text x="458.0" y="470.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0</text>
-<text x="458.0" y="513.0" font-size="12" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
+<text x="458.0" y="513.0" font-size="16" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">mushroom</text>
 <text x="748.0" y="220.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">6 + 4 + 0 + 0 = 10</text>
 <text x="748.0" y="340.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">0 + 4 + 0 + 0 = 4</text>
 <text x="748.0" y="460.0" font-size="26" fill="#2B2B2B" text-anchor="middle" stroke="none" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">3 + 0 + 3 + 0 = 6</text>

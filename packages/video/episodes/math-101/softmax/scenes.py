@@ -826,7 +826,7 @@ def s12(k):                                         # P3 beat 2: each point mult
     cut = lerp(1.0, 1 / math.e, eio(k.p(tb, 0.8)))
     strip(k, 360, 400, START_CM * 9 * cut, "dip", 48, a=ap(k, tb, 0.3) * 0.55)  # tomorrow's: the same rule, a point the other way
     k.text("tomorrow", 250, 430, 24, SOFT, "hand", "l", a=ap(k, tb, 0.3))
-    k.tag("times e, the other way", 620, 424, tb, None, size=26, color=TOM)
+    k.tag("cut by e", 620, 424, tb, None, size=26, color=TOM)
 
 
 def s13(k):                                         # P3 beat 3: salad 10 cm, dip 27.2 cm, cookie 73.9 cm
@@ -1728,6 +1728,9 @@ def gauge(k, cx, cy, r, a=1.0, lit=0.0):
         x1, y1 = cx + math.sin(math.radians(deg)) * (r + 46), cy - math.cos(math.radians(deg)) * (r + 46)
         x2, y2 = cx + math.sin(math.radians(deg)) * (r + 72), cy - math.cos(math.radians(deg)) * (r + 72)
         k.line([(x1, y1), (x2, y2)], TOM if on else GREY, 5 if on else 3, a)
+    ym = cy + r + 59                                                   # the 1/2 mark sits at the bottom, where the stand's post runs and hides it: lead it out beside the post (no numeral: none is spoken here)
+    k.line([(cx + 8, ym), (cx + 50, ym)], GREY, 3, a)
+    k.line([(cx + 50, ym - 10), (cx + 50, ym + 10)], GREY, 3, a)
 
 
 def s60(k):                                         # P17 beat 2: SURPRISE; salad wedge laid from the pointer

@@ -9,6 +9,7 @@ import { routes } from '../routes'
 import { campusTestBudget } from '../test-campus-budget'
 import { stubMapLayout } from '../test-helpers'
 import { readingRect } from './geometry'
+import { WELCOME_KEY } from '../product/welcome'
 import { STORAGE_KEY } from './store'
 
 // The Test window (docs/specs/practice-tests.md, "Addresses and the Test window") and the links to it in the
@@ -68,6 +69,8 @@ const rectOf = (el: HTMLElement) => {
 
 beforeEach(() => {
   localStorage.clear()
+  // The Start here pop up (StartHere) shows over a first visit to /; these tests start with it seen.
+  localStorage.setItem(WELCOME_KEY, 'seen')
   sessionStorage.clear()
   stubMapLayout()
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('min-width: 1024px') || q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))

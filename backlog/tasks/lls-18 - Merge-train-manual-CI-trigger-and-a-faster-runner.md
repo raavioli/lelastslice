@@ -1,11 +1,11 @@
 ---
 id: LLS-18
 title: Merge train, manual CI trigger and a faster runner
-status: To Do
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-10T17:31:00Z'
-updated_date: '2026-12-10T09:19:51Z'
+updated_date: '2026-12-23T05:54:05Z'
 labels:
   - tooling
 dependencies: []
@@ -46,4 +46,6 @@ Founder decisions 2026-11-10: (1) merge train: "merge and push" adds an approved
 2026-12-10 board cleanup: back to To Do. LLS-18.1 is Done; LLS-18.2 and LLS-18.3 are To Do and no lane holds them.
 
 2026-12-10 founder ruling: LLS-18.3 (faster Mac runner) dropped and archived; the merge train LLS-18.2 stays, on the GitHub hosted runner.
+
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): closed as merged into LLS-18.2, which carries the merge train; LLS-18 ACs 1, 2 and 4 repeat it.
 <!-- SECTION:NOTES:END -->

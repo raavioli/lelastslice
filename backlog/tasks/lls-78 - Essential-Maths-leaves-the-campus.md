@@ -1,10 +1,10 @@
 ---
 id: LLS-78
 title: Essential Maths leaves the campus
-status: To Do
+status: Parked
 assignee: []
 created_date: '2026-12-07T09:39:16Z'
-updated_date: '2026-12-21T09:06:18Z'
+updated_date: '2026-12-23T05:54:08Z'
 labels:
   - web
 milestone: m-1
@@ -133,3 +133,9 @@ Rule for every step: a count or a piece of episode text is read from the course 
 - Docs of step 5 updated; `docs/m1-plan.md` and the handover memory at close. CLAUDE.md needs no change.
 - Review: deterministic checks first, then Fable 5.2 reviews the whole diff, with a cross family pass on Cursor `grok-4.7-medium` beside the first pass and the settled points list for each; repeat until no high or medium finding (decision-32). Then one PR; the founder merges.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Board triage 2026-12-23, founder approved (curriculum session lelastslice-da; evidence in scratch/content-session/board-triage/triage-2026-12-23.md): parked, blocked on decision-35 (proposed).
+<!-- SECTION:NOTES:END -->
