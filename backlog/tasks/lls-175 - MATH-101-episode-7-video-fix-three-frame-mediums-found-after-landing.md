@@ -4,6 +4,7 @@ title: 'MATH 101 episode 7 video: fix three frame mediums found after landing'
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:04:19Z'
+updated_date: '2026-12-23T05:39:29Z'
 labels:
   - content
 dependencies: []
@@ -34,3 +35,9 @@ A read only Gemini frames audit of the landed episode 7 video (one still per sce
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder ruling 2026-12-23 (panel, curriculum session lelastslice-10): code shown on screen is exempt from the no numeral before it is spoken rule; on screen code reads exactly as the lecture code (math.log(1 / chance)); the rule still applies to labels and tags. Next session: fix s56 and s52 (and check A1, s12), adjust test_surprise_rules.py so code is exempt with a test that pins it, rebuild episode 7, review, PR.
+<!-- SECTION:NOTES:END -->
