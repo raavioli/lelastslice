@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d">
 <title id="t">Undo in its own unit: your turn</title>
-<desc id="d">One chance of 0.25, read in both units: 2 bits and about 1.386 natural units, with the note the same surprise. On the clipboard of the Shift Manager one arrow is drawn from the natural reading: about 1.386 natural units undone as bits gives about 2.61 wedges. The arrow is not crossed through and carries no label. Beside it two more arrows, one from each reading, lead to blank wheels with question marks. No tick, no cross, no count of 4 and no caption is drawn. What should each reading undo to, and in which unit?</desc>
+<desc id="d">One chance of 0.25, read in both units: 2 bits and about 1.386 natural units, with the note the same surprise. On the clipboard of the Shift Manager one arrow is drawn from the natural reading: about 1.386 natural units undone as bits gives about 2.61 equal wedges. The arrow is not crossed through and carries no label. Beside it two more arrows, one from each reading, lead to blank wheels with question marks. No tick, no cross, no count of 4 and no caption is drawn. What should each reading undo to, and in which unit?</desc>
 <defs>
 <filter id="lls-ink" x="-5%" y="-5%" width="110%" height="110%">
 <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="tremble"/>
@@ -54,7 +54,7 @@
 <text x="110.00" y="300.00" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 1.386</text>
 <text x="110.00" y="322.00" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">natural units</text>
 <text x="310.00" y="300.00" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">about 2.61</text>
-<text x="310.00" y="322.00" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">wedges</text>
+<text x="310.00" y="322.00" font-size="19" fill="#2B2B2B" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">equal wedges</text>
 <text x="210.00" y="410.00" font-size="17" fill="#5A5650" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">the Shift Manager's clipboard</text>
 <text x="480.00" y="330.00" font-size="56" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
 <text x="890.00" y="330.00" font-size="56" fill="#C4472F" text-anchor="middle" dominant-baseline="central" font-family="'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive">?</text>
