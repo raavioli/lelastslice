@@ -1,8 +1,9 @@
 ---
+updated_date: '2026-12-23T05:53:21Z'
 id: decision-49
 title: 'Season 1 demo meet: in person or remote'
 date: '2026-12-22T14:42:47Z'
-status: proposed
+status: accepted
 ---
 ## Context
 
@@ -13,7 +14,11 @@ MATH 101 season 1 is live on the pilot (main 301fbe5, <http://127.0.0.1:8181>, s
 ## Decision
 
 <!-- SECTION:DECISION:BEGIN -->
-Proposed by the curriculum session: in person, demo from the pilot on this Mac; if remote, share the screen of this Mac until LLS-166 is built, rather than open the Funnel for one meet.
+Founder ruling 2026-12-23: remote. Guests open the pilot themselves through the decision-48 demo link (Tailscale Funnel, LLS-166, PR #184), served from the pilot on this Mac and switched on only for the meet. The founder also chose to keep the Funnel rather than move the pilot to a hosted server for now (session lelastslice-f1); hosting stays with decision-34 and LLS-74.
+
+Before the meet: LLS-166 merged and its link tested, and the pilot deployed at or after main 4cece9a with the rebuilt softmax.mp4 copied.
+
+The curriculum session first proposed in person, or a screen share until LLS-166 is built.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
