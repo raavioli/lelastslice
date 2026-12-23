@@ -1,8 +1,9 @@
 ---
+updated_date: '2026-12-23T05:43:27Z'
 id: decision-50
 title: A figure label that does not fit its share sized tile sits below the tile
 date: '2026-12-22T14:42:48Z'
-status: proposed
+status: accepted
 ---
 ## Context
 

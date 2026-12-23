@@ -256,9 +256,14 @@ functions, two ids in each `between`, and one to six optional points.
 No text in a figure SVG may render under 10 px when the SVG is drawn 900 px
 wide. The rendered size is the text's font size, times the scale of every
 ancestor group, times 900 over the viewBox width. The rule is checked by
-`packages/course-format/test/figure-text-size.test.ts`, for the episodes that
-meet it (math-101 logarithms and rounding); the episodes that do not yet are
-named in that file and are not checked.
+`packages/course-format/test/figure-text-size.test.ts`, for every math-101
+episode, read from its episodes folder, so a new episode is checked too
+(LLS-161).
+
+A label that does not fit its share sized tile at that size sits below the
+tile. The tile keeps its width, so every share stays exact and readable by
+width; the tile is never widened to make room for its label (decision-50).
+No test checks this rule; the figure review does.
 
 ## Server
 
