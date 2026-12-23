@@ -3,10 +3,11 @@ id: LLS-176
 title: >-
   The Pizza Center is a landing page: what Le Last Slice is, its features, the
   curriculum, and a Start here pop up
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T17:06:15Z'
+updated_date: '2026-12-23T19:46:59Z'
 labels:
   - web
 dependencies: []
@@ -22,22 +23,22 @@ The founder read the product page (LLS-162) on the pilot and said it does not ma
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The page in the Pizza Center opens with what Le Last Slice is and who it is for, then a plain feature list of what exists today, each marked live
-- [ ] #2 The curriculum lists each school, course, season and episode from the live catalogue, MATH 101 first, the sample course never shown, live episodes linked and the rest marked coming
-- [ ] #3 A Start here pop up over the campus opens the first lesson of the featured course, offers the product page as a second link, closes on Escape, and stops showing once acted on
-- [ ] #4 Playwright opens the page and the pop up at 390 and 1280 px; the axe scan is clean; shots are taken for the founder
+- [x] #1 The page in the Pizza Center opens with what Le Last Slice is and who it is for, then a plain feature list of what exists today, each marked live
+- [x] #2 The curriculum lists each school, course, season and episode from the live catalogue, MATH 101 first, the sample course never shown, live episodes linked and the rest marked coming
+- [x] #3 A Start here pop up over the campus opens the first lesson of the featured course, offers the product page as a second link, closes on Escape, and stops showing once acted on
+- [x] #4 Playwright opens the page and the pop up at 390 and 1280 px; the axe scan is clean; shots are taken for the founder
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
-- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
+- [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
 - [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -721,3 +722,9 @@ picture concrete. The app counts them.
    curriculum session's).
 3. "What is coming" stays as a short fifth section.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Closed 2026-12-24 by the platform session on the standing founder word to merge when green and deploy. Merged as 5c040aa (PR #195, head 832ad76, hosted ci.yml 51365060487 green on that head); on the pilot since the f1f1480 deploy, smoke 5 of 5, and the served bundle holds the Start here pop up. DoD 5 is NOT checked: no Cursor pass (weekly quota out); the cross family review ran on Gemini and DeepSeek. DoD 6 does not apply.
+<!-- SECTION:NOTES:END -->

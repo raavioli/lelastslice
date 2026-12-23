@@ -1,11 +1,11 @@
 ---
 id: LLS-163
 title: UI and visual polish before the first demo
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-22T08:16:29Z'
-updated_date: '2026-12-22T10:43:02Z'
+updated_date: '2026-12-23T19:46:58Z'
 labels:
   - web
 dependencies: []
@@ -21,21 +21,21 @@ Founder request 2026-12-22: graphic upgrades so the product looks finished and s
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A visual audit of every page at 390 and 1280 px is written, each rough edge named with its page and width
-- [ ] #2 The upgrades chosen from the audit are built through the design tokens, with axe and the 6 cm print rules still green
-- [ ] #3 Before and after shots are shown to the founder
+- [x] #1 A visual audit of every page at 390 and 1280 px is written, each rough edge named with its page and width
+- [x] #2 The upgrades chosen from the audit are built through the design tokens, with axe and the 6 cm print rules still green
+- [x] #3 Before and after shots are shown to the founder
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
-- [ ] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
-- [ ] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
-- [ ] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
+- [x] #1 TDD: a failing test, run and seen to fail for the right reason, preceded the code; a bug fix started with a test that reproduces the bug
+- [x] #2 Every new rule has a negative control: broken, its test seen failing, restored, seen passing
+- [x] #3 Hosted CI is green in every job on the pull request's exact head, the merge gate of decision-41; a pull request branch that carries code, .claude/ or backlog/docs/ (course text alone is exempt) ran the ci-local skill once, passing, before its first push
+- [x] #4 Exercised in the running app the way a learner would use it; docs only changes exempt
 - [ ] #5 Review by decision-32 in full: deterministic checks first, a Cursor pass on a model family other than the drafter's and the reviewer's beside the first pass, a settled points list for every pass, repeat until a pass finds no high or medium finding, fix the lows once each verified by a labelled check, and give a low fix that states a mechanism one more pass on that fix only; then a PR; the founder merges on merge and push, except a PR that changes only backlog/ files, which Claude merges when the board check passes (doc-1 rule 3)
 - [ ] #6 Course content: Fable drafted the story, Opus drafted and reviewed the maths and facts; not applicable to code
-- [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
-- [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
+- [x] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
+- [x] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -405,3 +405,9 @@ demo. Part A words approved.
    demo, or wait for drawn ones? Recommended: accept. Wrong if an olive
    for a pool reads as a mistake and not a joke.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Closed 2026-12-24 by the platform session on the standing founder word to merge when green and deploy. Merged as f1f1480 (PR #196, head ba434d1, hosted ci.yml 51403823786 green on that head); the pilot was deployed to f1f1480, smoke 5 of 5. Criterion 3: before and after shots of rounds 1 and 2 were opened for the founder; round 3 shots were taken but not shown, as the founder asked on 2026-12-23 that no more screenshots be shown. DoD 5 is NOT checked: no Cursor pass (weekly quota out); Gemini and DeepSeek reviewed rounds 1 and 2 and were out of quota for round 3, which Fable alone reviewed. DoD 6 does not apply (no course content). Left open for the founder: the name Notes now appears as the window, its h2 and its inner Notes region (a wording call).
+<!-- SECTION:NOTES:END -->

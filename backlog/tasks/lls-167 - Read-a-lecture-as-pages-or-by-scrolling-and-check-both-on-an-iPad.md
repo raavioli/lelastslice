@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-22T10:24:27Z'
-updated_date: '2026-12-22T12:33:14Z'
+updated_date: '2026-12-23T19:46:59Z'
 labels:
   - web
 dependencies: []
@@ -21,9 +21,9 @@ Founder request 2026-12-22: read a lecture as pages, like slides, as well as by 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The Lecture page offers page mode (one beat per page, next and back, swipe, arrow keys, page n of 6) and scroll mode, with a switch the device remembers
-- [ ] #2 Every beat, figure, formula, code block and the video reads in both modes; nothing is lost or repeated between them
-- [ ] #3 Playwright checks both modes at 390, 1280 and iPad sizes 820 by 1180 portrait and 1180 by 820 landscape; axe is clean in both; keyboard and screen reader users can move between pages
+- [x] #1 The Lecture page offers page mode (one beat per page, next and back, swipe, arrow keys, page n of 6) and scroll mode, with a switch the device remembers
+- [x] #2 Every beat, figure, formula, code block and the video reads in both modes; nothing is lost or repeated between them
+- [x] #3 Playwright checks both modes at 390, 1280 and iPad sizes 820 by 1180 portrait and 1180 by 820 landscape; axe is clean in both; keyboard and screen reader users can move between pages
 - [ ] #4 The founder sees shots of both modes on the iPad sizes, and a walk on a real iPad (or its simulator) is recorded
 <!-- AC:END -->
 
@@ -350,3 +350,9 @@ Settled by the founder, 2026-12-22:
 Deep links (B4) and the button words (Part A) are
 recommendations the founder can overrule on reading.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Merged 2026-12-24 as ae60d0f (PR #197, head 64ac9fc, hosted ci.yml 51419649254 green on that head), with the compact header in Pages mode. Stays In Progress for criterion 4 alone: the founder views both modes at the iPad sizes and a walk on a real iPad (or its simulator) is recorded. Known residual: in Pages mode the Read slot ref still sets state as the lecture opens, so the F6 focus gap test of LLS-106 covers Scroll only.
+<!-- SECTION:NOTES:END -->
