@@ -222,6 +222,9 @@ describe('IsoCampus', () => {
 
 describe('the zoom band', () => {
   const kits = () => document.querySelectorAll('[data-id$="/kit"]').length
+  // The life layer's near detail (LLS-171 slice 2): seats, people standing and crates, and the lamps beside the walk and the quay.
+  const detail = () => document.querySelectorAll('[data-id^="seat/"], [data-id^="stander/"], [data-id^="crates/"]').length
+  const lamps = () => document.querySelectorAll('[data-id^="lamp-"]').length
   // The Registrar's Office and the places show their names in the far band too, from the width their building has on screen
   // (labels.ts, far-band-no-course-name); a course name is near detail only.
   const CIVIC = ["Registrar's Office", ...PLACES.map((p) => p.title)]
@@ -233,6 +236,8 @@ describe('the zoom band', () => {
     mount()
     expect(campus()).toHaveAttribute('data-band', 'far')
     expect(kits()).toBe(0)
+    expect([detail(), lamps()]).toEqual([0, 4])
+    expect(document.querySelectorAll('[data-id="smoke/chimney"], [data-id="van/kitchen"], [data-id="paths"]')).toHaveLength(3)
     expect(courseNames()).toBe(0)
     expect(civicNames()).toBe(CIVIC.length)
     expect([...document.querySelectorAll('.labels .lbl-school')].map((t) => t.textContent).sort()).toEqual(['AI Engineering', 'Mathematics', 'Sample School'])
@@ -291,11 +296,13 @@ describe('the zoom band', () => {
     expect(scale()).toBeGreaterThanOrEqual(5)
     expect(svg).toHaveAttribute('data-band', 'near')
     expect(kits()).toBe(5)
+    expect([detail(), lamps()]).toEqual([13, 14])
     expect(courseNames()).toBeGreaterThan(0)
     fireEvent.wheel(svg, { deltaY: 400, clientX: 640, clientY: 380 })
     expect(scale()).toBeLessThan(5)
     expect(svg).toHaveAttribute('data-band', 'far')
     expect(kits()).toBe(0)
+    expect([detail(), lamps()]).toEqual([0, 4])
     expect(courseNames()).toBe(0)
   })
 })
@@ -304,13 +311,14 @@ describe('boats and buses', () => {
   const movers = () => [...document.querySelectorAll<SVGElement>('.iso svg .mover')]
   const toggle = () => screen.queryByRole('button', { name: 'Pause motion' })
 
-  it('moves each boat and bus by a CSS animation on its own element, 14 in all, and none of them takes the pointer or the keyboard', () => {
+  it('moves each boat and bus by a CSS animation on its own element, 32 in all in the far band, and none of them takes the pointer or the keyboard', () => {
     reduceMotion = false
     mount()
-    expect(movers()).toHaveLength(14)
+    expect(movers()).toHaveLength(32)
     for (const m of movers()) {
       expect(m.style.getPropertyValue('--run-x')).toMatch(/^-?[\d.]+px$/)
       expect(m.style.getPropertyValue('--run-s')).toMatch(/^[\d.]+s$/)
+      expect(m.style.getPropertyValue('--run-d')).toMatch(/^-?[\d.]+s$/) // 0s, or a head start for a mover with a phase
       expect(m.style.pointerEvents).toBe('none')
       expect([m.getAttribute('role'), m.getAttribute('tabindex'), m.getAttribute('aria-label')]).toEqual([null, null, null])
     }

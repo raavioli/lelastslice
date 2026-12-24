@@ -20,12 +20,20 @@ import { coastDistance, land, onLand } from './pieces/ground/land'
 import { lighthouse } from './pieces/ground/lighthouse'
 import { HOUSES, mainland } from './pieces/ground/mainland'
 import { FERRY_PIER, MARINA_PIER, pier } from './pieces/ground/pier'
+import { crates } from './pieces/ground/crates'
+import { PATH_KEEP_CLEAR, paths } from './pieces/ground/paths'
 import { quay } from './pieces/ground/quay'
+import { seats } from './pieces/ground/seat'
 import { treeFootprints, trees } from './pieces/ground/trees'
 import { plotGround, yard } from './pieces/ground/yard'
 import { waves } from './pieces/ground/waves'
 import { boats } from './pieces/movers/boats'
 import { ecoBuses } from './pieces/movers/ecoBus'
+import { gulls } from './pieces/movers/gull'
+import { scooters } from './pieces/movers/scooter'
+import { chimney, smoke } from './pieces/movers/smoke'
+import { vans } from './pieces/movers/van'
+import { isNearWalker, standers, walkers } from './pieces/movers/walker'
 import { hall, isDoorKit } from './pieces/movers/halls'
 import { buildingNameSpots, schoolNameSpots, settleNames, type NameSpot } from './names'
 import { signposts } from './pieces/roads/signpost'
@@ -183,13 +191,14 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
       ...layout.plotRects,
       { x0: -32, y0: 92, x1: 32, y1: 96 }, // the quay apron
       { x0: 28, y0: 92, x1: 32, y1: 134 },
+      ...PATH_KEEP_CLEAR, // rule: world-trees-off-the-paths
       around(LIGHTHOUSE.x, LIGHTHOUSE.y, 2),
       ...HOUSES,
     ],
   })
 
   // The land and its coast, then the ground that carries a click: a yard for each school, the ground of each plot.
-  sheets.push(...coast(), ...land(), ...quay())
+  sheets.push(...coast(), ...land(), ...quay(), ...paths())
   for (const y of layout.yards) sheets.push(...yard({ slug: y.id, rect: y.rect }))
   layout.plots.forEach((p, k) => sheets.push(...plotGround({ n: p.n, rect: layout.plotRects[k]! })))
   for (const d of layout.districts) {
@@ -256,7 +265,7 @@ export function openSea(taken: Rect[]): (x: number, y: number) => boolean {
 
 // Where the lighthouse stands, on the tip of the peninsula, and the two buoys that mark the mouth of the harbour (spec section 6).
 const LIGHTHOUSE = { x: 146, y: 146 }
-const MOUTH = { x0: 12, x1: 24, y: 143 }
+const MOUTH = { x0: 6, x1: 29, y: 146 }
 
 // A lamp post of the plaza: a post standing at (x, y) under a round gold lantern.
 function lamp(x: number, y: number): DrawItem {
@@ -435,7 +444,7 @@ function roadsPart(layout: CampusLayout): Part {
 export function buildingPart(b: BuildingLayout, index: number, band: Band = 'near', tests = true): Part {
   const inside = raise(classroomPart(b, index, tests), b.box.z)
   const id = b.id
-  const outside = hall(b, index, { band })
+  const outside = hall(b, index, { band, glow: tests })
   inside.targets.set(id, { id, level: 'course', name: `Course: ${b.title}`, title: b.title, frame: b.box, parent: id.split('/')[0]!, course: id, opens: { window: 'course' } })
   // The course's name stands just above its hall.
   // The door kit is left out, so the name stands in one place in both zoom bands.
@@ -1100,17 +1109,40 @@ export function civicPart(layout: CampusLayout): Part {
   }
 }
 
+// ---------------------------------------------------------------- the life layer
+
+// The life layer of LLS-171 slice 2 (spec, "Parts and bands"): scenery that makes the campus a place people use. It is inert, unnamed and
+// out of the tab order. Fixed data, drawn the same for every campus; `campusPart` knows nothing of it, so the land is not rebuilt when a band
+// changes.
+const noTargets = (items: DrawItem[]): Part => ({ items, targets: new Map(), labels: [] })
+
+/** What both bands show: the chimney and its smoke, the vans, the scooters, the gulls and the walkers of the walk and the quay. */
+export function lifePart(o: { reducedMotion: boolean }): Part {
+  return noTargets([...chimney(), ...smoke(o), ...vans(o), ...scooters(o), ...gulls(o), ...walkers(o).filter((w) => !isNearWalker(w.id))])
+}
+
+// A lamp post of the walk or the quay edge stands on the island top, as the plaza lamps do.
+const LAMPS: [number, number][] = [[-30, 18.4], [-6, 18.4], [8, 18.4], [36, 18.4], [48, 18.4], [58, 18.4], [-18, 95.4], [-6, 95.4], [6, 95.4], [18, 95.4]]
+
+/** Near detail only: the seats, the lamps beside the walk and the quay, the crates, the people standing and the walkers of the plaza. */
+export function lifeDetailPart(o: { reducedMotion: boolean }): Part {
+  return noTargets([...seats(), ...standers(), ...walkers(o).filter((w) => isNearWalker(w.id)), ...LAMPS.map(([x, y]): DrawItem => ({ ...raiseItem(lamp(x, y), ISLAND_TOP), inert: true })), ...crates()])
+}
+
+/** The parts of the life layer a band shows: the near detail joins them only in the near band. */
+export const lifeOf = (band: Band, far: Part, near: Part): Part[] => (band === 'near' ? [far, near] : [far]) // rule: life-detail-near-only
+
 // ---------------------------------------------------------------- assemble
 
-export type Parts = { campus: Part; roads: Part; civic: Part; buildings: Part[]; channels: Part[] }
+export type Parts = { campus: Part; roads: Part; civic: Part; buildings: Part[]; channels: Part[]; life: Part[] }
 
 // The order the ground sheets are painted in (LLS-171 slice 1). The shallows and the waves first, the cliff under the sand, the lawn on the
-// sand, the beach on the lawn, the yards and plots on it, the crust, the quay, then the roads and the plaza.
-const SHEET_ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'roads/ground', 'road:', 'plaza']
+// sand, the beach on the lawn, the yards and plots on it, the crust, the quay, then the footpath, so a road paints over it where they cross, then the roads and the plaza.
+const SHEET_ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'paths', 'roads/ground', 'road:', 'plaza']
 const sheetRank = (id: string) => SHEET_ORDER.findIndex((p) => id.startsWith(p))
 
 export function assemble(parts: Parts, buildings: { id: string; box: Box3 }[], t0 = performance.now()): World {
-  const all = [parts.campus, parts.roads, parts.civic, ...parts.buildings, ...parts.channels]
+  const all = [parts.campus, parts.roads, parts.civic, ...parts.buildings, ...parts.channels, ...parts.life]
   // The ground sheets are not depth sorted: the cliff, the quay and the crust are sheets whose boxes hold water or stand
   // beside what stands. Everything that stands is sorted, and painted after them.
   const sheets = all.flatMap((p) => p.sheets ?? [])
@@ -1148,11 +1180,13 @@ export type CampusView = { started?: Set<string>; roadmaps?: Record<string, Road
 export function buildWorld(cat: Catalogue, layout: CampusLayout, seasons: Seasons, done: Set<string>, view: CampusView = {}): World {
   const t0 = performance.now()
   const courses = coursesOf(cat, layout)
+  const life = { reducedMotion: view.reducedMotion ?? false }
   const parts: Parts = {
     campus: campusPart(cat, layout, { reducedMotion: view.reducedMotion ?? false }),
     roads: roadsPart(layout),
     civic: civicPart(layout),
     buildings: layout.buildings.map((b, i) => buildingPart(b, i, view.band ?? 'near', hasEpisodes(courses[i]!))),
+    life: lifeOf(view.band ?? 'near', lifePart(life), lifeDetailPart(life)),
     channels: layout.buildings.map((b, i) =>
       channelPart(b, i, courses[i]!, { season: seasons[b.id] ?? 0, done, started: view.started ?? done, roadmap: view.roadmaps?.[b.id] ?? null, folders: view.folders?.[b.id] ?? [] }),
     ),

@@ -4,6 +4,7 @@ import type { Catalogue } from '../catalogue'
 import { buildCampusLayout, type CampusLayout, type Rect } from './layout'
 import { inBeach, inCrust, onLawn } from './pieces/ground/land'
 import { HOUSES } from './pieces/ground/mainland'
+import { PATH_KEEP_CLEAR } from './pieces/ground/paths'
 import { MAX_TREES } from './pieces/ground/trees'
 import { LAND_SLOTS, slotCentre } from './slots'
 import { buildWorld } from './world'
@@ -84,6 +85,27 @@ describe('trees in the draw list', () => {
     }
   })
 
+  // The trees the world plants, not the sites the trees test plants for itself: none stands on a footpath or the strip of the lamps and seats.
+  // Inference, measured: this check is a dead control. Dropping the PATH_KEEP_CLEAR spread from world.ts leaves it green, because the groves
+  // never reach a path (the 102 trees do not change), so the wiring test below proves the spread instead.
+  it('stand off the footpaths and the strip of the lamps and seats', () => {
+    const boxes = trees.map((t) => ({ id: t.id, box: { x0: t.box.x, y0: t.box.y, x1: t.box.x + t.box.w, y1: t.box.y + t.box.d } }))
+    for (const r of PATH_KEEP_CLEAR) for (const { id, box } of boxes) expect(box.x0 < r.x1 && r.x0 < box.x1 && box.y0 < r.y1 && r.y0 < box.y1, `${id} on a path`).toBe(false)
+  })
+
+  // The wiring: a rect added to PATH_KEEP_CLEAR over a tree the world plants takes that tree away, as T5 does with a grove.
+  it('take their footprints from PATH_KEEP_CLEAR: a rect over a planted tree clears it', () => {
+    const t = trees[0]!
+    const over: Rect = { x0: t.box.x, y0: t.box.y, x1: t.box.x + t.box.w, y1: t.box.y + t.box.d }
+    PATH_KEEP_CLEAR.push(over)
+    try {
+      const after = buildWorld(campusCatalogue, layout, {}, campusDone).items.filter((i) => isTree(i.id))
+      for (const a of after) expect(meets(rect(a.box), over), `${a.id} on the added rect`).toBe(false) // rule: world-trees-off-the-paths
+    } finally {
+      PATH_KEEP_CLEAR.pop()
+    }
+  })
+
   // The whole box of every tree, not its centre: all four corners on the lawn and off the crust and the beach, and the box clear of the door
   // strip of every building, of every plot, of the quay aprons, the lighthouse and the houses (spec T3; rules trees-stand-on-the-lawn,
   // trees-off-the-door-strip). Run on the demo world and on the fullest world the land seats.
@@ -134,8 +156,10 @@ describe('trees in the draw list', () => {
   })
 })
 
-// Measured on 2026-12-24 with the demo fixture and no bookmarked folder, on the peninsula: 378 items in the near band and 373 in the far band, of
-// which 18 are ground sheets. The ceilings are the counts plus 5: room for a few bookmarked folders, not for a new kind of scenery.
+// Measured on 2026-12-24 with the demo fixture and no bookmarked folder, on the peninsula with the ground and still things of the life layer
+// and the movers of the life layer (LLS-171 slice 2, sub slices C and D: the footpath, the chimney and smoke, the vans, scooters, gulls and walkers, and in
+// the near band the seats, lamps, crates and people standing):
+// 424 items in the near band and 394 in the far band, of which 19 are ground sheets. The ceilings are the counts plus 5: room for a few bookmarked folders, not for a new kind of scenery.
 describe('the draw list ceilings', () => {
   it('keeps the whole draw list of the demo campus under its ceiling, in each band', () => {
     expect(world.items.length).toBeLessThanOrEqual(NEAR_CEILING)
@@ -153,5 +177,30 @@ describe('the draw list ceilings', () => {
   })
 })
 
-const NEAR_CEILING = 383
-const FAR_CEILING = 378
+// LLS-171 slice 2: what the life layer stands on the land shares no volume with anything else that stands, on the fullest campus.
+describe('the life layer on the fullest campus', () => {
+  const LIFE = /^(seat|stander|crates|van|smoke|walker|scooter|gull)\/|^lamp-.*\.4$|^lamp-.*-95\.4$/
+  const meet = (a: { x: number; y: number; z: number; w: number; d: number; h: number }, b: typeof a) =>
+    a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6 && a.y < b.y + b.d - 1e-6 && b.y < a.y + a.d - 1e-6 && a.z < b.z + b.h - 1e-6 && b.z < a.z + a.h - 1e-6
+
+  it('F3 shares no volume with the 800 or so standing boxes of five schools of four halls', () => {
+    const lay = buildCampusLayout(big)
+    const w = buildWorld(big, lay, {}, new Set())
+    const items = w.items.slice(w.ground)
+    const life = items.filter((i) => LIFE.test(i.id))
+    expect(life.length).toBeGreaterThanOrEqual(25)
+    const hits = life.flatMap((a) => items.filter((b) => b !== a && meet(a.box, b.box)).map((b) => `${a.id} x ${b.id}`))
+    expect(hits.slice(0, 10)).toEqual([])
+  })
+
+  it('reports a walker through the fountain (the control)', () => {
+    const lay = buildCampusLayout(big)
+    const items = buildWorld(big, lay, {}, new Set()).items
+    const fountain = items.find((i) => i.id === 'fountain')!
+    const walker = { x: fountain.box.x + 0.5, y: fountain.box.y + 0.5, z: fountain.box.z, w: 0.3, d: 0.3, h: 1.7 }
+    expect(meet(walker, fountain.box)).toBe(true)
+  })
+})
+
+const NEAR_CEILING = 429
+const FAR_CEILING = 399

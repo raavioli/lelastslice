@@ -45,10 +45,10 @@
 .iso .lbl-plot { font-size: 13px; fill: var(--ink-soft); }
 .iso .lbl-focus { stroke: var(--cheese); stroke-width: 9px; }
 
-/* Boats and buses: each runs from its still frame to the end of its run, fades out there and fades in again at its
+/* Movers: each runs from its still frame to the end of its run, fades out there and fades in again at its
    start, so it never backs up. The run and its time come from the draw list (SvgScene), and "Pause motion" stops
    every one where it is. */
-.iso svg .mover { animation: mover-run var(--run-s) linear infinite; will-change: transform; }
+.iso svg .mover { animation: mover-run var(--run-s) linear var(--run-d, 0s) infinite; will-change: transform; }
 .iso svg[data-motion='paused'] .mover { animation-play-state: paused; }
 @keyframes mover-run {
   0% { transform: translate(0, 0); opacity: 0; }

@@ -18,7 +18,8 @@ import { waves } from './pieces/ground/waves'
 import { AREAS, classroomFurniture, WHITEBOARD } from './interior'
 import { targetCam } from './overlay'
 import { roadmapOf } from '../roadmap'
-import { assemble, buildWorld, openSea, roadArrows, whiteboardLayout } from './world'
+import { C } from './shapes'
+import { assemble, buildingPart, buildWorld, openSea, roadArrows, whiteboardLayout } from './world'
 import { inkOf, NAME_INK } from './names'
 
 // How far a name stands over the highest point its building paints, in iso units: 0.7, or for a name with a tail that would hang into the roof, higher by the depth of the tail.
@@ -496,10 +497,14 @@ describe('every school stands in a yard on the one land', () => {
       return [b.x + b.w / 2, b.y + b.d / 2]
     }
     expect(middle('lighthouse')).toEqual([146, 146])
-    expect(middle('buoy/mouth-tomato')).toEqual([12, 143])
-    expect(middle('buoy/mouth-basil')).toEqual([24, 143])
+    expect(middle('buoy/mouth-tomato')).toEqual([6, 146])
+    expect(middle('buoy/mouth-basil')).toEqual([29, 146])
   })
 })
+
+// What the near band alone adds of the life layer (LLS-171 slice 2, spec section 6): seats, people standing, crates, the lamps beside the walk and the quay.
+const PLAZA_LAMPS = new Set(['lamp-6-6', 'lamp-6--6', 'lamp--6-6', 'lamp--6--6'])
+const isLifeDetail = (it: DrawItem) => /^(seat|stander|crates)\//.test(it.id) || (it.id.startsWith('lamp-') && !PLAZA_LAMPS.has(it.id)) || it.id === 'walker/10' || it.id === 'walker/11'
 
 describe('the zoom band in the draw list', () => {
   const far = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, band: 'far' })
@@ -507,21 +512,55 @@ describe('the zoom band in the draw list', () => {
     expect(far.items.filter(isDoorKit)).toEqual([])
     expect(world.items.filter(isDoorKit).map((i) => i.id).sort()).toEqual(layout.buildings.map((b) => `${b.id}/kit`).sort())
   })
-  it('changes nothing else: the far band is the near band less its door kits', () => {
-    expect(far.items.map((i) => i.id).sort()).toEqual(world.items.filter((i) => !isDoorKit(i)).map((i) => i.id).sort())
+  it('changes nothing else: the far band is the near band less its door kits and the life detail', () => {
+    expect(far.items.map((i) => i.id).sort()).toEqual(world.items.filter((i) => !isDoorKit(i) && !isLifeDetail(i)).map((i) => i.id).sort())
     expect([...far.targets.keys()]).toEqual([...world.targets.keys()])
   })
 })
 
+describe('the life layer in the zoom bands', () => {
+  const far = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, band: 'far' })
+  const count = (w: typeof world, prefix: string) => w.items.filter((i) => i.id.startsWith(prefix)).length
+
+  // F1: lamps, seats, crates and the people standing are near detail, left out of the far band and never hidden.
+  it('F1 leaves the life detail out of the far band', () => {
+    for (const prefix of ['seat/', 'stander/', 'crates/']) expect(count(far, prefix), prefix).toBe(0)
+    expect(count(far, 'lamp-')).toBe(4)
+    expect(far.items.find((i) => i.id === 'walker/10')).toBeUndefined()
+    expect(far.items.find((i) => i.id === 'walker/11')).toBeUndefined()
+    for (const id of ['walker/10', 'walker/11']) expect(world.items.filter((i) => i.id === id), id).toHaveLength(1)
+    expect([count(world, 'seat/'), count(world, 'stander/'), count(world, 'crates/'), count(world, 'lamp-')]).toEqual([7, 5, 1, 14])
+  })
+
+  it('keeps the chimney and the van parked at the kitchen door in both bands', () => {
+    for (const w of [far, world]) for (const id of ['smoke/chimney', 'van/kitchen', 'paths']) expect(w.items.filter((i) => i.id === id), id).toHaveLength(1)
+  })
+
+  it('keeps every life item scenery: inert, no hit, no name', () => {
+    for (const it of world.items.filter((i) => /^(seat|stander|crates|van|smoke|paths|walker|scooter|gull)/.test(i.id) || (i.id.startsWith('lamp-') && !PLAZA_LAMPS.has(i.id)))) {
+      expect([it.id, it.inert, it.hit, it.primary]).toEqual([it.id, true, undefined, undefined])
+    }
+  })
+})
+
+// Every id a mover can carry: a boat, a bus, or a piece of the life layer.
+const MOVER_ID = /^(bus|sail-boat|row-boat|fishing-boat|ferry)-|^(walker|scooter|van|gull)\/|^smoke\/puff-/
+
 describe('motion in the draw list', () => {
-  it('runs every boat and bus, and nothing else, unless the learner asks for reduced motion', () => {
+  // F2: every mover runs unless the learner asks for reduced motion, and then none does, in either band.
+  it('F2 runs every boat, bus and life mover, and nothing else, unless the learner asks for reduced motion: 32 in the far band, 34 in the near band', () => {
+    const far = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, band: 'far' })
+    expect(far.items.filter(isMoving)).toHaveLength(32)
     const moving = world.items.filter(isMoving).map((i) => i.id)
-    expect(moving).toHaveLength(14)
-    expect(moving.every((id) => /^(bus|sail-boat|row-boat|fishing-boat|ferry)-/.test(id))).toBe(true)
-    const still = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, reducedMotion: true })
-    expect(still.items.filter(isMoving)).toEqual([])
-    // The still frame is the same picture: the same items in the same order.
-    expect(still.items.map((i) => i.id)).toEqual(world.items.map((i) => i.id))
+    expect(moving).toHaveLength(34)
+    expect(moving.every((id) => MOVER_ID.test(id))).toBe(true)
+    for (const band of ['far', 'near'] as const) {
+      const still = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, reducedMotion: true, band })
+      expect(still.items.filter(isMoving), band).toEqual([])
+      // The still frame is the same picture: the same items in the same order.
+      const run = band === 'far' ? far : world
+      expect(still.items.map((i) => i.id)).toEqual(run.items.map((i) => i.id))
+    }
   })
 })
 
@@ -553,7 +592,7 @@ describe('the sea in the draw list', () => {
 
   it('draws waves on open water only: off the land, 2 units off every coast, and off the piers, the arms and the buoys of the mouth', () => {
     const rects = [...pier(FERRY_PIER), ...pier(MARINA_PIER), ...breakwater().filter((i) => i.id.startsWith('breakwater/arm-'))].map((i) => rect(i.box))
-    rects.push(...[12, 24].map((x) => ({ x0: x - 1.5, y0: 141.5, x1: x + 1.5, y1: 144.5 })))
+    rects.push(...[6, 29].map((x) => ({ x0: x - 1.5, y0: 144.5, x1: x + 1.5, y1: 147.5 })))
     const water = (x: number, y: number) => !onLand(x, y) && coastDistance(x, y) >= 2 && !rects.some((r) => x >= r.x0 - 1 && x <= r.x1 + 1 && y >= r.y0 - 1 && y <= r.y1 + 1)
     const want = waves({ bounds: layout.sea, isWater: water })
     expect(want).toHaveLength(1)
@@ -575,23 +614,23 @@ describe('world draw list', () => {
   const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 4, 'maths/algebra': 1 }, campusDone, { folders: FOLDERS })
 
   it('paints the ground sheets first, in their order', () => {
-    const ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'roads/ground', 'road:', 'plaza']
+    const ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'paths', 'roads/ground', 'road:', 'plaza']
     const sheets = world.items.slice(0, world.ground)
     const ranks = sheets.map((i) => ORDER.findIndex((p) => i.id.startsWith(p)))
     expect(ranks.filter((r) => r < 0)).toEqual([])
     expect(ranks, 'ranks never fall').toEqual([...ranks].sort((a, b) => a - b))
-    // Every sheet the world draws, once: the coast five, the lawn, the waves, a yard for each school, the plots, the crust, the quay, the road ground, a lane for each prerequisite, the plaza.
-    expect(world.ground).toBe(1 + 1 + 1 + 1 + 1 + 1 + layout.districts.length + layout.plots.length + 1 + 1 + 1 + layout.roads.length + 1)
+    // Every sheet the world draws, once: the coast five, the lawn, the waves, a yard for each school, the plots, the crust, the quay, the footpath, the road ground, a lane for each prerequisite, the plaza.
+    expect(world.ground).toBe(1 + 1 + 1 + 1 + 1 + 1 + layout.districts.length + layout.plots.length + 1 + 1 + 1 + 1 + layout.roads.length + 1)
     // A sheet lies on the water or on the island top: nothing of it stands.
     for (const it of sheets) expect(it.box.z + it.box.h, it.id).toBeLessThanOrEqual(ISLAND_TOP + 0.3)
     // And nothing after them is a sheet.
-    expect(world.items.slice(world.ground).filter((i) => /^(coast\/|land$|yard\/|plot\/|crust$|quay$|waves$|roads\/ground$|road:|plaza$)/.test(i.id))).toEqual([])
+    expect(world.items.slice(world.ground).filter((i) => /^(coast\/|land$|yard\/|plot\/|crust$|quay$|paths$|waves$|roads\/ground$|road:|plaza$)/.test(i.id))).toEqual([])
   })
 
   it('refuses a ground sheet that has no place in the order', () => {
     const part = (sheets: DrawItem[]) => ({ items: [], targets: new Map<string, never>(), labels: [], sheets })
     const lost: DrawItem = { id: 'mystery', box: { x: 0, y: 0, z: 0, w: 1, d: 1, h: 0.01 }, shapes: [], inert: true }
-    const parts = { campus: part([lost]), roads: part([]), civic: part([]), buildings: [], channels: [] }
+    const parts = { campus: part([lost]), roads: part([]), civic: part([]), buildings: [], channels: [], life: [] }
     expect(() => assemble(parts, [])).toThrow(/mystery/)
     expect(() => assemble({ ...parts, campus: part([{ ...lost, id: 'quay' }]) }, [])).not.toThrow()
   })
@@ -717,7 +756,7 @@ describe('the plaza', () => {
   })
 
   it('has four lamp posts, each a post under a gold lantern, standing on a gold ring of the paving', () => {
-    const lamps = world.items.filter((i) => i.id.startsWith('lamp-'))
+    const lamps = world.items.filter((i) => PLAZA_LAMPS.has(i.id))
     expect(lamps).toHaveLength(4)
     const gold = polys('plaza').filter((p) => p.fill === '#f2cf5b')
     expect(gold).toHaveLength(1)
@@ -730,5 +769,34 @@ describe('the plaza', () => {
       for (let k = 0; k < gold[0]!.pts.length; k += 2) if (Math.hypot(gold[0]!.pts[k]! - foot.x, (gold[0]!.pts[k + 1]! - foot.y) * 2) < 2.2) near++
       expect(near, `${l.id} ring`).toBeGreaterThanOrEqual(8) // rule: lamp-on-gold-ring
     }
+  })
+})
+
+describe('the hall glow wiring', () => {
+  it('buildingPart lights the door wall of a hall with episodes by exactly one cheese pane, and none of a hall without', () => {
+    const layout = buildCampusLayout(campusCatalogue)
+    layout.buildings.forEach((b, i) => {
+      const wall = `${b.id}/wall-f${b.door}`
+      const lit = (tests: boolean) => buildingPart(b, i, 'far', tests).items.find((it) => it.id === wall)!.shapes.filter((s) => s.kind === 'poly' && s.fill === C.cheese)
+      expect(lit(true), `${b.id} with episodes`).toHaveLength(1)
+      expect(lit(false), `${b.id} without`).toHaveLength(0)
+    })
+  })
+})
+
+// Crossing a zoom band keeps the life layer's elements, but React re-inserts an element whose place among the shared items changes, and a
+// re-inserted mover restarts its animation. This pins which movers those are, so a change to the sort shows up here (LLS-171 slice 2, reported to the founder).
+describe('the life layer across the zoom bands', () => {
+  it('keeps every mover but four in its place among the items both bands draw', () => {
+    const layout = buildCampusLayout(campusCatalogue)
+    const ids = (band: 'far' | 'near') => buildWorld(campusCatalogue, layout, {}, campusDone, { band }).items.map((i) => i.id)
+    const far = ids('far')
+    const near = ids('near')
+    const inFar = new Set(far)
+    const inNear = new Set(near)
+    const sharedFar = far.filter((id) => inNear.has(id))
+    const sharedNear = near.filter((id) => inFar.has(id))
+    const moved = sharedFar.filter((id, i) => sharedNear[i] !== id && MOVER_ID.test(id))
+    expect(moved.sort()).toEqual(['gull/3', 'walker/2', 'walker/3', 'walker/8'])
   })
 })

@@ -20,7 +20,7 @@ const rectOf = (b: Box3) => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })
 const TAKEN = [
   ...[...pier(FERRY_PIER), ...pier(MARINA_PIER)].map((i) => rectOf(i.box)),
   ...breakwater().filter((i) => i.id.startsWith('breakwater/arm-')).map((i) => rectOf(i.box)),
-  ...[[12, 143], [24, 143]].map(([x, y]) => ({ x0: x! - 1.5, y0: y! - 1.5, x1: x! + 1.5, y1: y! + 1.5 })),
+  ...[[6, 146], [29, 146]].map(([x, y]) => ({ x0: x! - 1.5, y0: y! - 1.5, x1: x! + 1.5, y1: y! + 1.5 })),
 ]
 const sea: Water = (x, y) => !onLand(x, y) && coastDistance(x, y) >= 2 && !TAKEN.some((r) => x >= r.x0 - 1 && x <= r.x1 + 1 && y >= r.y0 - 1 && y <= r.y1 + 1)
 
@@ -130,25 +130,55 @@ describe('the ten boats', () => {
       const m = fleet.find((x) => x.id === b.id)!
       expect(m.box, b.id).toEqual(boat(b, { reducedMotion: false }).box)
     }
-    // The berths, as the spec gives them but for ferry-1 and sail-boat-1, which the engine's boxes move (boats.ts).
+    // The berths, as the slice 2 spec gives them (section 6, "Boats and the mouth") but for ferry-1, which the engine's box moves (boats.ts).
     expect(BERTHS.map((b) => [b.id, b.kind, b.axis, ...b.at, b.by])).toEqual([
       ['fishing-boat-1', 'fishing', 'y', -18, 104, 6],
-      ['fishing-boat-2', 'fishing', 'y', 2, 104, 6],
+      ['fishing-boat-2', 'fishing', 'y', 21, 166, -40],
       ['fishing-boat-3', 'fishing', 'x', -20, 124, 6],
-      ['row-boat-1', 'rowing', 'x', 10, 118, 8],
+      ['row-boat-1', 'rowing', 'x', -3, 122, 8],
       ['row-boat-2', 'rowing', 'y', 134, 22, 8],
       ['ferry-1', 'ferry', 'x', 136, 10, 18],
       ['ferry-2', 'ferry', 'y', 150, -70, 18],
-      ['sail-boat-1', 'sailboat', 'y', 18, 156, 16],
+      ['sail-boat-1', 'sailboat', 'y', 13, 122, 44],
       ['sail-boat-2', 'sailboat', 'x', -120, 120, 16],
       ['sail-boat-3', 'sailboat', 'y', 176, 120, 16],
     ])
   })
 
-  it('keeps four boats in the basin, their whole run inside it', () => {
-    for (const b of BERTHS.slice(0, 4)) {
+  it('keeps three boats moored in the basin, their whole run inside it', () => {
+    const moored = BERTHS.filter((b) => ['fishing-boat-1', 'fishing-boat-3', 'row-boat-1'].includes(b.id))
+    expect(moored).toHaveLength(3)
+    for (const b of moored) {
       const m = boat(b, { reducedMotion: false }).box
       expect([m.x >= BASIN.x0, m.y >= BASIN.y0, m.x + m.w <= BASIN.x1, m.y + m.d <= BASIN.y1], b.id).toEqual([true, true, true, true])
+    }
+  })
+
+  it('one boat leaves by the mouth and one comes home through it, each on its right', () => {
+    const run = (id: string) => boat(BERTHS.find((b) => b.id === id)!, { reducedMotion: false })
+    const sail = run('sail-boat-1')
+    const fish = run('fishing-boat-2')
+    for (const m of [sail, fish]) {
+      expect([m.box.y <= 139, m.box.y + m.box.d >= 146], m.id).toEqual([true, true])
+      expect([m.box.x > 6, m.box.x + m.box.w < 29], m.id).toEqual([true, true]) // between the buoys at x 6 and 29
+    }
+    expect(sail.box.x + sail.box.w).toBeLessThanOrEqual(fish.box.x)
+    expect(BERTHS.find((b) => b.id === 'sail-boat-1')!.by).toBeGreaterThan(0)
+    expect(BERTHS.find((b) => b.id === 'fishing-boat-2')!.by).toBeLessThan(0)
+  })
+
+  it('a boat heading down its axis is the mirror of one heading up', () => {
+    const at: [number, number] = [21, 160]
+    for (const axis of ['x', 'y'] as const) {
+      const up = boat({ id: 'f', kind: 'fishing', axis, at, by: 6 }, { reducedMotion: false })
+      const down = boat({ id: 'f', kind: 'fishing', axis, at, by: -6 }, { reducedMotion: false })
+      const lo = axis === 'x' ? up.box.x : up.box.y
+      const len = axis === 'x' ? up.box.w : up.box.d
+      const c = axis === 'x' ? at[0] : at[1]
+      const want = axis === 'x' ? { ...up.box, x: 2 * c - lo - len } : { ...up.box, y: 2 * c - lo - len }
+      expect(down.box, axis).toEqual(want)
+      expect(down.run).toMatchObject({ axis, by: -6 })
+      expect(down.run!.seconds).toBeGreaterThan(0)
     }
   })
 
@@ -169,11 +199,11 @@ describe('the ten boats', () => {
     expect(apart(a!.box, b!.box)).toBe(true)
   })
 
-  it('every berth heads forward along x or y', () => {
+  it('every berth heads along x or y, and only the one coming home through the mouth heads down', () => {
     expect(BERTHS).toHaveLength(10)
     for (const b of BERTHS) {
       expect(['x', 'y']).toContain(b.axis)
-      expect(b.by).toBeGreaterThan(0)
+      expect(b.by < 0, b.id).toBe(b.id === 'fishing-boat-2')
     }
   })
 
