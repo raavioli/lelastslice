@@ -1,11 +1,11 @@
 ---
 id: LLS-38
 title: 'Web: timeouts on the remaining fetches'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-11T17:44:00Z'
-updated_date: '2026-12-24T17:13:59Z'
+updated_date: '2026-12-24T18:20:30Z'
 labels:
   - web
 dependencies: []
@@ -22,7 +22,7 @@ From the LLS-5.16 review, 2026-11-11. roadmap.ts, catalogue.ts, getProviders, re
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each of these fetches aborts after REQUEST_TIMEOUT_MS, shown by a test with a control
+- [x] #1 Each of these fetches aborts after REQUEST_TIMEOUT_MS, shown by a test with a control
 <!-- AC:END -->
 
 ## Definition of Done
@@ -43,4 +43,8 @@ From the LLS-5.16 review, 2026-11-11. roadmap.ts, catalogue.ts, getProviders, re
 Claimed 2026-12-24 by the platform overnight run (b4a01711); lane lls-38-fetch-timeouts.
 
 Founder ruling 2026-12-24, through the overnight run panel (asked after 21:04, answered by 22:42, both measured; the moment of the answer was not): widen LLS-38 to the five more unbounded requests its spec found (fetchEpisode, fetchTest, the two passkey POSTs, the bare ensureCsrf). Lands in one combined PR with LLS-143 and LLS-171 slice 2 (founder, about 21:10). The slow mail relay found in review is filed as LLS-178.
+
+Merged 2026-12-24 as d602c76 (PR #200, combined with LLS-171 slice 2 and LLS-143 by founder ruling); hosted ci.yml green on head 2e2fe7a (run 51637698627). Full suites ran on hosted CI in place of ci-local by founder ruling 2026-12-24. Open low, in the PR body: the rule tool reads only the first tag on a line in auth/webauthn.test.ts.
+
+Deployed to the pilot 2026-12-24 at d602c76 (cd.yml run 51641718466, deploy-local smoke 5 of 5).
 <!-- SECTION:NOTES:END -->
