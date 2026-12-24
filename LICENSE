@@ -1,0 +1,16 @@
+Copyright (c) 2026 Ravi Hindocha. All rights reserved.
+
+This repository is public so that it can be read. No licence is granted.
+Apart from what the GitHub Terms of Service allow (viewing this repository
+and forking it on GitHub), you may not copy, modify, distribute or otherwise
+use any part of it without written permission from the copyright holder.
+That covers the code, the courses, the story world, the artwork, and the
+Le Last Slice name and brand.
+
+Parts that come from others keep their own licences, stated beside them:
+
+1. .claude/skills/frontend-design, under its own LICENSE.txt.
+2. The fonts under packages/video/fonts, under the SIL Open Font License 1.1,
+   with the licence beside each font.
+3. The third party packages named in pnpm-lock.yaml and Cargo.lock, each
+   under its own licence.
