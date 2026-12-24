@@ -45,7 +45,7 @@ describe('LiveCampus', () => {
     vi.stubGlobal('fetch', f)
     render(<LiveCampus />)
     await map()
-    expect(f).toHaveBeenCalledWith('/api/catalogue')
+    expect(f).toHaveBeenCalledWith('/api/catalogue', { signal: expect.any(AbortSignal) })
     expect(screen.getByRole('button', { name: 'School: Mathematics', exact: true } as never)).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull() // at the whole campus the trail is one word, so it is not drawn
   })

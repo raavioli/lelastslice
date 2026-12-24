@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { drawnSchools, type Catalogue } from './catalogue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { REQUEST_TIMEOUT_MS } from './auth/client'
+import { drawnSchools, fetchCatalogue, type Catalogue } from './catalogue'
 
 const school = (slug: string, hidden?: boolean) => ({ slug, title: slug, courses: [], ...(hidden === undefined ? {} : { hidden }) })
 
@@ -20,4 +21,31 @@ describe('drawnSchools', () => {
     drawnSchools(cat)
     expect(cat.schools).toHaveLength(1)
   })
+})
+
+describe('fetchCatalogue on a hung network', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+  const hungBody = async (_url: string, init?: RequestInit) =>
+    new Response(new ReadableStream({ start(c) { init?.signal?.addEventListener('abort', () => c.error(init.signal!.reason)) } }), { status: 200 })
+  const hang = (_url: string, init?: RequestInit) =>
+    new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason)))
+
+  for (const [name, mock] of [['request', hang], ['body', hungBody]] as const) {
+    it(`gives up on a hung ${name}`, async () => {
+      vi.useFakeTimers()
+      vi.stubGlobal('fetch', vi.fn(mock))
+      let settled = false
+      const result = fetchCatalogue().then(
+        () => 'resolved',
+        (e: Error) => ((settled = true), e.message), // rule: catalogue-request-times-out
+      )
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 100)
+      expect(settled).toBe(false)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(await result).toBe('The server did not answer in time')
+    })
+  }
 })

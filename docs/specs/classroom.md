@@ -100,7 +100,8 @@ any other course, and nothing in it opens a lesson:
    teacher's desk has, and no label floats over it. A course with any
    published episode keeps the name "Teacher's desk: tests, course",
    the plate with "Tests" painted on it and the "Tests" label.
-5. Until the roadmap arrives, or when it fails, the map is the catalogue's
+5. Until the roadmap arrives, or when it fails or gets no answer in about
+   five seconds, the map is the catalogue's
    seasons, which name no stop of a planned season. The Roadmap window
    then shows "Coming soon" under each such season in place of an empty
    list, and the lecture screen draws its room empty.

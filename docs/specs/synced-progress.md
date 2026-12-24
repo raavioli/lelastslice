@@ -236,7 +236,24 @@ lost its local cursor can recover from the stored one.
   offline rule below), and the wait for the clearing is itself bounded at about
   five seconds, after which the learner is shown as signed out whatever the
   clearing has done. A logout request that gets no answer in about five seconds
-  counts as failed. Sign out
+  counts as failed. So do five other web app requests: the catalogue, the
+  roadmap, the provider list, the magic link request and the magic link
+  confirmation. A lesson or a test that gets no answer in about five seconds
+  counts as failed too, and once the answer has started its body has about
+  thirty seconds; each passkey request (start and finish) has about five
+  seconds and the passkey prompt has no limit; the request that fetches the
+  CSRF cookie has about five seconds.
+  A catalogue with no answer shows the campus error line, a
+  roadmap or provider list with no answer is dropped silently (the course keeps
+  the catalogue's map, the page keeps the email only default), a magic link
+  request with no answer shows "We could not send the email, try again." (the
+  email may still arrive after that message when the mail relay is slow, because
+  the server holds the request open while it sends) and
+  a confirmation with no answer shows "Could not confirm your sign in. Try
+  again in a moment."; in both magic link cases the button can be used again.
+  The server may already have spent the link when its answer is late, in which
+  case a second press reports the link as used and the learner asks for a
+  fresh one (or reloads, if the session was set). Sign out
   waits for the pause and the
   last push for at most about five seconds, so a hung request cannot keep
   the learner signed in; the runner resumes once the clearing has settled, or

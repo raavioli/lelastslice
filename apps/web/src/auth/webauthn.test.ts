@@ -7,6 +7,7 @@ vi.mock('@simplewebauthn/browser', () => ({
 }))
 
 import { browserSupportsWebAuthn, startAuthentication, startRegistration } from '@simplewebauthn/browser'
+import { REQUEST_TIMEOUT_MS } from './client'
 import { loginWithPasskey, passkeyFailure, passkeysSupported, registerPasskey } from './webauthn'
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -109,4 +110,85 @@ describe('passkeyFailure', () => {
     vi.mocked(browserSupportsWebAuthn).mockReturnValueOnce(false)
     expect(passkeysSupported()).toBe(false)
   })
+})
+
+describe('the passkey requests on a hung network', () => {
+  const hang = (_url: string, init?: RequestInit) => new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason)))
+  const hungBody = async (_url: string, init?: RequestInit) =>
+    new Response(
+      new ReadableStream({
+        start(c) {
+          c.enqueue(new TextEncoder().encode('{"challenge":'))
+          init?.signal?.addEventListener('abort', () => c.error(init.signal!.reason))
+        },
+      }),
+      { status: 200 },
+    )
+  const track = <T,>(p: Promise<T>) => {
+    const state: { settled: boolean; error?: { name: string } } = { settled: false }
+    p.then(
+      () => (state.settled = true),
+      (e) => ((state.settled = true), (state.error = e as { name: string })),
+    )
+    return state
+  }
+  const withClock = async (run: () => Promise<void>) => {
+    vi.useFakeTimers()
+    try {
+      await run()
+    } finally {
+      vi.useRealTimers()
+    }
+  }
+  const pendingThenTimedOut = async (s: { settled: boolean; error?: { name: string } }) => {
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 100)
+    expect(s.settled).toBe(false)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(s.settled).toBe(true)
+    expect(s.error?.name).toBe('TimeoutError')
+  }
+
+  const ceremonies = [
+    { name: 'registerPasskey', run: registerPasskey, prompt: startRegistration, finish: 201, tag: 'register' },
+    { name: 'loginWithPasskey', run: loginWithPasskey, prompt: startAuthentication, finish: 200, tag: 'login' },
+  ] as const
+
+  for (const c of ceremonies) {
+    it(`${c.name} gives up on a hung start, and never opens the prompt`, () =>
+      withClock(async () => {
+        fetchMock.mockImplementation(hang)
+        const s = track(c.run())
+        await pendingThenTimedOut(s)
+        expect(c.prompt).not.toHaveBeenCalled() // rule: passkey-register-start-times-out, passkey-login-start-times-out
+      }))
+    it(`${c.name} gives up on a start body that never finishes`, () =>
+      withClock(async () => {
+        fetchMock.mockImplementation(hungBody)
+        const s = track(c.run())
+        await pendingThenTimedOut(s)
+        expect(c.prompt).not.toHaveBeenCalled()
+      }))
+    it(`${c.name} gives up on a hung finish`, () =>
+      withClock(async () => {
+        fetchMock.mockResolvedValueOnce(json(opts)).mockImplementation(hang)
+        vi.mocked(c.prompt).mockResolvedValue(cred as never)
+        const s = track(c.run())
+        await pendingThenTimedOut(s)
+        expect(post(1).url).toBe(`/api/auth/passkey/${c.tag}/finish`) // rule: passkey-register-finish-times-out, passkey-login-finish-times-out
+      }))
+    it(`${c.name} waits for the person as long as it takes`, () =>
+      withClock(async () => {
+        // Like a real fetch: a request made on a signal that has already given up rejects.
+        const finish = (_url: string, init?: RequestInit) => (init?.signal?.aborted ? Promise.reject(init.signal.reason) : Promise.resolve(empty(c.finish)))
+        fetchMock.mockResolvedValueOnce(json(opts)).mockImplementationOnce(finish)
+        vi.mocked(c.prompt).mockImplementation((() => new Promise((resolve) => setTimeout(() => resolve(cred), 3_600_000))) as never)
+        const s = track(c.run())
+        await vi.advanceTimersByTimeAsync(3_600_100)
+        expect(s.settled).toBe(true)
+        expect(s.error).toBeUndefined() // rule: passkey-register-prompt-is-never-timed, passkey-login-prompt-is-never-timed
+        expect((post(0).init.signal as AbortSignal).aborted).toBe(false)
+        expect(post(1).init.body).toBe(JSON.stringify(cred))
+        expect(vi.getTimerCount()).toBe(0)
+      }))
+  }
 })
