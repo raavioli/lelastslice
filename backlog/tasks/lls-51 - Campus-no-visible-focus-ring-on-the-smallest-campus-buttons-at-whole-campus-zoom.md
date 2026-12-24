@@ -3,10 +3,11 @@ id: LLS-51
 title: >-
   Campus: no visible focus ring on the smallest campus buttons at whole campus
   zoom
-status: To Do
-assignee: []
-created_date: '2026-11-16 14:47'
-updated_date: '2026-11-16 14:47'
+status: In Progress
+assignee:
+  - '@claude'
+created_date: '2026-11-16T14:47:00Z'
+updated_date: '2026-12-24T18:22:57Z'
 labels:
   - web
 dependencies:
@@ -37,3 +38,9 @@ The LLS-27 learner walk on 2026-11-15 tabbed the home page at whole campus zoom:
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Claimed 2026-12-24 by the platform overnight run (b4a01711); lane lls-51-focus-ring, on the peninsula campus (LLS-171 slices 1 and 2 landed at d602c76).
+<!-- SECTION:NOTES:END -->
