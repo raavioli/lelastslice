@@ -43,4 +43,16 @@ Found 2026-12-18 in LLS-138. A code block sets `font-family: var(--font-mono)` o
 
 <!-- SECTION:NOTES:BEGIN -->
 Claimed 2026-12-24 by the platform overnight run (b4a01711); lane lls-143-code-font. LLS-167 has landed, so episode.css is free.
+
+Evidence, 2026-12-24, from apps/web in the lane, `pnpm exec playwright test e2e/code-font.spec.ts` (11 tests: 5 pages at 2 sizes, plus 1 probe control), load under 16 and no other Playwright run at each start.
+
+- TDD step 1, fail first: the spec was written before the rule. Its fail first output was not captured in the leg that wrote it; run (a) below is the same state (rule absent) and shows the same failure, so the test is seen failing for the right reason.
+- The build spec's step 1 prediction ("Test 2 passes") was wrong: the control test asserts the block font before it breaks it, so it fails too and 11 failed, not 10.
+- The full suites (`pnpm test`, `pnpm test:e2e`) run on hosted CI by the founder's ruling of 2026-12-24, not on this Mac.
+- (a) Rule line deleted: 11 failed, not 10. The 10 page tests fail on screen with `Received: "monospace"` against the pre's `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`. The 11th is the probe control, which also fails because its first line asserts the block font before it breaks it with `font-family: revert`.
+- (b) Rule wrapped in `@media screen { }`: 10 failed, 1 passed. Each of the 10 passes on screen and fails in print (`Error: <page> in print`, received `monospace`); the control passes.
+- (c) Rule restored: 11 passed of 11; `git diff --stat` on episode.css shows only the intended change (the rule moved from the print only `.sheet` rule to `.code-block pre code { font-family: inherit; }`, 3 insertions, 3 deletions).
+- Also green: pnpm typecheck, pnpm build, `node ../../.github/scripts/rule-control.mjs lint` (734 rule lines, none overwrites a value never read).
+- AC #2 evidence, 2026-12-24, builder's own run from apps/web with the LLS-138 print only rule removed: `pnpm exec playwright test e2e/cheat-sheet-print.spec.ts` gave 20 passed of 20 (10 cheat sheets on A4 and Letter), load 9.6 and no other Playwright run at the start. Not yet run, by the lane's instruction not to run full suites while another lane holds the gates: `pnpm test`, `pnpm test:e2e` (covers episodes.spec.ts and polish.spec.ts) and ci-local. Each stays to be run, one job at a time with load under 16, and recorded here before the first push.
+- The lecture code block sits in the notes, so the test clicks Notes in the Lecture dialog before it reads the block.
 <!-- SECTION:NOTES:END -->
