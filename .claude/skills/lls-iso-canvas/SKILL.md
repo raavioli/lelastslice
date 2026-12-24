@@ -230,6 +230,13 @@ skill is fixed.
   router's POP count); a flight to a course building, Whole campus or Back out
   ignores them. Unmounting `IsoCampus` cancels any pending frame. A link or a
   window closing does not stop a flight.
+  The keyboard focus ring is not in the scene: it is one HTML `.focus-mark`
+  over the stage (`IsoCampus` `placeMark`, box from `focusRing.ts` `ringBox`),
+  because anything drawn in the svg hides under a roof or a nearer building
+  and shrinks with the camera. It is placed through a ref on focus, blur, a key
+  release inside the map and every camera change, never through state. Tests: `focusRing.test.ts`,
+  `IsoCampus.test.tsx`, `e2e/focus-ring.spec.ts` (counts pixels at every Tab
+  stop).
 - `Target` (`world.ts`) has `id`, `level`, `name`, `frame` (what the camera
   frames), `parent`, `comingSoon`, `visit`, `opens`.
 - `hitTest` (`hit.ts`) and `pickAt` (`pick.ts`) are NOT used at runtime. They
@@ -341,6 +348,7 @@ skill is fixed.
 | Layout: slots, yards, plots, halls, roads, places | `layout.test.ts`, `places.layout.test.ts`, `registrar.layout.test.ts` |
 | The land: the ring, flood fill, lawn, bands | `pieces/ground/land.test.ts` |
 | Peninsula in the browser | `e2e/peninsula.spec.ts` |
+| Focus ring box, and its pixel bar at every Tab stop | `focusRing.test.ts`, `e2e/focus-ring.spec.ts` |
 | Draw list per feature | `world.test.ts`, `places.world.test.ts`, `registrar.world.test.ts`, `fullcanvas.world.test.ts` |
 | DOM render | `IsoCampus.test.tsx`, `places.iso.test.tsx`, `registrar.iso.test.tsx`, `backdrop.iso.test.tsx`, `SkyPlane.test.tsx` |
 | Fade, breadcrumb, labels, where a name stands | `view.test.ts`, `overlay.test.ts` |

@@ -1106,8 +1106,33 @@ Labels:
 
 Every place a pointer can pick, the keyboard can reach: it is a
 `role="button"` with `tabIndex` 0 and an `aria-label`, activated by
-Enter or Space, with a visible focus mark (`SvgScene` `Item`). Each
-target has exactly one item carrying its name, and names are unique.
+Enter or Space. Each target has exactly one item carrying its name, and
+names are unique.
+
+The focus ring (LLS-51) is one HTML box, `.focus-mark`, laid over the
+stage by `IsoCampus` and never a shape in the scene, since a roof or a
+nearer building would cover that and the camera would shrink it. It shows
+while a map button matches `:focus-visible` (a mouse click shows none) and
+follows the button on every camera change, placed through a ref and not
+through state. It is placed again on a key release inside the map, since
+`:focus-visible` can start to match on a button that already holds focus
+(a click, then Shift or Escape pressed on it). `ringBox` (`focusRing.ts`) sets its box: the button's box
+cut to the stage, grown to at least 24 by 24 CSS pixels about its centre,
+2 pixels of gap on every side, so the smallest ring is 28 by 28, and held
+7 pixels inside the stage, the width of its halo. A button wholly out of
+view gets the 28 by 28 ring at the stage edge nearest to it. It is paper,
+basil, paper, ink: the `--focus-ring` outline, a 2 pixel `--paper-light`
+line inside and outside it, and a 2 pixel `--ink` line outermost. Each
+band covers another's gap: basil falls under 3 to 1 on the lawn and the
+roofs, paper on the light lawn, ink on the dark screens (measured: without
+the ink line, rings pinned over the lawn change 0 of 192 pixels). It is
+`aria-hidden`, above the sky layer and under the tooltip. The bar is WCAG
+2.4.13 Focus Appearance (AAA), counted in pixels: at least a 2 CSS pixel
+perimeter of the button, each pixel at 3 to 1 between focused and
+unfocused (2.4.7 Focus Visible is the floor). The old recolour of the ink
+strokes stays. Not here: Tab order stays at 58 stops, so focus on a
+classroom button under a closed roof still fails 2.4.11 Focus Not
+Obscured; and focus does not move the camera.
 
 | Thing | Accessible name | Activating it |
 | --- | --- | --- |
@@ -1299,6 +1324,7 @@ folder) and nothing else. No drawing code changes.
 | Every prerequisite road can be picked along its own lane; a fourth road sharing a stretch with the first has a lane of its own | `pick.test.ts` |
 | Boats keep off roads, bridges, docks, buoys, islands and shores | `world.test.ts` |
 | Tab reaches every school and plot with a name | `e2e/campus.spec.ts` |
+| The focus ring: its box (28 by 28 at least, inside the stage), shown on keyboard focus only, and a pixel bar at every Tab stop, whole campus (band far, every stop in view) and inside a hall (band near, some stops out of view) | `focusRing.test.ts`, `IsoCampus.test.tsx`, `e2e/focus-ring.spec.ts` |
 | Reduced motion gives a still frame | the movers' tests |
 | Render budget and draw list ceilings | `e2e/render-budget.spec.ts`, `fullcanvas.world.test.ts` |
 | Adding a school is a data change, at (-1, -1), (2, 1), (1, 1) and (1, -2) | `addschool.world.test.ts`, `validate.test.ts` |
