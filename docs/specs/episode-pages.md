@@ -479,6 +479,12 @@ An episode whose lecture has a `video` entry opens on the video; see
   button that says "Copied" for two seconds. There is no highlighter: the
   listings are short, the comments carry the explanation, and a
   highlighter would add weight to every episode page for colour alone.
+  The text of a code block, the `code` inside its `pre` included, is set
+  in `--font-mono` on screen and on paper, on every page that shows a code
+  block (Lecture, Formulas, Cheat sheet, Practice and Test); left in the
+  browser's own monospace, each line held two fonts and grew past its
+  line height (LLS-143, rule `code-block-code-takes-the-block-font`,
+  `e2e/code-font.spec.ts`).
   A long line scrolls inside its block, which can take keyboard focus, on
   a desktop and on a phone alike (founder 2026-12-22, as for formulas); on
   a screen 640 px wide or less the code is set at 14 px or more. A still
@@ -1080,7 +1086,8 @@ faint ink.
   Episode window, with Notes open beside it. Long code lines wrap in
   print.
 - The sheet on paper (LLS-138). One print style serves every sheet, with
-  no rule for one episode, and none of it applies on screen:
+  no rule for one episode, and none of it applies on screen, apart from the
+  code font rule below:
   - The page margin is 10 mm.
   - The season and episode line, the title, the lesson and the summary run
     across the page, in that order. On screen the Cheat sheet page has only
@@ -1114,11 +1121,13 @@ faint ink.
     (`text-rendering: geometricPrecision`), since without it Linux set
     the same words 2% wider than macOS (measured).
     The code takes the font of its block and not the browser's own
-    monospace, since two fonts on one line make the line
-    taller than its line height, by 7% on Linux. Measured with both
-    rules, no sheet differs between macOS and Linux by more than 0.6 mm
-    of height; without them the sequences sheet ran onto a second US
-    Letter page on Linux alone. `e2e/episodes.spec.ts` tests both rules.
+    monospace, which the sheet now has from the general rule for every
+    code block, on screen too (LLS-143, "Lecture page"); two fonts on one
+    line make the line taller than its line height, by 7% on Linux.
+    Measured with both rules, no sheet differs between macOS and Linux
+    by more than 0.6 mm of height; without them the sequences sheet ran
+    onto a second US Letter page on Linux alone. `e2e/episodes.spec.ts`
+    tests both rules.
   - Every real cheat sheet is tested at the width of A4 and US Letter
     and to print on one page of each (`e2e/cheat-sheet-print.spec.ts`),
     apart from math-101 softmax, which runs past one page until LLS-139
@@ -1267,7 +1276,8 @@ campus tells a learner what an episode teaches before they open it.
 
 - The hand drawn look: the paper cards, wobble borders, tape and marker
   highlight of `apps/web/src/design`, the brand fonts, and a monospace
-  token (`--font-mono`) for code.
+  token (`--font-mono`) for code, which every code block is held to by
+  `e2e/code-font.spec.ts`.
 - Readable type: body text at 1.15rem with a line height of 1.55; one
   track is held to 46rem wide, and side by side each track takes half the
   page.
