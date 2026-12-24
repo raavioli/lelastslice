@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { allowConsoleErrors } from '../test-setup'
 import { campusCatalogue } from '../iso/campusFixture'
+import { allCourses } from './courses'
 import { PLACES } from '../iso/placeSpecs'
 import { routes } from '../routes'
 import { stubMapLayout } from '../test-helpers'
@@ -41,6 +42,13 @@ const dialog = async (name: string | RegExp) => {
   const w = await screen.findByRole('dialog', { name })
   if (name === 'Roadmap') await within(w).findByRole('heading', { level: 3 })
   return w
+}
+// The catalogue can arrive after a window is up (later under load), and each course then asks for its roadmap, a request with its own
+// give up timer (REQUEST_TIMEOUT_MS). Wait for those requests to settle, so a test that counts timers counts only its own.
+const quiet = async () => {
+  const asked = () => vi.mocked(fetch).mock.calls.filter(([u]) => String(u).endsWith('/roadmap')).length
+  await waitFor(() => expect(asked()).toBe(allCourses(campusCatalogue).length))
+  await act(async () => {})
 }
 const posOf = (el: HTMLElement) => /translate3d\((-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(el.style.transform)!.slice(1, 3).map(Number) as [number, number]
 
@@ -593,6 +601,7 @@ describe('the campus amenities', () => {
   it('Escape closes the Meditation Room mid session and leaves no timer of its own running', async () => {
     boot('/place/meditation')
     const w = await dialog('Meditation Room')
+    await quiet()
     vi.useFakeTimers()
     try {
       fireEvent.click(within(w).getByRole('button', { name: 'Start' }))
@@ -608,6 +617,7 @@ describe('the campus amenities', () => {
   it('minimising the Meditation Room pauses the session unseen: no time passes and no timer runs; restoring resumes', async () => {
     boot('/place/meditation')
     const w = await dialog('Meditation Room')
+    await quiet()
     vi.useFakeTimers()
     try {
       fireEvent.click(within(w).getByRole('button', { name: 'Start' }))
@@ -636,6 +646,7 @@ describe('the campus amenities', () => {
     await act(() => router.navigate('/place/meditation'))
     const room = await dialog('Meditation Room')
     fireEvent.click(within(room).getByRole('radio', { name: '1 minute' }))
+    await quiet()
     vi.useFakeTimers()
     try {
       fireEvent.click(within(room).getByRole('button', { name: 'Start' }))
@@ -665,6 +676,7 @@ describe('the campus amenities', () => {
   it('the window close button also leaves no timer running', async () => {
     boot('/place/meditation')
     const w = await dialog('Meditation Room')
+    await quiet()
     vi.useFakeTimers()
     try {
       fireEvent.click(within(w).getByRole('button', { name: 'Start' }))
