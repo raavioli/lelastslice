@@ -185,6 +185,18 @@ for (const size of SIZES) {
       await expect(popup(page).getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 })
     })
 
+    test('5d: after Close with the mouse the parked map draws no outline, and the next Tab still shows a ring', async ({ page }) => {
+      await page.goto('/')
+      await expect(popup(page)).toBeVisible()
+      await popup(page).getByRole('button', { name: 'Close' }).click()
+      const map = page.getByRole('group', { name: 'Campus map' })
+      await expect(map).toBeFocused()
+      const outline = await map.evaluate((el) => getComputedStyle(el).outlineStyle)
+      expect(outline).toBe('none') // rule: parked-map-focus-draws-no-outline
+      await page.keyboard.press('Tab')
+      await expect(page.locator('.iso .focus-mark')).toBeVisible()
+    })
+
     test('8: no serious accessibility violation on / with the pop up open', async ({ page }) => {
       await page.goto('/')
       await expect(popup(page)).toBeVisible()
@@ -201,6 +213,22 @@ for (const size of SIZES) {
     })
   })
 }
+
+test.describe('the Start here pop up at 1280, its actions', () => {
+  test.use({ firstVisit: true, viewport: { width: 1280, height: 800 } })
+  test.beforeEach(async ({ page, errors }) => {
+    void errors
+    await serveRealCourses(page)
+  })
+
+  test('the three actions sit on one row', async ({ page }) => {
+    await page.goto('/')
+    await expect(popup(page)).toBeVisible()
+    const start = (await popup(page).getByRole('link', { name: 'Start the first lesson' }).boundingBox())!
+    const close = (await popup(page).getByRole('button', { name: 'Close' }).boundingBox())!
+    expect(close.y).toBeLessThan(start.y + start.height) // rule: start-here-actions-on-one-row-at-desktop
+  })
+})
 
 test.describe('the Start here pop up, once', () => {
   test.use({ firstVisit: true })

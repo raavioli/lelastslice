@@ -119,7 +119,7 @@ export function CourseWindow() {
       {index >= 0 /* rule: planned-course-has-no-test-picker */ && (
         <>
           <h4>Which season are you on?</h4>
-          <p className="win-sub">Its test waits on the teacher&apos;s desk in the classroom.</p>
+          <p className="win-sub">Pick it below. That season&apos;s test waits on the teacher&apos;s desk in the classroom.</p>
           <ul className="seasons" aria-label="Seasons">
             {course.seasons.map((s, i) =>
               s.episodes.length === 0 /* rule: picker-lists-published-seasons-only */ ? null : (

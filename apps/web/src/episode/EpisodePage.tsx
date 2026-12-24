@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Highlight } from '../design'
+import { withNextStep } from '../loadFailure'
 import { EpisodeLoading, NotFound } from '../pages'
 import { useWindows } from '../windows/WindowsProvider'
 import { fetchEpisode, pageUrl, videoUrls, type EpisodeContent, type PageId } from './api'
@@ -94,7 +95,7 @@ export function EpisodePage({ school, course, episode, part }: { school: string;
   if (load.state === 'error') {
     return (
       <p role="alert" className="status error">
-        Could not load this episode: {load.message}
+        Could not load this episode: {withNextStep(load.message)}
       </p>
     )
   }

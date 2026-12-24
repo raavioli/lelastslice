@@ -480,3 +480,42 @@ test.describe('stacked windows on a desktop', () => {
     expect(topmost).toBe('Notes')
   })
 })
+
+test.describe('the Roadmap pages of a stop at 1280', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  const SIGNED_IN = { id: 'u1', email: 'a@example.com', displayName: null, roles: ['learner'], identities: [] }
+  const boxesOf = (row: Locator) =>
+    row.getByRole('link').evaluateAll((all) => all.map((a) => a.closest('li')!.getBoundingClientRect()).map((r) => ({ y: r.top, x: r.left, h: r.height })))
+
+  test('the six pages go two to a row', async ({ page, errors }) => {
+    void errors
+    await page.goto(HOME)
+    const row = win(page, 'Roadmap').locator('li[data-episode]').first()
+    await expect(row).toBeVisible()
+    const boxes = await boxesOf(row)
+    expect(boxes).toHaveLength(6)
+    expect(Math.abs(boxes[0]!.y - boxes[1]!.y), 'pages 1 and 2 share a row').toBeLessThanOrEqual(1)
+    expect(boxes[2]!.y, 'page 3 is below page 1').toBeGreaterThan(boxes[0]!.y + 1)
+    expect(new Set(boxes.map((b) => Math.round(b.x))).size, 'two columns').toBe(2) // rule: roadmap-pages-two-to-a-row-at-desktop
+  })
+
+  test('signed in, the two columns hold the Mark buttons and the body does not scroll sideways', async ({ page, errors }) => {
+    void errors
+    await page.route('**/api/me', (route) => route.fulfill({ json: SIGNED_IN }))
+    await page.goto(HOME)
+    const w = win(page, 'Roadmap')
+    const row = w.locator('li[data-episode]').first()
+    const marks = row.getByRole('button', { name: /^Mark / })
+    await expect(marks.first()).toBeVisible()
+    const body = await w.locator('.win-body').evaluate((b) => ({ sw: b.scrollWidth, cw: b.clientWidth }))
+    expect(body.sw, 'no sideways scroll in the Roadmap window').toBeLessThanOrEqual(body.cw + 1) // rule: roadmap-two-columns-hold-the-mark-buttons
+    const sizes = await marks.evaluateAll((all) => all.map((e) => ({ h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width })))
+    expect(sizes.length).toBeGreaterThan(0)
+    for (const e of sizes) {
+      expect(e.h).toBeGreaterThanOrEqual(44)
+      expect(e.w).toBeGreaterThanOrEqual(44)
+    }
+    if (process.env.SHOTS_DIR) await row.screenshot({ path: `${process.env.SHOTS_DIR}/roadmap-row-signed-in-1280.png` })
+  })
+})

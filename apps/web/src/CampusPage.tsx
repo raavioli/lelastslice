@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { UNSAFE_DataRouterContext, useNavigate } from 'react-router'
 import { drawnSchools, fetchCatalogue, type Catalogue } from './catalogue'
+import { withNextStep } from './loadFailure'
 import { liveCount } from './product/live'
 import { StartHere } from './StartHere'
 import { IsoCampus } from './iso/IsoCampus'
@@ -86,7 +87,7 @@ function LiveBody({ load }: { load: Load }) {
   const folders = useStable(freshFolders, JSON.stringify(freshFolders))
   if (load.state === 'loading') return <p className="status">Loading the campus...</p>
   if (load.state === 'error') {
-    return <p role="alert" className="status error">Could not load the campus: {load.message}</p>
+    return <p role="alert" className="status error">Could not load the campus: {withNextStep(load.message)}</p>
   }
   if (drawn!.schools.length === 0) {
     return <p className="status">No schools yet. Check back soon.</p>

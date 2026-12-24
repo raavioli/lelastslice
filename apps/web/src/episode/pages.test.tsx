@@ -179,7 +179,7 @@ describe('every episode page', () => {
     boot(`${LOGS}/handout`, { status: 500 })
     // Inside the Episode window; the campus behind it has its own alert, for its refused catalogue.
     const w = await screen.findByRole('dialog', { name: 'Cheat sheet' })
-    expect(await within(w).findByRole('alert')).toHaveTextContent('Could not load this episode: Episode request failed with status 500')
+    expect(await within(w).findByRole('alert')).toHaveTextContent('Could not load this episode: Episode request failed with status 500. Check your connection, then reload the page.')
   })
 
   it('links the episodes a lecture needs first', async () => {

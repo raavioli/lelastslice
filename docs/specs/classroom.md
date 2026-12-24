@@ -64,11 +64,11 @@ the final exam". Each opens the Test window at the test's address
 (`practice-tests.md`, "The test page"). A season with no published episode has
 no test and so no link, and a course with none has neither ("A planned course",
 item 1). The season list above it, headed "Which season are you on?" with the
-line "Its test waits on the teacher's desk in the classroom.", picks only the
-season test on the teacher's desk. It lists only the seasons that have a
-published episode, since a season with none has no test; a course with no
-published episode has no season list and no heading for it ("A planned course",
-item 1).
+line "Pick it below. That season's test waits on the teacher's desk in the
+classroom.", picks only the season test on the teacher's desk. It lists only
+the seasons that have a published episode, since a season with none has no
+test; a course with no published episode has no season list and no heading for
+it ("A planned course", item 1).
 
 ## A planned course
 

@@ -309,7 +309,9 @@ of `COURSES_DIR` as the catalogue, and keeps them in memory:
 - The web app gives up on this request when no answer starts in about five
   seconds, and once the answer has started its body has about thirty
   seconds; the page then shows "Could not load this episode" with the
-  reason, "The server did not answer in time".
+  reason, "The server did not answer in time", then the next step: the
+  message ends "Check your connection, then reload the page." A reason that
+  already ends in a full stop keeps just one.
 - An unknown course, or an episode that course does not list, answers 404
   `{"error":"episode"}`.
 - Every episode that a `course.json` lists must have its `lecture.json`,
@@ -540,7 +542,9 @@ choice lasts the visit.
   1 and Next on page 6. The buttons are named for where they lead, "Back:
   Cold open" and "Next: What this really is"; at an end the name is the
   word alone. Both are 44 px tall (`--tap`). The sixth beat is itself
-  titled "Next", so page 5's Next button leads to a page headed Next.
+  titled "Next", so page 5's Next button leads to a page headed Next. The
+  bar is the colour of the window, and the count sits on the centre line of
+  the two buttons.
 - The link to the practice check shows on page 6 only.
 - "Mark lecture finished" stays on every page, under the pager; only the
   link to the practice check waits for page 6. The mark is the learner's
