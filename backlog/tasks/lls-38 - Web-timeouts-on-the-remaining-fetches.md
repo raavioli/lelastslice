@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-11T17:44:00Z'
-updated_date: '2026-12-24T05:46:59Z'
+updated_date: '2026-12-24T17:13:59Z'
 labels:
   - web
 dependencies: []
@@ -41,4 +41,6 @@ From the LLS-5.16 review, 2026-11-11. roadmap.ts, catalogue.ts, getProviders, re
 
 <!-- SECTION:NOTES:BEGIN -->
 Claimed 2026-12-24 by the platform overnight run (b4a01711); lane lls-38-fetch-timeouts.
+
+Founder ruling 2026-12-24, through the overnight run panel (asked after 21:04, answered by 22:42, both measured; the moment of the answer was not): widen LLS-38 to the five more unbounded requests its spec found (fetchEpisode, fetchTest, the two passkey POSTs, the bare ensureCsrf). Lands in one combined PR with LLS-143 and LLS-171 slice 2 (founder, about 21:10). The slow mail relay found in review is filed as LLS-178.
 <!-- SECTION:NOTES:END -->
