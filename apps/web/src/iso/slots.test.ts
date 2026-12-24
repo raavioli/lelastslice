@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PITCH, RESERVED_SLOTS, freeSlots, isletSite, slotCentre, slotOrder, type Slot } from './slots'
+import { PITCH, RESERVED_SLOTS, freeLandSlots, freeSlots, slotCentre, slotOrder, type Slot } from './slots'
 
 const key = (s: Slot) => `${s.i},${s.j}`
 const ring = (r: number) => slotOrder(r).filter((s) => Math.abs(s.i) + Math.abs(s.j) === r)
@@ -58,52 +58,20 @@ describe('freeSlots', () => {
   })
 })
 
+// LLS-171 slice 1: the peninsula holds five school slots (land.ts LAND_SLOTS); a slot no school holds is a plot.
+describe('freeLandSlots', () => {
+  it('lists the free land slots in slot order', () => {
+    expect(freeLandSlots([]).map((s) => [s.i, s.j])).toEqual([[-1, 0], [0, -1], [0, 1], [-1, -1], [1, 1]])
+    expect(freeLandSlots([{ i: -1, j: 0 }, { i: 0, j: -1 }, { i: 0, j: 1 }]).map((s) => [s.i, s.j])).toEqual([[-1, -1], [1, 1]])
+    // A school on a slot off the peninsula takes nothing from the plots.
+    expect(freeLandSlots([{ i: 2, j: 1 }]).map((s) => [s.i, s.j])).toEqual([[-1, 0], [0, -1], [0, 1], [-1, -1], [1, 1]])
+    expect(freeLandSlots([{ i: -1, j: 0 }, { i: 0, j: -1 }, { i: 0, j: 1 }, { i: -1, j: -1 }, { i: 1, j: 1 }])).toEqual([])
+  })
+})
+
 describe('slotCentre', () => {
   it('is the world point (PITCH i, PITCH j)', () => {
     expect(PITCH).toBe(64)
     expect(slotCentre({ i: 2, j: -1 })).toEqual({ x: 128, y: -64 })
-  })
-})
-
-// backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Island sizes and the islet".
-describe('isletSite', () => {
-  const demo: Slot[] = [{ i: -1, j: 0 }, { i: 0, j: -1 }, { i: 0, j: 1 }]
-
-  it('is (42, 42) for the demo fixture, where the stills have it', () => {
-    expect(isletSite(demo)).toEqual({ x: 42, y: 42 })
-  })
-
-  it('moves when a school stands on slot (1, 1), with no other change', () => {
-    const site = isletSite([...demo, { i: 1, j: 1 }]) // rule: islet-slot-held
-    expect(site).not.toEqual({ x: 42, y: 42 })
-    expect(site).toEqual({ x: -42, y: -42 }) // candidate (-1, -1), the next in slot order after (1, 1)
-  })
-
-  it('takes the first candidate that keeps the gap rule', () => {
-    const calls: { x: number; y: number }[] = []
-    const site = isletSite(demo, (p) => {
-      calls.push(p)
-      return calls.length === 3 // rule: islet-gap
-    })
-    expect(calls[0]).toEqual({ x: 42, y: 42 })
-    expect(calls.length).toBe(3)
-    expect(site).toEqual(calls[2])
-    expect(new Set(calls.map((p) => `${p.x},${p.y}`)).size).toBe(3)
-  })
-
-  it('only offers slots with neither index 0', () => {
-    const seen: { x: number; y: number }[] = []
-    isletSite(demo, (p) => (seen.push(p), seen.length === 12))
-    for (const p of seen) {
-      expect(p.x === 0 || p.y === 0).toBe(false)
-      expect(Math.abs(p.x) % 64).not.toBe(0) // 22 short of a slot centre
-    }
-  })
-
-  it('points toward the plaza along both axes, from a negative slot and a mixed one', () => {
-    const seen: { x: number; y: number }[] = []
-    isletSite(demo, (p) => (seen.push(p), seen.length === 3))
-    expect(seen[1]).toEqual({ x: -42, y: -42 }) // slot (-1, -1)
-    expect(seen[2]).toEqual({ x: 42, y: -42 }) // slot (1, -1)
   })
 })

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import type { Box3 } from '../../iso'
 import { PITCH } from '../../slots'
 import { checkPiece, drawnElements, PIECE_CHECKS } from '../harness'
+import { roadNetwork } from '../roads/network'
 import { BUS_AMP, BUS_ROUTES, BUS_SHAPES, ecoBus, ecoBuses, ISLAND_TOP, type BusRoute } from './ecoBus'
 import { isMoving, runOffset } from './mover'
 
@@ -79,6 +80,17 @@ describe('the four buses', () => {
       expect([-PITCH, 0, PITCH]).toContain(across)
       const along = r.axis === 'x' ? r.at[0] : r.at[1]
       if (across !== 0) expect(Math.abs(along)).toBeLessThan(PITCH)
+    }
+  })
+
+  it('every bus runs on a road of the peninsula', () => {
+    const roads = roadNetwork().roads
+    for (const b of fleet) {
+      const route = BUS_ROUTES.find((r) => r.id === b.id)!
+      const [lo, hi] = route.axis === 'x' ? [b.box.x, b.box.x + b.box.w] : [b.box.y, b.box.y + b.box.d]
+      const across = route.axis === 'x' ? route.at[1] : route.at[0]
+      const on = roads.filter((r) => r.axis === route.axis && r.at === across && r.from <= lo && hi <= r.to)
+      expect(on.length, `${b.id}: ${lo} to ${hi} along ${route.axis} ${across}`).toBeGreaterThan(0)
     }
   })
 

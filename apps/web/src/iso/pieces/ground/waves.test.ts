@@ -2,13 +2,10 @@
 // (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Waves" row of the piece catalogue).
 import { describe, expect, it } from 'vitest'
 import { checkPiece, drawnElements } from '../harness'
-import { islandTiles } from './island'
-import { openWater } from './shore'
+import { onLand } from './land'
 import { MAX_WAVES, WAVE_REACH, waveMarks, waves } from './waves'
 
-const hub = islandTiles({ centre: { x: 0, y: 0 }, radius: 21, seed: 1, cover: [{ x0: -10, y0: -10, x1: 10, y1: 10 }], envelope: { x0: -28, y0: -28, x1: 28, y1: 28 } })
-const school = islandTiles({ centre: { x: -64, y: 0 }, radius: 16, seed: 2, cover: [{ x0: -76, y0: -10, x1: -52, y1: 10 }], envelope: { x0: -92, y0: -28, x1: -36, y1: 28 } })
-const isWater = openWater([hub, school])
+const isWater = (x: number, y: number) => !onLand(x, y)
 const bounds = { x0: -160, y0: -160, x1: 160, y1: 160 }
 const sea = { bounds, isWater }
 

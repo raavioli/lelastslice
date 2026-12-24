@@ -12,6 +12,13 @@ integration, then put the measured numbers of the built campus in place
 of those taken from the mockup generator, and recorded each change of a
 number with its reason under "Decisions".
 
+Superseded in part, 2026-12-24: the islands, shores, bridges, docks, islet
+and plot islands of this spec went with LLS-171 slice 1. The ground of the
+campus is now one peninsula, specified in
+`doc-14 - LLS-171-Campus-peninsula-ground.md`; where that spec and this one
+differ on the ground, doc-14 wins. The lattice, lots, halls, labels, camera
+and click path below still stand.
+
 ## Decisions
 
 1. The founder approved design A4 on 2026-11-12: crooked tile islands on

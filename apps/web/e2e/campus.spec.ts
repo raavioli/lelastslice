@@ -71,15 +71,16 @@ test('the breadcrumb follows the camera after a drag', async ({ page }) => {
   const box = (await map(page).boundingBox())!
   await page.mouse.move(box.x + 640, box.y + 380)
   await page.mouse.down()
-  for (let i = 1; i <= 20; i++) await page.mouse.move(box.x + 640 - i * 60, box.y + 380 + i * 30)
+  for (let i = 1; i <= 6; i++) await page.mouse.move(box.x + 640 - i * 60, box.y + 380 + i * 30)
   await page.mouse.up()
+  // The school frame is now the yard rect, so the old 20 step drag ends behind the yard; 6 steps leave the Large Course hall and stay over the yard.
+  await expect(crumbs(page)).toHaveText('Campus / AI Engineering')
   await expect(crumbs(page)).not.toContainText('Large Course')
-  await expect(crumbs(page)).toHaveText(/^Campus/)
 })
 
 // AC5: every place a pointer can pick, the keyboard can reach, and it has one name.
 test('Tab reaches every school and every empty plot, each once, with its name, and no boat, bus or other scenery', async ({ page }) => {
-  const want = [...campusCatalogue.schools.map((s) => `School: ${s.title}`), ...Array.from({ length: 8 }, (_, k) => `New school plot ${k + 1}`)]
+  const want = [...campusCatalogue.schools.map((s) => `School: ${s.title}`), ...Array.from({ length: 2 }, (_, k) => `New school plot ${k + 1}`)]
   await page.getByRole('button', { name: 'Whole campus', exact: true }).focus()
   const seen: string[] = []
   for (let i = 0; i < 400; i++) {
@@ -95,7 +96,7 @@ test('Tab reaches every school and every empty plot, each once, with its name, a
     }
     // Everything the keyboard stops on in the map is a named button.
     expect([at.role, at.name !== ''], at.id).toEqual(['button', true])
-    expect(at.id).not.toMatch(/^(bus-|sail-boat-|row-boat-|fishing-boat-|ferry-|tree\/|buoy\/|dock\/|shore\/|waves|lighthouse|roads\/|trunk\/|ring\/)/)
+    expect(at.id).not.toMatch(/^(bus-|sail-boat-|row-boat-|fishing-boat-|ferry-|tree\/|buoy\/|pier\/|coast\/|crust|quay|land|breakwater\/|mainland\/|waves|lighthouse|roads\/|trunk\/|ring\/)/)
     seen.push(at.name)
   }
   for (const name of want) expect(seen.filter((n) => n === name), name).toHaveLength(1)

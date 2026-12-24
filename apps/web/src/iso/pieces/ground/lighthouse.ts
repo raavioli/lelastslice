@@ -1,4 +1,4 @@
-// The lighthouse: one on the campus, placed by rule (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md,
+// The lighthouse: one on the campus, at a fixed place on the tip of the peninsula (LLS-171 slice 1; backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md,
 // "Lighthouse" row of the piece catalogue and the lighthouse rule). Ported
 // from the mockup generator scratch/lls-briefs/gen-a4.mjs lines 600 to 611
 // (lighthouse) and its placing at lines 699 and 715.
@@ -6,9 +6,7 @@ import type { DrawItem } from '../../drawlist'
 import { ink } from '../../drawlist'
 import { project, ZS } from '../../iso'
 import { C, disc, flat, flatRect, shade } from '../../shapes'
-import { slotOrder, type Point, type Slot } from '../../slots'
-import { crustTiles, ISLAND_TOP, joinRings, TILE, tilesOf, type Rect, type Tiles } from './island'
-import { standsClear } from './islandTrees'
+import { ISLAND_TOP, joinRings, TILE } from './island'
 
 const BASE = 0.6 // the height of the stone base
 const GALLERY = 9 // the height of the gallery, where the tower ends
@@ -17,38 +15,6 @@ const ROOF = 1.9 // the rise of the roof, in iso units
 const thin = () => ink(0.8)
 // The radius of the tower at a height: it narrows as it rises.
 const radius = (z: number) => 1.5 - 0.055 * z
-
-/** The school the lighthouse goes to: the one whose slot comes first in slot order. Undefined with no school, when it stands on the hub. */
-export function firstSchoolSlot(schools: readonly Slot[]): Slot | undefined {
-  const held = new Map(schools.map((s) => [`${s.i},${s.j}`, s]))
-  const rings = Math.max(0, ...schools.map((s) => Math.abs(s.i) + Math.abs(s.j)))
-  for (const s of slotOrder(rings)) {
-    const school = held.get(`${s.i},${s.j}`)
-    if (school) return school // rule: lighthouse-first-school
-  }
-  return undefined
-}
-
-/**
- * The tile the lighthouse stands on: the island's crust tile farthest from
- * the plaza that is clear of roads and footprints as a tree must be, ties to
- * the lower j and then the lower i. Undefined when no crust tile is clear.
- */
-export function lighthouseSite(o: { tiles: Tiles; roads: Rect[]; footprints: Rect[]; plaza?: Point }): { i: number; j: number; x: number; y: number } | undefined {
-  const plaza = o.plaza ?? { x: 0, y: 0 }
-  let best: { i: number; j: number; x: number; y: number } | undefined
-  let most = -1
-  for (const [i, j] of tilesOf(crustTiles(o.tiles))) {
-    const [x, y] = [i * TILE, j * TILE]
-    if (!standsClear(x, y, o.roads, o.footprints)) continue // rule: lighthouse-stands-clear
-    const d = (x - plaza.x) ** 2 + (y - plaza.y) ** 2
-    if (d > most) {
-      most = d // rule: lighthouse-farthest-crust (tilesOf lists by j then i, so the first of a tie stays)
-      best = { i, j, x, y }
-    }
-  }
-  return best
-}
 
 /**
  * The lighthouse standing at a world point on the island top: 8 shapes in two

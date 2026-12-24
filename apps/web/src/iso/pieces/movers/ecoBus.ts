@@ -30,8 +30,8 @@ export type BusRoute = { id: string; axis: Axis; at: [number, number]; by: numbe
 export const BUS_ROUTES: BusRoute[] = [
   { id: 'bus-1', axis: 'x', at: [-42, 0], by: 12 },
   { id: 'bus-2', axis: 'y', at: [0, 40], by: 12 },
-  { id: 'bus-3', axis: 'y', at: [PITCH, -34], by: 12 },
-  { id: 'bus-4', axis: 'x', at: [100, 0], by: 12 },
+  { id: 'bus-3', axis: 'y', at: [PITCH, 22], by: 12 },
+  { id: 'bus-4', axis: 'x', at: [96, 0], by: 12 },
 ]
 
 const HALF_LENGTH = 3.2

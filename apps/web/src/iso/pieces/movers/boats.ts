@@ -23,8 +23,8 @@ export const BOAT_SHAPES: Record<BoatKind, number> = { sailboat: 8, rowing: 7, f
 // middle of its hull at the water line. `colour` paints a fishing boat's hull.
 export type Berth = { id: string; kind: BoatKind; axis: Axis; at: [number, number]; by: number; colour?: string }
 
-// True where a world point is open water: off every island tile, every shore,
-// every bridge and every dock.
+// True where a world point is open water: off the land, 2 units off every coast,
+// and off every pier, breakwater arm and buoy.
 export type Water = (x: number, y: number) => boolean
 
 // The wobble of a boat's lines, in iso units.
@@ -39,18 +39,23 @@ const FOAM: Stroke = { color: C.paperLight, width: 1.6, unit: 'px', dash: [6, 4]
 const RIPPLE: Stroke = { color: C.paperLight, width: 1.4, unit: 'px', dash: [9, 7], join: 'round', cap: 'round' }
 const band = (color: string, width = 1.6): Stroke => ({ color, width, unit: 'px', join: 'round', cap: 'round' })
 
-// The campus fleet: 3 sailboats, 2 rowing boats, 3 fishing boats, 2 ferries.
+// The campus fleet: 3 fishing boats, 2 rowing boats and 2 ferries, then 3 sailboats. Fixed data (LLS-171 slice 1, spec section 6,
+// "Boats and water"): the first four are in the harbour basin, one rows off Cove Beach, a ferry runs beside the ferry pier and one from
+// the mainland, one sailboat leaves by the mouth and two stand out at sea.
+// Two berths differ from the spec's table, which was measured on a Python model with smaller boxes than the engine's: ferry-1 was
+// (128, 6) and sail-boat-1 was (18, 140). The engine's ferry box starts 12 units west of its berth and lies 0.1 from the ferry pier, and
+// its sailboat box is 5.3 wide where the two mouth buoys leave 5.0 of open water; boats() would move each to the place given here.
 export const BERTHS: Berth[] = [
-  { id: 'fishing-boat-1', kind: 'fishing', axis: 'x', at: [30, 79], by: 6, colour: C.basil },
-  { id: 'fishing-boat-2', kind: 'fishing', axis: 'y', at: [33, 70], by: 6, colour: C.tomato },
-  { id: 'fishing-boat-3', kind: 'fishing', axis: 'y', at: [-84, 30], by: 6, colour: shade(C.cheese, 0.1) },
-  { id: 'sail-boat-1', kind: 'sailboat', axis: 'y', at: [-40, -40], by: 16 },
-  { id: 'sail-boat-2', kind: 'sailboat', axis: 'x', at: [40, -36], by: 16 },
-  { id: 'sail-boat-3', kind: 'sailboat', axis: 'x', at: [100, 40], by: 16 },
-  { id: 'ferry-1', kind: 'ferry', axis: 'x', at: [-48, 36], by: 18 },
-  { id: 'ferry-2', kind: 'ferry', axis: 'y', at: [-100, -44], by: 18 },
-  { id: 'row-boat-1', kind: 'rowing', axis: 'y', at: [34, 26], by: 8 },
-  { id: 'row-boat-2', kind: 'rowing', axis: 'x', at: [-30, -30], by: 8 },
+  { id: 'fishing-boat-1', kind: 'fishing', axis: 'y', at: [-18, 104], by: 6, colour: C.basil },
+  { id: 'fishing-boat-2', kind: 'fishing', axis: 'y', at: [2, 104], by: 6, colour: C.tomato },
+  { id: 'fishing-boat-3', kind: 'fishing', axis: 'x', at: [-20, 124], by: 6, colour: shade(C.cheese, 0.1) },
+  { id: 'row-boat-1', kind: 'rowing', axis: 'x', at: [10, 118], by: 8 },
+  { id: 'row-boat-2', kind: 'rowing', axis: 'y', at: [134, 22], by: 8 },
+  { id: 'ferry-1', kind: 'ferry', axis: 'x', at: [136, 10], by: 18 },
+  { id: 'ferry-2', kind: 'ferry', axis: 'y', at: [150, -70], by: 18 },
+  { id: 'sail-boat-1', kind: 'sailboat', axis: 'y', at: [18, 156], by: 16 },
+  { id: 'sail-boat-2', kind: 'sailboat', axis: 'x', at: [-120, 120], by: 16 },
+  { id: 'sail-boat-3', kind: 'sailboat', axis: 'y', at: [176, 120], by: 16 },
 ]
 
 // A point of the boat: `a` along its heading from the middle of the hull, `c`
@@ -164,7 +169,7 @@ function nearby(): [number, number][] {
 
 // The campus boats. Each takes the place nearest its berth where its whole run
 // is open water and clear of the boats placed before it, so the fleet is the
-// same size however many islands there are. A boat with no such place inside
+// same size however many schools there are. A boat with no such place inside
 // 160 world units of its berth is left out.
 export function boats(opts: { water: Water; reducedMotion: boolean; berths?: Berth[] }): Mover[] {
   const out: Mover[] = []

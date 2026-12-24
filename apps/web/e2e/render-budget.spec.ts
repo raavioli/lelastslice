@@ -7,9 +7,11 @@ import { expect, map, test } from './fixtures'
 // it is not drawn.
 const SELECTOR = '[aria-label="Campus map"] *'
 // Measured on 2026-11-13 on the lane's build: 3097 elements. The ceiling leaves under 2 in 100 of room: a new school
-// adds its island, its halls and their classrooms, and that is a reason to measure again and move the ceiling, with the count.
+// adds its yard, its halls and their classrooms, and that is a reason to measure again and move the ceiling, with the count.
 // Measured again on 2026-11-17, after the look pass: 3054 elements. The ceiling did not move.
-const CEILING = 3150
+// Measured on 2026-12-24 on the peninsula (LLS-171 slice 1): 2994 elements, with the islands, their shores and the bridges gone and about
+// 100 trees in. The ceiling is the count plus 2 in 100 (3054), rounded up to the next 10.
+const CEILING = 3060
 
 test.use({ viewport: { width: 1280, height: 800 } })
 
@@ -42,6 +44,8 @@ test('control: the count sees an added element, and the near band counts more th
   expect(await page.locator(SELECTOR).count()).toBe(far + 1)
   const b = (await map(page).boundingBox())!
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  // Founder ruling of 2026-12-24: the first frame is smaller on the peninsula, so it takes two wheel steps to reach the near band.
+  await page.mouse.wheel(0, -200)
   await page.mouse.wheel(0, -200)
   await expect(map(page)).toHaveAttribute('data-band', 'near')
   const near = await page.locator(SELECTOR).count()

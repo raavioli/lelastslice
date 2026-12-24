@@ -58,32 +58,17 @@ export function freeSlots(held: readonly Slot[], count: number): Slot[] {
   return out
 }
 
-// How far an islet candidate stands from its slot's centre, toward the plaza, along each axis.
-const ISLET_OFFSET = 22
+/** The slots a school may take on the peninsula, in slot order (LLS-171 slice 1). land.ts re-exports it. */
+export const LAND_SLOTS: readonly Slot[] = [
+  { i: -1, j: 0 },
+  { i: 0, j: -1 },
+  { i: 0, j: 1 },
+  { i: -1, j: -1 },
+  { i: 1, j: 1 },
+]
 
-// The slot a candidate point belongs to has neither index 0; (1, 1) comes first.
-function* isletCandidates(): Generator<{ slot: Slot; at: Point }> {
-  const first: Slot = { i: 1, j: 1 }
-  const at = (s: Slot): Point => ({ x: PITCH * s.i - ISLET_OFFSET * Math.sign(s.i), y: PITCH * s.j - ISLET_OFFSET * Math.sign(s.j) })
-  yield { slot: first, at: at(first) }
-  for (let r = 2; ; r++) {
-    for (const s of slotOrder(r).filter((x) => Math.abs(x.i) + Math.abs(x.j) === r)) {
-      if (s.i !== 0 && s.j !== 0) yield { slot: s, at: at(s) }
-    }
-  }
-}
-
-/**
- * Where the olive islet stands: the first candidate whose slot holds no
- * school and for which `keepsGap` says the islet keeps the gap rule against
- * every island shown. `keepsGap` is the world's check; by default every
- * candidate keeps it.
- */
-export function isletSite(schools: readonly Slot[], keepsGap: (site: Point) => boolean = () => true): Point {
-  const held = new Set(schools.map((s) => `${s.i},${s.j}`))
-  for (const c of isletCandidates()) {
-    if (held.has(`${c.slot.i},${c.slot.j}`)) continue // rule: islet-slot-held
-    if (keepsGap(c.at)) return c.at // rule: islet-gap
-  }
-  throw new Error('unreachable: the candidates never run out')
+/** The slots of the peninsula (LAND_SLOTS) that no school holds, in slot order: each is an empty plot. */
+export function freeLandSlots(held: readonly Slot[]): Slot[] {
+  const taken = new Set(held.map((s) => `${s.i},${s.j}`))
+  return LAND_SLOTS.filter((s) => !taken.has(`${s.i},${s.j}`)) // rule: free-land-first
 }

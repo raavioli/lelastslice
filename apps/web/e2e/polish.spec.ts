@@ -413,9 +413,9 @@ for (const { name, viewport } of BOTH) {
       await expect(page.locator('.labels .lbl-course', { hasText: 'Stadium' })).toHaveCount(1)
       const shown = await page.locator('.labels .lbl-course').allTextContents()
       expect(shown.filter((t) => places.includes(t)).length, `place names on first paint: ${shown.join(', ')}`).toBeGreaterThan(0)
-      // On a phone the first paint names the school and several places too (the 12 px floor, LLS-163). The Pizza Center and the Registrar's
-      // Office stand at the hub's crossing, where every place for a name lies across a road, so they wait for a closer view.
-      await expect.poll(() => page.locator('.labels [class*="lbl-"]').allTextContents(), { message: 'names on first paint' }).toEqual(expect.arrayContaining(['Mathematics', 'Library', 'Stadium']))
+      // On a phone the first paint names the school and several places too (the 12 px floor, LLS-163). Founder ruling of 2026-12-24 (the
+      // first frame is smaller on the peninsula): the Registrar's Office now shows; the Library waits for a closer view on a phone.
+      await expect.poll(() => page.locator('.labels [class*="lbl-"]').allTextContents(), { message: 'names on first paint' }).toEqual(expect.arrayContaining(['Mathematics', 'Stadium', 'Swimming Pool']))
       await expect(page.locator('.labels .lbl-plot')).toHaveCount(0)
       // The Stadium's name stands by the stadium: nearer its box than any other place's (LLS-163, L6).
       const gaps = await page.evaluate(() => {

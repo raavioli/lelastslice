@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, map, settled, test } from './fixtures'
 
-// The map is sea from edge to edge wherever there is no island: no bare paper
+// The map is sea from edge to edge wherever there is no land: no bare paper
 // anywhere in the map frame, at the whole campus view, at any common window
 // size, and while the camera pans and zooms within its limits.
 const PAPER = [0xf8, 0xf0, 0xdf] // --paper, design/tokens.css
@@ -13,7 +13,7 @@ const PAPER = [0xf8, 0xf0, 0xdf] // --paper, design/tokens.css
 // very edge blends in the toolbar's paper.
 //
 // Boats and buses move, and a ferry's cabin is paper coloured by design. A mover
-// is part of the picture, as an island is, so for the look every mover is held
+// is part of the picture, as land is, so for the look every mover is held
 // where it is (the capture and the hit test then see the same frame) and answers
 // the hit test; a point on one is not open sea. `running` counts the movers that
 // were not held at the hit test, and must be 0.
@@ -58,7 +58,7 @@ async function bare(page: Page): Promise<{ structural: string[]; pixels: string[
           points++
           const el = document.elementFromPoint(box.x + x, box.y + y)
           if (!el || el === svg || !svg.contains(el)) structural.push(`${Math.round(x)},${Math.round(y)}: ${el?.tagName ?? 'none'}`)
-          // The pixel check is about the sea itself. A point over content (an island, a building, a boat) or under a label's paper coloured halo may
+          // The pixel check is about the sea itself. A point over content (land, a building, a boat) or under a label's paper coloured halo may
           // legitimately paint a paper tone, and a font renders its edges differently on every platform, so only open sea is judged.
           const id = el?.closest('[data-id]')?.getAttribute('data-id') ?? ''
           const open = el === svg || id === 'backdrop' || id === 'sea-deep'
@@ -107,7 +107,7 @@ async function expectFull(page: Page, what: string) {
 const SIZES = [[1280, 800], [390, 844], [1920, 1080], [768, 1024], [1024, 600], [2560, 1080], [360, 640]] as const
 
 for (const [w, h] of SIZES) {
-  test(`${w}x${h}: the whole campus view is sea and islands edge to edge`, async ({ page, errors }) => {
+  test(`${w}x${h}: the whole campus view is sea and land edge to edge`, async ({ page, errors }) => {
     void errors
     await page.setViewportSize({ width: w, height: h })
     await page.goto('/demo')
@@ -118,7 +118,7 @@ for (const [w, h] of SIZES) {
   })
 }
 
-test('1280x800: the map stays sea and islands after zooming out to the limit and dragging far in every direction', async ({ page, errors }) => {
+test('1280x800: the map stays sea and land after zooming out to the limit and dragging far in every direction', async ({ page, errors }) => {
   void errors
   await page.goto('/demo')
   const m = map(page)
@@ -180,7 +180,7 @@ async function paperIn(page: Page, box: { x: number; y: number; width: number; h
   )
 }
 
-// A boat is part of the picture, as an island is: the ferry's cabin is paper coloured by design, and when its run
+// A boat is part of the picture, as land is: the ferry's cabin is paper coloured by design, and when its run
 // carries it over a point of the grid, that point is not open sea. The run did carry it there once in a full run
 // (LLS-45: "415,440: rgb(245,238,221)" at 1920x1080). Here a ferry is stood with a paper coloured pixel of its cabin
 // on a point of the grid, a whole number of pixels from where it was painted, so the pixel is painted the same.
@@ -190,6 +190,14 @@ test('1920x1080: a ferry whose paper coloured cabin lies on a point of the grid 
   await page.goto('/demo')
   await expect(map(page)).toBeVisible()
   await page.getByRole('button', { name: 'Whole campus', exact: true }).click()
+  await settled(page)
+  await quiet(page)
+  // Founder ruling of 2026-12-24: at the peninsula's first frame (3.33 px per iso unit at 1920 by 1080) the cabin wall is 29 by 17 px and holds no
+  // paper coloured pixel within the tolerance of 3, so the ferry is looked at closer, where it does (22 pixels at 5.17, 167 at 8.03).
+  const ferryBox = (await page.locator('.iso svg [data-id="ferry-1"]').boundingBox())!
+  await page.mouse.move(ferryBox.x + ferryBox.width / 2, ferryBox.y + ferryBox.height / 2)
+  await page.mouse.wheel(0, -200)
+  await page.mouse.wheel(0, -200)
   await settled(page)
   await quiet(page)
   const b = (await page.locator('.iso .stage').boundingBox())!
@@ -249,9 +257,9 @@ test('1920x1080: a ferry whose paper coloured cabin lies on a point of the grid 
   expect(r.pixels, `paper coloured pixels, with the ferry cabin on ${Math.round(to!.x)},${Math.round(to!.y)}`).toEqual([])
 })
 
-// A tree is scenery: its crown can stand over the front of a hall or over its island's land,
+// A tree is scenery: its crown can stand over the front of a hall or over its yard's land,
 // and a click there must reach what lies beneath.
-test('a click on a hall or a school island under a tree crown still reaches it', async ({ page, errors }) => {
+test('a click on a hall or a school yard under a tree crown still reaches it', async ({ page, errors }) => {
   void errors
   await page.goto('/demo')
   await expect(map(page)).toBeVisible()
@@ -281,20 +289,20 @@ test('a click on a hall or a school island under a tree crown still reaches it',
   await expect(map(page)).not.toHaveAttribute('data-focus', 'campus')
 })
 
-test('scenery takes no pointer events: trees, boats, buses, waves, shores, buoys, docks, the road ground and the sea', async ({ page, errors }) => {
+test('scenery takes no pointer events: trees, boats, buses, waves, the coast, the quay, the breakwater, buoys, piers, the road ground and the sea', async ({ page, errors }) => {
   void errors
   await page.goto('/demo')
   await expect(map(page)).toBeVisible()
   const r = await page.evaluate(() => {
     const bad: string[] = []
     const kinds = new Set<string>()
-    const sel = ['tree/', 'bus-', 'sail-boat-', 'row-boat-', 'fishing-boat-', 'ferry-', 'waves', 'shore/', 'buoy/', 'dock/', 'roads/ground', 'backdrop', 'sea-deep'].map((p) => `.iso svg [data-id^="${p}"]`).join(', ')
+    const sel = ['tree/', 'bus-', 'sail-boat-', 'row-boat-', 'fishing-boat-', 'ferry-', 'waves', 'coast/', 'crust', 'quay', 'land', 'breakwater/', 'mainland/', 'buoy/', 'pier/', 'roads/ground', 'backdrop', 'sea-deep'].map((p) => `.iso svg [data-id^="${p}"]`).join(', ')
     for (const t of document.querySelectorAll(sel)) {
       kinds.add(t.getAttribute('data-id')!.replace(/[-/].*$/, ''))
       if (getComputedStyle(t).pointerEvents !== 'none') bad.push(t.getAttribute('data-id')!)
     }
     return { bad, kinds: [...kinds].sort() }
   })
-  expect(r.kinds).toEqual(['backdrop', 'buoy', 'bus', 'dock', 'ferry', 'fishing', 'roads', 'row', 'sail', 'sea', 'shore', 'tree', 'waves'])
+  expect(r.kinds).toEqual(['backdrop', 'breakwater', 'buoy', 'bus', 'coast', 'crust', 'ferry', 'fishing', 'land', 'mainland', 'pier', 'quay', 'roads', 'row', 'sail', 'sea', 'tree', 'waves'])
   expect(r.bad).toEqual([])
 })

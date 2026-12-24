@@ -3,6 +3,9 @@
 // (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Piece catalogue" and "Motion and reduced motion").
 import { describe, expect, it } from 'vitest'
 import type { Box3 } from '../../iso'
+import { breakwater } from '../ground/breakwater'
+import { coastDistance, onLand, BASIN } from '../ground/land'
+import { FERRY_PIER, MARINA_PIER, pier } from '../ground/pier'
 import { checkPiece, drawnElements, PIECE_CHECKS } from '../harness'
 import { BERTHS, boat, BOAT_AMP, BOAT_SHAPES, boats, type Berth, type BoatKind, type Water } from './boats'
 import { isMoving, type Mover } from './mover'
@@ -10,16 +13,16 @@ import { isMoving, type Mover } from './mover'
 const KINDS: BoatKind[] = ['sailboat', 'rowing', 'fishing', 'ferry']
 const berth = (kind: BoatKind, axis: 'x' | 'y'): Berth => ({ id: `${kind}-${axis}`, kind, axis, at: [40, -36], by: 12 })
 
-// A test sea for the demo campus. Land is each island's envelope and its
-// shore, a road over water is a bridge, and everything else is open water.
+// A test sea for the peninsula (LLS-171 slice 1, spec section 6, "Boats and water"): off the land and 2 units off every coast, and not
+// within 1 unit of either pier, either breakwater arm or either mouth buoy.
 const near = (x: number, y: number, cx: number, cy: number, half: number) => Math.abs(x - cx) <= half && Math.abs(y - cy) <= half
-const ISLANDS: [number, number, number][] = [
-  [0, 0, 32], [64, 0, 32], [-64, 0, 32], [0, -64, 32], [0, 64, 32], [42, 42, 15],
-  [-64, -64, 10], [0, -128, 10], [64, -64, 10], [128, 0, 10], [64, 64, 10], [0, 128, 10], [-64, 64, 10], [-128, 0, 10],
+const rectOf = (b: Box3) => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })
+const TAKEN = [
+  ...[...pier(FERRY_PIER), ...pier(MARINA_PIER)].map((i) => rectOf(i.box)),
+  ...breakwater().filter((i) => i.id.startsWith('breakwater/arm-')).map((i) => rectOf(i.box)),
+  ...[[12, 143], [24, 143]].map(([x, y]) => ({ x0: x! - 1.5, y0: y! - 1.5, x1: x! + 1.5, y1: y! + 1.5 })),
 ]
-const onBridge = (x: number, y: number) =>
-  Math.abs(x) <= 4 || Math.abs(y) <= 4 || (Math.abs(Math.abs(x) - 64) <= 4 && Math.abs(y) <= 68) || (Math.abs(Math.abs(y) - 64) <= 4 && Math.abs(x) <= 68)
-const sea: Water = (x, y) => !onBridge(x, y) && !ISLANDS.some(([cx, cy, half]) => near(x, y, cx, cy, half))
+const sea: Water = (x, y) => !onLand(x, y) && coastDistance(x, y) >= 2 && !TAKEN.some((r) => x >= r.x0 - 1 && x <= r.x1 + 1 && y >= r.y0 - 1 && y <= r.y1 + 1)
 
 // Every whole unit of a box's footprint, edges included.
 function footprint(b: Box3): [number, number][] {
@@ -118,6 +121,43 @@ describe('the ten boats', () => {
   it('no two runs cross', () => {
     const all = fleet()
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) expect(apart(all[i]!.box, all[j]!.box), `${all[i]!.id} and ${all[j]!.id}`).toBe(true)
+  })
+
+  it('takes every berth where it is given', () => {
+    const fleet = boats({ water: sea, reducedMotion: false })
+    expect(fleet).toHaveLength(10)
+    for (const b of BERTHS) {
+      const m = fleet.find((x) => x.id === b.id)!
+      expect(m.box, b.id).toEqual(boat(b, { reducedMotion: false }).box)
+    }
+    // The berths, as the spec gives them but for ferry-1 and sail-boat-1, which the engine's boxes move (boats.ts).
+    expect(BERTHS.map((b) => [b.id, b.kind, b.axis, ...b.at, b.by])).toEqual([
+      ['fishing-boat-1', 'fishing', 'y', -18, 104, 6],
+      ['fishing-boat-2', 'fishing', 'y', 2, 104, 6],
+      ['fishing-boat-3', 'fishing', 'x', -20, 124, 6],
+      ['row-boat-1', 'rowing', 'x', 10, 118, 8],
+      ['row-boat-2', 'rowing', 'y', 134, 22, 8],
+      ['ferry-1', 'ferry', 'x', 136, 10, 18],
+      ['ferry-2', 'ferry', 'y', 150, -70, 18],
+      ['sail-boat-1', 'sailboat', 'y', 18, 156, 16],
+      ['sail-boat-2', 'sailboat', 'x', -120, 120, 16],
+      ['sail-boat-3', 'sailboat', 'y', 176, 120, 16],
+    ])
+  })
+
+  it('keeps four boats in the basin, their whole run inside it', () => {
+    for (const b of BERTHS.slice(0, 4)) {
+      const m = boat(b, { reducedMotion: false }).box
+      expect([m.x >= BASIN.x0, m.y >= BASIN.y0, m.x + m.w <= BASIN.x1, m.y + m.d <= BASIN.y1], b.id).toEqual([true, true, true, true])
+    }
+  })
+
+  it('keeps every boat afloat, 2 units off the coast', () => {
+    const afloat = (b: Box3) => [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.d], [b.x, b.y + b.d]].every(([x, y]) => !onLand(x!, y!) && coastDistance(x!, y!) >= 2)
+    for (const m of boats({ water: sea, reducedMotion: false })) expect(afloat(m.box), m.id).toBe(true)
+    // The control: a berth on the quay is not afloat, and the check says so.
+    const onQuay = boat({ ...BERTHS[0]!, at: [-18, 92] }, { reducedMotion: false }).box
+    expect(afloat(onQuay)).toBe(false)
   })
 
   it('two boats given one berth are kept apart', () => {

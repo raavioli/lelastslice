@@ -37,6 +37,16 @@
   --roof-side: #ac432e;
   --roof-shade: #963f2e;
   --brick: #d1715d;
+  /* The peninsula ground (LLS-171 slice 1, spec section 5): sand, shallows, quay stone, the second tree greens, bark */
+  --sand: #f1dcae;
+  --shallows: #bfe0e2;
+  --stone: #ddd4c0;
+  --stone-side: #bfb49d;
+  --stone-dark: #a2977f;
+  --leaf-light: #8fc486;
+  --pine: #2f6a48;
+  --pine-light: #4d8a5c;
+  --bark: #7b5a3c;
 
   /* Fonts */
   --font-body: 'Patrick Hand', 'Marker Felt', 'Comic Sans MS', cursive;

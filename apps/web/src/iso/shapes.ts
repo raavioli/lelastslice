@@ -29,6 +29,16 @@ export const C = {
   roofSide: '#ac432e',
   roofShade: '#963f2e',
   brick: '#d1715d',
+  // The peninsula ground (LLS-171 slice 1, spec section 5): sand, shallows, quay stone, the second tree greens, bark.
+  sand: '#f1dcae',
+  shallows: '#bfe0e2',
+  stone: '#ddd4c0',
+  stoneSide: '#bfb49d',
+  stoneDark: '#a2977f',
+  leafLight: '#8fc486',
+  pine: '#2f6a48',
+  pineLight: '#4d8a5c',
+  bark: '#7b5a3c',
 }
 
 // Blend a colour toward ink (t > 0) or toward paper (t < 0).
