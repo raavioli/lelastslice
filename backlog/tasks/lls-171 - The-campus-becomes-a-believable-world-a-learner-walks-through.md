@@ -4,7 +4,7 @@ title: The campus becomes a believable world a learner walks through
 status: In Progress
 assignee: []
 created_date: '2026-12-22T13:22:37Z'
-updated_date: '2026-12-23T14:28:04Z'
+updated_date: '2026-12-24T17:13:59Z'
 labels:
   - web
 dependencies: []
@@ -44,4 +44,6 @@ Founder request 2026-12-22, on the campus as it looks today (scratch/platform-se
 Pulled forward by the founder 2026-12-23 (look and feel before the demo: land, believable water and boats, real trees, a living world). Design phase started by the platform session: research, three Fable directions with mockups at 390 and 1280, a Fable judge; output in scratch/platform-session/lls-171-design/. Build starts from main after LLS-163 merges, since both edit apps/web/src/iso.
 
 Founder 2026-12-23 approved the direction: the pizza peninsula with the harbour town basin grafted in (judge 27 of 35 against 26 and 22; scratch/platform-session/lls-171-design/recommendation.md and the six mockups beside it). To fix in the build: the Registrar's Office and MATH 101 are missing from the peninsula mockup and must be placed; place labels must not sit on roofs. Slice 1 (land, coast, harbour, trees) first; the walking character last and separable.
+
+Slice 1 (land, coast, harbour, trees) merged 2026-12-24 as e6ff41b (PR #199, hosted ci.yml green on head bccfed5); pilot deployed to e6ff41b, smoke 5 of 5. Founder rulings that day: the smaller first frame is accepted (about 13:02); full suites on hosted CI, not the Mac (about 16:50); paving, pond and shadows become their own slice after slice 2 (asked after 18:31, recorded 21:04). Slice 2 (the life layer) built and reviewed in lane lls-171-living-layer; lands with LLS-143 and LLS-38 in one PR (about 21:10).
 <!-- SECTION:NOTES:END -->
