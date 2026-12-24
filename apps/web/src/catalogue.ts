@@ -1,3 +1,5 @@
+import { withTimeout } from './auth/client'
+
 // lesson: the maths lesson the episode teaches, shown beside its story title.
 export type Episode = { slug: string; title: string; lesson: string }
 export type Season = { slug: string; title: string; episodes: Episode[] }
@@ -41,11 +43,13 @@ export function testSeason(course: Course, picked: number): number {
   return Math.min(picked, published - 1) // rule: season-test-needs-an-episode
 }
 
-// GET /api/catalogue; rejects on a network error or a non 200 answer.
+// GET /api/catalogue; rejects on a network error, a non 200 answer, or no answer within REQUEST_TIMEOUT_MS.
 export async function fetchCatalogue(): Promise<Catalogue> {
-  const res = await fetch('/api/catalogue')
-  if (res.status !== 200) {
-    throw new Error(`Catalogue request failed with status ${res.status}`)
-  }
-  return (await res.json()) as Catalogue
+  return withTimeout(async (signal) => {
+    const res = await fetch('/api/catalogue', { signal }) // rule: catalogue-request-times-out
+    if (res.status !== 200) {
+      throw new Error(`Catalogue request failed with status ${res.status}`)
+    }
+    return (await res.json()) as Catalogue
+  })
 }

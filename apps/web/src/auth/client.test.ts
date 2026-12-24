@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { csrfToken, ensureCsrf, getMe, getProviders, logout, LOGOUT_TIMEOUT_MS, REQUEST_TIMEOUT_MS, oauthHref, postJson, requestMagicLink, verifyMagicLink, type Provider } from './client'
+import { BODY_TIMEOUT_MS, csrfToken, ensureCsrf, getMe, getProviders, logout, LOGOUT_TIMEOUT_MS, REQUEST_TIMEOUT_MS, oauthHref, postJson, requestMagicLink, verifyMagicLink, withTimeout, type Provider } from './client'
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 const empty = (status: number) => new Response(null, { status })
@@ -289,4 +289,206 @@ describe('getMe on a hung network', () => {
       vi.useRealTimers()
     }
   })
+})
+
+describe('the other requests give up on a hung network too', () => {
+  const hang = (_url: string, init?: RequestInit) =>
+    new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason)))
+  const hungBody = async (_url: string, init?: RequestInit) =>
+    new Response(
+      new ReadableStream({
+        start(c) {
+          c.enqueue(new TextEncoder().encode('{"id":'))
+          init?.signal?.addEventListener('abort', () => c.error(init.signal!.reason))
+        },
+      }),
+      { status: 200 },
+    )
+  const track = <T,>(p: Promise<T>) => {
+    const state: { settled: boolean; value?: unknown } = { settled: false }
+    p.then(
+      (v) => ((state.settled = true), (state.value = v)),
+      (e) => ((state.settled = true), (state.value = `rejected: ${(e as Error).message}`)),
+    )
+    return state
+  }
+  const withClock = async (run: () => Promise<void>) => {
+    vi.useFakeTimers()
+    try {
+      await run()
+    } finally {
+      vi.useRealTimers()
+    }
+  }
+  const pendingThenSettled = async (state: { settled: boolean }) => {
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 100)
+    expect(state.settled).toBe(false)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(state.settled).toBe(true)
+  }
+
+  it('getProviders gives up on a hung request', () =>
+    withClock(async () => {
+      fetchMock.mockImplementation(hang)
+      const s = track(getProviders()) // rule: providers-request-times-out
+      await pendingThenSettled(s)
+      expect(s.value).toMatch(/^rejected: /)
+    }))
+  it('getProviders gives up on a body that never finishes', () =>
+    withClock(async () => {
+      fetchMock.mockImplementation(hungBody)
+      const s = track(getProviders())
+      await pendingThenSettled(s)
+      expect(s.value).toMatch(/^rejected: /)
+    }))
+  it('requestMagicLink answers "unavailable" on a hung request', () =>
+    withClock(async () => {
+      fetchMock.mockImplementation(hang)
+      const s = track(requestMagicLink('a@b.co')) // rule: magic-link-request-times-out
+      await pendingThenSettled(s)
+      expect(s.value).toBe('unavailable')
+    }))
+  it('verifyMagicLink gives up when the POST hangs', () =>
+    withClock(async () => {
+      fetchMock.mockImplementation(hang)
+      const s = track(verifyMagicLink('abc')) // rule: magic-link-verify-times-out
+      await pendingThenSettled(s)
+      expect(s.value).toMatch(/^rejected: /)
+    }))
+  it('verifyMagicLink gives up when the csrf fetch hangs (no cookie), and sends no POST', () =>
+    withClock(async () => {
+      document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+      fetchMock.mockImplementation(hang)
+      const s = track(verifyMagicLink('abc'))
+      await pendingThenSettled(s)
+      expect(s.value).toMatch(/^rejected: /)
+      expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(['/api/me'])
+    }))
+  it('verifyMagicLink gives up on a body that never finishes', () =>
+    withClock(async () => {
+      fetchMock.mockImplementation(hungBody)
+      const s = track(verifyMagicLink('abc'))
+      await pendingThenSettled(s)
+      expect(s.value).toMatch(/^rejected: /)
+    }))
+  it('ensureCsrf with no signal and no cookie gives up, and does not throw', () =>
+    withClock(async () => {
+      document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+      fetchMock.mockImplementation(hang)
+      const s = track(ensureCsrf())
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 100)
+      expect(s.settled).toBe(false)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(s.settled).toBe(true) // rule: csrf-request-times-out
+      expect(s.value).toBeUndefined()
+      expect(vi.getTimerCount()).toBe(0)
+    }))
+  it("ensureCsrf with a caller's signal stops on that signal", () =>
+    withClock(async () => {
+      document.cookie = 'lls_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+      fetchMock.mockImplementation(hang)
+      const stop = new AbortController()
+      const s = track(ensureCsrf(stop.signal))
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(s.settled).toBe(false)
+      stop.abort()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(s.settled).toBe(true)
+      expect(s.value).toBeUndefined()
+      expect(vi.getTimerCount()).toBe(0)
+    }))
+})
+
+describe('withTimeout', () => {
+  it('aborts the signal with a TimeoutError after REQUEST_TIMEOUT_MS', async () => {
+    vi.useFakeTimers()
+    try {
+      let seen: AbortSignal | undefined
+      const p = withTimeout((signal) => {
+        seen = signal
+        return new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+      })
+      const outcome = p.then(
+        () => 'resolved',
+        (e: Error) => `${e.name}: ${e.message}`,
+      )
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 100)
+      expect(seen!.aborted).toBe(false)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(seen!.aborted).toBe(true) // rule: request-gives-up-after-the-timeout
+      expect(await outcome).toBe('TimeoutError: The server did not answer in time')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('leaves no timer behind once the request settles, resolved or rejected', async () => {
+    vi.useFakeTimers()
+    try {
+      let seen: AbortSignal | undefined
+      await withTimeout(async (signal) => ((seen = signal), 'ok'))
+      expect(vi.getTimerCount()).toBe(0) // rule: timer-cleared-once-settled
+      await expect(withTimeout(async () => Promise.reject(new Error('boom')))).rejects.toThrow('boom')
+      expect(vi.getTimerCount()).toBe(0)
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS + 100)
+      expect(seen!.aborted).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('withTimeout with a body phase and a caller signal', () => {
+  const withClock = async (run: () => Promise<void>) => {
+    vi.useFakeTimers()
+    try {
+      await run()
+    } finally {
+      vi.useRealTimers()
+    }
+  }
+  it('gives BODY_TIMEOUT_MS from the moment answered() is called', () =>
+    withClock(async () => {
+      let seen: AbortSignal | undefined
+      const p = withTimeout((signal, answered) => {
+        seen = signal
+        setTimeout(answered, 3000)
+        return new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+      })
+      const outcome = p.then(
+        () => 'resolved',
+        (e: Error) => e.name,
+      )
+      await vi.advanceTimersByTimeAsync(3000 + BODY_TIMEOUT_MS - 100)
+      expect(seen!.aborted).toBe(false)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(seen!.aborted).toBe(true) // rule: body-gets-the-long-bound
+      expect(await outcome).toBe('TimeoutError')
+    }))
+  it("forwards the caller's abort with its reason, also when already aborted", () =>
+    withClock(async () => {
+      const reason = new DOMException('gone', 'AbortError')
+      const hangs = (signal: AbortSignal) => new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+      const later = new AbortController()
+      let inner: AbortSignal | undefined
+      const p = withTimeout((signal) => ((inner = signal), hangs(signal)), later.signal)
+      later.abort(reason)
+      await expect(p).rejects.toBe(reason) // rule: caller-abort-is-forwarded
+      expect(inner!.reason).toBe(reason)
+
+      const before = new AbortController()
+      before.abort(reason)
+      let seen: AbortSignal | undefined
+      await expect(withTimeout(async (signal) => ((seen = signal), 'ran'), before.signal)).resolves.toBe('ran')
+      expect(seen!.aborted).toBe(true) // the line that sees an already aborted caller
+      expect(seen!.reason).toBe(reason)
+    }))
+  it('leaves nothing behind once settled', () =>
+    withClock(async () => {
+      const outer = new AbortController()
+      let seen: AbortSignal | undefined
+      await withTimeout(async (signal, answered) => ((seen = signal), answered(), 'ok'), outer.signal)
+      expect(vi.getTimerCount()).toBe(0)
+      outer.abort()
+      expect(seen!.aborted).toBe(false) // rule: caller-listener-removed-once-settled
+    }))
 })

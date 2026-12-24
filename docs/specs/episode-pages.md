@@ -306,6 +306,10 @@ of `COURSES_DIR` as the catalogue, and keeps them in memory:
   it. `number` counts from 1 in course order, so episode 1.2 is season
   number 1, episode number 2. A `needs` link to an episode no `course.json`
   lists is left out, since the validator does not check them.
+- The web app gives up on this request when no answer starts in about five
+  seconds, and once the answer has started its body has about thirty
+  seconds; the page then shows "Could not load this episode" with the
+  reason, "The server did not answer in time".
 - An unknown course, or an episode that course does not list, answers 404
   `{"error":"episode"}`.
 - Every episode that a `course.json` lists must have its `lecture.json`,

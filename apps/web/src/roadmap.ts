@@ -4,6 +4,7 @@
 // the whiteboard names today's lesson from it.
 import type { Catalogue, Course } from './catalogue'
 import type { Snapshot } from './progress/store'
+import { withTimeout } from './auth/client'
 
 /** episode: the published episode's slug; null for a stop still to come. */
 export type RoadmapStop = { number: number; title: string; lesson: string; episode: string | null }
@@ -38,14 +39,17 @@ const isSeason = (v: unknown): v is RoadmapSeason => {
 /**
  * The roadmap, or null when the server does not know the course or answers
  * with something not shaped like one (the course then shows the map of
- * roadmapOf); rejects on any other failure.
+ * roadmapOf); rejects on any other failure, including no answer within
+ * REQUEST_TIMEOUT_MS.
  */
 export async function fetchRoadmap(course: string): Promise<Roadmap | null> {
-  const res = await fetch(`/api/courses/${encodeURIComponent(course)}/roadmap`)
-  if (res.status === 404) return null
-  if (res.status !== 200) throw new Error(`Roadmap request failed with status ${res.status}`)
-  const body = (await res.json()) as { seasons?: unknown } | null
-  return body && Array.isArray(body.seasons) && body.seasons.every(isSeason) ? { seasons: body.seasons } : null
+  return withTimeout(async (signal) => {
+    const res = await fetch(`/api/courses/${encodeURIComponent(course)}/roadmap`, { signal }) // rule: roadmap-request-times-out
+    if (res.status === 404) return null
+    if (res.status !== 200) throw new Error(`Roadmap request failed with status ${res.status}`)
+    const body = (await res.json()) as { seasons?: unknown } | null
+    return body && Array.isArray(body.seasons) && body.seasons.every(isSeason) ? { seasons: body.seasons } : null
+  })
 }
 
 /**

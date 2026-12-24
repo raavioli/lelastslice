@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { Catalogue, Course } from './catalogue'
+import { REQUEST_TIMEOUT_MS } from './auth/client'
 import { fetchRoadmap, progressSets, roadmapOf, stopState, todayStop, type Roadmap } from './roadmap'
 
 const course: Course = {
@@ -77,7 +78,7 @@ describe('fetchRoadmap', () => {
     const f = vi.fn(async () => new Response(JSON.stringify(map), { status: 200 }))
     vi.stubGlobal('fetch', f)
     expect(await fetchRoadmap('maths')).toEqual(map)
-    expect(f).toHaveBeenCalledWith('/api/courses/maths/roadmap')
+    expect(f).toHaveBeenCalledWith('/api/courses/maths/roadmap', { signal: expect.any(AbortSignal) })
   })
   test('is null for an answer not shaped like a roadmap, so the course keeps its published seasons', async () => {
     for (const body of [{ schools: [] }, { seasons: 'x' }, { seasons: [{ number: 1, title: 'S', room: null }] }, { seasons: [{ number: 1, title: 'S', room: null, stops: [{ number: 1, title: 'T' }] }] }, null]) {
@@ -92,4 +93,31 @@ describe('fetchRoadmap', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 500 })))
     await expect(fetchRoadmap('maths')).rejects.toThrow('500')
   })
+})
+
+describe('fetchRoadmap on a hung network', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+  const hungBody = async (_url: string, init?: RequestInit) =>
+    new Response(new ReadableStream({ start(c) { init?.signal?.addEventListener('abort', () => c.error(init.signal!.reason)) } }), { status: 200 })
+  const hang = (_url: string, init?: RequestInit) =>
+    new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason)))
+
+  for (const [name, mock] of [['request', hang], ['body', hungBody]] as const) {
+    test(`gives up on a hung ${name}`, async () => {
+      vi.useFakeTimers()
+      vi.stubGlobal('fetch', vi.fn(mock))
+      let settled = false
+      const result = fetchRoadmap('maths').then(
+        () => 'resolved',
+        (e: Error) => ((settled = true), e.message), // rule: roadmap-request-times-out
+      )
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 100)
+      expect(settled).toBe(false)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(await result).toBe('The server did not answer in time')
+    })
+  }
 })
