@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-24T19:49:05Z'
-updated_date: '2026-12-24T19:49:18Z'
+updated_date: '2026-12-24T21:29:55Z'
 labels:
   - web
 dependencies: []
@@ -43,4 +43,6 @@ Found 2026-12-25 by the Fable look and feel walk of the pilot at d602c76, at 390
 
 <!-- SECTION:NOTES:BEGIN -->
 Claimed 2026-12-25 by the platform overnight run (b4a01711); lane lls-179-walk-fixes, cut after LLS-51 merges (both touch iso.css).
+
+Six of the seven fixes (1, 2, 4, 5, 7, 8) merged 2026-12-25 as d91a372 (PR #202; hosted ci.yml green on head 73b113f, run 51665411026); pilot deployed to d91a372 (cd.yml run 51669430987, smoke 5 of 5). On the pilot: no map outline after Start here closes, and Close no longer wraps at 1280. Fix 3 (the banner plane on a phone) is held for the founder: two design calls, put as decision-52 (drafted, awaiting approval). AC #1 says seven, so it stays unticked until fix 3 is decided; AC #2 is met by the tests thresholds, not a printed table of every walk number. Full suites on hosted CI by the founder ruling of 2026-12-24.
 <!-- SECTION:NOTES:END -->
