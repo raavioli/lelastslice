@@ -15,7 +15,8 @@ const KNOWN: Record<string, number> = {
   'episode/api.ts': 1,
 }
 
-// Every postJson call by file (the definition in auth/client.ts is not a call). Each passes a signal from withTimeout.
+// Every postJson call by file (the definition in auth/client.ts is not a call). Counted, not checked for a signal: logout and the
+// two sync POSTs pass their own AbortController's signal, the others one from withTimeout.
 const KNOWN_POSTS: Record<string, number> = {
   'auth/client.ts': 3,
   'auth/webauthn.ts': 4,
