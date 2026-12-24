@@ -1,9 +1,11 @@
 ---
 id: LLS-143
 title: Code blocks use the code font, on screen and in the lecture print
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-18T12:10:51Z'
+updated_date: '2026-12-24T05:46:54Z'
 labels:
   - web
 milestone: m-1
@@ -36,3 +38,9 @@ Found 2026-12-18 in LLS-138. A code block sets `font-family: var(--font-mono)` o
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Claimed 2026-12-24 by the platform overnight run (b4a01711); lane lls-143-code-font. LLS-167 has landed, so episode.css is free.
+<!-- SECTION:NOTES:END -->
