@@ -1,9 +1,11 @@
 ---
 id: LLS-38
 title: 'Web: timeouts on the remaining fetches'
-status: To Do
-assignee: []
-created_date: '2026-11-11 17:44'
+status: In Progress
+assignee:
+  - '@claude'
+created_date: '2026-11-11T17:44:00Z'
+updated_date: '2026-12-24T05:46:59Z'
 labels:
   - web
 dependencies: []
@@ -34,3 +36,9 @@ From the LLS-5.16 review, 2026-11-11. roadmap.ts, catalogue.ts, getProviders, re
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Claimed 2026-12-24 by the platform overnight run (b4a01711); lane lls-38-fetch-timeouts.
+<!-- SECTION:NOTES:END -->
