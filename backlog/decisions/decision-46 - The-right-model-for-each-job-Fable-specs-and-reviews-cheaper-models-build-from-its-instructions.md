@@ -25,6 +25,8 @@ Tier 4, engineer, Cursor composer-2.5 or grok-4.7 medium: code against tests alr
 Tier 5, junior, Haiku 5.5 or an OpenCode model (deepseek-v4.1-flash, mimo-v2.6-flash): mechanical work such as renames, fixture updates, reference sweeps, test runs and log reading.
 
 Each step starts at the lowest tier that can follow its instructions and moves up one tier only after it fails on the same brief. Every run is recorded in a ledger (step, model, result, minutes, escalation), so the routing is measured on real work.
+
+Founder note, 2026-12-24 (platform session 9ec9d6de; written at 17:47 IST): "Not necessarily we need to go for cheapest. I said right model for the right job." Each step goes to the tier whose strengths fit it (judgement, depth, or mechanical work), not to the lowest tier that might cope; it still moves up one tier after it fails on the same brief. The cross family review runs on grok-4.7 at its highest reasoning level (grok-4.7-xhigh), not medium, because a review needs depth. CLAUDE.md says the same since main 0a22f87.
 <!-- SECTION:DECISION:END -->
 
 ## Consequences
