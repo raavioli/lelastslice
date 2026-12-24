@@ -2,7 +2,7 @@ import { campusCatalogue, campusDone } from '../src/iso/campusFixture'
 import { buildCampusLayout } from '../src/iso/layout'
 import { buildWorld } from '../src/iso/world'
 import { expectNoSeriousViolations, scan } from './axe'
-import { expect, map, settled, test } from './fixtures'
+import { expect, map, settled, test, win } from './fixtures'
 
 // The life layer (LLS-171 slice 2; backlog/docs/specs, "The campus life layer"): people, scooters, vans, gulls and smoke move on the map, and
 // seats, lamps, crates and people standing show near. All of it is scenery: no role, no tab stop, no name. On /demo, at a desktop and a phone.
@@ -133,9 +133,11 @@ for (const [w, h] of SIZES) {
         await expect(m.locator('[data-id^="seat/"]')).toHaveCount(7)
         const nearOdd = await m.locator(LIFE_ID).evaluateAll((els) => els.filter((e) => e.hasAttribute('role') || e.hasAttribute('tabindex') || e.hasAttribute('aria-label')).map((e) => e.getAttribute('data-id')))
         expect(nearOdd).toEqual([])
+        // The click lands when the place opens: the Pizza Center button flies the camera there and opens its page (/place/pizza), which
+        // remounts the map at the whole campus. So the map's own data-focus is a passing state, not a result to read; the page is.
         await page.getByRole('button', { name: 'Pizza Center', exact: true }).click()
-        await settled(page)
-        await expect(m).toHaveAttribute('data-focus', 'pizza')
+        await expect(page).toHaveURL(/\/place\/pizza$/)
+        await expect(win(page, 'Pizza Center')).toBeVisible()
       })
 
       test('has no serious or critical accessibility violation', async ({ page }) => {
