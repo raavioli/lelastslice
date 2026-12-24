@@ -820,3 +820,71 @@ describe('opening windows from the classroom', () => {
     expect(screen.queryByTestId('sky-layer')).toBeNull()
   })
 })
+
+describe('the keyboard focus ring', () => {
+  const mark = () => document.querySelector<HTMLElement>('.focus-mark')!
+  const NAME = 'Course: Large Course'
+  // jsdom matches :focus-visible for any focused element; a test says when the browser would not.
+  const realMatches = Element.prototype.matches
+  let visible = true
+  beforeEach(() => {
+    visible = true
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, sel: string) {
+      return sel === ':focus-visible' ? visible : realMatches.call(this, sel)
+    })
+  })
+  const box = (left: number, top: number, width: number, height: number) =>
+    ({ x: left, y: top, left, top, right: left + width, bottom: top + height, width, height, toJSON() {} }) as DOMRect
+
+  it('is one box laid over the stage, hidden at first and hidden from assistive technology', () => {
+    mount()
+    expect(mark()).toBeInTheDocument()
+    expect(mark().parentElement).toHaveClass('stage')
+    expect(mark().closest('svg')).toBeNull()
+    expect(mark()).toHaveAttribute('aria-hidden', 'true')
+    expect(mark()).toHaveAttribute('hidden')
+  })
+
+  it('shows round a map button on keyboard focus, at least 28 by 28, and hides on blur', () => {
+    mount()
+    const b = btn(NAME)
+    vi.spyOn(b, 'getBoundingClientRect').mockReturnValue(box(600, 400, 2, 1))
+    act(() => b.focus())
+    expect(mark()).not.toHaveAttribute('hidden')
+    expect(parseFloat(mark().style.width)).toBeGreaterThanOrEqual(28)
+    expect(parseFloat(mark().style.height)).toBeGreaterThanOrEqual(28)
+    expect(parseFloat(mark().style.left) + parseFloat(mark().style.width) / 2).toBeCloseTo(601)
+    expect(parseFloat(mark().style.top) + parseFloat(mark().style.height) / 2).toBeCloseTo(400.5)
+    act(() => b.blur())
+    expect(mark()).toHaveAttribute('hidden')
+  })
+
+  it('stays hidden when the browser would not draw a focus ring (a mouse click)', () => {
+    mount()
+    visible = false
+    act(() => btn(NAME).focus())
+    expect(mark()).toHaveAttribute('hidden')
+  })
+
+  it('shows once :focus-visible starts to match on a button that already holds focus (a click, then a key press)', () => {
+    mount()
+    const b = btn(NAME)
+    visible = false
+    act(() => b.focus())
+    expect(mark()).toHaveAttribute('hidden')
+    visible = true
+    act(() => void fireEvent.keyUp(b, { key: 'Shift' })) // rule: focus-ring-shown-on-key-press
+    expect(mark()).not.toHaveAttribute('hidden')
+  })
+
+  it('follows the button when the camera changes (a wheel zoom)', async () => {
+    mount()
+    const b = btn(NAME)
+    const where = vi.spyOn(b, 'getBoundingClientRect').mockReturnValue(box(300, 200, 40, 20))
+    act(() => b.focus())
+    const first = mark().style.left
+    where.mockReturnValue(box(700, 200, 40, 20))
+    act(() => void fireEvent.wheel(campus(), { deltaY: -200, clientX: 640, clientY: 380 }))
+    await waitFor(() => expect(mark().style.left).not.toBe(first))
+  })
+})

@@ -10,6 +10,9 @@ address of the app with axe, and the states listed under Scope, and fails
 on what a learner cannot get past. It is a floor, not
 proof: axe finds what a machine can find, and the keyboard and wording
 rules of `classroom.md` and `episode-pages.md` still hold on their own.
+The campus focus ring is checked by `apps/web/e2e/focus-ring.spec.ts`, which
+counts pixels at every Tab stop of the map (doc-5, "Keyboard reach and
+accessible names").
 
 ## Scope
 

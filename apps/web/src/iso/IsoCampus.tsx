@@ -11,6 +11,7 @@ import { targetCam, targetView } from './overlay'
 import { visibleLabels } from './labels'
 import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
 import { SkyPlane } from './SkyPlane'
+import { ringBox } from './focusRing'
 import { Backdrop } from './svg/Backdrop'
 import { SvgDefs, SvgScene, type TipHandler } from './svg/SvgScene'
 import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, lifeDetailPart, lifeOf, lifePart, roadsPart, type Part } from './world'
@@ -417,6 +418,30 @@ export function IsoCampus({
 
   const labels = size ? visibleLabels(world, cam, size.vw, size.vh, open, focus) : []
   // "Back out" and the breadcrumb are drawn only below the whole campus, where they have somewhere to go.
+  // The keyboard focus ring: one box over the stage, placed through its ref, never through state, since the camera
+  // changes on every frame of a flight (doc-5, "Keyboard reach and accessible names").
+  const markRef = useRef<HTMLDivElement>(null)
+  const placeMark = useCallback(() => {
+    const mark = markRef.current
+    const stage = wrap.current
+    const at = document.activeElement
+    const on = !!mark && !!stage && at instanceof Element && at.getAttribute('role') === 'button' && !!svgRef.current?.contains(at) && at.matches(':focus-visible')
+    if (!mark || !stage) return
+    if (!on) {
+      mark.hidden = true // rule: focus-ring-hidden-unless-focus-visible
+      return
+    }
+    const r = stage.getBoundingClientRect()
+    const b = at.getBoundingClientRect()
+    const box = ringBox({ left: b.left - r.left, top: b.top - r.top, width: b.width, height: b.height }, { left: 0, top: 0, width: r.width, height: r.height })
+    mark.style.left = `${box.left}px`
+    mark.style.top = `${box.top}px`
+    mark.style.width = `${box.width}px`
+    mark.style.height = `${box.height}px`
+    mark.hidden = false // rule: focus-ring-shown-on-focus
+  }, [])
+  useLayoutEffect(placeMark, [placeMark, cam, size, world]) // rule: focus-ring-follows-camera
+
   const below = trail.length > 1 // rule: toolbar-below-the-campus-only
   // Back out leaves the page when the trail reaches the campus, by a press, a wheel or a drag: the keyboard focus goes to "Whole campus", not to the page. // rule: focus-leaves-back-out-for-whole-campus
   const wholeRef = useRef<HTMLButtonElement>(null)
@@ -463,6 +488,9 @@ export function IsoCampus({
               data-motion={paused ? 'paused' : 'running'}
               {...(switching ? { 'data-switch': switching } : {})}
               style={vars as React.CSSProperties}
+              onFocus={placeMark}
+              onBlur={placeMark}
+              onKeyUp={placeMark} // rule: focus-ring-shown-on-key-press
               {...pointer}
             >
               {switchIndex >= 0 && <style>{`.iso svg [data-ch="${switchIndex}"] { animation: ch-in 380ms steps(5) both; }`}</style>}
@@ -494,6 +522,7 @@ export function IsoCampus({
           </div>
         )}
         <SkyPlane />
+        <div ref={markRef} className="focus-mark" aria-hidden="true" hidden />
         <div role="status" aria-label="Announcements" className="sr-only">
           {announce}
         </div>
