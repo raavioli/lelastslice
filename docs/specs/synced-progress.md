@@ -243,9 +243,11 @@ lost its local cursor can recover from the stored one.
   thirty seconds; each passkey request (start and finish) has about five
   seconds and the passkey prompt has no limit; the request that fetches the
   CSRF cookie has about five seconds.
-  A catalogue with no answer shows the campus error line, a
-  roadmap or provider list with no answer is dropped silently (the course keeps
-  the catalogue's map, the page keeps the email only default), a magic link
+  A catalogue with no answer shows the campus error line, "Could not load the
+  campus: " with the reason and then "Check your connection, then reload the
+  page.", a roadmap or provider list with no answer is dropped silently (the
+  course keeps the catalogue's map, the page keeps the email only default), a
+  magic link
   request with no answer shows "We could not send the email, try again." (the
   email may still arrive after that message when the mail relay is slow, because
   the server holds the request open while it sends) and

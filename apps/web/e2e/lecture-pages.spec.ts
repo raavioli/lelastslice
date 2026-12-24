@@ -716,3 +716,38 @@ test.describe('nothing lost or repeated', () => {
     expect(met, 'vectors has plots').toBeGreaterThan(0)
   })
 })
+
+for (const size of [
+  { name: '390x844', width: 390, height: 844 },
+  { name: '1280x800', width: 1280, height: 800 },
+]) {
+  test.describe(`the pager bar at ${size.name}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height } })
+
+    test('the count sits on the buttons centre line, and the bar is the window colour', async ({ page, errors }) => {
+      void errors
+      await open(page, 'vectors', 'pages')
+      await next(page).click()
+      const at = pager(page).locator('.pager-at')
+      await expect(at).toHaveText('Page 2 of 6')
+      const centre = async (l: Locator) => {
+        const b = (await l.boundingBox())!
+        return b.y + b.height / 2
+      }
+      const [a, b, c] = [await centre(back(page)), await centre(at), await centre(next(page))]
+      expect(Math.abs(a - b)).toBeLessThanOrEqual(1) // rule: pager-count-on-the-buttons-centre-line
+      expect(Math.abs(c - b)).toBeLessThanOrEqual(1)
+      expect(Math.abs(a - c)).toBeLessThanOrEqual(1)
+      const bar = await pager(page).evaluate((el) => getComputedStyle(el).backgroundColor)
+      const light = await page.evaluate(() => {
+        const probe = document.createElement('div')
+        probe.style.cssText = 'position:absolute;visibility:hidden;background:var(--paper-light)'
+        document.body.append(probe)
+        const c = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return c
+      })
+      expect(bar).toBe(light) // rule: pager-is-the-window-colour
+    })
+  })
+}

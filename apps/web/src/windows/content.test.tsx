@@ -204,7 +204,7 @@ describe('the Roadmap window', () => {
     boot(`/course/${MIXED}`, 1280, servePlanned(true))
     const w = await dialog('Roadmap')
     expect(within(w).getByRole('heading', { name: TEST_HEADING })).toBeInTheDocument()
-    expect(within(w).getByText("Its test waits on the teacher's desk in the classroom.")).toBeInTheDocument()
+    expect(within(w).getByText("Pick it below. That season's test waits on the teacher's desk in the classroom.")).toBeInTheDocument() // rule: season-picker-says-what-to-pick
     const picks = within(within(w).getByRole('list', { name: 'Seasons' })).getAllByRole('button')
     expect(picks.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([['Open Room, 2 episodes', 'true']])
     expect(within(w).queryByText(/Later Room, \d+ episodes?/)).toBeNull()

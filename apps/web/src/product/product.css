@@ -44,7 +44,7 @@
 .pp-milestones strong { font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; }
 
 /* The Start here pop up over the campus (StartHere): a modal dialog, centred by the browser. */
-.start-here { padding: 14px 8px 8px; /* room for the tape and the paper shadow, which overhang the paper */ border: 0; background: transparent; color: var(--ink); width: 24rem; max-width: calc(100vw - 2 * var(--space-3)); max-height: calc(100dvh - 2 * var(--space-3)); overflow: auto; }
+.start-here { padding: 14px 8px 8px; /* room for the tape and the paper shadow, which overhang the paper */ border: 0; background: transparent; color: var(--ink); width: 28rem; max-width: calc(100vw - 2 * var(--space-3)); max-height: calc(100dvh - 2 * var(--space-3)); overflow: auto; }
 .start-here::backdrop { background: color-mix(in srgb, var(--ink) 40%, transparent); }
 .start-here .paper { padding: var(--space-3) var(--space-4); }
 .start-here h2 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 400; }

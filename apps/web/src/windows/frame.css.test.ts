@@ -60,7 +60,7 @@ describe('the window frame stylesheet', () => {
   })
 
   it('lets the pages of a stop narrow to the window, so a narrow Roadmap window never scrolls sideways', () => {
-    expect(rule('.parts')).toContain('minmax(min(16rem, 100%), 1fr)') // rule: parts-grid-never-wider-than-the-window
+    expect(rule('.parts')).toContain('minmax(min(11rem, 100%), 1fr)') // rule: parts-grid-never-wider-than-the-window
   })
 
   it('draws a visible focus ring on a Mark tick, whose border is transparent', () => {

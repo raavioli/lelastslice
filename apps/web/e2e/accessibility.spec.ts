@@ -303,7 +303,7 @@ test.describe('axe: states', () => {
   test('axe: the campus when it cannot load', async ({ page }) => {
     await page.route('**/api/catalogue', (route) => route.fulfill({ status: 503, json: { error: 'unavailable' } }))
     await page.goto(HOME)
-    await expect(page.getByRole('alert')).toHaveText('Could not load the campus: Catalogue request failed with status 503')
+    await expect(page.getByRole('alert')).toHaveText('Could not load the campus: Catalogue request failed with status 503. Check your connection, then reload the page.')
     await expectNoSeriousViolations(page, { label: `${HOME}, when the campus cannot load`, campus: null })
   })
 

@@ -317,7 +317,7 @@ export function curriculum(catalogue: Catalogue, roadmaps: Record<string, Roadma
 | Second action | [See what is inside], a plain link to `/place/pizza`. |
 | Closing | The [Close] button, Escape, or either action. A press on the backdrop does not close it (too easy to do by accident on a phone). |
 | Stored | `lls.welcome.v2 = 'seen'` in `localStorage`, through `safeLocalStorage()`, on every way of closing and on any render of the product page. Nothing else is stored. |
-| Focus | On open, focus goes to the primary button. On Close or Escape, focus goes to the campus map, with the `tabindex` hand over the note has today. After an action, the window that opens takes focus, as windows do. |
+| Focus | On open, focus goes to the primary button. On Close or Escape, focus goes to the campus map, with the `tabindex` hand over the note has today. After an action, the window that opens takes focus, as windows do. The map shows no outline while it holds this parked focus: it is a parking place and not a keyboard stop, and the buttons inside it keep their ring. |
 | Name and colour | The dialog is named by its heading and described by its intro paragraph (`aria-describedby`). The plain link takes the ink colour through `.start-here-actions a:not(.sketch-button)`, so the primary button keeps the paper colour of `.sketch-button-primary` on tomato (a rule on every link would win by specificity and fail the contrast of 4.5 to 1). |
 
 The pop up shows on a first visit to the bare campus, with no window

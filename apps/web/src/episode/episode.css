@@ -87,8 +87,8 @@
   .lecture-paged.lecture-last .next-step { display: block; }
 }
 /* The pager stays at the foot of the window's body in page mode, down over the body's own bottom padding (so no text peeks under it); scroll-padding keeps a focused element off it. */
-.pager { position: sticky; z-index: 3; bottom: calc(-1 * var(--space-2)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-2) 0 calc(2 * var(--space-2)); background: var(--paper); border-top: var(--stroke) solid var(--ink); } /* LLS-167 */
-.pager-at { margin: 0; font-family: var(--font-display); font-size: var(--text-sm); color: var(--ink-soft); text-align: center; } /* LLS-167 */
+.pager { position: sticky; z-index: 3; bottom: calc(-1 * var(--space-2)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-2) 0 calc(2 * var(--space-2)); background: var(--paper-light); border-top: var(--stroke) solid var(--ink); } /* LLS-167 */
+.episode-page .pager-at { margin: 0; font-family: var(--font-display); font-size: var(--text-sm); color: var(--ink-soft); text-align: center; } /* LLS-167 */
 .pager-btn { min-height: var(--tap); min-width: var(--tap); } /* LLS-167 */
 .pager-btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; } /* LLS-167 */
 .win-episode .win-body:has(.show-switch) { scroll-padding-top: calc(var(--tap) + 2 * var(--space-1)); } /* LLS-167: the sticky switch above, on the Lecture page only */

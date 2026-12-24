@@ -40,6 +40,14 @@ describe('LiveCampus', () => {
     expect(screen.getByText(/loading/i)).toBeInTheDocument()
   })
 
+  it('says what to do when the catalogue cannot load', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })))
+    render(<LiveCampus />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /^Could not load the campus: Catalogue request failed with status 503\. Check your connection, then reload the page\.$/,
+    )
+  })
+
   it('draws the isometric campus from GET /api/catalogue', async () => {
     const f = okFetch(campusCatalogue)
     vi.stubGlobal('fetch', f)

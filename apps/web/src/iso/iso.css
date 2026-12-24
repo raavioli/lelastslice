@@ -22,6 +22,8 @@
 .iso .focus-mark[hidden] { display: none; }
 .iso .tip { position: absolute; pointer-events: none; z-index: 3; width: max-content; max-width: min(22rem, calc(100% - 8px)); box-sizing: border-box; padding: 0.25rem 0.6rem; border-radius: 6px; background: var(--ink, #222); color: var(--paper, #fff); font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
 .iso svg { display: block; touch-action: none; cursor: grab; user-select: none; }
+/* The map takes focus only as a parking place when Start here closes (focusCampusMap in StartHere.tsx); it is not a keyboard stop, so it draws no outline. The buttons inside it keep their ring (.focus-mark). */
+.iso svg:focus { outline: none; }
 .iso .t-body { font-family: var(--font-body); }
 .iso .t-display { font-family: var(--font-display); }
 

@@ -103,7 +103,7 @@
 .episodes > li > strong { font-size: var(--text-sm); } /* LLS-163 */
 .episodes > li { padding: var(--space-2) var(--space-2); margin-bottom: var(--space-2); border: var(--stroke) dashed var(--ink-soft); border-radius: var(--radius-sm); }
 /* The pages of a stop as a grid: a column of pages on a phone, a few across where the window is wide; each page is its link, then its ticks. */
-.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 0 var(--space-3); margin-top: var(--space-1); list-style: none; padding: 0; } /* LLS-163 */
+.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: 0 var(--space-3); margin-top: var(--space-1); list-style: none; padding: 0; } /* LLS-163 */
 .parts > li { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-3); } /* LLS-163 */
 @media (max-width: 640px) { .parts { grid-template-columns: 1fr; } } /* LLS-163 */
 .parts a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-size: var(--text-sm); } /* LLS-163 */
