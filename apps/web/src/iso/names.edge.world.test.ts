@@ -7,17 +7,19 @@ import type { Catalogue, Course, School } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import { bandOf, frameCam, type Cam } from './camera'
 import { openness } from './fade'
+import { targetCam } from './overlay'
 import { hitTest } from './hit'
 import { pickAt } from './pick'
 import { project, screenBounds } from './iso'
 import { labelPx, visibleLabels, type ShownLabel } from './labels'
 import { labelsWithPlots } from './plotLabels.testing'
 import { buildCampusLayout } from './layout'
+import { LAND_SLOTS } from './slots'
 import { ink } from './drawlist'
 import { unionPoly } from './pieces/roads/span'
 import type { NameSpot } from './names'
 import { plotNameSpots, PLOT_INK, PLOT_NAME_OFF, PLOT_NAME_STEP, PLOT_NAME_STEPS, PLOT_PX, PLOT_SETTLED_S, PLOT_SIDE_OFF, PLOT_SIDE_STEP, PLOT_SIDE_STEPS } from './names'
-import { slotCentre } from './slots'
+import { ISLAND_TOP } from './pieces/ground/island'
 import { buildingNameSpots, faceOf, widthOf, GROUND_EDGE, inkOf, liesAcross, nameBox, nameMasses, NAME_GAP, NAME_HALO, NAME_INK, NAME_MOVES, schoolNameSpots, settleNames, SCHOOL_NAME_OFF, SCHOOL_NAME_STEP, SCHOOL_NAME_STEPS, SCHOOL_SIDE_OFF, SCHOOL_SIDE_RISE, SCHOOL_SIDE_STEPS } from './names'
 import { buildWorld, type Target, type World } from './world'
 import { campusTestBudget } from '../test-campus-budget'
@@ -80,6 +82,49 @@ function namesAt(w: World, roofs: ReturnType<typeof roofsOf>, cam: Cam, vw: numb
   })
 }
 
+// LLS-171 slice 1, W8: the first frame of the peninsula carries no name over a roof, on a phone and on a desktop. A guard, as W4 is: it passes
+// at once, and its control is a label moved onto the middle of a hall roof, which must be reported as lying across.
+describe('the first frame of the campus', () => {
+  const world = build(campusCatalogue)
+  const masses = nameMasses(world.items)
+  // A shown label's box on screen, in iso screen units, as `visibleLabels` asks it: the ink of the name and its halo.
+  const isoBox = (l: ShownLabel, cam: Cam, vw: number, vh: number, far: boolean) => {
+    const f = l.px ?? labelPx(l.level, far)
+    const b = l.level === 'plot' ? nameBox(l.text, l.x, l.y, f, NAME_HALO, PLOT_INK, widthOf(l.text, 'body')) : nameBox(l.text, l.x, l.y, f, NAME_HALO)
+    const [x0, y0, x1, y1] = [(b.x0 - vw / 2) / cam.s + cam.cx, (b.y0 - vh / 2) / cam.s + cam.cy, (b.x1 - vw / 2) / cam.s + cam.cx, (b.y1 - vh / 2) / cam.s + cam.cy]
+    return { x0, x1, y0, y1 }
+  }
+
+  for (const [vw, vh] of [[390, 844], [1280, 800]] as const) {
+    it(`no name lies across a roof at the first frame, at ${vw} by ${vh}`, () => {
+      const cam = targetCam(world.targets.get('campus')!, vw, vh)
+      const far = bandOf(cam.s) === 'far'
+      const shown = visibleLabels(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus')
+      expect(shown.length).toBeGreaterThan(0)
+      expect(shown.map((l) => l.text)).toContain('Mathematics')
+      const across = shown.filter((l) => liesAcross(masses, isoBox(l, cam, vw, vh, far))).map((l) => l.text)
+      expect(across).toEqual([])
+    })
+  }
+
+  it('reports a name laid on the middle of a hall roof as lying across it (the control)', () => {
+    const roof = world.items.find((i) => i.id === 'maths/algebra/roof')!
+    const pts = roof.shapes.flatMap((sh) => (sh.kind === 'poly' ? [sh.pts] : []))[0]!
+    const xs = pts.filter((_, k) => k % 2 === 0)
+    const ys = pts.filter((_, k) => k % 2 === 1)
+    const [mx, my] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]
+    for (const [vw, vh] of [[390, 844], [1280, 800]] as const) {
+      const cam = targetCam(world.targets.get('campus')!, vw, vh)
+      const far = bandOf(cam.s) === 'far'
+      const shown = visibleLabels(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus')
+      // The first shown label, moved to the screen point of the roof middle, goes through the same box mapping as the loop above.
+      const moved = { ...shown[0]!, x: (mx - cam.cx) * cam.s + vw / 2, y: (my - cam.cy) * cam.s + vh / 2 }
+      expect(liesAcross(masses, isoBox(moved, cam, vw, vh, far)), `${vw} by ${vh}`).toBe(true)
+    }
+    expect(liesAcross(masses, { x0: mx + 900, x1: mx + 908, y0: my - 1.6, y1: my + 1.6 })).toBe(false)
+  })
+})
+
 describe('no name is drawn across a roof with an island at the viewport edge', () => {
   const world = build(campusCatalogue)
   const roofs = roofsOf(world)
@@ -118,7 +163,9 @@ describe('no name is drawn across a roof with an island at the viewport edge', (
       expect([across.length, ...across.slice(0, 5)]).toEqual([0])
       // Nor is a name drawn over a road, a roundabout, a bridge or a prerequisite lane: not one the viewport edge or another name moved, and not one that kept its place.
       expect([over.length, ...over.slice(0, 5)]).toEqual([0]) // rule: names-off-the-roads-in-every-view
-    })
+      // 3 seconds alone, 15 to 22 seconds in the full run beside 135 other files on 10 cores, past the 15 second budget of campusTestBudget:
+      // a time budget for the busy machine, not a looser check.
+    }, 90_000)
   }
 })
 
@@ -184,7 +231,32 @@ describe('the name of the picked school or course keeps its cheese outline off t
       expect(moved).toBeGreaterThan(50)
       // Picking a school or course never costs it its name: where the wider outline has no room, the name keeps its pale halo.
       expect([lost.length, ...lost.slice(0, 5)]).toEqual([0]) // rule: picked-name-plain-where-no-room
-      expect(plain).toBeGreaterThan(0)
+      // The six road network of the peninsula leaves room for every wider outline on the demo campus, so no name here goes plain.
+      expect(plain).toBe(0)
+      // The reach of the rule rests on a full campus: five schools of four courses, the most the land seats. There some names have no room
+      // for the cheese outline and keep the pale halo (fullPlain), and none is lost (fullLost).
+      const titles = ['Alpha', 'Bravo', 'Charlie Studies', 'Delta', 'Echo Engineering']
+      const seasons = campusCatalogue.schools[1]!.courses[0]!.seasons
+      const full = build({
+        schools: LAND_SLOTS.map((slot, k) => ({ slug: `s${k}`, title: titles[k]!, slot, courses: Array.from({ length: 4 }, (_, n) => ({ slug: `c${k}-${n}`, title: `${titles[k]} Course ${n + 1}`, seasons })) })),
+      })
+      let [fullPlain, fullLost] = [0, 0]
+      for (const lab of full.labels.filter((l) => l.level === 'school' || l.level === 'course')) {
+        const p = project(lab.at.x, lab.at.y, lab.at.z)
+        for (const s of [2.4, 3, 3.6, 5.6, 8.2]) {
+          for (let i = -2; i <= 2; i++) {
+            for (let j = -2; j <= 2; j++) {
+              const cam = { cx: p.x + (i * 0.2 * vw) / s, cy: p.y + (j * 0.2 * vh) / s, s }
+              const open = full.buildings.map((b) => openness(b.box, cam, vw, vh))
+              const mine = visibleLabels(full, cam, vw, vh, open, lab.ref).find((x) => x.id === `${lab.ref}/label`)
+              if (mine && !mine.focus) fullPlain++
+              if (!mine && visibleLabels(full, cam, vw, vh, open, 'campus').some((x) => x.id === `${lab.ref}/label`)) fullLost++
+            }
+          }
+        }
+      }
+      expect(fullLost).toBe(0) // the same rule, on the full campus
+      expect(fullPlain).toBeGreaterThan(0)
     })
   }
 })
@@ -193,7 +265,7 @@ describe('a name with no clear place is never drawn across a roof', () => {
   const course = (slug: string, title: string): Course => ({ slug, title, seasons: [{ slug: 's1', title: 'Season 1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }] })
   const school = (title: string, i: number, j: number, courses: Course[]): School => ({ slug: 'new-school', title, slot: { i, j }, courses })
   const two = [course('organic-chemistry', 'Organic Chemistry'), course('ancient-rome', 'Ancient Rome')]
-  const slots: [number, number][] = [[-1, -1], [0, -2], [1, -1], [2, 0], [1, 1], [0, 2], [-1, 1], [-2, 0]]
+  const slots: [number, number][] = [[-1, -1], [1, 1]] // the two free land slots of the demo
   const SCALES = [3.5, 5, 8.2]
 
   // Every school and course name, with the camera on its own anchor, at each scale.
@@ -218,7 +290,7 @@ describe('a name with no clear place is never drawn across a roof', () => {
 
   for (const title of ['History of Art', 'Chemistry', 'Philosophy and Ethics']) {
     for (const courses of [two.slice(0, 1), two]) {
-      it(`a school named "${title}" with ${courses.length} ${courses.length === 1 ? 'course' : 'courses'}, on each of the 8 empty plot slots`, () => {
+      it(`a school named "${title}" with ${courses.length} ${courses.length === 1 ? 'course' : 'courses'}, on each of the 2 empty plot slots`, () => {
         for (const [i, j] of slots) {
           const w = build({ schools: [...campusCatalogue.schools, school(title, i, j, courses)] })
           const got = sweep(w)
@@ -486,12 +558,12 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
   const frame = buildCampusLayout(campusCatalogue).frame // the full frame: what the zoom floor allows, as far out as a view goes
   const r = screenBounds(frame)
 
-  it('the case of the review: the full frame at 1280 by 760, where 7 of the 8 labels lay over a road or a bridge', () => {
+  it('the case of the review: the full frame at 1280 by 760, where the labels of the plots lay over a road', () => {
     const cam = frameCam(frame, 1280, 760, 1)
     const got = plotsAt(world, roofs, ground, cam, 1280, 760, new Map())
     expect(got.filter((n) => n.on !== '').map((n) => `${n.id} on a ${n.on}`)).toEqual([]) // rule: plot-name-off-the-roads
-    // Every one of the 8 still shows there.
-    expect(got).toHaveLength(8)
+    // Both still show there.
+    expect(got).toHaveLength(2)
   })
 
   for (const [vw, vh] of [[1280, 800], [820, 1180]] as const) {
@@ -518,9 +590,9 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
     })
   }
 
-  it('a campus grown by one school on each of the 8 plot slots in turn: every plot label, with the camera on it, four scales from 2.4 to 8.2', () => {
+  it('a campus grown by one school on each of the 2 plot slots in turn: every plot label, with the camera on it, four scales from 2.4 to 8.2', () => {
     const course: Course = { slug: 'ancient-rome', title: 'Ancient Rome', seasons: [{ slug: 's1', title: 'Season 1', episodes: [{ slug: 'e1', title: 'E1', lesson: 'L1' }] }] }
-    const slots: [number, number][] = [[-1, -1], [0, -2], [1, -1], [2, 0], [1, 1], [0, 2], [-1, 1], [-2, 0]]
+    const slots: [number, number][] = [[-1, -1], [1, 1]]
     for (const [i, j] of slots) {
       const w = build({ schools: [...campusCatalogue.schools, { slug: 'new-school', title: 'Chemistry', slot: { i, j }, courses: [course] }] })
       const [wr, wg] = [roofsOf(w), groundOf(w)]
@@ -528,7 +600,7 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
       const lost: string[] = []
       const seen: Seen = new Map()
       const plots = w.labels.filter((l) => l.level === 'plot')
-      expect(plots).toHaveLength(8)
+      expect(plots).toHaveLength(1) // the school takes one of the two plots
       for (const lab of plots) {
         const p = project(lab.at.x, lab.at.y, lab.at.z)
         for (const s of [2.4, 3.5, 5, 8.2]) {
@@ -544,39 +616,41 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
   })
 
   for (const [vw, vh] of [[1280, 760], [1280, 800], [1024, 768], [820, 1180]] as const) {
-    it(`shows "new school" at each of the 8 plots in the full frame, none over a road (${vw} by ${vh})`, () => {
+    it(`shows "new school" at each of the 2 plots in the full frame, none over a road (${vw} by ${vh})`, () => {
       const got = plotsAt(world, roofs, ground, frameCam(frame, vw, vh, 1), vw, vh, new Map())
-      expect(got.map((n) => `${n.id}${n.on}`)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `plot:${n}/label`))
+      expect(got.map((n) => `${n.id}${n.on}`)).toEqual([1, 2].map((n) => `plot:${n}/label`))
     })
   }
 
-  it('on the smallest maps shows "new school" only where it lies over no road: 6 of the 8 on a phone 390 by 844, 2 on one 360 by 740, and 1 at 1.1 with the camera on the middle of the campus at 1280 by 800', () => {
+  it('on the smallest maps shows "new school" at both plots: on a phone 390 by 844, on one 360 by 740, and at 1.1 with the camera on the middle of the campus at 1280 by 800', () => {
     const plots = (cam: Cam, vw: number, vh: number) => labelsWithPlots(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus').flatMap((l) => (l.level === 'plot' ? [Number(l.id.replace(/\D/g, ''))] : []))
     const [phone, small] = [frameCam(frame, 390, 844, 1), frameCam(frame, 360, 740, 1)]
-    expect([phone.s, small.s].map((v) => Math.round(v * 1000) / 1000)).toEqual([1.204, 1.111])
-    expect(plots(phone, 390, 844)).toEqual([1, 2, 3, 4, 5, 6])
-    expect(plots(small, 360, 740)).toEqual([5, 6])
-    expect(plots({ cx: r.x + r.w / 2, cy: r.y + r.h / 2, s: 1.1 }, 1280, 800)).toEqual([5])
+    // The mainland makes the full frame taller than a phone fits at the smallest scale the camera takes (MIN_S, 1).
+    expect([phone.s, small.s]).toEqual([1, 1])
+    expect(plots(phone, 390, 844)).toEqual([1, 2])
+    expect(plots(small, 360, 740)).toEqual([1, 2])
+    expect(plots({ cx: r.x + r.w / 2, cy: r.y + r.h / 2, s: 1.1 }, 1280, 800)).toEqual([1, 2])
   })
 
   // Below 2 the count falls with the width of the view as well as with the scale (spec, "Zoom bands and labels").
-  it('at 1.25 pixels for each iso unit, the camera on the middle of the campus, shows "new school" at all 8 plots in a view 768 wide or wider, and at plots 1 to 6 on a phone 390 by 844', () => {
+  it('at 1.25 pixels for each iso unit, the camera on the middle of the campus, shows "new school" at both plots in a view 768 wide or wider, and on a phone 390 by 844', () => {
     const plots = (vw: number, vh: number) => {
       const cam = { cx: r.x + r.w / 2, cy: r.y + r.h / 2, s: 1.25 }
       return labelsWithPlots(world, cam, vw, vh, world.buildings.map((b) => openness(b.box, cam, vw, vh)), 'campus').flatMap((l) => (l.level === 'plot' ? [Number(l.id.replace(/\D/g, ''))] : []))
     }
-    for (const [vw, vh] of [[1920, 1080], [1440, 900], [1280, 800], [1280, 760], [1024, 768], [820, 1180], [768, 1024]] as const) expect(plots(vw, vh), `${vw} by ${vh}`).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
-    expect(plots(390, 844)).toEqual([1, 2, 3, 4, 5, 6])
+    for (const [vw, vh] of [[1920, 1080], [1440, 900], [1280, 800], [1280, 760], [1024, 768], [820, 1180], [768, 1024]] as const) expect(plots(vw, vh), `${vw} by ${vh}`).toEqual([1, 2])
+    expect(plots(390, 844)).toEqual([1, 2])
   })
 
-  it('hangs "new school" under its plot, on the water at its shore, at each of the 8 plots of the demo campus', () => {
+  it('hangs "new school" 12 iso units from the middle of its plot rect, above it at plot 1 and under it at plot 2 of the demo campus', () => {
     const layout = buildCampusLayout(campusCatalogue)
-    for (const p of layout.plots) {
+    for (const [k, p] of layout.plots.entries()) {
       const lab = world.labels.find((l) => l.ref === p.hit)!
-      const c = slotCentre(p.slot)
-      const [a, mid] = [project(lab.at.x, lab.at.y, lab.at.z), project(c.x, c.y, 0)]
-      // Plot 2 has the Meditation Room's name near its first place: that name shows only in the near band, where "new school" is small enough against the map to clear it.
-      expect([a.x - mid.x, a.y - mid.y, lab.drop, lab.side], p.hit).toEqual([0, PLOT_NAME_OFF, true, undefined]) // rule: plot-name-meets-a-near-name-at-its-near-size
+      const r = layout.plotRects[k]!
+      const [a, mid] = [project(lab.at.x, lab.at.y, lab.at.z), project((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, 0)]
+      // Measured on the peninsula: plot 1 settles on its place above its rect, where plot 2 keeps the one under its rect.
+      const want = p.n === 1 ? [0, -PLOT_NAME_OFF, undefined, undefined] : [0, PLOT_NAME_OFF, true, undefined]
+      expect([Math.round((a.x - mid.x) * 1e6) / 1e6 + 0, Math.round((a.y - mid.y) * 1e6) / 1e6 + 0, lab.drop, lab.side], p.hit).toEqual(want) // rule: plot-name-meets-a-near-name-at-its-near-size
     }
   })
 
@@ -586,7 +660,7 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
     const at = spots.map((q) => project(q.at.x, q.at.y, q.at.z))
     const d = at.map((a) => [Math.round((a.x - mid.x) * 100) / 100, Math.round((a.y - mid.y) * 100) / 100])
     expect([PLOT_NAME_OFF, PLOT_NAME_STEP, PLOT_NAME_STEPS, PLOT_SIDE_OFF, PLOT_SIDE_STEP, PLOT_SIDE_STEPS]).toEqual([12, 2, 5, 16, 4, 3])
-    expect(spots.every((q) => q.at.z === 0)).toBe(true)
+    expect(spots.every((q) => q.at.z === ISLAND_TOP)).toBe(true)
     // Under: the label hangs from its anchor, 12 iso units under the middle of the plot, where the shore of a plot ends.
     expect(d.slice(0, 5)).toEqual([12, 14, 16, 18, 20].map((y) => [0, y]))
     expect(spots.slice(0, 5).map((q) => [q.drop, q.side])).toEqual(Array(5).fill([true, undefined])) // rule: plot-name-under-its-plot
@@ -733,8 +807,8 @@ describe('the "new school" label of an empty plot lies over no road, roundabout,
     }
     expect([bad.length, ...bad.slice(0, 5)]).toEqual([0])
     expect([lost.length, ...lost.slice(0, 5)]).toEqual([0])
-    // In every one of these views the cheese has room: 8 plots, 6 scales, 25 cameras. The label with no room for it is the case of the lane above.
-    expect([cheese, plain]).toEqual([1200, 0])
+    // In every one of these views the cheese has room: 2 plots, 6 scales, 25 cameras. The label with no room for it is the case of the lane above.
+    expect([cheese, plain]).toEqual([300, 0])
   })
 })
 

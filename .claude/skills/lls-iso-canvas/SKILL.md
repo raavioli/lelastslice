@@ -1,6 +1,6 @@
 ---
 name: lls-iso-canvas
-description: Use for any change to the isometric campus in apps/web/src/iso, whether the SVG scene, camera, depth order, hit testing and picking, labels, fade, layout, the island pieces or the sea backdrop. Gives the projection maths, units, depth rule, click path, draw list and randomness conventions as the code has them, the tests that guard each, and a fixed viewport screenshot check.
+description: Use for any change to the isometric campus in apps/web/src/iso, whether the SVG scene, camera, depth order, hit testing and picking, labels, fade, layout, the peninsula ground pieces or the sea backdrop. Gives the projection maths, units, depth rule, click path, draw list and randomness conventions as the code has them, the tests that guard each, and a fixed viewport screenshot check.
 ---
 
 # LLS isometric campus
@@ -9,9 +9,14 @@ Written from the code in `apps/web/src/iso`. Every claim names its file and
 function, never a line.
 Where the code does not say, this skill says so. Read the file before relying on
 a detail.
-The island campus is specified in
-`backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md`; where this
-skill and that spec differ on behaviour, the spec wins and this skill is fixed.
+The ground of the campus (one peninsula, its coast, harbour, quay and
+trees) is specified in
+`backlog/docs/specs/doc-14 - LLS-171-Campus-peninsula-ground.md`; the lattice,
+lots, halls, roads, labels, camera and click path in
+`backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md`, whose island,
+shore, bridge and dock parts doc-14 replaced. Where this skill and those specs
+differ on behaviour, the specs win (doc-14 over doc-5 on the ground) and this
+skill is fixed.
 
 ## What it is
 
@@ -20,19 +25,24 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
   (`IsoCampus.test.tsx`, "draws the SVG campus whatever the URL asks";
   `e2e/renderer.spec.ts`).
 - Pipeline: catalogue -> `buildCampusLayout` (`layout.ts`), which puts each
-  school on the island at its lattice slot -> parts from `world.ts`
+  school's yard, roundabout and halls on the peninsula at its lattice slot ->
+  parts from `world.ts`
   (`campusPart`, `roadsPart`, `civicPart`, `buildingPart`, `channelPart`),
   which assemble the pieces of `pieces/` -> `assemble` (`world.ts`)
   -> a `World` with `targets`, `items` in painter's order, `labels` ->
   `SvgScene` (`svg/SvgScene.tsx`).
-- The lattice: one island slot every 64 world units along x and along y.
+- The lattice: one slot every 64 world units along x and along y.
   A school's slot comes from its data (`slot: { i, j }` in `campus.json`).
-  `slots.ts` holds `slotOrder`, the one replaceable rule for which empty
-  slot the next school takes; the empty plots drawn are the first slots in
-  that order no school holds. Slots (0, 0), the hub, and (1, 0), the sports
-  island, are reserved.
-- The pieces: each island, shore, tree, dock, road, bridge span, signpost,
-  boat, bus and hall is one module under `pieces/` (`pieces/ground`,
+  The land seats five schools, on `LAND_SLOTS` of `slots.ts` in slot order
+  ((-1, 0), (0, -1), (0, 1), (-1, -1), (1, 1)), four halls each. The empty
+  plots drawn are the `freeLandSlots` no school holds. A school on any other
+  slot, and a hall past the fourth, is left off the campus with one
+  `console.warn` (`school-on-the-land`, `school-seats-four` in `layout.ts`).
+  `slotOrder` stays the one replaceable rule for which slot comes next.
+  Slots (0, 0), the plaza, and (1, 0), the places, are reserved.
+- The pieces: each coast, land, yard, plot ground, quay, breakwater, pier,
+  buoy, tree, road, signpost, boat, bus and hall is one module under
+  `pieces/` (`pieces/ground`,
   `pieces/roads`, `pieces/movers`), a pure function from its inputs to draw
   list items, with its own test file. The spec's piece catalogue gives each
   piece its count of shapes. Adding a school or a course is a data change
@@ -60,11 +70,12 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
   `WALL_H = 3.6`, `ROAD_W = 2.5`.
 - Draw list coordinates are iso units. Pixels: `px = (p - cam.c) * cam.s +
   viewport / 2` (`drawlist.ts` header; `pick.ts` `pickAt` inverts it).
-- Everything that stands on land stands on the island top, 1.5 world units
-  above the water (`ISLAND_TOP` in `pieces/ground/island.ts`). Classrooms, the
+- Everything that stands on land stands on the land top, 1.5 world units
+  above the water (`ISLAND_TOP` in `pieces/ground/island.ts`, which also
+  holds `TILE`, `joinRings`, `ribbon` and `mix`). Classrooms, the
   Registrar's Office and the amenities are drawn as if their ground were at
   z = 0 and then raised by `raise` in `world.ts`.
-- A flat thing on the water or on the island top is a ground sheet (see "Draw
+- A flat thing on the water or on the land top is a ground sheet (see "Draw
   list"), not a thin z slice among the standing boxes. Make a new decal a
   ground sheet.
 - Pattern paints (`Paint` in `drawlist.ts`) are in world units, mapped to iso
@@ -77,14 +88,15 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
 - `frameCam` and `frameIn` fit a world box (`fill` default 0.86) into the
   viewport or a part of it. `targetCam` (`overlay.ts`) frames a target with fill
   1 (campus), 0.7 (item), 0.9 (other), over the whole map.
-- The campus frame (`layout.frame`) covers every island shown, the empty
-  plots of the future slots included, fitted to their projected bounds and
-  not to one world box around them. `clampCam` keeps the camera centre over
-  that frame, and the wheel's zoom floor is 0.8 of its fitted scale, so a
-  plot stays reachable; `backdrop.iso.test.tsx` checks the drag. Beside it
-  `layout.built` is the same rectangle round what stands (hub, sports
-  island, islet, school islands, no plot): the first frame and "Whole
-  campus" fit it, and it is the `campus` target's frame (LLS-163).
+- The campus frame (`layout.frame`) covers every point of the land ring
+  (`LAND_RING`, one point box for each) and every building, fitted to their
+  projected bounds and not to one world box around them. `clampCam` keeps
+  the camera centre over that frame, and the wheel's zoom floor is 0.8 of
+  its fitted scale; `backdrop.iso.test.tsx` checks the drag. Beside it
+  `layout.built` is the same with the ring points of the neck and the
+  mainland left out (`y` below `MAINLAND_Y`): the first frame and "Whole
+  campus" fit it, and it is the `campus` target's frame
+  (`built-frame-leaves-out-the-mainland`).
 - The zoom band is `far` while `s` is below `LOD_FAR`, 5 pixels per iso
   unit, and `near` from there up. In the far band the near detail is not
   in the DOM, and it is never hidden with CSS: the door kit of every hall
@@ -102,7 +114,10 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
   `prefers-reduced-motion`.
 - The first frame fits the built campus frame with fill 1, set once in a layout
   effect (`IsoCampus.tsx`). Later world rebuilds keep the camera. At 1280
-  by 800 with the demo fixture it is in the far band.
+  by 800 with the demo fixture it is in the far band, about 2.8 pixels for
+  each iso unit (founder ruling 2026-12-24: the peninsula makes it about a
+  quarter smaller than the islands did), so the near band takes two wheel
+  steps.
 
 ## Depth order (`depth.ts`)
 
@@ -142,28 +157,37 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
   `world.ts` applies `jitterShapes`. What stands outside is drawn crisp, with
   no wobble and no hatching: the halls (`HALL_AMP` 0), the places, the
   Registrar's Office, the plaza, its fountain and its lamps (`CRISP` in
-  `world.ts`). The islands, the roads and the classroom inside a hall keep
-  their wobble (the spec, "The A4 look", item 2).
+  `world.ts`), and every piece of the peninsula ground (amplitude 0). The
+  roads and the classroom inside a hall keep their wobble (doc-5, "The A4
+  look", item 2).
 - Ground sheets are flat and painted before everything that stands, in this
-  order: shores, waves, a dock that runs away from the viewer, island land,
-  the road ground, prerequisite roads (each in its own lane), the plaza's
-  paving (`SHEET_ORDER` in `world.ts`). A part hands them over as
-  `Part.sheets`. They are not depth sorted, because an island's box is the
-  rectangle round its crooked coast. A school island's land carries its school's
-  `hit`, and an empty plot's land its plot's; it is picked as every item
-  is (see "From a click to a place"), with no tile lookup. Shores, and
-  the land of the hub, the sports island and the islet, are `inert`.
-- A bridge span is three items, each with its own depth box: the below
-  item (girder, piers, a wooden span's plank deck), whose box stops at
-  the island top; the far rail; and the near rail. None of the three
-  boxes overlaps the box of a bus on the span, so `depthSort` puts the
-  bus after the below item and the far rail and before the near rail by
-  a separating axis, never by centre depth
-  (`pieces/roads/bridgeDepth.test.ts`).
+  order (`SHEET_ORDER` in `world.ts`): `coast/shallows`, waves, `coast/cliff`,
+  `coast/sand`, `land` (the lawn), `coast/beach`, `yard/<school>`,
+  `plot/<n>`, `crust`, `quay`, the road ground, prerequisite roads (each in
+  its own lane), the plaza's paving. A part hands them over as
+  `Part.sheets`; a sheet with no place in the list throws
+  (`sheet-has-a-rank`). They are not depth sorted, so nothing that stands
+  may sit behind and below the cliff, the quay face or the crust. A school's
+  yard carries its school's `hit`, and an empty plot's ground its plot's; each
+  is picked as every item is (see "From a click to a place"), with no tile
+  lookup. All the other sheets are `inert`. The land is a polygon ring
+  (`LAND_OUTLINE`, smoothed to `LAND_RING` in `pieces/ground/land.ts`),
+  with `onLand`, `coastDistance`, `onLawn`, `inCrust` and `inBeach` as the
+  one place that says where land is; tiles are derived from it only for the
+  flood fill test and the tree grid. The draw list has polygons only: no
+  curve, clip path or opacity, so the coast is a corner cut polygon and the
+  shallows a wide stroke.
+- What stands on the peninsula, all `inert` and depth sorted: the
+  breakwater arms and beacon, the two piers, the two mouth buoys, the
+  lighthouse, the mainland houses and the trees. Trees are sown by
+  `treeSites` (`pieces/ground/trees.ts`) from the groves in `GROVES`, at most
+  `MAX_TREES`, none on a road, a building, a door strip or another tree.
+  A boat is kept afloat 2 units off every coast, from the fixed `BERTHS`
+  (`pieces/movers/boats.ts`); a mover runs one straight line.
 - Boats and buses are `inert` scenery. They move by a CSS transform on
   their own element only; a frame of motion rebuilds no draw list and
   renders nothing in React. A mover's `box` bounds its whole run; a bus
-  box stays between the kerbs and above the island top, so it overlaps
+  box stays between the kerbs and above the land top, so it overlaps
   no static item's box. Under
   `prefers-reduced-motion` each stands in its still frame, which is its
   place in the draw list.
@@ -221,7 +245,7 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
 - Where a name stands (`names.ts`): a course or place name just above its
   building, or just under it where a roof or a road is in the way; a school
   name beside its roundabout, to one side, between two roads; the "new
-  school" of an empty plot hanging under its plot, at its shore
+  school" of an empty plot hanging under its plot, at the foot of its ground
   (`plotNameSpots`, boxed with `PLOT_INK`, settled last and for
   `PLOT_SETTLED_S`). Each part
   offers its places, best first (`Label.spots`), and `assemble` settles on
@@ -237,7 +261,7 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
   Patrick Hand files (`faceOf` gives the font of a level), which
   `names.width.test.ts` holds to those files. Never size a name by its
   count of letters. Blocked ground is every
-  road, roundabout, bridge and prerequisite lane (`nameMasses`); `declutter`
+  road, roundabout and prerequisite lane (`nameMasses`); `declutter`
   asks the same check at run time for every place it tries, after it has
   moved a school, course or plot name 10 pixels inside every edge of the
   view (`EDGE_MARGIN`; a course name moved too far is left out, and so is
@@ -267,15 +291,14 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
   identically in both faces. Applied once when the draw list is built
   (`jitterShapes` via `item()` in `world.ts`), never per frame. `places.ts`
   and the halls apply none.
-- Other fixed hashes: an island's crooked coast and its trees come from
-  `hash3` or another pure hash of tile position (`pieces/ground`), each
-  island its share of one tree for every 21 tiles, at most 60 island trees
-  in the world however many schools there are;
+- Other fixed hashes: the sites and the order of the trees come from `hash3`
+  of tile position (`pieces/ground/trees.ts`), at most `MAX_TREES` in the
+  world however many schools there are; the coast has no randomness at all;
   `SkyPlane.tsx` `wobble` takes an integer seed per polygon. The wild tree
   field and its jungle edge are gone.
 - Layout is deterministic too: the Registrar and each amenity stand on a fixed
-  lot of the hub or the sports island (`CIVIC_LOTS` in `layout.ts`), the
-  Meditation Room on the islet, whose site is `isletSite` (`slots.ts`), and
+  lot of the plaza or the places slot (`CIVIC_LOTS` in `layout.ts`), the
+  Meditation Room at `MEDITATION_SITE` (`layout.ts`), and
   `places.layout.test.ts` ("is deterministic") compares two builds.
 - Tests: `jitter.test.ts` ("is deterministic", "wobbles a shared edge
   identically in both shapes", "keeps every point within the amplitude"). New
@@ -294,7 +317,9 @@ skill and that spec differ on behaviour, the spec wins and this skill is fixed.
 | Projection, round trips, bounds | `iso.test.ts` |
 | Depth | `depth.test.ts` |
 | Camera clamp | `camera.test.ts`, `backdrop.iso.test.tsx` |
-| Layout: slots, islands, the gap rule, halls, roads, places | `layout.test.ts`, `spacing.layout.test.ts`, `places.layout.test.ts`, `registrar.layout.test.ts` |
+| Layout: slots, yards, plots, halls, roads, places | `layout.test.ts`, `places.layout.test.ts`, `registrar.layout.test.ts` |
+| The land: the ring, flood fill, lawn, bands | `pieces/ground/land.test.ts` |
+| Peninsula in the browser | `e2e/peninsula.spec.ts` |
 | Draw list per feature | `world.test.ts`, `places.world.test.ts`, `registrar.world.test.ts`, `fullcanvas.world.test.ts` |
 | DOM render | `IsoCampus.test.tsx`, `places.iso.test.tsx`, `registrar.iso.test.tsx`, `backdrop.iso.test.tsx`, `SkyPlane.test.tsx` |
 | Fade, breadcrumb, labels, where a name stands | `view.test.ts`, `overlay.test.ts` |
@@ -360,8 +385,7 @@ bash .claude/skills/lls-iso-canvas/shot.sh http://localhost:5173 /tmp/campus.png
 Then read the PNG with the Read tool and look at it. What `shot.sh` fixes:
 viewport 1280 by 800, scale 1, `prefers-reduced-motion: reduce` (no sky plane,
 no flights), fonts loaded, and the screenshot cut to the "Campus map" element so
-the random footer tagline is out. Measured on 2026-11-13 against a preview of
-the island campus: two shots were byte equal.
+the random footer tagline is out. Measured on 2026-11-13: two shots were byte equal.
 
 - It needs a running app (`pnpm dev` or a preview) and the repo's Playwright in
   `apps/web/node_modules`; set `LLS_WEB_DIR` to another `apps/web` that has it.
@@ -369,9 +393,10 @@ the island campus: two shots were byte equal.
 - It shows the first camera frame only, which is the far zoom level. For
   the mid and near levels, or an opened building, write a one off
   Playwright script that zooms with the wheel or clicks the building, as
-  `e2e/campus.spec.ts` does. Compare all three levels with the approved
-  stills in `backlog/docs/specs/doc-5/` (`direction-A4-far.png`,
-  `direction-A4-mid.png`, `direction-A4-near.png`).
+  `e2e/campus.spec.ts` does. The stills in `backlog/docs/specs/doc-5/`
+  (`direction-A4-*.png`) show
+  the old archipelago, so they are no reference for the ground now; compare
+  with a shot taken before your change.
 - Its own test: `bash .claude/skills/lls-iso-canvas/shot.test.sh` (set
   `LLS_SHOT_PREVIEW` to a running URL to include the real shot and byte equality
   checks).

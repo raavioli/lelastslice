@@ -1,31 +1,23 @@
 // The road ground: the ink edge, the kerb, the carriageway and the dashed
 // centre line of the whole network, with the roundabouts
-// (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Roads and bridges" 4 and the "Road ground" row).
+// (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Roads" and the "Road ground" row).
 import { describe, expect, it } from 'vitest'
 import type { DrawItem, Shape } from '../../drawlist'
 import { project, ZS } from '../../iso'
 import { C, shade } from '../../shapes'
-import { freeSlots, RESERVED_SLOTS, type Slot } from '../../slots'
+import type { Slot } from '../../slots'
 import { checkPiece, drawnElements } from '../harness'
-import { EDGE, RE, RHW, roadNetwork, waterSpans, ZI } from './network'
+import { EDGE, RE, RHW, roadNetwork, ZI } from './network'
 import { ROAD, ROAD_GROUND_SHAPES, roadGround, ROUNDABOUT_SHAPES } from './trunkRoad'
 
 const slot = (i: number, j: number): Slot => ({ i, j })
 const SPORTS = slot(1, 0)
 const DEMO = [slot(-1, 0), slot(0, -1), slot(0, 1)]
-const COURSES = [slot(-1, 0), slot(0, 1)]
-const shown = (schools: Slot[]) => [...schools, SPORTS, ...freeSlots([...schools, ...RESERVED_SLOTS], 8)]
-const landOn =
-  (slots: Slot[]) =>
-  (x: number, y: number): boolean =>
-    [slot(0, 0), ...slots].some((s) => x >= 64 * s.i - 14 && x < 64 * s.i + 14 && y >= 64 * s.j - 14 && y < 64 * s.j + 14)
 
 const build = (schools: Slot[], extra: Slot[] = []) => {
-  const slots = [...shown(schools), ...extra]
-  const net = roadNetwork(slots)
-  const spans = waterSpans(net, landOn(slots))
-  const items = roadGround(net, { spans, roundabouts: [...schools, ...extra, SPORTS] })
-  return { net, spans, items }
+  const net = roadNetwork()
+  const items = roadGround(net, { roundabouts: [...schools, ...extra, SPORTS] })
+  return { net, items }
 }
 
 // How many times a polygon winds round an iso point; an SVG polygon paints where this is not 0.
@@ -63,10 +55,9 @@ describe('the road ground', () => {
     checkPiece({ name: 'road ground, no roundabout', build: () => roadGround(demo.net), elements: ROAD_GROUND_SHAPES, ground: { top: ZI } })
   })
 
-  it('stays 4 shapes when the network grows a ring road', () => {
-    const grown = build(DEMO, [slot(2, 1)])
-    expect(grown.net.rings).toEqual([1, 2])
-    expect(drawnElements(grown.items)).toBe(ROAD_GROUND_SHAPES + 5 * ROUNDABOUT_SHAPES)
+  it('stays 4 shapes for the network however many roundabouts it is given', () => {
+    const more = build(DEMO, [slot(-1, -1), slot(1, 1)])
+    expect(drawnElements(more.items)).toBe(ROAD_GROUND_SHAPES + 6 * ROUNDABOUT_SHAPES)
   })
 
   it('is one inert item at the island top, with no name and no hit', () => {
@@ -78,17 +69,15 @@ describe('the road ground', () => {
     expect(ground.box.h).toBe(0)
   })
 
-  it('runs each trunk from -230 to 230, on both axes, for the demo fixture and for courses/campus.json', () => {
-    for (const schools of [DEMO, COURSES]) {
-      const g = build(schools).items[0]!
-      expect(g.box).toMatchObject({ x: -230, y: -230, w: 460, d: 460 })
-      const road = g.shapes[2]
-      // Iso x is world x less world y: the trunk along x ends at x = 230, the one along y at y = 230.
-      expect(Math.max(...xs(road))).toBe(230 + RHW)
-      expect(Math.min(...xs(road))).toBe(-230 - RHW)
-      for (const [x, y] of [[229, 0], [-229, 0], [0, 229], [0, -229]] as const) expect(paintsAt(road, x, y)).toBe(true)
-      for (const [x, y] of [[231, 0], [-231, 0], [0, 231], [0, -231]] as const) expect(paintsAt(road, x, y)).toBe(false)
-    }
+  it('runs each trunk to the ends the network gives it, on both axes', () => {
+    const g = build(DEMO).items[0]!
+    expect(g.box).toMatchObject({ x: -206, y: -206, w: 412, d: 412 })
+    const road = g.shapes[2]
+    // Iso x is world x less world y: the far end of the trunk along y (y = -206) is the right most point, the west end of the trunk along x (x = -132) the left most.
+    expect(Math.max(...xs(road))).toBe(206 + RHW)
+    expect(Math.min(...xs(road))).toBe(-132 - RHW)
+    for (const [x, y] of [[113, 0], [-131, 0], [0, 92], [0, -205]] as const) expect(paintsAt(road, x, y), `${x}, ${y}`).toBe(true)
+    for (const [x, y] of [[115, 0], [-133, 0], [0, 94], [0, -207]] as const) expect(paintsAt(road, x, y), `${x}, ${y}`).toBe(false)
   })
 
   it('paints an ink edge, a pale kerb, the carriageway and a centre line, in that order', () => {
@@ -101,7 +90,7 @@ describe('the road ground', () => {
 
   it('makes the carriageway 4 world units wide, 5.4 with the kerbs', () => {
     expect([2 * RHW, 2 * RE]).toEqual([4, 5.4])
-    // Across the trunk along x, between two islands.
+    // Across the trunk along x.
     for (const [y, onRoad, onKerb, onEdge] of [
       [0, true, true, true],
       [1.9, true, true, true],
@@ -121,7 +110,7 @@ describe('the road ground', () => {
 
   it('fills every crossing and every ring corner: no hole where two roads overlap', () => {
     for (const s of [edge, kerb, carriageway]) {
-      for (const [x, y] of [[0, 0], [64, 0], [-64, 0], [0, 64], [0, -64], [64, 64], [-64, 64], [64, -64], [-64, -64], [65.5, 65.5], [-65.5, -65.5]] as const) {
+      for (const [x, y] of [[0, 0], [64, 0], [-64, 0], [0, 64], [0, -64], [64, 64], [-64, -64], [65.5, 65.5], [-65.5, -65.5]] as const) {
         expect(paintsAt(s, x, y), `${x}, ${y}`).toBe(true)
       }
     }
@@ -129,33 +118,10 @@ describe('the road ground', () => {
     expect(paintsAt(carriageway, 30, 30)).toBe(false) // open water
   })
 
-  it('carries the trunk over a stone span, and leaves a wooden span to its plank deck', () => {
-    const stone = demo.spans.find((s) => s.road === 'trunk/x' && s.from === -50.5)!
-    const wood = demo.spans.find((s) => s.road === 'ring/1/x/high' && s.from === -50.5)!
-    expect([stone.style, wood.style]).toEqual(['stone', 'wood'])
+  it('paints each ring stretch whole, with nothing cut out of it', () => {
     for (const s of [edge, kerb, carriageway, centre]) {
-      expect(paintsAt(s, -30, 0.05)).toBe(true)
-      expect(paintsAt(s, -30, 64.05)).toBe(false)
-      // Up to the deck and no further: the ground ends where the planks start.
-      expect(paintsAt(s, wood.from - 0.2, 64.05)).toBe(true)
-      expect(paintsAt(s, wood.from + 0.2, 64.05)).toBe(false)
-      expect(paintsAt(s, wood.to - 0.2, 64.05)).toBe(false)
-      expect(paintsAt(s, wood.to + 0.2, 64.05)).toBe(true)
-    }
-    // With no spans given the ring is ground all the way round.
-    expect(paintsAt(roadGround(demo.net)[0]!.shapes[2], -30, 64)).toBe(true)
-  })
-
-  it('leaves a wooden corner over water to the decks, and keeps the trunk through a wooden crossing', () => {
-    const lone = [slot(-1, 0), slot(0, 1), slot(2, 1), SPORTS]
-    const net = roadNetwork(lone)
-    const g = roadGround(net, { spans: waterSpans(net, landOn(lone)) })[0]!
-    for (const s of g.shapes.slice(0, 3)) {
-      expect(paintsAt(s, 128, 128)).toBe(false)
-      expect(paintsAt(s, 128 + 2.8, 128 + 2.8)).toBe(false)
-      expect(paintsAt(s, 128, 0)).toBe(true) // the trunk along x, crossed by ring road 2 over water
-      expect(paintsAt(s, 128, 1.9)).toBe(true)
-      expect(paintsAt(s, 128, 3.5)).toBe(false)
+      expect(paintsAt(s, 30, 64.05)).toBe(true)
+      expect(paintsAt(s, -30, 64.05)).toBe(false) // the half of ring road 1 that is not there
     }
   })
 

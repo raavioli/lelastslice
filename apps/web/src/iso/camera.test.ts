@@ -3,7 +3,8 @@ import { campusCatalogue } from './campusFixture'
 import { bandOf, clampCam, frameBox, frameCam, LOD_FAR } from './camera'
 import { project, screenBounds, type Box3 } from './iso'
 import { buildCampusLayout } from './layout'
-import { ISLAND_TOP, tileBounds } from './pieces/ground/island'
+import { ISLAND_TOP } from './pieces/ground/island'
+import { LAND_RING, MAINLAND_Y } from './pieces/ground/land'
 
 const ground = { x: -100, y: -80, z: 0, w: 200, d: 160, h: 0 }
 const rb = screenBounds(ground)
@@ -23,20 +24,19 @@ describe('clampCam', () => {
 })
 
 // The campus frame (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Zoom bands and labels"): the screen rectangle around the
-// projected bounds of every island shown, empty plots included.
+// projected bounds of the whole land, empty plots included. The land is one ring, so each of its points is a box of no size at the island top.
 describe('the campus frame', () => {
   const lay = buildCampusLayout(campusCatalogue)
-  const boxes = lay.islands.map((i): Box3 => {
-    const b = tileBounds(i.tiles)
-    return { x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: ISLAND_TOP }
-  })
+  const pointBox = (p: { x: number; y: number }): Box3 => ({ x: p.x, y: p.y, z: 0, w: 0, d: 0, h: ISLAND_TOP })
+  const names = [...LAND_RING.map((p) => `ring ${p.tag}`), ...[...lay.buildings, ...lay.civics].map((b) => b.id)]
+  const boxes = [...LAND_RING.map(pointBox), ...[...lay.buildings, ...lay.civics].map((b) => b.box)]
   const frame = screenBounds(lay.frame)
 
-  it('holds the projected bounds of every island shown, each empty plot of the future slots included', () => {
-    expect(lay.plots).toHaveLength(8)
+  it('holds the projected bounds of the whole land and everything that stands, each empty plot included', () => {
+    expect(lay.plots).toHaveLength(2)
     for (const [k, b] of boxes.entries()) {
       const r = screenBounds(b)
-      const id = lay.islands[k]!.id
+      const id = names[k]!
       expect(r.x, id).toBeGreaterThanOrEqual(frame.x - 1e-6)
       expect(r.y, id).toBeGreaterThanOrEqual(frame.y - 1e-6)
       expect(r.x + r.w, id).toBeLessThanOrEqual(frame.x + frame.w + 1e-6)
@@ -44,23 +44,27 @@ describe('the campus frame', () => {
     }
   })
 
-  it('is the screen rectangle around them, not one world box: a diamond of slots is a rectangle on screen', () => {
+  it('is the screen rectangle around them, not one world box: a slice of land is a rectangle on screen', () => {
     const rects = boxes.map(screenBounds)
     const x0 = Math.min(...rects.map((r) => r.x))
     const x1 = Math.max(...rects.map((r) => r.x + r.w))
     expect(frame.x).toBeCloseTo(x0, 6)
     expect(frame.x + frame.w).toBeCloseTo(x1, 6)
-    // One world box around the same islands wastes about half the view.
+    // One world box around the same land wastes part of the view.
     const wx0 = Math.min(...boxes.map((b) => b.x))
     const wy0 = Math.min(...boxes.map((b) => b.y))
     const world = screenBounds({ x: wx0, y: wy0, z: 0, w: Math.max(...boxes.map((b) => b.x + b.w)) - wx0, d: Math.max(...boxes.map((b) => b.y + b.d)) - wy0, h: ISLAND_TOP })
-    expect(frame.w).toBeLessThan(world.w * 0.6)
+    expect(frame.w).toBeLessThan(world.w * 0.6) // measured ratio 0.59
     expect(frameBox(boxes)).toEqual(frameBox([...boxes].reverse()))
   })
 
-  it('leaves the run of the trunks past the last slot outside the frame', () => {
-    const end = project(lay.network.half, 0, 0)
-    expect(end.x).toBeGreaterThan(frame.x + frame.w)
+  it('holds the end of every road: the trunks and the ring roads end on the land', () => {
+    for (const r of lay.network.roads) {
+      for (const t of [r.from, r.to]) {
+        const end = project(...(r.axis === 'x' ? ([t, r.at] as const) : ([r.at, t] as const)), 0)
+        expect([end.x >= frame.x, end.x <= frame.x + frame.w, end.y >= frame.y, end.y <= frame.y + frame.h], `${r.id} at ${t}`).toEqual([true, true, true, true])
+      }
+    }
   })
 
   it('clampCam keeps the view centre inside it however far the camera is pushed', () => {
@@ -73,20 +77,20 @@ describe('the campus frame', () => {
     }
   })
 
-  // The built campus (layout.built): the hub, the sports island, the islet and the school islands, with no empty plot. The
-  // first frame and "Whole campus" fit it; the pan clamp and the zoom floor keep the full frame, so a plot stays reachable.
-  it('fits a phone, 390 by 700, to the built campus at a larger scale than to the full frame, and holds every island of it', () => {
-    // The live campus today: one school drawn, so the empty plots stretch the full frame past what is built (measured 1.5 against 1.35 pixels for each iso unit).
+  // The built campus (layout.built): the land without the neck and the mainland, and everything that stands. The
+  // first frame and "Whole campus" fit it; the pan clamp and the zoom floor keep the full frame, so the mainland stays reachable.
+  it('fits a phone, 390 by 700, to the built campus at a larger scale than to the full frame, and holds the land of it', () => {
+    // The live campus today: the mainland stretches the full frame past what is built.
     const one = buildCampusLayout({ schools: [campusCatalogue.schools[1]!] })
     expect(frameCam(one.built, 390, 700, 1).s).toBeGreaterThan(frameCam(one.frame, 390, 700, 1).s * 1.05)
     const built = screenBounds(lay.built)
     for (const [k, b] of boxes.entries()) {
-      if (lay.islands[k]!.kind === 'plot') continue
+      if (k < LAND_RING.length && LAND_RING[k]!.y < MAINLAND_Y) continue
       const r = screenBounds(b)
-      expect(r.x, lay.islands[k]!.id).toBeGreaterThanOrEqual(built.x - 1e-6)
-      expect(r.x + r.w, lay.islands[k]!.id).toBeLessThanOrEqual(built.x + built.w + 1e-6)
-      expect(r.y, lay.islands[k]!.id).toBeGreaterThanOrEqual(built.y - 1e-6)
-      expect(r.y + r.h, lay.islands[k]!.id).toBeLessThanOrEqual(built.y + built.h + 1e-6)
+      expect(r.x, names[k]).toBeGreaterThanOrEqual(built.x - 1e-6)
+      expect(r.x + r.w, names[k]).toBeLessThanOrEqual(built.x + built.w + 1e-6)
+      expect(r.y, names[k]).toBeGreaterThanOrEqual(built.y - 1e-6)
+      expect(r.y + r.h, names[k]).toBeLessThanOrEqual(built.y + built.h + 1e-6)
     }
   })
 

@@ -6,7 +6,7 @@ import { openness } from './fade'
 import { hitTest } from './hit'
 import { project } from './iso'
 import { buildCampusLayout } from './layout'
-import { ISLAND_TOP, TILE } from './pieces/ground/island'
+import { ISLAND_TOP } from './pieces/ground/island'
 import { buildWorld, roadLanes } from './world'
 import type { Catalogue } from '../catalogue'
 import { pickAt } from './pick'
@@ -143,28 +143,33 @@ describe('pickAt', () => {
     expect(pickAt(world.items, cam, VW, VH, 10, 10, [])).toBeNull()
   })
 
-  it('picks a school by the land of its island and an empty plot by its own, with no tile looked up', () => {
-    const cam = frameCam(world.targets.get('campus')!.frame, VW, VH, 1)
-    const px = (x: number, y: number, z: number): [number, number] => {
-      const p = project(x, y, z)
-      return [(p.x - cam.cx) * cam.s + VW / 2, (p.y - cam.cy) * cam.s + VH / 2]
+  // The first camera, and where a world point at height z is on screen at it.
+  const first = frameCam(world.targets.get('campus')!.frame, VW, VH, 1)
+  const px = (x: number, y: number, z: number): [number, number] => {
+    const p = project(x, y, z)
+    return [(p.x - first.cx) * first.s + VW / 2, (p.y - first.cy) * first.s + VH / 2]
+  }
+
+  it("a click on a school's yard picks the school, on a plot's ground the plot", () => {
+    // The middle of a yard is a hall or a road in some schools, so the yard is scanned: some bare point of it picks the school, and
+    // none picks another school or a plot.
+    for (const y of layout.yards) {
+      const picks = new Set<string | null>()
+      for (let x = y.rect.x0; x <= y.rect.x1; x += 2) for (let yy = y.rect.y0; yy <= y.rect.y1; yy += 2) picks.add(pickAt(world.items, first, VW, VH, ...px(x, yy, ISLAND_TOP), []))
+      expect(picks.has(y.hit), `${y.id} picks itself somewhere`).toBe(true)
+      for (const other of layout.yards) if (other.id !== y.id) expect(picks.has(other.hit), `${y.id} never picks ${other.id}`).toBe(false)
+      for (const p of layout.plots) expect(picks.has(p.hit), `${y.id} never picks ${p.hit}`).toBe(false)
     }
-    for (const isl of layout.islands) {
-      if (!isl.hit) continue
-      // Some lawn or crust tile of the island is bare: a click there picks the island's own target.
-      const got = new Set([...isl.tiles].map((k) => {
-        const [i, j] = k.split(',').map(Number) as [number, number]
-        return pickAt(world.items, cam, VW, VH, ...px(i * TILE, j * TILE, ISLAND_TOP), [])
-      }))
-      expect(got.has(isl.hit), isl.id).toBe(true)
-    }
-    // The hub's land is scenery: a click on its bare lawn picks nothing.
-    const hub = layout.islands.find((i) => i.kind === 'hub')!
-    const picks = [...hub.tiles].map((k) => {
-      const [i, j] = k.split(',').map(Number) as [number, number]
-      return pickAt(world.items, cam, VW, VH, ...px(i * TILE, j * TILE, ISLAND_TOP), [])
+    layout.plots.forEach((p, k) => {
+      const r = layout.plotRects[k]!
+      const got = pickAt(world.items, first, VW, VH, ...px((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, ISLAND_TOP), [])
+      expect(got, p.hit).toBe(p.hit)
     })
-    expect(picks).toContain(null)
-    expect(picks.filter((p) => p !== null && (p === 'hub' || p.startsWith('plot:')))).toEqual([])
+  })
+
+  it('a click on open lawn, sand, crust, quay or sea picks nothing', () => {
+    for (const [x, y, z] of [[-36, -36, ISLAND_TOP], [150, 120, ISLAND_TOP], [-140, -14, ISLAND_TOP], [0, 94, ISLAND_TOP], [0, 120, 0]] as const) {
+      expect(pickAt(world.items, first, VW, VH, ...px(x, y, z), []), `${x}, ${y}`).toBeNull()
+    }
   })
 })

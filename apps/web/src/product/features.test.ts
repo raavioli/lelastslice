@@ -22,6 +22,13 @@ describe('the feature words', () => {
     expect(AROUND.filter((a) => a.shot === null).map((a) => a.id)).toEqual(['notes'])
   })
 
+  // LLS-171: the campus is one peninsula, so the line may not say a school is an island (its screenshot shows the peninsula).
+  it('describes the campus as one land with a yard for each school, not as islands', () => {
+    const line = AROUND.find((a) => a.id === 'campus')!.line
+    expect(line).not.toMatch(/island/i)
+    expect(line).toContain('Each school has its own yard on one campus')
+  })
+
   it('builds each address from live', () => {
     expect(AROUND.map((a) => a.to(live))).toEqual(['/course/mathematics/math-101/seasons/season-1/test', '/course/mathematics/math-101', '/notes', '/'])
   })

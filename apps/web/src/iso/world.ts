@@ -12,25 +12,27 @@ import { AREAS, classroomFurniture, classroomProps, DESK_H, DESK_ZONE, roadmapLa
 import { project, ZS, type Box3, type Vec3 } from './iso'
 import { jitterShapes } from './jitter'
 import { BD, BW, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type CivicLayout, type Rect } from './layout'
-import { buoys, buoySite } from './pieces/ground/buoy'
-import { dock, dockSite } from './pieces/ground/dock'
-import { island, ISLAND_TOP, joinRings, tileAt, tileKey } from './pieces/ground/island'
-import { islandTrees, MAX_ISLAND_TREES } from './pieces/ground/islandTrees'
-import { firstSchoolSlot, lighthouse, lighthouseSite } from './pieces/ground/lighthouse'
-import { openWater, shore } from './pieces/ground/shore'
+import { breakwater } from './pieces/ground/breakwater'
+import { buoy } from './pieces/ground/buoy'
+import { coast } from './pieces/ground/coast'
+import { ISLAND_TOP, joinRings } from './pieces/ground/island'
+import { coastDistance, land, onLand } from './pieces/ground/land'
+import { lighthouse } from './pieces/ground/lighthouse'
+import { HOUSES, mainland } from './pieces/ground/mainland'
+import { FERRY_PIER, MARINA_PIER, pier } from './pieces/ground/pier'
+import { quay } from './pieces/ground/quay'
+import { treeFootprints, trees } from './pieces/ground/trees'
+import { plotGround, yard } from './pieces/ground/yard'
 import { waves } from './pieces/ground/waves'
 import { boats } from './pieces/movers/boats'
 import { ecoBuses } from './pieces/movers/ecoBus'
-import { hall, isDoorKit, KIT_OUT } from './pieces/movers/halls'
+import { hall, isDoorKit } from './pieces/movers/halls'
 import { buildingNameSpots, schoolNameSpots, settleNames, type NameSpot } from './names'
-import { EDGE } from './pieces/roads/network'
 import { signposts } from './pieces/roads/signpost'
-import { stoneBridge } from './pieces/roads/stoneBridge'
 import { roadGround } from './pieces/roads/trunkRoad'
-import { woodenBridge } from './pieces/roads/woodenBridge'
 import { CIVIC_LABEL_PX, placePart } from './places'
 import { block, C, disc, faceRect, faces, faceText, flatRect, floorText, line, poly, shade } from './shapes'
-import { slotCentre, slotOrder } from './slots'
+import { slotCentre } from './slots'
 
 export type Level = 'campus' | 'school' | 'plot' | 'course' | 'room' | 'item' | 'road' | 'civic'
 
@@ -156,9 +158,10 @@ const rectOf = (b: Box3): Rect => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + 
 const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, y0: r.y0 - m, x1: r.x1 + m, y1: r.y1 + m })
 const around = (x: number, y: number, m: number): Rect => ({ x0: x - m, y0: y - m, x1: x + m, y1: y + m })
 
-// The campus itself (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md): the sea's waves, every island with
-// its shore, the trunk and ring roads with their bridges, the plaza, and the
-// scenery. Assembled from the pieces of pieces/; nothing here is drawn for one school.
+// The campus itself (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md for the roads, the plaza and the scenery; the ground is
+// the one peninsula of LLS-171 slice 1): the sea's waves, the land with its coast, crust, beach and harbour quay, a yard for each school and
+// the ground of each plot, the trunk and ring roads, the plaza, and the scenery. Assembled from the pieces of pieces/; nothing here is drawn
+// for one school.
 function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion?: boolean } = {}): Part {
   const items: DrawItem[] = []
   const sheets: DrawItem[] = []
@@ -167,35 +170,36 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
   const reducedMotion = opts.reducedMotion ?? false
   targets.set('campus', { id: 'campus', level: 'campus', name: 'Whole campus', title: 'Campus', frame: layout.built, parent: null }) // rule: first-frame-fits-the-built-campus
 
-  // Where nothing may float or grow: the roads, over land and over water, and every footprint.
+  // Where nothing may grow: the roads, and every footprint.
   const lines: Rect[] = layout.network.roads.map((r) => (r.axis === 'x' ? { x0: r.from, y0: r.at, x1: r.to, y1: r.at } : { x0: r.at, y0: r.from, x1: r.at, y1: r.to }))
   for (const road of layout.roads) for (let k = 1; k < road.pts.length; k++) lines.push({ x0: road.pts[k - 1]![0], y0: road.pts[k - 1]![1], x1: road.pts[k]![0], y1: road.pts[k]![1] })
-  const hubDock = dockSite(layout.islands.find((i) => i.kind === 'hub')!.tiles, layout.islet)
-  const isletDock = dockSite(layout.islands.find((i) => i.kind === 'islet')!.tiles, { x: 0, y: 0 })
-  const docks = [dock({ id: 'hub', site: hubDock }), dock({ id: 'islet', site: isletDock })].flat()
   const roundabouts = [{ i: 1, j: 0 }, ...layout.districts.map((d) => d.slot)]
-  const footprints: Rect[] = [
-    // A roof overhangs its walls, and a place its footprint by up to a unit.
-    ...layout.buildings.map((b) => grow(rectOf(b.box), 1)),
-    ...layout.civics.map((c) => grow(rectOf(c.box), 1)),
-    // The door kit of a hall stands out from its door wall, as far as the kerb: no tree in it.
-    ...layout.buildings.map((b) => (b.door === 'y' ? { x0: b.box.x, y0: b.box.y + BD, x1: b.box.x + BW, y1: b.box.y + BD + KIT_OUT } : { x0: b.box.x + BW, y0: b.box.y, x1: b.box.x + BW + KIT_OUT, y1: b.box.y + BD })), // rule: trees-off-door-kits
-    ...roundabouts.map((s) => around(slotCentre(s).x, slotCentre(s).y, 4.9)),
-    around(0, 0, PLAZA_R),
-  ]
+  const footprints: Rect[] = treeFootprints({
+    // A roof overhangs its walls, and a place its footprint by up to a unit; the door of each stands clear of trees.
+    buildings: [...layout.buildings, ...layout.civics].map((b) => rectOf(b.box)),
+    others: [
+      ...roundabouts.map((s) => around(slotCentre(s).x, slotCentre(s).y, 4.9)),
+      around(0, 0, PLAZA_R),
+      ...layout.plotRects,
+      { x0: -32, y0: 92, x1: 32, y1: 96 }, // the quay apron
+      { x0: 28, y0: 92, x1: 32, y1: 134 },
+      around(LIGHTHOUSE.x, LIGHTHOUSE.y, 2),
+      ...HOUSES,
+    ],
+  })
 
-  // The islands: a shore and a land each. A school's land and a plot's land carry their target.
-  for (const isl of layout.islands) sheets.push(...shore({ id: isl.id, tiles: isl.tiles }))
-  for (const isl of layout.islands) sheets.push(...island({ id: isl.id, tiles: isl.tiles, ...(isl.hit ? { hit: isl.hit } : {}) }))
+  // The land and its coast, then the ground that carries a click: a yard for each school, the ground of each plot.
+  sheets.push(...coast(), ...land(), ...quay())
+  for (const y of layout.yards) sheets.push(...yard({ slug: y.id, rect: y.rect }))
+  layout.plots.forEach((p, k) => sheets.push(...plotGround({ n: p.n, rect: layout.plotRects[k]! })))
   for (const d of layout.districts) {
     const r = d.rect
-    const c = d.island.centre
     targets.set(d.id, { id: d.id, level: 'school', name: `School: ${d.title}`, title: d.title, frame: { x: r.x0, y: r.y0, z: 0, w: r.x1 - r.x0, d: r.y1 - r.y0, h: ISLAND_TOP + WALL_H }, parent: 'campus' })
     // The school's name stands beside its roundabout, across no hall and over no road.
-    const spots = schoolNameSpots(c, ISLAND_TOP, d.title)
+    const spots = schoolNameSpots(d.centre, ISLAND_TOP, d.title)
     labels.push({ id: `${d.id}/label`, level: 'school', text: d.title, at: spots[0]!.at, ref: d.id, building: -1, spots })
   }
-  // An empty plot is a coming soon target: flying there shows the plot and the water round it.
+  // An empty plot is a coming soon target: flying there shows the plot and the land round it.
   const ROOM = 28
   for (const p of layout.plots) {
     const c = slotCentre(p.slot)
@@ -204,11 +208,10 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
     targets.set(p.hit, plot)
     labels.push({ ...p.label, level: 'plot', building: -1 })
   }
-  items.push(...signposts(layout.plots.map((p) => p.slot)), ...buoys(layout.plots.map((p) => p.slot)))
+  items.push(...signposts(layout.plots.map((p) => p.slot)))
 
-  // The roads and their bridges. The ground of every road is one sheet; a span stands, in three items.
-  sheets.push(...roadGround(layout.network, { spans: layout.spans, roundabouts }))
-  for (const span of layout.spans) items.push(...(span.style === 'wood' ? woodenBridge(span) : stoneBridge(span)))
+  // The roads: the ground of every road is one sheet.
+  sheets.push(...roadGround(layout.network, { roundabouts }))
 
   // The plaza, as the A4 stills draw it: a round disc of plain cream over the crossing of the trunks, a dashed ring
   // inside its edge and a gold ring under each lamp; on it a round fountain and four lamp posts.
@@ -227,49 +230,33 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
   const standing = [fountain(), ...lamps.map(([x, y]) => lamp(x, y))]
   items.push(...standing.map((it) => raiseItem(it, ISLAND_TOP)))
 
-  // The lighthouse: on the island of the school first in slot order, or on the hub with no school.
-  const first = firstSchoolSlot(layout.districts.map((d) => d.slot))
-  const home = layout.islands.find((i) => (first ? i.kind === 'school' && i.slot!.i === first.i && i.slot!.j === first.j : i.kind === 'hub'))!
-  const light = lighthouseSite({ tiles: home.tiles, roads: lines, footprints })
-  if (light) {
-    items.push(...lighthouse(light))
-    footprints.push(around(light.x, light.y, 2))
-  }
+  // The harbour and the shore: the breakwater and its beacon, the two piers, the buoys of the mouth, the lighthouse on the tip, the houses
+  // of the mainland, and the trees.
+  const piers = [...pier(FERRY_PIER), ...pier(MARINA_PIER)]
+  const arms = breakwater()
+  const mouth = [buoy({ id: 'buoy/mouth-tomato', x: MOUTH.x0, y: MOUTH.y }), buoy({ id: 'buoy/mouth-basil', x: MOUTH.x1, y: MOUTH.y, colour: C.basil })]
+  items.push(...arms, ...piers, ...mouth, ...lighthouse(LIGHTHOUSE), ...mainland(), ...trees({ roads: lines, footprints }))
 
-  // Trees: the hub, the sports island, the islet, then the schools in slot order; none on an empty plot.
-  const order = slotOrder(Math.max(1, ...layout.districts.map((d) => Math.abs(d.slot.i) + Math.abs(d.slot.j)))).map((s) => `${s.i},${s.j}`)
-  const schools = [...layout.districts]
-  schools.sort((a, b) => order.indexOf(`${a.slot.i},${a.slot.j}`) - order.indexOf(`${b.slot.i},${b.slot.j}`)) // rule: trees-keep-slot-order
-  const wooded = [...(['hub', 'sports', 'islet'] as const).map((k) => layout.islands.find((i) => i.kind === k)!), ...schools.map((d) => d.island)]
-  // Two trees on neighbouring tiles can stand in each other's crown: the later one is left out.
-  const trees: DrawItem[] = []
-  for (const t of islandTrees({ islands: wooded.map((i) => i.tiles), roads: lines, footprints, cap: Infinity })) {
-    if (trees.length >= MAX_ISLAND_TREES) break // rule: world-trees-under-cap
-    if (trees.some((o) => overlap(o.box, t.box))) continue // rule: trees-stand-apart
-    trees.push(t)
-  }
-  items.push(...trees)
-
-  // The sea: open water is off every island and shore, off the roads and their bridges, off the docks and the buoys.
-  const open = openWater(layout.islands.map((i) => i.tiles))
-  const taken: Rect[] = [...docks.map((d) => rectOf(d.box)), ...layout.plots.map((p) => around(buoySite(p.slot).x, buoySite(p.slot).y, 1.5))]
-  const water = (x: number, y: number) => {
-    if (!open(x, y)) return false
-    for (const r of layout.network.roads) {
-      const [across, along] = r.axis === 'x' ? [y, x] : [x, y]
-      if (Math.abs(across - r.at) <= EDGE + 1 && along >= r.from - 1 && along <= r.to + 1) return false // rule: water-off-the-roads
-    }
-    return !taken.some((r) => x >= r.x0 - 1 && x <= r.x1 + 1 && y >= r.y0 - 1 && y <= r.y1 + 1)
-  }
+  // The sea: open water is off the land and 2 units off every coast, and off the piers, the arms and the buoys of the mouth.
+  const taken: Rect[] = [...piers, ...arms.filter((a) => a.id.startsWith('breakwater/arm-'))].map((d) => rectOf(d.box))
+  taken.push(around(MOUTH.x0, MOUTH.y, 1.5), around(MOUTH.x1, MOUTH.y, 1.5))
+  const water = openSea(taken)
   sheets.push(...waves({ bounds: layout.sea, isWater: water }))
-  // A dock that runs up the screen, away from the viewer, lies behind its island's raised edge: it is painted before the land.
-  for (const [d, site] of [[docks[0]!, hubDock], [docks[1]!, isletDock]] as const) {
-    const behind = site.dir < 0 // rule: back-dock-under-land
-    ;(behind ? sheets : items).push(d)
-  }
   items.push(...boats({ water, reducedMotion }), ...ecoBuses({ reducedMotion }))
   return { items, targets, labels, sheets }
 }
+
+/** Open water: off the land and 2 units off every coast, and not within 1 unit of a rect of `taken` (a pier, an arm of the breakwater, a buoy). */
+export function openSea(taken: Rect[]): (x: number, y: number) => boolean {
+  return (x, y) => {
+    if (onLand(x, y) || coastDistance(x, y) < 2) return false // rule: water-off-the-coast
+    return !taken.some((r) => x >= r.x0 - 1 && x <= r.x1 + 1 && y >= r.y0 - 1 && y <= r.y1 + 1)
+  }
+}
+
+// Where the lighthouse stands, on the tip of the peninsula, and the two buoys that mark the mouth of the harbour (spec section 6).
+const LIGHTHOUSE = { x: 146, y: 146 }
+const MOUTH = { x0: 12, x1: 24, y: 143 }
 
 // A lamp post of the plaza: a post standing at (x, y) under a round gold lantern.
 function lamp(x: number, y: number): DrawItem {
@@ -377,7 +364,7 @@ export function roadLanes(lines: [number, number][][]): number[] {
   return lanes
 }
 
-// A prerequisite road is a ground sheet: a strip painted on the island top and along the trunk and ring roads.
+// A prerequisite road is a ground sheet: a strip painted on the land top and along the trunk and ring roads.
 function roadsPart(layout: CampusLayout): Part {
   const sheets: DrawItem[] = []
   const targets = new Map<string, Target>()
@@ -389,7 +376,7 @@ function roadsPart(layout: CampusLayout): Part {
   layout.roads.forEach((road, i) => {
     const from = byId.get(road.from)!
     const to = byId.get(road.to)!
-    // On the island top and the bridge decks, over the road ground.
+    // On the land top, over the road ground.
     const z = ISLAND_TOP + Z_ROAD + i * 0.002
     // Roads that share a trunk run side by side, each in its own lane of the carriageway, so each can be seen and picked.
     const lane = (lanes[i]! - (LANES - 1) / 2) * LANE_PITCH
@@ -1117,17 +1104,18 @@ export function civicPart(layout: CampusLayout): Part {
 
 export type Parts = { campus: Part; roads: Part; civic: Part; buildings: Part[]; channels: Part[] }
 
-// The order the ground sheets are painted in. Water first, then what lies on
-// it, then the land, then what is painted on the land.
-const SHEET_ORDER = ['shore/', 'waves', 'dock/', 'island/', 'roads/ground', 'road:', 'plaza']
+// The order the ground sheets are painted in (LLS-171 slice 1). The shallows and the waves first, the cliff under the sand, the lawn on the
+// sand, the beach on the lawn, the yards and plots on it, the crust, the quay, then the roads and the plaza.
+const SHEET_ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'roads/ground', 'road:', 'plaza']
 const sheetRank = (id: string) => SHEET_ORDER.findIndex((p) => id.startsWith(p))
 
 export function assemble(parts: Parts, buildings: { id: string; box: Box3 }[], t0 = performance.now()): World {
   const all = [parts.campus, parts.roads, parts.civic, ...parts.buildings, ...parts.channels]
-  // The ground sheets are not depth sorted: an island's box is the rectangle round its crooked coast, which holds
-  // water where boats, bridges and docks are. Everything that stands is sorted, and painted after them.
+  // The ground sheets are not depth sorted: the cliff, the quay and the crust are sheets whose boxes hold water or stand
+  // beside what stands. Everything that stands is sorted, and painted after them.
   const sheets = all.flatMap((p) => p.sheets ?? [])
   const rank = sheets.map((it) => sheetRank(it.id))
+  for (const [k, r] of rank.entries()) if (r < 0) throw new Error(`Ground sheet "${sheets[k]!.id}" has no place in SHEET_ORDER`) // rule: sheet-has-a-rank
   const flat = sheets.map((_, k) => k)
   flat.sort((a, b) => rank[a]! - rank[b]! || a - b) // rule: sheets-in-their-order
   const items = all.flatMap((p) => p.items)

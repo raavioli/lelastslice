@@ -3,9 +3,10 @@ import type { Catalogue } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import type { Box3 } from './iso'
 import { BD, BW, buildCampusLayout, ROAD_W, WALL_H, type Rect } from './layout'
-import { ISLAND_TOP, TILE, tileAt, tileKey } from './pieces/ground/island'
+import { ISLAND_TOP } from './pieces/ground/island'
+import { onLawn } from './pieces/ground/land'
 import { EDGE } from './pieces/roads/network'
-import { slotOrder } from './slots'
+import { LAND_SLOTS } from './slots'
 import { campusTestBudget } from '../test-campus-budget'
 
 campusTestBudget()
@@ -14,7 +15,7 @@ const overlap = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 
 const rectOf = (b: Box3): Rect => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })
 
 const crowded: Catalogue = {
-  schools: slotOrder(2).map((slot, k) => ({
+  schools: LAND_SLOTS.map((slot, k) => ({
     slug: `s${k}`,
     title: `School ${k}`,
     slot,
@@ -25,7 +26,7 @@ const crowded: Catalogue = {
 const CAMPUSES: [string, Catalogue][] = [
   ['the demo fixture', campusCatalogue],
   ['no school at all', { schools: [] }],
-  ['a school on every slot of rings 1 and 2', crowded],
+  ['a school on every slot of the peninsula', crowded],
 ]
 
 describe('the Registrar layout', () => {
@@ -39,10 +40,9 @@ describe('the Registrar layout', () => {
         expect(lay.civics[0]).toBe(lay.registrar)
       })
 
-      it('stands on the hub island, a coast tile of land all round it, beside the plaza', () => {
-        const hub = lay.islands.find((i) => i.kind === 'hub')!
-        for (let x = reg.x0 - TILE; x <= reg.x1 + TILE; x += TILE / 2) {
-          for (let y = reg.y0 - TILE; y <= reg.y1 + TILE; y += TILE / 2) expect(hub.tiles.has(tileKey(...tileAt(x, y))), `${x}, ${y}`).toBe(true)
+      it('stands on the lawn, 2 units of lawn all round it, beside the plaza', () => {
+        for (let x = reg.x0 - 2; x <= reg.x1 + 2; x += 2) {
+          for (let y = reg.y0 - 2; y <= reg.y1 + 2; y += 2) expect(onLawn(x, y), `${x}, ${y}`).toBe(true)
         }
         const gap = Math.max(lay.plaza.x0 - reg.x1, reg.x0 - lay.plaza.x1, lay.plaza.y0 - reg.y1, reg.y0 - lay.plaza.y1)
         expect(gap).toBeGreaterThan(0)

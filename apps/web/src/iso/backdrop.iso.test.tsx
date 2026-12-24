@@ -74,12 +74,12 @@ describe('the sea backdrop behind the map', () => {
     expect(svg.querySelector('[data-id="backdrop"]')).not.toBeNull()
   })
 
-  it('lays deeper patches of sea over it, under every shore and island, and neither takes the pointer', () => {
+  it('lays deeper patches of sea over it, under the coast and the land, and neither takes the pointer', () => {
     const { container } = mount()
     const svg = container.querySelector('svg')!
-    const order = [...svg.querySelectorAll('[data-id="backdrop"], [data-id="sea-deep"], [data-id^="shore/"], [data-id^="island/"]')].map((e) => e.getAttribute('data-id')!.replace(/\/.*/, ''))
-    expect(order.slice(0, 3)).toEqual(['backdrop', 'sea-deep', 'shore'])
-    expect(order.filter((k, i) => k !== order[i - 1])).toEqual(['backdrop', 'sea-deep', 'shore', 'island'])
+    const order = [...svg.querySelectorAll('[data-id="backdrop"], [data-id="sea-deep"], [data-id^="coast/"], [data-id="land"]')].map((e) => e.getAttribute('data-id')!.replace(/\/.*/, ''))
+    expect(order.slice(0, 3)).toEqual(['backdrop', 'sea-deep', 'coast'])
+    expect(order.filter((k, i) => k !== order[i - 1])).toEqual(['backdrop', 'sea-deep', 'coast', 'land', 'coast'])
     const deep = svg.querySelector('[data-id="sea-deep"]')!
     expect(deep.querySelectorAll('ellipse').length).toBeGreaterThan(0)
     expect(deep.querySelector('ellipse')!.getAttribute('fill')).toBe(C.seaDeep)
@@ -123,14 +123,14 @@ describe('the sea backdrop behind the map', () => {
     expect(covers(svg)).toBe(true)
   })
 
-  it('keeps the camera centre over the campus frame, the empty plots included, however far the user drags', () => {
+  it('keeps the camera centre over the campus frame however far the user drags', () => {
     const { container } = mount()
     const svg = container.querySelector('svg')!
     const layout = buildCampusLayout(campusCatalogue)
     const rb = screenBounds(layout.frame)
-    // The frame reaches past the built campus to the plots of ring 2.
-    const far = layout.islands.filter((i) => i.kind === 'plot').map((i) => screenBounds({ x: i.centre.x, y: i.centre.y, z: 0, w: 0, d: 0, h: 0 }))
-    expect(far).toHaveLength(8)
+    // The frame reaches past the built campus, to the mainland and the plots.
+    const far = layout.plotRects.map((r) => screenBounds({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, z: 0, w: 0, d: 0, h: 0 }))
+    expect(far).toHaveLength(2)
     for (const p of far) expect(p.x >= rb.x && p.x <= rb.x + rb.w && p.y >= rb.y && p.y <= rb.y + rb.h).toBe(true)
     // The transform is rounded to three decimals, so the camera read back is good to a fraction of a unit.
     for (const [dx, dy] of [[-90000, 90000], [90000, -90000], [90000, 90000]] as const) {

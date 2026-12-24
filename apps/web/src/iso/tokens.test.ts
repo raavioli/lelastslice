@@ -34,6 +34,10 @@ describe('iso uses the design tokens', () => {
       ['leaf', '--leaf'], ['glass', '--glass'],
       // The A4 look pass: the three roof reds and the brick, measured on the stills (spec, "The A4 look").
       ['roof', '--roof'], ['roofSide', '--roof-side'], ['roofShade', '--roof-shade'], ['brick', '--brick'],
+      // The peninsula ground (LLS-171 slice 1, spec section 5): sand, shallows, quay stone, the second tree greens, bark.
+      ['sand', '--sand'], ['shallows', '--shallows'], ['stone', '--stone'], ['stoneSide', '--stone-side'],
+      ['stoneDark', '--stone-dark'], ['leafLight', '--leaf-light'], ['pine', '--pine'], ['pineLight', '--pine-light'],
+      ['bark', '--bark'],
     ]
     for (const [key, name] of pairs) {
       // Without these two a pair missing from both sides passes as undefined equals undefined.

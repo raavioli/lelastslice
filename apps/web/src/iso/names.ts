@@ -7,6 +7,7 @@
 // it is a pure function of what is drawn.
 import type { DrawItem } from './drawlist'
 import { project, ZS, type Box3, type Vec3 } from './iso'
+import { ISLAND_TOP } from './pieces/ground/island'
 
 /** The gap between the highest, or the lowest, point a building paints and its name, in iso units. */
 export const NAME_GAP = 0.7
@@ -241,7 +242,7 @@ export const PLOT_SIDE_STEP = 4
 export const PLOT_SIDE_STEPS = 3
 
 /**
- * Where the "new school" of an empty plot may go, best first; `centre` is the centre of its slot. A road runs
+ * Where the "new school" of an empty plot may go, best first; `centre` is the middle of the plot's rect, and the spots stand at the island top. A road runs
  * through the centre of every slot, so no place is on the plot itself. Under the plot on screen, on the water at
  * its shore, between the two roads that may leave it down the screen: the label hangs from its anchor, so its top
  * edge stays there at every zoom. Then further under, row by row. Then above the plot, as far from it, standing on
@@ -251,10 +252,10 @@ export const PLOT_SIDE_STEPS = 3
 export function plotNameSpots(centre: { x: number; y: number }): NameSpot[] {
   const mid = project(centre.x, centre.y, 0)
   const rows = Array.from({ length: PLOT_NAME_STEPS }, (_, k) => PLOT_NAME_OFF + k * PLOT_NAME_STEP)
-  const under = rows.map((off): NameSpot => ({ at: lift(mid.x, mid.y + off, 0), drop: true })) // rule: plot-name-under-its-plot
-  const above = rows.map((off): NameSpot => ({ at: lift(mid.x, mid.y - off, 0) }))
+  const under = rows.map((off): NameSpot => ({ at: lift(mid.x, mid.y + off, ISLAND_TOP), drop: true })) // rule: plot-name-under-its-plot
+  const above = rows.map((off): NameSpot => ({ at: lift(mid.x, mid.y - off, ISLAND_TOP) }))
   const centred = ((PLOT_INK.up - PLOT_INK.down) / 2) * PLOT.line
-  const beside = (side: 1 | -1, k: number): NameSpot => ({ at: lift(mid.x + side * (PLOT_SIDE_OFF + k * PLOT_SIDE_STEP), mid.y - SCHOOL_SIDE_RISE + centred, 0), side })
+  const beside = (side: 1 | -1, k: number): NameSpot => ({ at: lift(mid.x + side * (PLOT_SIDE_OFF + k * PLOT_SIDE_STEP), mid.y - SCHOOL_SIDE_RISE + centred, ISLAND_TOP), side })
   const sides = Array.from({ length: PLOT_SIDE_STEPS }, (_, k) => [beside(1, k), beside(-1, k)]).flat()
   return [...under, ...above, ...sides] // rule: plot-name-under-before-above
 }

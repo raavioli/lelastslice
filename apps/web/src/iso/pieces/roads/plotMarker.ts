@@ -14,7 +14,8 @@
 // slot; here it hangs under the plot at its shore, clear of that road, and has
 // other places for where that one is taken (`plotNameSpots` in names.ts).
 import { plotNameSpots, type NameSpot } from '../../names'
-import { slotCentre, type Slot } from '../../slots'
+import type { Slot } from '../../slots'
+import type { Rect } from '../ground/island'
 
 /** The words drawn beside every empty plot. */
 export const PLOT_LABEL = 'new school'
@@ -33,9 +34,9 @@ export type PlotMarker = {
   label: { id: string; text: string; at: { x: number; y: number; z: number }; drop?: boolean; ref: string; spots: NameSpot[] }
 }
 
-/** The marker of plot `n`, counted from 1, on the plot at `slot`. */
-export function plotMarker(n: number, slot: Slot): PlotMarker {
-  const spots = plotNameSpots(slotCentre(slot))
+/** The marker of plot `n`, counted from 1, on the plot at `slot`; its name hangs under the middle of the plot's `rect`. */
+export function plotMarker(n: number, slot: Slot, rect: Rect): PlotMarker {
+  const spots = plotNameSpots({ x: (rect.x0 + rect.x1) / 2, y: (rect.y0 + rect.y1) / 2 })
   const first = spots[0]!
   const hit = `plot:${n}`
   const name = `New school plot ${n}` // rule: plot-name-holds-its-label
@@ -49,11 +50,11 @@ export function plotMarker(n: number, slot: Slot): PlotMarker {
   }
 }
 
-/** One marker for each empty plot; `plots` are in slot order, so the first is plot 1. */
-export function plotMarkers(plots: readonly Slot[]): PlotMarker[] {
+/** One marker for each empty plot; `plots` are in slot order, so the first is plot 1, and `rects` are their rects in the same order. */
+export function plotMarkers(plots: readonly Slot[], rects: readonly Rect[]): PlotMarker[] {
   return plots.map((slot, k) => {
     let n = k
     n += 1 // rule: plots-number-from-one
-    return plotMarker(n, slot)
+    return plotMarker(n, slot, rects[k]!)
   })
 }

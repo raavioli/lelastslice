@@ -79,7 +79,7 @@ was not checked against the running pilot.
 
 | Feature | State | Evidence |
 | --- | --- | --- |
-| Campus map, schools on islands | live | `docs/architecture.md`, "Front end" |
+| Campus map, schools on one campus | live | `docs/architecture.md`, "Front end" |
 | Floating windows over the campus; a full height sheet on a phone | live | `docs/specs/episode-pages.md`, "Windows over the campus"; `apps/web/src/windows/Window.tsx` |
 | Lecture with story, figures, worked example | live | `docs/architecture.md`, "What it is" |
 | Lecture video | live for 6 of the 7 MATH 101 episodes (a `video` block in `lecture.json`); `logarithms` has none | `courses/math-101/episodes/*/lecture.json` |
@@ -172,10 +172,10 @@ Notes for the builder:
 > - **Notes and bookmarks.** A notepad for your own notes, and up to
 >   eight cheat sheets or card decks bookmarked on your desk. They are
 >   kept on this device. [Open your notes]
-> - **The campus.** The home screen is a map. Each school is an island,
->   and whatever you open floats in a window over the map, so a lecture
->   can stay open beside your notes. On a phone a window fills the
->   screen. [Go to the campus]
+> - **The campus.** The home screen is a map. Each school has its own yard on one
+>   campus, and whatever you open floats in a window over the map, so a
+>   lecture can stay open beside your notes. On a phone a window fills
+>   the screen. [Go to the campus]
 
 Notes for the builder:
 

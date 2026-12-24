@@ -1,12 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Catalogue, Course, Slot } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import type { Box3 } from './iso'
-import { BD, BW, buildCampusLayout, ROAD_W, WALL_H, type CampusLayout, type Rect } from './layout'
+import { BD, BW, buildCampusLayout, ROAD_W, WALL_H, type Rect } from './layout'
 import { screenBounds } from './iso'
-import { ISLAND_TOP, TILE, tileAt, tileBounds, tileKey } from './pieces/ground/island'
+import { ISLAND_TOP } from './pieces/ground/island'
+import { LAND_RING, MAINLAND_Y, onLand, onLawn } from './pieces/ground/land'
 import { RE } from './pieces/roads/network'
-import { PITCH, slotCentre } from './slots'
+import { LAND_SLOTS, PITCH, slotCentre } from './slots'
 import { campusTestBudget } from '../test-campus-budget'
 
 // Laying out whole campuses is heavy work, several times slower under load.
@@ -29,62 +30,70 @@ const course = (slug: string, prerequisites?: string[]): Course => ({
 const school = (slug: string, slot: Slot | undefined, courses: Course[]) => ({ slug, title: slug, ...(slot ? { slot } : {}), courses })
 
 // Whether a world point is on a road of the network: on a lattice line a road runs along, inside the road's length.
-const onNetwork = (lay: CampusLayout, x: number, y: number) =>
+const onNetwork = (lay: { network: { roads: { axis: 'x' | 'y'; at: number; from: number; to: number }[] } }, x: number, y: number) =>
   lay.network.roads.some((r) => (r.axis === 'x' ? y === r.at && x >= r.from && x <= r.to : x === r.at && y >= r.from && y <= r.to))
-const landOf = (lay: CampusLayout) => {
-  const land = new Set<string>()
-  for (const isl of lay.islands) for (const k of isl.tiles) land.add(k)
-  return (x: number, y: number) => land.has(tileKey(...tileAt(x, y)))
-}
+// Every corner of a rect grown by m is on the lawn.
+const lawnAround = (r: Rect, m: number) => [[r.x0 - m, r.y0 - m], [r.x1 + m, r.y0 - m], [r.x1 + m, r.y1 + m], [r.x0 - m, r.y1 + m]].every(([x, y]) => onLawn(x!, y!))
+// A school of four halls on each of the five land slots.
+const FIVE: Catalogue = { schools: LAND_SLOTS.map((slot, k) => school(`s${k}`, slot, [course(`s${k}a`), course(`s${k}b`), course(`s${k}c`), course(`s${k}d`)])) }
+const warnings = () => vi.spyOn(console, 'warn').mockImplementation(() => {})
 
 describe('campus layout', () => {
+  afterEach(() => vi.restoreAllMocks())
   const lay = buildCampusLayout(campusCatalogue)
 
-  it('has a built campus frame beside the full one: the islands that stand, no empty plot, so it is smaller than the full frame', () => {
-    // The islands that stand, from their tiles: floor at z 0, walls up to ISLAND_TOP + WALL_H, as the layout draws them.
-    const rects = lay.islands.filter((i) => i.kind !== 'plot').map((i) => {
-      const b = tileBounds(i.tiles)
-      return screenBounds({ x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: ISLAND_TOP + WALL_H })
-    })
-    const [x0, y0] = [Math.min(...rects.map((r) => r.x)), Math.min(...rects.map((r) => r.y))]
-    const [x1, y1] = [Math.max(...rects.map((r) => r.x + r.w)), Math.max(...rects.map((r) => r.y + r.h))]
+  it('has a built frame that leaves out the mainland, inside the full frame', () => {
+    // From the ring points and every building, worked out here and not read from the layout, so a frame that drifts fails on every edge.
+    const standing = [...lay.buildings, ...lay.civics].map((b) => screenBounds(b.box))
+    const rects = (pts: typeof LAND_RING) => [...pts.map((p) => screenBounds({ x: p.x, y: p.y, z: 0, w: 0, d: 0, h: ISLAND_TOP })), ...standing]
+    const edges = (rs: { x: number; y: number; w: number; h: number }[]) => {
+      const [x0, y0] = [Math.min(...rs.map((r) => r.x)), Math.min(...rs.map((r) => r.y))]
+      const [x1, y1] = [Math.max(...rs.map((r) => r.x + r.w)), Math.max(...rs.map((r) => r.y + r.h))]
+      return { x0, y0, x1, y1 }
+    }
+    const e = edges(rects(LAND_RING.filter((p) => p.y >= MAINLAND_Y))) // rule: built-frame-leaves-out-the-mainland
     const built = screenBounds(lay.built)
     const full = screenBounds(lay.frame)
-    // Worked out here from the islands that stand, not read from the layout, so a built frame that drifts fails on every edge.
-    expect(built.x).toBeCloseTo(x0, 6)
-    expect(built.x + built.w).toBeCloseTo(x1, 6)
+    expect(built.x).toBeCloseTo(e.x0, 6)
+    expect(built.x + built.w).toBeCloseTo(e.x1, 6)
     // The frame is never flatter than two to one (camera.ts frameBox): then it is that tall about the same middle.
-    const high = Math.max(y1 - y0, (x1 - x0) / 2)
-    expect(built.y).toBeCloseTo((y0 + y1) / 2 - high / 2, 6) // no empty plot north of the islands that stand
-    expect(built.y + built.h).toBeCloseTo((y0 + y1) / 2 + high / 2, 6) // and none south of them
+    const high = Math.max(e.y1 - e.y0, (e.x1 - e.x0) / 2)
+    expect(built.y).toBeCloseTo((e.y0 + e.y1) / 2 - high / 2, 6)
+    expect(built.y + built.h).toBeCloseTo((e.y0 + e.y1) / 2 + high / 2, 6)
+    // The full frame holds the mainland too, so it is taller, and the built frame lies inside it.
+    const f = edges(rects(LAND_RING))
+    expect(full.x).toBeCloseTo(f.x0, 6)
+    expect(full.h).toBeGreaterThan(built.h + 5)
     expect(built.w * built.h).toBeLessThan(full.w * full.h)
+    expect([built.x >= full.x - 1e-6, built.x + built.w <= full.x + full.w + 1e-6, built.y >= full.y - 1e-6, built.y + built.h <= full.y + full.h + 1e-6]).toEqual([true, true, true, true])
     expect(lay.plots.length).toBeGreaterThan(0)
   })
 
-  it('a school takes its slot island: its district, its island and its halls stand at the slot its data gives', () => {
+  it('a school takes its slot: its district, its yard and its halls stand at the slot its data gives', () => {
     for (const s of campusCatalogue.schools) {
       const d = lay.districts.find((x) => x.id === s.slug)!
       expect(d.slot).toEqual(s.slot)
       const c = slotCentre(s.slot!)
-      expect(d.island).toMatchObject({ id: s.slug, kind: 'school', centre: c, hit: s.slug })
-      expect(d.island.tiles.has(tileKey(...tileAt(c.x, c.y)))).toBe(true)
+      expect(d.centre).toEqual(c)
+      expect(lay.yards.find((y) => y.id === s.slug)).toEqual({ id: s.slug, rect: d.rect, hit: s.slug })
       for (const b of d.buildings) {
         expect(Math.abs(b.box.x + b.box.w / 2 - c.x), b.id).toBeLessThan(PITCH / 2)
         expect(Math.abs(b.box.y + b.box.d / 2 - c.y), b.id).toBeLessThan(PITCH / 2)
       }
     }
-    // The same school on another slot: the island and its halls move with the data, by the same offsets.
-    const moved = buildCampusLayout({ schools: campusCatalogue.schools.map((s) => (s.slug === 'maths' ? { ...s, slot: { i: 0, j: 2 } } : s)) })
-    const [was, now] = [lay, moved].map((l) => l.districts.find((d) => d.id === 'maths')!)
-    expect(now!.island.centre).toEqual({ x: 0, y: 2 * PITCH })
-    expect(now!.buildings.map((b) => [b.box.x, b.box.y - PITCH])).toEqual(was!.buildings.map((b) => [b.box.x, b.box.y]))
+    // The same school on another land slot on its side of the plaza: the halls move with the data, by the same offsets.
+    const moved = buildCampusLayout({ schools: campusCatalogue.schools.map((s) => (s.slug === 'sample' ? { ...s, slot: { i: -1, j: -1 } } : s)) })
+    const [was, now] = [lay, moved].map((l) => l.districts.find((d) => d.id === 'sample')!)
+    expect(now!.centre).toEqual({ x: -PITCH, y: -PITCH })
+    const r2 = (v: number) => Math.round(v * 100) / 100
+    expect(now!.buildings.map((b) => [b.box.x, r2(b.box.y + PITCH)])).toEqual(was!.buildings.map((b) => [b.box.x, r2(b.box.y)]))
   })
 
-  it('draws a school only at a slot: a school with none has no district, no island and no hall', () => {
+  it('draws a school only at a slot: a school with none has no district, no yard and no hall', () => {
     const bare = buildCampusLayout({ schools: [...campusCatalogue.schools, school('unplaced', undefined, [course('lost')])] })
     expect(bare.districts.map((d) => d.id)).not.toContain('unplaced')
     expect(bare.buildings.map((b) => b.id)).not.toContain('unplaced/lost')
-    expect(bare.islands.map((i) => i.id)).toEqual(lay.islands.map((i) => i.id))
+    expect(bare.yards.map((y) => y.id)).toEqual(lay.yards.map((y) => y.id))
   })
 
   it('refuses two schools on one slot and a school on a reserved slot, as the validator does', () => {
@@ -103,15 +112,75 @@ describe('campus layout', () => {
     for (const b of lay.buildings) expect(b.box).toMatchObject({ w: BW, d: BD, h: WALL_H, z: ISLAND_TOP })
   })
 
-  it('stands every hall on the land of its own island, a coast tile of land all round it', () => {
-    for (const d of lay.districts) {
-      for (const b of d.buildings) {
-        const r = rectOf(b.box)
-        for (let x = r.x0 - TILE; x <= r.x1 + TILE; x += TILE / 2) {
-          for (let y = r.y0 - TILE; y <= r.y1 + TILE; y += TILE / 2) expect(d.island.tiles.has(tileKey(...tileAt(x, y))), `${b.id} at ${x}, ${y}`).toBe(true)
+  it('stands every hall, every civic building and every plot on the lawn', () => {
+    for (const l of [lay, buildCampusLayout(FIVE)]) {
+      for (const b of [...l.buildings, ...l.civics]) expect(lawnAround(rectOf(b.box), 2), b.id).toBe(true)
+      for (const [k, r] of l.plotRects.entries()) expect(lawnAround(r, 2), `plot ${k + 1}`).toBe(true)
+    }
+  })
+
+  it('gives every school a yard that holds its roundabout and its halls, and yards do not overlap', () => {
+    for (const l of [lay, buildCampusLayout(FIVE)]) {
+      expect(l.yards.map((y) => y.id)).toEqual(l.districts.map((d) => d.id))
+      for (const d of l.districts) {
+        const y = l.yards.find((x) => x.id === d.id)!
+        expect([y.hit, y.rect], d.id).toEqual([d.id, d.rect])
+        const c = d.centre
+        const inRound = [[c.x - 1.9, c.y - 1.9], [c.x + 1.9, c.y + 1.9]]
+        for (const [x, yy] of inRound) expect(x! >= y.rect.x0 && x! <= y.rect.x1 && yy! >= y.rect.y0 && yy! <= y.rect.y1, `${d.id} roundabout`).toBe(true)
+        for (const b of d.buildings) {
+          const r = rectOf(b.box)
+          expect([r.x0 >= y.rect.x0, r.y0 >= y.rect.y0, r.x1 <= y.rect.x1, r.y1 <= y.rect.y1], b.id).toEqual([true, true, true, true])
+        }
+        // The yard is the bounds of the roundabout and the halls, grown by 5.
+        const rs = [{ x0: c.x - 1.9, y0: c.y - 1.9, x1: c.x + 1.9, y1: c.y + 1.9 }, ...d.buildings.map((b) => rectOf(b.box))]
+        expect([y.rect.x0, y.rect.y0, y.rect.x1, y.rect.y1].map((v) => Math.round(v * 100) / 100)).toEqual([Math.min(...rs.map((r) => r.x0)) - 5, Math.min(...rs.map((r) => r.y0)) - 5, Math.max(...rs.map((r) => r.x1)) + 5, Math.max(...rs.map((r) => r.y1)) + 5].map((v) => Math.round(v * 100) / 100))
+      }
+      for (let a = 0; a < l.yards.length; a++) for (let b = a + 1; b < l.yards.length; b++) expect(overlap(l.yards[a]!.rect, l.yards[b]!.rect), `${l.yards[a]!.id} x ${l.yards[b]!.id}`).toBe(false)
+    }
+  })
+
+  it('shows the free land slots as plots: 2 in the demo, in slot order', () => {
+    expect(lay.plots.map((p) => [p.n, p.hit, p.slot])).toEqual([[1, 'plot:1', { i: -1, j: -1 }], [2, 'plot:2', { i: 1, j: 1 }]])
+    // The first lot of its slot, grown by 1.5, worked out by hand: (-64, -64) puts the hall at x -88 to -68, y -82.4 to -68.4; (64, 64) at x 68 to 88, y 45.6 to 59.6.
+    expect(lay.plotRects).toEqual([{ x0: -89.5, y0: -83.9, x1: -66.5, y1: -66.9 }, { x0: 66.5, y0: 44.1, x1: 89.5, y1: 61.1 }])
+    expect(buildCampusLayout(FIVE).plots).toEqual([])
+  })
+
+  it('leaves a school on a slot off the peninsula off the campus, and says so once', () => {
+    const warn = warnings()
+    const off = buildCampusLayout({ schools: [...campusCatalogue.schools, school('far', { i: 2, j: 1 }, [course('f1')])] })
+    expect(off.districts.map((d) => d.id)).toEqual(lay.districts.map((d) => d.id)) // rule: school-on-the-land
+    expect(off.buildings.map((b) => b.id)).not.toContain('far/f1')
+    expect(off.yards.map((y) => y.id)).not.toContain('far')
+    expect(off.plots).toEqual(lay.plots) // the slot it sits on is no plot
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toBe('School "far" is on slot (2, 1), off the peninsula: left off the campus')
+  })
+
+  it('seats four halls and leaves a fifth off, and says so once', () => {
+    const warn = warnings()
+    const five = buildCampusLayout({ schools: [school('big', { i: -1, j: 0 }, ['a', 'b', 'c', 'd', 'e'].map((c) => course(c)))] })
+    expect(five.buildings.map((b) => b.id)).toEqual(['big/a', 'big/b', 'big/c', 'big/d']) // rule: school-seats-four
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toBe('School "big" seats four courses: "e" left off the campus')
+    warn.mockClear()
+    buildCampusLayout({ schools: [school('big', { i: -1, j: 0 }, ['a', 'b', 'c', 'd'].map((c) => course(c)))] })
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('has six roads, all on land with their kerbs', () => {
+    expect(lay.network.roads.map((r) => r.id)).toEqual(['trunk/x', 'trunk/y', 'ring/1/x/low', 'ring/1/y/low', 'ring/1/x/high', 'ring/1/y/high'])
+    const bad: string[] = []
+    for (const r of lay.network.roads) {
+      for (let t = r.from; t <= r.to; t++) {
+        for (const off of [-4, 0, 4]) {
+          const [x, y] = r.axis === 'x' ? [t, r.at + off] : [r.at + off, t]
+          if (!onLand(x, y)) bad.push(`${r.id} at ${x}, ${y}`)
         }
       }
     }
+    expect(bad).toEqual([])
   })
 
   it('keeps every hall off the roads, off the roundabout and off every other building', () => {
@@ -120,7 +189,7 @@ describe('campus layout', () => {
       const r = rectOf(b.box)
       for (const o of all) if (o.id !== b.id) expect(overlap(r, rectOf(o.box)), `${b.id} x ${o.id}`).toBe(false)
       // Clear of the kerb of both lattice lines through its slot centre, whether or not a road runs there today.
-      const c = lay.districts[lay.districts.findIndex((d) => d.buildings.includes(b))]!.island.centre
+      const c = lay.districts[lay.districts.findIndex((d) => d.buildings.includes(b))]!.centre
       expect(r.x0 >= c.x + RE || r.x1 <= c.x - RE, `${b.id} on the line along y`).toBe(true)
       expect(r.y0 >= c.y + RE || r.y1 <= c.y - RE, `${b.id} on the line along x`).toBe(true)
     }
@@ -151,24 +220,22 @@ describe('campus layout', () => {
     }
   })
 
-  it('carries a road between two islands along the trunk and ring roads: over water it is on the network, never loose on the sea', () => {
-    const land = landOf(lay)
+  it('carries a road between two schools along the trunk and ring roads, all of it on land', () => {
     const across = lay.roads.filter((r) => r.from.split('/')[0] !== r.to.split('/')[0])
     expect(across.length).toBeGreaterThan(0)
+    let onRoads = 0
     for (const r of across) {
-      let wet = 0
       for (let i = 1; i < r.pts.length; i++) {
         const [a, b] = [r.pts[i - 1]!, r.pts[i]!]
         const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))
         for (let k = 0; k <= n; k++) {
           const [x, y] = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]
-          if (land(x, y)) continue
-          wet++
-          expect(onNetwork(lay, x, y), `${r.id} over water off the network at ${x}, ${y}`).toBe(true)
+          expect(onLand(x, y), `${r.id} on the water at ${x}, ${y}`).toBe(true)
+          if (onNetwork(lay, x, y)) onRoads++
         }
       }
-      expect(wet, `${r.id} crosses water`).toBeGreaterThan(0)
     }
+    expect(onRoads, 'it runs along the network').toBeGreaterThan(0)
   })
 
   it('routes roads around buildings, never through them', () => {
@@ -196,10 +263,10 @@ describe('campus layout', () => {
     expect(() => buildCampusLayout(cat(['other']))).toThrow(/Unknown prerequisite "hidden-one"/)
   })
 
-  it('seats four halls on one island, and gives a fifth a lot further out instead of dropping it', () => {
+  it('seats one to four halls on a school without one overlapping another, on each slot of the peninsula', () => {
     const big = (n: number, slot: Slot) => buildCampusLayout({ schools: [school('big', slot, Array.from({ length: n }, (_, k) => course(`c${k}`)))] })
-    for (const slot of [{ i: -1, j: 0 }, { i: 0, j: 1 }, { i: 2, j: -1 }]) {
-      for (const n of [4, 5, 7]) {
+    for (const slot of LAND_SLOTS) {
+      for (const n of [1, 2, 3, 4]) {
         const l = big(n, slot)
         expect(l.buildings).toHaveLength(n)
         const rs = l.buildings.map((b) => rectOf(b.box))
@@ -212,6 +279,9 @@ describe('campus layout', () => {
     const again = buildCampusLayout(campusCatalogue)
     expect(again.buildings).toEqual(lay.buildings)
     expect(again.roads).toEqual(lay.roads)
-    expect(again.islands.map((i) => [...i.tiles].sort())).toEqual(lay.islands.map((i) => [...i.tiles].sort()))
+    expect(again.yards).toEqual(lay.yards)
+    expect(again.plotRects).toEqual(lay.plotRects)
+    expect(again.frame).toEqual(lay.frame)
+    expect(again.built).toEqual(lay.built)
   })
 })

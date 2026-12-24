@@ -1,30 +1,27 @@
 import { campusCatalogue } from '../src/iso/campusFixture'
 import { frameCam } from '../src/iso/camera'
-import { screenBounds } from '../src/iso/iso'
-import { buildCampusLayout, WALL_H } from '../src/iso/layout'
-import { ISLAND_TOP, tileBounds } from '../src/iso/pieces/ground/island'
+import { screenBounds, type Box3 } from '../src/iso/iso'
+import { buildCampusLayout } from '../src/iso/layout'
+import { ISLAND_TOP } from '../src/iso/pieces/ground/island'
+import { LAND_RING, MAINLAND_Y } from '../src/iso/pieces/ground/land'
 import { expect, map, settled, test } from './fixtures'
 
-// The Whole campus view frames the campus as built: every island that stands, and no empty plot (LLS-163;
-// backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Zoom bands and labels"), fitted to their bounds on
-// screen, and not the long run of the trunk roads past the last slot. The zoom floor keeps the full frame, plots included.
+// The Whole campus view frames the campus as built: the land without the neck and the mainland, and everything that stands (LLS-163, LLS-171;
+// backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "Zoom bands and labels"), fitted to their bounds on screen. The zoom floor keeps
+// the full frame, the mainland included.
 const layout = buildCampusLayout(campusCatalogue)
-// Worked out here from the islands, not read from the campus target, so a frame that drifts fails.
-const rects = layout.islands.filter((i) => i.kind !== 'plot').map((i) => {
-  const b = tileBounds(i.tiles)
-  // With the height of what stands on the island top, as the frame is boxed.
-  return screenBounds({ x: b.x0, y: b.y0, z: 0, w: b.x1 - b.x0, d: b.y1 - b.y0, h: ISLAND_TOP + WALL_H })
-})
+// Worked out here from the land ring and the buildings, not read from the campus target, so a frame that drifts fails.
+const point = (p: { x: number; y: number }): Box3 => ({ x: p.x, y: p.y, z: 0, w: 0, d: 0, h: ISLAND_TOP })
+const rects = [...LAND_RING.filter((p) => p.y >= MAINLAND_Y).map(point), ...[...layout.buildings, ...layout.civics].map((b) => b.box)].map(screenBounds)
 const x0 = Math.min(...rects.map((r) => r.x))
 const y0 = Math.min(...rects.map((r) => r.y))
 const content = { x: x0, y: y0, w: Math.max(...rects.map((r) => r.x + r.w)) - x0, h: Math.max(...rects.map((r) => r.y + r.h)) - y0 }
 
-test('the content is much smaller than the reach of the trunk roads', () => {
-  const half = layout.network.half
-  const trunks = screenBounds({ x: -half, y: -half, z: 0, w: 2 * half, d: 2 * half, h: 0 })
-  expect(layout.islands.filter((i) => i.kind === 'plot')).toHaveLength(8)
-  expect(content.w).toBeLessThan(0.8 * trunks.w)
-  expect(content.h).toBeLessThan(0.8 * trunks.h)
+test('the content is smaller than the full frame: the neck and the mainland are left out', () => {
+  const full = screenBounds(layout.frame)
+  expect(layout.plots).toHaveLength(2)
+  expect(content.h).toBeLessThan(full.h)
+  expect(content.w).toBeLessThan(0.8 * full.w)
 })
 
 for (const [w, h, dim] of [[390, 844, 'w'], [1280, 800, 'h']] as const) {

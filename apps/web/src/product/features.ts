@@ -56,7 +56,7 @@ export const AROUND: Around[] = [
   {
     id: 'campus',
     name: 'The campus',
-    line: 'The home screen is a map. Each school is an island, and whatever you open floats in a window over the map, so a lecture can stay open beside your notes. On a phone a window fills the screen.',
+    line: 'The home screen is a map. Each school has its own yard on one campus, and whatever you open floats in a window over the map, so a lecture can stay open beside your notes. On a phone a window fills the screen.',
     link: 'Go to the campus',
     to: () => '/',
     shot: 'campus',

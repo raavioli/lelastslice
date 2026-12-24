@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Catalogue } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import type { Box3 } from './iso'
-import { buildCampusLayout, ROAD_W, WALL_H, type CampusLayout, type Rect } from './layout'
-import { ISLAND_TOP, TILE, tileAt, tileKey } from './pieces/ground/island'
+import { buildCampusLayout, MEDITATION_SITE, ROAD_W, WALL_H, type CampusLayout, type Rect } from './layout'
+import { ISLAND_TOP } from './pieces/ground/island'
+import { onLawn } from './pieces/ground/land'
 import { EDGE } from './pieces/roads/network'
 import { PLACES } from './placeSpecs'
-import { slotOrder } from './slots'
+import { LAND_SLOTS } from './slots'
 import { campusTestBudget } from '../test-campus-budget'
 
 campusTestBudget()
@@ -21,7 +22,7 @@ const strip = (a: [number, number], b: [number, number], half: number): Rect => 
 })
 
 const crowded: Catalogue = {
-  schools: slotOrder(2).map((slot, k) => ({
+  schools: LAND_SLOTS.map((slot, k) => ({
     slug: `s${k}`,
     title: `School ${k}`,
     slot,
@@ -37,11 +38,11 @@ const crowded: Catalogue = {
 const CAMPUSES: [string, Catalogue][] = [
   ['the demo fixture', campusCatalogue],
   ['no school at all', { schools: [] }],
-  ['a school on every slot of rings 1 and 2', crowded],
+  ['a school on every slot of the peninsula', crowded],
 ]
 
-// Which island each amenity stands on (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "The archipelago").
-const HOME: Record<string, 'hub' | 'sports' | 'islet'> = { library: 'hub', hangout: 'hub', pizza: 'hub', coffee: 'hub', stadium: 'sports', pool: 'sports', meditation: 'islet' }
+// Where each amenity stands (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md, "The archipelago"): by the plaza, on the sports lawn, or by the cove.
+const HOME: Record<string, 'hub' | 'sports' | 'cove'> = { library: 'hub', hangout: 'hub', pizza: 'hub', coffee: 'hub', stadium: 'sports', pool: 'sports', meditation: 'cove' }
 
 // The centre lines of the roads, as the rectangles their ink edges cover.
 const roadRects = (lay: CampusLayout): Rect[] =>
@@ -64,11 +65,10 @@ describe('the campus amenities layout', () => {
         describe(spec.id, () => {
           const c = lay.places.find((p) => p.id === spec.id)!
           const r = rectOf(c.box)
-          const home = lay.islands.find((i) => i.kind === HOME[spec.id])!
 
-          it(`stands on the ${HOME[spec.id]} island, a coast tile of land all round its footprint`, () => {
-            for (let x = r.x0 - TILE; x <= r.x1 + TILE; x += TILE / 2) {
-              for (let y = r.y0 - TILE; y <= r.y1 + TILE; y += TILE / 2) expect(home.tiles.has(tileKey(...tileAt(x, y))), `${spec.id} at ${x}, ${y}`).toBe(true)
+          it(`stands by the ${HOME[spec.id]}, with lawn all round its footprint, 2 units out`, () => {
+            for (let x = r.x0 - 2; x <= r.x1 + 2; x += 2) {
+              for (let y = r.y0 - 2; y <= r.y1 + 2; y += 2) expect(onLawn(x, y), `${spec.id} at ${x}, ${y}`).toBe(true)
             }
           })
 
@@ -89,10 +89,11 @@ describe('the campus amenities layout', () => {
         })
       }
 
-      it('stands the islet where the rule says: off the lattice, on no slot a school holds', () => {
+      it('stands the Meditation Room by the cove, off the lattice, at its one site', () => {
         const med = lay.places.find((p) => p.id === 'meditation')!
-        expect([med.box.x + med.box.w / 2, med.box.y + med.box.d / 2]).toEqual([lay.islet.x, lay.islet.y])
-        expect(lay.islet.x % 64 === 0 || lay.islet.y % 64 === 0).toBe(false)
+        expect([med.box.x + med.box.w / 2, med.box.y + med.box.d / 2]).toEqual([MEDITATION_SITE.x, MEDITATION_SITE.y])
+        expect([MEDITATION_SITE.x % 64 === 0, MEDITATION_SITE.y % 64 === 0]).toEqual([false, false])
+        expect([med.box.x, med.box.x + med.box.w, med.box.y, med.box.y + med.box.d]).toEqual([97, 111, 97, 111])
       })
     })
   }

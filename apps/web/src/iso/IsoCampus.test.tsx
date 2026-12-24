@@ -241,15 +241,24 @@ describe('the zoom band', () => {
     expect(document.querySelector('.iso svg [style*="display: none"], .iso svg [visibility="hidden"]')).toBeNull()
   })
 
-  it('writes a school name smaller on a small map, 900 by 700, and at the style sheet size at 1280 by 760', () => {
+  it('writes a school name smaller on a small map, 900 by 700 and 1280 by 760, and at the style sheet size at 1600 by 1000', () => {
     const sizes = () => [...document.querySelectorAll<SVGTextElement>('.labels .lbl-school')].map((t) => t.style.fontSize)
+    const box = (w: number, h: number) =>
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: w, bottom: h, width: w, height: h, toJSON() {} } as DOMRect)
+    // Founder ruling of 2026-12-24: the first frame is smaller on the peninsula, so at 1280 by 760 (the frame is near 2.7 pixels
+    // for each iso unit, below the 3.5 that sets the style sheet size) the names are 13.95 pixels, written as 14.
     const first = mount()
-    expect(sizes()).toEqual(['', '', ''])
+    expect(sizes().map((v) => Math.round(parseFloat(v) * 10) / 10)).toEqual([14, 14, 14])
     first.unmount()
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: 900, bottom: 700, width: 900, height: 700, toJSON() {} } as DOMRect)
+    // At 1600 by 1000 the frame reaches 3.5 or more, so the style sheet size stands and no inline size is written.
+    box(1600, 1000)
+    const second = mount()
+    expect(sizes()).toEqual(['', '', ''])
+    second.unmount()
+    box(900, 700)
     mount()
-    // 18 pixels at 3.5 pixels for each iso unit; the built campus frame is at 2.95 here, so 15.2.
-    expect(sizes().map((v) => Math.round(parseFloat(v) * 10) / 10)).toEqual([15.2, 15.2, 15.2]) // rule: school-name-drawn-at-its-size
+    // 18 pixels at 3.5 pixels for each iso unit; the built campus frame is at 2.50 here, so 12.85 (founder ruling of 2026-12-24).
+    expect(sizes().map((v) => Math.round(parseFloat(v) * 10) / 10)).toEqual([12.9, 12.9, 12.9]) // rule: school-name-drawn-at-its-size
     expect([...document.querySelectorAll('.labels .lbl-plot')]).toEqual([])
   })
 
@@ -274,6 +283,9 @@ describe('the zoom band', () => {
     mount()
     const svg = campus()
     const scale = () => Number(/scale\(([\d.]+)\)/.exec(svg.querySelector('g[transform]')!.getAttribute('transform')!)![1])
+    expect(scale()).toBeLessThan(5)
+    fireEvent.wheel(svg, { deltaY: -200, clientX: 640, clientY: 380 })
+    // Founder ruling of 2026-12-24: the first frame is smaller (about 2.7), so one wheel step no longer reaches 5; two do.
     expect(scale()).toBeLessThan(5)
     fireEvent.wheel(svg, { deltaY: -200, clientX: 640, clientY: 380 })
     expect(scale()).toBeGreaterThanOrEqual(5)
@@ -330,12 +342,12 @@ describe('boats and buses', () => {
 })
 
 describe('an empty plot', () => {
-  it('is a named button for each of the 8 plots; activating plot N writes "New school plot N: coming soon" to the Announcements status region', async () => {
+  it('is a named button for each of the 2 plots; activating plot N writes "New school plot N: coming soon" to the Announcements status region', async () => {
     const user = userEvent.setup()
     mount()
-    for (let n = 1; n <= 8; n++) expect(btn(`New school plot ${n}`)).toHaveAttribute('tabindex', '0')
-    await user.click(btn('New school plot 3'))
-    expect(screen.getByRole('status', { name: 'Announcements' })).toHaveTextContent('New school plot 3: coming soon')
+    for (let n = 1; n <= 2; n++) expect(btn(`New school plot ${n}`)).toHaveAttribute('tabindex', '0')
+    await user.click(btn('New school plot 2'))
+    expect(screen.getByRole('status', { name: 'Announcements' })).toHaveTextContent('New school plot 2: coming soon')
     btn('New school plot 1').focus()
     await user.keyboard('{Enter}')
     expect(screen.getByRole('status', { name: 'Announcements' })).toHaveTextContent('New school plot 1: coming soon')

@@ -4,17 +4,21 @@ import { pickAt } from './pick'
 import { compareBoxes } from './depth'
 import { openness } from './fade'
 import { project, screenBounds, type Box3 } from './iso'
+import type { DrawItem } from './drawlist'
 import { buildCampusLayout } from './layout'
 import { isDoorKit } from './pieces/movers/halls'
 import { isMoving } from './pieces/movers/mover'
-import { ISLAND_TOP, tileAt, tileKey } from './pieces/ground/island'
-import { shoreTiles } from './pieces/ground/shore'
+import { ISLAND_TOP } from './pieces/ground/island'
+import { coastDistance, LAND_RING, onLand, onLawn } from './pieces/ground/land'
 import { EDGE } from './pieces/roads/network'
 import { PLOT_LABEL } from './pieces/roads/plotMarker'
+import { breakwater } from './pieces/ground/breakwater'
+import { FERRY_PIER, MARINA_PIER, pier } from './pieces/ground/pier'
+import { waves } from './pieces/ground/waves'
 import { AREAS, classroomFurniture, WHITEBOARD } from './interior'
 import { targetCam } from './overlay'
 import { roadmapOf } from '../roadmap'
-import { buildWorld, roadArrows, whiteboardLayout } from './world'
+import { assemble, buildWorld, openSea, roadArrows, whiteboardLayout } from './world'
 import { inkOf, NAME_INK } from './names'
 
 // How far a name stands over the highest point its building paints, in iso units: 0.7, or for a name with a tail that would hang into the roof, higher by the depth of the tail.
@@ -38,6 +42,76 @@ const texts = (w: typeof world, id: string) => w.items.find((i) => i.id === id)!
 const BASIL = '#3e7c4f'
 
 describe('world targets', () => {
+  it('keeps every target but the plots: id, level and name, unchanged by the peninsula (LLS-171 W4)', () => {
+    const keep: [string, string, string][] = [
+      ['ai-engineering', 'school', 'School: AI Engineering'],
+      ['ai-engineering/large-course', 'course', 'Course: Large Course'],
+      ['ai-engineering/large-course/desks/s1/s1-e1/cards', 'item', 'Flash cards: 1.1, lesson Maths of S1 E1, Season 1, Large Course, bookmarked, done'],
+      ['ai-engineering/large-course/desks/s1/s1-e1/sheet', 'item', 'Cheat sheet: 1.1, lesson Maths of S1 E1, Season 1, Large Course, bookmarked, done'],
+      ['ai-engineering/large-course/desks/s1/s1-e2/cards', 'item', 'Flash cards: 1.2, lesson Maths of S1 E2, Season 1, Large Course, bookmarked, done'],
+      ['ai-engineering/large-course/desks/s1/s1-e2/sheet', 'item', 'Cheat sheet: 1.2, lesson Maths of S1 E2, Season 1, Large Course, bookmarked, done'],
+      ['ai-engineering/large-course/desks/s1/s1-e3/cards', 'item', 'Flash cards: 1.3, lesson Maths of S1 E3, Season 1, Large Course, bookmarked, done'],
+      ['ai-engineering/large-course/desks/s1/s1-e3/sheet', 'item', 'Cheat sheet: 1.3, lesson Maths of S1 E3, Season 1, Large Course, bookmarked, done'],
+      ['ai-engineering/large-course/desks/s1/s1-e4/cards', 'item', 'Flash cards: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked'],
+      ['ai-engineering/large-course/desks/s1/s1-e4/sheet', 'item', 'Cheat sheet: 1.4, lesson Maths of S1 E4, Season 1, Large Course, bookmarked'],
+      ['ai-engineering/large-course/room/desks', 'room', 'Your desk: notes, reminders and bookmarks, Large Course'],
+      ['ai-engineering/large-course/room/lecture', 'room', 'Roadmap: 178 stops, 3 done, seasons 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20, Large Course'],
+      ['ai-engineering/large-course/room/ta', 'room', 'TA: opening soon, Large Course'],
+      ['ai-engineering/large-course/room/teacher', 'room', "Teacher's desk: tests, Large Course"],
+      ['ai-engineering/large-course/room/whiteboard', 'room', "Whiteboard: today's lesson, 1.4, Maths of S1 E4, Open lesson, Large Course"],
+      ['ai-engineering/large-course/teacher/final', 'item', 'Final exam: Large Course'],
+      ['ai-engineering/large-course/teacher/test/s1', 'item', 'Season test: Season 1, Large Course'],
+      ['campus', 'campus', 'Whole campus'],
+      ['coffee', 'civic', 'Coffee Shop'],
+      ['hangout', 'civic', 'Hang Out'],
+      ['library', 'civic', 'Library'],
+      ['maths', 'school', 'School: Mathematics'],
+      ['maths/algebra', 'course', 'Course: Algebra'],
+      ['maths/algebra/room/desks', 'room', 'Your desk: notes, reminders and bookmarks, Algebra'],
+      ['maths/algebra/room/lecture', 'room', 'Roadmap: 9 stops, 1 done, seasons 1 2 3, Algebra'],
+      ['maths/algebra/room/ta', 'room', 'TA: opening soon, Algebra'],
+      ['maths/algebra/room/teacher', 'room', "Teacher's desk: tests, Algebra"],
+      ['maths/algebra/room/whiteboard', 'room', "Whiteboard: today's lesson, 1.2, Maths of S1 E2, Open lesson, Algebra"],
+      ['maths/algebra/teacher/final', 'item', 'Final exam: Algebra'],
+      ['maths/algebra/teacher/test/s1', 'item', 'Season test: Season 1, Algebra'],
+      ['maths/geometry', 'course', 'Course: Geometry'],
+      ['maths/geometry/room/desks', 'room', 'Your desk: notes, reminders and bookmarks, Geometry'],
+      ['maths/geometry/room/lecture', 'room', 'Roadmap: 7 stops, 0 done, seasons 1 2, Geometry'],
+      ['maths/geometry/room/ta', 'room', 'TA: opening soon, Geometry'],
+      ['maths/geometry/room/teacher', 'room', "Teacher's desk: tests, Geometry"],
+      ['maths/geometry/room/whiteboard', 'room', "Whiteboard: today's lesson, 1.1, Maths of S1 E1, Open lesson, Geometry"],
+      ['maths/geometry/teacher/final', 'item', 'Final exam: Geometry'],
+      ['maths/geometry/teacher/test/s1', 'item', 'Season test: Season 1, Geometry'],
+      ['meditation', 'civic', 'Meditation Room'],
+      ['pizza', 'civic', 'Pizza Center'],
+      ['pool', 'civic', 'Swimming Pool'],
+      ['registrar', 'civic', "Registrar's Office"],
+      ['road:maths/algebra->ai-engineering/large-course', 'road', 'Prerequisite road: Algebra to Large Course'],
+      ['road:maths/algebra->maths/geometry', 'road', 'Prerequisite road: Algebra to Geometry'],
+      ['road:maths/geometry->ai-engineering/large-course', 'road', 'Prerequisite road: Geometry to Large Course'],
+      ['sample', 'school', 'School: Sample School'],
+      ['sample/sample-course', 'course', 'Course: Sample Course'],
+      ['sample/sample-course/room/desks', 'room', 'Your desk: notes, reminders and bookmarks, Sample Course'],
+      ['sample/sample-course/room/lecture', 'room', 'Roadmap: 5 stops, 0 done, seasons 1 2, Sample Course'],
+      ['sample/sample-course/room/ta', 'room', 'TA: opening soon, Sample Course'],
+      ['sample/sample-course/room/teacher', 'room', "Teacher's desk: tests, Sample Course"],
+      ['sample/sample-course/room/whiteboard', 'room', "Whiteboard: today's lesson, 1.1, Maths of SC1 Episode 1, Open lesson, Sample Course"],
+      ['sample/sample-course/teacher/final', 'item', 'Final exam: Sample Course'],
+      ['sample/sample-course/teacher/test/s1', 'item', 'Season test: Season 1, Sample Course'],
+      ['sample/second-course', 'course', 'Course: Second Course'],
+      ['sample/second-course/room/desks', 'room', 'Your desk: notes, reminders and bookmarks, Second Course'],
+      ['sample/second-course/room/lecture', 'room', 'Roadmap: 2 stops, 0 done, season 1, Second Course'],
+      ['sample/second-course/room/ta', 'room', 'TA: opening soon, Second Course'],
+      ['sample/second-course/room/teacher', 'room', "Teacher's desk: tests, Second Course"],
+      ['sample/second-course/room/whiteboard', 'room', "Whiteboard: today's lesson, 1.1, Maths of SE1 Episode 1, Open lesson, Second Course"],
+      ['sample/second-course/teacher/final', 'item', 'Final exam: Second Course'],
+      ['sample/second-course/teacher/test/s1', 'item', 'Season test: Season 1, Second Course'],
+      ['stadium', 'civic', 'Stadium'],
+    ]
+    const now = [...world.targets.values()].filter((t) => t.level !== 'plot').map((t): [string, string, string] => [t.id, t.level, t.name]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    expect(now).toEqual(keep)
+  })
+
   it('has a target for the campus, every district, course and room', () => {
     const t = world.targets
     expect(t.get('campus')?.level).toBe('campus')
@@ -52,12 +126,11 @@ describe('world targets', () => {
     }
   })
 
-  it('puts each school name by its own island, and each course name just above its hall or just under it', () => {
+  it('puts each school name by its own roundabout, and each course name just above its hall or just under it', () => {
     for (const d of layout.districts) {
-      // On its own island, or on the water at its shore where no place on its land is clear of the roads (view.test.ts
-      // checks which): within 32 world units of the island's roundabout, half the width of a slot, either way.
+      // Beside its roundabout: within 32 world units of it, half the width of a slot, either way.
       const at = world.labels.find((l) => l.id === `${d.id}/label`)!.at
-      expect(Math.hypot(at.x - d.island.centre.x, at.y - d.island.centre.y), `${d.id} label by its island`).toBeLessThan(32)
+      expect(Math.hypot(at.x - d.centre.x, at.y - d.centre.y), `${d.id} label by its roundabout`).toBeLessThan(32)
       expect(at.z).toBe(ISLAND_TOP)
     }
     for (const b of layout.buildings) {
@@ -208,7 +281,7 @@ describe('world targets', () => {
     const names = [...world.targets.values()].map((t) => t.name)
     expect(new Set(names).size).toBe(names.length)
     for (const it of world.items) if (it.hit) expect(world.targets.has(it.hit), it.id).toBe(true)
-    expect(layout.plots).toHaveLength(8)
+    expect(layout.plots).toHaveLength(2)
     for (const p of layout.plots) {
       const t = world.targets.get(p.hit)!
       expect([t.name, t.comingSoon, t.announce, t.parent]).toEqual([`New school plot ${p.n}`, true, `New school plot ${p.n}: coming soon`, 'campus'])
@@ -218,13 +291,35 @@ describe('world targets', () => {
     }
   })
 
-  it('keeps scenery out of the tab order: boats, buses, trees, waves, buoys, signposts, docks, the lighthouse, roads, bridges, shores and the land of the hub, the sports island and the islet', () => {
-    const scenery = world.items.filter((i) => /^(shore\/|waves$|island\/(hub|sports|islet)$|roads\/ground$|trunk\/|ring\/|tree\/|lighthouse|dock\/|buoy\/|plot:\d+\/signpost$|bus-|sail-boat-|row-boat-|fishing-boat-|ferry-)/.test(i.id))
+  it('keeps scenery out of the tab order: boats, buses, trees, waves, buoys, signposts, piers, the breakwater, the lighthouse, roads, the coast, the crust, the quay, the lawn and the mainland', () => {
+    const scenery = world.items.filter((i) => /^(coast\/|crust$|quay$|land$|breakwater\/|mainland\/|waves$|roads\/ground$|trunk\/|ring\/|tree\/|lighthouse|pier\/|buoy\/|plot:\d+\/signpost$|bus-|sail-boat-|row-boat-|fishing-boat-|ferry-)/.test(i.id))
     const kinds = new Set(scenery.map((i) => i.id.replace(/[-/:].*$/, '')))
-    expect([...kinds].sort()).toEqual(['buoy', 'bus', 'dock', 'ferry', 'fishing', 'island', 'lighthouse', 'plot', 'ring', 'roads', 'row', 'sail', 'shore', 'tree', 'trunk', 'waves'])
+    expect([...kinds].sort()).toEqual(['breakwater', 'buoy', 'bus', 'coast', 'crust', 'ferry', 'fishing', 'land', 'lighthouse', 'mainland', 'pier', 'plot', 'quay', 'roads', 'row', 'sail', 'tree', 'waves'])
     for (const it of scenery) expect([it.id, it.inert, it.hit, it.primary]).toEqual([it.id, true, undefined, undefined])
     expect(world.items.filter((i) => i.id.startsWith('bus-'))).toHaveLength(4)
     expect(world.items.filter((i) => /^(sail-boat|row-boat|fishing-boat|ferry)-/.test(i.id))).toHaveLength(10)
+  })
+
+  it('draws no island, shore or bridge', () => {
+    const bad = world.items.filter((i) => /^(island|shore)\//.test(i.id) || /span/.test(i.id)).map((i) => i.id)
+    expect(bad).toEqual([])
+  })
+
+  it('keeps the keyboard order of the ground: schools as the catalogue lists them, then plots, then prerequisite roads', () => {
+    const primary = world.items.slice(0, world.ground).filter((i) => i.primary).map((i) => i.hit)
+    const schools = layout.districts.map((d) => d.id)
+    const plots = layout.plots.map((p) => p.hit)
+    const roads = layout.roads.map((r) => r.id)
+    expect(primary).toEqual([...schools, ...plots, ...roads])
+  })
+
+  it("places the Registrar's Office and every course hall on the land", () => {
+    const ids = ['registrar', ...campusCatalogue.schools.flatMap((s) => s.courses.map((c) => `${s.slug}/${c.slug}`))]
+    expect(ids).toHaveLength(1 + 5)
+    for (const id of ids) {
+      const f = world.targets.get(id)!.frame
+      for (const [x, y] of [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.d], [f.x, f.y + f.d]]) expect(onLawn(x!, y!), `${id} at ${x}, ${y}`).toBe(true)
+    }
   })
 
   it('holds each phrase painted on a named button in its name, as one unbroken run (WCAG 2.5.3)', () => {
@@ -369,36 +464,40 @@ describe('the classroom at the course frame', () => {
   })
 })
 
-describe('every school stands on an island with a shore', () => {
-  it('draws the land and the shore of each school, the land carrying the school', () => {
+describe('every school stands in a yard on the one land', () => {
+  it('draws the yard of each school, carrying the school, and the ground of each plot, carrying the plot', () => {
     expect(layout.districts.length).toBe(campusCatalogue.schools.length)
     for (const d of layout.districts) {
-      const land = world.items.find((i) => i.id === `island/${d.id}`)!
-      const shore = world.items.find((i) => i.id === `shore/${d.id}`)!
-      expect([land.hit, land.primary, land.shapes.length]).toEqual([d.id, true, 6])
-      expect([shore.inert, shore.hit, shore.shapes.length]).toEqual([true, undefined, 2])
-      expect(world.items.indexOf(shore)).toBeLessThan(world.items.indexOf(land))
+      const yard = world.items.find((i) => i.id === `yard/${d.id}`)!
+      expect([yard.hit, yard.primary, yard.shapes.length, yard.inert]).toEqual([d.id, true, 1, undefined])
+    }
+    for (const p of layout.plots) {
+      const ground = world.items.find((i) => i.id === `plot/${p.n}`)!
+      expect([ground.hit, ground.primary, ground.shapes.length, ground.inert]).toEqual([p.hit, true, 2, undefined])
     }
   })
 
-  it('draws the hub, the sports island, the islet and the eight empty plots the same way, a plot carrying its own target', () => {
-    for (const isl of layout.islands) {
-      const land = world.items.find((i) => i.id === `island/${isl.id}`)
-      expect(land, isl.id).toBeDefined()
-      expect(world.items.some((i) => i.id === `shore/${isl.id}`), isl.id).toBe(true)
-      if (isl.kind === 'plot' || isl.kind === 'school') expect([land!.hit, land!.primary]).toEqual([isl.hit, true])
-      else expect([land!.hit, land!.inert]).toEqual([undefined, true])
+  it('draws the land once: the lawn, the sand, the cliff, the shallows, the crust, the beach and the quay, each inert, one each', () => {
+    for (const id of ['land', 'coast/shallows', 'coast/cliff', 'coast/sand', 'coast/beach', 'crust', 'quay']) {
+      const it = world.items.filter((i) => i.id === id)
+      expect(it, id).toHaveLength(1)
+      expect([it[0]!.inert, it[0]!.hit], id).toEqual([true, undefined])
     }
-    expect(layout.islands.filter((i) => i.kind === 'plot')).toHaveLength(8)
   })
 
-  it('stands a roundabout at each school and on the sports island, a signpost and a buoy at each plot, one lighthouse and two docks', () => {
+  it('stands a roundabout at each school and on the sports lawn, a signpost at each plot, two mouth buoys, two piers, the breakwater and one lighthouse', () => {
     const count = (re: RegExp) => world.items.filter((i) => re.test(i.id)).length
     // Road ground: 4 shapes for the network and 4 for each roundabout.
     expect(world.items.find((i) => i.id === 'roads/ground')!.shapes).toHaveLength(4 + 4 * (layout.districts.length + 1))
-    expect([count(/^plot:\d+\/signpost$/), count(/^buoy\//), count(/^dock\//), count(/^lighthouse$/)]).toEqual([8, 8, 2, 1])
-    expect(count(/\/span\/\d+\/below$/)).toBe(layout.spans.length)
-    expect(layout.spans.length).toBeGreaterThan(8)
+    expect([count(/^plot:\d+\/signpost$/), count(/^buoy\//), count(/^pier\//), count(/^breakwater\//), count(/^mainland\//), count(/^lighthouse$/)]).toEqual([2, 2, 2, 3, 3, 1])
+    // The sites: the lighthouse on the tip and the two buoys of the mouth.
+    const middle = (id: string) => {
+      const b = world.items.find((i) => i.id === id)!.box
+      return [b.x + b.w / 2, b.y + b.d / 2]
+    }
+    expect(middle('lighthouse')).toEqual([146, 146])
+    expect(middle('buoy/mouth-tomato')).toEqual([12, 143])
+    expect(middle('buoy/mouth-basil')).toEqual([24, 143])
   })
 })
 
@@ -430,23 +529,44 @@ describe('the sea in the draw list', () => {
   const rect = (b: Box3) => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })
   const boats = world.items.filter((i) => /^(sail-boat|row-boat|fishing-boat|ferry)-/.test(i.id))
 
-  it('floats every boat, over its whole run, clear of every road and bridge, every dock and every buoy', () => {
+  it('floats every boat, over its whole run, clear of every road, every pier and every buoy', () => {
     expect(boats).toHaveLength(10)
     const taken = [
       ...layout.network.roads.map((r) => (r.axis === 'x' ? { x0: r.from, y0: r.at - EDGE, x1: r.to, y1: r.at + EDGE } : { x0: r.at - EDGE, y0: r.from, x1: r.at + EDGE, y1: r.to })).map((r, k) => ({ id: layout.network.roads[k]!.id, ...r })),
-      ...world.items.filter((i) => /^(dock|buoy)\//.test(i.id)).map((i) => ({ id: i.id, ...rect(i.box) })),
+      ...world.items.filter((i) => /^(pier|buoy)\//.test(i.id)).map((i) => ({ id: i.id, ...rect(i.box) })),
     ]
-    expect(taken.length).toBeGreaterThan(14)
+    expect(taken).toHaveLength(6 + 2 + 2) // six roads, two piers, two mouth buoys
     for (const b of boats) {
       const r = rect(b.box)
       for (const t of taken) expect(r.x0 < t.x1 && t.x0 < r.x1 && r.y0 < t.y1 && t.y0 < r.y1, `${b.id} over ${t.id}`).toBe(false)
     }
   })
 
-  it('floats every boat off every island tile and every shore', () => {
-    const land = new Set(layout.islands.flatMap((i) => [...shoreTiles(i.tiles), ...i.tiles]))
+  it('calls water only what is off the land and 2 units off every coast, and 1 unit off what lies on it', () => {
+    const sea = openSea([{ x0: 200, y0: 0, x1: 210, y1: 4 }])
+    // From the tip of the ring, straight out: 1 unit off the coast is not water, 3 units off is.
+    const tip = LAND_RING.find((p) => p.x === 160 && p.y === 160)!
+    const out = (d: number): [number, number] => [tip.x + d * Math.SQRT1_2, tip.y + d * Math.SQRT1_2]
+    expect([sea(...out(1)), sea(...out(3)), sea(0, 0)]).toEqual([false, true, false])
+    expect([sea(250, 250), sea(205, 2), sea(205, 5), sea(205, 6)]).toEqual([true, false, false, true])
+  })
+
+  it('draws waves on open water only: off the land, 2 units off every coast, and off the piers, the arms and the buoys of the mouth', () => {
+    const rects = [...pier(FERRY_PIER), ...pier(MARINA_PIER), ...breakwater().filter((i) => i.id.startsWith('breakwater/arm-'))].map((i) => rect(i.box))
+    rects.push(...[12, 24].map((x) => ({ x0: x - 1.5, y0: 141.5, x1: x + 1.5, y1: 144.5 })))
+    const water = (x: number, y: number) => !onLand(x, y) && coastDistance(x, y) >= 2 && !rects.some((r) => x >= r.x0 - 1 && x <= r.x1 + 1 && y >= r.y0 - 1 && y <= r.y1 + 1)
+    const want = waves({ bounds: layout.sea, isWater: water })
+    expect(want).toHaveLength(1)
+    const got = world.items.find((i) => i.id === 'waves')!
+    expect(got.shapes).toEqual(want[0]!.shapes)
+    expect(got.shapes[0]).toBeDefined()
+  })
+
+  it('floats every boat off the land and 2 units off every coast', () => {
     for (const b of boats) {
-      for (let x = b.box.x; x <= b.box.x + b.box.w; x += 1) for (let y = b.box.y; y <= b.box.y + b.box.d; y += 1) expect(land.has(tileKey(...tileAt(x, y))), `${b.id} at ${x}, ${y}`).toBe(false)
+      for (const [x, y] of [[b.box.x, b.box.y], [b.box.x + b.box.w, b.box.y], [b.box.x + b.box.w, b.box.y + b.box.d], [b.box.x, b.box.y + b.box.d]]) {
+        expect([onLand(x!, y!), coastDistance(x!, y!) >= 2], `${b.id} at ${x}, ${y}`).toEqual([false, true])
+      }
     }
   })
 })
@@ -454,15 +574,26 @@ describe('the sea in the draw list', () => {
 describe('world draw list', () => {
   const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 4, 'maths/algebra': 1 }, campusDone, { folders: FOLDERS })
 
-  it('paints the ground sheets first, in their own order: shores, waves, the docks behind their island, land, road ground, prerequisite roads, the plaza', () => {
-    const kind = (id: string) => (id.startsWith('shore/') ? 'shore' : id === 'waves' ? 'waves' : id.startsWith('dock/') ? 'dock' : id.startsWith('island/') ? 'land' : id === 'roads/ground' ? 'ground' : id.startsWith('road:') ? 'road' : id)
-    const sheets = world.items.slice(0, world.ground).map((i) => kind(i.id))
-    expect(sheets.filter((k, i) => k !== sheets[i - 1])).toEqual(['shore', 'waves', 'dock', 'land', 'ground', 'road', 'plaza'])
-    expect(world.ground).toBe(2 * layout.islands.length + 1 + 1 + 1 + layout.roads.length + 1)
+  it('paints the ground sheets first, in their order', () => {
+    const ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'roads/ground', 'road:', 'plaza']
+    const sheets = world.items.slice(0, world.ground)
+    const ranks = sheets.map((i) => ORDER.findIndex((p) => i.id.startsWith(p)))
+    expect(ranks.filter((r) => r < 0)).toEqual([])
+    expect(ranks, 'ranks never fall').toEqual([...ranks].sort((a, b) => a - b))
+    // Every sheet the world draws, once: the coast five, the lawn, the waves, a yard for each school, the plots, the crust, the quay, the road ground, a lane for each prerequisite, the plaza.
+    expect(world.ground).toBe(1 + 1 + 1 + 1 + 1 + 1 + layout.districts.length + layout.plots.length + 1 + 1 + 1 + layout.roads.length + 1)
     // A sheet lies on the water or on the island top: nothing of it stands.
-    for (const it of world.items.slice(0, world.ground)) expect(it.box.z + it.box.h, it.id).toBeLessThanOrEqual(ISLAND_TOP + 0.3)
+    for (const it of sheets) expect(it.box.z + it.box.h, it.id).toBeLessThanOrEqual(ISLAND_TOP + 0.3)
     // And nothing after them is a sheet.
-    expect(world.items.slice(world.ground).filter((i) => /^(shore\/|waves$|island\/|roads\/ground$|road:|plaza$)/.test(i.id))).toEqual([])
+    expect(world.items.slice(world.ground).filter((i) => /^(coast\/|land$|yard\/|plot\/|crust$|quay$|waves$|roads\/ground$|road:|plaza$)/.test(i.id))).toEqual([])
+  })
+
+  it('refuses a ground sheet that has no place in the order', () => {
+    const part = (sheets: DrawItem[]) => ({ items: [], targets: new Map<string, never>(), labels: [], sheets })
+    const lost: DrawItem = { id: 'mystery', box: { x: 0, y: 0, z: 0, w: 1, d: 1, h: 0.01 }, shapes: [], inert: true }
+    const parts = { campus: part([lost]), roads: part([]), civic: part([]), buildings: [], channels: [] }
+    expect(() => assemble(parts, [])).toThrow(/mystery/)
+    expect(() => assemble({ ...parts, campus: part([{ ...lost, id: 'quay' }]) }, [])).not.toThrow()
   })
 
   // The depth sort is exact only for boxes that do not interpenetrate. An
