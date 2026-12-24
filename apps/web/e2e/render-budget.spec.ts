@@ -11,7 +11,10 @@ const SELECTOR = '[aria-label="Campus map"] *'
 // Measured again on 2026-11-17, after the look pass: 3054 elements. The ceiling did not move.
 // Measured on 2026-12-24 on the peninsula (LLS-171 slice 1): 2994 elements, with the islands, their shores and the bridges gone and about
 // 100 trees in. The ceiling is the count plus 2 in 100 (3054), rounded up to the next 10.
-const CEILING = 3060
+// Measured on 2026-12-24 with the life layer in (LLS-171 slice 2): the same mount in jsdom counts 3012 elements before it and 3091 after, so +79 as the spec
+// predicts, and the browser count should be 2994 + 79 = 3073 (inference: the hosted run logs the true count; correct this if it differs). The ceiling is
+// that count plus 2 in 100 (3134.5), rounded up to the next 10.
+const CEILING = 3140
 
 test.use({ viewport: { width: 1280, height: 800 } })
 

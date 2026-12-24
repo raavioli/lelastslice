@@ -3,7 +3,7 @@ import { campusCatalogue, campusDone } from './campusFixture'
 import { bandOf, frameCam, LOD_FAR } from './camera'
 import { compareBoxes } from './depth'
 import { trailTo } from './focus'
-import { project, screenBounds, type Box3 } from './iso'
+import { project, screenBounds, unproject, type Box3 } from './iso'
 import { labelPx, visibleLabels } from './labels'
 import { labelsWithPlots } from './plotLabels.testing'
 import { buildCampusLayout } from './layout'
@@ -176,6 +176,44 @@ describe('the places in the A4 colours', () => {
     // On both faces the viewer sees: the lit brick, or the brick in the shade of the face toward +x.
     const bricks = [C.brick, shade(C.brick, 0.13), shade(C.brick, 0.22)]
     for (const id of ['registrar/body', 'pizza/body', 'coffee/body']) expect(fillsOf(id).filter((f) => bricks.includes(f)).length, id).toBe(2) // rule: place-brick-base
+  })
+})
+
+// LLS-171 slice 2, K1: the Pizza Center has a kitchen door on the side the viewer sees and its oven window glows; the Coffee Shop has neither.
+describe('the Pizza Center at the kitchen', () => {
+  const body = (id: string) => world.items.find((i) => i.id === id)!.shapes
+  const count = (id: string, fill: string) => body(id).filter((s) => s.kind === 'poly' && s.fill === fill).length
+
+  it('has a kitchen door on the side the viewer sees and an oven window that glows; the Coffee Shop has neither', () => {
+    expect(body('pizza/body')).toHaveLength(14)
+    expect(body('coffee/body')).toHaveLength(13)
+    // The door fill shows twice at the Pizza Center, the front door and the kitchen door; the Coffee Shop's doors are basil.
+    expect(count('pizza/body', shade(C.roof, 0.25))).toBe(2)
+    expect(count('coffee/body', shade(C.roof, 0.25))).toBe(0)
+    // The cheese is the door knob everywhere, and the oven window at the Pizza Center only.
+    expect(count('pizza/body', C.cheese)).toBe(2)
+    expect(count('coffee/body', C.cheese)).toBe(1)
+  })
+
+  // A wall on the plane x = c runs along y, so a horizontal edge of a door on it falls to the left on the page (slope -1/2); on the plane
+  // y = c it falls to the right (slope +1/2). The front door is on the second, the kitchen door must be on the first: the east wall.
+  it('puts the kitchen door on the east wall, not on the front', () => {
+    const slope = (s: { pts: number[] }) => {
+      for (let i = 0; i + 3 < s.pts.length; i += 2) {
+        const dx = s.pts[i + 2]! - s.pts[i]!
+        const dy = s.pts[i + 3]! - s.pts[i + 1]!
+        if (Math.abs(dx) > 1e-6 && Math.abs(dy) > 1e-6) return dy / dx
+      }
+      throw new Error('a door with no slanted edge')
+    }
+    const doors = body('pizza/body').filter((s) => s.kind === 'poly' && s.fill === shade(C.roof, 0.25)) as unknown as { pts: number[] }[]
+    expect(doors.map((d) => Math.round(slope(d) * 100) / 100).sort()).toEqual([-0.5, 0.5])
+    // East, not west: the wall door stands on the plane x = the body's far x edge (its bottom corner stands on the body base, box.z).
+    const box = world.items.find((i) => i.id === 'pizza/body')!.box
+    const wallDoor = doors.find((d) => slope(d) < 0)!
+    let low = 1
+    for (let i = 1; i < wallDoor.pts.length; i += 2) if (wallDoor.pts[i]! > wallDoor.pts[low]!) low = i
+    expect(unproject(wallDoor.pts[low - 1]!, wallDoor.pts[low]!, box.z).x).toBeCloseTo(box.x + box.w, 2)
   })
 })
 

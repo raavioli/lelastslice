@@ -254,6 +254,12 @@ under AFFiNE's MIT terms.
   running or else a new one, so at most one fetch per provider runs at a
   time, each for up to 10 seconds, and sign in is refused only if that
   fetch fails. Google and Apple each keep their own copy.
+- The web app's email sign in requests (the provider list, the magic link
+  request and its confirmation) that get no answer in about five seconds
+  count as failed, and the form can be used again. Passkey requests give up
+  the same way, the wait at the passkey prompt is never timed, and a finish
+  that times out may still have succeeded on the server, so the next attempt
+  or a reload shows the true state.
 - CSRF: every POST, PUT, PATCH and DELETE needs an `Origin` equal to
   `SITE_ORIGIN` and an `X-CSRF-Token` header equal to the readable
   `lls_csrf` cookie, which any response sets when the browser lacks it. The

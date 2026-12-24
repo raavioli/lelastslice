@@ -25,7 +25,7 @@ import { chain, sketch, THIN, type P3, type Sketch } from './sketch'
 
 // Shapes in the outside of one hall, at most, and in its door kit, at most:
 // their rows in the piece catalogue.
-export const HALL_SHAPES = 19
+export const HALL_SHAPES = 20
 export const KIT_SHAPES = 6
 
 // A hall is drawn with crisp, even outlines: no wobble (spec, "The A4 look", item 2).
@@ -125,7 +125,7 @@ const doorOf = (list: number[]): number => list[Math.floor(list.length / 2)]!
 // two rows of small windows in one ring: the lower row joined along its sills,
 // up the end of the wall, and back along the sills of the upper row. The wall
 // with the door has it where the middle window of the lower row would be.
-function frontWall(s: Sketch, at: (u: number, z: number) => P3, from: number, to: number, corner: P3[], lit: boolean, st: HallStyle, door: boolean): void {
+function frontWall(s: Sketch, at: (u: number, z: number) => P3, from: number, to: number, corner: P3[], lit: boolean, st: HallStyle, door: boolean, glow: number | null): void {
   const tone = (c: string) => (lit ? c : shade(c, DARK))
   // `corner`, points on the ground, carries the lit wall round the corner post, which the other wall stops short of.
   const sheet = (z0: number, z1: number): P3[] => [at(from, z0), at(to, z0), ...corner.map((p): P3 => [p[0], p[1], p[2] + z0]), ...corner.map((p): P3 => [p[0], p[1], p[2] + z1]).reverse(), at(to, z1), at(from, z1)]
@@ -139,6 +139,13 @@ function frontWall(s: Sketch, at: (u: number, z: number) => P3, from: number, to
   const lower = mids.filter((u) => u !== gap).map((u): P3[] => [at(u - half, low), at(u - half, low + tall), at(u + half, low + tall), at(u + half, low)])
   const upper = [...mids].reverse().map((u): P3[] => [at(u + half, high), at(u + half, high + tall), at(u - half, high + tall), at(u - half, high)])
   s.poly(chain([...lower, [at(to, low)], [at(to, high)], ...upper]), C.glass, THIN) // rule: hall-two-window-rows
+  if (glow !== null && door) {
+    // A class is in: some panes of the upper row are lit, as many as the hall's own hash says, and at least the first.
+    const on = mids.map((_, k) => hash3(glow, k, 61) < 0.45)
+    if (!on.some(Boolean)) on[0] = true
+    const panes = mids.flatMap((u, k): P3[][] => (on[k] ? [[at(u - half, high), at(u - half, high + tall), at(u + half, high + tall), at(u + half, high)]] : []))
+    s.poly(chain(panes), C.cheese, THIN) // rule: hall-glows-when-class-is-in
+  }
   if (gap !== null) s.poly([at(gap - 0.9, BASE), at(gap + 0.9, BASE), at(gap + 0.9, SPLIT), at(gap - 0.9, SPLIT)], shade(st.roofCol, 0.25), THIN)
 }
 
@@ -261,9 +268,9 @@ function kitOf(s: Sketch, out: (u: number, w: number, z: number) => P3, st: Hall
 }
 
 // The outside of the course building at `site`, as draw list items. `index`
-// is the building's own number, which its fade follows. In the near band the
+// is the building's own number, which its fade follows, and which picks the lit panes where `glow` says a class is in. In the near band the
 // door kit comes with it; in the far band it is left out.
-export function hall(site: HallSite, index: number, opts: { band: 'far' | 'near'; style?: HallStyle }): DrawItem[] {
+export function hall(site: HallSite, index: number, opts: { band: 'far' | 'near'; style?: HallStyle; glow?: boolean }): DrawItem[] {
   const st = opts.style ?? hallStyle(site.id)
   const { x: bx, y: by, z: z0 } = site.box
   const [x1, y1] = [bx + BW, by + BD]
@@ -273,10 +280,10 @@ export function hall(site: HallSite, index: number, opts: { band: 'far' | 'near'
 
   // The wall toward +y, with the corner post; then the wall toward +x.
   const wy = sketch()
-  frontWall(wy, (u, z) => [u, y1, z0 + z], bx + WT, x1, [[x1, y1 - WT, z0]], true, st, site.door === 'y')
+  frontWall(wy, (u, z) => [u, y1, z0 + z], bx + WT, x1, [[x1, y1 - WT, z0]], true, st, site.door === 'y', opts.glow ? index : null)
   const wallY = wy.item(`${site.id}/wall-fy`, HALL_AMP, { box: { x: bx + WT, y: y1 - WT, z: base, w: BW - WT, d: WT, h: tall }, fade: front })
   const wx = sketch()
-  frontWall(wx, (u, z) => [x1, u, z0 + z], by + WT, y1 - WT, [], false, st, site.door === 'x')
+  frontWall(wx, (u, z) => [x1, u, z0 + z], by + WT, y1 - WT, [], false, st, site.door === 'x', opts.glow ? index : null)
   const wallX = wx.item(`${site.id}/wall-fx`, HALL_AMP, { box: { x: x1 - WT, y: by + WT, z: base, w: WT, d: BD - 2 * WT, h: tall }, fade: front })
 
   const r = sketch()

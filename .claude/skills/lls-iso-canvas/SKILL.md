@@ -27,7 +27,8 @@ skill is fixed.
 - Pipeline: catalogue -> `buildCampusLayout` (`layout.ts`), which puts each
   school's yard, roundabout and halls on the peninsula at its lattice slot ->
   parts from `world.ts`
-  (`campusPart`, `roadsPart`, `civicPart`, `buildingPart`, `channelPart`),
+  (`campusPart`, `roadsPart`, `civicPart`, `buildingPart`, `channelPart`,
+  and the life layer's `lifePart` and `lifeDetailPart`),
   which assemble the pieces of `pieces/` -> `assemble` (`world.ts`)
   -> a `World` with `targets`, `items` in painter's order, `labels` ->
   `SvgScene` (`svg/SvgScene.tsx`).
@@ -163,8 +164,9 @@ skill is fixed.
 - Ground sheets are flat and painted before everything that stands, in this
   order (`SHEET_ORDER` in `world.ts`): `coast/shallows`, waves, `coast/cliff`,
   `coast/sand`, `land` (the lawn), `coast/beach`, `yard/<school>`,
-  `plot/<n>`, `crust`, `quay`, the road ground, prerequisite roads (each in
-  its own lane), the plaza's paving. A part hands them over as
+  `plot/<n>`, `crust`, `quay`, `paths` (the footpaths), the road ground,
+  prerequisite roads (each in its own lane), the plaza's paving. A part hands
+  them over as
   `Part.sheets`; a sheet with no place in the list throws
   (`sheet-has-a-rank`). They are not depth sorted, so nothing that stands
   may sit behind and below the cliff, the quay face or the crust. A school's
@@ -183,7 +185,26 @@ skill is fixed.
   `treeSites` (`pieces/ground/trees.ts`) from the groves in `GROVES`, at most
   `MAX_TREES`, none on a road, a building, a door strip or another tree.
   A boat is kept afloat 2 units off every coast, from the fixed `BERTHS`
-  (`pieces/movers/boats.ts`); a mover runs one straight line.
+  (`pieces/movers/boats.ts`); a mover runs one straight line, up or down an
+  axis x, y or z (`Run` in `pieces/movers/mover.ts`: `by` below 0 on x and
+  y runs down the axis and the piece draws it heading that way; `phase` is
+  the share of its cycle a mover has behind it when the page opens, written
+  as a negative `--run-d` by `runStyle`, so no mover waits at its start).
+- The harbour mouth is `MOUTH` in `world.ts`, `{ x0: 6, x1: 29, y: 146 }`,
+  with the buoys at (6, 146) and (29, 146): wide enough for the sailboat
+  (5.3) and the fishing boat (6.0) to pass each way, each keeping to its
+  right.
+- The life layer (doc-15, LLS-171 slice 2) is scenery on top of the land:
+  walkers, standing people, scooters, vans, gulls, chimney smoke, seats,
+  lamps and crates, plus lit hall windows and the Pizza Center's kitchen
+  door. It comes in two parts. `lifePart` is drawn in both zoom bands;
+  `lifeDetailPart` (seats, standing people, crates, the plaza walkers and
+  ten lamps) only in the near band, left out of the draw list and never
+  hidden (`life-detail-near-only`). `campusPart` does not know the band.
+  Every piece is inert, unnamed and outside the tab order, and every
+  route is data whose run box shares no volume with any other box.
+  Walkers keep to `walkable` ground (`pieces/ground/paths.ts`), gulls
+  fly above `GULL_FLOOR`, scooters keep right.
 - Boats and buses are `inert` scenery. They move by a CSS transform on
   their own element only; a frame of motion rebuilds no draw list and
   renders nothing in React. A mover's `box` bounds its whole run; a bus

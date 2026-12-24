@@ -104,8 +104,9 @@ Standing items are depth sorted by `assemble`, all `inert`:
   `breakwater/arm-x`) and a beacon (`breakwater/beacon`). The two arms and
   the beacon share no volume. The basin has one mouth.
 - Two piers (`pier/ferry` beside Cove Beach, `pier/marina` out from the
-  quay) and two buoys at the mouth (`buoy/mouth-tomato`,
-  `buoy/mouth-basil`), and the lighthouse on the tip at (146, 146).
+  quay) and two buoys at the mouth (`buoy/mouth-tomato` at (6, 146),
+  `buoy/mouth-basil` at (29, 146); slice 2 moved them apart so that a
+  boat can pass each way), and the lighthouse on the tip at (146, 146).
 - Three houses on the mainland (`mainland/house-1` to `-3`), with no label.
 - Trees, in 19 groves (`GROVES` in `trees.ts`) of three kinds: pine,
   broadleaf and cypress. A tree has three shapes, a trunk, a dark crown
@@ -114,15 +115,19 @@ Standing items are depth sorted by `assemble`, all `inert`:
   cap `MAX_TREES` of 110. A tree stands where all four corners of its box
   are on the lawn, outside the crust and beach bands, clear of every road,
   building, door strip (the strip from a door wall 8 units out), roundabout,
-  the plaza, plot, quay apron, lighthouse and house, and apart from every
-  other tree (`trees-stand-on-the-lawn`, `trees-off-the-door-strip`,
-  `trees-stand-apart`, `world-trees-under-cap`).
-- Boats and buses, as before. Ten boats keep their drawings and straight
-  runs. Four fishing and rowing boats stay inside the basin; every boat is
-  afloat and at least 2 units off every coast, and none is behind the far
-  coast. Two berths were moved off the table of the build spec by the
-  builder of slice 1 and kept by the founder: `ferry-1` at (136, 10) and
-  `sail-boat-1` at (18, 156).
+  the plaza, plot, quay apron, footpaths and the strip of lamps and seats
+  beside the walk (slice 2, doc-15), lighthouse and house, and apart from
+  every other tree (`trees-stand-on-the-lawn`, `trees-off-the-door-strip`,
+  `trees-stand-apart`, `world-trees-under-cap`, `world-trees-off-the-paths`).
+- Boats and buses. Ten boats keep their drawings and straight runs. Three
+  boats stay moored inside the basin (`fishing-boat-1`, `fishing-boat-3`,
+  `row-boat-1`); every boat is afloat and at least 2 units off every coast,
+  and none is behind the far coast. `ferry-1` at (136, 10) was moved off
+  the table of the build spec by the builder of slice 1 and kept by the
+  founder. Slice 2 gave the mouth its traffic: `sail-boat-1` at (13, 122)
+  runs 44 up y and leaves the basin by the mouth, `fishing-boat-2` at
+  (21, 166) runs 40 down y (`by` below 0, drawn heading that way) and comes
+  home through it, `row-boat-1` is at (-3, 122).
 
 ## Colour
 

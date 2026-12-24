@@ -17,7 +17,7 @@ const by = (items: DrawItem[], tail: string) => items.find((it) => it.id === `${
 
 describe('a hall', () => {
   it('has the counts of its catalogue rows', () => {
-    expect(HALL_SHAPES).toBe(19)
+    expect(HALL_SHAPES).toBe(20)
     expect(KIT_SHAPES).toBe(6)
   })
 
@@ -84,6 +84,34 @@ describe('a hall', () => {
       }),
     )
     expect(counts).toEqual({ sample: [16, 6], second: [16, 6], large: [16, 6], largeWing: [16, 4], algebra: [19, 6], geometry: [16, 6] })
+  })
+
+  // H1: a class is in where the course has episodes, and then a pane or more of the upper row of the door wall is lit.
+  it('lights at least one pane of the door wall where a class is in, the same panes twice, and none where no class is', () => {
+    const glassOf = (items: DrawItem[], wall: string) => by(items, wall).shapes.filter((s) => s.kind === 'poly' && s.fill === C.glass).length
+    const cheese = (items: DrawItem[], wall: string) => by(items, wall).shapes.filter((s) => s.kind === 'poly' && s.fill === C.cheese)
+    for (const door of ['x', 'y'] as const) {
+      const [on, off] = [`wall-f${door}`, `wall-f${door === 'x' ? 'y' : 'x'}`]
+      for (const name of NAMES) {
+        for (const index of [0, 1, 2, 3, 4, 5]) {
+          const lit = hall(site(door), index, { band: 'far', style: HALLS[name], glow: true })
+          const dark = hall(site(door), index, { band: 'far', style: HALLS[name] })
+          expect(by(lit, on).shapes.length, `${name} ${door} ${index}`).toBe(by(dark, on).shapes.length + 1)
+          expect(cheese(dark, on), `${name} ${door} ${index} dark`).toEqual([])
+          const [glow, ...more] = cheese(lit, on)
+          expect(more).toEqual([])
+          expect(glow).toMatchObject({ kind: 'poly', fill: C.cheese })
+          expect((glow as { pts: number[] }).pts.length).toBeGreaterThanOrEqual(8)
+          expect(glassOf(lit, on)).toBe(glassOf(dark, on))
+          // The wall the door is not on stays dark, and so does every other item.
+          expect(cheese(lit, off)).toEqual([])
+          expect(JSON.stringify(hall(site(door), index, { band: 'far', style: HALLS[name], glow: true }))).toBe(JSON.stringify(lit))
+        }
+      }
+    }
+    // Each hall of the campus picks its own panes: not one pattern for all.
+    const pts = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => JSON.stringify(cheese(hall(site('y'), i, { band: 'far', style: HALLS.sample, glow: true }), 'wall-fy')))
+    expect(new Set(pts).size).toBeGreaterThan(1)
   })
 
   it('is picked and named as today: the roof names the course, walls and kit carry its hit', () => {

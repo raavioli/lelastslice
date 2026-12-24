@@ -1,6 +1,7 @@
 // GET /api/courses/:course/episodes/:episode, the one call the episode
 // pages make (docs/specs/episode-pages.md, "Content: one endpoint").
 import type { Deck, Handout, Lecture } from '@lelastslice/course-format/types'
+import { withTimeout } from '../auth/client'
 import type { Part } from '../progress/merge'
 import type { PageId } from './pageList'
 
@@ -39,10 +40,18 @@ export function videoUrls(home: FigureHome): { src: string; captions: string; po
   return { src, captions: `${src}/captions`, poster: `${src}/poster` }
 }
 
-/** The episode, or null when the server does not know it; rejects on any other failure. */
+/**
+ * The episode, or null when the server does not know it; rejects on any other failure. The request
+ * gives up when no answer starts within REQUEST_TIMEOUT_MS, and the body of an answer that has started
+ * gets BODY_TIMEOUT_MS; the caller's signal stops it too.
+ */
 export async function fetchEpisode(course: string, episode: string, signal?: AbortSignal): Promise<EpisodeContent | null> {
-  const res = await fetch(`/api/courses/${encodeURIComponent(course)}/episodes/${encodeURIComponent(episode)}`, signal ? { signal } : {})
-  if (res.status === 404) return null
-  if (res.status !== 200) throw new Error(`Episode request failed with status ${res.status}`)
-  return (await res.json()) as EpisodeContent
+  const url = `/api/courses/${encodeURIComponent(course)}/episodes/${encodeURIComponent(episode)}`
+  return withTimeout(async (own, answered) => {
+    const res = await fetch(url, { signal: own }) // rule: episode-request-times-out
+    answered() // rule: episode-body-gets-the-long-bound
+    if (res.status === 404) return null
+    if (res.status !== 200) throw new Error(`Episode request failed with status ${res.status}`)
+    return (await res.json()) as EpisodeContent
+  }, signal)
 }

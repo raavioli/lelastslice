@@ -40,28 +40,33 @@ const RIPPLE: Stroke = { color: C.paperLight, width: 1.4, unit: 'px', dash: [9, 
 const band = (color: string, width = 1.6): Stroke => ({ color, width, unit: 'px', join: 'round', cap: 'round' })
 
 // The campus fleet: 3 fishing boats, 2 rowing boats and 2 ferries, then 3 sailboats. Fixed data (LLS-171 slice 1, spec section 6,
-// "Boats and water"): the first four are in the harbour basin, one rows off Cove Beach, a ferry runs beside the ferry pier and one from
-// the mainland, one sailboat leaves by the mouth and two stand out at sea.
-// Two berths differ from the spec's table, which was measured on a Python model with smaller boxes than the engine's: ferry-1 was
-// (128, 6) and sail-boat-1 was (18, 140). The engine's ferry box starts 12 units west of its berth and lies 0.1 from the ferry pier, and
-// its sailboat box is 5.3 wide where the two mouth buoys leave 5.0 of open water; boats() would move each to the place given here.
+// "Boats and water"; slice 2, "Boats and the mouth"): three are moored in the harbour basin, one rows off Cove Beach, a ferry runs beside
+// the ferry pier and one from the mainland, one sailboat leaves the basin by the mouth (up y), one fishing boat comes home through it
+// (down y, `by` below 0) and two sailboats stand out at sea. The mouth buoys stand at (6, 146) and (29, 146), which leaves two lanes
+// between them, one for each boat; each boat keeps to its right.
+// One berth differs from the slice 1 spec's table, which was measured on a Python model with smaller boxes than the engine's: ferry-1 was
+// (128, 6). The engine's ferry box starts 12 units west of its berth and lies 0.1 from the ferry pier; boats() would move it to the place
+// given here.
 export const BERTHS: Berth[] = [
   { id: 'fishing-boat-1', kind: 'fishing', axis: 'y', at: [-18, 104], by: 6, colour: C.basil },
-  { id: 'fishing-boat-2', kind: 'fishing', axis: 'y', at: [2, 104], by: 6, colour: C.tomato },
+  { id: 'fishing-boat-2', kind: 'fishing', axis: 'y', at: [21, 166], by: -40, colour: C.tomato },
   { id: 'fishing-boat-3', kind: 'fishing', axis: 'x', at: [-20, 124], by: 6, colour: shade(C.cheese, 0.1) },
-  { id: 'row-boat-1', kind: 'rowing', axis: 'x', at: [10, 118], by: 8 },
+  { id: 'row-boat-1', kind: 'rowing', axis: 'x', at: [-3, 122], by: 8 },
   { id: 'row-boat-2', kind: 'rowing', axis: 'y', at: [134, 22], by: 8 },
   { id: 'ferry-1', kind: 'ferry', axis: 'x', at: [136, 10], by: 18 },
   { id: 'ferry-2', kind: 'ferry', axis: 'y', at: [150, -70], by: 18 },
-  { id: 'sail-boat-1', kind: 'sailboat', axis: 'y', at: [18, 156], by: 16 },
+  { id: 'sail-boat-1', kind: 'sailboat', axis: 'y', at: [13, 122], by: 44 },
   { id: 'sail-boat-2', kind: 'sailboat', axis: 'x', at: [-120, 120], by: 16 },
   { id: 'sail-boat-3', kind: 'sailboat', axis: 'y', at: [176, 120], by: 16 },
 ]
 
 // A point of the boat: `a` along its heading from the middle of the hull, `c`
-// across it, `z` above the water.
+// across it, `z` above the water. A boat that runs down its axis (`by` below 0) is drawn heading that way: `a` is turned about the middle.
 type Q = (a: number, c: number, z?: number) => P3
-const frame = (b: Berth): Q => (a, c, z = 0) => (b.axis === 'x' ? [b.at[0] + a, b.at[1] + c, z] : [b.at[0] + c, b.at[1] + a, z])
+const frame = (b: Berth): Q => {
+  const dir = b.by < 0 ? -1 : 1 // rule: boat-heads-the-way-it-runs
+  return (a, c, z = 0) => (b.axis === 'x' ? [b.at[0] + dir * a, b.at[1] + c, z] : [b.at[0] + c, b.at[1] + dir * a, z])
+}
 const plan = (list: P3[]): [number, number][] => list.map(([x, y]) => [x, y])
 const lift = (list: P3[], z: number): P3[] => list.map(([x, y]) => [x, y, z])
 const hull = (q: Q, l0: number, l1: number, w: number, nose: number): P3[] => [q(-l0, -w), q(-l0, w), q(l1 - nose, w), q(l1, 0), q(l1 - nose, -w)]
@@ -142,7 +147,7 @@ export function boat(b: Berth, opts: { reducedMotion: boolean }): Mover {
   else if (b.kind === 'fishing') fishing(s, q, b.colour ?? C.basil)
   else ferry(s, q)
   const drawn = s.item(b.id, BOAT_AMP)
-  return mover(b.id, drawn.box, drawn.shapes, { axis: b.axis, by: b.by, seconds: b.by / SPEED[b.kind] }, opts)
+  return mover(b.id, drawn.box, drawn.shapes, { axis: b.axis, by: b.by, seconds: Math.abs(b.by) / SPEED[b.kind] }, opts)
 }
 
 // Open water under the whole box and one unit around it, checked every unit.

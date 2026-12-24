@@ -392,7 +392,7 @@ function shop(f: Frame, kind: 'pizza' | 'coffee'): Made[] {
   shapes.push(f.side(0, bodyD, STAND, STAND + 0.7, f.shadeOf(f.sideU === 0 ? -1 : 1, 0, C.brick), THIN))
   shapes.push(f.face(mid - 0.8, mid + 0.8, STAND, STAND + 2.0, shade(pizza ? C.roof : C.basil, 0.25), ink(0.8), bodyD))
   shapes.push(f.disc(mid + 0.45, bodyD, STAND + 1.0, 0.07, C.cheese, ink(0.5)))
-  for (const s of [-1, 1]) shapes.push(f.face(mid + s * 2.3 - 0.8, mid + s * 2.3 + 0.8, STAND + 0.7, STAND + 1.8, C.glass, ink(0.8), bodyD))
+  for (const s of [-1, 1]) shapes.push(f.face(mid + s * 2.3 - 0.8, mid + s * 2.3 + 0.8, STAND + 0.7, STAND + 1.8, pizza && s === 1 ? C.cheese : C.glass, ink(0.8), bodyD)) // rule: pizza-oven-window-glows
   const name = pizza ? 'Pizza Center' : 'Coffee Shop'
   shapes.push(f.face(1.0, lu - 1.0, 2.5, 3.1, C.paperLight, ink(0.8), bodyD))
   shapes.push(f.text(mid - name.length * 0.13, 2.62, name, 0.46, C.ink, bodyD))
@@ -400,6 +400,8 @@ function shop(f: Frame, kind: 'pizza' | 'coffee'): Made[] {
     const v = ((k + 0.5) * bodyD) / 2
     shapes.push(f.side(v - 0.7, v + 0.7, STAND + 0.8, STAND + 2.0, C.glass))
   }
+  // The kitchen door of the Pizza Center, on the side the viewer sees, between the two side windows.
+  if (pizza) shapes.push(f.side(bodyD / 2 - 0.6, bodyD / 2 + 0.6, STAND, STAND + 2.0, shade(C.roof, 0.25), ink(0.8))) // rule: pizza-has-a-kitchen-door
   out.push({ id: 'body', box: body, shapes })
 
   // The awning: a striped slope from the wall out over the door, with a scalloped edge.

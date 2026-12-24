@@ -47,12 +47,17 @@ function ShapeEl({ s }: { s: Shape }) {
   )
 }
 
-// A boat or a bus that runs: its own element is moved by a CSS animation (iso.css), from its still frame to the end of its run.
-function runStyle(item: DrawItem): CSSProperties | undefined {
+// A mover that runs: its own element is moved by a CSS animation (iso.css), from its still frame to the end of its run.
+export function runStyle(item: DrawItem): CSSProperties | undefined {
   const run = (item as Mover).run
   if (!run) return undefined
   const by = runOffset(run)
-  return { '--run-x': `${n3(by.x)}px`, '--run-y': `${n3(by.y)}px`, '--run-s': `${n3(run.seconds)}s` } as CSSProperties
+  return {
+    '--run-x': `${n3(by.x)}px`,
+    '--run-y': `${n3(by.y)}px`,
+    '--run-s': `${n3(run.seconds)}s`,
+    '--run-d': `${n3(-(run.phase ?? 0) * run.seconds)}s`, // rule: mover-phase-is-a-head-start
+  } as CSSProperties
 }
 
 // onTip: a target was hovered or focused (the element it sits on), or left (null).

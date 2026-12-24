@@ -132,20 +132,20 @@ test.describe('with motion', () => {
         const movers = [...document.querySelectorAll('.iso svg .mover')]
         return { n: movers.length, states: [...new Set(movers.map((m) => getComputedStyle(m).animationPlayState))], names: [...new Set(movers.map((m) => getComputedStyle(m).animationName))] }
       })
-    expect(await state()).toEqual({ n: 14, states: ['running'], names: ['mover-run'] })
+    expect(await state()).toEqual({ n: 32, states: ['running'], names: ['mover-run'] })
     const toggle = page.getByRole('button', { name: 'Pause motion', exact: true })
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await toggle.focus()
     await page.keyboard.press('Space')
     await expect(toggle).toHaveAttribute('aria-pressed', 'true')
     await expect(map(page)).toHaveAttribute('data-motion', 'paused')
-    expect(await state()).toEqual({ n: 14, states: ['paused'], names: ['mover-run'] })
+    expect(await state()).toEqual({ n: 32, states: ['paused'], names: ['mover-run'] })
     // Stopped where it is: no boat or bus moves between two looks. A pause lands on the frame after it is
     // asked for and the mover drifts until then, so the first look waits for that frame. A machine under
     // load can take the first look before it: 2 of 25 runs moved 0.06 px (LLS-45).
     await page.waitForFunction(() => {
       const runs = [...document.querySelectorAll('.iso svg .mover')].flatMap((m) => m.getAnimations())
-      return runs.length === 14 && runs.every((r) => r.playState === 'paused' && !r.pending)
+      return runs.length === 32 && runs.every((r) => r.playState === 'paused' && !r.pending)
     }) // rule: pause-settled-before-look
     const where = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('.iso svg .mover')].map((m) => m.getBoundingClientRect())))
     const a = await where()

@@ -1,6 +1,6 @@
 // The peninsula trees: pine, broadleaf and cypress, planted in groves on the lawn (LLS-171 slice 1, spec section 6, "Trees").
 // Each tree is one inert item of three shapes, drawn upright in pixels from its foot at 6 pixels to the iso unit, with no ground
-// shadow (slice 2 owns shadows). The canopy, circle, ellipse and standsClear helpers live here.
+// shadow (shadows are their own slice, after the life layer). The canopy, circle, ellipse and standsClear helpers live here.
 import type { DrawItem, Stroke } from '../../drawlist'
 import { ink } from '../../drawlist'
 import { project, ZS } from '../../iso'

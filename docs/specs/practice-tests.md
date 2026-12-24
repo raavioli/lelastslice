@@ -115,7 +115,10 @@ Above the questions the page says where it is and what it holds:
    catalogue does not list in that school, shows the not found message
    inside the window.
 3. Any other failure shows an alert, "Could not load this test", with the
-   reason and a "Try again" button that asks again.
+   reason and a "Try again" button that asks again. No answer in about five
+   seconds, or a body still arriving after about thirty once the answer has
+   started, is such a failure, with "The server did not answer in time" as
+   its reason.
 4. Each question is a group named "Question 3 of 20", with the same inputs
    as the practice check on an episode's Practice page (`apps/web/src/episode/QuestionInput.tsx`),
    for every question kind of the format. Nothing is checked until the

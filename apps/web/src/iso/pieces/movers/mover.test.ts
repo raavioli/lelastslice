@@ -2,8 +2,9 @@
 // heads along one axis, and under reduced motion it stands in its still frame.
 import { describe, expect, it } from 'vitest'
 import type { Shape } from '../../drawlist'
-import type { Box3 } from '../../iso'
+import { ZS, type Box3 } from '../../iso'
 import { C, flatRect } from '../../shapes'
+import { runStyle } from '../../svg/SvgScene'
 import { isMoving, mover, runBox, runOffset, type Run } from './mover'
 
 const still: Box3 = { x: 10, y: 20, z: 0, w: 6, d: 2, h: 3 }
@@ -49,5 +50,33 @@ describe('a run', () => {
   it('is a straight line on screen, down a world axis', () => {
     expect(runOffset(alongX)).toEqual({ x: 12, y: 6 })
     expect(runOffset(alongY)).toEqual({ x: -12, y: 6 })
+  })
+})
+
+describe('a run on the z axis and down an axis', () => {
+  it('runs up z: the box grows upward and the offset is straight up the screen', () => {
+    const up: Run = { axis: 'z', by: 3, seconds: 5 }
+    expect(runBox(still, up)).toEqual({ ...still, h: still.h + 3 })
+    const o = runOffset(up)
+    expect(o.x).toBeCloseTo(0, 9)
+    expect(o.y).toBeCloseTo(-3 * ZS, 9)
+  })
+
+  it('runs down an axis: the box reaches the low side and the offset is the mirror', () => {
+    const backX: Run = { axis: 'x', by: -12, seconds: 8 }
+    const backY: Run = { axis: 'y', by: -12, seconds: 8 }
+    expect(runBox(still, backX)).toEqual({ ...still, x: still.x - 12, w: still.w + 12 })
+    expect(runBox(still, backY)).toEqual({ ...still, y: still.y - 12, d: still.d + 12 })
+    expect(runOffset(backX)).toEqual({ x: -12, y: -6 })
+    expect(runOffset(backY)).toEqual({ x: 12, y: -6 })
+  })
+})
+
+describe('a phase', () => {
+  const delay = (run: Run) => (runStyle(mover('m', still, shapes, run, { reducedMotion: false })) as Record<string, string>)['--run-d']
+
+  it('starts a phase into its cycle: a mover of 10 seconds and phase 0.5 carries --run-d -5s, one with no phase 0s', () => {
+    expect(delay({ axis: 'x', by: 5, seconds: 10, phase: 0.5 })).toBe('-5s')
+    expect(delay({ axis: 'x', by: 5, seconds: 10 })).toBe('0s')
   })
 })

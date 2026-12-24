@@ -13,7 +13,7 @@ import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
 import { SkyPlane } from './SkyPlane'
 import { Backdrop } from './svg/Backdrop'
 import { SvgDefs, SvgScene, type TipHandler } from './svg/SvgScene'
-import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, roadsPart, type Part } from './world'
+import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, lifeDetailPart, lifeOf, lifePart, roadsPart, type Part } from './world'
 
 // Build, commit and frame timings, kept on window.__iso for a developer to read in the console.
 type Perf = { buildMs: number[]; commits: { phase: string; ms: number }[]; frames: number[] }
@@ -96,7 +96,11 @@ export function IsoCampus({
   const land = useMemo(() => ({ campus: campusPart(catalogue, layout, { reducedMotion: still }), roads: roadsPart(layout), civic: civicPart(layout) }), [catalogue, layout, still])
   // A course with no episode has no test, and its hall is built knowing so: its teacher's desk does not say "tests".
   const halls = useMemo(() => layout.buildings.map((b, i) => buildingPart(b, i, band, hasEpisodes(courses[i]!))), [layout, band, courses]) // rule: hall-knows-whether-its-course-has-a-test
-  const fixed = useMemo(() => ({ ...land, buildings: halls }), [land, halls])
+  // The life layer: what both bands show in one memo, the near detail in another, each on `still` alone, so crossing a band does not rebuild the
+  // life parts. An element whose place in the painter's order changes between the bands is re-inserted and its animation starts again (LLS-171 slice 2).
+  const lifeFar = useMemo(() => lifePart({ reducedMotion: still }), [still])
+  const lifeNear = useMemo(() => lifeDetailPart({ reducedMotion: still }), [still])
+  const fixed = useMemo(() => ({ ...land, buildings: halls, life: lifeOf(band, lifeFar, lifeNear) }), [land, halls, band, lifeFar, lifeNear])
   const seasons = useSeasons(store)
   const channelCache = useRef(new Map<string, Part>())
   const perf = useRef<Perf>({ buildMs: [], commits: [], frames: [] })
