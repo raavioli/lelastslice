@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { Highlight } from '../design'
 import { PAGES } from '../episode/pageList'
+import { placeById } from '../iso/placeSpecs'
 import { safeLocalStorage } from '../storage'
 import { useWindows } from '../windows/WindowsProvider'
 import avatar from './avatar.svg'
@@ -69,6 +70,7 @@ export function ProductPage() {
   const cur = catalogue ? curriculum(catalogue, roadmaps) : null
   const blocks = cur ? planView(PLAN, STARTED, cur) : null
   const address = feedbackAddress()
+  const lead = placeById('pizza')?.blurb // rule: pizza-lead-is-place-blurb
   // Whoever has seen this page needs no pop up pointing to it.
   useEffect(() => {
     safeLocalStorage().setItem(WELCOME_KEY, 'seen')
@@ -88,7 +90,7 @@ export function ProductPage() {
             <Highlight>Le Last Slice</Highlight>
           </h3>
         </div>
-        <p className="pp-lead">Learn how AI works, one pizza shop story at a time.</p>
+        <p className="pp-lead">{lead}</p>
         <p className="pp-how">Each lesson shows one idea at work in a pizza chain, then writes it out, then lets you practise.</p>
         {live && cur ? (
           <>

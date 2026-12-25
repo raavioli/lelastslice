@@ -10,6 +10,7 @@ import { StartHere } from '../StartHere'
 import { ProductPage } from './ProductPage'
 import { PLAN } from './plan'
 import { EPISODE_LINES } from './features'
+import { PLACES, placeById } from '../iso/placeSpecs'
 
 // The page reads the catalogue, whether it failed, and the roadmaps from the windows; the Start here pop up reads the front
 // window, and shows only when none is open, so the mock has none.
@@ -101,6 +102,25 @@ describe('ProductPage', () => {
       'What is coming',
       'Tell us what you think',
     ])
+  })
+
+  it('shows the Pizza Center place blurb as its lead, one source for the place window and the page', () => {
+    const { container } = page()
+    const blurb = placeById('pizza')?.blurb
+    expect(blurb).toBe('Learn how AI works, one pizza shop story at a time.')
+    expect(container.querySelector('p.pp-lead')?.textContent).toBe(blurb) // rule: pizza-lead-is-place-blurb
+  })
+
+  it('reads the lead from the place spec, not from a second copy', () => {
+    const pizza = PLACES.find((p) => p.id === 'pizza')!
+    const was = pizza.blurb
+    pizza.blurb = 'A changed blurb.'
+    try {
+      const { container } = page()
+      expect(container.querySelector('p.pp-lead')?.textContent).toBe('A changed blurb.')
+    } finally {
+      pizza.blurb = was
+    }
   })
 
   it('opens with the lead and the how line, and drops the blurb, the "for anyone" paragraph and the ways to study count', () => {

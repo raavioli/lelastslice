@@ -134,6 +134,9 @@ Notes for the builder:
 
 - The avatar is 3.5rem and sits on the heading's row (`div.pp-title`). The
   lead is `p.pp-lead` in the display font and the how line is `p.pp-how`.
+  The lead text is the Pizza Center's `blurb` in `iso/placeSpecs.ts`, read
+  from there and never typed again, so the place window and this page say
+  the same line.
 - {c} and {e} count the live tiles of `planView` (2.5) and their episodes:
   a course counts as open only when it has an episode to open, the same
   rule as the tiles. {n} and {s} come from `PLAN` (2.5). The two lines are
