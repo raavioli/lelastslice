@@ -75,7 +75,7 @@
    decoration: it ignores the pointer, never takes focus and is moved by a CSS
    transform only (see SkyPlane.tsx). */
 .iso .sky-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: inline-size; z-index: 2; }
-.iso .sky-plane { position: absolute; top: 5%; left: 0; width: clamp(330px, 40cqw, 480px); pointer-events: none; animation: sky-fly 12s linear both; will-change: transform; }
+.iso .sky-plane { position: absolute; top: 5%; left: 0; width: clamp(272px, 40cqw, 480px); pointer-events: none; animation: sky-fly 12s linear both; will-change: transform; }
 .iso .sky-art { display: block; overflow: visible; animation: sky-bob 1.6s ease-in-out infinite alternate; }
 .iso .sky-text { font-family: var(--font-display); pointer-events: none; }
 .iso .sky-layer[data-paused='true'] .sky-plane,
