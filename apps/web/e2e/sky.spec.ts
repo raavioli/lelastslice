@@ -143,3 +143,35 @@ test('every banner line fits inside the banner and sits centred on it', async ({
     await page.clock.runFor(33000)
   }
 })
+
+// Spec: docs/specs/campus-banner.md and decision-52. The plane is clamp(272px, 40cqw, 480px) wide, where
+// cqw is the width of the sky layer (the map). The phone and laptop cases sit on the floor and the cap; the
+// middle case is the share itself, worked out from the layer the browser drew.
+for (const c of [
+  { name: 'on a phone (390 by 844) the plane is 272 px wide', viewport: { width: 390, height: 844 }, plane: () => 272 },
+  {
+    name: 'on a 1000 by 800 screen the plane is 40 in every 100 pixels of the map width',
+    viewport: { width: 1000, height: 800 },
+    plane: (layer: number) => {
+      expect(layer, 'the map must be wide enough that the share, not the floor or the cap, sets the width').toBeGreaterThan(680)
+      expect(layer).toBeLessThan(1200)
+      return 0.4 * layer
+    },
+  },
+  { name: 'on a laptop (1280 by 800) the plane is 480 px wide', viewport: { width: 1280, height: 800 }, plane: () => 480 },
+]) {
+  test.describe(c.name, () => {
+    test.use({ viewport: c.viewport })
+
+    test('the plane width', async ({ page }) => {
+      await page.goto('/')
+      await expect(map(page)).toBeVisible()
+      await page.clock.runFor(7000)
+      await expect(banner(page)).toBeAttached()
+      const layer = (await page.getByTestId('sky-layer').boundingBox())!
+      const want = c.plane(layer.width)
+      const plane = (await page.locator('.sky-plane').boundingBox())!
+      expect(Math.abs(plane.width - want), `plane width ${plane.width} against ${want}`).toBeLessThanOrEqual(0.5)
+    })
+  })
+}
