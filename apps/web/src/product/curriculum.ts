@@ -1,5 +1,6 @@
-// The curriculum the product page lists (docs/specs/product-page.md, "The curriculum"): every advertised course of
-// the live catalogue, with its seasons and stops. A pure rule, so the page and its tests share one reading.
+// The advertised courses of the live catalogue, with their seasons, stops and live counts (docs/specs/product-page.md,
+// section 2.4). The product page no longer lists seasons or stops: planView.ts uses this as its join, taking each course's
+// live and total counts to mark a planned course Live. A pure rule, so the page and its tests share one reading.
 import type { Catalogue } from '../catalogue'
 import { roadmapOf, type Roadmap } from '../roadmap'
 import { FEATURED_COURSE } from './live'

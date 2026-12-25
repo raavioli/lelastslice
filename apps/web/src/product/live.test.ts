@@ -20,7 +20,6 @@ describe('liveCount', () => {
     )
     expect(live).toEqual({
       school: 'mathematics',
-      courseTitle: 'MATH 101: The essentials',
       seasons: 2,
       episodes: 3,
       firstSeason: { slug: 'season-1', title: 'Lists' },

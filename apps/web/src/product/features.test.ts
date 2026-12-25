@@ -5,7 +5,6 @@ import type { Live } from './live'
 
 const live: Live = {
   school: 'mathematics',
-  courseTitle: 'MATH 101: Maths for AI',
   seasons: 1,
   episodes: 1,
   firstSeason: { slug: 'season-1', title: 'Season 1' },
@@ -13,20 +12,30 @@ const live: Live = {
 }
 
 describe('the feature words', () => {
-  it('has a line for every page of PAGES', () => {
-    for (const p of PAGES) expect(EPISODE_LINES[p.page].length, p.page).toBeGreaterThan(10)
+  it('has a short line for every page of PAGES: at least 3 and at most 8 words', () => {
+    for (const p of PAGES) {
+      const words = EPISODE_LINES[p.page].trim().split(/\s+/).length
+      expect(words, p.page).toBeGreaterThanOrEqual(3)
+      expect(words, p.page).toBeLessThanOrEqual(8) // rule: lesson-line-eight-words
+    }
   })
 
-  it('has four items around the episodes, in order', () => {
+  it('says each page in the words of the spec', () => {
+    expect(EPISODE_LINES).toEqual({
+      lecture: 'The story, then the maths, with figures.',
+      practice: 'Questions, each checked as you answer.',
+      handout: 'The whole lesson in short, ready to print.',
+      deck: 'Cards to flip until you know them.',
+      formulas: 'Each formula beside the code for it.',
+      takeaways: 'The few lines to remember.',
+    })
+  })
+
+  it('has four items around the episodes, in order, named as the Also line names them, with no prose line', () => {
     expect(AROUND.map((a) => a.id)).toEqual(['test', 'roadmap', 'notes', 'campus'])
-    expect(AROUND.filter((a) => a.shot === null).map((a) => a.id)).toEqual(['notes'])
-  })
-
-  // LLS-171: the campus is one peninsula, so the line may not say a school is an island (its screenshot shows the peninsula).
-  it('describes the campus as one land with a yard for each school, not as islands', () => {
-    const line = AROUND.find((a) => a.id === 'campus')!.line
-    expect(line).not.toMatch(/island/i)
-    expect(line).toContain('Each school has its own yard on one campus')
+    expect(AROUND.map((a) => a.name)).toEqual(['Season tests', 'The Roadmap', 'Notes and bookmarks', 'The campus'])
+    // The page shows a name and a link target only: no line, link text, shot or alt text is kept.
+    for (const a of AROUND) expect(Object.keys(a).sort(), a.id).toEqual(['id', 'name', 'to'])
   })
 
   it('builds each address from live', () => {

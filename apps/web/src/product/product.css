@@ -3,16 +3,10 @@
 .product-page section { min-width: 0; }
 .product-page section > :first-child { margin-top: 0; }
 .product-page p { margin: var(--space-2) 0; }
-.pp-avatar { display: block; width: 7rem; max-width: 100%; height: auto; margin: 0 0 var(--space-2); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); }
+.pp-avatar { display: block; flex: none; width: 3.5rem; max-width: 100%; height: auto; margin: 0; border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); }
 .pp-sign-in { padding: var(--space-2) var(--space-3); background: var(--dough-tint); border: var(--stroke) dashed var(--ink); border-radius: var(--radius-md); }
 
-.pp-cards { list-style: none; margin: var(--space-3) 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.pp-card { margin: 0; padding: var(--space-2) var(--space-3) var(--space-3); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); background: var(--paper-light); }
-.pp-card h5 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; }
-.pp-card p { margin: var(--space-1) 0 var(--space-2); }
-.pp-shot { display: block; width: 100%; max-width: 32rem; height: auto; margin: 0 0 var(--space-2); border: var(--stroke) solid var(--ink-soft); border-radius: var(--radius-sm); }
-.pp-card a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; display: inline-block; min-height: 32px; }
-.pp-card a:focus-visible, .pp-go:focus-visible, .pp-mail:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.pp-go:focus-visible, .pp-mail:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .pp-note { color: var(--ink-soft); }
 
 .pp-go, .pp-mail { display: inline-block; margin: var(--space-1) 0; padding: var(--space-1) var(--space-3); min-height: 32px; box-sizing: border-box; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); background: var(--dough); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md); text-decoration: none; box-shadow: var(--shadow-paper); }
@@ -20,23 +14,48 @@
 
 .pp-hero { display: flex; flex-direction: column; }
 .pp-hero .pp-go { align-self: flex-start; }
-.pp-hero .pp-avatar, .pp-hero .win-heading { order: -2; }
-.pp-lead { order: -1; font-family: var(--font-display); font-size: 1.5rem; }
+.pp-title { display: flex; align-items: center; gap: var(--space-3); }
+.pp-title .win-heading { margin: 0; }
+.pp-lead { font-family: var(--font-display); font-size: 1.5rem; }
 .pp-counts { list-style: none; margin: var(--space-2) 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); font-family: var(--font-display); font-size: 1.15rem; }
-.pp-sub, .pp-school h4, .pp-course h5 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-display); font-weight: 400; }
 .pp-tag { display: inline-block; padding: 0 var(--space-2); background: var(--basil-tint); color: var(--ink); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); font-size: 0.85rem; }
-.pp-tag-coming { background: var(--dough-tint); border-style: dashed; }
-.pp-course h5 { font-size: 1.1rem; }
-.pp-course details { margin: var(--space-2) 0; }
-.pp-course summary { min-height: 32px; cursor: pointer; font-weight: 700; }
-.pp-stops, .pp-steps { margin: var(--space-2) 0; padding-left: var(--space-4); }
-.pp-stops li { margin: 0 0 var(--space-2); }
-.pp-stops a, .pp-course p a { color: var(--ink); font-weight: 700; display: inline-block; min-height: 32px; }
-.pp-lesson { display: block; color: var(--ink-soft); }
-.pp-stops a:focus-visible, .pp-course p a:focus-visible, .pp-course summary:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-@container (min-width: 720px) {
-  .pp-cards { display: grid; grid-template-columns: 1fr 1fr; }
+.pp-tag-started { background: var(--dough-tint); }
+.pp-tag-planned { background: var(--paper-light); border-style: dashed; }
+
+/* The university: a strip of marks and a list of tiles for each school. */
+.pp-legend span { white-space: nowrap; }
+.pp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.pp-mark { display: inline-block; width: 0.8rem; height: 0.8rem; box-sizing: border-box; vertical-align: middle; border: var(--stroke) solid var(--ink); border-radius: 2px; }
+.pp-mark-live { background: var(--ink); }
+.pp-mark-started { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.pp-mark-planned { border-style: dashed; background: transparent; }
+.pp-school { margin-top: var(--space-3); }
+.pp-school h4 { margin: 0 0 var(--space-1); font-family: var(--font-display); font-weight: 400; }
+.pp-school p { margin: 0 0 var(--space-1); }
+.pp-school summary { min-height: 32px; cursor: pointer; font-weight: 700; }
+.pp-summary { display: inline; }
+.pp-school summary:focus-visible, .pp-tile a:focus-visible, .pp-also a:focus-visible, .pp-lessons a:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.pp-strip { display: inline-flex; flex-wrap: wrap; gap: 2px; vertical-align: middle; margin-right: var(--space-2); }
+.pp-tiles { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--space-2); }
+.pp-tile { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; padding: var(--space-1) var(--space-2); color: var(--ink); background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); }
+.pp-code { font-family: var(--font-display); }
+.pp-tile a { color: var(--ink); font-weight: 700; display: inline-block; min-height: 32px; line-height: 32px; }
+.pp-eps { color: var(--ink); font-size: 0.85rem; }
+
+/* The lesson pictures. */
+.pp-lessons { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+.pp-lessons li { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.pp-shot { display: block; width: 100%; height: auto; border: var(--stroke) solid var(--ink-soft); border-radius: var(--radius-sm); }
+.pp-lesson-name { font-family: var(--font-display); font-size: 1.05rem; }
+.pp-lesson-line { font-size: 0.9rem; }
+.pp-also a { color: var(--ink); font-weight: 700; display: inline-block; min-height: 32px; line-height: 32px; }
+@container (min-width: 480px) {
   .pp-counts { flex-direction: row; gap: var(--space-4); }
+  .pp-tiles { grid-template-columns: repeat(2, 1fr); }
+  .pp-lessons { grid-template-columns: repeat(3, 1fr); }
+}
+@container (min-width: 720px) {
+  .pp-tiles { grid-template-columns: repeat(3, 1fr); }
 }
 
 .pp-milestones { margin: var(--space-3) 0; padding-left: var(--space-4); }

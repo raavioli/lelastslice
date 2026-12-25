@@ -1,4 +1,6 @@
-// The real pages the cards show, captured by e2e/product-shots.spec.ts into ./shots/<page>.png (a page's id, or "test", "roadmap" or "campus").
+// The real pages, captured by e2e/product-shots.spec.ts into ./shots/<page>.png (a page's id, or "test", "roadmap" or "campus").
+// The product page shows only the six episode pages (lecture, practice, handout, deck, formulas, takeaways); test, roadmap and
+// campus are kept, unused by the page, until the capture is cleaned up.
 const files = import.meta.glob('./shots/*.png', { eager: true, import: 'default' }) as Record<string, string>
 
 /** The shot of each page by id: lecture, practice, handout, deck, formulas, takeaways, test, roadmap and campus. */

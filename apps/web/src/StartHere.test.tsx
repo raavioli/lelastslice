@@ -10,7 +10,6 @@ import { initialState, saveState } from './windows/store'
 
 const LIVE: Live = {
   school: 'mathematics',
-  courseTitle: 'MATH 101: Maths for AI',
   seasons: 1,
   episodes: 1,
   firstSeason: { slug: 'season-1', title: 'Season 1' },
