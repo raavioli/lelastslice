@@ -41,7 +41,7 @@ export const LAND_OUTLINE: readonly [number, number, 0 | 1][] = [
 
 // Round to 2 decimals, an exact half to the even hundredth (-144.125 -> -144.12, -12.875 -> -12.88), as the Python
 // `round` that made the spec's numbers does. A value that is not an exact binary half rounds the usual way.
-function round2(n: number): number {
+export function round2(n: number): number {
   const x = Math.abs(n) * 100
   const f = Math.floor(x)
   const r = x - f === 0.5 ? (f % 2 === 0 ? f : f + 1) : Math.round(x)
@@ -76,10 +76,10 @@ export function smoothRing(ctrl: readonly (readonly [number, number, 0 | 1])[], 
 /** The land ring, computed once: 101 points, starting at (-134, 22). */
 export const LAND_RING: readonly RingPoint[] = smoothRing(LAND_OUTLINE)
 
-const toPairs = (ring: readonly { x: number; y: number }[]): number[] => ring.flatMap((p) => [p.x, p.y])
+export const toPairs = (ring: readonly { x: number; y: number }[]): number[] => ring.flatMap((p) => [p.x, p.y])
 
 // Even odd ray cast on a flat ring (the same test as `inside` in names.ts).
-function inside(pts: number[], x: number, y: number): boolean {
+export function inside(pts: number[], x: number, y: number): boolean {
   let hit = false
   for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
     const [xi, yi, xj, yj] = [pts[i]!, pts[i + 1]!, pts[j]!, pts[j + 1]!]

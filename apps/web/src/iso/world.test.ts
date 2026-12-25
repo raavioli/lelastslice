@@ -9,17 +9,21 @@ import { buildCampusLayout } from './layout'
 import { isDoorKit } from './pieces/movers/halls'
 import { isMoving } from './pieces/movers/mover'
 import { ISLAND_TOP } from './pieces/ground/island'
-import { coastDistance, LAND_RING, onLand, onLawn } from './pieces/ground/land'
+import { coastDistance, inside, LAND_RING, onLand, onLawn, toPairs } from './pieces/ground/land'
 import { EDGE } from './pieces/roads/network'
 import { PLOT_LABEL } from './pieces/roads/plotMarker'
 import { breakwater } from './pieces/ground/breakwater'
 import { FERRY_PIER, MARINA_PIER, pier } from './pieces/ground/pier'
 import { waves } from './pieces/ground/waves'
+import { placePart } from './places'
+import { PAVER } from './pieces/ground/paving'
+import { POND_BANK } from './pieces/ground/pond'
+import { shadowRing, shadows } from './pieces/ground/shadow'
 import { AREAS, classroomFurniture, WHITEBOARD } from './interior'
 import { targetCam } from './overlay'
 import { roadmapOf } from '../roadmap'
 import { C } from './shapes'
-import { assemble, buildingPart, buildWorld, openSea, roadArrows, whiteboardLayout } from './world'
+import { assemble, buildingPart, buildWorld, campusCasters, openSea, roadArrows, whiteboardLayout } from './world'
 import { inkOf, NAME_INK } from './names'
 
 // How far a name stands over the highest point its building paints, in iso units: 0.7, or for a name with a tail that would hang into the roof, higher by the depth of the tail.
@@ -504,7 +508,7 @@ describe('every school stands in a yard on the one land', () => {
 
 // What the near band alone adds of the life layer (LLS-171 slice 2, spec section 6): seats, people standing, crates, the lamps beside the walk and the quay.
 const PLAZA_LAMPS = new Set(['lamp-6-6', 'lamp-6--6', 'lamp--6-6', 'lamp--6--6'])
-const isLifeDetail = (it: DrawItem) => /^(seat|stander|crates)\//.test(it.id) || (it.id.startsWith('lamp-') && !PLAZA_LAMPS.has(it.id)) || it.id === 'walker/10' || it.id === 'walker/11'
+const isLifeDetail = (it: DrawItem) => /^(seat|stander|crates|reeds|duck)\//.test(it.id) || (it.id.startsWith('lamp-') && !PLAZA_LAMPS.has(it.id)) || it.id === 'walker/10' || it.id === 'walker/11'
 
 describe('the zoom band in the draw list', () => {
   const far = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, band: 'far' })
@@ -530,6 +534,15 @@ describe('the life layer in the zoom bands', () => {
     expect(far.items.find((i) => i.id === 'walker/11')).toBeUndefined()
     for (const id of ['walker/10', 'walker/11']) expect(world.items.filter((i) => i.id === id), id).toHaveLength(1)
     expect([count(world, 'seat/'), count(world, 'stander/'), count(world, 'crates/'), count(world, 'lamp-')]).toEqual([7, 5, 1, 14])
+    // The pond is ground in both bands; its reeds and its duck are near detail.
+    expect([count(far, 'reeds/'), count(far, 'duck/'), count(far, 'pond'), count(world, 'reeds/'), count(world, 'duck/'), count(world, 'pond')]).toEqual([0, 0, 1, 3, 1, 1])
+  })
+
+  // G1: the pond is a ground sheet, painted under the footpath.
+  it('G1 ranks the pond under the footpath', () => {
+    const sheets = world.items.slice(0, world.ground).map((i) => i.id)
+    expect(sheets.indexOf('pond')).toBeGreaterThanOrEqual(0)
+    expect(sheets.indexOf('pond')).toBeLessThan(sheets.indexOf('paths'))
   })
 
   it('keeps the chimney and the van parked at the kitchen door in both bands', () => {
@@ -544,15 +557,15 @@ describe('the life layer in the zoom bands', () => {
 })
 
 // Every id a mover can carry: a boat, a bus, or a piece of the life layer.
-const MOVER_ID = /^(bus|sail-boat|row-boat|fishing-boat|ferry)-|^(walker|scooter|van|gull)\/|^smoke\/puff-/
+const MOVER_ID = /^(bus|sail-boat|row-boat|fishing-boat|ferry)-|^(walker|scooter|van|gull|duck)\/|^smoke\/puff-/
 
 describe('motion in the draw list', () => {
   // F2: every mover runs unless the learner asks for reduced motion, and then none does, in either band.
-  it('F2 runs every boat, bus and life mover, and nothing else, unless the learner asks for reduced motion: 32 in the far band, 34 in the near band', () => {
+  it('F2 runs every boat, bus and life mover, and nothing else, unless the learner asks for reduced motion: 32 in the far band, 35 in the near band', () => {
     const far = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, band: 'far' })
     expect(far.items.filter(isMoving)).toHaveLength(32)
     const moving = world.items.filter(isMoving).map((i) => i.id)
-    expect(moving).toHaveLength(34)
+    expect(moving).toHaveLength(35)
     expect(moving.every((id) => MOVER_ID.test(id))).toBe(true)
     for (const band of ['far', 'near'] as const) {
       const still = buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, reducedMotion: true, band })
@@ -614,17 +627,17 @@ describe('world draw list', () => {
   const tuned = buildWorld(campusCatalogue, layout, { [LARGE]: 4, 'maths/algebra': 1 }, campusDone, { folders: FOLDERS })
 
   it('paints the ground sheets first, in their order', () => {
-    const ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'paths', 'roads/ground', 'road:', 'plaza']
+    const ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'pond', 'paths', 'roads/ground', 'road:', 'plaza', 'shadows']
     const sheets = world.items.slice(0, world.ground)
     const ranks = sheets.map((i) => ORDER.findIndex((p) => i.id.startsWith(p)))
     expect(ranks.filter((r) => r < 0)).toEqual([])
     expect(ranks, 'ranks never fall').toEqual([...ranks].sort((a, b) => a - b))
-    // Every sheet the world draws, once: the coast five, the lawn, the waves, a yard for each school, the plots, the crust, the quay, the footpath, the road ground, a lane for each prerequisite, the plaza.
-    expect(world.ground).toBe(1 + 1 + 1 + 1 + 1 + 1 + layout.districts.length + layout.plots.length + 1 + 1 + 1 + 1 + layout.roads.length + 1)
+    // Every sheet the world draws, once: the coast five, the lawn, the waves, a yard for each school, the plots, the crust, the quay, the pond, the footpath, the road ground, a lane for each prerequisite, the plaza, the shadows.
+    expect(world.ground).toBe(1 + 1 + 1 + 1 + 1 + 1 + layout.districts.length + layout.plots.length + 1 + 1 + 1 + 1 + 1 + layout.roads.length + 1 + 1)
     // A sheet lies on the water or on the island top: nothing of it stands.
     for (const it of sheets) expect(it.box.z + it.box.h, it.id).toBeLessThanOrEqual(ISLAND_TOP + 0.3)
     // And nothing after them is a sheet.
-    expect(world.items.slice(world.ground).filter((i) => /^(coast\/|land$|yard\/|plot\/|crust$|quay$|paths$|waves$|roads\/ground$|road:|plaza$)/.test(i.id))).toEqual([])
+    expect(world.items.slice(world.ground).filter((i) => /^(coast\/|land$|yard\/|plot\/|crust$|quay$|pond$|paths$|waves$|roads\/ground$|road:|plaza$|shadows$)/.test(i.id))).toEqual([])
   })
 
   it('refuses a ground sheet that has no place in the order', () => {
@@ -725,16 +738,22 @@ describe('the plaza', () => {
     return { ratio: rx / ry, worst: Math.max(...xs.map((x, k) => Math.abs(Math.hypot((x - cx) / rx, (ys[k]! - cy) / ry) - 1))) }
   }
 
-  it('is a round disc of plain cream, with a dashed ring inside its edge', () => {
+  it('is a round disc of stone flags, with a dashed ring inside its edge', () => {
     const plaza = world.items.find((i) => i.id === 'plaza')!
     const disc = polys('plaza')[0]!
-    expect(disc.fill).toBe('#f4e2bd') // rule: plaza-plain-cream
+    expect(disc.fill).toEqual(PAVER)
+    expect(PAVER).toMatchObject({ a: '#f4e2bd' })
     expect(disc.pts.length / 2).toBeGreaterThanOrEqual(36)
     const r = offRound(disc.pts)
     expect(r.ratio).toBeCloseTo(2, 1)
     expect(r.worst).toBeLessThan(0.02)
     expect(plaza.shapes.some((sh) => sh.kind === 'line' && sh.stroke.dash !== undefined)).toBe(true)
     expect(plaza.inert).toBe(true)
+  })
+
+  it('V1 paves the plaza and the footpath with one material', () => {
+    const footpath = world.items.find((i) => i.id === 'paths')!.shapes[0]!
+    expect(polys('plaza')[0]!.fill).toEqual((footpath as { fill: unknown }).fill)
   })
 
   it('has a round fountain topped by a pizza slice, and no jets', () => {
@@ -798,5 +817,100 @@ describe('the life layer across the zoom bands', () => {
     const sharedNear = near.filter((id) => inFar.has(id))
     const moved = sharedFar.filter((id, i) => sharedNear[i] !== id && MOVER_ID.test(id))
     expect(moved.sort()).toEqual(['gull/3', 'walker/2', 'walker/3', 'walker/8'])
+  })
+})
+
+describe('the shadows in the draw list', () => {
+  const treesOf = (w: typeof world) => w.items.filter((i) => i.id.startsWith('tree/'))
+  const shadowOf = (w: typeof world) => w.items.find((i) => i.id === 'shadows')!
+  const points = (w: typeof world) => (shadowOf(w).shapes[0] as { pts: number[] }).pts.length / 2
+
+  // G2: who casts, from the table of the spec.
+  it('G2 throws one shadow for every hall, roofed place, house and tree, the pavilion, the lighthouse, the fountain and the parked van', () => {
+    const casters = campusCasters(layout, treesOf(world))
+    expect(casters).toHaveLength(119)
+    const ids = casters.map((c) => c.id)
+    for (const flat of ['hangout', 'pool', 'meditation']) expect(ids, flat).not.toContain(flat)
+    expect(ids).toEqual(expect.arrayContaining(['registrar', 'stadium', 'library', 'pizza', 'coffee', 'pavilion', 'lighthouse', 'fountain', 'van/kitchen']))
+    expect(ids).not.toContain('van/supply') // a mover casts no shadow
+    // Measured 2026-12-25: 1166 on the slice's first build; 1166 after the drawn bodies fix (the Stadium's 8 point ellipse adds 2, the lighthouse's rect takes 2 away);
+    // 1190 with the Stadium drawn at its bowl's 32 points (33 joined where 9 were).
+    expect(points(world)).toBe(1190)
+  })
+
+  // M1: a caster is what is drawn, not the lot it stands in. Its footprint (the ring at height 0) lies inside the drawn body.
+  const footOf = (c: ReturnType<typeof campusCasters>[number]) => shadowRing({ ...c, h: 0 })
+  const casterOf = (id: string) => campusCasters(layout, treeItems(world)).find((c) => c.id === id)!
+  const drawn = (id: string) => world.items.find((i) => i.id === id)!.box
+  const within = (pts: [number, number][], b: { x: number; y: number; w: number; d: number }) => pts.every(([x, y]) => x >= b.x - 1e-6 && x <= b.x + b.w + 1e-6 && y >= b.y - 1e-6 && y <= b.y + b.d + 1e-6)
+  const treeItems = (w: typeof world) => w.items.filter((i) => i.id.startsWith('tree/'))
+
+  it('M1 casts the Pizza Center and the Coffee Shop from their drawn body, not the lot with its forecourt', () => {
+    for (const id of ['pizza', 'coffee']) expect(within(footOf(casterOf(id)), drawn(`${id}/body`)), id).toBe(true)
+  })
+
+  it('M1 casts the Library from its slab and portico, not the steps of its forecourt', () => {
+    expect(within(footOf(casterOf('library')), drawn('library/slab'))).toBe(true)
+  })
+
+  it('M1 casts the Stadium from its bowl as an ellipse, not the lot with its forecourt', () => {
+    const c = casterOf('stadium')
+    expect('rx' in c && 'ry' in c).toBe(true)
+    expect(footOf(c)).toHaveLength(32) // the bowl is drawn with N = 32 in places.ts
+    expect(within(footOf(c), drawn('stadium/bowl'))).toBe(true)
+  })
+
+  it('M1 keeps each caster inside its drawn body for a door on x too, as places.ts draws one for either door', () => {
+    const flipped = { ...layout, civics: layout.civics.map((c) => ({ ...c, door: 'x' as const })) }
+    const made = new Map(flipped.civics.map((c) => [c.id, placePart({ ...c, box: { ...c.box, z: 0 } }).items]))
+    const casters = campusCasters(flipped, [])
+    const bodies: [string, string][] = [['pizza', 'body'], ['coffee', 'body'], ['library', 'slab'], ['stadium', 'bowl']]
+    for (const [id, part] of bodies) {
+      const b = made.get(id)!.find((i) => i.id === `${id}/${part}`)!.box
+      expect(within(footOf(casters.find((c) => c.id === id)!), b), id).toBe(true)
+    }
+  })
+
+  it('M1 casts the Registrar from the whole lot, which its roof covers', () => {
+    const roof = drawn('registrar/roof')
+    expect(within(footOf(casterOf('registrar')), roof)).toBe(true)
+  })
+
+  // L7: the lighthouse shadow joins the tower's base; it does not float free of it.
+  it('L7 joins the lighthouse shadow to its base', () => {
+    const base = drawn('lighthouse')
+    const ring = shadowRing(casterOf('lighthouse'))
+    expect(ring.every(([x, y]) => onLand(x, y)), 'every point on the land, so the sheet keeps the ring').toBe(true)
+    expect(ring.some(([x, y]) => x >= base.x && x <= base.x + base.w && y >= base.y && y <= base.y + base.d)).toBe(true)
+  })
+
+  // L6: no kept shadow ring reaches the pond's bank. The helper is checked on a ring that does (the control). It checks ring corners only,
+  // which covers the tree blobs (round rings of 8 points) that are the casters able to reach the pond.
+  it('L6 throws no shadow onto the pond bank', () => {
+    const reaches = (ring: [number, number][]) => ring.some(([x, y]) => inside(toPairs(POND_BANK), x, y))
+    const near = shadowRing({ id: 'beside', h: 5, rect: { x0: 100, y0: 90, x1: 112, y1: 98 } })
+    expect(reaches(near)).toBe(true) // the control: a hall beside the pond would
+    const kept = shadows(campusCasters(layout, treeItems(world)))[0]!
+    expect(kept).toBeDefined()
+    const casters = campusCasters(layout, treeItems(world)).filter((c) => shadowRing(c).every(([x, y]) => onLand(x, y)))
+    expect(casters.filter((c) => reaches(shadowRing(c))).map((c) => c.id)).toEqual([])
+  })
+
+  // G3: the shadows lie over every ground sheet and under everything that stands.
+  it('G3 lays the shadows over every ground and under everything that stands', () => {
+    const sheets = world.items.slice(0, world.ground).map((i) => i.id)
+    expect(sheets[sheets.length - 1]).toBe('shadows')
+    expect(world.items.slice(world.ground).some((i) => i.id === 'shadows')).toBe(false)
+  })
+
+  // G4: the same shadows in both bands and both motion modes.
+  it('G4 casts the same shadows in both bands and both motion modes', () => {
+    const four = [
+      world,
+      buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, band: 'far' }),
+      buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, reducedMotion: true }),
+      buildWorld(campusCatalogue, layout, {}, campusDone, { folders: FOLDERS, reducedMotion: true, band: 'far' }),
+    ]
+    for (const w of four.slice(1)) expect(shadowOf(w)).toEqual(shadowOf(four[0]!))
   })
 })

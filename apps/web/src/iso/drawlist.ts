@@ -10,11 +10,12 @@ import type { Box3 } from './iso'
 // (world x to (1, 0.5), world y to (-1, 0.5)).
 export type Paint =
   | string
-  | { pattern: 'checker' | 'grid'; a: string; b: string; cell: number }
+  | { pattern: 'checker' | 'grid'; a: string; b: string; cell: number; joint?: number } // joint: the width of a grid line, in world units; a checker ignores it
 
 // The id a pattern paint gets in the SVG defs.
 export function patternId(p: Exclude<Paint, string>): string {
-  return `pat-${p.pattern}-${p.a.slice(1)}-${p.b.slice(1)}-${String(p.cell).replace('.', '_')}`
+  const joint = p.joint === undefined ? '' : `-j${String(p.joint).replace('.', '_')}`
+  return `pat-${p.pattern}-${p.a.slice(1)}-${p.b.slice(1)}-${String(p.cell).replace('.', '_')}${joint}`
 }
 
 export type Stroke = {
@@ -34,6 +35,7 @@ export type Shape =
       fill: Paint | null
       stroke: Stroke | null
       hatch?: boolean // overlay diagonal ink hatching at a fixed screen density
+      alpha?: number // fill opacity, above 0 to 1; written on this polygon alone, never a group
     }
   | { kind: 'line'; pts: number[]; stroke: Stroke } // open polyline
   | {
