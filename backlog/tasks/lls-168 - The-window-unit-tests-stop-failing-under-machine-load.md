@@ -21,7 +21,7 @@ Measured by the platform session on 2026-12-22, at machine load averages of 84 t
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Each named test is fixed at its cause, and none has its timeout raised or is skipped
-- [ ] #2 Ten consecutive full web unit runs pass while the machine is loaded (a load average above the core count, recorded per run)
+- [ ] #2 Ten hosted CI runs of the web job on the pull request head all pass, each run id recorded (decision-53)
 - [ ] #3 A note in the test docs names the cause found for each, so the next slow test is caught early
 <!-- AC:END -->
 
