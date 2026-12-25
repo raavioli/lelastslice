@@ -14,6 +14,8 @@ const SELECTOR = '[aria-label="Campus map"] *'
 // Measured on 2026-12-24 with the life layer in (LLS-171 slice 2): the same mount in jsdom counts 3012 elements before it and 3091 after, so +79 as the spec
 // predicts, and the browser count should be 2994 + 79 = 3073 (inference: the hosted run logs the true count; correct this if it differs). The ceiling is
 // that count plus 2 in 100 (3134.5), rounded up to the next 10.
+// Measured on 2026-12-25 with the ground slice (LLS-171 slice 3: the pond, the shadow sheet and the flags' pattern), in the browser: 3084 elements, as the spec
+// predicted (3073 + 11). The ceiling did not move.
 const CEILING = 3140
 
 test.use({ viewport: { width: 1280, height: 800 } })

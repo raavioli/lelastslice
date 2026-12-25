@@ -688,7 +688,8 @@ measure; nothing here moves a hall, an island, a road or a place.
    a basin of water and, on a post, a slice of pizza, point down,
    under its crust. Four lamp posts, each under a gold lantern, stand
    on gold rings of the paving, clear of both trunks. The fountain is
-   at most 8 shapes; the jets are gone.
+   at most 8 shapes; the jets are gone. Since LLS-171 slice 3 the disc is
+   paved in stone flags, as doc-16 states.
 5. Trees. "Scatter and placement rules" holds the rule. Measured with
    the demo fixture: 27 groves and clusters and 10 palms, where there
    were 6 and 30; 3 round trees at least on every island but the

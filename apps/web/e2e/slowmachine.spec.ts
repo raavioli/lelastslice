@@ -51,3 +51,41 @@ test('on a CPU sixteen times slower than a laptop, /demo reports its time to the
   expect(ms).toBeGreaterThan(0)
   expect(seen!).toBeLessThanOrEqual(after)
 })
+
+// LLS-171 slice 3, the performance budget (backlog/docs/specs, "The campus ground: flags, pond and shadows", section "Performance budget"): a drag across
+// the map on a phone sized view and a CPU four times slower. An init script notes performance.now() in every animation frame; the test drags the
+// map with the button down, 40 moves of 6 px down the map (240 px, which fits a phone's 844), each awaited, and prints the median and the 95th centile gap between the frames of the drag. The lane
+// records the figure before and after. It fails only if no frame was recorded: the budget is read from the printed figure, not asserted here.
+test('on a phone sized view and a CPU four times slower, a drag across the map reports its frame gaps', async ({ page, errors, browserName }) => {
+  test.skip(browserName !== 'chromium', 'CPU throttling is a Chromium DevTools feature')
+  void errors
+  await page.setViewportSize({ width: 390, height: 844 })
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  await page.addInitScript(() => {
+    const w = window as unknown as { frameTimes: number[] }
+    w.frameTimes = []
+    const tick = () => {
+      w.frameTimes.push(performance.now())
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+  await page.goto('/demo')
+  await expect(map(page)).toBeVisible()
+  const box = (await map(page).boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.waitForTimeout(500)
+  const start = await page.evaluate(() => performance.now())
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  for (let i = 1; i <= 40; i++) await page.mouse.move(x, y + i * 6)
+  await page.mouse.up()
+  const end = await page.evaluate(() => performance.now())
+  const all = await page.evaluate(() => (window as unknown as { frameTimes: number[] }).frameTimes)
+  const frames = all.filter((t) => t >= start && t <= end)
+  expect(frames.length, 'frames recorded during the drag').toBeGreaterThan(1)
+  const gaps = frames.slice(1).map((t, i) => t - frames[i]!).sort((a, b) => a - b)
+  const at = (p: number) => gaps[Math.min(gaps.length - 1, Math.floor(p * gaps.length))]!
+  console.log(`DRAG frames=${frames.length} median=${at(0.5).toFixed(1)} p95=${at(0.95).toFixed(1)}`)
+})

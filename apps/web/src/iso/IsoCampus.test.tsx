@@ -7,6 +7,8 @@ import type { DeskFolder } from './interior'
 import { PLACES } from './placeSpecs'
 import { frameCam } from './camera'
 import { buildCampusLayout } from './layout'
+import { patternId, SvgDefs, SvgScene } from './svg/SvgScene'
+import type { DrawItem, Shape } from './drawlist'
 import { IsoCampus, MAX_FLIGHT_MS, MIN_FLIGHT_MS, PERF_CAP, type WindowRequest } from './IsoCampus'
 import { campusTestBudget } from '../test-campus-budget'
 
@@ -886,5 +888,44 @@ describe('the keyboard focus ring', () => {
     where.mockReturnValue(box(700, 200, 40, 20))
     act(() => void fireEvent.wheel(campus(), { deltaY: -200, clientX: 640, clientY: 380 }))
     await waitFor(() => expect(mark().style.left).not.toBe(first))
+  })
+})
+
+describe('the draw list additions of the ground slice', () => {
+  const box = { x: 0, y: 0, z: 0, w: 1, d: 1, h: 0 }
+  const sheet = (shapes: Shape[]): DrawItem => ({ id: 'probe', box, shapes, inert: true })
+  const square = [0, 0, 1, 0, 1, 1, 0, 1]
+  const drawn = (shapes: Shape[]) => {
+    const { container } = render(
+      <svg>
+        <SvgScene items={[sheet(shapes)]} names={new Map()} selected="" onPick={() => {}} />
+      </svg>,
+    )
+    return [...container.querySelectorAll('polygon')]
+  }
+
+  it('paints a polygon that has an alpha with that fill opacity, and one that has none with no fill opacity', () => {
+    const [shadow, plain] = drawn([
+      { kind: 'poly', pts: square, fill: '#2b2b2b', stroke: null, alpha: 0.2 },
+      { kind: 'poly', pts: square, fill: '#2b2b2b', stroke: null },
+    ])
+    expect(shadow!.getAttribute('fill-opacity')).toBe('0.2')
+    expect(plain!.hasAttribute('fill-opacity')).toBe(false)
+  })
+
+  it("draws a grid paint's lines as wide as its joint, under an id of its own", () => {
+    const flat = { pattern: 'grid' as const, a: '#f4e2bd', b: '#c8a96e', cell: 1 }
+    const jointed = { ...flat, joint: 0.08 }
+    expect(patternId(jointed)).not.toBe(patternId(flat))
+    expect(patternId(flat)).toBe('pat-grid-f4e2bd-c8a96e-1')
+    const item = (fill: typeof flat): DrawItem => sheet([{ kind: 'poly', pts: square, fill, stroke: null }])
+    const { container } = render(
+      <svg>
+        <SvgDefs items={[item(flat), item(jointed)]} s={1} />
+      </svg>,
+    )
+    const width = (id: string) => container.querySelector(`pattern[id="${id}"] path`)!.getAttribute('stroke-width')
+    expect(width(patternId(jointed))).toBe('0.08')
+    expect(width(patternId(flat))).toBe('0.02')
   })
 })

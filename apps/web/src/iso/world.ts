@@ -11,7 +11,7 @@ import { ink, type DrawItem, type Paint, type Shape, type Stroke } from './drawl
 import { AREAS, classroomFurniture, classroomProps, DESK_H, DESK_ZONE, roadmapLayout, type AreaKind, type DeskFolder, type Furniture, type Prop } from './interior'
 import { project, ZS, type Box3, type Vec3 } from './iso'
 import { jitterShapes } from './jitter'
-import { BD, BW, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type CivicLayout, type Rect } from './layout'
+import { BD, BW, MEDITATION_SITE, ROAD_W, WALL_H, type BuildingLayout, type CampusLayout, type CivicLayout, type Rect } from './layout'
 import { breakwater } from './pieces/ground/breakwater'
 import { buoy } from './pieces/ground/buoy'
 import { coast } from './pieces/ground/coast'
@@ -22,6 +22,11 @@ import { HOUSES, mainland } from './pieces/ground/mainland'
 import { FERRY_PIER, MARINA_PIER, pier } from './pieces/ground/pier'
 import { crates } from './pieces/ground/crates'
 import { PATH_KEEP_CLEAR, paths } from './pieces/ground/paths'
+import { PAVER } from './pieces/ground/paving'
+import { POND_KEEP_CLEAR, pond } from './pieces/ground/pond'
+import { shadows, type Caster } from './pieces/ground/shadow'
+import { reeds } from './pieces/ground/reeds'
+import { ducks } from './pieces/movers/duck'
 import { quay } from './pieces/ground/quay'
 import { seats } from './pieces/ground/seat'
 import { treeFootprints, trees } from './pieces/ground/trees'
@@ -32,7 +37,7 @@ import { ecoBuses } from './pieces/movers/ecoBus'
 import { gulls } from './pieces/movers/gull'
 import { scooters } from './pieces/movers/scooter'
 import { chimney, smoke } from './pieces/movers/smoke'
-import { vans } from './pieces/movers/van'
+import { VANS, vans } from './pieces/movers/van'
 import { isNearWalker, standers, walkers } from './pieces/movers/walker'
 import { hall, isDoorKit } from './pieces/movers/halls'
 import { buildingNameSpots, schoolNameSpots, settleNames, type NameSpot } from './names'
@@ -192,13 +197,14 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
       { x0: -32, y0: 92, x1: 32, y1: 96 }, // the quay apron
       { x0: 28, y0: 92, x1: 32, y1: 134 },
       ...PATH_KEEP_CLEAR, // rule: world-trees-off-the-paths
+      ...POND_KEEP_CLEAR, // rule: world-trees-off-the-pond
       around(LIGHTHOUSE.x, LIGHTHOUSE.y, 2),
       ...HOUSES,
     ],
   })
 
   // The land and its coast, then the ground that carries a click: a yard for each school, the ground of each plot.
-  sheets.push(...coast(), ...land(), ...quay(), ...paths())
+  sheets.push(...coast(), ...land(), ...quay(), ...pond(), ...paths())
   for (const y of layout.yards) sheets.push(...yard({ slug: y.id, rect: y.rect }))
   layout.plots.forEach((p, k) => sheets.push(...plotGround({ n: p.n, rect: layout.plotRects[k]! })))
   for (const d of layout.districts) {
@@ -222,16 +228,17 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
   // The roads: the ground of every road is one sheet.
   sheets.push(...roadGround(layout.network, { roundabouts }))
 
-  // The plaza, as the A4 stills draw it: a round disc of plain cream over the crossing of the trunks, a dashed ring
+  // The plaza, as the A4 stills draw it: a round disc of stone flags (PAVER, the footpath's paint) over the crossing of the trunks, a dashed ring
   // inside its edge and a gold ring under each lamp; on it a round fountain and four lamp posts.
   const pz = Z_PLAZA + 0.002
   const lampAt = 6 // on the paving inside the dashed ring, clear of the fountain's basin and of both trunks
   const lamps = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]): [number, number] => [sx! * lampAt, sy! * lampAt])
   const gold: Shape = { kind: 'poly', pts: joinRings(lamps.map(([x, y]) => (disc(x, y, pz, 1.1, C.cheese, null, 14) as { pts: number[] }).pts)), fill: C.cheese, stroke: null } // rule: lamp-on-gold-ring
+  const plazaFill: Paint = PAVER // rule: plaza-is-paved
   const plaza = item(
     'plaza',
     { x: -PLAZA_R, y: -PLAZA_R, z: Z_PLAZA, w: 2 * PLAZA_R, d: 2 * PLAZA_R, h: 0.002 },
-    [disc(0, 0, pz, PLAZA_R, C.doughTint, ink(), 40), ringLine(0, 0, pz, PLAZA_R - 1.4, { color: C.dough, width: 0.4, unit: 'iso', dash: [1.6, 1.2] }), gold], // rule: plaza-plain-cream
+    [disc(0, 0, pz, PLAZA_R, plazaFill, ink(), 40), ringLine(0, 0, pz, PLAZA_R - 1.4, { color: C.dough, width: 0.4, unit: 'iso', dash: [1.6, 1.2] }), gold],
     CRISP,
     { inert: true },
   )
@@ -244,7 +251,9 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
   const piers = [...pier(FERRY_PIER), ...pier(MARINA_PIER)]
   const arms = breakwater()
   const mouth = [buoy({ id: 'buoy/mouth-tomato', x: MOUTH.x0, y: MOUTH.y }), buoy({ id: 'buoy/mouth-basil', x: MOUTH.x1, y: MOUTH.y, colour: C.basil })]
-  items.push(...arms, ...piers, ...mouth, ...lighthouse(LIGHTHOUSE), ...mainland(), ...trees({ roads: lines, footprints }))
+  const treeItems = trees({ roads: lines, footprints })
+  items.push(...arms, ...piers, ...mouth, ...lighthouse(LIGHTHOUSE), ...mainland(), ...treeItems)
+  sheets.push(...shadows(campusCasters(layout, treeItems))) // rule: shadows-know-no-motion
 
   // The sea: open water is off the land and 2 units off every coast, and off the piers, the arms and the buoys of the mouth.
   const taken: Rect[] = [...piers, ...arms.filter((a) => a.id.startsWith('breakwater/arm-'))].map((d) => rectOf(d.box))
@@ -265,6 +274,54 @@ export function openSea(taken: Rect[]): (x: number, y: number) => boolean {
 
 // Where the lighthouse stands, on the tip of the peninsula, and the two buoys that mark the mouth of the harbour (spec section 6).
 const LIGHTHOUSE = { x: 146, y: 146 }
+
+// What each place keeps off its caster: the depth of the forecourt, steps or porch on the door side, from places.ts (shop FRONT, library STEPS_D, stadium FORE).
+const SHOP_FRONT = 2.4
+const LIBRARY_STEPS = 2.4
+const STADIUM_FORE = 2.6
+/** A lot's drawn body: the lot less `front` on the door side, the door being at the far end of y ('y') or of x ('x'). */
+const bodyRect = (c: CivicLayout, front: number): Rect => (c.door === 'y' ? { x0: c.box.x, y0: c.box.y, x1: c.box.x + c.box.w, y1: c.box.y + c.box.d - front } : { x0: c.box.x, y0: c.box.y, x1: c.box.x + c.box.w - front, y1: c.box.y + c.box.d })
+
+/**
+ * Who casts a shadow on the one shadows sheet (spec, "Shadows"): every hall and the roofed places, the pavilion of the Meditation Room, the
+ * houses, the lighthouse, the fountain, the parked vans and the trees. The Hang Out, the pool and the garden are flat. Nothing that moves
+ * casts. Fixed data plus the layout: it knows no band and no motion mode.
+ */
+export function campusCasters(layout: CampusLayout, treeItems: DrawItem[]): Caster[] {
+  const box = (id: string, h: number, b: Box3): Caster => ({ id, h, rect: rectOf(b) })
+  const civic = (id: string, h: number, front = 0): Caster[] => layout.civics.filter((c) => c.id === id).map((c): Caster => ({ id: c.id, h, rect: bodyRect(c, front) })) // rule: shadow-from-the-drawn-body
+  // The Stadium's bowl, an ellipse in the lot's own frame (places.ts: a and b are the half sides less 0.2, the forecourt FORE taken off the depth, and the bowl is drawn with N = 32 points).
+  const bowl = (c: CivicLayout): Caster => {
+    const [lu, lv] = c.door === 'y' ? [c.box.w, c.box.d - STADIUM_FORE] : [c.box.d, c.box.w - STADIUM_FORE]
+    const [a, b] = [lu / 2 - 0.2, lv / 2 - 0.2]
+    return c.door === 'y'
+      ? { id: c.id, h: 5, at: [c.box.x + lu / 2, c.box.y + lv / 2], rx: a, ry: b, n: 32 }
+      : { id: c.id, h: 5, at: [c.box.x + lv / 2, c.box.y + c.box.d - lu / 2], rx: b, ry: a, n: 32 }
+  }
+  const s = MEDITATION_SITE
+  const parked = VANS.filter((v) => v.by === undefined).map((v): Caster => {
+    const [along, across] = [2.5, 0.95]
+    const [hx, hy] = v.axis === 'x' ? [along, across] : [across, along]
+    return { id: v.id, h: 2.25, rect: { x0: v.at[0] - hx, y0: v.at[1] - hy, x1: v.at[0] + hx, y1: v.at[1] + hy } }
+  })
+  return [
+    ...layout.buildings.map((b) => box(b.id, 5, b.box)),
+    ...civic('registrar', 5),
+    ...layout.civics.filter((c) => c.id === 'stadium').map(bowl), // rule: stadium-shadow-from-the-bowl
+    ...civic('library', 3.6, LIBRARY_STEPS),
+    ...civic('pizza', 3.6, SHOP_FRONT),
+    ...civic('coffee', 3.6, SHOP_FRONT),
+    { id: 'pavilion', h: 3.3, rect: { x0: s.x + 0.1, y0: s.y - 6.7, x1: s.x + 6.7, y1: s.y - 1.1 } },
+    ...HOUSES.map((r, k): Caster => ({ id: `house/${k + 1}`, h: 2.6, rect: r })),
+    { id: 'lighthouse', h: 6, rect: around(LIGHTHOUSE.x, LIGHTHOUSE.y, 1.5) }, // rule: lighthouse-shadow-joins-the-base
+    { id: 'fountain', h: 1.5, at: [0, 0], r: 3.6, n: 16 },
+    ...parked,
+    ...treeItems.map((t): Caster => {
+      const cypress = t.id.split('/')[1] === 'cypress'
+      return { id: t.id, h: cypress ? 1 : 2.2, at: [t.box.x + t.box.w / 2, t.box.y + t.box.d / 2], r: cypress ? 0.9 : 1.9 }
+    }),
+  ]
+}
 const MOUTH = { x0: 6, x1: 29, y: 146 }
 
 // A lamp post of the plaza: a post standing at (x, y) under a round gold lantern.
@@ -1126,7 +1183,7 @@ const LAMPS: [number, number][] = [[-30, 18.4], [-6, 18.4], [8, 18.4], [36, 18.4
 
 /** Near detail only: the seats, the lamps beside the walk and the quay, the crates, the people standing and the walkers of the plaza. */
 export function lifeDetailPart(o: { reducedMotion: boolean }): Part {
-  return noTargets([...seats(), ...standers(), ...walkers(o).filter((w) => isNearWalker(w.id)), ...LAMPS.map(([x, y]): DrawItem => ({ ...raiseItem(lamp(x, y), ISLAND_TOP), inert: true })), ...crates()])
+  return noTargets([...seats(), ...standers(), ...walkers(o).filter((w) => isNearWalker(w.id)), ...reeds(), ...ducks(o), ...LAMPS.map(([x, y]): DrawItem => ({ ...raiseItem(lamp(x, y), ISLAND_TOP), inert: true })), ...crates()])
 }
 
 /** The parts of the life layer a band shows: the near detail joins them only in the near band. */
@@ -1137,8 +1194,12 @@ export const lifeOf = (band: Band, far: Part, near: Part): Part[] => (band === '
 export type Parts = { campus: Part; roads: Part; civic: Part; buildings: Part[]; channels: Part[]; life: Part[] }
 
 // The order the ground sheets are painted in (LLS-171 slice 1). The shallows and the waves first, the cliff under the sand, the lawn on the
-// sand, the beach on the lawn, the yards and plots on it, the crust, the quay, then the footpath, so a road paints over it where they cross, then the roads and the plaza.
-const SHEET_ORDER = ['coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay', 'paths', 'roads/ground', 'road:', 'plaza']
+// sand, the beach on the lawn, the yards and plots on it, the crust, the quay, the pond, then the footpath, so a road paints over it where they cross, then the roads and the plaza.
+const SHEET_ORDER = [
+  'coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay',
+  'pond', 'paths', // rule: pond-under-the-footpath
+  'roads/ground', 'road:', 'plaza', 'shadows', // rule: shadows-over-every-ground
+]
 const sheetRank = (id: string) => SHEET_ORDER.findIndex((p) => id.startsWith(p))
 
 export function assemble(parts: Parts, buildings: { id: string; box: Box3 }[], t0 = performance.now()): World {
