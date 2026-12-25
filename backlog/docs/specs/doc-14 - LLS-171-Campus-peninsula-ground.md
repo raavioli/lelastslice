@@ -76,8 +76,8 @@ line y = 0 from x = 96).
 Ground sheets are flat and painted before everything that stands, in this
 order (`SHEET_ORDER` in `world.ts`): `coast/shallows`, `waves`,
 `coast/cliff`, `coast/sand`, `land`, `coast/beach`, `yard/<school>`,
-`plot/<n>`, `crust`, `quay`, `roads/ground`, the prerequisite roads,
-`plaza`. A ground sheet that has no place in the list is an error
+`plot/<n>`, `crust`, `quay`, `pond`, `paths`, `roads/ground`, the
+prerequisite roads, `plaza`, `shadows`. A ground sheet that has no place in the list is an error
 (`sheet-has-a-rank`). They are not depth sorted, so nothing that stands may
 be placed behind and below the cliff, the quay face or the crust.
 
@@ -181,3 +181,5 @@ first frame, not one.
 
 Every rule above ends its line in code with `// rule: <name>` and has a
 negative control (`.github/scripts/rule-control.mjs`).
+
+Slice 3 laid the plaza and footpath in stone flags, added the pond and one shadow sheet: see doc-16.

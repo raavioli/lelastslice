@@ -28,12 +28,16 @@ function strokeProps(s: Stroke | null) {
   }
 }
 
+const jointOf = (p: { cell: number; joint?: number }) => p.joint ?? p.cell * 0.02 // rule: grid-joint-width
+
+const alphaOf = (alpha: number | undefined) => (alpha === undefined ? {} : { fillOpacity: alpha }) // rule: poly-alpha-is-fill-opacity
+
 function ShapeEl({ s }: { s: Shape }) {
   if (s.kind === 'poly') {
     const points = pointsOf(s.pts)
     return (
       <>
-        <polygon points={points} fill={fillOf(s.fill)} {...strokeProps(s.stroke)} />
+        <polygon points={points} fill={fillOf(s.fill)} {...strokeProps(s.stroke)} {...alphaOf(s.alpha)} />
         {s.hatch && <polygon points={points} fill="url(#hatch)" stroke="none" />}
       </>
     )
@@ -192,7 +196,7 @@ export function SvgDefs({ items, s }: { items: DrawItem[]; s: number }) {
         ) : (
           <pattern key={id} id={id} patternUnits="userSpaceOnUse" width={p.cell} height={p.cell} patternTransform={iso}>
             <rect width={p.cell} height={p.cell} fill={p.a} />
-            <path d={`M0 0 H${p.cell} M0 0 V${p.cell}`} stroke={p.b} strokeWidth={p.cell * 0.02} fill="none" />
+            <path d={`M0 0 H${p.cell} M0 0 V${p.cell}`} stroke={p.b} strokeWidth={jointOf(p)} fill="none" />
           </pattern>
         ),
       )}

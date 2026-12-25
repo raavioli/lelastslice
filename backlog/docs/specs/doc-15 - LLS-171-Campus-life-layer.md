@@ -113,3 +113,5 @@ today's, the dashed ferry course, label work and the text list of places
 - `e2e/campus.spec.ts` expects 32 movers in the far band.
 - Each rule tag in the code has a negative control run through
   `.github/scripts/rule-control.mjs`.
+
+Plaza paving, the pond and shadows, left out here, are specified in doc-16.

@@ -1,9 +1,9 @@
 // The footpath: one ground sheet of four rects on the lawn, and where a person may walk (LLS-171 slice 2, spec section 6, "Footpath").
 import { describe, expect, it } from 'vitest'
-import { C } from '../../shapes'
 import { checkPiece } from '../harness'
 import { ISLAND_TOP } from './island'
 import { onLawn } from './land'
+import { PAVER } from './paving'
 import { APRON, PATH_KEEP_CLEAR, PATHS, paths, walkable } from './paths'
 
 describe('paths', () => {
@@ -11,11 +11,11 @@ describe('paths', () => {
     checkPiece({ name: 'paths', build: () => paths(), elements: 1, ground: { top: ISLAND_TOP } })
   })
 
-  it('is one inert sheet of one dough tint shape, from the south walk to the kitchen bay', () => {
+  it('is one inert sheet of one paved shape, from the south walk to the kitchen bay', () => {
     const items = paths()
     expect(items.map((it) => it.id)).toEqual(['paths'])
     expect(items[0]!.shapes).toHaveLength(1)
-    expect(items[0]!.shapes[0]).toMatchObject({ kind: 'poly', fill: C.doughTint, stroke: null })
+    expect(items[0]!.shapes[0]).toMatchObject({ kind: 'poly', fill: PAVER, stroke: null })
     expect(items[0]!.inert).toBe(true)
     expect(items[0]!.box).toMatchObject({ x: -40, y: 2.92, w: 101.3, z: ISLAND_TOP - 0.01, h: 0.01 })
   })

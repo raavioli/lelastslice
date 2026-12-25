@@ -5,6 +5,7 @@ import { buildCampusLayout, type CampusLayout, type Rect } from './layout'
 import { inBeach, inCrust, onLawn } from './pieces/ground/land'
 import { HOUSES } from './pieces/ground/mainland'
 import { PATH_KEEP_CLEAR } from './pieces/ground/paths'
+import { POND_KEEP_CLEAR } from './pieces/ground/pond'
 import { MAX_TREES } from './pieces/ground/trees'
 import { LAND_SLOTS, slotCentre } from './slots'
 import { buildWorld } from './world'
@@ -106,6 +107,19 @@ describe('trees in the draw list', () => {
     }
   })
 
+  // The same wiring for the pond: a rect added to POND_KEEP_CLEAR over a planted tree takes that tree away (T7).
+  it('T7 take their footprints from POND_KEEP_CLEAR: a rect over a planted tree clears it', () => {
+    const t = trees[0]!
+    const over: Rect = { x0: t.box.x, y0: t.box.y, x1: t.box.x + t.box.w, y1: t.box.y + t.box.d }
+    POND_KEEP_CLEAR.push(over)
+    try {
+      const after = buildWorld(campusCatalogue, layout, {}, campusDone).items.filter((i) => isTree(i.id))
+      for (const a of after) expect(meets(rect(a.box), over), `${a.id} on the added rect`).toBe(false) // rule: world-trees-off-the-pond
+    } finally {
+      POND_KEEP_CLEAR.pop()
+    }
+  })
+
   // The whole box of every tree, not its centre: all four corners on the lawn and off the crust and the beach, and the box clear of the door
   // strip of every building, of every plot, of the quay aprons, the lighthouse and the houses (spec T3; rules trees-stand-on-the-lawn,
   // trees-off-the-door-strip). Run on the demo world and on the fullest world the land seats.
@@ -159,7 +173,21 @@ describe('trees in the draw list', () => {
 // Measured on 2026-12-24 with the demo fixture and no bookmarked folder, on the peninsula with the ground and still things of the life layer
 // and the movers of the life layer (LLS-171 slice 2, sub slices C and D: the footpath, the chimney and smoke, the vans, scooters, gulls and walkers, and in
 // the near band the seats, lamps, crates and people standing):
-// 424 items in the near band and 394 in the far band, of which 19 are ground sheets. The ceilings are the counts plus 5: room for a few bookmarked folders, not for a new kind of scenery.
+// 424 items in the near band and 394 in the far band, of which 19 were ground sheets. Measured on 2026-12-25 with the ground slice (the pond, three reeds, the duck and the shadows sheet): 430 near, 396 far, of which 21 are ground sheets in each band. The ceilings are the counts plus 5: room for a few bookmarked folders, not for a new kind of scenery.
+// G5: the one shadow polygon stays small. Measured on 2026-12-25: 1190 points on the demo campus and 1310 on the fullest campus the land seats (134 rings); they were 1166 and 1286 before the Stadium's shadow took the bowl's 32 points.
+const SHADOW_POINTS_CEILING = 1400 // rule: shadow-points-under-ceiling
+describe('the shadow sheet on the fullest campus', () => {
+  it('G5 keeps the shadow polygon under its ceiling, as one item of one shape', () => {
+    const lay = buildCampusLayout(big)
+    const w = buildWorld(big, lay, {}, new Set())
+    const sheets = w.items.filter((i) => i.id === 'shadows')
+    expect(sheets).toHaveLength(1)
+    expect(sheets[0]!.shapes).toHaveLength(1)
+    const points = (sheets[0]!.shapes[0] as { pts: number[] }).pts.length / 2
+    expect(points).toBeLessThanOrEqual(SHADOW_POINTS_CEILING)
+  })
+})
+
 describe('the draw list ceilings', () => {
   it('keeps the whole draw list of the demo campus under its ceiling, in each band', () => {
     expect(world.items.length).toBeLessThanOrEqual(NEAR_CEILING)
@@ -202,5 +230,5 @@ describe('the life layer on the fullest campus', () => {
   })
 })
 
-const NEAR_CEILING = 429
-const FAR_CEILING = 399
+const NEAR_CEILING = 435
+const FAR_CEILING = 401

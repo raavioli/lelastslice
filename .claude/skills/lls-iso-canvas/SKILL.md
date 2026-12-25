@@ -14,9 +14,13 @@ trees) is specified in
 `backlog/docs/specs/doc-14 - LLS-171-Campus-peninsula-ground.md`; the lattice,
 lots, halls, roads, labels, camera and click path in
 `backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md`, whose island,
-shore, bridge and dock parts doc-14 replaced. Where this skill and those specs
-differ on behaviour, the specs win (doc-14 over doc-5 on the ground) and this
-skill is fixed.
+shore, bridge and dock parts doc-14 replaced; the life layer in
+`backlog/docs/specs/doc-15 - LLS-171-Campus-life-layer.md`; and the plaza
+and footpath flags, the pond and the shadows in
+`backlog/docs/specs/doc-16 - LLS-171-Campus-ground-flags-pond-shadows.md`.
+Where this skill and those specs differ on behaviour, the specs win (doc-14
+over doc-5 on the ground, doc-16 over doc-14 on paving, the pond and shadows)
+and this skill is fixed.
 
 ## What it is
 
@@ -80,7 +84,9 @@ skill is fixed.
   list"), not a thin z slice among the standing boxes. Make a new decal a
   ground sheet.
 - Pattern paints (`Paint` in `drawlist.ts`) are in world units, mapped to iso
-  with the matrix `[1 0.5 -1 0.5 0 0]`.
+  with the matrix `[1 0.5 -1 0.5 0 0]`. The grid paint takes an optional
+  `joint`, the width of a grid line in world units (default `cell * 0.02`);
+  a checker ignores it, and a joint is part of the pattern id.
 
 ## Camera (`camera.ts`, `overlay.ts`)
 
@@ -164,21 +170,40 @@ skill is fixed.
 - Ground sheets are flat and painted before everything that stands, in this
   order (`SHEET_ORDER` in `world.ts`): `coast/shallows`, waves, `coast/cliff`,
   `coast/sand`, `land` (the lawn), `coast/beach`, `yard/<school>`,
-  `plot/<n>`, `crust`, `quay`, `paths` (the footpaths), the road ground,
-  prerequisite roads (each in its own lane), the plaza's paving. A part hands
+  `plot/<n>`, `crust`, `quay`, `pond`, `paths` (the footpaths), the road
+  ground, prerequisite roads (each in its own lane), the plaza's paving, and
+  last `shadows`, so a shadow lies over lawn, flags, roads and plaza and under
+  every wall, person and vehicle (`shadows-over-every-ground`). A part hands
   them over as
   `Part.sheets`; a sheet with no place in the list throws
   (`sheet-has-a-rank`). They are not depth sorted, so nothing that stands
   may sit behind and below the cliff, the quay face or the crust. A school's
   yard carries its school's `hit`, and an empty plot's ground its plot's; each
   is picked as every item is (see "From a click to a place"), with no tile
-  lookup. All the other sheets are `inert`. The land is a polygon ring
+  lookup. All the other sheets are `inert`. The pond sheet is five flat
+  shapes on the lawn (`pieces/ground/pond.ts`, with `onPondBank` and
+  `onDeepWater`; its three reeds and one duck are near band detail in
+  `lifeDetailPart`, drawn by `reeds()` and `ducks()`); the shadow sheet is
+  one polygon of ink at alpha 0.2 that
+  `joinRings` makes from one ring for each caster, so no shadow darkens twice
+  (`pieces/ground/shadow.ts`, `SUN`, and `campusCasters` in `world.ts`, which
+  lists who casts: halls, the Registrar's Office, the Library, the Pizza
+  Center and the Coffee Shop from their drawn bodies without the forecourt,
+  the Stadium as an ellipse of its bowl (the `Caster` form with `rx` and
+  `ry`), the Meditation Room's pavilion, houses, trees, the lighthouse on
+  its base, the fountain and the parked van, and nothing that moves). A
+  shadow ring with a
+  point off the land is left out whole, since a sheet cannot be clipped. The
+  plaza and the footpath share one grid paint, `PAVER`
+  (`pieces/ground/paving.ts`). The land is a polygon ring
   (`LAND_OUTLINE`, smoothed to `LAND_RING` in `pieces/ground/land.ts`),
   with `onLand`, `coastDistance`, `onLawn`, `inCrust` and `inBeach` as the
   one place that says where land is; tiles are derived from it only for the
   flood fill test and the tree grid. The draw list has polygons only: no
-  curve, clip path or opacity, so the coast is a corner cut polygon and the
-  shallows a wide stroke.
+  curve and no clip path, so the coast is a corner cut polygon and the
+  shallows a wide stroke. A `poly` may carry `alpha`, written as
+  `fill-opacity` on that one polygon (`poly-alpha-is-fill-opacity`); only the
+  shadow polygon uses it, and there is no group opacity.
 - What stands on the peninsula, all `inert` and depth sorted: the
   breakwater arms and beacon, the two piers, the two mouth buoys, the
   lighthouse, the mainland houses and the trees. Trees are sown by
@@ -198,8 +223,9 @@ skill is fixed.
   walkers, standing people, scooters, vans, gulls, chimney smoke, seats,
   lamps and crates, plus lit hall windows and the Pizza Center's kitchen
   door. It comes in two parts. `lifePart` is drawn in both zoom bands;
-  `lifeDetailPart` (seats, standing people, crates, the plaza walkers and
-  ten lamps) only in the near band, left out of the draw list and never
+  `lifeDetailPart` (seats, standing people, crates, the plaza walkers, ten
+  lamps, the pond's three reeds and its duck) only in the near band, left
+  out of the draw list and never
   hidden (`life-detail-near-only`). `campusPart` does not know the band.
   Every piece is inert, unnamed and outside the tab order, and every
   route is data whose run box shares no volume with any other box.
