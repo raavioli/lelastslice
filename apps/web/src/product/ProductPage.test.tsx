@@ -8,9 +8,15 @@ import { WELCOME_KEY } from './welcome'
 import { MILESTONES } from './milestones'
 import { StartHere } from '../StartHere'
 import { ProductPage } from './ProductPage'
+import { PLAN } from './plan'
+import { EPISODE_LINES } from './features'
 
 // The page reads the catalogue, whether it failed, and the roadmaps from the windows; the Start here pop up reads the front
 // window, and shows only when none is open, so the mock has none.
+// STARTED is empty today; a test fills this list to see the Being written tile.
+const started = vi.hoisted(() => [] as string[])
+vi.mock('./plan', async (importOriginal) => ({ ...(await importOriginal<typeof import('./plan')>()), STARTED: started }))
+
 let windows: { catalogue: Catalogue | null; catalogueFailed?: boolean; roadmaps: Record<string, Roadmap> }
 vi.mock('../windows/WindowsProvider', () => ({ useWindows: () => ({ front: null, ...windows }) }))
 
@@ -55,7 +61,26 @@ const page = () =>
     </MemoryRouter>,
   )
 
+const essential = {
+  slug: 'essential-maths',
+  title: 'Essential Maths and Stats',
+  seasons: [{ slug: 'season-1', title: 'Season 1', episodes: [ep('e1'), ep('e2')] }],
+}
+const withEssential = (c: Catalogue): Catalogue => ({ schools: [{ ...c.schools[0]!, courses: [...c.schools[0]!.courses, essential] }] })
+const PLANNED_COURSES = PLAN.flatMap((s) => s.courses).length
+// The words a section shows, counted from its text nodes with every list of course tiles taken out.
+const wordsOf = (el: Element) => {
+  const copy = el.cloneNode(true) as Element
+  copy.querySelectorAll('ul.pp-tiles').forEach((u) => u.remove())
+  const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT)
+  const parts: string[] = []
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) parts.push(n.textContent ?? '')
+  return parts.join(' ').split(/\s+/).filter(Boolean).length
+}
+const BUDGETS: Record<string, number> = { 'pp-what': 65, 'pp-plan': 160, 'pp-get': 100, 'pp-start': 70, 'pp-coming': 110, 'pp-card': 50 }
+
 beforeEach(() => {
+  started.length = 0
   windows = { catalogue: mathWith(['a', 'b']), roadmaps: {} }
   localStorage.clear()
   vi.stubEnv('VITE_FEEDBACK_ADDRESS', 'card@example.org')
@@ -64,25 +89,35 @@ afterEach(() => vi.unstubAllEnvs())
 
 describe('ProductPage', () => {
   const section = (id: string) => document.getElementById(id)!.closest('section')!
-  const cardsOf = (el: HTMLElement) => Array.from(el.querySelectorAll('li.pp-card')) as HTMLElement[]
+  const tilesOf = (el: HTMLElement) => Array.from(el.querySelectorAll('li.pp-tile')) as HTMLElement[]
 
   it('has six headings, in order', () => {
     page()
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Le Last Slice',
-      'What you get',
-      'The curriculum',
+      'The university',
+      'Inside every lesson',
       'How to start',
       'What is coming',
       'Tell us what you think',
     ])
   })
 
-  it('starts with the blurb as its first paragraph, then the lead and who it is for', () => {
+  it('opens with the lead and the how line, and drops the blurb, the "for anyone" paragraph and the ways to study count', () => {
     const { container } = page()
-    expect(container.querySelector('p')?.textContent).toBe('Le Last Slice is a university in one app that teaches the maths behind AI through stories from a pizza business.')
-    expect(container.querySelector('p.pp-lead')?.textContent).toBe('Learn the maths behind AI, one pizza shop story at a time.')
-    expect(screen.getByText(/^It is for anyone who wants to understand how AI works and has not studied the maths\./)).toBeInTheDocument()
+    expect(container.querySelector('p.pp-lead')?.textContent).toBe('Learn how AI works, one pizza shop story at a time.')
+    expect(container.querySelector('p.pp-how')?.textContent).toBe('Each lesson shows one idea at work in a pizza chain, then writes it out, then lets you practise.')
+    expect(container.textContent).not.toMatch(/Le Last Slice is a university/)
+    expect(container.textContent).not.toMatch(/It is for anyone/)
+    expect(container.textContent).not.toMatch(/ways to study/)
+    expect(container.querySelector('.pp-note')?.textContent).toBe('An early pilot, open to friends first. No account needed.')
+  })
+
+  it('puts the avatar on the heading row', () => {
+    const { container } = page()
+    const row = container.querySelector('.pp-title')!
+    expect(row.querySelector('img.pp-avatar')).not.toBeNull()
+    expect(row.querySelector('h3#pp-what')).not.toBeNull()
   })
 
   it('both Start links go to startPath', () => {
@@ -92,107 +127,143 @@ describe('ProductPage', () => {
     for (const l of links) expect(l).toHaveAttribute('href', '/course/mathematics/math-101/a/lecture')
   })
 
-  it('shows three counts from the catalogue and PAGES', () => {
+  it('shows two count lines, the open ones from the catalogue and the plan ones from PLAN', () => {
     windows = { catalogue: mathWith(['a', 'b'], 2), roadmaps: {} }
     const { container } = page()
     const items = Array.from(container.querySelectorAll('ul.pp-counts li')).map((li) => li.textContent)
-    expect(items).toEqual(['1 course.', '3 episodes live.', `${PAGES.length} ways to study each one.`])
+    expect(items).toEqual(['Open now: 1 course, 3 episodes.', `The plan: ${PLANNED_COURSES} courses in ${PLAN.length} schools.`]) // rule: hero-plan-count-derived
+    expect(PLANNED_COURSES).toBe(67)
+    expect(PLAN).toHaveLength(8)
   })
 
-  it('one more episode changes the count and the course line', () => {
+  it('counts as open only a course with an episode to open, as the tiles do', () => {
+    const idle: Roadmap = { seasons: [{ number: 1, title: 'S', room: null, stops: [{ number: 1, title: 'x', lesson: 'y', episode: null }] }] }
+    const base = mathWith(['a', 'b'])
+    const other = { slug: 'linear-algebra', title: 'MATH 201: Linear algebra', seasons: [{ slug: 's1', title: 'One', episodes: [] }] }
+    windows = { catalogue: { schools: [{ ...base.schools[0]!, courses: [...base.schools[0]!.courses, other] }] }, roadmaps: { 'mathematics/linear-algebra': idle } }
+    const { container } = page()
+    expect(container.querySelector('ul.pp-counts li')).toHaveTextContent('Open now: 1 course, 2 episodes.') // rule: hero-counts-only-openable-courses
+    const tile = tilesOf(section('pp-plan')).find((t) => t.textContent!.includes('MATH 201'))!
+    expect(tile.classList.contains('pp-tile-planned')).toBe(true)
+    expect(tile.querySelector('a')).toBeNull()
+  })
+
+  it('one more episode changes the open count and the course tile', () => {
     windows = { catalogue: mathWith(['a', 'b']), roadmaps: {} }
     const { container, unmount } = page()
-    expect(container.querySelector('ul.pp-counts')).toHaveTextContent('2 episodes live.')
-    expect(screen.getByText('2 episodes, all live.')).toBeInTheDocument()
+    expect(container.querySelector('ul.pp-counts li')).toHaveTextContent('Open now: 1 course, 2 episodes.')
+    expect(screen.getByText('2 episodes live')).toBeInTheDocument()
     unmount()
     windows = { catalogue: mathWith(['a', 'b', 'c']), roadmaps: {} }
     const again = page()
-    expect(again.container.querySelector('ul.pp-counts')).toHaveTextContent('3 episodes live.')
-    expect(screen.getByText('3 episodes, all live.')).toBeInTheDocument()
+    expect(again.container.querySelector('ul.pp-counts li')).toHaveTextContent('Open now: 1 course, 3 episodes.') // rule: hero-open-count-derived
+    expect(screen.getByText('3 episodes live')).toBeInTheDocument()
   })
 
   it('says 1 episode and 1 course for one', () => {
     windows = { catalogue: mathWith(['a']), roadmaps: {} }
     const { container } = page()
-    const counts = container.querySelector('ul.pp-counts')!
-    expect(counts).toHaveTextContent('1 course.')
-    expect(counts).toHaveTextContent('1 episode live.')
-    expect(screen.getByText('1 episode, all live.')).toBeInTheDocument()
+    expect(container.querySelector('ul.pp-counts li')).toHaveTextContent('Open now: 1 course, 1 episode.')
+    expect(screen.getByText('1 episode live')).toBeInTheDocument()
   })
 
-  it('has six cards named from PAGES then four more, each tagged Live with a line', () => {
+  it('has the university second, with a legend, a note and eight school titles in outline order', () => {
     page()
-    const cards = cardsOf(section('pp-get'))
-    expect(cards).toHaveLength(10)
-    expect(cards.map((c) => within(c).getByRole('heading', { level: 5 }).textContent)).toEqual([...PAGES.map((p) => p.name), 'Tests', 'The Roadmap', 'Notes and bookmarks', 'The campus'])
-    for (const c of cards) {
-      const tags = c.querySelectorAll('.pp-tag')
-      expect(tags).toHaveLength(1)
-      expect(tags[0]).toHaveTextContent(/^Live$/)
-      expect(Array.from(c.querySelectorAll('p')).some((p) => p.textContent!.trim().length > 10)).toBe(true)
+    const uni = section('pp-plan')
+    expect(within(uni).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(PLAN.map((s) => s.title))
+    const legend = uni.querySelector('.pp-legend')!
+    expect(legend.textContent).toMatch(/Live/)
+    expect(legend.textContent).toMatch(/Being written/)
+    expect(legend.textContent).toMatch(/Planned/)
+    expect(within(uni).getByText('Planned means not written yet. Names may change before a course opens.')).toBeInTheDocument()
+    // The purpose line, first letter raised.
+    expect(within(uni).getByText('The maths every other school leans on')).toBeInTheDocument()
+  })
+
+  it('draws a tile for each of the 67 planned courses, a code and a title each', () => {
+    page()
+    const tiles = tilesOf(section('pp-plan'))
+    expect(tiles).toHaveLength(PLANNED_COURSES)
+    expect(tiles[0]!.textContent).toContain('MATH 101')
+    expect(tiles[0]!.textContent).toContain('Maths for AI, the essentials')
+    expect(tiles.at(-1)!.textContent).toContain('CAP 410')
+  })
+
+  it('adds a live course outside the plan as one more tile with no code', () => {
+    windows = { catalogue: withEssential(mathWith(['a'])), roadmaps: {} }
+    page()
+    const tiles = tilesOf(section('pp-plan'))
+    expect(tiles).toHaveLength(PLANNED_COURSES + 1)
+    const extra = tiles.find((t) => t.textContent!.includes('Essential Maths and Stats'))!
+    expect(within(extra).getByRole('link', { name: 'Essential Maths and Stats' })).toHaveAttribute('href', '/course/mathematics/essential-maths')
+    expect(extra.querySelector('.pp-code')).toBeNull()
+    expect(screen.getByText('Mathematics courses: 2 live, 8 planned')).toBeInTheDocument()
+  })
+
+  it('holds no link, tabindex or role in a planned tile', () => {
+    page()
+    const planned = tilesOf(section('pp-plan')).filter((t) => t.classList.contains('pp-tile-planned'))
+    expect(planned).toHaveLength(PLANNED_COURSES - 1)
+    for (const t of planned) {
+      expect(t.querySelector('a, [href], [tabindex], [role], button'), t.textContent!).toBeNull() // rule: planned-tile-not-pressable
+      expect(t.matches('[tabindex], [role]'), t.textContent!).toBe(false) // rule: planned-tile-li-not-pressable
+      expect(t.querySelector('.pp-tag')).toHaveTextContent(/^Planned$/)
     }
-    expect(cards.map((c) => within(c).getByRole('link').getAttribute('href'))).toEqual([
-      ...PAGES.map((p) => `/course/mathematics/math-101/a/${p.page}`),
-      '/course/mathematics/math-101/seasons/season-1/test',
-      '/course/mathematics/math-101',
-      '/notes',
-      '/',
+  })
+
+  it('links the MATH 101 tile to its Roadmap, tags it Live and counts its episodes', () => {
+    windows = { catalogue: mathWith(['a', 'b'], 2), roadmaps: comingRoadmaps }
+    page()
+    const tile = tilesOf(section('pp-plan'))[0]!
+    expect(within(tile).getByRole('link', { name: 'Maths for AI, the essentials' })).toHaveAttribute('href', '/course/mathematics/math-101')
+    expect(tile.querySelector('.pp-tag')).toHaveTextContent(/^Live$/)
+    expect(tile).toHaveTextContent('1 of 2 episodes live')
+  })
+
+  it('shows a course in the works with nothing to open as Being written, plain text and no link', () => {
+    started.push('MATH 201')
+    page()
+    const tile = tilesOf(section('pp-plan')).find((t) => t.textContent!.includes('MATH 201'))!
+    expect(tile.querySelector('.pp-tag')).toHaveTextContent(/^Being written$/)
+    expect(tile.querySelector('a, [href], [tabindex], [role], button')).toBeNull()
+    expect(screen.getByText('Mathematics courses: 1 live, 1 being written, 7 planned')).toBeInTheDocument() // rule: summary-names-being-written
+  })
+
+  it('starts open only a school with a live course', () => {
+    const { container } = page()
+    const folds = Array.from(section('pp-plan').querySelectorAll('details'))
+    expect(folds).toHaveLength(PLAN.length)
+    expect(folds.map((d) => d.hasAttribute('open'))).toEqual(PLAN.map((s) => s.title === 'Mathematics')) // rule: school-open-only-with-live
+    expect(container.querySelectorAll('details[open]')).toHaveLength(1)
+  })
+
+  it('names each school strip with its live and planned counts, a zero left out', () => {
+    page()
+    const summaries = Array.from(section('pp-plan').querySelectorAll('summary'))
+    expect(summaries.map((s) => s.textContent!.trim())).toEqual([
+      'Mathematics courses: 1 live, 8 planned',
+      'Machine Learning courses: 5 planned',
+      'Language Models courses: 8 planned',
+      'Vision, Audio and Generative Media courses: 8 planned',
+      'AI Applications courses: 15 planned',
+      'Production courses: 7 planned',
+      'Safety and Ethics courses: 5 planned',
+      'Capstone Studio courses: 10 planned',
     ])
+    for (const s of summaries) expect(s.querySelector('.pp-strip')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('all nine shots are lazy and sized, with the alt text and link names of the spec', () => {
-    const { container } = page()
-    const images = Array.from(container.querySelectorAll('img.pp-shot'))
-    expect(images).toHaveLength(9)
-    for (const img of images) {
-      expect(img).toHaveAttribute('loading', 'lazy')
-      expect(img).toHaveAttribute('width')
-      expect(img).toHaveAttribute('height')
-      expect(img.getAttribute('src') ?? '').not.toBe('')
-    }
-    const alts = [
-      ...PAGES.map((p) => `The ${p.name} page of Story a, as it looks in the app.`),
-      'The practice test of Season 1, as it looks in the app.',
-      'The Roadmap of MATH 101: Maths for AI, as it looks in the app.',
-      'The campus map, as it looks in the app.',
-    ]
-    const links = [...PAGES.map((p) => `Open the ${p.name}`), 'Open the test', 'Open the Roadmap', 'Go to the campus']
-    alts.forEach((alt, i) => {
-      expect(images[i]).toHaveAttribute('alt', alt)
-      // A space between the picture's words and the link's words: "...in the app. Open the Lecture".
-      const link = screen.getByRole('link', { name: `${alt} ${links[i]}` })
-      expect(link.textContent).toBe(` ${links[i]}`)
-    })
-    const notes = screen.getByRole('link', { name: 'Open your notes' })
-    expect(notes.querySelector('img')).toBeNull()
-  })
-
-  it('the curriculum lists each school, course and season, live episodes as links', () => {
-    windows = { catalogue: withSample(mathWith(['a', 'b'])), roadmaps: {} }
-    page()
-    const cur = section('pp-curriculum')
-    expect(within(cur).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['Mathematics'])
-    expect(within(cur).getAllByRole('heading', { level: 5 }).map((h) => h.textContent)).toEqual(['MATH 101: Maths for AI'])
-    const details = cur.querySelectorAll('details')
-    expect(details).toHaveLength(1)
-    expect(details[0]!.querySelector('summary')).toHaveTextContent('Season 1: Season 1 (2 of 2)')
-    expect(details[0]).toHaveAttribute('open')
-    expect(within(cur).getByRole('link', { name: 'Story a' })).toHaveAttribute('href', '/course/mathematics/math-101/a/lecture')
-    expect(within(cur).getByRole('link', { name: 'Story b' })).toHaveAttribute('href', '/course/mathematics/math-101/b/lecture')
-    expect(within(cur).getByText('Lesson a')).toBeInTheDocument()
-    expect(within(cur).getByRole('link', { name: 'Open its Roadmap' })).toHaveAttribute('href', '/course/mathematics/math-101')
-  })
-
-  it('a stop to come is text with Coming and no link', () => {
-    windows = { catalogue: mathWith(['a']), roadmaps: comingRoadmaps }
-    const { container } = page()
-    const cur = section('pp-curriculum')
-    expect(cur.querySelector('summary')).toHaveTextContent('Season 1: Season 1 (1 of 2)')
-    expect(within(cur).getByText('1 of 2 episodes live.')).toBeInTheDocument()
-    expect(container.querySelector('ul.pp-counts')).toHaveTextContent('1 episode live.')
-    const li = within(cur).getByText('Later').closest('li')!
-    expect(li.querySelector('a')).toBeNull()
-    expect(li.querySelector('.pp-tag')).toHaveTextContent(/^Coming$/)
+  it('shows only the status line in the university while the catalogue loads or failed', () => {
+    windows = { catalogue: null, roadmaps: {} }
+    const { container, unmount } = page()
+    expect(within(section('pp-plan')).getByText('Loading the courses...')).toBeInTheDocument()
+    expect(container.querySelector('li.pp-tile')).toBeNull()
+    expect(container.querySelector('details')).toBeNull()
+    unmount()
+    windows = { catalogue: null, catalogueFailed: true, roadmaps: {} }
+    const again = page()
+    expect(within(section('pp-plan')).getByText('The courses would not load. Try again in a moment.')).toBeInTheDocument()
+    expect(again.container.querySelector('li.pp-tile')).toBeNull()
   })
 
   it('never shows the sample course', () => {
@@ -201,70 +272,90 @@ describe('ProductPage', () => {
     expect(container.textContent).not.toMatch(/sample/i)
   })
 
-  it('only the first season of the featured course starts open', () => {
-    windows = { catalogue: mathWith(['a'], 3), roadmaps: {} }
+  it('keeps each section inside its word budget', () => {
+    windows = { catalogue: withEssential(mathWith(['a', 'b'])), roadmaps: {} }
+    page()
+    for (const [id, budget] of Object.entries(BUDGETS)) {
+      const n = wordsOf(section(id))
+      expect(n, `${id}: ${n} words`).toBeLessThanOrEqual(budget) // rule: section-word-budget
+      expect(n, `${id} has words`).toBeGreaterThan(5)
+    }
+  })
+
+  it('shows the lesson grid: six pages from PAGES with a picture link, a name and a short line each', () => {
     const { container } = page()
-    const details = Array.from(container.querySelectorAll('details'))
-    expect(details).toHaveLength(3)
-    expect(details.map((d) => d.hasAttribute('open'))).toEqual([true, false, false])
+    const get = section('pp-get')
+    expect(within(get).getByText('A lesson is one episode. Each comes as 6 pages.')).toBeInTheDocument()
+    const items = Array.from(get.querySelectorAll('ul.pp-lessons > li'))
+    expect(items).toHaveLength(PAGES.length)
+    items.forEach((li, i) => {
+      const p = PAGES[i]!
+      expect(li.querySelector('.pp-lesson-name')).toHaveTextContent(p.name)
+      const line = li.querySelector('.pp-lesson-line')!.textContent!
+      expect(line).toBe(EPISODE_LINES[p.page])
+      expect(line.trim().split(/\s+/).length, line).toBeLessThanOrEqual(8) // rule: lesson-line-eight-words
+      const img = li.querySelector('a > img.pp-shot')!
+      expect(img).toHaveAttribute('loading', 'lazy')
+      expect(img).toHaveAttribute('width')
+      expect(img).toHaveAttribute('height')
+      expect(img.getAttribute('src') ?? '').not.toBe('')
+      expect(img).toHaveAttribute('alt', `The ${p.name} page of Story a, as it looks in the app.`)
+      expect(li.querySelector('a')).toHaveAttribute('href', `/course/mathematics/math-101/a/${p.page}`)
+    })
+    expect(container.querySelectorAll('img.pp-shot')).toHaveLength(PAGES.length)
+    expect(get.querySelector('.pp-tag')).toBeNull()
+    expect(get.querySelectorAll('h4, h5')).toHaveLength(0)
   })
 
-  it('a course that is not featured starts every season folded', () => {
-    const other = { slug: 'other-course', title: 'Other course', seasons: [{ slug: 's1', title: 'One', episodes: [ep('o1')] }, { slug: 's2', title: 'Two', episodes: [ep('o2')] }] }
-    const base = mathWith(['a'])
-    windows = { catalogue: { schools: [{ ...base.schools[0]!, courses: [...base.schools[0]!.courses, other] }] }, roadmaps: {} }
+  it('has one Also line of four links with no picture', () => {
     page()
-    const courses = Array.from(section('pp-curriculum').querySelectorAll('article.pp-course'))
-    expect(courses).toHaveLength(2)
-    const folded = courses.find((c) => c.textContent!.includes('Other course'))!
-    const details = Array.from(folded.querySelectorAll('details'))
-    expect(details).toHaveLength(2)
-    expect(details.some((d) => d.hasAttribute('open'))).toBe(false)
-  })
-
-  it('no line says the catalogue is below when no course is listed', () => {
-    windows = { catalogue: { schools: [] }, roadmaps: {} }
-    page()
-    expect(section('pp-curriculum').textContent).not.toMatch(/Everything below is read from the live catalogue/)
-    windows = { catalogue: mathWith(['a']), roadmaps: {} }
-    page()
-    expect(screen.getAllByText(/Everything below is read from the live catalogue/)).toHaveLength(1)
+    const also = section('pp-get').querySelector('p.pp-also')!
+    expect(also.textContent).toBe('Also: Season tests, The Roadmap, Notes and bookmarks, The campus.')
+    const links = Array.from(also.querySelectorAll('a'))
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/course/mathematics/math-101/seasons/season-1/test', '/course/mathematics/math-101', '/notes', '/'])
+    expect(also.querySelector('img')).toBeNull()
   })
 
   it('shows the loading line and no Start link while the catalogue loads', () => {
     windows = { catalogue: null, roadmaps: {} }
     const { container } = page()
-    expect(screen.getAllByText('Loading the courses...')).toHaveLength(1)
+    // The hero and the university each show the line: it stands where the Start link would be, and where the tiles would be.
+    expect(within(section('pp-what')).getAllByText('Loading the courses...')).toHaveLength(1)
+    expect(within(section('pp-plan')).getAllByText('Loading the courses...')).toHaveLength(1)
     expect(screen.queryByRole('link', { name: 'Start the first lesson' })).toBeNull()
     expect(container.querySelector('ul.pp-counts')).toBeNull()
-    expect(container.querySelector('li.pp-card')).toBeNull()
+    expect(container.querySelector('li.pp-tile')).toBeNull()
   })
 
   it('shows the failed line when the catalogue failed', () => {
     windows = { catalogue: null, catalogueFailed: true, roadmaps: {} }
     page()
-    expect(screen.getAllByText('The courses would not load. Try again in a moment.')).toHaveLength(1)
+    expect(within(section('pp-what')).getAllByText('The courses would not load. Try again in a moment.')).toHaveLength(1)
   })
 
   it('shows the missing line when the featured course is absent', () => {
     windows = { catalogue: { schools: [] }, roadmaps: {} }
     page()
-    expect(screen.getAllByText('That course is not available right now.')).toHaveLength(1)
+    expect(screen.getAllByText('The first lesson is not available right now.')).toHaveLength(1)
   })
 
-  it('says no account is needed, in How to start', () => {
+  it('says no account is needed, in How to start, in at most 25 words', () => {
     page()
-    const strong = within(section('pp-start')).getByText('You do not need an account.')
-    expect(strong.closest('p.pp-sign-in')).not.toBeNull()
+    const note = section('pp-start').querySelector('p.pp-sign-in')!
+    expect(note.textContent).toBe('You do not need an account. Sign in is closed during the pilot, so the app does not save your progress yet.') // rule: sign-in-note-words
+    expect(note.textContent!.startsWith('You do not need an account.')).toBe(true)
+    expect(note.textContent!.trim().split(/\s+/).length).toBeLessThanOrEqual(25)
+    expect(within(note as HTMLElement).getByText('You do not need an account.').tagName).toBe('STRONG')
     const steps = section('pp-start').querySelectorAll('ol.pp-steps > li')
     expect(steps).toHaveLength(3)
     expect(steps[0]).toHaveTextContent('Story a')
   })
 
-  it('shows every card a non empty line', () => {
+  it('says the comment card in the words of the spec, with the note', () => {
     page()
-    const cards = screen.getAllByRole('listitem').filter((li) => li.classList.contains('pp-card'))
-    for (const c of cards) expect(within(c).getAllByText(/\S/).some((n) => n.tagName === 'P' && n.textContent!.trim().length > 10), c.textContent!).toBe(true)
+    const card = section('pp-card')
+    expect(card.querySelector('p')!.textContent).toBe('This is a pilot, so your comments decide what gets fixed first. Every pizza shop keeps a comment card by the till; this is ours.')
+    expect(card.querySelector('.pp-note')!.textContent).toBe('It opens your own mail app. Nothing is sent from this page.')
   })
 
   it('has no year, month name, quarter, dash glyph or hyphen between words, in any text it can show', () => {
@@ -289,16 +380,21 @@ describe('ProductPage', () => {
     localStorage.clear()
     const n = render(
       <MemoryRouter>
-        <StartHere live={{ school: 'mathematics', courseTitle: 'MATH 101: Maths for AI', seasons: 1, episodes: 1, firstSeason: { slug: 'season-1', title: 'Season 1' }, firstEpisode: { slug: 'a', title: 'Story a', lesson: 'x' } }} />
+        <StartHere live={{ school: 'mathematics', seasons: 1, episodes: 1, firstSeason: { slug: 'season-1', title: 'Season 1' }, firstEpisode: { slug: 'a', title: 'Story a', lesson: 'x' } }} />
       </MemoryRouter>,
     )
     expect(within(n.container).getByRole('dialog', { name: 'Start here', hidden: true })).toBeInTheDocument()
     take(n.container)
+    // The planned university: every school title and purpose, every course title, and the three state words.
+    shown.push(...PLAN.flatMap((s) => [s.title, s.purpose, ...s.courses.map((c) => c.title)]), 'Live', 'Being written', 'Planned')
     expect(shown.filter((t) => t.trim()).length).toBeGreaterThan(8)
     for (const text of shown) {
       expect(text).not.toMatch(/\b(19|20)\d\d\b/)
-      expect(text).not.toMatch(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i)
+      // The month May is only the capitalised word: the planned note says "Names may change", the modal verb.
+      expect(text).not.toMatch(/\b(january|february|march|april|june|july|august|september|october|november|december)\b/i)
+      expect(text).not.toMatch(/\bMay\b/)
       expect(text).not.toMatch(/\bQ[1-4]\b/)
+      expect(text).not.toMatch(/\bsoon\b/i) // rule: no-soon-word
       expect(text).not.toMatch(/[\u2010-\u2015\u2212]/)
       expect(text).not.toMatch(/[A-Za-z]-[A-Za-z]/)
     }

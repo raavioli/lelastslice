@@ -6,6 +6,12 @@ replaces the spec of LLS-162. The Pizza Center window shows the page, and
 the campus shows a first visitor the Start here pop up. Where the build had
 to choose, the last section says how.
 
+LLS-180 changed the page: a short first screen, the whole planned university
+as course tiles, and far less prose. Sections 2.1 to 2.5, 3 (the pop up,
+unchanged by LLS-180), 4.1 to 4.4, 5, 6 (with the two founder rulings of
+2026-12-25) and 8 describe the page as it is built now. Sections 0, 1, 2.2,
+4.5 and 7 are the history of the draft and are kept as written.
+
 ## 0. Why the current page fails
 
 The founder's words: the content "does not make any sense... we need to
@@ -63,14 +69,19 @@ The pattern taken, with the pages that carry it:
 
 ### 2.1 Section order
 
-| # | Heading (`h3.win-heading`) | Holds |
-| --- | --- | --- |
-| 1 | Le Last Slice | what it is, who it is for, the Start button, three counts |
-| 2 | What you get | the features, as two lists, each item marked live |
-| 3 | The curriculum | schools, courses, seasons, episodes, live or coming |
-| 4 | How to start | three steps, the Start button again, the sign in status |
-| 5 | What is coming | the six milestones, in plain words |
-| 6 | Tell us what you think | the comment card, kept |
+| # | Heading (`h3.win-heading`) | Id | Holds | Word budget |
+| --- | --- | --- | --- | --- |
+| 1 | Le Last Slice | `pp-what` | the lead, how it teaches, two count lines, the Start button, a note | 65 |
+| 2 | The university | `pp-plan` | a legend, eight school blocks, a tile for each planned or live course | 160, course lists left out |
+| 3 | Inside every lesson | `pp-get` | the six pages of an episode as small pictures, one Also line | 100 |
+| 4 | How to start | `pp-start` | three steps, the Start button again, the sign in status | 70 |
+| 5 | What is coming | `pp-coming` | the six milestones, in plain words | 110 |
+| 6 | Tell us what you think | `pp-card` | the comment card, kept | 50 |
+
+Budgets count the words of a section's text in the unit test fixture,
+headings and derived numbers included. Measured on the real page at 1280 by
+800 and at 390 by 844 (visible text, schools folded as they start): 537
+words in all, against 951 before LLS-180.
 
 ### 2.2 What exists today (the feature list claims only this)
 
@@ -100,134 +111,111 @@ was not checked against the running pilot.
 ### 2.3 The page words
 
 Words in {braces} are filled in by the app at run time, never typed.
-[Square brackets] are buttons or links. The existing test forbids a
-year, a month name, a quarter, a dash glyph and a hyphen between
-letters; note that it therefore forbids the words "may" and "march".
+[Square brackets] are buttons or links. The test over every text the page
+can show forbids a year, a month name, a quarter, a dash glyph and a hyphen
+between letters. The month May is the capitalised word only, so "Names may
+change" passes.
 
 #### Section 1: Le Last Slice
 
-> **Learn the maths behind AI, one pizza shop story at a time.**
+> **Learn how AI works, one pizza shop story at a time.**
 >
-> Le Last Slice is a university in one app that teaches the maths behind
-> AI through stories from a pizza business.
+> Each lesson shows one idea at work in a pizza chain, then writes it out,
+> then lets you practise.
 >
-> Each lesson takes one idea, such as how an app decides which pizza to
-> suggest next, and shows it happening in a real pizza chain before it
-> shows the formula. The story gives you a picture to remember the maths
-> by.
->
-> It is for anyone who wants to understand how AI works and has not
-> studied the maths. The first course asks for no earlier course.
+> Open now: {c} courses, {e} episodes.
+> The plan: {n} courses in {s} schools.
 >
 > [Start the first lesson]
 >
-> {c} courses. {e} episodes live. {p} ways to study each one.
->
-> This is an early pilot, open to friends first.
+> An early pilot, open to friends first. No account needed.
 
 Notes for the builder:
 
-- The second paragraph is the new `blurb` of the `pizza` place, and
-  stays the first `<p>` of the page, as the place tests expect.
-- The bold line is a `<p className="pp-lead">`, not a heading; it sits
-  above the blurb only visually (CSS `order`), so the blurb stays first
-  in the document.
-- {c}, {e} come from `curriculum()` (2.4); {p} is `PAGES.length`. The
-  three counts are a `<ul className="pp-counts">`, one `<li>` each.
-- While the catalogue loads or has failed, the button and the counts
-  are replaced by the existing status lines, reworded plainly:
-  "Loading the courses...", "The courses would not load. Try again in a
-  moment.", "That course is not available right now."
+- The avatar is 3.5rem and sits on the heading's row (`div.pp-title`). The
+  lead is `p.pp-lead` in the display font and the how line is `p.pp-how`.
+- {c} and {e} count the live tiles of `planView` (2.5) and their episodes:
+  a course counts as open only when it has an episode to open, the same
+  rule as the tiles. {n} and {s} come from `PLAN` (2.5). The two lines are
+  a `ul.pp-counts`, one `li` each. Singular forms
+  use `plural`.
+- The place blurb, the "It is for anyone" paragraph and the "ways to study"
+  count are gone from the page.
+- While the catalogue loads or has failed, the counts and the button are
+  replaced by the status lines: "Loading the courses...", "The courses
+  would not load. Try again in a moment.", "The first lesson is not
+  available right now."
+- At every width the lead, the how line, both counts and the whole Start
+  button sit inside the window body before any scroll.
 
-#### Section 2: What you get
+#### Section 2: The university
 
-> **In every episode**
+> Live, Being written, Planned (a legend of three marks)
 >
-> An episode is one lesson. Each one comes as {p} pages, side by side as
-> tabs. Every picture below is the real page from "{first episode
-> title}". Press one to open it.
->
-> - **Lecture.** The story first, on video with captions where the
->   episode has one, then the maths written out with drawn figures and a
->   worked example. [Open the Lecture]
-> - **Practice.** Questions on the episode. Each answer is checked the
->   moment you give it, and nothing is saved. [Open the Practice]
-> - **Cheat sheet.** The whole episode in short form, laid out to print.
->   [Open the Cheat sheet]
-> - **Flash cards.** Cards to flip through. Mark the ones you know and
->   go round the rest again. [Open the Flash cards]
-> - **Formulas.** Each formula of the episode beside the code that
->   computes it. [Open the Formulas]
-> - **Takeaways.** The few lines to remember, each naming the part of the
->   lecture it comes from. [Open the Takeaways]
->
-> **Around the episodes**
->
-> - **Tests.** A test for each season and a final exam for the course.
->   You get your score when you submit, and every miss links to the
->   lecture that teaches it. [Open the test]
-> - **The Roadmap.** Every season and every episode of a course in
->   order, showing what is open now and what is still to come.
->   [Open the Roadmap]
-> - **Notes and bookmarks.** A notepad for your own notes, and up to
->   eight cheat sheets or card decks bookmarked on your desk. They are
->   kept on this device. [Open your notes]
-> - **The campus.** The home screen is a map. Each school has its own yard on one
->   campus, and whatever you open floats in a window over the map, so a
->   lecture can stay open beside your notes. On a phone a window fills
->   the screen. [Go to the campus]
-
-Notes for the builder:
-
-- The six names, link texts and targets come from `PAGES`, as today. The
-  six lines are keyed by `PageId`, so a new page fails the typecheck
-  until it has a line.
-- Each item of both lists carries a small "Live" tag
-  (`<span className="pp-tag">Live</span>`). Nothing that is not live is
-  in this section.
-- Links: the test, as today; the Roadmap, `/course/{school}/math-101`;
-  notes, `/notes`; the campus, `/`.
-- Shots: the seven existing ones, plus `roadmap.png` and `campus.png`.
-  Notes has no shot.
-- Neither new shot shows the sample (section 2.4): before them the
-  capture serves the catalogue with every course in `NOT_ADVERTISED`
-  taken out, and any school left empty, and it fails when the page
-  text holds the word "sample" just before each shot.
-
-#### Section 3: The curriculum
-
-> A school holds courses. A course is split into seasons, and a season
-> into episodes. Everything below is read from the live catalogue, so it
-> is always what you can open right now.
->
-> (The second sentence shows only when at least one course is listed.)
+> Planned means not written yet. Names may change before a course opens.
 >
 > **{School title}**
 >
-> **{Course title}** {live} of {total} episodes live. [Open its Roadmap]
+> {What it is for, first letter raised}
 >
-> > Season {n}: {season title} ({live in season} of {total in season})
-> >
-> > 1. {episode title} {lesson} Live [the episode title is the link to its Lecture]
-> > 2. {stop title} {lesson} Coming
+> [strip of marks] {School} courses: {n} live, {n} being written, {n} planned
 >
-> More seasons and more courses are being written. They appear here the
-> moment they are published.
+> > {code} {title} {Live, Being written or Planned}
+> > {n episodes live, or x of y episodes live}
 
 Notes for the builder:
 
-- One `<section>` per school with an `<h4>`, one `<article>` per course
-  with an `<h5>`, one `<details>` per season with the count in its
-  `<summary>`, one `<ol>` of stops.
-- The first season of `FEATURED_COURSE` is open by default; every other
-  `<details>` starts closed, so the page stays short.
-- A live episode is a link to its Lecture. A stop still to come is plain
-  text followed by "Coming" and has no link.
-- A course whose stops are all live shows "{e} episodes, all live."
-  instead of "{live} of {total}".
-- With today's files this renders one school, Mathematics, with two
-  courses: MATH 101 (1 season, 7 of 7 live) and Essential Maths and
-  Stats (7 seasons, 2 of 32 live). See section 6, item 2.
+- See section 2.5 for the data and the join. One `section.pp-school` per
+  school with an `h4` outside the `summary`, a `details` whose `summary`
+  holds the strip of marks (`aria-hidden`) and the counts line, and a
+  `ul.pp-tiles` of tiles. A zero count is left out of the line.
+- A school starts open only when it has a live course. Today that is
+  Mathematics alone.
+- A live tile's title is a link to the course Roadmap,
+  `/course/{school}/{slug}`. A Being written or Planned tile is plain
+  text: no `a`, no `href`, no `tabindex`, no `role`, no pointer cursor and
+  no hover lift. The tile
+  carries its state word, so state is never colour alone.
+- Marks: live is a filled square with a solid border, being written is
+  half filled with a solid border, planned is empty with a dashed border.
+- A live course that the plan does not list (today Essential Maths and
+  Stats) is a live tile with no code, last in the school whose title
+  matches its catalogue school, else a block of its own after the eight
+  (founder ruling 2 of the first spec, section 6). The Sample is never
+  shown.
+- While the catalogue loads or has failed the section holds only the status
+  line. The season and episode lists left the page; the Roadmap holds them.
+- No date, month, quarter or "soon" appears: a planned course says
+  "Planned" and nothing about when.
+
+#### Section 3: Inside every lesson
+
+> A lesson is one episode. Each comes as {p} pages.
+>
+> Six items, each a picture of the real page of "{first episode title}"
+> that links to it, the page name, and one short line:
+>
+> - **Lecture.** The story, then the maths, with figures.
+> - **Practice.** Questions, each checked as you answer.
+> - **Cheat sheet.** The whole lesson in short, ready to print.
+> - **Flash cards.** Cards to flip until you know them.
+> - **Formulas.** Each formula beside the code for it.
+> - **Takeaways.** The few lines to remember.
+>
+> Also: Season tests, The Roadmap, Notes and bookmarks, The campus.
+
+Notes for the builder:
+
+- The six names and targets come from `PAGES`; the lines are
+  `EPISODE_LINES`, keyed by `PageId`, each at most 8 words. Each picture
+  is lazy, sized, with alt text "The {name} page of {title}, as it looks
+  in the app."
+- The Also line is one `p.pp-also` of four links with no picture: the test
+  of the first season, the Roadmap, `/notes`, and `/`. The `AROUND` items
+  keep only `id`, `name` and `to`: their line, link text, shot and alt
+  text were dropped, since nothing outside `src/product` read them.
+- The Live tag on each card and the two sub headings are gone. The test,
+  Roadmap and campus shots are no longer shown (their files stay).
 
 #### Section 4: How to start
 
@@ -237,10 +225,10 @@ Notes for the builder:
 >
 > [Start the first lesson]
 >
-> **You do not need an account.** Everything on this page opens without
-> one. Sign in is closed during the pilot, because it works by sending a
-> link by mail and the pilot has no mail service yet. Until it opens,
-> the app does not save which episodes you have finished.
+> **You do not need an account.** Sign in is closed during the pilot, so
+> the app does not save your progress yet.
+
+The note is `p.pp-sign-in`, at most 25 words.
 
 #### Section 5: What is coming
 
@@ -259,18 +247,16 @@ Notes for the builder:
 >    people, and a way to pay.
 
 The six names are unchanged, so `milestones.test.ts` still holds them to
-the board. Only the lines are plainer.
+the board. Unchanged by LLS-180.
 
 #### Section 6: Tell us what you think
 
-> This is a pilot, so your comments decide what gets fixed first. Tell us
-> what confused you, what broke and what you liked. Every pizza shop
-> keeps a comment card by the till; this is ours.
+> This is a pilot, so your comments decide what gets fixed first. Every
+> pizza shop keeps a comment card by the till; this is ours.
 >
 > [Write to the kitchen]
 >
-> It opens your own mail app. Nothing is sent from this page and you
-> need no account. Or tell the person who sent you the link.
+> It opens your own mail app. Nothing is sent from this page.
 
 With no address in the build, the link and its note are replaced by the
 line kept word for word: "The comment card is not set up in this build."
@@ -290,8 +276,9 @@ export type Curriculum = { schools: SchoolRow[]; courses: number; episodes: numb
 export function curriculum(catalogue: Catalogue, roadmaps: Record<string, Roadmap>): Curriculum
 ```
 
-- A course with no stops (no season with a stop) is dropped, so the page
-  never says "0 episodes, all live." and the hero never counts it. A
+- A course with no stops (no season with a stop) is dropped. A course
+  whose stops are all still to come stays in the result with `live` 0;
+  `planView` and the hero then treat it as not open. A
   course in `NOT_ADVERTISED` is dropped, and a school left with no
   course is dropped (founder ruling of LLS-162: the page never
   advertises a sample).
@@ -301,8 +288,37 @@ export function curriculum(catalogue: Catalogue, roadmaps: Record<string, Roadma
   `roadmaps` record is keyed (by `c.id`), and use the same key.
 - A stop is live when its `episode` is not null; `to` is then
   `/course/{school}/{course}/{episode}/lecture`, else null.
-- `courses` counts advertised courses; `episodes` counts live stops
-  across them. No number on the page is typed.
+- `courses` counts the advertised courses and `episodes` the live stops
+  across them. The page does not read `courses` for its hero: the hero
+  counts only courses with at least one live stop (`live` above 0), the
+  same rule as the tiles. No number on the page is typed.
+- The page no longer lists seasons or stops. `planView` (2.5) uses each
+  course's `to`, `live` and `total`; the Roadmap behind a live tile holds
+  the seasons and episodes.
+
+### 2.5 The plan and the university rule
+
+`apps/web/src/product/plan.ts` holds `PLAN`: the 8 schools and 67 courses
+of `courses/ai-engineering/docs/outline.md` ("The schools" and "The
+courses"), copied once, courses in ascending code order, code and title
+only. `STARTED` is a typed list of codes being written with no published
+episode; it is empty today. `plan.test.ts` parses the outline and fails on
+any drift, checks every `course.json` title that carries a code against
+`PLAN`, and checks that every `STARTED` code is in `PLAN`.
+
+`apps/web/src/product/planView.ts` is a pure function,
+`planView(PLAN, STARTED, curriculum)`, that returns the school blocks with
+each tile's state:
+
+- A catalogue course whose title starts with a code and a colon
+  (`/^([A-Z]+ \d{3}): /`) is that plan course.
+- Live is a course with at least one episode a visitor can open. Live wins
+  over started. A started code with nothing to open is Being written. Every
+  other course is Planned.
+- A live course outside the plan goes last in the school with the same
+  title, else in a block of its own after the eight.
+- `curriculum.ts` keeps its behaviour; only its header comment changed.
+  The Sample never reaches the view.
 
 ## 3. The "Start here" pop up
 
@@ -362,7 +378,7 @@ builder is the `lls-ui-builder` agent on Sonnet.
 | # | File | Change |
 | --- | --- | --- |
 | 1 | `apps/web/src/product/curriculum.ts` | new, section 2.4 |
-| 2 | `apps/web/src/product/features.ts` | new: `EPISODE_LINES: Record<PageId, string>` and `AROUND: { id, name, line, link, to(live), shot? }[]`, the words of section 2 |
+| 2 | `apps/web/src/product/features.ts` | new: `EPISODE_LINES: Record<PageId, string>`, one line of at most 8 words per page, and `AROUND: { id, name, to(live) }[]`, the four items of the Also line; the words of section 3 of 2.3 |
 | 3 | `apps/web/src/product/live.ts` | `firstEpisode` gains `lesson`; add `startPath(live): string`, the one place the Start address is built |
 | 4 | `apps/web/src/product/ProductPage.tsx` | the six sections of 2.1; reads `catalogue`, `catalogueFailed` and `roadmaps` from `useWindows()`; still sets the welcome key on render |
 | 5 | `apps/web/src/product/milestones.ts` | the lines of section 5; names unchanged |
@@ -372,9 +388,10 @@ builder is the `lls-ui-builder` agent on Sonnet.
 | 9 | `apps/web/src/StartHere.tsx` | new, section 3; takes a `live` prop, a `Live` or null |
 | 10 | the old note component and its test | deleted; the two tests move to `StartHere.test.tsx` |
 | 11 | `apps/web/src/CampusPage.tsx` | `<StartHere live={liveCount(load.catalogue)} />` in place of the note |
-| 12 | `apps/web/src/iso/placeSpecs.ts` | the `pizza` blurb becomes the second paragraph of section 1 |
+| 12 | `apps/web/src/iso/placeSpecs.ts` | not changed by LLS-180: the `pizza` blurb stays on the place card and the page no longer shows it (rewording it is a separate, small change) |
 | 13 | `apps/web/e2e/product-page.spec.ts` | section 4.3 |
 | 14 | `docs/specs/product-page.md` | this spec, moved in at the close |
+| 15 | `apps/web/src/product/plan.ts`, `planView.ts` | new, section 2.5, with `plan.test.ts` and `planView.test.ts` |
 
 `feedback.ts`, `deploy/` and the workflows do not change.
 
@@ -393,13 +410,18 @@ builder is the `lls-ui-builder` agent on Sonnet.
   note has today), a plain `Link`, and `Button` for Close, all from
   `apps/web/src/design`.
 - `ProductPage`: `Highlight` in each heading as today; the Start link
-  reuses `.pp-go`; cards reuse `.pp-card` and `.pp-shot`.
+  reuses `.pp-go`; course tiles use `.pp-tile` and lesson pictures use
+  `.pp-lessons` and `.pp-shot`. A school's summary keeps the native
+  disclosure triangle: the inner `span.pp-summary` is inline and only the
+  strip of marks is an inline flex box, so the text follows the triangle on
+  line one.
 - Layout by container, not by viewport, because the page lives in a
   window that is 560 px wide by default even on a 1280 px screen:
   `.product-page { container-type: inline-size }`, one column by
-  default, and `@container (min-width: 720px)` lays `.pp-cards` out as
-  a two column grid and `.pp-counts` as one row. `max-width` stays
-  `var(--measure)` in every case (section 8, item 2).
+  default; at 480 px and up the count lines sit on one row, the tiles run
+  in two columns and the lesson pictures in three; at 720 px and up the
+  tiles run in three. The lesson pictures are two columns under 480 px.
+  `max-width` stays `var(--measure)` in every case (section 8, item 2).
 - Tokens only, from `apps/web/src/design/tokens.css`; the CSS test
   forbids `#`, `rgb(` and `hsl(`:
 
@@ -409,7 +431,9 @@ builder is the `lls-ui-builder` agent on Sonnet.
 | text, soft text | `--ink`, `--ink-soft` |
 | Start button ground | `--dough`; primary in the pop up through `sketch-button-primary` |
 | "Live" tag | `--basil-tint` ground, `--ink` text |
-| "Coming" tag and the sign in box | `--dough-tint` ground, `--ink` text, dashed `--stroke` |
+| "Being written" tag | `--dough-tint` ground, `--ink` text |
+| "Planned" tag | `--paper-light` ground, `--ink` text, dashed `--stroke` |
+| the sign in box | `--dough-tint` ground, `--ink` text, dashed `--stroke` |
 | backdrop of the pop up | `color-mix(in srgb, var(--ink) 40%, transparent)` on `::backdrop` |
 | borders, radius, shadow | `--stroke`, `--radius-sm`, `--radius-md`, `--shadow-paper`, `--shadow-lift` |
 | spacing | `--space-1` to `--space-5` |
@@ -417,8 +441,8 @@ builder is the `lls-ui-builder` agent on Sonnet.
 | focus | `--focus-ring` on every link, button and `<summary>` |
 
 A tag never carries meaning by colour alone: it always holds the word
-"Live" or "Coming". Every link, button and `<summary>` keeps the 32 px
-minimum height the page has today.
+"Live", "Being written" or "Planned". Every link, button and `<summary>`
+keeps the 32 px minimum height the page has today.
 
 ### 4.3 Tests to write first
 
@@ -430,16 +454,18 @@ Unit (vitest, beside each file):
    lecture address and a stop to come has `to: null`; the totals add up.
 2. `live.test.ts`: `firstEpisode.lesson` is read; `startPath` gives the
    lecture address of the first episode.
-3. `ProductPage.test.tsx`: six headings in order; the blurb is the first
-   `<p>`; both Start links go to `startPath`; six episode features named
-   from `PAGES` and four more, each with a "Live" tag and a non empty
-   line; the curriculum lists each advertised school, course and season,
-   a live episode as a link and a stop to come as text with "Coming";
-   adding an episode to the catalogue changes {e} and the course count
-   line; the sample course is absent; loading, failed and missing states
-   show their lines and no Start link; the comment card with and without
-   an address; the "no year, month, quarter, dash or hyphen" test, now
-   also over the pop up; the welcome key is set on render.
+3. `ProductPage.test.tsx`: six headings in order; the lead and the how
+   line; both Start links go to `startPath`; the two count lines, the open
+   one counting only courses with an episode to open; the university with
+   eight schools, 67 tiles and the extras, a planned tile with no link,
+   tabindex or role, the MATH 101 tile linked to its Roadmap, and only a
+   school with a live course starting open; the six lesson pictures from
+   `PAGES` with lines of at most 8 words and the Also line; word budgets
+   per section; the sample course is absent; the loading, failed and
+   missing lines, once in the hero; the comment card with and without an
+   address; the "no year, month, quarter, soon, dash or hyphen" test over
+   every plan title and purpose, the state words and the pop up; the
+   welcome key is set on render.
 4. `StartHere.test.tsx`: shows at `/` with no key; not with the key; not
    at `/place/pizza`, at a course address or when `live` is null; Close,
    Escape and each action set `lls.welcome.v2`; the primary link is
@@ -453,10 +479,14 @@ Browser (`apps/web/e2e/product-page.spec.ts`), at 1280 by 800 and 390 by
 844:
 
 1. `/place/pizza` opens the Pizza Center window with the six headings;
-   at 390 the window is 390 wide and nothing scrolls sideways.
+   at 390 the window is 390 wide; nothing scrolls sideways, also with
+   every school opened; the first screen holds the hero; every school
+   summary keeps its triangle, strip and first words on one line; the page
+   is at most 4000 px tall.
 2. The Start link opens the Lecture window of the first episode.
-3. {e} equals the live episode count of `realCatalogue()`, sample left
-   out, and every live episode of MATH 101 is a link in the curriculum.
+3. The open counts equal `realCatalogue()`, sample left out; the plan
+   tiles number 67 plus the extras; the MATH 101 tile opens its Roadmap;
+   Tab through the whole open university never lands in a planned tile.
 4. With `firstVisit: true`, `/` shows the pop up with focus on the
    primary button and the campus behind it inert; the primary action
    lands on the first lecture; after a reload of `/` it is gone.
@@ -466,14 +496,51 @@ Browser (`apps/web/e2e/product-page.spec.ts`), at 1280 by 800 and 390 by
 6. With `firstVisit: true`, a lecture address and `/demo` show no pop up.
 7. At 390 the pop up fits inside the viewport and all three controls are
    visible without scrolling.
-8. `expectNoSeriousViolations` on the page, and on `/` with the pop up
-   open.
+8. `expectNoSeriousViolations` on the page, also with every school
+   opened, and on `/` with the pop up open.
 
-Negative controls, each seen failing and then restored: type {e} as a
+Negative controls, each seen failing and then restored: type a count as a
 literal; add `sample` to the list by emptying `NOT_ADVERTISED`; give a
-stop to come a link; make Escape skip the key; show the pop up at a
-lecture address; put a hex colour in `product.css`; put the word "may" in
-a line.
+planned tile a link or a tabindex; make Escape skip the key; show the pop
+up at a lecture address; put a hex colour in `product.css`; put the word
+"soon" or a month name in a line.
+
+LLS-180 tests, each seen failing first and each with a negative control
+(`node ../../.github/scripts/rule-control.mjs`, tag `// rule: <name>`):
+
+- `plan.test.ts`: `PLAN` equals the outline (`plan-equals-outline`), titles
+  match `course.json` (`plan-title-matches-course-json`), and
+  `startedNotInPlan` reports a `STARTED` code that `PLAN` lacks, proved on a
+  list that holds one (`started-codes-in-plan`).
+- `planView.test.ts`: live links its Roadmap with counts
+  (`plan-live-links-roadmap`), started comes from the list
+  (`plan-started-from-list`), live beats started (`plan-live-beats-started`),
+  an extra course goes last (`plan-extra-last-in-school`), a course whose
+  stops are all still to come is not live (`plan-zero-live-not-live`), the
+  Sample is hidden.
+- `ProductPage.test.tsx`: six headings (`heading-order`), the two counts
+  derived (`hero-open-count-derived`, `hero-plan-count-derived`), a planned
+  tile holds no link, tabindex or role, nor does its `li`
+  (`planned-tile-not-pressable`, `planned-tile-li-not-pressable`), only
+  a live school starts open (`school-open-only-with-live`), the strip names
+  being written (`summary-names-being-written`), the word budgets of 2.1
+  (`section-word-budget`), each lesson line at most 8 words
+  (`lesson-line-eight-words`), the sign in note
+  (`sign-in-note-words`), and no forbidden text over every `PLAN` title.
+- `product.test.ts`: avatar 3.5rem, tile and picture columns by container,
+  mark styles, no pointer cursor on a tile, the summary keeps its triangle
+  (`summary-keeps-triangle`) and its text wraps after it
+  (`summary-text-wraps-after-triangle`).
+- Browser: the six headings and no sideways scroll, also with every school
+  open; every school summary keeps its triangle on the first line, with
+  the strip and the first words beside it and the marker kept
+  (`summary-triangle-on-first-line`, `summary-text-on-first-line`,
+  `summary-keeps-marker`); the first screen inside the window body
+  (`first-screen-holds-the-hero`); the page at most 4000 px
+  (`page-height-at-most-4000`); the open counts equal the catalogue, the
+  plan tiles number 67 plus the extras, the MATH 101 tile opens its
+  Roadmap, and Tab never lands in a planned tile; axe with every school
+  open; a founder shot with Mathematics and Machine Learning open.
 
 ### 4.4 Shots for the founder
 
@@ -493,120 +560,58 @@ was not read for this draft. Check it for edits to `product.css`,
 
 ## 5. Wireframes
 
-At 1280, Pizza Center window maximised (two column cards):
-
-```text
-+----------------------------------------------------------------------------+
-| Pizza Center                                              [_] [ ] [x]      |
-+----------------------------------------------------------------------------+
-|  [avatar]  LE LAST SLICE                                                   |
-|            Learn the maths behind AI, one pizza shop story at a time.      |
-|            Le Last Slice is a university in one app that teaches...        |
-|            Each lesson takes one idea... / It is for anyone who...         |
-|            [ Start the first lesson ]                                      |
-|            | 2 courses | 9 episodes live | 6 ways to study each one |      |
-|            This is an early pilot, open to friends first.                  |
-|                                                                            |
-|  WHAT YOU GET                                                              |
-|  In every episode                                                          |
-|  +-------------------------------+  +-------------------------------+      |
-|  | Lecture                [Live] |  | Practice               [Live] |      |
-|  | The story first, on video...  |  | Questions on the episode...   |      |
-|  | [ screenshot ]                |  | [ screenshot ]                |      |
-|  | Open the Lecture              |  | Open the Practice             |      |
-|  +-------------------------------+  +-------------------------------+      |
-|  | Cheat sheet            [Live] |  | Flash cards            [Live] |      |
-|  +-------------------------------+  +-------------------------------+      |
-|  | Formulas               [Live] |  | Takeaways              [Live] |      |
-|  +-------------------------------+  +-------------------------------+      |
-|  Around the episodes                                                       |
-|  +-------------------------------+  +-------------------------------+      |
-|  | Tests                  [Live] |  | The Roadmap            [Live] |      |
-|  +-------------------------------+  +-------------------------------+      |
-|  | Notes and bookmarks    [Live] |  | The campus             [Live] |      |
-|  +-------------------------------+  +-------------------------------+      |
-|                                                                            |
-|  THE CURRICULUM                                                            |
-|  A school holds courses. A course is split into seasons...                 |
-|  Mathematics                                                               |
-|    MATH 101: Maths for AI, the essentials   7 episodes, all live           |
-|    Open its Roadmap                                                        |
-|    v Season 1: Lists and charts (7 of 7)                                   |
-|        1. Love the Margherita? Try the Loaded. Vectors: lists...   [Live]  |
-|        2. The Chart With No Mushroom Column. Matrices: ...         [Live]  |
-|        ...                                                                 |
-|    Essential Maths and Stats   2 of 32 episodes live                       |
-|    > Season 1: The Pantry Scales (2 of 2)                                  |
-|    > Season 2: The Prep Table (0 of 5)                                     |
-|    ...                                                                     |
-|                                                                            |
-|  HOW TO START                                                              |
-|  1. Press Start...  2. Watch or read...  3. When you have done a season... |
-|  [ Start the first lesson ]                                                |
-|  +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+   |
-|  | You do not need an account. Sign in is closed during the pilot...   |   |
-|  +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+   |
-|                                                                            |
-|  WHAT IS COMING                                                            |
-|  1. MATH 101 complete and a pilot launch. ...   (six lines)                |
-|                                                                            |
-|  TELL US WHAT YOU THINK                                                    |
-|  This is a pilot, so your comments decide...                               |
-|  [ Write to the kitchen ]                                                  |
-+----------------------------------------------------------------------------+
-```
-
-At 390, a full height sheet (one column; the default 560 px window on a
-wide screen uses this same layout):
+The page is one column inside its window. At 1280 the window body is 528
+px wide, so tiles run in two columns; the 390 sheet is 358 px, one column.
+Shown at 390, schools folded as they start (Mathematics open):
 
 ```text
 +------------------------------------+
 | Pizza Center                   [x] |
 +------------------------------------+
-| [avatar]                           |
-| LE LAST SLICE                      |
-| Learn the maths behind AI, one     |
-| pizza shop story at a time.        |
-| Le Last Slice is a university...   |
+| [av] LE LAST SLICE                 |
+| Learn how AI works, one pizza      |
+| shop story at a time.              |
+| Each lesson shows one idea...      |
+| Open now: 2 courses, 9 episodes.   |
+| The plan: 67 courses in 8 schools. |
 | [ Start the first lesson ]         |
-| 2 courses                          |
-| 9 episodes live                    |
-| 6 ways to study each one           |
+| An early pilot, open to friends... |
 |                                    |
-| WHAT YOU GET                       |
-| In every episode                   |
-| +--------------------------------+ |
-| | Lecture                 [Live] | |
-| | The story first, on video...   | |
-| | [ screenshot ]                 | |
-| | Open the Lecture               | |
-| +--------------------------------+ |
-| | Practice                [Live] | |
-| +--------------------------------+ |
-| ... 4 more, then 4 "around"        |
-|                                    |
-| THE CURRICULUM                     |
+| THE UNIVERSITY                     |
+| [#] Live [=] Being written [:] Pl. |
+| Planned means not written yet...   |
 | Mathematics                        |
-| MATH 101: Maths for AI...          |
-| 7 episodes, all live               |
-| v Season 1: Lists and charts       |
-|   1. Love the Margherita? ...      |
-|      Vectors: lists of...   [Live] |
-| Essential Maths and Stats          |
-| > Season 1: The Pantry Scales      |
+| The maths every other school...    |
+| [#........] Mathematics courses:   |
+|   2 live, 8 planned                |
+| MATH 101 Maths for AI...  [Live]   |
+|   7 episodes live                  |
+| MATH 201 Linear algebra [Planned]  |
+| ...                                |
+| Machine Learning                   |
+| [:::::] Machine Learning courses:  |
+|   5 planned                        |
+| ... six more schools, folded       |
+|                                    |
+| INSIDE EVERY LESSON                |
+| A lesson is one episode...         |
+| [shot] [shot]   (two columns)      |
+| Lecture  Practice                  |
+| Also: Season tests, The Roadmap... |
 |                                    |
 | HOW TO START                       |
-| 1. Press Start...                  |
-| [ Start the first lesson ]         |
+| 1. ... 3.  [ Start the first lesson ]
 | You do not need an account...      |
 |                                    |
-| WHAT IS COMING                     |
-| 1. ... 6.                          |
-|                                    |
+| WHAT IS COMING   1. ... 6.         |
 | TELL US WHAT YOU THINK             |
 | [ Write to the kitchen ]           |
 +------------------------------------+
 ```
+
+Measured with the real courses (LLS-180): page height 2955 px at 1280 by
+800 and 3543 px at 390 by 844, against 8466 and 7551 before. Three picture
+columns at 480 px and up; three tile columns at 720 px and up.
 
 The pop up over the campus, at 1280 and at 390:
 
@@ -627,9 +632,9 @@ The pop up over the campus, at 1280 and at 390:
 +------------------------------------------------------+   +----------------------+
 ```
 
-The counts in the wireframes (2 courses, 9 episodes, 7 of 7, 2 of 32) are
-what the files on `origin/main` give today, shown only to make the
-picture concrete. The app counts them.
+The counts in the wireframe (2 courses, 9 episodes, 67 planned courses in 8
+schools) are what the files give today, shown only to make the picture
+concrete. The app counts them.
 
 ## 6. Settled by the founder
 
@@ -641,6 +646,18 @@ Three rulings of 2026-12-22, which decided the three questions the draft put.
    change in this ticket (Essential Maths and Stats stays; removing it is
    the curriculum session's, under decision-24).
 3. "What is coming" stays as a short fifth section.
+
+Two rulings of 2026-12-25, for LLS-180.
+
+- **Tiles.** A tile shows the course code and title only. No kitchen
+  picture line, no prerequisite and no topic text is copied from the
+  outline: the 67 lines would run to about 680 words, more than the whole
+  page, and the kitchen pictures are still to be drafted as stories the
+  founder has not reviewed.
+- **Live.** "Live" marks any course with an episode a visitor can open,
+  with its episode count beside it. "Being written" marks a course in the
+  works with nothing to open yet, from a short typed list (`STARTED`) that
+  is empty today. Every other course is "Planned".
 
 ## 7. Not verified, before the build
 
@@ -673,19 +690,31 @@ Three rulings of 2026-12-22, which decided the three questions the draft put.
    container cannot restyle itself from its own query, and
    `src/product/product.test.ts` asserts that rule. `--measure` is 46rem,
    wider than the 720px breakpoint, so two columns still fit.
-3. In the curriculum the episode title is the link, not the word "Live";
-   seven links all named "Live" would be ambiguous to a screen reader. The
-   lesson follows in its own span, with no typed full stop.
+3. On a live tile the course title is the link, not the word "Live", so a
+   screen reader hears the course name; the tag and the episode count
+   follow in their own spans.
 4. Escape is handled in the dialog's own keydown with `preventDefault()`,
    so `src/windows/WindowHost.tsx` (which returns on a prevented event)
    never acts on it. The cancel event does the same close as a second
    route.
 5. The two new shots, the Roadmap and the campus, are clipped to
    `SHOT_SIZE` (794 by 669), so `shots.test.ts` keeps one size rule.
-6. `math-101` has no `roadmap.json`, so its curriculum rows come from
-   `roadmapOf`; `essential-maths` has one and shows stops to come.
+6. `math-101` has no `roadmap.json`, so its counts come from `roadmapOf`
+   and its tile reads "7 episodes live"; `essential-maths` has one and
+   reads "2 of 32 episodes live".
 7. A course with no stops is dropped in `curriculum.ts` (section 2.4), so
    a course with nothing to list is neither shown nor counted.
 8. The pop up's "keeps the key" check lives in `StartHere.test.tsx`. The
    browser test 4b also reads the key, but `ProductPage` sets the same key
    on render, so only the unit test proves the pop up itself keeps it.
+9. LLS-180: a catalogue course outside the plan is placed by its catalogue
+   school title, matched to a plan school title, as the spec says.
+10. LLS-180: while the catalogue loads or has failed, the university shows
+    the same status line the hero shows, so the line appears twice (the
+    hero's own line is asserted once, within the hero). When the catalogue
+    has arrived but the featured course is missing, the university still
+    draws the plan, since it knows what is live.
+11. LLS-180: the month test is case sensitive for May, because the note
+    "Names may change before a course opens" uses the modal verb.
+12. LLS-180: the browser first screen test's avatar control (7rem) stays
+    green, since the Start button still fits; a taller how line breaks it.

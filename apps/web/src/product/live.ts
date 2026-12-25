@@ -1,13 +1,12 @@
-// What the product page counts as live (docs/specs/product-page.md, section 2.2): the featured course, found in any
-// school of the catalogue. The hero count and the Start link come from here; the curriculum counts come from curriculum.ts.
+// The featured course as it is live now (docs/specs/product-page.md): found in any school of the catalogue. It supplies the
+// Start link and the first lesson only; the open counts and the tiles come from planView.ts.
 import type { Catalogue } from '../catalogue'
 
-/** The one course the page counts and links to. The page and the pop up count and link this one; the curriculum lists the others too, never the Sample. */
+/** The course whose first lesson the Start link opens, on the page and in the pop up. */
 export const FEATURED_COURSE = 'math-101'
 
 export type Live = {
   school: string
-  courseTitle: string
   /** Seasons that have an episode. */
   seasons: number
   episodes: number
@@ -26,7 +25,6 @@ export function liveCount(catalogue: Catalogue): Live | null {
     if (!season || !episode) return null
     return {
       school: school.slug,
-      courseTitle: course.title,
       seasons: published.length,
       episodes: published.reduce((n, s) => n + s.episodes.length, 0),
       firstSeason: { slug: season.slug, title: season.title },
