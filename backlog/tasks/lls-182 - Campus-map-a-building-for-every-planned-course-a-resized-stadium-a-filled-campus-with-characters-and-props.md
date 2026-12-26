@@ -7,6 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-26T16:12:33Z'
+updated_date: '2026-12-26T16:14:10Z'
 labels:
   - web
 dependencies: []
@@ -25,6 +26,7 @@ The founder wants the campus map to read as a real, lively campus. Every planned
 - [ ] #2 The stadium footprint is in proportion with the other places, measured and guarded by a test
 - [ ] #3 The open ground is filled with campus props and characters; no free lawn larger than a set size is left empty in the far band, measured by a test
 - [ ] #4 The /demo far band stays under the render budget ceiling, measured and reported, with course buildings drawn in full only in the near band
+- [ ] #5 A campus trail runs through the map as the roadmap: each school is a group along it and its course buildings stand in course order, in the sequence the plan gives; a test asserts the order
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +40,9 @@ The founder wants the campus map to read as a real, lively campus. Every planned
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Founder ruling 2026-12-26: the buildings sit along a campus trail that is the roadmap. Each school is a group on the trail, and its course buildings stand in course order (101, then 201, then 301), so walking the trail is walking the plan in sequence; the open courses come first.
+<!-- SECTION:NOTES:END -->
