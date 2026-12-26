@@ -1,4 +1,5 @@
 import { campusCatalogue } from '../src/iso/campusFixture'
+import { planFor } from '../src/iso/planFixture'
 import { crumbs, expect, fadeOpacity, map, settled, test, visit } from './fixtures'
 
 test.beforeEach(async ({ page, errors }) => {
@@ -79,8 +80,8 @@ test('the breadcrumb follows the camera after a drag', async ({ page }) => {
 })
 
 // AC5: every place a pointer can pick, the keyboard can reach, and it has one name.
-test('Tab reaches every school and every empty plot, each once, with its name, and no boat, bus or other scenery', async ({ page }) => {
-  const want = [...campusCatalogue.schools.map((s) => `School: ${s.title}`), ...Array.from({ length: 2 }, (_, k) => `New school plot ${k + 1}`)]
+test('Tab reaches every school, every planned school\'s site and the slabs of Mathematics, each once, with its name, and no boat, bus or other scenery', async ({ page }) => {
+  const want = [...campusCatalogue.schools.map((s) => `School: ${s.title}`), ...planFor(campusCatalogue).sites.map((s) => `Planned school: ${s.title} (${s.code}), ${s.n} courses planned`), 'Mathematics: 9 more courses planned']
   await page.getByRole('button', { name: 'Whole campus', exact: true }).focus()
   const seen: string[] = []
   for (let i = 0; i < 400; i++) {
@@ -103,14 +104,14 @@ test('Tab reaches every school and every empty plot, each once, with its name, a
   expect(new Set(seen).size, 'no name is met twice').toBe(seen.length)
 })
 
-test('Enter on an empty plot flies to it and says it is coming soon; its name holds the label drawn beside it', async ({ page }) => {
-  const plot = page.getByRole('button', { name: 'New school plot 1', exact: true })
-  await plot.focus()
+test('Enter on a planned school\'s site flies to it and says it is not open yet; its name holds the title drawn beside it', async ({ page }) => {
+  const site = page.getByRole('button', { name: 'Planned school: Machine Learning (ML), 5 courses planned', exact: true })
+  await site.focus()
   await page.keyboard.press('Enter')
   await settled(page)
-  await expect(page.getByRole('status', { name: 'Announcements' })).toHaveText('New school plot 1: coming soon')
+  await expect(page.getByRole('status', { name: 'Announcements' })).toHaveText('Planned school: Machine Learning (ML), 5 courses planned: not open yet')
   await expect(map(page)).toHaveAttribute('data-focus', 'plot:1')
-  await expect(map(page).locator('.labels .lbl-plot').first()).toHaveText('new school')
+  await expect(map(page).locator('.labels .lbl-plot').first()).toHaveText('Machine Learning')
 })
 
 test('no button on the map holds painted words: they are drawn beside it, hidden from assistive technology', async ({ page }) => {

@@ -5,10 +5,14 @@ import { withNextStep } from './loadFailure'
 import { liveCount } from './product/live'
 import { StartHere } from './StartHere'
 import { IsoCampus } from './iso/IsoCampus'
+import { planOnMap, type PlanOnMap } from './iso/planSites'
+import { curriculum } from './product/curriculum'
+import { PLAN, STARTED } from './product/plan'
+import { planView } from './product/planView'
 import { campusCatalogue, campusDone } from './iso/campusFixture'
 import { deskFolders, useNotes } from './notesStore'
 import { useProgress, useProgressStore } from './progress/ProgressProvider'
-import { progressSets } from './roadmap'
+import { progressSets, type Roadmap } from './roadmap'
 import { useStable } from './useStable'
 import { createSeasonStore, SeasonContext } from './seasonStore'
 import { WindowHost } from './windows/WindowHost'
@@ -51,6 +55,16 @@ export function LiveCampus() {
   )
 }
 
+/**
+ * The plan the map shows beside the drawn schools: the product page's own join. Roadmaps change identity on every fetch, so the plan is
+ * keyed by what it says (its schools, codes, counts and tile states) and keeps its identity while that is the same: IsoCampus rebuilds
+ * its layout and land when its plan prop changes identity.
+ */
+export function usePlan(drawn: Catalogue | null, roadmaps: Record<string, Roadmap>): PlanOnMap | undefined {
+  const fresh = useMemo(() => (drawn ? planOnMap(planView(PLAN, STARTED, curriculum(drawn, roadmaps)), drawn) : undefined), [drawn, roadmaps])
+  return useStable(fresh, JSON.stringify(fresh ?? null)) // rule: plan-is-keyed-by-what-it-says
+}
+
 function LiveBody({ load }: { load: Load }) {
   const navigate = useNavigate()
   const windows = useWindows()
@@ -79,6 +93,7 @@ function LiveBody({ load }: { load: Load }) {
   const catalogue = load.state === 'ready' ? load.catalogue : null
   // Hidden schools are not drawn. Memoised: IsoCampus rebuilds its whole world when its catalogue prop changes identity.
   const drawn = useMemo(() => (catalogue ? drawnSchools(catalogue) : null), [catalogue]) // rule: drawn-catalogue-is-memoised
+  const plan = usePlan(drawn, windows.roadmaps)
   // A sync or a note that changes no progress and no bookmark leaves these as they were, so no classroom is redrawn.
   const fresh = useMemo(() => (catalogue ? progressSets(catalogue, progress) : null), [catalogue, progress])
   const sets = useStable(fresh, fresh ? `${[...fresh.done].sort().join(' ')}|${[...fresh.started].sort().join(' ')}` : '')
@@ -105,6 +120,7 @@ function LiveBody({ load }: { load: Load }) {
       onOpenWindow={windows.openFromCampus}
       onVisit={(path) => void navigate(path)}
       stopToken={stopToken}
+      {...(plan ? { plan } : {})}
     />
     </>
   )
@@ -121,11 +137,15 @@ const DEMO_FOLDERS = { 'ai-engineering/large-course': [{ episode: 's1-e4', part:
  * courses have no episode files, so the whiteboard or a desk folder only
  * flies there.
  */
+// The demo's plan: the real plan joined to the sample campus, once.
+const DEMO_PLAN = planOnMap(planView(PLAN, STARTED, curriculum(campusCatalogue, {})), campusCatalogue)
+
 export function DemoCampus() {
   const navigate = useNavigate()
   return (
     <IsoCampus
       catalogue={campusCatalogue}
+      plan={DEMO_PLAN}
       done={campusDone}
       folders={DEMO_FOLDERS}
       onVisit={(path) => {

@@ -4,6 +4,9 @@
 // for one school, so a new school or course is a data change only.
 import type { Catalogue } from '../catalogue'
 import { frameBox } from './camera'
+import type { PlanOnMap } from './planSites'
+import { ANNEX_SITES } from './pieces/ground/annex'
+import { MAX_SLABS, slabGrid, slabRings, YARD_STRIP } from './pieces/ground/slabs'
 import type { Box3 } from './iso'
 import { ISLAND_TOP } from './pieces/ground/island'
 import { LAND_RING, LAND_SLOTS, MAINLAND_Y } from './pieces/ground/land'
@@ -41,6 +44,9 @@ export type DistrictLayout = {
   buildings: BuildingLayout[]
 }
 
+/** The lot of an open school's yard that holds the slabs of its courses still to come (the campus catalogue spec, section 4 item 5). */
+export type SlabLot = { school: string; code: string; title: string; n: number; shown: number; rect: Rect }
+
 export type RoadLayout = { id: string; from: string; to: string; pts: [number, number][] }
 
 // A civic building that belongs to no school: the Registrar's Office or one of
@@ -62,8 +68,9 @@ export type CampusLayout = {
   yards: { id: string; rect: Rect; hit: string }[] // one for each school drawn: the dark lawn under its halls, carrying the school's hit
   buildings: BuildingLayout[]
   roads: RoadLayout[] // one for each prerequisite
-  plots: PlotMarker[] // the empty plots, plot 1 first: the free land slots
+  plots: PlotMarker[] // the plots, plot 1 first: the free land slots, then the annex sites a planned school takes
   plotRects: Rect[] // the ground of each plot, in the same order
+  slabs: SlabLot[] // the slabs of each open school of fewer than four halls that has courses still to come, in plan order
   network: Network // the trunks and the ring roads
   frame: Box3 // the campus frame: the whole land, the mainland and the plots included (camera.ts frameBox)
   built: Box3 // the built campus: the land without the neck and the mainland, and everything that stands; the first frame and Whole campus fit it
@@ -88,6 +95,8 @@ const SIDE = 4
 const COLUMN = BW + 1.5
 // The door point is this far out from the door.
 const DOOR_OUT = 2
+// The slabs of a school start this far in front of its halls: past the road that runs from their doors (2 out, 3 either side).
+const SLAB_FRONT = 5.4
 
 const r2 = (v: number) => Math.round(v * 100) / 100
 
@@ -197,7 +206,7 @@ function tidy(pts: [number, number][]): [number, number][] {
   return out
 }
 
-export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES): CampusLayout {
+export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES, plan?: PlanOnMap): CampusLayout {
   // Course slugs are the keys prerequisites use, so they must be unique.
   const slugs = new Map<string, string>()
   for (const s of c.schools) {
@@ -273,13 +282,38 @@ export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES)
     placed.push(civicAt(spec.id, spec.title, lotRect(homeOf[home.on], home.lot, spec.w, spec.d)))
   }
 
-  // The empty plots: the free land slots, in slot order. A plot's ground is the first lot of its slot, grown by 1.5.
+  // The plots: the free land slots, in slot order, then the annex sites; each holds the next planned school, in plan order, and a plot past
+  // the last planned school is an empty "new school" plot. A plot's ground is the first lot of its slot, grown by 1.5; an annex site is its rect.
+  const sites = plan?.sites ?? [] // rule: plan-is-optional
   const plotSlots = freeLandSlots(schoolSlots)
-  const plotRects = plotSlots.map((slot): Rect => {
+  const slotPlots = plotSlots.map((slot) => {
     const r = lotRect(slotCentre(slot), schoolLots(slot, 1)[0]!, BW, BD)
-    return { x0: r2(r.x0 - PLOT_MARGIN), y0: r2(r.y0 - PLOT_MARGIN), x1: r2(r.x1 + PLOT_MARGIN), y1: r2(r.y1 + PLOT_MARGIN) }
+    return { slot, rect: { x0: r2(r.x0 - PLOT_MARGIN), y0: r2(r.y0 - PLOT_MARGIN), x1: r2(r.x1 + PLOT_MARGIN), y1: r2(r.y1 + PLOT_MARGIN) } as Rect }
   })
-  const plots = plotMarkers(plotSlots, plotRects)
+  const room = slotPlots.length + ANNEX_SITES.length
+  for (const left of sites.slice(room)) warnOff(`Planned school "${left.title}" has no site left: left off the campus`)
+  const annexPlots = ANNEX_SITES.slice(0, Math.max(0, Math.min(sites.length, room) - slotPlots.length)).map((rect) => ({ slot: undefined, rect }))
+  const where = [...slotPlots, ...annexPlots] // rule: planned-takes-slots-first
+  const plotRects = where.map((w) => w.rect)
+  const plots = plotMarkers(where.map((w) => w.slot), plotRects, sites).map((p) => {
+    if (!p.planned) return p
+    if (p.planned.n > MAX_SLABS) warnOff(`Planned school "${p.planned.title}" has ${p.planned.n} courses: ${MAX_SLABS} slabs drawn`)
+    return { ...p, slabs: Math.min(p.planned.n, MAX_SLABS) } // rule: slabs-capped-with-a-warning
+  })
+  // The slabs of an open school that has courses still to come, in a strip of its yard in front of its halls, where the first camera sees them.
+  const slabs: SlabLot[] = []
+  for (const m of plan?.more ?? []) {
+    const d = districts.find((x) => x.id === m.school)
+    if (!d || d.buildings.length >= SEATS) continue // rule: yard-slabs-need-a-free-lot
+    const shown = Math.min(m.n, YARD_STRIP.perRow) // rule: yard-slabs-capped-with-a-warning
+    if (shown < m.n) warnOff(`Open school "${m.title}" has ${m.n} courses still to come: ${shown} slabs drawn`)
+    const y0 = Math.max(...d.buildings.map((b) => b.box.y + b.box.d), d.centre.y + BACK_SIDE) + SLAB_FRONT // rule: yard-slabs-in-front-of-the-halls
+    // The rect is symmetric about the middle of the yard, where the road runs, and wide enough for the slabs, which stand off to one side for an odd count.
+    const g = slabGrid(shown, YARD_STRIP)
+    const probe = slabRings({ x0: d.centre.x, y0, x1: d.centre.x, y1: y0 + g.d }, shown, YARD_STRIP)
+    const half = Math.max(d.centre.x - Math.min(...probe.map((q) => q.x0)), Math.max(...probe.map((q) => q.x1)) - d.centre.x) // rule: yard-strip-rect-holds-its-slabs
+    slabs.push({ school: m.school, code: m.code, title: m.title, n: m.n, shown, rect: { x0: r2(d.centre.x - half - 0.01), y0: r2(y0), x1: r2(d.centre.x + half + 0.01), y1: r2(y0 + g.d) } })
+  }
   const civics = [registrar, ...placed]
 
   // The roads: both trunks and half of ring road 1, fixed data, all on land.
@@ -313,7 +347,7 @@ export function buildCampusLayout(c: Catalogue, amenities: PlaceSpec[] = PLACES)
   const xs = LAND_RING.map((p) => p.x)
   const ys = LAND_RING.map((p) => p.y)
   const sea: Rect = { x0: Math.min(...xs) - SEA, y0: Math.min(...ys) - SEA, x1: Math.max(...xs) + SEA, y1: Math.max(...ys) + SEA }
-  return { plaza, registrar, places: placed, civics, districts, yards, buildings, roads, plots, plotRects, network, frame, built, sea }
+  return { plaza, registrar, places: placed, civics, districts, yards, buildings, roads, plots, plotRects, slabs, network, frame, built, sea }
 }
 
 const rectOfBox = (b: Box3): Rect => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })

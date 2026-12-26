@@ -30,7 +30,7 @@ import { ducks } from './pieces/movers/duck'
 import { quay } from './pieces/ground/quay'
 import { seats } from './pieces/ground/seat'
 import { treeFootprints, trees } from './pieces/ground/trees'
-import { plotGround, yard } from './pieces/ground/yard'
+import { plotGround, yard, yardSlabs } from './pieces/ground/yard'
 import { waves } from './pieces/ground/waves'
 import { boats } from './pieces/movers/boats'
 import { ecoBuses } from './pieces/movers/ecoBus'
@@ -62,6 +62,7 @@ export type Target = {
   tip?: string // a tooltip for pointer hover and keyboard focus
   // Clicking this opens a floating window: the Notes (with the TA panel focused for the cubicle) or the Course window.
   opens?: { window: 'notes' | 'course'; ta?: boolean }
+  planned?: { code: string; title: string; n: number; open: boolean } // a planned school's site, or the slabs of an open school's courses still to come (`open`): its plan code and title, and how many courses; the campus opens its school card
   visit?: string // once the camera arrives, the app opens this route (the Registrar, a desk folder's part in the Episode window)
 }
 
@@ -72,6 +73,8 @@ export type Label = {
   at: Vec3
   ref: string // target whose on screen size decides visibility
   building: number // -1 when not inside a building
+  planned?: boolean // a planned school's name: shown in the far band, whether picked or not
+  code?: string // a planned school's plan code, written in place of its title on a view under 600 pixels wide
   civic?: boolean // a civic building has no rooms to hand over to, so its name stays however close the camera comes
   minPx?: number // a room label shows from this screen width of its ref (default 90); a course label (default 50)
   drop?: boolean // the name hangs under its anchor, its top edge there; otherwise it stands on it
@@ -169,6 +172,7 @@ const PLAZA_R = 11 // the round plaza at the middle of the hub
 const overlap = (a: Box3, b: Box3) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d
 const rectOf = (b: Box3): Rect => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d })
 const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, y0: r.y0 - m, x1: r.x1 + m, y1: r.y1 + m })
+const mid = (r: Rect) => ({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 })
 const around = (x: number, y: number, m: number): Rect => ({ x0: x - m, y0: y - m, x1: x + m, y1: y + m })
 
 // The campus itself (backlog/docs/specs/doc-5 - LLS-45-Campus-on-pizza-islands.md for the roads, the plaza and the scenery; the ground is
@@ -194,6 +198,7 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
       ...roundabouts.map((s) => around(slotCentre(s).x, slotCentre(s).y, 4.9)),
       around(0, 0, PLAZA_R),
       ...layout.plotRects,
+      ...layout.slabs.map((s) => s.rect),
       { x0: -32, y0: 92, x1: 32, y1: 96 }, // the quay apron
       { x0: 28, y0: 92, x1: 32, y1: 134 },
       ...PATH_KEEP_CLEAR, // rule: world-trees-off-the-paths
@@ -206,7 +211,8 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
   // The land and its coast, then the ground that carries a click: a yard for each school, the ground of each plot.
   sheets.push(...coast(), ...land(), ...quay(), ...pond(), ...paths())
   for (const y of layout.yards) sheets.push(...yard({ slug: y.id, rect: y.rect }))
-  layout.plots.forEach((p, k) => sheets.push(...plotGround({ n: p.n, rect: layout.plotRects[k]! })))
+  layout.plots.forEach((p, k) => sheets.push(...plotGround({ n: p.n, rect: layout.plotRects[k]!, ...(p.planned ? { slabs: p.slabs ?? p.planned.n } : {}) })))
+  for (const s of layout.slabs) sheets.push(...yardSlabs({ slug: s.school, rect: s.rect, n: s.shown, hit: `more:${s.school}` }))
   for (const d of layout.districts) {
     const r = d.rect
     targets.set(d.id, { id: d.id, level: 'school', name: `School: ${d.title}`, title: d.title, frame: { x: r.x0, y: r.y0, z: 0, w: r.x1 - r.x0, d: r.y1 - r.y0, h: ISLAND_TOP + WALL_H }, parent: 'campus' })
@@ -214,16 +220,29 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
     const spots = schoolNameSpots(d.centre, ISLAND_TOP, d.title)
     labels.push({ id: `${d.id}/label`, level: 'school', text: d.title, at: spots[0]!.at, ref: d.id, building: -1, spots })
   }
-  // An empty plot is a coming soon target: flying there shows the plot and the land round it.
+  // A plot is a coming soon target: flying there shows the plot and the land round it. A plot that holds a planned school is the school's site.
   const ROOM = 28
   for (const p of layout.plots) {
-    const c = slotCentre(p.slot)
+    const c = p.slot && !p.planned ? slotCentre(p.slot) : mid(layout.plotRects[p.n - 1]!) // rule: planned-plot-framed-on-its-rect
     const plot: Target = { id: p.hit, level: 'plot', name: p.name, title: p.name, frame: { x: c.x - ROOM, y: c.y - ROOM, z: 0, w: 2 * ROOM, d: 2 * ROOM, h: ISLAND_TOP }, parent: 'campus' }
     Object.assign(plot, { comingSoon: true, announce: p.announce }) // rule: plot-is-coming-soon
+    if (p.planned) Object.assign(plot, { planned: { code: p.planned.code, title: p.planned.title, n: p.planned.n, open: false }, tip: p.planned.title }) // rule: planned-tip-is-the-name
+    if (p.planned) plot.title = p.planned.title // rule: planned-crumb-is-the-school-title
     targets.set(p.hit, plot)
     labels.push({ ...p.label, level: 'plot', building: -1 })
   }
-  items.push(...signposts(layout.plots.map((p) => p.slot)))
+  // The slabs of an open school's courses still to come: a coming soon target of the plot level, framed as the school is.
+  for (const s of layout.slabs) {
+    const d = layout.districts.find((x) => x.id === s.school)!
+    const r = d.rect
+    const name = `${s.title}: ${s.n === 1 ? '1 more course planned' : `${s.n} more courses planned`}`
+    targets.set(`more:${s.school}`, {
+      id: `more:${s.school}`, level: 'plot', name, title: s.title, parent: 'campus', comingSoon: true, announce: name, tip: name,
+      frame: { x: r.x0, y: r.y0, z: 0, w: r.x1 - r.x0, d: Math.max(r.y1, s.rect.y1) - r.y0, h: ISLAND_TOP + WALL_H }, // the school's yard, grown in front to take in the strip of slabs
+      planned: { code: s.code, title: s.title, n: s.n, open: true },
+    })
+  }
+  items.push(...signposts(layout.plots.flatMap((p) => (p.slot ? [p.slot] : [])))) // rule: annex-site-has-no-signpost
 
   // The roads: the ground of every road is one sheet.
   sheets.push(...roadGround(layout.network, { roundabouts }))
@@ -1196,7 +1215,7 @@ export type Parts = { campus: Part; roads: Part; civic: Part; buildings: Part[];
 // The order the ground sheets are painted in (LLS-171 slice 1). The shallows and the waves first, the cliff under the sand, the lawn on the
 // sand, the beach on the lawn, the yards and plots on it, the crust, the quay, the pond, then the footpath, so a road paints over it where they cross, then the roads and the plaza.
 const SHEET_ORDER = [
-  'coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'crust', 'quay',
+  'coast/shallows', 'waves', 'coast/cliff', 'coast/sand', 'land', 'coast/beach', 'yard/', 'plot/', 'slabs/', 'crust', 'quay',
   'pond', 'paths', // rule: pond-under-the-footpath
   'roads/ground', 'road:', 'plaza', 'shadows', // rule: shadows-over-every-ground
 ]

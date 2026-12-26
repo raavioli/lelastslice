@@ -7,6 +7,8 @@ import { bandOf, clampCam, ease, flight, frameCam, MAX_S, MIN_S, type Cam } from
 import { fadeOf, openness } from './fade'
 import { trailAt, trailTo } from './focus'
 import { buildCampusLayout } from './layout'
+import type { PlanOnMap } from './planSites'
+import { SchoolCard } from './SchoolCard'
 import { targetCam, targetView } from './overlay'
 import { visibleLabels } from './labels'
 import { useSeasons, useSeasonStore, type SeasonStore } from '../seasonStore'
@@ -45,6 +47,8 @@ export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: b
 // window. stopToken: read at take off and on every frame of a flight to a target with a route; if
 // it has changed, the flight stops without navigating. The caller makes it change only for a move that must
 // stop a flight (Back or Forward), never for a link or a window closing; the campus does not care what it is.
+// plan: the planned schools the map shows (planSites.ts): a staked site for each planned school with no drawn school, and the slabs of
+// an open school's courses still to come. Left out, the map is as it was before the plan: no site, no slab and no school card.
 // seasonStore: which season's test each course's teacher's desk shows (the Roadmap window picks); a season held
 // that is not published shows the last published one, and a course with no episode shows no test (testSeason).
 // The campus keeps a private store when none is given.
@@ -61,6 +65,7 @@ export function IsoCampus({
   stopToken,
   onOpenWindow,
   seasonStore,
+  plan,
 }: {
   catalogue: Catalogue
   done: Set<string>
@@ -71,6 +76,7 @@ export function IsoCampus({
   stopToken?: () => string
   onOpenWindow?: (r: WindowRequest) => void
   seasonStore?: SeasonStore
+  plan?: PlanOnMap
 }) {
   const visitRef = useRef(onVisit)
   visitRef.current = onVisit
@@ -90,7 +96,7 @@ export function IsoCampus({
   const [paused, setPaused] = useState(false)
 
   // The world: static parts once, the halls once for each zoom band, each course's channel part per season.
-  const layout = useMemo(() => buildCampusLayout(catalogue), [catalogue])
+  const layout = useMemo(() => buildCampusLayout(catalogue, undefined, plan), [catalogue, plan])
   // The pan clamp keeps the view centre over the campus frame, which holds every island and every empty plot.
   const groundBox = layout.frame
   const courses = useMemo(() => coursesOf(catalogue, layout), [catalogue, layout])
@@ -144,6 +150,12 @@ export function IsoCampus({
   const [moving, setMoving] = useState(false)
   const [switching, setSwitching] = useState<string | null>(null)
   const [announce, setAnnounce] = useState('')
+  // The school card: the planned target it is open for, or none. A pick elsewhere, Back out and Whole campus are all flights, and each clears it.
+  const [card, setCard] = useState<string | null>(null)
+  const cardRef = useRef<string | null>(null)
+  cardRef.current = card
+  // How many times a planned site has been picked: the card takes focus on each, even for the site it is already open for.
+  const [opens, setOpens] = useState(0)
   const anim = useRef<number | null>(null)
   // False once unmounted, set in a layout effect so it flips before any frame that is due after the commit can run.
   const mounted = useRef(false)
@@ -181,6 +193,14 @@ export function IsoCampus({
 
   // After a wheel or drag settles, the breadcrumb follows the camera.
   const settle = useRef<number | undefined>(undefined)
+  // The map button a target is drawn as, found by its accessible name.
+  const focusSite = useCallback(
+    (id: string) => {
+      const name = world.targets.get(id)?.name
+      ;[...(svgRef.current?.querySelectorAll<SVGElement>('[role="button"][aria-label]') ?? [])].find((b) => b.getAttribute('aria-label') === name)?.focus()
+    },
+    [world],
+  )
   const settleSoon = useCallback(() => {
     window.clearTimeout(settle.current)
     settle.current = window.setTimeout(() => {
@@ -189,14 +209,23 @@ export function IsoCampus({
       const last = world.targets.get(focusRef.current)
       const view = last ? targetView(last, size.vw, size.vh) : undefined
       const trail = trailAt(world.targets, camRef.current, size.vw, size.vh, view)
-      setFocus(trail[trail.length - 1]!)
+      const next = trail[trail.length - 1]!
+      setFocus(next)
+      // The card belongs to the site it opened for: a view settled anywhere else closes it, with focus handed back first.
+      const open = cardRef.current
+      if (open !== null && open !== next) {
+        if (document.querySelector('.school-card')?.contains(document.activeElement)) focusSite(open)
+        setCard(null) // rule: card-closes-when-the-view-settles-elsewhere
+      }
     }, 160)
-  }, [world, size])
+  }, [world, size, focusSite])
   const flyTo = useCallback(
     (id: string) => {
       const t = world.targets.get(id)
       if (!t || !size) return
       setFocus(id)
+      setCard(t.planned ? id : null)
+      if (t.planned) setOpens((n) => n + 1)
       if (t.comingSoon) setAnnounce(t.announce ?? t.name)
       const goal = targetCam(t, size.vw, size.vh)
       if (anim.current !== null) cancelAnimationFrame(anim.current)
@@ -345,12 +374,35 @@ export function IsoCampus({
     el.style.top = `${above >= PAD ? above : Math.min(tip.bottom + 6, Math.max(PAD, stage.clientHeight - h - PAD))}px`
   }, [tip])
 
+  // The card closes by Escape or its Close button: focus goes back to the site's button, as it left it.
+  const closeCard = useCallback(() => {
+    if (card) focusSite(card) // rule: card-returns-focus
+    setCard(null)
+  }, [card, focusSite])
+  const target = card ? world.targets.get(card) : undefined
+  const planned = target?.planned && card === focus ? target.planned : undefined
+  const block = planned ? [...(plan?.sites ?? []), ...(plan?.more ?? [])].find((s) => s.code === planned.code) : undefined
+
   const drag = useRef<{ x: number; y: number; moved: number } | null>(null)
   const dragged = useRef(false)
+  // True from a pointer down to its up: the focus a press puts on a button is not the keyboard moving on.
+  const pointerDown = useRef(false)
+  // The press ends without a pointer up when the browser cancels it, a context menu opens, or a key is pressed (the focus after a key is the keyboard's).
+  useEffect(() => {
+    const clear = () => {
+      pointerDown.current = false
+    }
+    const ends = ['pointercancel', 'contextmenu', 'keydown'] as const // rule: pointer-flag-clears-on-cancel-menu-and-key
+    for (const t of ends) window.addEventListener(t, clear, true)
+    return () => {
+      for (const t of ends) window.removeEventListener(t, clear, true)
+    }
+  }, [])
 
   // Drag to pan: the handlers sit on the map's root element.
   const pointer = {
     onPointerDown: (e: React.PointerEvent) => {
+      pointerDown.current = true // rule: card-stays-for-a-pointer-focus
       drag.current = { x: e.clientX, y: e.clientY, moved: 0 }
       dragged.current = false
     },
@@ -369,10 +421,12 @@ export function IsoCampus({
       if (dragged.current) setCam((c) => clampCam({ ...c, cx: c.cx - dx / c.s, cy: c.cy - dy / c.s }, groundBox))
     },
     onPointerUp: () => {
+      pointerDown.current = false
       if (drag.current && dragged.current) settleSoon()
       drag.current = null
     },
     onPointerLeave: () => {
+      pointerDown.current = false
       if (drag.current && dragged.current) settleSoon()
       drag.current = null
     },
@@ -488,9 +542,23 @@ export function IsoCampus({
               data-motion={paused ? 'paused' : 'running'}
               {...(switching ? { 'data-switch': switching } : {})}
               style={vars as React.CSSProperties}
-              onFocus={placeMark}
+              onFocus={(e) => {
+                placeMark()
+                // Focus on any other map button leaves the card behind: it would sit hidden under the docked card on a phone.
+                const to = (e.target as Element).getAttribute('aria-label')
+                if (!pointerDown.current && cardRef.current !== null && to !== null && to !== world.targets.get(cardRef.current)?.name) setCard(null) // rule: card-closes-when-focus-moves-on
+              }}
               onBlur={placeMark}
               onKeyUp={placeMark} // rule: focus-ring-shown-on-key-press
+              onKeyDown={(e) => {
+                // Tab forward from the site whose card is open goes into the card, not on to the next button of the map, which would close it.
+                const open = cardRef.current
+                if (e.key !== 'Tab' || e.shiftKey || open === null || (e.target as Element).getAttribute('aria-label') !== world.targets.get(open)?.name) return
+                const h = document.querySelector<HTMLElement>('.school-card h2')
+                if (!h) return
+                e.preventDefault() // rule: tab-from-the-site-enters-its-card
+                h.focus()
+              }}
               {...pointer}
             >
               {switchIndex >= 0 && <style>{`.iso svg [data-ch="${switchIndex}"] { animation: ch-in 380ms steps(5) both; }`}</style>}
@@ -516,6 +584,8 @@ export function IsoCampus({
             </svg>
           </Profiler>
         )}
+        {/* Before the tooltip: both are z-index 3, and the later one is on top. */}
+        {planned && block && <SchoolCard school={planned} tiles={block.tiles} opens={opens} onClose={closeCard} onBack={() => card && focusSite(card)} {...(onVisit ? { onVisit } : {})} />}
         {tip && !moving && (
           <div ref={tipRef} role="tooltip" aria-hidden="true" className="tip" style={{ left: tip.x, top: tip.top }}>
             {tip.text}

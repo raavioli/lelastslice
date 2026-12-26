@@ -1,4 +1,5 @@
 import { campusCatalogue, campusDone } from '../src/iso/campusFixture'
+import { planFor } from '../src/iso/planFixture'
 import { buildCampusLayout } from '../src/iso/layout'
 import { buildWorld } from '../src/iso/world'
 import { expectNoSeriousViolations, scan } from './axe'
@@ -12,7 +13,7 @@ const LIFE_ID = '[data-id^="walker/"], [data-id^="stander/"], [data-id^="scooter
 
 // The primary items of the far band world, as peninsula.spec.ts builds them.
 const FOLDERS = { 'ai-engineering/large-course': [{ episode: 's1-e4', part: 'handout' as const }, { episode: 's1-e4', part: 'deck' as const }] }
-const far = buildWorld(campusCatalogue, buildCampusLayout(campusCatalogue), {}, campusDone, { band: 'far', folders: FOLDERS })
+const far = buildWorld(campusCatalogue, buildCampusLayout(campusCatalogue, undefined, planFor(campusCatalogue)), {}, campusDone, { band: 'far', folders: FOLDERS })
 const PRIMARY = far.items.filter((i) => i.primary && i.hit).length
 
 for (const [w, h] of SIZES) {

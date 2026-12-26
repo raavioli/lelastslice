@@ -1,11 +1,11 @@
 import { bandOf, type Cam } from './camera'
 import { trailAt } from './focus'
 import { project, screenBounds } from './iso'
-import { faceOf, FAR_SCHOOL_PX, LEAST_SCHOOL_PX, FOCUS_HALO, liesAcross, nameBox, nameMasses, NAME_HALO, PLOT_INK, PLOT_PX, SETTLED_S, widthOf, type NameBox, type NameMass } from './names'
-import type { World } from './world'
+import { faceOf, FAR_SCHOOL_PX, LEAST_SCHOOL_PX, FOCUS_HALO, liesAcross, nameBox, nameMasses, NAME_HALO, PLOT_INK, PLOT_PX, plannedInkOf, SETTLED_S, widthOf, type NameBox, type NameMass } from './names'
+import type { Label, World } from './world'
 
-/** A label on screen. `px` is its size in pixels, given only where the style sheet's size does not hold: a school name on a small map, or a civic name. `civic` marks the name of the Registrar's Office or a place. */
-export type ShownLabel = { id: string; text: string; x: number; y: number; level: string; focus: boolean; px?: number; civic?: boolean }
+/** A label on screen. `planned` marks a planned school's name, and `alt` is its plan code, which it is written as where its title has no clear place; `held` is where a name held by one end starts (or ends) before its own width is added, so `declutter` can stand the code as it stood the title. `px` is its size in pixels, given only where the style sheet's size does not hold: a school name on a small map, or a civic name. `civic` marks the name of the Registrar's Office or a place. */
+export type ShownLabel = { id: string; text: string; x: number; y: number; level: string; focus: boolean; px?: number; civic?: boolean; planned?: true; alt?: string; held?: { at: number; side: 1 | -1 } }
 
 // Which labels to show, and where on screen. Each level has its own rule:
 // schools at campus zoom, courses while their roof is on, rooms once the roof
@@ -13,7 +13,7 @@ export type ShownLabel = { id: string; text: string; x: number; y: number; level
 // them out. A civic name (the Registrar's Office and the places) shows in both bands from the width its building
 // has on screen (`minPx`), and `declutter` drops it where it would collide. An empty
 // plot's "new school" shows in the near band while its slot is a fair size on screen and the label lies over no road there,
-// and in the far band only for the plot that is picked.
+// and in the far band only for the plot that is picked, or whose site holds a planned school (its title, or its code under 600 pixels wide).
 // A school name shows in both bands while its island does not fill the view; on a small map it is written at the 12 pixel floor.
 // There is no minimum island width any more: at the floor `declutter` is the lower bound, and leaves the name out where it lies across a roof, a road or another name.
 export function visibleLabels(w: World, cam: Cam, vw: number, vh: number, open: number[], focus: string): ShownLabel[] {
@@ -30,6 +30,12 @@ export function pickedPlotLabels(w: World, cam: Cam, vw: number, vh: number, ope
   const { out, far, across } = candidates(w, cam, vw, vh, open, 'campus', () => true)
   return out.filter((l) => l.level === 'plot').flatMap((l) => declutter([{ ...l, focus: true }], vw, vh, far, across))
 }
+
+// A planned school's name shows in the far band whether picked or not: the map names the whole university from the first frame.
+const plannedShows = (l: Label): boolean => l.planned === true // rule: planned-name-shows-far
+
+// A planned school's name has no upper width bound: it shows at every zoom where its site is in view, on a phone too, where a site is wider than 1.3 of the view a little way in.
+const plannedAtAnyZoom = (l: Label): boolean => l.planned === true // rule: planned-name-shows-at-every-zoom
 
 // The labels the rules show before `declutter`, and the roof test of this view. `plotPicked` says whether a far band plot name shows.
 function candidates(w: World, cam: Cam, vw: number, vh: number, open: number[], focus: string, plotPicked: (ref: string) => boolean) {
@@ -48,7 +54,7 @@ function candidates(w: World, cam: Cam, vw: number, vh: number, open: number[], 
     let show = false
     const px = labelPx(l.level, far, cam.s, l.civic === true)
     if (l.level === 'school') show = width < 0.7 * vw // rule: school-name-fair-size
-    else if (l.level === 'plot') show = (!far || plotPicked(l.ref)) && width > 60 && width < 1.3 * vw // rule: plot-name-fair-size
+    else if (l.level === 'plot') show = (!far || plannedShows(l) || plotPicked(l.ref)) && width > 60 && (width < 1.3 * vw || plannedAtAnyZoom(l)) // rule: plot-name-fair-size
     else if (l.level === 'course' && far && l.civic !== true) show = false // rule: far-band-no-course-name
     else if (l.level === 'course') show = o < 0.3 && width > (l.minPx ?? 50) && (l.civic === true || width < 0.8 * vw)
     else if (l.level === 'room') show = o > 0.5 && width > (l.minPx ?? 90) && width < 1.3 * vw
@@ -60,14 +66,18 @@ function candidates(w: World, cam: Cam, vw: number, vh: number, open: number[], 
     }
     if (!show) continue
     const p = project(l.at.x, l.at.y, l.at.z)
-    // A name that starts or ends at its anchor has its middle half its width to that side, at the size it is written.
-    const aside = ((l.side ?? 0) * (widthOf(l.text, faceOf(l.level)) * px)) / 2 // rule: side-name-keeps-its-near-end
-    const x = (p.x - cam.cx) * cam.s + vw / 2 + aside
+    // A name that starts or ends at its anchor has its middle half its width to that side, at the size it is written: the width of the string that is drawn, the code on a narrow view.
+    const drawn = l.planned === true && l.code !== undefined && vw < NARROW ? l.code : l.text
+    const aside = ((l.side ?? 0) * (widthOf(drawn, faceOf(l.level)) * px)) / 2 // rule: side-name-keeps-its-near-end
+    const held = (p.x - cam.cx) * cam.s + vw / 2
+    const x = held + aside
     // A name that hangs under its anchor has its top edge there.
     const y = (p.y - cam.cy) * cam.s + vh / 2 + (l.drop ? px : 0)
     if (x < -80 || y < -40 || x > vw + 80 || y > vh + 40) continue
     const own = px === labelPx(l.level, far, SETTLED_S, l.civic === true) ? {} : { px } // rule: school-name-carries-its-size
-    out.push({ id: l.id, text: l.text, x, y, level: l.level, focus: l.ref === focus, ...(l.civic === true ? { civic: true } : {}), ...own })
+    const text = l.planned === true && l.code !== undefined && vw < NARROW ? l.code : l.text // rule: planned-name-is-code-when-narrow
+    const alt = l.planned === true && l.code !== undefined && text !== l.code ? { alt: l.code } : {}
+    out.push({ id: l.id, text, x, y, level: l.level, focus: l.ref === focus, ...(l.planned === true ? { planned: true as const } : {}), ...alt, ...(l.side ? { held: { at: held, side: l.side } } : {}), ...(l.civic === true ? { civic: true } : {}), ...own })
   }
   // A point on screen, in iso screen units.
   const toIso = (x: number, y: number): [number, number] => [(x - vw / 2) / cam.s + cam.cx, (y - vh / 2) / cam.s + cam.cy]
@@ -107,9 +117,13 @@ const farCivicPx = (s: number): number => Math.max(LEAST_SCHOOL_PX, FONT.course!
 // The size a name is written at, in pixels, by its level, the zoom band and, for a school or civic name on a small map, the scale.
 export const labelPx = (level: string, far: boolean, s = SETTLED_S, civic = false): number =>
   far && level === 'school' ? farSchoolPx(s) : far && civic && level === 'course' ? farCivicPx(s) : (FONT[level] ?? 14)
+/** A view narrower than this writes a planned school's code in place of its title: a 52 pixel site can carry a code and not a title. */
+const NARROW = 600
 const EDGE_MARGIN = 10 // a school, course or plot name keeps this far from every edge of the viewport
 const SIDE_PAD = 3 // the room a name keeps past each end of its line, in pixels
 const RANK: Record<string, number> = { school: 0, course: 1, room: 2, item: 3, plot: 4 }
+// A planned school's name is placed after the names of the open schools and before every civic, course, room and item name: the map names the whole university first.
+const rankOf = (l: ShownLabel): number => (l.planned === true ? 0.5 : RANK[l.level]!) // rule: planned-name-outranks-civic-names
 
 // A school or course name that finds its anchor taken moves aside, but never
 // further than a line up or down or half its width sideways: past that it would
@@ -140,10 +154,11 @@ const MOVES: [number, number][] = [
 // course name that would overlap one already placed moves to the nearest free
 // spot; a room or item name there is dropped.
 function declutter(list: ShownLabel[], vw: number, vh: number, far: boolean, across: (b: NameBox) => boolean): ShownLabel[] {
-  const order = [...list].sort((a, b) => Number(b.focus) - Number(a.focus) || RANK[a.level]! - RANK[b.level]!)
+  const order = [...list].sort((a, b) => Number(b.focus) - Number(a.focus) || rankOf(a) - rankOf(b))
   const placed: { x0: number; x1: number; y0: number; y1: number }[] = []
   const keep = new Map<ShownLabel, ShownLabel>()
-  for (const l of order) {
+  // Places `l` as the text of `l`, remembered under `orig`; whether a place was found.
+  const attempt = (orig: ShownLabel, l: ShownLabel): boolean => {
     const f = l.px ?? labelPx(l.level, far, SETTLED_S, l.civic === true)
     // As wide as its font writes it, Gochi Hand or Patrick Hand by its level, and 3 pixels on each side.
     const ems = widthOf(l.text, faceOf(l.level))
@@ -167,7 +182,7 @@ function declutter(list: ShownLabel[], vw: number, vh: number, far: boolean, acr
         const line = f + 4 + NAME_HALO + halo
         const free = l.y + my * line // rule: moved-name-clears-a-tail
         // A school, course or place name takes the room of its ink and halo: a tail reaches under the baseline. So does "new school", with the ink of its own font. A room or item name takes its line.
-        const roomAt = (y: number): NameBox => (named || plot ? nameBox(l.text, x, y, f, halo, plot ? PLOT_INK : undefined, ems) : { x0: x - w / 2, x1: x + w / 2, y0: y - f - 2, y1: y + 2 }) // rule: name-ink-off-the-roofs-in-every-view
+        const roomAt = (y: number): NameBox => (named || plot ? nameBox(l.text, x, y, f, halo, plot ? (l.planned === true ? plannedInkOf(l.text) : PLOT_INK) : undefined, ems) : { x0: x - w / 2, x1: x + w / 2, y0: y - f - 2, y1: y + 2 }) // rule: name-ink-off-the-roofs-in-every-view
         // The stage hides what passes its top and its bottom as it does its sides: the name moves down or up until its ink and halo are inside.
         const at = roomAt(free)
         const y = edge ? free + Math.max(EDGE_MARGIN - at.y0, Math.min(vh - EDGE_MARGIN - at.y1, 0)) : free // rule: name-whole-at-the-top-and-bottom-edge
@@ -180,7 +195,7 @@ function declutter(list: ShownLabel[], vw: number, vh: number, far: boolean, acr
         // Nor is the "new school" of an empty plot: a road runs through the centre of every slot.
         if (plot && across(r)) continue // rule: plot-name-off-the-roads-in-every-view
         placed.push(r)
-        keep.set(l, { ...l, x, y, focus })
+        keep.set(orig, { ...l, x, y, focus })
         return true
       }
       return false
@@ -192,7 +207,11 @@ function declutter(list: ShownLabel[], vw: number, vh: number, far: boolean, acr
     if (l.focus && named) wide = place(FOCUS_HALO, true) // rule: focused-name-halo-off-the-roads
     // The label of the picked plot has the same cheese outline, and is held to the same rule.
     if (l.focus && plot) wide = place(FOCUS_HALO, true) // rule: picked-plot-name-halo-off-the-roads
-    if (!wide) place(NAME_HALO, l.focus && !named && !plot) // rule: picked-name-plain-where-no-room
+    return wide || place(NAME_HALO, l.focus && !named && !plot) // rule: picked-name-plain-where-no-room
+  }
+  for (const l of order) {
+    // A planned name whose title has no clear place is written as its code, which is narrower, before it is dropped.
+    if (!attempt(l, l) && l.alt !== undefined) attempt(l, { ...l, text: l.alt, ...(l.held ? { x: l.held.at + (l.held.side * (widthOf(l.alt, faceOf(l.level)) * (l.px ?? labelPx(l.level, far, SETTLED_S, l.civic === true)))) / 2 } : {}) }) // rule: planned-name-falls-back-to-its-code
   }
   return list.flatMap((l) => keep.get(l) ?? [])
 }

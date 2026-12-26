@@ -1,4 +1,5 @@
 import { campusCatalogue, campusDone } from '../src/iso/campusFixture'
+import { planFor } from '../src/iso/planFixture'
 import { buildCampusLayout } from '../src/iso/layout'
 import { buildWorld } from '../src/iso/world'
 import { expectNoSeriousViolations, scan } from './axe'
@@ -12,7 +13,7 @@ const SCENERY = '[data-id="pond"], [data-id="shadows"], [data-id^="reeds/"], [da
 
 // The primary items of the far band world, as life.spec.ts builds them.
 const FOLDERS = { 'ai-engineering/large-course': [{ episode: 's1-e4', part: 'handout' as const }, { episode: 's1-e4', part: 'deck' as const }] }
-const far = buildWorld(campusCatalogue, buildCampusLayout(campusCatalogue), {}, campusDone, { band: 'far', folders: FOLDERS })
+const far = buildWorld(campusCatalogue, buildCampusLayout(campusCatalogue, undefined, planFor(campusCatalogue)), {}, campusDone, { band: 'far', folders: FOLDERS })
 const PRIMARY = far.items.filter((i) => i.primary && i.hit).length
 
 for (const [w, h] of SIZES) {
@@ -80,6 +81,15 @@ for (const [w, h] of SIZES) {
         await expect(m.locator('.mover')).toHaveCount(0)
         await expect(m.locator('[data-id="duck/1"]')).toHaveCount(1)
         await settled(page)
+        // The wheel's own settle (160 ms) picks the planned site under the middle of a phone's view as the focus, which draws it selected:
+        // wait until data-focus reads the same twice, 200 ms apart, so the settle has run whatever it picked.
+        let last: string | null = null
+        await expect.poll(async () => {
+          const now = await m.getAttribute('data-focus')
+          const same = now === last
+          last = now
+          return same
+        }, { message: 'data-focus settles', intervals: [200] }).toBe(true)
         const a = await m.screenshot()
         await page.waitForTimeout(600)
         const b = await m.screenshot()

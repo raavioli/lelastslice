@@ -17,10 +17,12 @@ lots, halls, roads, labels, camera and click path in
 shore, bridge and dock parts doc-14 replaced; the life layer in
 `backlog/docs/specs/doc-15 - LLS-171-Campus-life-layer.md`; and the plaza
 and footpath flags, the pond and the shadows in
-`backlog/docs/specs/doc-16 - LLS-171-Campus-ground-flags-pond-shadows.md`.
+`backlog/docs/specs/doc-16 - LLS-171-Campus-ground-flags-pond-shadows.md`; and
+the planned schools (staked sites, slabs, names and the school card) in
+`backlog/docs/specs/doc-17 - LLS-181-Campus-catalogue-planned-schools-on-the-map.md`.
 Where this skill and those specs differ on behaviour, the specs win (doc-14
-over doc-5 on the ground, doc-16 over doc-14 on paving, the pond and shadows)
-and this skill is fixed.
+over doc-5 on the ground, doc-16 over doc-14 on paving, the pond and shadows,
+doc-17 over doc-5 on plot names) and this skill is fixed.
 
 ## What it is
 
@@ -40,11 +42,27 @@ and this skill is fixed.
   A school's slot comes from its data (`slot: { i, j }` in `campus.json`).
   The land seats five schools, on `LAND_SLOTS` of `slots.ts` in slot order
   ((-1, 0), (0, -1), (0, 1), (-1, -1), (1, 1)), four halls each. The empty
-  plots drawn are the `freeLandSlots` no school holds. A school on any other
+  plots drawn are the `freeLandSlots` no school holds, plus the annex sites
+  when a plan has more schools than free slots (doc-17). A school on any other
   slot, and a hall past the fourth, is left off the campus with one
   `console.warn` (`school-on-the-land`, `school-seats-four` in `layout.ts`).
   `slotOrder` stays the one replaceable rule for which slot comes next.
   Slots (0, 0), the plaza, and (1, 0), the places, are reserved.
+- The plan is optional input (doc-17). `buildCampusLayout(c, amenities, plan?)`
+  and `IsoCampus` (`plan?: PlanOnMap`, from `planSites.ts` `planOnMap`, which
+  joins the product page's `planView` to the drawn catalogue) do exactly what
+  they did with no plan when none is given (`plan-is-optional`). With a plan,
+  each planned school with no drawn school takes a plot: the free land slots
+  first (`planned-takes-slots-first`), then the fixed `ANNEX_SITES` of
+  `pieces/ground/annex.ts` (six rects of 23 by 17 on the lawn, proved clear by
+  `annex.test.ts`, `annex-clear-of-the-campus`), which are plots with no `slot`
+  and no signpost. A planned school past the last site is left off with one
+  `console.warn`. An open school with fewer than four halls and courses still
+  to come gets `layout.slabs`, a strip of its yard in front of its halls, one row
+  with a gap for the trunk road (`yard-slabs-need-a-free-lot`,
+  `yard-slabs-in-front-of-the-halls`).
+  A planned course is a stone slab (`pieces/ground/slabs.ts`, `slabRings`, at
+  most 15), never a hall or a sign.
 - The pieces: each coast, land, yard, plot ground, quay, breakwater, pier,
   buoy, tree, road, signpost, boat, bus and hall is one module under
   `pieces/` (`pieces/ground`,
@@ -94,7 +112,9 @@ and this skill is fixed.
   iso unit. `s` is clamped to `MIN_S` 1 .. `MAX_S` 400.
 - `frameCam` and `frameIn` fit a world box (`fill` default 0.86) into the
   viewport or a part of it. `targetCam` (`overlay.ts`) frames a target with fill
-  1 (campus), 0.7 (item), 0.9 (other), over the whole map.
+  1 (campus), 0.7 (item), 0.9 (other), over the whole map; a planned target
+  (doc-17) is framed in the map above the docked card under 600 pixels, and
+  left of the side card from 600 up (`targetView`).
 - The campus frame (`layout.frame`) covers every point of the land ring
   (`LAND_RING`, one point box for each) and every building, fitted to their
   projected bounds and not to one world box around them. `clampCam` keeps
@@ -114,7 +134,15 @@ and this skill is fixed.
   (both rules hold: `minPx` says whether it shows, and the 12 pixel floor
   (`LEAST_SCHOOL_PX`, further down) says how small it is written),
   and an empty plot's "new school" shows in the far band only while that
-  plot is the picked one (LLS-163). The map element carries the band as
+  plot is the picked one (LLS-163); the name of a plot that holds a planned
+  school (`Label.planned`) shows in the far band whether picked or not
+  (`planned-name-shows-far`), as its title, or as its plan code `Label.code` on
+  a view under 600 pixels wide (`planned-name-is-code-when-narrow`), and
+  `declutter` ranks it after the drawn school names and before every course,
+  civic, room and item name (`planned-name-outranks-civic-names`), never moves
+  it aside, and writes the code where the title has no clear place
+  (`planned-name-falls-back-to-its-code`,
+  `planned-name-settles-on-its-code`). The map element carries the band as
   `data-band`.
 - `flight` is the van Wijk and Nuij smooth zoom path; `ease` shapes time.
   `IsoCampus.tsx` `flyTo` takes 450 to 2400 ms, and jumps at once under
@@ -170,7 +198,8 @@ and this skill is fixed.
 - Ground sheets are flat and painted before everything that stands, in this
   order (`SHEET_ORDER` in `world.ts`): `coast/shallows`, waves, `coast/cliff`,
   `coast/sand`, `land` (the lawn), `coast/beach`, `yard/<school>`,
-  `plot/<n>`, `crust`, `quay`, `pond`, `paths` (the footpaths), the road
+  `plot/<n>`, `slabs/<school>`, `crust`, `quay`, `pond`, `paths` (the
+  footpaths), the road
   ground, prerequisite roads (each in its own lane), the plaza's paving, and
   last `shadows`, so a shadow lies over lawn, flags, roads and plaza and under
   every wall, person and vehicle (`shadows-over-every-ground`). A part hands
@@ -178,7 +207,11 @@ and this skill is fixed.
   `Part.sheets`; a sheet with no place in the list throws
   (`sheet-has-a-rank`). They are not depth sorted, so nothing that stands
   may sit behind and below the cliff, the quay face or the crust. A school's
-  yard carries its school's `hit`, and an empty plot's ground its plot's; each
+  yard carries its school's `hit`, and an empty plot's ground its plot's (a
+  plot that holds a planned school has a third shape, one stone polygon of all
+  its slabs with no outline, so a school's slabs are one element; the slabs of
+  an open school are their own sheet `slabs/<school>`, one polygon, hit
+  `more:<school>`); each
   is picked as every item is (see "From a click to a place"), with no tile
   lookup. All the other sheets are `inert`. The pond sheet is five flat
   shapes on the lawn (`pieces/ground/pond.ts`, with `onPondBank` and
@@ -264,7 +297,17 @@ and this skill is fixed.
   `IsoCampus.test.tsx`, `e2e/focus-ring.spec.ts` (counts pixels at every Tab
   stop).
 - `Target` (`world.ts`) has `id`, `level`, `name`, `frame` (what the camera
-  frames), `parent`, `comingSoon`, `visit`, `opens`.
+  frames), `parent`, `comingSoon`, `visit`, `opens`, and `planned` (`code`,
+  `title`, `n`, `open`) on the plot of a planned school (`plot:<n>`) and on the
+  slabs of an open school (`more:<school>`).
+- The school card (`SchoolCard.tsx`, doc-17): `IsoCampus` holds the planned
+  target a flight went to (`card`; every flight sets or clears it, so a pick
+  elsewhere, "Back out" and "Whole campus" close it) and draws the card in the
+  stage, outside the svg, while it is still the picked target. Focus moves to
+  its `h2`; Escape inside it and Close return focus to the site's button
+  (`card-returns-focus`). Planned courses in it are plain text
+  (`planned-tile-not-pressable`); a link "The whole university" goes to
+  `/place/pizza` through `onVisit`. It is not a window of `windows/`.
 - `hitTest` (`hit.ts`) and `pickAt` (`pick.ts`) are NOT used at runtime. They
   model the DOM for tests only (`pick.ts` header).
   - `hitTest`: frontmost item with a `hit` whose filled `poly` holds the point.
@@ -375,7 +418,8 @@ and this skill is fixed.
 | The land: the ring, flood fill, lawn, bands | `pieces/ground/land.test.ts` |
 | Peninsula in the browser | `e2e/peninsula.spec.ts` |
 | Focus ring box, and its pixel bar at every Tab stop | `focusRing.test.ts`, `e2e/focus-ring.spec.ts` |
-| Draw list per feature | `world.test.ts`, `places.world.test.ts`, `registrar.world.test.ts`, `fullcanvas.world.test.ts` |
+| Draw list per feature | `world.test.ts`, `places.world.test.ts`, `registrar.world.test.ts`, `fullcanvas.world.test.ts`, `plan.world.test.ts` |
+| Planned schools: sites, slabs, names, card | `planSites.test.ts`, `pieces/ground/annex.test.ts`, `pieces/ground/slabs.test.ts`, `plan.view.test.ts`, `SchoolCard.test.tsx`, `IsoCampus.plan.test.tsx`, `e2e/catalogue.spec.ts` |
 | DOM render | `IsoCampus.test.tsx`, `places.iso.test.tsx`, `registrar.iso.test.tsx`, `backdrop.iso.test.tsx`, `SkyPlane.test.tsx` |
 | Fade, breadcrumb, labels, where a name stands | `view.test.ts`, `overlay.test.ts` |
 | Palette | `tokens.test.ts` |

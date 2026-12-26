@@ -43,6 +43,16 @@ describe('the new school marker', () => {
     for (const m of plotMarkers(plots, rects)) expect(m.name.toLowerCase()).toContain(m.label.text.toLowerCase())
   })
 
+  it('holds the visible label of a planned school, its title and its plan code, in the accessible name (WCAG 2.5.3)', () => {
+    const planned = { code: 'ML', title: 'Machine Learning', n: 5 }
+    const m = plotMarker(1, slot(-1, -1), rects[0]!, planned)
+    expect(m.name).toBe('Planned school: Machine Learning (ML), 5 courses planned')
+    expect(m.announce).toBe(`${m.name}: not open yet`)
+    // The far band paints the title on a wide view and the code on a narrow one: both are in the name.
+    expect(m.name).toContain(m.label.text)
+    expect(m.name).toContain(`(${m.label.code})`)
+  })
+
   it('announces "New school plot N: coming soon" when a plot is activated', () => {
     expect(plotMarker(1, slot(-1, -1), rects[0]!).announce).toBe('New school plot 1: coming soon')
     expect(plotMarker(8, slot(-2, 0), rects[0]!).announce).toBe('New school plot 8: coming soon')

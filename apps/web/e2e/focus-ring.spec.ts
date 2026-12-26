@@ -8,7 +8,7 @@ import { expect, map, settled, test } from './fixtures'
 // a contrast of 3 to 1 between focused and unfocused (2.4.7 Focus Visible is the floor). Pixels are counted, never styles: a ring drawn under
 // a roof has the right styles and cannot be seen.
 const SIZES = [[1280, 800], [390, 844]] as const
-const STOPS = 58 // the map's Tab stops at both sizes and in both bands, measured on 240941f (LLS-51 spec)
+const STOPS = 64 // the map's Tab stops at both sizes and in both bands: 58 measured on 240941f (LLS-51 spec), and 6 more with the campus catalogue (LLS-181): 7 planned sites and the slabs of Mathematics stand where the 2 empty plots did
 const EDGE = 7 // the ring's halo, its outer ink line included, stays this far inside the stage (focusRing.ts)
 const TOL = 0.1 // layout rounds to 1/64 of a pixel
 

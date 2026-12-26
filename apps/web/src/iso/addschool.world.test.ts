@@ -28,7 +28,7 @@ describe('adding a school to the fixture shows its yard, halls and roads with no
   afterEach(() => vi.restoreAllMocks())
 
   it('before: three schools, two plots, at (-1, -1) and (1, 1)', () => {
-    expect(before.layout.plots.map((p) => `${p.slot.i},${p.slot.j}`)).toEqual(['-1,-1', '1,1'])
+    expect(before.layout.plots.map((p) => `${p.slot!.i},${p.slot!.j}`)).toEqual(['-1,-1', '1,1'])
     expect(before.layout.network.rings).toEqual([1])
   })
 

@@ -15,7 +15,7 @@ import { feedbackAddress, feedbackHref } from './feedback'
 import { liveCount, startPath, FEATURED_COURSE, type Live } from './live'
 import { MILESTONES } from './milestones'
 import { PLAN, STARTED } from './plan'
-import { planView, type SchoolBlock, type Tile as TileView, type TileState } from './planView'
+import { LEGEND_NOTE, planView, STATE_WORD, type SchoolBlock, type Tile as TileView, type TileState } from './planView'
 import { SHOTS, SHOT_SIZE } from './shots'
 import { WELCOME_KEY } from './welcome'
 import './product.css'
@@ -42,9 +42,6 @@ const SIGN_IN = 'Sign in is closed during the pilot, so the app does not save yo
 
 const opensFirst = (block: SchoolBlock) => block.tiles.some((t) => t.state === 'live') // rule: school-open-only-with-live
 
-const LEGEND_NOTE = 'Planned means not written yet. Names may change before a course opens.' // rule: no-soon-word
-
-const STATE_WORD: Record<TileState, string> = { live: 'Live', started: 'Being written', planned: 'Planned' }
 const raise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** "Mathematics courses: 1 live, 8 planned": a zero is left out. */

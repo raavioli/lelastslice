@@ -4,6 +4,11 @@ import type { CourseRow, Curriculum } from './curriculum'
 import type { PlanSchool } from './plan'
 
 export type TileState = 'live' | 'started' | 'planned'
+/** The word each state is written as, on the product page and on the campus map's school card. */
+export const STATE_WORD: Record<TileState, string> = { live: 'Live', started: 'Being written', planned: 'Planned' }
+/** The line under the legend of states, on the product page and on the campus map's school card. */
+export const LEGEND_NOTE = 'Planned means not written yet. Names may change before a course opens.' // rule: no-soon-word
+
 /** code is null for a live course the plan does not list. to is set for a live tile only. */
 export type Tile = { key: string; code: string | null; title: string; state: TileState; to: string | null; live: number; total: number }
 /** purpose is null for a block the plan does not list. */

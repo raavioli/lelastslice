@@ -21,6 +21,25 @@
 .iso .focus-mark { position: absolute; box-sizing: border-box; z-index: 2; pointer-events: none; border-radius: var(--radius-md); outline: var(--focus-ring); box-shadow: inset 0 0 0 2px var(--paper-light), 0 0 0 5px var(--paper-light), 0 0 0 7px var(--ink); }
 .iso .focus-mark[hidden] { display: none; }
 .iso .tip { position: absolute; pointer-events: none; z-index: 3; width: max-content; max-width: min(22rem, calc(100% - 8px)); box-sizing: border-box; padding: 0.25rem 0.6rem; border-radius: 6px; background: var(--ink, #222); color: var(--paper, #fff); font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
+/* The school card (SchoolCard.tsx): plain HTML over the stage, beside the tooltip. 320 px wide on the right from 600 px up; under 600 it is docked
+   at the bottom, at most 40 in 100 of the stage's height, and scrolls. No animation, so reduced motion needs no branch. Above the sky and the focus mark (both 2); the tooltip, also 3, follows it in the page and so stays on top. */
+.iso .school-card { position: absolute; z-index: 3; top: var(--space-2); right: var(--space-2); box-sizing: border-box; width: 320px; max-width: calc(100% - 2 * var(--space-2)); max-height: calc(100% - 2 * var(--space-2)); overflow-y: auto; padding: var(--space-3); color: var(--ink); background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--wobbly); box-shadow: var(--shadow-paper); }
+.iso .school-card h2 { margin: 0 0 var(--space-1); font-family: var(--font-display); font-size: 1.4rem; line-height: 1.2; }
+.iso .school-card h2:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.iso .school-card p { margin: 0 0 var(--space-2); }
+.iso .sc-note { font-size: 0.9rem; }
+.iso .sc-tiles { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: grid; gap: var(--space-1); }
+.iso .sc-tile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding: var(--space-1) var(--space-2); background: var(--paper-light); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); }
+.iso .sc-code { font-family: var(--font-display); }
+.iso .sc-open { padding: 0 var(--space-2); }
+.iso .sc-tag { display: inline-block; margin-left: auto; padding: 0 var(--space-2); background: var(--basil-tint); border: var(--stroke) solid var(--ink); border-radius: var(--radius-sm); font-size: 0.85rem; }
+.iso .sc-tag-started { background: var(--dough-tint); }
+.iso .sc-tag-planned { background: var(--paper-light); border-style: dashed; }
+.iso .sc-all { display: inline-block; margin-right: var(--space-3); min-height: 32px; line-height: 32px; color: var(--ink); font-weight: 700; }
+.iso .sc-all:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 599px) {
+  .iso .school-card { top: auto; right: 0; bottom: 0; left: 0; width: auto; max-width: none; max-height: 40%; border-radius: var(--radius-sm) var(--radius-sm) 0 0; border-width: var(--stroke) 0 0; }
+}
 .iso svg { display: block; touch-action: none; cursor: grab; user-select: none; }
 /* The map takes focus only as a parking place when Start here closes (focusCampusMap in StartHere.tsx); it is not a keyboard stop, so it draws no outline. The buttons inside it keep their ring (.focus-mark). */
 .iso svg:focus { outline: none; }
