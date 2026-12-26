@@ -1,6 +1,6 @@
 ---
 name: lls-test-runner
-description: Runs Le Last Slice test and CI commands and reports a pass or fail table. Use for running ci-local, cargo, pnpm or Playwright suites and reading their logs; it never edits files.
+description: Runs Le Last Slice test and CI commands and reports a pass or fail table. Use for running ci-local, cargo, pnpm or Playwright suites and reading their logs, and for the scripted checks on a course draft (validator, number trace, ASCII and lint scans) that write their report into git-ignored scratch; it never edits a tracked file.
 model: haiku
 tools: Bash, Read, Grep, Glob
 ---

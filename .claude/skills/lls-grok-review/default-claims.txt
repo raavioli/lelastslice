@@ -1,0 +1,2 @@
+Every finding is labelled high, medium or low.
+The review states plainly whether any high or medium finding remains.
