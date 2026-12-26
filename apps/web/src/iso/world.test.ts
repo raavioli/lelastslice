@@ -141,7 +141,7 @@ describe('world targets', () => {
     for (const b of layout.buildings) {
       const l = world.labels.find((x) => x.id === `${b.id}/label`)!
       const at = project(l.at.x, l.at.y, l.at.z)
-      const ys = world.items.filter((i) => i.id.startsWith(`${b.id}/`) && !isDoorKit(i)).flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' || s.stroke === null ? [] : s.pts.filter((_, k) => k % 2 === 1))))
+      const ys = world.items.filter((i) => i.id.startsWith(`${b.id}/`) && !isDoorKit(i)).flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' || s.kind === 'image' || s.kind === 'area' || s.stroke === null ? [] : s.pts.filter((_, k) => k % 2 === 1))))
       if (l.drop) expect(at.y - Math.max(...ys), b.id).toBeCloseTo(0.7, 6)
       else expect(gapsOver(l.text), b.id).toContain(Math.round((Math.min(...ys) - at.y) * 1000) / 1000)
       // The world settled on one place for the name.
@@ -834,8 +834,8 @@ describe('the shadows in the draw list', () => {
     expect(ids).toEqual(expect.arrayContaining(['registrar', 'stadium', 'library', 'pizza', 'coffee', 'pavilion', 'lighthouse', 'fountain', 'van/kitchen']))
     expect(ids).not.toContain('van/supply') // a mover casts no shadow
     // Measured 2026-12-25: 1166 on the slice's first build; 1166 after the drawn bodies fix (the Stadium's 8 point ellipse adds 2, the lighthouse's rect takes 2 away);
-    // 1190 with the Stadium drawn at its bowl's 32 points (33 joined where 9 were).
-    expect(points(world)).toBe(1190)
+    // 1190 with the Stadium drawn at its bowl's 32 points (33 joined where 9 were); 1182 measured 2026-12-26 with the bowl at 24 points (LLS-184, doc-19 section 6).
+    expect(points(world)).toBe(1182)
   })
 
   // M1: a caster is what is drawn, not the lot it stands in. Its footprint (the ring at height 0) lies inside the drawn body.
@@ -856,7 +856,7 @@ describe('the shadows in the draw list', () => {
   it('M1 casts the Stadium from its bowl as an ellipse, not the lot with its forecourt', () => {
     const c = casterOf('stadium')
     expect('rx' in c && 'ry' in c).toBe(true)
-    expect(footOf(c)).toHaveLength(32) // the bowl is drawn with N = 32 in places.ts
+    expect(footOf(c)).toHaveLength(24) // the bowl is drawn with N = 24 in places.ts (it was 32 before the lot came down to 20 by 14)
     expect(within(footOf(c), drawn('stadium/bowl'))).toBe(true)
   })
 

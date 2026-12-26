@@ -16,6 +16,8 @@ import { SkyPlane } from './SkyPlane'
 import { ringBox } from './focusRing'
 import { Backdrop } from './svg/Backdrop'
 import { SvgDefs, SvgScene, type TipHandler } from './svg/SvgScene'
+import { getArt } from '../art/store'
+import type { ArtAsset } from '../art/manifest'
 import { assemble, buildingPart, campusPart, channelPart, civicPart, coursesOf, lifeDetailPart, lifeOf, lifePart, roadsPart, type Part } from './world'
 
 // Build, commit and frame timings, kept on window.__iso for a developer to read in the console.
@@ -52,6 +54,7 @@ export type WindowRequest = { window: 'notes' | 'course'; course: string; ta?: b
 // seasonStore: which season's test each course's teacher's desk shows (the Roadmap window picks); a season held
 // that is not published shows the last published one, and a course with no episode shows no test (testSeason).
 // The campus keeps a private store when none is given.
+// art: the exported pictures that draw a place in place of its drawing (doc-19); left out, it reads the ones main.tsx loaded, which tests never do.
 // done and started: episode ids (school/course/season/episode) finished and begun; roadmaps and folders: by course id, each
 // course's roadmap (until it arrives, every season of the catalogue with its published episodes as its stops: roadmapOf)
 // and the folders the learner bookmarked, which lie on the desk.
@@ -66,6 +69,7 @@ export function IsoCampus({
   onOpenWindow,
   seasonStore,
   plan,
+  art,
 }: {
   catalogue: Catalogue
   done: Set<string>
@@ -77,6 +81,7 @@ export function IsoCampus({
   onOpenWindow?: (r: WindowRequest) => void
   seasonStore?: SeasonStore
   plan?: PlanOnMap
+  art?: ArtAsset[]
 }) {
   const visitRef = useRef(onVisit)
   visitRef.current = onVisit
@@ -100,7 +105,8 @@ export function IsoCampus({
   // The pan clamp keeps the view centre over the campus frame, which holds every island and every empty plot.
   const groundBox = layout.frame
   const courses = useMemo(() => coursesOf(catalogue, layout), [catalogue, layout])
-  const land = useMemo(() => ({ campus: campusPart(catalogue, layout, { reducedMotion: still }), roads: roadsPart(layout), civic: civicPart(layout) }), [catalogue, layout, still])
+  const pictures = art ?? getArt()
+  const land = useMemo(() => ({ campus: campusPart(catalogue, layout, { reducedMotion: still, art: pictures }), roads: roadsPart(layout), civic: civicPart(layout, pictures) }), [catalogue, layout, still, pictures])
   // A course with no episode has no test, and its hall is built knowing so: its teacher's desk does not say "tests".
   const halls = useMemo(() => layout.buildings.map((b, i) => buildingPart(b, i, band, hasEpisodes(courses[i]!))), [layout, band, courses]) // rule: hall-knows-whether-its-course-has-a-test
   // The life layer: what both bands show in one memo, the near detail in another, each on `still` alone, so crossing a band does not rebuild the
@@ -539,6 +545,7 @@ export function IsoCampus({
               data-moving={moving ? 'true' : 'false'}
               data-focus={focus}
               data-band={band}
+              data-art={world.items.some((it) => it.id.endsWith('/picture')) ? 'picture' : 'drawn'}
               data-motion={paused ? 'paused' : 'running'}
               {...(switching ? { 'data-switch': switching } : {})}
               style={vars as React.CSSProperties}
@@ -583,6 +590,17 @@ export function IsoCampus({
               </g>
             </svg>
           </Profiler>
+        )}
+        {world.credits && world.credits.length > 0 && (
+          <p className="art-credit">
+            Isometric art by{' '}
+            {world.credits.map((c, i) => (
+              <span key={c.href}>
+                {i > 0 && ', '}
+                <a href={c.href}>{c.name}</a>
+              </span>
+            ))}
+          </p>
         )}
         {/* Before the tooltip: both are z-index 3, and the later one is on top. */}
         {planned && block && <SchoolCard school={planned} tiles={block.tiles} opens={opens} onClose={closeCard} onBack={() => card && focusSite(card)} {...(onVisit ? { onVisit } : {})} />}

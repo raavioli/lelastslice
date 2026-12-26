@@ -157,7 +157,8 @@ export function buildingNameSpots(items: DrawItem[], box: Box3, text: string): N
   for (const it of items) {
     high = Math.max(high, it.box.z + it.box.h)
     for (const sh of it.shapes) {
-      if (sh.kind === 'text' || sh.stroke === null) continue
+      if (sh.kind === 'text' || sh.kind === 'area') continue // the area of a picture paints nothing
+      if (sh.kind !== 'image' && sh.stroke === null) continue // an image is painted extent, as an outline is
       for (let k = 0; k < sh.pts.length; k += 2) {
         foot = Math.max(foot, sh.pts[k + 1]!)
         top = Math.min(top, sh.pts[k + 1]!)
@@ -334,6 +335,11 @@ export function nameMasses(items: DrawItem[]): NameMass[] {
   const out: NameMass[] = []
   for (const it of items) {
     if (isGround(it.id)) out.push(...groundOf(it)) // rule: names-off-the-roads
+    if (it.id.endsWith('/picture')) {
+      // A picture is a mass by its area, the hexagon of its box, never by the image rectangle, whose corners are empty.
+      for (const sh of it.shapes) if (sh.kind === 'area') out.push(massOf(sh.pts)) // rule: names-off-the-picture
+      continue
+    }
     if (!isMass(it.id)) continue
     for (const sh of it.shapes) {
       if (sh.kind !== 'poly' || sh.fill === null || sh.stroke === null) continue

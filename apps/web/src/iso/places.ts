@@ -8,12 +8,13 @@
 // (left to right as the viewer reads it), v from the back (0) to the door
 // face, z up. Frame maps that to the world for a door on x or on y, so one
 // drawing serves both.
+import { placePicture, type ArtAsset } from '../art/manifest'
 import { ink, type DrawItem, type Paint, type Shape, type Stroke } from './drawlist'
 import { project, ZS, type Box3 } from './iso'
 import type { CivicLayout } from './layout'
 import { buildingNameSpots } from './names'
 import { block as hatchedBlock, C, disc, faceRect, faces, faceText, line, poly, shade, type Faces } from './shapes'
-import type { Label, Part, Target } from './world'
+import type { Credit, Label, Part, Target } from './world'
 
 const STAND = 0.05
 const WALL_H = 3.6 // the civic building height, as layout.ts has it
@@ -180,6 +181,7 @@ function library(f: Frame): Made[] {
 // ---------------------------------------------------------------- stadium
 
 const FORE = 2.6 // the forecourt in front of the bowl
+const TOWER_TOP = 5.2 // the top of the floodlight towers; 7.0 before the lot came down to 20 by 14 (doc-19 section 6)
 
 function stadium(f: Frame): Made[] {
   const { lu, lv } = f
@@ -189,7 +191,7 @@ function stadium(f: Frame): Made[] {
   const cv = bv / 2
   const a = lu / 2 - 0.2
   const b = bv / 2 - 0.2
-  const N = 32
+  const N = 24
   const ringAt = (inset: number, z: number): V3[] => Array.from({ length: N }, (_, i): V3 => f.pt(cu + (a - inset) * Math.cos((2 * Math.PI * i) / N), cv + (b - inset) * Math.sin((2 * Math.PI * i) / N), z))
   const seen = (i: number) => {
     const t = (2 * Math.PI * (i + 0.5)) / N
@@ -224,8 +226,8 @@ function stadium(f: Frame): Made[] {
   const quad = (r0: V3[], r1: V3[], i: number, fill: string, stroke = ink(0.7)): Shape => poly([r0[i]!, r0[(i + 1) % N]!, r1[(i + 1) % N]!, r1[i]!], fill, stroke)
   const shapes: Shape[] = []
   const tower = (u: number, v: number): Shape[] => [
-    line([f.pt(u, v, STAND), f.pt(u, v, 6.2)], ink(1.8)),
-    poly([f.pt(u - 0.7, v, 6.2), f.pt(u + 0.7, v, 6.2), f.pt(u + 0.7, v, 7.0), f.pt(u - 0.7, v, 7.0)], C.cheese, ink(0.9)),
+    line([f.pt(u, v, STAND), f.pt(u, v, 4.4)], ink(1.8)),
+    poly([f.pt(u - 0.7, v, 4.4), f.pt(u + 0.7, v, 4.4), f.pt(u + 0.7, v, TOWER_TOP), f.pt(u - 0.7, v, TOWER_TOP)], C.cheese, ink(0.9)),
   ]
   const corners: [number, number][] = [[0.4, 0.4], [lu - 0.4, 0.4], [0.4, bv - 0.4], [lu - 0.4, bv - 0.4]]
   const depthOf = (c: [number, number]) => f.pt(c[0], c[1], 0)[0] + f.pt(c[0], c[1], 0)[1]
@@ -246,7 +248,7 @@ function stadium(f: Frame): Made[] {
     shapes.push(quad(rim, inner, i, C.paperLight, ink(0.8)))
   }
   for (const c of sorted.slice(2)) shapes.push(...tower(...c))
-  const bowl = f.box(0, 0, STAND + 0.02, lu, bv, 7.0 - STAND - 0.02)
+  const bowl = f.box(0, 0, STAND + 0.02, lu, bv, TOWER_TOP - STAND - 0.02)
   out.push({ id: 'bowl', box: bowl, shapes, primary: true })
 
   // The entrance gate in the forecourt, with the name across it.
@@ -536,16 +538,21 @@ const DRAW: Record<string, (f: Frame) => Made[]> = {
 
 // One amenity: its items, its target (clicking flies there, then opens its
 // window) and its label.
-export function placePart(c: CivicLayout): Part {
+export function placePart(c: CivicLayout, art: ArtAsset[] = []): Part {
   const f = new Frame(c)
-  const made = (DRAW[c.id] ?? (() => []))(f)
-  const items: DrawItem[] = made.map((m) => ({
-    id: `${c.id}/${m.id}`,
-    box: m.box,
-    shapes: m.shapes, // rule: place-outlines-crisp
-    hit: c.id,
-    ...(m.primary ? { primary: true } : {}),
-  }))
+  // One rule decides: a place is drawn by a picture when the art holds an asset for it, otherwise by its drawing (doc-19 section 3).
+  const picture = art.find((a) => a.place === c.id) // rule: art-off-without-files
+  const made = picture ? [] : (DRAW[c.id] ?? (() => []))(f)
+  const items: DrawItem[] = picture
+    ? [placePicture(picture, c)]
+    : made.map((m) => ({
+        id: `${c.id}/${m.id}`,
+        box: m.box,
+        shapes: m.shapes, // rule: place-outlines-crisp
+        hit: c.id,
+        ...(m.primary ? { primary: true } : {}),
+      }))
+  const credits: Credit[] = picture?.licence === 'icograms-basic' && picture.credit ? [picture.credit] : [] // rule: credit-with-the-art
   const targets = new Map<string, Target>()
   targets.set(c.id, { id: c.id, level: 'civic', name: c.title, title: c.title, frame: c.box, parent: 'campus', visit: `/place/${c.id}` })
   const labels: Label[] = [
@@ -561,5 +568,5 @@ export function placePart(c: CivicLayout): Part {
       civic: true,
     },
   ]
-  return { items, targets, labels }
+  return { items, targets, labels, credits }
 }

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Catalogue } from '../catalogue'
 import { campusCatalogue } from './campusFixture'
 import type { Box3 } from './iso'
-import { buildCampusLayout, MEDITATION_SITE, ROAD_W, WALL_H, type CampusLayout, type Rect } from './layout'
+import { BD, BW, buildCampusLayout, MEDITATION_SITE, ROAD_W, WALL_H, type CampusLayout, type Rect } from './layout'
 import { ISLAND_TOP } from './pieces/ground/island'
 import { onLawn } from './pieces/ground/land'
 import { EDGE } from './pieces/roads/network'
@@ -97,6 +97,16 @@ describe('the campus amenities layout', () => {
       })
     })
   }
+
+  // doc-19 section 6 and doc-18 section 4: the Stadium stands in proportion, as large as a hall and no larger.
+  it('keeps every amenity within the footprint of a hall, and makes the Stadium exactly that', () => {
+    for (const p of PLACES) {
+      expect(p.w, `${p.id} width`).toBeLessThanOrEqual(BW)
+      expect(p.d, `${p.id} depth`).toBeLessThanOrEqual(BD)
+    }
+    const s = PLACES.find((p) => p.id === 'stadium')!
+    expect([s.w, s.d]).toEqual([BW, BD])
+  })
 
   it('is deterministic', () => {
     expect(buildCampusLayout(crowded).civics).toEqual(buildCampusLayout(crowded).civics)

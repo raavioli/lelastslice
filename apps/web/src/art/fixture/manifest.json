@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "stadium",
+      "place": "stadium",
+      "file": "stand-in.svg",
+      "type": "image/svg+xml",
+      "sha256": "0e58a01050674215795e38c9778298a23928f16440a80be631e44ffb5e1c70b2",
+      "source": "test fixture drawn for LLS-184",
+      "licence": "own",
+      "nonCommercial": false,
+      "credit": {
+        "name": "Test fixture",
+        "href": "https://example.com"
+      },
+      "size": [
+        200,
+        140
+      ],
+      "anchor": {
+        "back": [
+          70,
+          20
+        ],
+        "right": [
+          170,
+          70
+        ],
+        "front": [
+          100,
+          105
+        ],
+        "left": [
+          0,
+          55
+        ]
+      },
+      "footprint": {
+        "w": 20,
+        "d": 14
+      }
+    }
+  ]
+}

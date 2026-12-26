@@ -13,7 +13,7 @@ export type PlaceSpec = {
 
 export const PLACES: PlaceSpec[] = [
   { id: 'library', title: 'Library', w: 20, d: 14, blurb: 'Every lecture, cheat sheet and flash card will sit on these shelves.', picture: 'pantry-ledger', next: 'lecture' },
-  { id: 'stadium', title: 'Stadium', w: 26, d: 18, blurb: 'The whole campus will meet here for big matches. The turf is still being rolled.', picture: 'tally-board', next: 'test' },
+  { id: 'stadium', title: 'Stadium', w: 20, d: 14, blurb: 'The whole campus will meet here for big matches. The turf is still being rolled.', picture: 'tally-board', next: 'test' }, // rule: stadium-in-proportion
   { id: 'pool', title: 'Swimming Pool', w: 18, d: 12, blurb: 'Laps between lectures. The tiles are down and the water is still filling.', picture: 'olive', next: 'meditation' },
   { id: 'hangout', title: 'Hang Out', w: 16, d: 12, blurb: 'Sit about, swap notes and share the last slice. The benches are on order.', picture: 'pizza-margherita-family', next: 'notes' },
   { id: 'pizza', title: 'Pizza Center', w: 12, d: 10, blurb: 'Learn how AI works, one pizza shop story at a time.' },

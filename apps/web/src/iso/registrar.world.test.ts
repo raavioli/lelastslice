@@ -53,7 +53,7 @@ describe('the Registrar in the world', () => {
   it('sets its name just above its clock tower, by the course label rules', () => {
     const l = world.labels.find((x) => x.id === 'registrar/label')!
     expect([l.text, l.level, l.ref, l.building]).toEqual(["Registrar's Office", 'course', 'registrar', -1])
-    const ys = mine.flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' || s.stroke === null ? [] : s.pts.filter((_, k) => k % 2 === 1))))
+    const ys = mine.flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' || s.kind === 'image' || s.kind === 'area' || s.stroke === null ? [] : s.pts.filter((_, k) => k % 2 === 1))))
     const at = project(l.at.x, l.at.y, l.at.z)
     expect(l.drop).toBeUndefined()
     expect(Math.min(...ys) - at.y).toBeCloseTo(0.7, 6)

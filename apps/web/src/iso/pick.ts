@@ -44,7 +44,8 @@ function near(pts: number[], x: number, y: number, r: number, close: boolean): b
 }
 
 function paints(s: Shape, x: number, y: number, k: number): boolean {
-  if (s.kind === 'text') return false
+  if (s.kind === 'text' || s.kind === 'image') return false // an image paints nothing the pointer meets: its item's area does
+  if (s.kind === 'area') return inside(s.pts, x, y)
   const half = s.stroke
   const r = half ? (half.unit === 'px' ? half.width / k : half.width) / 2 : 0
   if (s.kind === 'poly') {

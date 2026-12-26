@@ -1,0 +1,386 @@
+[
+  {
+    "name": "a bad sha256 form",
+    "manifest": {
+      "version": 1,
+      "assets": [
+        {
+          "id": "stadium",
+          "place": "stadium",
+          "file": "stand-in.svg",
+          "type": "image/svg+xml",
+          "sha256": "ABC123",
+          "source": "test fixture drawn for LLS-184",
+          "licence": "own",
+          "nonCommercial": false,
+          "credit": {
+            "name": "Test fixture",
+            "href": "https://example.com"
+          },
+          "size": [
+            200,
+            140
+          ],
+          "anchor": {
+            "back": [
+              70,
+              20
+            ],
+            "right": [
+              170,
+              70
+            ],
+            "front": [
+              100,
+              105
+            ],
+            "left": [
+              0,
+              55
+            ]
+          },
+          "footprint": {
+            "w": 20,
+            "d": 14
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "an unknown licence",
+    "manifest": {
+      "version": 1,
+      "assets": [
+        {
+          "id": "stadium",
+          "place": "stadium",
+          "file": "stand-in.svg",
+          "type": "image/svg+xml",
+          "sha256": "0e58a01050674215795e38c9778298a23928f16440a80be631e44ffb5e1c70b2",
+          "source": "test fixture drawn for LLS-184",
+          "licence": "cc-by",
+          "nonCommercial": false,
+          "credit": {
+            "name": "Test fixture",
+            "href": "https://example.com"
+          },
+          "size": [
+            200,
+            140
+          ],
+          "anchor": {
+            "back": [
+              70,
+              20
+            ],
+            "right": [
+              170,
+              70
+            ],
+            "front": [
+              100,
+              105
+            ],
+            "left": [
+              0,
+              55
+            ]
+          },
+          "footprint": {
+            "w": 20,
+            "d": 14
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a type that does not match the extension",
+    "manifest": {
+      "version": 1,
+      "assets": [
+        {
+          "id": "stadium",
+          "place": "stadium",
+          "file": "stand-in.svg",
+          "type": "image/png",
+          "sha256": "0e58a01050674215795e38c9778298a23928f16440a80be631e44ffb5e1c70b2",
+          "source": "test fixture drawn for LLS-184",
+          "licence": "own",
+          "nonCommercial": false,
+          "credit": {
+            "name": "Test fixture",
+            "href": "https://example.com"
+          },
+          "size": [
+            200,
+            140
+          ],
+          "anchor": {
+            "back": [
+              70,
+              20
+            ],
+            "right": [
+              170,
+              70
+            ],
+            "front": [
+              100,
+              105
+            ],
+            "left": [
+              0,
+              55
+            ]
+          },
+          "footprint": {
+            "w": 20,
+            "d": 14
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "an Icograms entry without the flag",
+    "manifest": {
+      "version": 1,
+      "assets": [
+        {
+          "id": "stadium",
+          "place": "stadium",
+          "file": "stand-in.svg",
+          "type": "image/svg+xml",
+          "sha256": "0e58a01050674215795e38c9778298a23928f16440a80be631e44ffb5e1c70b2",
+          "source": "icograms.com designer, test",
+          "licence": "icograms-basic",
+          "nonCommercial": false,
+          "credit": {
+            "name": "Icograms",
+            "href": "https://icograms.com"
+          },
+          "size": [
+            200,
+            140
+          ],
+          "anchor": {
+            "back": [
+              70,
+              20
+            ],
+            "right": [
+              170,
+              70
+            ],
+            "front": [
+              100,
+              105
+            ],
+            "left": [
+              0,
+              55
+            ]
+          },
+          "footprint": {
+            "w": 20,
+            "d": 14
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "an empty source",
+    "manifest": {
+      "version": 1,
+      "assets": [
+        {
+          "id": "stadium",
+          "place": "stadium",
+          "file": "stand-in.svg",
+          "type": "image/svg+xml",
+          "sha256": "0e58a01050674215795e38c9778298a23928f16440a80be631e44ffb5e1c70b2",
+          "source": "",
+          "licence": "own",
+          "nonCommercial": false,
+          "credit": {
+            "name": "Test fixture",
+            "href": "https://example.com"
+          },
+          "size": [
+            200,
+            140
+          ],
+          "anchor": {
+            "back": [
+              70,
+              20
+            ],
+            "right": [
+              170,
+              70
+            ],
+            "front": [
+              100,
+              105
+            ],
+            "left": [
+              0,
+              55
+            ]
+          },
+          "footprint": {
+            "w": 20,
+            "d": 14
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "an anchor that is not 2:1",
+    "manifest": {
+      "version": 1,
+      "assets": [
+        {
+          "id": "stadium",
+          "place": "stadium",
+          "file": "stand-in.svg",
+          "type": "image/svg+xml",
+          "sha256": "0e58a01050674215795e38c9778298a23928f16440a80be631e44ffb5e1c70b2",
+          "source": "test fixture drawn for LLS-184",
+          "licence": "own",
+          "nonCommercial": false,
+          "credit": {
+            "name": "Test fixture",
+            "href": "https://example.com"
+          },
+          "size": [
+            200,
+            140
+          ],
+          "anchor": {
+            "back": [
+              70,
+              20
+            ],
+            "right": [
+              170,
+              90
+            ],
+            "front": [
+              100,
+              125
+            ],
+            "left": [
+              0,
+              75
+            ]
+          },
+          "footprint": {
+            "w": 20,
+            "d": 14
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a footprint ratio off by more than 2 in 100",
+    "manifest": {
+      "version": 1,
+      "assets": [
+        {
+          "id": "stadium",
+          "place": "stadium",
+          "file": "stand-in.svg",
+          "type": "image/svg+xml",
+          "sha256": "0e58a01050674215795e38c9778298a23928f16440a80be631e44ffb5e1c70b2",
+          "source": "test fixture drawn for LLS-184",
+          "licence": "own",
+          "nonCommercial": false,
+          "credit": {
+            "name": "Test fixture",
+            "href": "https://example.com"
+          },
+          "size": [
+            200,
+            140
+          ],
+          "anchor": {
+            "back": [
+              70,
+              20
+            ],
+            "right": [
+              170,
+              70
+            ],
+            "front": [
+              100,
+              105
+            ],
+            "left": [
+              0,
+              55
+            ]
+          },
+          "footprint": {
+            "w": 20,
+            "d": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a footprint larger than its lot",
+    "manifest": {
+      "version": 1,
+      "assets": [
+        {
+          "id": "stadium",
+          "place": "stadium",
+          "file": "stand-in.svg",
+          "type": "image/svg+xml",
+          "sha256": "0e58a01050674215795e38c9778298a23928f16440a80be631e44ffb5e1c70b2",
+          "source": "test fixture drawn for LLS-184",
+          "licence": "own",
+          "nonCommercial": false,
+          "credit": {
+            "name": "Test fixture",
+            "href": "https://example.com"
+          },
+          "size": [
+            200,
+            140
+          ],
+          "anchor": {
+            "back": [
+              70,
+              20
+            ],
+            "right": [
+              170,
+              70
+            ],
+            "front": [
+              100,
+              105
+            ],
+            "left": [
+              0,
+              55
+            ]
+          },
+          "footprint": {
+            "w": 21,
+            "d": 14.7
+          }
+        }
+      ]
+    }
+  }
+]

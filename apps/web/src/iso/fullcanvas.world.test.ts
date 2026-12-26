@@ -174,8 +174,9 @@ describe('trees in the draw list', () => {
 // Measured on 2026-12-24 with the demo fixture and no bookmarked folder, on the peninsula with the ground and still things of the life layer
 // and the movers of the life layer (LLS-171 slice 2, sub slices C and D: the footpath, the chimney and smoke, the vans, scooters, gulls and walkers, and in
 // the near band the seats, lamps, crates and people standing):
+// LLS-184 (2026-12-26): the Stadium at 20 by 14 changes no item count (430 near, 396 far, as below); drawn by a picture it is 2 items fewer in each band (doc-19 section 2), so the ceilings need no room for the art.
 // 424 items in the near band and 394 in the far band, of which 19 were ground sheets. Measured on 2026-12-25 with the ground slice (the pond, three reeds, the duck and the shadows sheet): 430 near, 396 far, of which 21 are ground sheets in each band. The ceilings are the counts plus 5: room for a few bookmarked folders, not for a new kind of scenery.
-// G5: the one shadow polygon stays small. Measured on 2026-12-25: 1190 points on the demo campus and 1310 on the fullest campus the land seats (134 rings); they were 1166 and 1286 before the Stadium's shadow took the bowl's 32 points.
+// G5: the one shadow polygon stays small. Measured on 2026-12-25: 1190 points on the demo campus and 1310 on the fullest campus the land seats (134 rings); they were 1166 and 1286 before the Stadium's shadow took the bowl's 32 points. Measured again 2026-12-26 with the Stadium at 20 by 14 and its bowl at 24 points (LLS-184): 1182 and 1302.
 const SHADOW_POINTS_CEILING = 1400 // rule: shadow-points-under-ceiling
 describe('the shadow sheet on the fullest campus', () => {
   it('G5 keeps the shadow polygon under its ceiling, as one item of one shape', () => {

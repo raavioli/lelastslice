@@ -38,6 +38,11 @@ export type Shape =
       alpha?: number // fill opacity, above 0 to 1; written on this polygon alone, never a group
     }
   | { kind: 'line'; pts: number[]; stroke: Stroke } // open polyline
+  // A picture shown as it was exported, scaled uniformly and nothing else (backlog/docs/specs/doc-19 - LLS-184-Icograms-stadium-and-the-picture-path.md,
+  // section 2). pts is [left, top, right, bottom] in iso units, so a lift moves it like any point pairs; size is the file's own width and height.
+  | { kind: 'image'; href: string; pts: number[]; size: [number, number] }
+  // A closed ring that paints nothing and takes the pointer: the click and focus area of a picture.
+  | { kind: 'area'; pts: number[] }
   | {
       kind: 'text'
       text: string

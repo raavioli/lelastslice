@@ -413,7 +413,7 @@ describe('names in the A4 look', () => {
     let top = Infinity
     for (const i of world.items.filter((q) => q.hit === lab.ref || q.id.startsWith(`${lab.ref}/`))) {
       if (/\/(canopy|board|pot)/.test(i.id)) continue
-      for (const sh of i.shapes) if (sh.kind !== 'text' && sh.stroke !== null) for (let k = 1; k < sh.pts.length; k += 2) top = Math.min(top, sh.pts[k]!)
+      for (const sh of i.shapes) if (sh.kind !== 'text' && sh.kind !== 'image' && sh.kind !== 'area' && sh.stroke !== null) for (let k = 1; k < sh.pts.length; k += 2) top = Math.min(top, sh.pts[k]!)
     }
     // Its box is its ink, with a halo of 1.5 pixels at 5 pixels for each iso unit. A name with a tail has each place twice: as it is, and higher by the depth of the tail, 0.23 of its line of 3.2 iso units.
     const tail = (inkOf(lab.text).down - NAME_INK.down) * 3.2
@@ -546,7 +546,7 @@ describe('names in the A4 look', () => {
           let [top, foot, x0, x1] = [Infinity, -Infinity, Infinity, -Infinity]
           for (const i of mine) {
             for (const sh of i.shapes) {
-              if (sh.kind === 'text' || sh.stroke === null) continue
+              if (sh.kind === 'text' || sh.kind === 'image' || sh.kind === 'area' || sh.stroke === null) continue
               for (let k = 0; k < sh.pts.length; k += 2) {
                 top = Math.min(top, (sh.pts[k + 1]! - cam.cy) * cam.s + vh / 2)
                 foot = Math.max(foot, (sh.pts[k + 1]! - cam.cy) * cam.s + vh / 2)

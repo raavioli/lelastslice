@@ -146,7 +146,7 @@ function paintsBefore(all: { id: string; box: Box3 }[], pairs: [string, string][
 function candidates(it: DrawItem): [number, number][] {
   const out: [number, number][] = []
   for (const s of it.shapes) {
-    if (s.kind !== 'poly' || s.fill === null) continue
+    if (!(s.kind === 'area' || (s.kind === 'poly' && s.fill !== null))) continue
     const n = s.pts.length / 2
     const p = (k: number): [number, number] => [s.pts[2 * (((k % n) + n) % n)]!, s.pts[2 * (((k % n) + n) % n) + 1]!]
     let cx = 0

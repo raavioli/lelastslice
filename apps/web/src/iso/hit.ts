@@ -13,12 +13,12 @@ function inside(pts: number[], x: number, y: number): boolean {
 }
 
 // The target under an iso screen point: the frontmost item with a hit id whose
-// filled polygon contains the point. For picking without DOM hit testing (the world tests).
+// filled polygon (or the area of a picture) contains the point. For picking without DOM hit testing (the world tests).
 export function hitTest(items: DrawItem[], x: number, y: number, skip?: (item: DrawItem) => boolean): string | null {
   for (let k = items.length - 1; k >= 0; k--) {
     const it = items[k]!
     if (!it.hit || skip?.(it)) continue
-    for (const s of it.shapes) if (s.kind === 'poly' && s.fill !== null && inside(s.pts, x, y)) return it.hit
+    for (const s of it.shapes) if (((s.kind === 'poly' && s.fill !== null) || s.kind === 'area') && inside(s.pts, x, y)) return it.hit // rule: picture-area-takes-the-click
   }
   return null
 }

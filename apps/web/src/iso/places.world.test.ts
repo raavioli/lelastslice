@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parseManifest, type ArtAsset } from '../art/manifest'
 import { campusCatalogue, campusDone } from './campusFixture'
 import { bandOf, frameCam, LOD_FAR } from './camera'
 import { compareBoxes } from './depth'
@@ -10,8 +13,8 @@ import { buildCampusLayout } from './layout'
 import { targetCam } from './overlay'
 import { PLACES } from './placeSpecs'
 import { C, shade } from './shapes'
-import { buildWorld, type Target, type World } from './world'
-import { faceOf, inkOf, nameBox, FOCUS_HALO, NAME_HALO, NAME_INK, PLOT_INK, widthOf } from './names'
+import { buildWorld, campusCasters, type Target, type World } from './world'
+import { faceOf, inkOf, liesAcross, nameBox, nameMasses, FOCUS_HALO, NAME_HALO, NAME_INK, PLOT_INK, widthOf } from './names'
 
 // How far a name stands over the highest point its building paints, in iso units: 0.7, or for a name with a tail that would hang into the roof, higher by the depth of the tail.
 const gapsOver = (text: string) => [0.7, 0.7 + (inkOf(text).down - NAME_INK.down) * 3.2].map((v) => Math.round(v * 1000) / 1000)
@@ -77,7 +80,7 @@ describe('the campus amenities in the world', () => {
       it('labels itself with its title by the course label rules, just above what it paints or just under it', () => {
         const l = world.labels.find((x) => x.id === `${spec.id}/label`)!
         expect([l.text, l.level, l.ref, l.building]).toEqual([spec.title, 'course', spec.id, -1])
-        const ys = mine.flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' || s.stroke === null ? [] : s.pts.filter((_, k) => k % 2 === 1))))
+        const ys = mine.flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' || s.kind === 'image' || s.kind === 'area' || s.stroke === null ? [] : s.pts.filter((_, k) => k % 2 === 1))))
         const xs = mine.flatMap((i) => i.shapes.flatMap((s) => (s.kind === 'text' ? [] : s.pts.filter((_, k) => k % 2 === 0))))
         const at = project(l.at.x, l.at.y, l.at.z)
         // The name stands on its anchor above the place, or hangs from it under the place; never across it.
@@ -326,4 +329,72 @@ describe('labels stay by their buildings', () => {
       expect([wrong.length, ...wrong.slice(0, 5)]).toEqual([0]) // rule: name-stands-one-allowed-move-from-its-anchor
     })
   }
+})
+
+// ---------------------------------------------------------------- the picture path (doc-19 section 3)
+
+describe('a place drawn by a picture, or by its drawing', () => {
+  // The stand in fixture, our own art; an Icograms entry is built in memory over it, and its title says so.
+  const own: ArtAsset = { ...parseManifest(JSON.parse(readFileSync(join(process.cwd(), 'src/art/fixture/manifest.json'), 'utf8')))[0]!, url: '/art/stand-in.svg' }
+  const icograms: ArtAsset = { ...own, licence: 'icograms-basic', nonCommercial: true, source: 'in memory, over the stand in', credit: { name: 'Icograms', href: 'https://icograms.com' } }
+  const make = (art: ArtAsset[], band: 'far' | 'near' = 'far') => buildWorld(campusCatalogue, layout, {}, campusDone, { band, art })
+  const stadiumIds = (w: World) => w.items.filter((i) => i.id.startsWith('stadium/')).map((i) => i.id).sort()
+
+  it('draws the stadium from its drawing when the art holds none (art-off-without-files)', () => {
+    expect(stadiumIds(make([]))).toEqual(['stadium/bowl', 'stadium/gate', 'stadium/pitch'])
+    expect(stadiumIds(buildWorld(campusCatalogue, layout, {}, campusDone))).toEqual(['stadium/bowl', 'stadium/gate', 'stadium/pitch'])
+  })
+
+  it('draws the stadium from the picture alone when the art holds one for it', () => {
+    expect(stadiumIds(make([own]))).toEqual(['stadium/picture'])
+  })
+
+  it('leaves every other place as it was, and keeps the lot, the target and the name the same', () => {
+    const [a, b] = [make([]), make([own])]
+    const rest = (w: World) => JSON.stringify(w.items.filter((i) => !i.id.startsWith('stadium/') && !i.id.startsWith('shadows') && !i.id.startsWith('label')).map((i) => [i.id, i.shapes]))
+    expect(rest(b).length).toBe(rest(a).length)
+    expect(b.targets.get('stadium')).toEqual(a.targets.get('stadium'))
+    expect(b.items.filter((i) => i.primary && i.hit === 'stadium')).toHaveLength(1)
+    expect(b.labels.find((l) => l.id === 'stadium/label')?.text).toBe('Stadium')
+  })
+
+  it('has two fewer items in the far band with the picture, and stays under the ceilings', () => {
+    expect(make([]).items.length - make([own]).items.length).toBe(2)
+    expect(make([own]).items.length).toBeLessThanOrEqual(401)
+    expect(make([own], 'near').items.length).toBeLessThanOrEqual(435)
+  })
+
+  it('has no interpenetrating boxes among what stands, with the picture', () => {
+    const items = make([own], 'near').items.slice(make([own], 'near').ground)
+    const bad: string[] = []
+    const eps = 1e-6
+    const sep = (p: Box3, q: Box3) => p.x + p.w <= q.x + eps || q.x + q.w <= p.x + eps || p.y + p.d <= q.y + eps || q.y + q.d <= p.y + eps || p.z + p.h <= q.z + eps || q.z + q.h <= p.z + eps
+    const pic = items.find((i) => i.id === 'stadium/picture')!
+    for (const o of items) if (o !== pic && !sep(pic.box, o.box)) bad.push(o.id)
+    expect(bad).toEqual([])
+  })
+
+  it('casts no shadow for a picture, while the drawn stadium casts one (picture-casts-no-shadow)', () => {
+    expect(campusCasters(layout, [], []).some((c) => c.id === 'stadium')).toBe(true)
+    expect(campusCasters(layout, [], [own]).some((c) => c.id === 'stadium')).toBe(false)
+  })
+
+  it('credits Icograms only when an icograms-basic picture is drawn (credit-with-the-art)', () => {
+    expect(make([icograms]).credits).toEqual([{ name: 'Icograms', href: 'https://icograms.com' }])
+    expect(make([own]).credits).toEqual([])
+    expect(make([]).credits).toEqual([])
+    const other = { ...icograms, id: 'second', place: 'nowhere' } // an asset for a place that is not drawn is not drawn
+    expect(make([icograms, other]).credits).toHaveLength(1)
+  })
+
+  it('blocks a name across the hexagon of the picture, as it blocks one across a roof (names-off-the-picture)', () => {
+    const w = make([own])
+    const it = w.items.find((i) => i.id === 'stadium/picture')!
+    const masses = nameMasses(w.items)
+    const hex = it.shapes.find((s) => s.kind === 'area')!.pts
+    expect(masses.some((m) => JSON.stringify(m.pts) === JSON.stringify(hex))).toBe(true)
+    const mid = project(it.box.x + it.box.w / 2, it.box.y + it.box.d / 2, it.box.z)
+    expect(liesAcross(masses, { x0: mid.x - 3, x1: mid.x + 3, y0: mid.y - 1, y1: mid.y + 1 })).toBe(true)
+    expect(liesAcross(nameMasses(make([]).items), { x0: mid.x - 3, x1: mid.x + 3, y0: mid.y - 1, y1: mid.y + 1 })).toBe(false)
+  })
 })

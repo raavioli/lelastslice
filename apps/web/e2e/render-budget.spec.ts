@@ -18,6 +18,8 @@ const SELECTOR = '[aria-label="Campus map"] *'
 // predicted (3073 + 11). The ceiling did not move.
 // Measured on 2026-12-26 with the campus catalogue (LLS-181: 5 annex sites, the slabs, the names and the card's site buttons): 3114 elements at 1280 by 800 and 3106 at 390 by 844, in the browser (3115 and 3108 after the planned names were ranked first, which writes more names),
 // against 3115 and at most 3111 expected. The ceiling did not move.
+// Measured on 2026-12-26 with the Stadium at 20 by 14 and its bowl at 24 points (LLS-184, doc-19 section 6): 3095 elements at 1280 by 800 on the drawn path,
+// 19 fewer than before. With a picture it is about 96 fewer again (4 elements in place of about 100; doc-19 section 2). The ceiling did not move.
 const CEILING = 3140
 
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -28,6 +30,7 @@ test('first render stays under the SVG element ceiling', async ({ page, errors }
   await page.goto('/demo')
   await expect(map(page)).toBeVisible()
   await expect(map(page)).toHaveAttribute('data-band', 'far')
+  await expect(map(page)).toHaveAttribute('data-art', 'drawn') // the count is of the drawn path: the preview holds no art
   const count = await page.locator(SELECTOR).count()
   console.log(`render budget: ${count} elements match ${SELECTOR} on /demo, the ceiling is ${CEILING}`)
   expect(count, 'elements inside the campus SVG').toBeLessThanOrEqual(CEILING)

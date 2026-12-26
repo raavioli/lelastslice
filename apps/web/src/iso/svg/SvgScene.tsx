@@ -42,6 +42,14 @@ function ShapeEl({ s }: { s: Shape }) {
       </>
     )
   }
+  // A picture is shown as it was exported: no preserveAspectRatio, style, filter, opacity or class, so the default aspect rule (xMidYMid meet)
+  // cannot stretch it even if its box were wrong (picture-never-restyled). It takes no pointer; the area of its item does.
+  if (s.kind === 'image') {
+    const [l, t, r, b] = s.pts
+    return <image href={s.href} x={n3(l!)} y={n3(t!)} width={n3(r! - l!)} height={n3(b! - t!)} pointerEvents="none" /> // rule: picture-never-restyled
+  }
+  // The click and focus area of a picture: it paints nothing, and the inside takes the pointer whatever the fill.
+  if (s.kind === 'area') return <polygon points={pointsOf(s.pts)} fill="none" stroke="none" pointerEvents="fill" /> // rule: picture-area-takes-the-pointer
   if (s.kind === 'line') return <polyline points={pointsOf(s.pts)} fill="none" {...strokeProps(s.stroke)} />
   // Painted words are part of the picture: the accessible names carry them, so assistive technology skips the paint.
   return (
@@ -92,10 +100,12 @@ const Item = memo(function Item({ item, name, sel, onPick, onTip }: ItemProps) {
     )
   }
   // A named button holds no painted words (WCAG 2.5.3, Label in Name): they are drawn in a group of their own right after it,
-  // which fades and flickers with it and lets a click through to it.
+  // which fades and flickers with it and lets a click through to it. A picture's image goes there too, so the button holds only its
+  // area and its bounding box, which the focus ring frames, is the footprint hexagon (picture-outside-the-button).
   const named = item.primary === true && name !== undefined
   let words: Shape[] = []
   if (named) words = item.shapes.filter((s) => s.kind === 'text') // rule: no-words-inside-a-button
+  if (named) words = [...words, ...item.shapes.filter((s) => s.kind === 'image')] // rule: picture-outside-the-button
   const shapes = item.shapes.filter((s) => !words.includes(s)).map((s, i) => <ShapeEl key={i} s={s} />)
   const hit = item.hit
   const click = (e: MouseEvent) => {

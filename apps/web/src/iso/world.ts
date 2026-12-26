@@ -2,6 +2,7 @@
 // list (items in painter's order) and labels, built from the catalogue, the
 // campus layout, the season each course shows, the learner's progress, each
 // course's roadmap and the folders the learner bookmarked.
+import type { ArtAsset } from '../art/manifest'
 import { hasEpisodes, type Catalogue, type Course } from '../catalogue'
 import { pageUrl } from '../episode/api'
 import { roadmapOf, stopState, todayStop, type Roadmap, type StopState } from '../roadmap'
@@ -90,8 +91,11 @@ export type World = {
   ground: number // how many items at the front of `items` are ground sheets
   labels: Label[]
   buildings: { id: string; box: Box3 }[]
+  credits?: Credit[] // who is to be credited on the page: the distinct credit of each icograms-basic picture drawn (doc-19 section 5)
   buildMs: number
 }
+
+export type Credit = { name: string; href: string }
 
 // Heights above the ground a thing stands on. Buildings, the plaza and the
 // classrooms are drawn as if that ground were at z = 0 and then raised to the
@@ -112,7 +116,7 @@ const AMP = { ground: 0.5, lawn: 0.3, road: 0.12, hedge: 0.18, tree: 0.12, build
 
 // `sheets` are ground sheets: flat things on the water or on the island top,
 // painted before everything that stands and never depth sorted (assemble).
-export type Part = { items: DrawItem[]; targets: Map<string, Target>; labels: Label[]; sheets?: DrawItem[] }
+export type Part = { items: DrawItem[]; targets: Map<string, Target>; labels: Label[]; sheets?: DrawItem[]; credits?: Credit[] }
 
 // A thing drawn on ground at z = 0, raised by `dz` world units: straight up the screen.
 function raiseItem(it: DrawItem, dz: number): DrawItem {
@@ -126,10 +130,11 @@ function raiseItem(it: DrawItem, dz: number): DrawItem {
 }
 
 function raise(p: Part, dz: number): Part {
+  // (the credits stand as they are: they say who drew a picture, not where)
   const targets = new Map<string, Target>()
   const up = (v: Vec3): Vec3 => ({ ...v, z: v.z + dz })
   for (const [id, t] of p.targets) targets.set(id, { ...t, frame: { ...t.frame, z: t.frame.z + dz } })
-  return { items: p.items.map((it) => raiseItem(it, dz)), targets, labels: p.labels.map((l) => ({ ...l, at: up(l.at), ...(l.spots ? { spots: l.spots.map((q) => ({ ...q, at: up(q.at) })) } : {}) })) }
+  return { ...(p.credits ? { credits: p.credits } : {}), items: p.items.map((it) => raiseItem(it, dz)), targets, labels: p.labels.map((l) => ({ ...l, at: up(l.at), ...(l.spots ? { spots: l.spots.map((q) => ({ ...q, at: up(q.at) })) } : {}) })) }
 }
 
 const item = (id: string, box: Box3, shapes: Shape[], amp: number, extra: Partial<DrawItem> = {}): DrawItem => ({
@@ -179,7 +184,7 @@ const around = (x: number, y: number, m: number): Rect => ({ x0: x - m, y0: y - 
 // the one peninsula of LLS-171 slice 1): the sea's waves, the land with its coast, crust, beach and harbour quay, a yard for each school and
 // the ground of each plot, the trunk and ring roads, the plaza, and the scenery. Assembled from the pieces of pieces/; nothing here is drawn
 // for one school.
-function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion?: boolean } = {}): Part {
+function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion?: boolean; art?: ArtAsset[] } = {}): Part {
   const items: DrawItem[] = []
   const sheets: DrawItem[] = []
   const targets = new Map<string, Target>()
@@ -272,7 +277,7 @@ function campusPart(_cat: Catalogue, layout: CampusLayout, opts: { reducedMotion
   const mouth = [buoy({ id: 'buoy/mouth-tomato', x: MOUTH.x0, y: MOUTH.y }), buoy({ id: 'buoy/mouth-basil', x: MOUTH.x1, y: MOUTH.y, colour: C.basil })]
   const treeItems = trees({ roads: lines, footprints })
   items.push(...arms, ...piers, ...mouth, ...lighthouse(LIGHTHOUSE), ...mainland(), ...treeItems)
-  sheets.push(...shadows(campusCasters(layout, treeItems))) // rule: shadows-know-no-motion
+  sheets.push(...shadows(campusCasters(layout, treeItems, opts.art ?? []))) // rule: shadows-know-no-motion
 
   // The sea: open water is off the land and 2 units off every coast, and off the piers, the arms and the buoys of the mouth.
   const taken: Rect[] = [...piers, ...arms.filter((a) => a.id.startsWith('breakwater/arm-'))].map((d) => rectOf(d.box))
@@ -294,6 +299,9 @@ export function openSea(taken: Rect[]): (x: number, y: number) => boolean {
 // Where the lighthouse stands, on the tip of the peninsula, and the two buoys that mark the mouth of the harbour (spec section 6).
 const LIGHTHOUSE = { x: 146, y: 146 }
 
+// A place the art holds a picture for casts no shadow at first (doc-19 ruling 3): one line brings the footprint shadow back.
+const drawnByPicture = (art: ArtAsset[], place: string): boolean => art.some((a) => a.place === place) // rule: picture-casts-no-shadow
+
 // What each place keeps off its caster: the depth of the forecourt, steps or porch on the door side, from places.ts (shop FRONT, library STEPS_D, stadium FORE).
 const SHOP_FRONT = 2.4
 const LIBRARY_STEPS = 2.4
@@ -306,16 +314,16 @@ const bodyRect = (c: CivicLayout, front: number): Rect => (c.door === 'y' ? { x0
  * houses, the lighthouse, the fountain, the parked vans and the trees. The Hang Out, the pool and the garden are flat. Nothing that moves
  * casts. Fixed data plus the layout: it knows no band and no motion mode.
  */
-export function campusCasters(layout: CampusLayout, treeItems: DrawItem[]): Caster[] {
+export function campusCasters(layout: CampusLayout, treeItems: DrawItem[], art: ArtAsset[] = []): Caster[] {
   const box = (id: string, h: number, b: Box3): Caster => ({ id, h, rect: rectOf(b) })
   const civic = (id: string, h: number, front = 0): Caster[] => layout.civics.filter((c) => c.id === id).map((c): Caster => ({ id: c.id, h, rect: bodyRect(c, front) })) // rule: shadow-from-the-drawn-body
-  // The Stadium's bowl, an ellipse in the lot's own frame (places.ts: a and b are the half sides less 0.2, the forecourt FORE taken off the depth, and the bowl is drawn with N = 32 points).
+  // The Stadium's bowl, an ellipse in the lot's own frame (places.ts: a and b are the half sides less 0.2, the forecourt FORE taken off the depth, and the bowl is drawn with N = 24 points).
   const bowl = (c: CivicLayout): Caster => {
     const [lu, lv] = c.door === 'y' ? [c.box.w, c.box.d - STADIUM_FORE] : [c.box.d, c.box.w - STADIUM_FORE]
     const [a, b] = [lu / 2 - 0.2, lv / 2 - 0.2]
     return c.door === 'y'
-      ? { id: c.id, h: 5, at: [c.box.x + lu / 2, c.box.y + lv / 2], rx: a, ry: b, n: 32 }
-      : { id: c.id, h: 5, at: [c.box.x + lv / 2, c.box.y + c.box.d - lu / 2], rx: b, ry: a, n: 32 }
+      ? { id: c.id, h: 5, at: [c.box.x + lu / 2, c.box.y + lv / 2], rx: a, ry: b, n: 24 }
+      : { id: c.id, h: 5, at: [c.box.x + lv / 2, c.box.y + c.box.d - lu / 2], rx: b, ry: a, n: 24 }
   }
   const s = MEDITATION_SITE
   const parked = VANS.filter((v) => v.by === undefined).map((v): Caster => {
@@ -326,7 +334,7 @@ export function campusCasters(layout: CampusLayout, treeItems: DrawItem[]): Cast
   return [
     ...layout.buildings.map((b) => box(b.id, 5, b.box)),
     ...civic('registrar', 5),
-    ...layout.civics.filter((c) => c.id === 'stadium').map(bowl), // rule: stadium-shadow-from-the-bowl
+    ...layout.civics.filter((c) => c.id === 'stadium' && !drawnByPicture(art, c.id)).map(bowl), // rule: stadium-shadow-from-the-bowl
     ...civic('library', 3.6, LIBRARY_STEPS),
     ...civic('pizza', 3.6, SHOP_FRONT),
     ...civic('coffee', 3.6, SHOP_FRONT),
@@ -1175,13 +1183,14 @@ function registrarOnGround(c: CivicLayout): Part {
 }
 
 // Every civic building: the Registrar's Office and the amenities (places.ts).
-export function civicPart(layout: CampusLayout): Part {
+export function civicPart(layout: CampusLayout, art: ArtAsset[] = []): Part {
   // places.ts draws each amenity on ground at z = 0; here it is raised to its island's top.
-  const parts = [registrarPart(layout.registrar), ...layout.places.map((c) => raise(placePart({ ...c, box: { ...c.box, z: 0 } }), c.box.z))]
+  const parts = [registrarPart(layout.registrar), ...layout.places.map((c) => raise(placePart({ ...c, box: { ...c.box, z: 0 } }, art), c.box.z))]
   return {
     items: parts.flatMap((p) => p.items),
     targets: new Map(parts.flatMap((p) => [...p.targets])),
     labels: parts.flatMap((p) => p.labels),
+    credits: parts.flatMap((p) => p.credits ?? []),
   }
 }
 
@@ -1244,6 +1253,7 @@ export function assemble(parts: Parts, buildings: { id: string; box: Box3 }[], t
     ground,
     labels: settleNames(all.flatMap((p) => p.labels), painted),
     buildings,
+    credits: [...new Map(all.flatMap((p) => p.credits ?? []).map((c) => [`${c.name}|${c.href}`, c])).values()],
     buildMs: performance.now() - t0,
   }
 }
@@ -1255,16 +1265,16 @@ export function coursesOf(cat: Catalogue, layout: CampusLayout): Course[] {
 /** What else a campus shows, by course id: progress begun (done counts as begun when this is left out), roadmaps and bookmarked folders. */
 // `band` is the zoom band the items are built for (camera.ts bandOf): the far band leaves the near detail out. `reducedMotion` stands
 // every boat and bus in its still frame.
-export type CampusView = { started?: Set<string>; roadmaps?: Record<string, Roadmap>; folders?: Record<string, DeskFolder[]>; band?: Band; reducedMotion?: boolean }
+export type CampusView = { started?: Set<string>; roadmaps?: Record<string, Roadmap>; folders?: Record<string, DeskFolder[]>; band?: Band; reducedMotion?: boolean; art?: ArtAsset[] }
 
 export function buildWorld(cat: Catalogue, layout: CampusLayout, seasons: Seasons, done: Set<string>, view: CampusView = {}): World {
   const t0 = performance.now()
   const courses = coursesOf(cat, layout)
   const life = { reducedMotion: view.reducedMotion ?? false }
   const parts: Parts = {
-    campus: campusPart(cat, layout, { reducedMotion: view.reducedMotion ?? false }),
+    campus: campusPart(cat, layout, { reducedMotion: view.reducedMotion ?? false, art: view.art ?? [] }),
     roads: roadsPart(layout),
-    civic: civicPart(layout),
+    civic: civicPart(layout, view.art ?? []),
     buildings: layout.buildings.map((b, i) => buildingPart(b, i, view.band ?? 'near', hasEpisodes(courses[i]!))),
     life: lifeOf(view.band ?? 'near', lifePart(life), lifeDetailPart(life)),
     channels: layout.buildings.map((b, i) =>
