@@ -9,6 +9,10 @@ import { LAND_RING, MAINLAND_Y, onLand, onLawn } from './pieces/ground/land'
 import { RE } from './pieces/roads/network'
 import { LAND_SLOTS, PITCH, slotCentre } from './slots'
 import { campusTestBudget } from '../test-campus-budget'
+import { liveCatalogue, planFor } from './planFixture'
+import type { PlanOnMap } from './planSites'
+import { ANNEX_SITES } from './pieces/ground/annex'
+import { MAX_SLABS, slabRings, YARD_STRIP } from './pieces/ground/slabs'
 
 // Laying out whole campuses is heavy work, several times slower under load.
 campusTestBudget()
@@ -283,5 +287,109 @@ describe('campus layout', () => {
     expect(again.plotRects).toEqual(lay.plotRects)
     expect(again.frame).toEqual(lay.frame)
     expect(again.built).toEqual(lay.built)
+  })
+})
+
+describe('the planned schools in the layout', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const NONE: PlanOnMap = { sites: [], more: [] }
+
+  it('live shape: 7 plots, the 4 free slots first and then annex sites 1 to 3, each holding its planned school in plan order', () => {
+    const lay = buildCampusLayout(liveCatalogue, undefined, planFor(liveCatalogue))
+    expect(lay.plots).toHaveLength(7)
+    expect(lay.plots.map((p) => p.slot)).toEqual([...LAND_SLOTS.filter((s) => s.i !== 0 || s.j !== 1), undefined, undefined, undefined])
+    expect(lay.plotRects.slice(4)).toEqual(ANNEX_SITES.slice(0, 3))
+    expect(lay.plots.map((p) => p.planned?.code)).toEqual(['ML', 'LANG', 'MEDIA', 'APP', 'PROD', 'SAFE', 'CAP'])
+    expect(lay.plots.map((p) => p.n)).toEqual([1, 2, 3, 4, 5, 6, 7])
+  })
+
+  it('demo shape: the 2 free slots, then annex sites 1 to 5', () => {
+    const lay = buildCampusLayout(campusCatalogue, undefined, planFor(campusCatalogue))
+    expect(lay.plots.map((p) => p.slot)).toEqual([{ i: -1, j: -1 }, { i: 1, j: 1 }, undefined, undefined, undefined, undefined, undefined])
+    expect(lay.plotRects.slice(2)).toEqual(ANNEX_SITES.slice(0, 5))
+    expect(lay.plots.map((p) => p.planned?.n)).toEqual([5, 8, 8, 15, 7, 5, 10])
+  })
+
+  it('takes the free land slots first, and an annex site only for a school past the last slot', () => {
+    const few = { sites: planFor(campusCatalogue).sites.slice(0, 2), more: [] }
+    const lay = buildCampusLayout(campusCatalogue, undefined, few)
+    expect(lay.plots.map((p) => p.slot)).toEqual([{ i: -1, j: -1 }, { i: 1, j: 1 }])
+    expect(lay.plotRects).toHaveLength(2)
+  })
+
+  it('leaves a plot with no planned school as a "new school" plot, when the plan has fewer schools than free slots', () => {
+    const one = { sites: planFor(liveCatalogue).sites.slice(0, 1), more: [] }
+    const lay = buildCampusLayout(liveCatalogue, undefined, one)
+    expect(lay.plots).toHaveLength(4)
+    expect(lay.plots.map((p) => p.planned === undefined)).toEqual([false, true, true, true])
+    expect(lay.plots[1]!.name).toBe('New school plot 2')
+  })
+
+  it('warns once and leaves off a planned school past the last site', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const sites = planFor(campusCatalogue).sites
+    const nine = { sites: [...sites, { code: 'Y', title: 'Eighth', n: 2, tiles: [] }, { code: 'X', title: 'Ninth', n: 3, tiles: [] }], more: [] }
+    const lay = buildCampusLayout(campusCatalogue, undefined, nine)
+    expect(lay.plots).toHaveLength(8) // 2 slots and 6 annex sites
+    expect(lay.plots.map((p) => p.planned?.title)).toContain('Eighth')
+    expect(lay.plots.map((p) => p.planned?.title)).not.toContain('Ninth')
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toBe('Planned school "Ninth" has no site left: left off the campus')
+  })
+
+  it('holds every slab of the yard strip inside its rect, for an odd count too', () => {
+    for (const n of [1, 2, 3, 8, 9, 10]) {
+      const cat: Catalogue = { schools: [{ ...campusCatalogue.schools.find((x) => x.slug === 'maths')! }] }
+      const lay = buildCampusLayout(cat, undefined, { sites: [], more: [{ school: 'maths', code: 'MATH', title: 'Mathematics', n, tiles: [] }] })
+      const r = lay.slabs[0]!.rect
+      for (const sl of slabRings(r, n, YARD_STRIP)) expect([sl.x0 >= r.x0, sl.x1 <= r.x1, sl.y0 >= r.y0, sl.y1 <= r.y1], `n ${n}`).toEqual([true, true, true, true])
+    }
+  })
+
+  it('caps the slabs of a planned school at 15 with one warning, never throwing, and keeps its true count in its name', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const big = { sites: [{ code: 'BIG', title: 'Big School', n: MAX_SLABS + 1, tiles: [] }], more: [] }
+    const lay = buildCampusLayout(campusCatalogue, undefined, big)
+    expect(lay.plots[0]!.planned!.n).toBe(16)
+    expect(lay.plots[0]!.name).toContain('16 courses planned')
+    expect(lay.plots[0]!.slabs).toBe(MAX_SLABS) // rule: slabs-capped-with-a-warning
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toBe('Planned school "Big School" has 16 courses: 15 slabs drawn')
+  })
+
+  it('caps the slabs of an open school at the 10 of the yard strip with one warning, and keeps its true count', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const cat: Catalogue = { schools: [{ ...campusCatalogue.schools.find((x) => x.slug === 'maths')! }] }
+    const lay = buildCampusLayout(cat, undefined, { sites: [], more: [{ school: 'maths', code: 'MATH', title: 'Mathematics', n: 11, tiles: [] }] })
+    expect([lay.slabs[0]!.n, lay.slabs[0]!.shown]).toEqual([11, YARD_STRIP.perRow])
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toBe('Open school "Mathematics" has 11 courses still to come: 10 slabs drawn')
+    warn.mockClear()
+    const ten = buildCampusLayout(cat, undefined, { sites: [], more: [{ school: 'maths', code: 'MATH', title: 'Mathematics', n: 10, tiles: [] }] })
+    expect(ten.slabs[0]!.shown).toBe(10)
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('names a plot after the school it holds', () => {
+    const lay = buildCampusLayout(campusCatalogue, undefined, planFor(campusCatalogue))
+    const app = lay.plots[3]!
+    expect(app.planned).toMatchObject({ code: 'APP', title: 'AI Applications', n: 15 })
+    expect(app.name).toBe('Planned school: AI Applications (APP), 15 courses planned')
+    expect(app.announce).toBe('Planned school: AI Applications (APP), 15 courses planned: not open yet')
+  })
+
+  it('gives an open school with fewer than four halls a slab strip in front of its halls, and a school of four none', () => {
+    const lay = buildCampusLayout(campusCatalogue, undefined, planFor(campusCatalogue))
+    expect(lay.slabs.map((s) => [s.school, s.n])).toEqual([['maths', 9]])
+    const maths = lay.districts.find((d) => d.id === 'maths')!
+    expect(maths.buildings).toHaveLength(2)
+    const four = buildCampusLayout(FIVE, undefined, { sites: [], more: [{ school: 's0', code: 'MATH', title: 's0', n: 3, tiles: [] }] })
+    expect(four.slabs).toEqual([])
+  })
+
+  it('with no plan, or an empty one, lays out exactly what it did before: the demo and the fullest campus', () => {
+    for (const c of [campusCatalogue, FIVE]) expect(buildCampusLayout(c)).toEqual(buildCampusLayout(c, undefined, NONE))
+    expect(buildCampusLayout(campusCatalogue).plots.map((p) => p.planned)).toEqual([undefined, undefined])
+    expect(buildCampusLayout(campusCatalogue).slabs).toEqual([])
   })
 })

@@ -16,6 +16,8 @@ const SELECTOR = '[aria-label="Campus map"] *'
 // that count plus 2 in 100 (3134.5), rounded up to the next 10.
 // Measured on 2026-12-25 with the ground slice (LLS-171 slice 3: the pond, the shadow sheet and the flags' pattern), in the browser: 3084 elements, as the spec
 // predicted (3073 + 11). The ceiling did not move.
+// Measured on 2026-12-26 with the campus catalogue (LLS-181: 5 annex sites, the slabs, the names and the card's site buttons): 3114 elements at 1280 by 800 and 3106 at 390 by 844, in the browser (3115 and 3108 after the planned names were ranked first, which writes more names),
+// against 3115 and at most 3111 expected. The ceiling did not move.
 const CEILING = 3140
 
 test.use({ viewport: { width: 1280, height: 800 } })

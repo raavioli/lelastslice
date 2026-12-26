@@ -1,9 +1,9 @@
-import { act, fireEvent, render as rtlRender, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render as rtlRender, renderHook, screen, waitFor, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DemoCampus, LiveCampus } from './CampusPage'
+import { DemoCampus, LiveCampus, usePlan } from './CampusPage'
 import { campusCatalogue } from './iso/campusFixture'
 import * as notesStore from './notesStore'
 import { addBookmark, createNotesStore, NOTES_KEY } from './notesStore'
@@ -82,6 +82,15 @@ describe('LiveCampus', () => {
     await act(async () => void window.dispatchEvent(new StorageEvent('storage', { key: NOTES_KEY })))
     expect(draws()).toBeGreaterThan(drawsBefore) // the page did draw again, so the next line is not vacuous
     expect(builds()).toBe(before) // rule: drawn-catalogue-is-memoised
+  })
+
+  it('draws every planned school with no drawn school as a site, and the open school\'s courses still to come as slabs', async () => {
+    vi.stubGlobal('fetch', okFetch(campusCatalogue))
+    render(<LiveCampus />)
+    await map()
+    const names = [...document.querySelectorAll('[role="button"][aria-label]')].map((b) => b.getAttribute('aria-label')!)
+    expect(names.filter((n) => n.startsWith('Planned school:'))).toHaveLength(7)
+    expect(names).toContain('Mathematics: 9 more courses planned')
   })
 
   it('says there are no schools yet when every school is hidden', async () => {
@@ -360,6 +369,14 @@ describe('the Start here pop up', () => {
 })
 
 describe('DemoCampus', () => {
+  it('draws the 7 planned schools as sites and the courses of Mathematics still to come as slabs', async () => {
+    render(<DemoCampus />)
+    await map()
+    const names = [...document.querySelectorAll('[role="button"][aria-label]')].map((b) => b.getAttribute('aria-label')!)
+    expect(names.filter((n) => n.startsWith('Planned school:'))).toHaveLength(7)
+    expect(names).toContain('Mathematics: 9 more courses planned')
+  })
+
   it('draws the sample campus without fetching', async () => {
     const f = vi.fn()
     vi.stubGlobal('fetch', f)
@@ -385,5 +402,36 @@ describe('DemoCampus', () => {
     // The Registrar's Office still opens its page (negative control: visits still work).
     await user.click(screen.getByRole('button', { name: "Registrar's Office" }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/registrar'))
+  })
+})
+
+describe('usePlan', () => {
+  it('keeps its plan while the catalogue and the roadmaps say the same, though the roadmaps object is a new one', () => {
+    const { result, rerender } = renderHook(({ roadmaps }) => usePlan(campusCatalogue, roadmaps), { initialProps: { roadmaps: {} } })
+    const first = result.current
+    expect(first).toBeDefined()
+    rerender({ roadmaps: {} })
+    expect(result.current).toBe(first)
+  })
+
+  it('gives a new plan when what it says changes', () => {
+    const { result, rerender } = renderHook(({ drawn }) => usePlan(drawn, {}), { initialProps: { drawn: campusCatalogue } })
+    const first = result.current!
+    rerender({ drawn: { schools: [] } })
+    expect(result.current).not.toBe(first)
+    expect(result.current!.sites).toHaveLength(8)
+    expect(first.sites).toHaveLength(7)
+  })
+})
+
+describe('the Mathematics card on the demo', () => {
+  it('lists the live courses of the school the plan has no code for', async () => {
+    const user = userEvent.setup()
+    render(<DemoCampus />)
+    await map()
+    await user.click(screen.getByRole('button', { name: 'Mathematics: 9 more courses planned' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Mathematics' })
+    expect(within(dialog).getByText('Algebra')).toBeInTheDocument()
+    expect(within(dialog).getByText('Geometry')).toBeInTheDocument()
   })
 })

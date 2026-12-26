@@ -112,6 +112,11 @@ export const PLOT_PX = 13
  */
 export const PLOT_INK = { up: 0.72, down: 0.01 } // rule: plot-name-ink
 /**
+ * The ink of a planned school's name or code, written in the same body font as "new school" but with letters of its own, some with a tail: the
+ * letters of `inkOf` (which holds every glyph of Gochi Hand, the wider of the two fonts), and over the baseline as far as the 'h' of PLOT_INK.
+ */
+export const plannedInkOf = (text: string): { up: number; down: number } => ({ up: Math.max(PLOT_INK.up, inkOf(text).up), down: inkOf(text).down }) // rule: planned-name-ink-by-its-letters
+/**
  * The scale, in pixels for each iso unit, a plot's "new school" is settled for. It is 13 pixels at every scale, so
  * against the map it is larger the smaller the map is: its place is clear from this scale up. Below it the label is
  * left out of a view where it would lie over a road there (`visibleLabels`).
@@ -385,7 +390,7 @@ export function liesAcross(masses: NameMass[], b: NameBox): boolean {
   return false
 }
 
-type Named = { level: string; text: string; at: Vec3; drop?: boolean; side?: 1 | -1; spots?: NameSpot[] }
+type Named = { level: string; text: string; code?: string; at: Vec3; drop?: boolean; side?: 1 | -1; spots?: NameSpot[] }
 
 /**
  * Gives each name that has several places the first of them where it lies
@@ -410,7 +415,7 @@ export function settleNames<L extends Named>(labels: L[], items: DrawItem[]): L[
     const a = project(s.at.x, s.at.y, s.at.z)
     const mid = a.x + (s.side ?? 0) * half // rule: side-name-starts-at-its-anchor
     // A name that hangs under its anchor has the top of its line there, and its baseline a line lower.
-    const b = nameBox(l.text, mid, s.drop ? a.y + size.line : a.y, size.line, size.halo, plot ? PLOT_INK : inkOf(l.text), wide) // rule: name-box-is-its-ink
+    const b = nameBox(l.text, mid, s.drop ? a.y + size.line : a.y, size.line, size.halo, plot ? (l.code !== undefined ? plannedInkOf(l.text) : PLOT_INK) : inkOf(l.text), wide) // rule: name-box-is-its-ink
     // "new school" keeps its size in pixels, so the nearer the camera the nearer its ink is to the anchor it hangs from: its box starts there.
     if (plot && s.drop) b.y0 = Math.min(b.y0, a.y) // rule: plot-name-hangs-clear-at-every-size
     return b
@@ -429,8 +434,12 @@ export function settleNames<L extends Named>(labels: L[], items: DrawItem[]): L[
   const settle = (l: L): L => {
     if (!l.spots) return l
     const { spots, drop: _was, side: _side, ...rest } = l
-    const s = spots.find((q) => free(l, q)) ?? spots[0]!
-    taken.push({ box: boxOf(l, s), near: l.level === 'course' })
+    // A planned school's name with no free place as its title takes the first place free for its plan code, which `visibleLabels` writes there instead.
+    const own = spots.find((q) => free(l, q))
+    const coded = own !== undefined || l.code === undefined ? undefined : spots.find((q) => free({ ...l, text: l.code! }, q)) // rule: planned-name-settles-on-its-code
+    const s = own ?? coded ?? spots[0]!
+    // The room kept is the room of the name as it will be written: the code only where no place was free for the title.
+    taken.push({ box: boxOf(coded === s ? { ...l, text: l.code! } : l, s), near: l.level === 'course' }) // rule: planned-code-reserved-only-when-written
     return { ...rest, at: s.at, ...(s.drop ? { drop: true } : {}), ...(s.side ? { side: s.side } : {}) } as L
   }
   const last = (l: L): boolean => l.level === 'plot' // rule: plot-names-settle-last

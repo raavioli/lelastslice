@@ -416,7 +416,9 @@ for (const { name, viewport } of BOTH) {
       // On a phone the first paint names the school and several places too (the 12 px floor, LLS-163). Founder ruling of 2026-12-24 (the
       // first frame is smaller on the peninsula): the Registrar's Office now shows; the Library waits for a closer view on a phone.
       await expect.poll(() => page.locator('.labels [class*="lbl-"]').allTextContents(), { message: 'names on first paint' }).toEqual(expect.arrayContaining(['Mathematics', 'Stadium', 'Swimming Pool']))
-      await expect(page.locator('.labels .lbl-plot')).toHaveCount(0)
+      // On the live campus no plot is empty any more (a planned school stands on each site), so this passes whatever the empty plot does; the
+      // empty plot's own "new school" name is held by the unit tests (addschool.world.test.ts, view.test.ts), which draw an empty plot.
+      await expect(page.locator('.labels .lbl-plot', { hasText: 'new school' })).toHaveCount(0)
       // The Stadium's name stands by the stadium: nearer its box than any other place's (LLS-163, L6).
       const gaps = await page.evaluate(() => {
         const boxes = [...document.querySelectorAll<SVGGElement>('[role="button"][aria-label]')].map((e) => ({ name: e.getAttribute('aria-label')!, r: e.getBoundingClientRect() }))

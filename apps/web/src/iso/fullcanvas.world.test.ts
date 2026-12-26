@@ -8,6 +8,7 @@ import { PATH_KEEP_CLEAR } from './pieces/ground/paths'
 import { POND_KEEP_CLEAR } from './pieces/ground/pond'
 import { MAX_TREES } from './pieces/ground/trees'
 import { LAND_SLOTS, slotCentre } from './slots'
+import { planFor } from './planFixture'
 import { buildWorld } from './world'
 import { campusTestBudget } from '../test-campus-budget'
 
@@ -232,3 +233,18 @@ describe('the life layer on the fullest campus', () => {
 
 const NEAR_CEILING = 435
 const FAR_CEILING = 401
+
+// W3, the campus catalogue spec: the demo with the plan adds one ground sheet for each of its 5 annex sites and one for the slabs in the
+// Mathematics yard, so 436 items near and 402 far (measured 2026-12-26, five more than the ceilings above give room for the plan itself).
+// The ceilings are the counts plus 5.
+describe('the draw list ceilings with the plan', () => {
+  const planned = buildCampusLayout(campusCatalogue, undefined, planFor(campusCatalogue))
+  const nearPlan = buildWorld(campusCatalogue, planned, {}, campusDone)
+  const farPlan = buildWorld(campusCatalogue, planned, {}, campusDone, { band: 'far' })
+  it('W3 keeps the demo with its planned schools under 441 items near and 407 far', () => {
+    expect(nearPlan.items.length).toBe(world.items.length + 6)
+    expect(farPlan.items.length).toBe(far.items.length + 6)
+    expect(nearPlan.items.length).toBeLessThanOrEqual(NEAR_CEILING + 6)
+    expect(farPlan.items.length).toBeLessThanOrEqual(FAR_CEILING + 6)
+  })
+})

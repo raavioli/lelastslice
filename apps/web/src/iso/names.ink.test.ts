@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest'
 import { FONT_FILES, readFont } from './fontFile'
 import iso from './iso.css?raw'
-import { FOCUS_HALO, inkOf, NAME_HALO, NAME_INK, PLOT_INK, PLOT_PX } from './names'
+import { FOCUS_HALO, inkOf, NAME_HALO, NAME_INK, PLOT_INK, PLOT_PX, plannedInkOf } from './names'
+import { PLAN } from '../product/plan'
 import { PLOT_LABEL } from './pieces/roads/plotMarker'
 
 describe('the ink of a name, from the font it is written in', () => {
@@ -57,6 +58,24 @@ describe('the ink of a name, from the font it is written in', () => {
     expect(PLOT_INK.up - Math.max(...letters.map((ch) => body.get(ch)!.up))).toBeLessThan(0.01)
     expect(/\.iso \.lbl-plot \{[^}]*font-size: (\d+)px/.exec(iso)?.[1]).toBe(String(PLOT_PX))
     expect(/\.iso \.lbl \{[^}]*font-family: var\(--font-body\)/.test(iso)).toBe(true)
+  })
+
+  // A planned school's name is written in the same body font as "new school", but its letters are its own: it has descenders.
+  it('holds the ink of every planned school name and code to the letters of Patrick Hand', () => {
+    const body = readFont(FONT_FILES.body).bounds
+    const words = PLAN.flatMap((s) => [s.title, s.code])
+    const out: string[] = []
+    for (const w of words) {
+      const ink = plannedInkOf(w)
+      for (const ch of w.replaceAll(' ', '')) {
+        const b = body.get(ch)!
+        if (b.up > ink.up) out.push(`${w}: ${ch} reaches ${b.up.toFixed(3)} em up`)
+        if (b.down > ink.down) out.push(`${w}: ${ch} reaches ${b.down.toFixed(3)} em down`)
+      }
+    }
+    expect(out).toEqual([])
+    expect(plannedInkOf('Language Models').down).toBeGreaterThan(PLOT_INK.down)
+    expect(plannedInkOf('Production').down).toBeLessThan(inkOf('Language Models').down)
   })
 
   it('takes the halo of a name to be half the outline the style sheet draws round it', () => {
