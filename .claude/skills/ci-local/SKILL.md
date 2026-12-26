@@ -148,3 +148,23 @@ skipped when the active context has no daemon; run it with
 `DOCKER_CONTEXT=colima-testdb SECRET_CHECK_REQUIRE_DOCKER=1` to run that half.
 Before a push, a local build with `docker --context colima-testdb build` can
 check the images early.
+
+## A check with its control (LLS-156)
+
+Read this before reporting any check as clean, including a ci-local step, a
+lint, a landing check or a width check. A check is evidence only when it can
+fail. Run it on a known bad case, the control, and compare:
+
+    bash <worktree>/.claude/bin/check-with-control.sh -- CHECK ARGS... --control -- CONTROL ARGS...
+
+Both commands run from the current directory as argument lists, with no
+evaluation of a joined string. Their output (stdout and stderr together) and
+exit codes are printed. Exit 0 means the two differ, so the check's result
+stands. Exit 1 prints `dead control: the control gave the same answer as the
+check`: the pass proved nothing, so do not report it. Exit 2 is a usage error,
+or a check or control that cannot run (command not found); it is never a
+pass. Examples: a lint of the real files against a lint of a planted bad file
+(a lint that read 0 files gives the same answer for both), and
+`git merge-base --is-ancestor` on the real commit against one known not to be
+on `origin/main`. A check argument that is literally `--control` cannot be
+passed; wrap it in `sh -c`. Its test is `bash .claude/bin/check-with-control.test.sh`.

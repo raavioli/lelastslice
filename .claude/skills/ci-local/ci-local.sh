@@ -75,6 +75,7 @@ STEPS=(
   "bash .claude/workflows/test/snapshot.test.sh"
   "bash .claude/bin/sweep.test.sh"
   "bash .claude/bin/lane-lock.test.sh"
+  "bash .claude/bin/check-with-control.test.sh"
   "bash .claude/bin/cursor-models.test.sh"
   "bash .claude/bin/run-agent.test.sh"
   "bash deploy/compose.test.sh"

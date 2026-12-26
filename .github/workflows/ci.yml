@@ -178,6 +178,7 @@ jobs:
       - run: bash .claude/workflows/test/snapshot.test.sh
       - run: bash .claude/bin/sweep.test.sh
       - run: bash .claude/bin/lane-lock.test.sh
+      - run: bash .claude/bin/check-with-control.test.sh
       - run: bash .claude/bin/cursor-models.test.sh
       - run: bash .claude/bin/run-agent.test.sh
       - run: bash deploy/compose.test.sh
