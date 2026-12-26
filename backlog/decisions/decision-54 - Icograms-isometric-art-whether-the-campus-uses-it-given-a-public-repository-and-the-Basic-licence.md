@@ -33,6 +33,8 @@ What differs here from Pagodux:
 <!-- SECTION:DECISION:BEGIN -->
 Founder ruling, 2026-12-26: use Icograms on the Basic licence now, as a non-commercial project, because nobody is charged; buy the paid licence on the way to market and make the art our own then. Founder ruling, same day, on the scope: a stadium proof first. One ticket sets up a private file store outside this public repository, the placing of a picture on the campus grid and the licence guards (a credit link, a checksum per file, a non-commercial flag, a refusal of a commercial build), and swaps the stadium for an Icograms picture; the founder judges the mixed look on the pilot before any course building uses Icograms. Each picture is exported by the founder, signed in; there is no API.
 
+Founder ruling, 2026-12-26, on the commercial use question for the investor demo: Icograms art is shown with the credit link to icograms.com, and the founder writes to Icograms to say the product charges nobody yet, is raising its first round, and will take a paid plan, and perhaps custom made art, when it starts charging. The art still comes only through the designer export.
+
 The options as first put to the founder:
 
 A. Recommended: the campus keeps its own art drawn in code (LLS-182 as specced in doc-18); Icograms is browsed for reference only, never copied, and nothing from it is committed. Gives up: the speed and breadth of a ready library.
