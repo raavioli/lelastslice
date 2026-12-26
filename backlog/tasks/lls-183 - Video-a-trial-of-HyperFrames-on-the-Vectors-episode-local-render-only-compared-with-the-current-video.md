@@ -3,10 +3,11 @@ id: LLS-183
 title: >-
   Video: a trial of HyperFrames on the Vectors episode, local render only,
   compared with the current video
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-26T16:28:47Z'
-updated_date: '2026-12-26T16:36:38Z'
+updated_date: '2026-12-26T16:44:55Z'
 labels:
   - packages
 dependencies: []
