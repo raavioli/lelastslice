@@ -13,7 +13,8 @@ GitHub hosted Actions were switched off for cost (LLS-17), so
 `ghcr.io/actions/actions-runner`, with what the jobs need added, in a Colima
 Linux VM named `ci`. Every job then asked for
 `runs-on: [self-hosted, linux, arm64]`. Every job now asks for
-`ubuntu-24.04-arm`.
+`ubuntu-24.04-arm`, except the `images` amd64 leg, which runs on
+`ubuntu-24.04` (LLS-186.3).
 
 How it works:
 

@@ -142,10 +142,12 @@ End the turn.
    `gh run view <id> --json headSha,status,conclusion,attempt,jobs`. The gate
    holds when `headSha` equals the head, `conclusion` is `success`, every
    job is green, and the jobs are all of `server`, `web`, `e2e`, `board`,
-   `tooling`, `video` and `images` (a pull request that drops or renames
+   `tooling`, `video`, `images-arm64` and `images-amd64` (the two legs of
+   the `images` matrix, named by `name:` in `ci.yml` so the gate can name
+   them; a pull request that drops or renames
    one of them is judged with that named, not by a smaller run). The
-   hosted `images` job is part of the run, so it is the proof that the
-   Docker images build. Otherwise:
+   hosted `images-arm64` and `images-amd64` jobs are part of the run, so
+   they are the proof that the Docker images build on both platforms. Otherwise:
    - A failed job: read its log with `gh run view <id> --log-failed`
      before anything else. If the failure is a test already ticketed as
      flaky, rerun the failed jobs once with `gh run rerun <id> --failed`

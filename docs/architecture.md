@@ -203,12 +203,15 @@ under AFFiNE's MIT terms.
   GitHub environment `pilot` and a job level `if` (these stop an accidental
   branch dispatch; a branch's own copy of `cd.yml` can drop both, so the bound
   against a person with write access is who has write access, 1 collaborator
-  today), publishes the server and web images for linux/arm64 to
-  `ghcr.io/raavioli/lelastslice-server:SHA` and `-web:SHA`, only for a commit
-  on main with a green `ci.yml` run on it, never over a tag that exists, and
-  only after the checks pass. The deploy rule (`deploy/image-check.sh`) runs
-  on the server image only; the secret scan (`deploy/secret-check.sh`) runs on
-  both images, which are made public once after the first publish
+  today), publishes the server and web images for linux/amd64 and linux/arm64
+  (each built natively on a runner of its own architecture, one tag naming
+  both) to `ghcr.io/raavioli/lelastslice-server:SHA` and `-web:SHA`,
+  only for a commit on main with a green `ci.yml` run on it, never over a
+  `SHA` tag that exists (the `SHA-arm64` and `SHA-amd64` staging tags are
+  rewritten on a resume and never deployed), and only after the checks pass
+  on both platforms. The deploy rule (`deploy/image-check.sh`) runs on the
+  server image only; the secret scan (`deploy/secret-check.sh`) runs on both
+  images, which are made public once after the first publish
   (`docs/deploy.md`, "First publish: make the packages public"). The scripts
   that check and push come from main, not from the commit.
   `deploy/deploy-local.sh` runs the images on this Mac from

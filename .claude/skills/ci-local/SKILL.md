@@ -15,7 +15,10 @@ compare services, runner images or conditions, so those can still differ
 from CI.
 
 `ci-hosted.test.sh` enforces the hosted runner rules in `ci.yml`: every
-job runs on `ubuntu-24.04-arm`, every job pins Node with the shared
+job runs on `ubuntu-24.04-arm` (decision-39 chose the arm runner), except
+the `images` job, which runs on its matrix runner, exactly `ubuntu-24.04-arm`
+and `ubuntu-24.04` (LLS-186.3's plan authorizes the amd64 leg, because the
+laptop is x86_64); every job pins Node with the shared
 `actions/setup-node` step before its first run step, except a job on the
 allowlist (today `images` and `video`) while that job has no run step naming
 node, npm, npx, pnpm or corepack. An exempt job that gains such a step
