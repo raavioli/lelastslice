@@ -9,17 +9,33 @@ a merge (every workflow stays `workflow_dispatch` only).
 
 ## What is published, and why public (once made public)
 
-`cd.yml` publishes two images for `linux/arm64` to GitHub Container Registry:
+`cd.yml` publishes two images, each for `linux/amd64` and `linux/arm64`, to
+GitHub Container Registry:
 
 - `ghcr.io/raavioli/lelastslice-server:SHA`
 - `ghcr.io/raavioli/lelastslice-web:SHA`
 
-`SHA` is the full 40 hex main commit. The images are meant to be public
+Each image also carries two staging tags, `SHA-arm64` and `SHA-amd64`, which
+hold the platform images that `SHA` joins. They are never deployed. A resume
+(a second dispatch of the same sha, below) rewrites them until `SHA` exists.
+
+`SHA` is the full 40 hex main commit, and one tag names both platforms: a
+machine pulls its own architecture by the same tag (this Mac gets arm64, the
+Ubuntu laptop gets amd64). Each platform is built natively on a hosted runner
+of its own architecture (`ubuntu-24.04-arm` for arm64, `ubuntu-24.04` for
+amd64), never under emulation. A sha published before LLS-186.3 is arm64 only
+(for example `a064611032abc32b80c7603255377b4284f5a147`), and as its `SHA` tag
+is published once and never overwritten, it stays so: a machine that needs amd64
+must run a sha published after that change. The platforms of a tag are listed
+by `docker buildx imagetools inspect IMAGE:SHA`.
+
+The images are meant to be public
 (founder 2026-12-18), so that `deploy/deploy-local.sh` pulls without a login.
 That is acceptable because the code and the courses are already public. What
 could leak is a secret that slipped into an image, so `cd.yml` runs
-`deploy/secret-check.sh` on each built image before any push. Pulling a
-public image needs no login, so `deploy-local.sh` never runs `docker login`.
+`deploy/secret-check.sh` on each built image, on both platforms, before any
+push. Pulling a public image needs no login, so `deploy-local.sh` never runs
+`docker login`.
 
 A published package is not public by itself. GitHub's documentation (context7
 `/github/docs`, 2026-12-19) says: the default visibility of a first published
@@ -72,31 +88,50 @@ web image problem shows on a pull request, not first in `cd.yml`.
    a merge commit has a CI run only when someone dispatches `ci.yml` on main
    at it. Wait until every job is green. The run's head sha must equal the sha
    you are deploying, so dispatch it before anything else lands on main.
-3. Dispatch `cd.yml` from `main` with the input `sha`. Both jobs name the
-   GitHub environment `pilot`, whose deployment branch policy allows `main`
-   only, and carry `if: github.ref == 'refs/heads/main'` as a second line.
-   Both stop an accidental dispatch from a branch. They are not a control
-   against a collaborator with write access: a branch runs its own copy of
-   `cd.yml`, which can drop both. The real bound is who has write access to
+3. Dispatch `cd.yml` from `main` with the input `sha`. All three jobs (`gate`,
+   `build` and `publish`) name the GitHub environment `pilot`, whose
+   deployment branch policy allows `main` only, and carry
+   `if: github.ref == 'refs/heads/main'` as a second line. Both stop an
+   accidental dispatch from a branch. They are not a control against a
+   collaborator with write access: a branch runs its own copy of `cd.yml`,
+   which can drop both. The real bound is who has write access to
    the repository (1 collaborator today). Two dispatches of one sha cannot run
    at once: a `concurrency` group keyed on the sha queues the second behind
    the first and never cancels a running one. The `gate` job runs
    `deploy/cd-gate.sh` and refuses, publishing nothing, unless the input is 40
    hex, the commit is an ancestor of `origin/main`, and a `ci.yml` run with
-   exactly that head sha concluded success. Then `publish` checks out main at
-   `tools/` (the scripts that check and push come from main, never from the
+   exactly that head sha concluded success. Then the `build` job runs
+   one leg per platform, `linux/arm64` on `ubuntu-24.04-arm` and
+   `linux/amd64` on `ubuntu-24.04`, both native, with no QEMU. Each leg checks
+   out main at `tools/` (the scripts that check come from main, never from the
    commit) and the commit at `src/` (the build context only), builds both
-   images, runs the deploy rule and the secret check, logs in to ghcr.io with
-   the job token, skips any tag that already exists in the registry, never
-   overwriting it (`deploy/tag-free.sh`: a sha is published once, so the
-   digest recorded for it stays true), and pushes each image whose tag is
-   free. Nothing is pushed unless every check passed. If a push fails after
-   the other image was pushed (a registry error), dispatch `cd.yml` again with
-   the same sha: the image already published is skipped, never moved, and only
-   the missing one is pushed; with both published the run fails at the tag
-   step. The builds and checks of both images run again each time. The job
-   token has `contents: read`, `packages: write` and `actions: read`, nothing
-   else.
+   images for its platform, runs the deploy rule (`deploy/image-check.sh`) on
+   its server image and the secret check on both images, and hands the checked
+   images to `publish` as an artifact. A leg never logs in or pushes, and its
+   token has `contents: read` only (the artifact upload uses the run's own
+   runtime token). A failing leg does not cancel the other (it sets
+   `fail-fast: false`), so both platforms report. The `publish` job needs
+   every leg, so a failed check on either platform stops the run before any
+   push; it builds nothing, so what is pushed is the same bytes that were
+   checked. It loads both platforms' images, logs in to ghcr.io with the job
+   token, and skips any tag that already exists in the registry, never
+   overwriting it (`deploy/tag-free.sh` runs on the final tag `SHA` of both
+   images, before any push: the `SHA` tag is published once, so the digest
+   recorded for it stays true; only the staging tags can be rewritten). For
+   each image whose tag is free it pushes both platform images under the
+   staging tags `SHA-arm64` and `SHA-amd64`, then joins them
+   under the one tag `SHA` with `docker buildx imagetools create`, last. The
+   staging tags are only a way to hold the two platform images in the
+   registry; deploys pull `SHA`. Nothing is pushed unless every check passed on
+   both platforms. If a push fails after the other image was joined (a
+   registry error), dispatch `cd.yml` again with the same sha: the image
+   already published is skipped, never moved, and only the missing one is
+   pushed (its staging tags are written again, its `SHA` tag is created once);
+   with both published the run fails at the tag step. The builds and checks of
+   both platforms run again each time. The publish job's token has
+   `contents: read`, `packages: write` and `actions: read`, nothing else.
+   The `ci.yml` `images` job builds and checks both images on both platforms
+   the same way, so an amd64 only failure shows on a pull request.
 4. On this Mac, once: create the Colima profile for the pilot (the founder
    does this; the script refuses and prints the same command if it is
    missing):
@@ -162,9 +197,9 @@ and names this section.
 ### First deploy's check
 
 The environment's branch rule is read back, not provoked. A branch dispatch of
-`cd.yml` proves only the job level `if` (both jobs are skipped on it whether or
-not the environment policy exists), so it cannot show the policy. Read the
-policy:
+`cd.yml` proves only the job level `if` (all three jobs are skipped on it
+whether or not the environment policy exists), so it cannot show the policy.
+Read the policy:
 
 ```text
 gh api repos/raavioli/lelastslice/environments/pilot/deployment-branch-policies

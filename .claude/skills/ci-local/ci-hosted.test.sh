@@ -1,5 +1,8 @@
 #!/bin/bash
-# LLS-95, decision-39. Every job runs on ubuntu-24.04-arm. Every job pins
+# LLS-95, decision-39. Every job runs on ubuntu-24.04-arm, except the images
+# job (LLS-186.3, whose plan authorizes the amd64 leg for the laptop): it runs
+# on ${{ matrix.runner }}, and its matrix runners must be exactly
+# ubuntu-24.04-arm and ubuntu-24.04. Every job pins
 # Node with the shared actions/setup-node step before its first run step,
 # except a job on the allowlist (today images and video) while that job has no
 # run step naming node, npm, npx, pnpm or corepack. An exempt job that
@@ -41,7 +44,16 @@ problems() { # <workflow file>
       printf '%s: runs-on is unreadable, not ubuntu-24.04-arm\n' "$job"
       continue
     fi
-    if [ "$raw" != '"ubuntu-24.04-arm"' ]; then
+    if [ "$job" = images ]; then
+      if [ "$raw" != '"${{ matrix.runner }}"' ]; then
+        printf '%s: runs-on is %s, not the matrix runner\n' "$job" "$raw"
+      else
+        got=$(yq -r '[.jobs.images.strategy.matrix.include[].runner] | sort | join(",")' "$file" 2>/dev/null) || got=unreadable
+        if [ "$got" != "ubuntu-24.04,ubuntu-24.04-arm" ]; then
+          printf '%s: matrix runners are %s, not exactly ubuntu-24.04-arm and ubuntu-24.04\n' "$job" "$got"
+        fi
+      fi
+    elif [ "$raw" != '"ubuntu-24.04-arm"' ]; then
       printf '%s: runs-on is %s, not ubuntu-24.04-arm\n' "$job" "$raw"
     fi
     raw=$(JOB="$job" yq -o=json '.jobs[strenv(JOB)].container' "$file" 2>/dev/null) || raw=unreadable
@@ -88,9 +100,9 @@ command -v yq >/dev/null || { echo "FAIL  yq is not installed, the test cannot r
 
 out=$(problems "$ci")
 if [ -z "$out" ]; then
-  echo "ok    ci.yml: ubuntu-24.04-arm, Node pinned before the first run step except images, no container, lsof before preview.test.sh"
+  echo "ok    ci.yml: ubuntu-24.04-arm (images: its two matrix runners), Node pinned before the first run step except images, no container, lsof before preview.test.sh"
 else
-  echo "FAIL  ci.yml: ubuntu-24.04-arm, Node pinned before the first run step except images, no container, lsof before preview.test.sh"
+  echo "FAIL  ci.yml: ubuntu-24.04-arm (images: its two matrix runners), Node pinned before the first run step except images, no container, lsof before preview.test.sh"
   printf '%s\n' "$out" | sed 's/^/      /'
   fails=$((fails + 1))
 fi
@@ -182,6 +194,25 @@ yq '.jobs.server.steps |= (map(select(.run != strenv(LSOF_RUN) and .run != "bash
 held "lsof install moved after preview.test.sh on a copy" "$scratch/lsof-after.yml" '(.jobs.server.steps | to_entries | map(select(.value.run == "bash deploy/preview.test.sh")) | .[0].key) < (.jobs.server.steps | to_entries | map(select(.value.run == strenv(LSOF_RUN))) | .[0].key)' \
   && expect_problem "lsof installed after preview.test.sh is refused" "$scratch/lsof-after.yml" \
     "server: lsof install is not before bash deploy/preview.test.sh"
+
+# LLS-186.3: the images job alone may run on its matrix runner, and only on
+# exactly the arm and amd64 hosted runners.
+yq '(.jobs.images.strategy.matrix.include[] | select(.arch == "amd64") | .runner) = "self-hosted"' "$ci" >"$scratch/amd-other.yml"
+held "the amd64 leg on another runner on a copy" "$scratch/amd-other.yml" '[.jobs.images.strategy.matrix.include[].runner] | contains(["self-hosted"])' \
+  && expect_problem "the amd64 leg on another runner is refused" "$scratch/amd-other.yml" \
+    'images: matrix runners are self-hosted,ubuntu-24.04-arm, not exactly'
+yq '.jobs.images.strategy.matrix.include += [{"platform": "linux/arm64", "arch": "x", "runner": "ubuntu-22.04"}]' "$ci" >"$scratch/third.yml"
+held "a third matrix runner on a copy" "$scratch/third.yml" '(.jobs.images.strategy.matrix.include | length) == 3' \
+  && expect_problem "a third matrix runner is refused" "$scratch/third.yml" \
+    'images: matrix runners are ubuntu-22.04,ubuntu-24.04,ubuntu-24.04-arm, not exactly'
+yq '.jobs.web.runs-on = "${{ matrix.runner }}"' "$ci" >"$scratch/web-matrix.yml"
+held "web on a matrix runner on a copy" "$scratch/web-matrix.yml" '.jobs.web."runs-on" == "${{ matrix.runner }}"' \
+  && expect_problem "another job on a matrix runner is refused" "$scratch/web-matrix.yml" \
+    'web: runs-on is "${{ matrix.runner }}", not ubuntu-24.04-arm'
+yq '.jobs.images."runs-on" = "ubuntu-24.04"' "$ci" >"$scratch/images-fixed.yml"
+held "images on one fixed runner on a copy" "$scratch/images-fixed.yml" '.jobs.images."runs-on" == "ubuntu-24.04"' \
+  && expect_problem "images on a fixed non matrix runner is refused" "$scratch/images-fixed.yml" \
+    'images: runs-on is "ubuntu-24.04", not the matrix runner'
 
 yq '.jobs.images.steps += [{"run": "node -v"}]' "$ci" >"$scratch/images-node.yml"
 held "images gained a node -v run step on a copy" "$scratch/images-node.yml" '[.jobs.images.steps[] | select(.run == "node -v")] | length == 1' \

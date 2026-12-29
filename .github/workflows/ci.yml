@@ -208,8 +208,25 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libegl1 libexpat1
       - run: uv run --locked --project packages/video pytest packages/video
 
+  # LLS-186.3: cd.yml publishes both platforms, so a pull request builds and
+  # checks both, each natively on a runner of its own architecture (no QEMU),
+  # and an amd64 only failure shows here, not first in cd.yml.
   images:
-    runs-on: ubuntu-24.04-arm
+    # A stable name per leg: the decision-41 merge gate in
+    # .claude/skills/lls-ticket/SKILL.md names images-arm64 and images-amd64.
+    name: images-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      # Both legs always run, so one failing platform does not hide the other.
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
+          - platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
@@ -217,6 +234,7 @@ jobs:
         with:
           context: .
           file: deploy/server.Dockerfile
+          platforms: ${{ matrix.platform }}
           push: false
           # Loaded into the runner's docker, so the deploy rule below runs it.
           load: true
@@ -235,6 +253,7 @@ jobs:
         with:
           context: .
           file: deploy/web.Dockerfile
+          platforms: ${{ matrix.platform }}
           push: false
           # Loaded, so the secret scan below runs on the web image too: a web
           # image problem shows on a pull request, not first in cd.yml.
