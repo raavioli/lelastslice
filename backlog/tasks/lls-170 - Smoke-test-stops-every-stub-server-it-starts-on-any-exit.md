@@ -4,6 +4,7 @@ title: Smoke test stops every stub server it starts, on any exit
 status: To Do
 assignee: []
 created_date: '2026-12-22T13:08:56Z'
+updated_date: '2026-12-30T04:53:23Z'
 labels:
   - tooling
 dependencies: []
@@ -13,7 +14,15 @@ ordinal: 178000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Measured by the control room session 2026-12-22 18:24 IST: 104 orphaned processes running python -I .../lls-smoke-test.XXXXXX/stub.py CASE (video-type, video-no-range, video-404, page, no-video-entry, no-math-101, health-body), parent PID 1, 3 to 4 days old; all stopped with SIGTERM. Each smoke test run left its stubs behind. Founder approved the fix (relayed by session claude-19).
+Every run of `bash deploy/smoke.test.sh` leaves its Python stub servers running, although the script has an EXIT trap meant to stop them.
+
+Measured by the control room session 2026-12-22 18:24 IST: 104 orphaned processes running python -I .../lls-smoke-test.XXXXXX/stub.py CASE (video-type, video-no-range, video-404, page, no-video-entry, no-math-101, health-body), parent PID 1, 3 to 4 days old; all stopped with SIGTERM. Another project session found and stopped 29 more on the Mac on 2026-12-30.
+
+Measured on the Linux laptop on 2026-12-30, main 5d0091c: 0 stubs before one run, the run passed (exit 0), 29 of 29 stubs left after it. The leak is on the ordinary passing path, not on a rare exit.
+
+Cause, read in the script: `port=$(start MODES)` runs `start` in a command substitution, which is a subshell, so `pids+=("$!")` changes the subshell copy. The parent `pids` stays empty and `cleanup` has nothing to stop. A trap alone does not fix it: the parent must learn each PID. Each leaked stub holds a port on 127.0.0.1 until the machine restarts. CI and ci-local both run this test, so each full local run adds another set.
+
+The founder approved the fix on 2026-12-22 (relayed by session claude-19). On 2026-12-30 the founder asked for a ticket and no fix in that run.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -21,6 +30,7 @@ Measured by the control room session 2026-12-22 18:24 IST: 104 orphaned processe
 - [ ] #1 The smoke test stops every stub it starts on success, failure, Ctrl-C and errors (a trap on EXIT, INT and TERM over recorded PIDs, or a process group)
 - [ ] #2 A check fails if any stub is still alive after a run
 - [ ] #3 Negative control: a run interrupted midway leaves 0 stubs, and the check fails when the cleanup is disabled
+- [ ] #4 The other test scripts that start a background process inside a command substitution are checked, and any with the same leak is named or fixed
 <!-- AC:END -->
 
 ## Definition of Done
