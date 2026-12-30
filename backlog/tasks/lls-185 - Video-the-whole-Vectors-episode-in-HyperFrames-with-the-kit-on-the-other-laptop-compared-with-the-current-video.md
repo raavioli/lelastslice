@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T18:55:24Z'
+updated_date: '2026-12-30T11:45:12Z'
 labels:
   - packages
 dependencies: []
@@ -37,3 +38,9 @@ Follows LLS-183, whose final summary holds the evidence: in three local runs on 
 - [ ] #7 Docs that assert the changed behaviour are updated: docs/architecture.md, docs/specs, CLAUDE.md (founder approves CLAUDE.md edits)
 - [ ] #8 Session ends clean: worktree removed and branch deleted after merge, handover memory reflects the new state
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Withdrawn by the founder on 2026-12-30 (decision 59): replaced by LLS-191 and docs/specs/hyperframes-video.md.
+<!-- SECTION:NOTES:END -->
